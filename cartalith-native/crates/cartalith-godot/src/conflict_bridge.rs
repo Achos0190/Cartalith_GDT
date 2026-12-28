@@ -62,7 +62,7 @@ pub(crate) fn anchor_pos(civ: &CivData, a: ConflictAnchor) -> Option<(f64, f64)>
 fn province_of_seed(civ: &CivData, seed_tid: u64) -> Option<&cartalith_civ::Province> {
     civ.province_list
         .iter()
-        .find(|p| civ.settlements.get(p.capital_settlement_index).is_some_and(|s| s.tid == seed_tid))
+        .find(|p| crate::regen_keep::seat_now(&civ.settlements, &civ.places.seat_order, p).is_some_and(|i| civ.settlements[i].tid == seed_tid))
 }
 
 /// Display name of the place `a` names, or `None` when it no longer resolves
@@ -87,11 +87,13 @@ fn anchors_touching(
     settlements: &[cartalith_civ::NamedSettlement],
     provinces: &[i32],
     province_list: &[cartalith_civ::Province],
+    // `PlaceRecord::seat_order`: the list the stored seats count in after a deletion.
+    seat_order: &[u64],
     gw: usize,
     tid: u64,
 ) -> Vec<ConflictAnchor> {
     let Some(s) = settlements.iter().find(|s| s.tid == tid) else { return Vec::new() };
-    let seed_tid = |p: &cartalith_civ::Province| settlements.get(p.capital_settlement_index).map(|s| s.tid);
+    let seed_tid = |p: &cartalith_civ::Province| crate::regen_keep::seat_now(settlements, seat_order, p).map(|i| settlements[i].tid);
     let mut out = vec![ConflictAnchor::Settlement(tid)];
     // Province ids are 1-based; the raster's 0 ("no province") matches none.
     let here = provinces.get(s.placement.y * gw + s.placement.x).copied().unwrap_or(0);
@@ -380,7 +382,7 @@ impl WorldGen {
     fn conflicts_touching_settlement(&self, tid: i64) -> Array<VarDictionary> {
         let Some(civ) = self.civ.as_ref().filter(|_| tid > 0) else { return Array::new() };
         let anchors =
-            anchors_touching(&civ.settlements, &civ.provinces, &civ.province_list, self.gw.max(0) as usize, tid as u64);
+            anchors_touching(&civ.settlements, &civ.provinces, &civ.province_list, &civ.places.seat_order, self.gw.max(0) as usize, tid as u64);
         let mut hits: Vec<&Conflict> =
             self.conflicts.conflicts.iter().filter(|c| c.anchor.is_some_and(|a| anchors.contains(&a))).collect();
         hits.sort_by_key(|c| c.start_year);
@@ -444,7 +446,7 @@ pub(crate) fn detach_all(store: &mut ConflictStore, civ: Option<&CivData>) {
 /// constructible here.
 #[cfg(test)]
 mod tests {
-    use super::{anchor_pos, anchors_touching};
+    use super::{anchor_name, anchor_pos, anchors_touching};
     use crate::CivData;
     use cartalith_civ::conflict::ConflictAnchor::{Province as P, Settlement as S};
     use cartalith_civ::{NamedSettlement, Province, SettlementKind, SettlementPlacement};
@@ -541,6 +543,31 @@ mod tests {
         assert_eq!(anchor_pos(&world2, P(7)), None);
     }
 
+    /// Protects: a province anchor between a deletion and the next recompute. The stored seat numbers count one place too
+    /// far then: read as they stand, the anchor of a province would jump to the neighbouring town's province, and a
+    /// deleted seat would hand its province to another town. MUTATION: the stored number in `province_of_seed` or in
+    /// `anchors_touching`.
+    #[test]
+    fn a_province_anchor_stays_on_its_seat_after_a_town_is_deleted() {
+        let towns = vec![town(7, 0), town(8, 2), town(9, 3)];
+        let list = vec![
+            Province { id: 1, faction: 1, name: "of 8".into(), capital_settlement_index: 1 },
+            Province { id: 2, faction: 1, name: "of 9".into(), capital_settlement_index: 2 },
+        ];
+        let mut world = civ(towns, list);
+        world.places.before_delete(&world.settlements);
+        world.settlements.remove(0);
+        assert_eq!(anchor_name(&world, P(8)).as_deref(), Some("of 8"));
+        assert_eq!(anchor_name(&world, P(9)).as_deref(), Some("of 9"));
+        let touching = |w: &CivData, tid| anchors_touching(&w.settlements, &[0; 4], &w.province_list, &w.places.seat_order, 4, tid);
+        assert_eq!(touching(&world, 8), vec![S(8), P(8)]);
+        // Now the seat itself goes: its province has none, and no other town takes it.
+        world.settlements.remove(0);
+        assert_eq!(anchor_name(&world, P(8)), None);
+        assert_eq!(anchor_name(&world, P(9)).as_deref(), Some("of 9"));
+        assert_eq!(touching(&world, 9), vec![S(9), P(9)]);
+    }
+
     /// Protects: SP-5's "touching" anchor set -- own settlement, then the
     /// province the raster puts the cell in, then the province it seeds -- in
     /// that order, with no duplicate, and nothing for an unknown `tid`.
@@ -555,14 +582,14 @@ mod tests {
             Province { id: 1, faction: 1, name: String::new(), capital_settlement_index: 0 },
             Province { id: 2, faction: 1, name: String::new(), capital_settlement_index: 2 },
         ];
-        assert_eq!(anchors_touching(&towns, &raster, &list, 4, 8), vec![S(8), P(9)]);
-        assert_eq!(anchors_touching(&towns, &raster, &list, 4, 7), vec![S(7), P(7)]);
+        assert_eq!(anchors_touching(&towns, &raster, &list, &[], 4, 8), vec![S(8), P(9)]);
+        assert_eq!(anchors_touching(&towns, &raster, &list, &[], 4, 7), vec![S(7), P(7)]);
         // A seed whose own cell the raster now puts elsewhere still owns its
         // province, alongside the one it lies in.
         let moved = [2, 1, 2, 2];
-        assert_eq!(anchors_touching(&towns, &moved, &list, 4, 7), vec![S(7), P(9), P(7)]);
+        assert_eq!(anchors_touching(&towns, &moved, &list, &[], 4, 7), vec![S(7), P(9), P(7)]);
         // Unowned cell: the settlement alone. Unknown tid: nothing.
-        assert_eq!(anchors_touching(&towns, &[1, 1, 0, 2], &list, 4, 8), vec![S(8)]);
-        assert!(anchors_touching(&towns, &raster, &list, 4, 99).is_empty());
+        assert_eq!(anchors_touching(&towns, &[1, 1, 0, 2], &list, &[], 4, 8), vec![S(8)]);
+        assert!(anchors_touching(&towns, &raster, &list, &[], 4, 99).is_empty());
     }
 }

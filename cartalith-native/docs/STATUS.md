@@ -20,6 +20,10 @@
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-5 of 3D-8 (its light, fog and picking; the Full-tier shadow is research only);
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
+  **Measured 2026-12-27, kernels only, no tile exists** (`evidence/ws-tile-timing-6t-2026-12-27/`; harness
+  `crates/cartalith-godot/examples/ws_tile_timing.rs`): one tile's base, refreshed solve, ice, breach, trace and carve on one
+  thread took 3.2 to 5.1 s (512) and 12.4 to 19.5 s (1,024) on the 6T, 2.7 to 3.2 times the busy PC's, with identical stage
+  digests on both; a pool of 8 ran a tile 2.4x (6T) and 3.1x (PC) faster.
 - **Build.** The latest build is **v.26.12.24-002** (`cartalith-native/godot-project/version.txt`), built 2026-12-24 (09:00 to 09:29) with
   Godot 4.8 in the worktree `C:/cw/c6b` on branch `build-2026-12-24b`: `f3581494b` (the live tree at `merge13`: the tick boxes at Generate, the Religions layer,
   the province lines, the New world repairs and the palette-flip repairs; 7 919 passed by the coordinator's report; not re-run for the build) plus the version commit
@@ -1319,6 +1323,7 @@ On branch `claude/codebase-refactor`, from main `926d06b9`; not on `main`. The l
 - **Regenerate keeps the user's own work** (`regenerate_sized`, `regen_keep.rs`): places, borders, roads, labels, icons, notes, journeys, names. What finds no room waits in a list
   **beside the map** (tab WAITING, `right_dock.gd::open_waiting_list`; the lower sheet on a phone), and a row shows its place on the map. What cannot be kept is named before the run.
   "Center landmasses" turns every mark and the forced lakes at once.
+- **After a settlement is deleted, a province names its own seat, or none, until the recompute** (2026-12-27): every bridge that read `Province::capital_settlement_index` goes through `regen_keep::seat_now`, and a save made in that window keeps every province. The same lane closed holes in the test net; `carve_fjords` on a planet is still held by nothing (`refactor-r1.5-test-holes-2026-12-27/README.md`).
 - **A save with damaged heights, temperature or rainfall opens repaired** and says how many cells (`cartalith_io::repair`; `SAVEFILE_COMPAT.md` §6.4b).
 - **Closing:** the app no longer crashes while it closes (Windows; `on_stage_init` pins the library), and the title bar's x always gets an answer, over any dialog and during a run
   (`shell/modal_gate.gd`, `app.gd::_ask_exit_while_busy`). The x of a popped-out window whose own question is open is that question's Cancel (`popout_close.rs`, Windows). Pictures imported just

@@ -253,7 +253,7 @@ impl KnowledgeWorld<'_> {
         let provinces: Vec<ProvinceIn> = civ
             .province_list
             .iter()
-            .map(|p| ProvinceIn { id: i64::from(p.id), name: p.name.clone(), faction: i64::from(p.faction), capital: civ.settlements.get(p.capital_settlement_index).map(|s| s.tid as i64), absent: Absent::new() })
+            .map(|p| ProvinceIn { id: i64::from(p.id), name: p.name.clone(), faction: i64::from(p.faction), capital: crate::regen_keep::seat_now(&civ.settlements, &civ.places.seat_order, p).map(|i| civ.settlements[i].tid as i64), absent: Absent::new() })
             .collect();
 
         let continents: Vec<ContinentIn> = civ
@@ -770,6 +770,26 @@ mod tests {
             assert!(!pairs.is_empty(), "seed {seed}: the fixture world must have trade, or the relational category is untested");
             assert!(doc_count(&docs, "rollup") >= 1 + (civ.faction_roster.0.len() - 1), "seed {seed}");
         }
+    }
+
+    /// Protects: what the assistant is told a province's capital is, between a deletion and the next recompute: its own
+    /// seat, or nothing when the seat was deleted; never the town one place further on. MUTATION: the stored seat number
+    /// in `KnowledgeWorld::input`.
+    #[test]
+    fn a_province_capital_is_its_own_seat_after_a_town_was_deleted() {
+        let (ws, mut civ, gh, p) = world(SEEDS[1]);
+        let seat: BTreeMap<i64, i64> = civ.province_list.iter().map(|q| (i64::from(q.id), civ.settlements[q.capital_settlement_index].tid as i64)).collect();
+        let first = civ.province_list[0].capital_settlement_index;
+        let other = (0..).find(|i| civ.province_list.iter().all(|q| q.capital_settlement_index != *i)).expect("a town that is no seat");
+        assert!(civ.province_list.iter().any(|q| q.capital_settlement_index > other), "premise: a seat stands after it");
+        civ.places.before_delete(&civ.settlements);
+        civ.settlements.remove(other);
+        civ.settlements.remove(if other < first { first - 1 } else { first });
+        let kw = KnowledgeWorld { civ: &civ, ws: &ws, gw: GW, gh, sea: ws.sea_level, map_width_km: p.map_width_km, seed: SEEDS[1], world: p.world, peak_m: p.peak_m, river_kind_map: p.urban_river_kind_map, improved_agrarian_levy: p.improved_agrarian_levy };
+        let got: Vec<(i64, Option<i64>)> = kw.input(&StoryParts { landmarks: &[], conflicts: &[], journeys: &[] }).provinces.iter().map(|q| (q.id, q.capital)).collect();
+        let gone = i64::from(civ.province_list[0].id);
+        let want: Vec<(i64, Option<i64>)> = seat.iter().map(|(&id, &tid)| (id, (id != gone).then_some(tid))).collect();
+        assert_eq!(got, want);
     }
 
     /// Protects: the figures: for every settlement and faction on three real worlds the document's

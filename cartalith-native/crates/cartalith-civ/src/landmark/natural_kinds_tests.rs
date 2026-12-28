@@ -66,6 +66,33 @@ fn run_delta(s: &Strip) -> LandmarkResult {
     generate(&inp, &only("delta"), 1)
 }
 
+/// Protects: a delta's discharge term is the logarithm of one more than the flow. Three mouths carry one less than
+/// 4, 16 and 256, so the logarithms of flow plus one stand as 2, 4 and 8 and the middle mouth sits a third of the way
+/// from the least to the greatest; a logarithm of the flow itself puts it at 0.362, a term linear in the flow at 0.048.
+/// MUTATION: `js_log(q)` for `js_log(1.0 + q)` in `pool_delta`.
+#[test]
+fn a_delta_weighs_discharge_by_the_logarithm_of_one_more_than_the_flow() {
+    let mut s = strip(50, 0.4204, 0.0);
+    // The one channel of the strip, and a copy of it on the first and the last row, so three mouths.
+    for (row, q) in [(1, 3.0), (s.gh / 2, 15.0), (s.gh - 2, 255.0)] {
+        for x in 0..50 {
+            let i = row * s.gw + x;
+            (s.chan[i], s.recv[i], s.flow[i]) = (1, (i + 1) as i32, q);
+        }
+    }
+    let mut inp = LandmarkInputs::new(&s.field, s.gw, s.gh, SEA, false, s.gw as f64 * 4.0);
+    inp.channel = Some(&s.chan);
+    inp.recv = Some(&s.recv);
+    inp.flow = Some(&s.flow);
+    inp.water = Some(&s.water);
+    let pool = pool_delta(&Ctx::build(&inp, Needs::default())).expect("the delta rasters are all there");
+    assert_eq!(pool.cands.iter().map(|c| c.y).collect::<Vec<_>>(), [1, 4, 7], "premise: all three mouths are candidates");
+    let (label, _, discharge) = &pool.terms[0];
+    assert_eq!(*label, "discharge");
+    let at = norm_term(discharge);
+    assert!(at[0] == 0.0 && at[2] == 1.0 && (at[1] - 1.0 / 3.0).abs() < 1e-5, "{at:?}");
+}
+
 /// Protects: the positive case. A large river entering the sea across land 3 m above it is a
 /// delta, placed on the mouth (the last land cell of the channel), with the discharge and the
 /// plain share in its causal chain.

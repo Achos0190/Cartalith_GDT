@@ -1013,7 +1013,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("colour_paint_bridge.rs", 59),
     // 269 + 1: R1.5 FX-08a (as `regen_keep.rs`).
     // + 1: R1.5 C-8 (as `lib.rs`).
-    ("conflict_bridge.rs", 271),
+    // + 27: R1.5 test holes (2026-12-27), a province's seat through `regen_keep::seat_now`, and its test.
+    ("conflict_bridge.rs", 298),
     ("context_pick_bridge.rs", 1811),
     ("device_stage_bench.rs", 351),
     ("ef9_bridge.rs", 236),
@@ -1063,7 +1064,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("journey_bridge.rs", 1290),
     ("junction_census.rs", 96),
     ("junction_timeline_tests.rs", 148),
-    ("knowledge_bridge.rs", 971),
+    // + 20: R1.5 test holes (2026-12-27), the same.
+    ("knowledge_bridge.rs", 991),
     ("knowledge_service.rs", 404),
     // 2771 + 11: R1.5 FX-08a (as `regen_keep.rs`).
     // +14: R1.5 OG-11d (as `label_bridge/lake.rs`).
@@ -1094,7 +1096,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 10: R1.5 SW-1, `port_candidates_move_onto_the_shore` gets a world of its own, test-only.
     // + 17: R1.5 C-8 (REFACTOR_PLAN.md): the rock a civilisation was placed on, on `CivData` and `KeptCiv`, and the one reader of it.
     // 8793 + 2: R1.5 one seed (as `regen_keep.rs`), where a named town has stood, and which journeys wait, through Auto-populate.
-    ("lib.rs", 8795),
+    // + 2: R1.5 test holes (2026-12-27), the `mod seam_wiring_civ_tests` lines.
+    ("lib.rs", 8797),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1116,7 +1119,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 587 + 2: R1.5 FX-08a (as `regen_keep.rs`).
     // 589 + 59: R1.5 date-line names, one name for the sides of a river or a range (`join_chains`, `share_range_names`)
     // and their tests; they stand beside the naming they share.
-    ("name_style_bridge.rs", 648),
+    // + 18: R1.5 test holes (2026-12-27), the seat through `seat_now`, and its test.
+    ("name_style_bridge.rs", 666),
     ("ops_bridge.rs", 106),
     ("pack.rs", 1539),
     ("paint_bridge.rs", 2411),
@@ -1156,7 +1160,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // that are away only those something names.
     // 10613 + 31: R1.5, the softer relief (Ruling LC item 65), test-only: a saved project and a saved look under it.
     // 10692 + 28: one test, what a saved look and a saved project do with the form in steep snow (Ruling LC item 65).
-    ("project_bridge.rs", 10720),
+    // + 19: R1.5 test holes (2026-12-27), a save after a deletion keeps every province: the bound and its test.
+    ("project_bridge.rs", 10739),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
@@ -1168,12 +1173,14 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 1464 + 41: R1.5 one seed, `AwayRegions` and the landmasses' ids through a recompute; the ids it keeps are dealt here.
     // 1505 + 96: R1.5 one seed, an id never passes to another town, province or landmass (`match_places`, `PlaceRecord::earlier`,
     // `keep_landmass_ids`).
-    ("regen_keep.rs", 1601),
+    // + 27: R1.5 test holes (2026-12-27), `seat_now` and `seated_provinces`; here because `PlaceRecord` is.
+    ("regen_keep.rs", 1628),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
     // 758 + 1: R1.5 FX-08c: its check.
     // 759 + 91: R1.5 one seed, their three tests.
     // 850 + 129: R1.5 one seed, the tests of that.
-    ("regen_keep_tests.rs", 979),
+    // + 30: R1.5 test holes (2026-12-27), their test.
+    ("regen_keep_tests.rs", 1009),
     // 0 + 329: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
     // +20: R1.5 OG-11d (as `label_bridge/lake.rs`).
     ("regen_turn.rs", 349),
@@ -1206,6 +1213,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("sculpt_bridge.rs", 1540),
     ("sea_live_bridge.rs", 306),
     ("sea_site_census.rs", 677),
+    // Test-only, R1.5 test holes (2026-12-27): the seam wraps `seam_wiring_tests.rs` could not hold (it drives `compute_civilisation`, still this crate's).
+    ("seam_wiring_civ_tests.rs", 102),
     // Test-only: the app passes the seam fixes their `wrap` (RX-07, RX-08).
     // + 25: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line under the Sample panel, and the cone the other two share.
     ("seam_wiring_tests.rs", 137),
