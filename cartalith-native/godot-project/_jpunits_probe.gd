@@ -48,7 +48,7 @@ const KNOWN_STRAGGLERS := [
 		"right_dock.gd:1836 (Sample ▸ Position tooltip)",
 		"a foreign file. Its readout at right_dock.gd:6273 is raw km too, so the tooltip is not merely stale prose -- the whole Sample block is unrouted."],
 	["of column",
-		"cartalith-civ lib.rs:11168, term(\"column\", format!(\"{} km of column\", ...))",
+		"cartalith-civ journey.rs, term(\"column\", format!(\"{} km of column\", ...))",
 		"the engine hands the trace a PRE-FORMATTED detail string with the unit baked in. The shell has no number to convert -- `col_km` reaches no other readout -- so converting it here would mean parsing engine prose."],
 ]
 

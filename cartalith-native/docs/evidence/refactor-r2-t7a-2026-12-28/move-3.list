@@ -1,0 +1,13 @@
+# T7-a, commit 3 (90c832c8e): comments only. Every item has equal tokens; the doc comments below were read.
+doc cartalith-civ/src/belief.rs::culture_domain
+doc cartalith-civ/src/belief.rs::moddoc
+doc cartalith-civ/src/journey.rs::moddoc
+doc cartalith-civ/src/lib.rs::civ_generate_provinces
+doc cartalith-civ/src/lib.rs::civ_snap_to_water_edge
+doc cartalith-civ/src/lib.rs::territory_influence
+doc cartalith-civ/src/timeline.rs::civ_proximity_adjacency
+doc cartalith-civ/src/travel_library.rs::moddoc
+doc cartalith-godot/src/lib.rs::forced_lake_tests::the_sample_biome_word_lets_live_water_override_climate
+file cartalith-native/godot-project/_jpunits_probe.gd              # one printed text
+file cartalith-native/godot-project/_tracekeys_probe.gd            # comment
+file cartalith-native/godot-project/shell/journey_planner_view.gd  # comment

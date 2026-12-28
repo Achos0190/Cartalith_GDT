@@ -1,0 +1,28 @@
+note  comment lines new: 0
+note  moved 1: cartalith-native/crates/cartalith-civ/src/lib.rs tests -> cartalith-native/crates/cartalith-civ/src/lib.rs tests
+note  moved 349: cartalith-native/crates/cartalith-civ/src/lib.rs tests -> cartalith-native/crates/cartalith-civ/src/tests.rs 
+note  items: 28294 before, 28294 after; 28294 with equal tokens (350 moved), 0 edited (NOT proven by this tool)
+note  3 files changed, 1 of them .md (not judged)
+note  named as text: f87bf5df1:cartalith-native/crates/cartalith-civ/src/garrison.rs:57:/// (`cartalith-civ/src/lib.rs`, golden-verified). This is its population
+note  named as text: f87bf5df1:cartalith-native/crates/cartalith-civ/src/landmark.rs:1815:/// `build_resource_potentials`, `cartalith-civ/src/lib.rs`, and already
+note  named as text: f87bf5df1:cartalith-native/crates/cartalith-civ/src/landmark.rs:3332:/// (`cartalith-civ/src/lib.rs`); since GF-6 it reads §2.3's strength `s`
+note  named as text: f87bf5df1:cartalith-native/crates/cartalith-civ/src/landmark.rs:3791:/// `volc_th` is `0.35` (`cartalith-civ/src/lib.rs`), so a cell this pass calls
+note  named as text: f87bf5df1:cartalith-native/crates/cartalith-civ/src/lib.rs:728:/// [`build_water_bodies`] (`git show c6de2a2:crates/cartalith-civ/src/lib.rs`)
+note  named as text: f87bf5df1:cartalith-native/crates/cartalith-civ/src/lib.rs:814:/// c6de2a2:crates/cartalith-civ/src/lib.rs`): the single largest below-sea
+note  named as text: f87bf5df1:cartalith-native/crates/cartalith-civ/src/tests.rs:2306:/// form was ported (`git show 7521c64:cartalith-native/crates/cartalith-civ/src/lib.rs`),
+note  named as text: f87bf5df1:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_sea_routes.rs:14://! new costing has its own coverage in `cartalith-civ/src/lib.rs`'s
+note  named as text: f87bf5df1:cartalith-native/crates/cartalith-godot/src/lib.rs:29967:/// `RESOURCE_KEYS`' own declaration order (`cartalith-civ/src/lib.rs`),
+note  named as text: f87bf5df1:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:296:/// `(crate-relative path such as "cartalith-civ/src/lib.rs", its scan)` of every source file of one crate that is
+note  named as text: f87bf5df1:cartalith-native/godot-project/_tracekeys_probe.gd:4:## calls in `cartalith-civ/src/lib.rs`, swept 2026-10-12) must have a `_TRACE_TERMS` row, so no leg's source cell
+note  named as text: f87bf5df1:cartalith-native/godot-project/shell/journey_planner_view.gd:4799:## or reroute" -- `cartalith-civ/src/lib.rs`'s own `jp_calc_land_ex`):
+note  named as text: f87bf5df1:cartalith-native/godot-project/shell/right_dock.gd:4517:##   `cartalith-civ/src/lib.rs` states the sentinel -- *"or `0` for
+note  named as text: f87bf5df1:cartalith-native/godot-project/shell/right_dock.gd:4908:## negative)"* (`cartalith-civ/src/lib.rs`). So a full bar means "this axis is
+note  named as text: f87bf5df1:cartalith-native/godot-project/shell/workspaces/civilization_workspace.gd:4208:## and the zero is faithful rather than missing -- `cartalith-civ/src/lib.rs`
+listed  glob cartalith-civ::tests super
+listed  name LAKE_DEPTH -> cartalith-civ/src/lib.rs::LAKE_DEPTH
+listed  name MinHeap -> cartalith-civ/src/lib.rs::MinHeap
+listed  name Mulberry32 -> cartalith-rng/src/lib.rs::Mulberry32
+listed  name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies
+listed  name civ_walk_way_cells -> cartalith-civ/src/lib.rs::civ_walk_way_cells
+listed  name territory_influence -> cartalith-civ/src/lib.rs::territory_influence
+GREEN

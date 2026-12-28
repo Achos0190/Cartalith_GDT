@@ -4796,7 +4796,7 @@ func _build_verdict_card(body: Control, plan: Dictionary, verdict: Dictionary, c
 ## What genuinely IS a plain plan edit, and resolves the three land-stage
 ## block reasons that name it in their own text ("Switch to Walking or
 ## reroute", "Remove carts/wagons or reroute", "Add travois or pack animals,
-## or reroute" -- `cartalith-civ/src/lib.rs`'s own `jp_calc_land_ex`):
+## or reroute" -- `cartalith-civ/src/journey.rs`'s own `jp_calc_land_ex`):
 ## forcing the party's transport to Walking AND zeroing carts/wagons -- the
 ## wheeled-vehicle block is gated on cart/wagon *count*, not on `transport`
 ## (`jp_calc_land_ex`: `(wagons>0||carts>0) && JP_WHEEL_BLOCKED.contains

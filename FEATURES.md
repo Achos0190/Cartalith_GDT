@@ -267,7 +267,7 @@ notes, is `archive/PORT_ONLY_FEATURES.md`.
 | Causal landmark generation | New | `cartalith-civ/src/landmark.rs::generate`, `LandmarkFunnel`; `landmark_run` in `cartalith-godot/src/lib.rs` |
 | Continents as entities | New | `cartalith-civ/src/lib.rs::civ_continents`; `EntityKind::Continent` in `cartalith-vault` |
 | Multi-good trade matching | Improved | `cartalith-civ/src/trade.rs` |
-| Journey planner reads claimed land as claimed | Improved | `cartalith-civ/src/lib.rs::jp_claimed_at` (`> 0`) |
+| Journey planner reads claimed land as claimed | Improved | `cartalith-civ/src/journey.rs::jp_claimed_at` (`> 0`) |
 | Physical crater model | New | `params.rs` rows `crater.physical_model`, `crater.surface_age_myr`; `cartalith_terrain::crater_degradation_tau` |
 | Depression-filled flow routing | Improved | `cartalith-hydrology/src/lib.rs::build_routing_surface`; `integrate_drainage` row in `params.rs` |
 | Erosion passes as generation parameters | Improved | `cartalith-engine/src/params.rs` (`passes.*`) |
