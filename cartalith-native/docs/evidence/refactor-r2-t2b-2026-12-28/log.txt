@@ -1,0 +1,40 @@
+The library's log of one generation (seed 24601, 640 km, 192 x 128) and one Recompute, headless Godot 4.8, debug library; the parent's and the step's, times as `_`: equal.
+T2B generate
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +_ s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took _ s)
+[INFO cartalith-gen] [generate +_ s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took _ s)
+[INFO cartalith-gen] [generate +_ s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took _ s)
+[INFO cartalith-gen] [generate +_ s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took _ s)
+[INFO cartalith-gen] [generate +_ s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took _ s)
+[INFO cartalith-gen] [generate +_ s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took _ s)
+[INFO cartalith-gen] [generate +_ s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took _ s)
+[INFO cartalith-gen] [generate +_ s] civ: settlement suitability (previous step 'civ: river network and river terms' took _ s)
+[INFO cartalith-gen] [generate +_ s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took _ s)
+[INFO cartalith-gen] [generate +_ s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took _ s)
+[INFO cartalith-gen] [generate +_ s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took _ s)
+[INFO cartalith-gen] [generate +_ s] civ: trade balances (previous step 'civ: consolidate ways' took _ s)
+[INFO cartalith-gen] [generate +_ s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took _ s)
+[INFO cartalith-gen] [generate +_ s] civ: territory (previous step 'civ: coast distance, settlement explanations' took _ s)
+[INFO cartalith-gen] [generate +_ s] civ: provinces (previous step 'civ: territory' took _ s)
+[INFO cartalith-gen] [generate +_ s] civ: continents, ports, sea routes (previous step 'civ: provinces' took _ s)
+[INFO cartalith-gen] [generate +_ s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took _ s)
+[INFO cartalith-gen] [generate +_ s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took _ s)
+[INFO cartalith-gen] [generate +_ s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took _ s)
+[INFO cartalith-gen] generate finished in _ s
+T2B places 11
+T2B recompute
+[INFO cartalith-gen] civ: water bodies, biome, soil, carrying capacity
+[INFO cartalith-gen] civ: resource potentials
+[INFO cartalith-gen] civ: corridors, landmass, coast reach, flood
+[INFO cartalith-gen] civ: river network and river terms
+[INFO cartalith-gen] civ: settlement suitability
+[INFO cartalith-gen] civ: settlement placement and road network (civ_iterative_network_with)
+[INFO cartalith-gen] civ: travel cost, names, settlements
+[INFO cartalith-gen] civ: consolidate ways
+[INFO cartalith-gen] civ: trade balances
+[INFO cartalith-gen] civ: coast distance, settlement explanations
+[INFO cartalith-gen] civ: territory
+[INFO cartalith-gen] civ: provinces
+[INFO cartalith-gen] civ: continents, ports, sea routes
+[INFO cartalith-gen] civ: agrarian density, place extras, assembly
+T2B places 11

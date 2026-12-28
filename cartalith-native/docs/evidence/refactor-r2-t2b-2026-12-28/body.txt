@@ -1,0 +1,26 @@
+body: 1070 lines of a58bf96b5 with 14 times `gen_watch::mark(` as `mark(` and the new name equal 239e0e91b's, but for the hook's 3 lines in the signature:
+    // Told each of the fourteen steps as it begins, in order and on the calling thread, for the log and its watchdog. A hook, so that
+    // nothing here logs (`REFACTOR_PLAN.md` D-7); nothing computed here may depend on it.
+    mark: &dyn Fn(&'static str),
+  `consolidate(` in the body: 3 before, 3 after
+  `cartalith_civ::` in the body: 91 before, 91 after
+  `civ_iterative_network_with(` in the body: 1 before, 1 after
+  `mark("civ: ` in the body: 14 before, 14 after
+
+move_check, the parent with only the function's name changed (an unreachable commit object) against 239e0e91b: every difference in the pass
+  `] fn compute_civilisation_with ( ws : & cartalith_engine::WorldState` became `] fn compute_civilisation_with ( mark : & dyn Fn ( & 'static str ) , ws : & cartalith_engine::WorldState`
+  `) -> CivData { gen_watch::mark ( "civ: water bodies, biome, soil, carrying capacity" ) ;` became `) -> CivData { mark ( "civ: water bodies, biome, soil, carrying capacity" ) ;`
+  `( wetland ) ; gen_watch::mark ( "civ: resource potentials" ) ;` became `( wetland ) ; mark ( "civ: resource potentials" ) ;`
+  `( lithology ) ; gen_watch::mark ( "civ: corridors, landmass, coast reach, flood" ) ;` became `( lithology ) ; mark ( "civ: corridors, landmass, coast reach, flood" ) ;`
+  `, sea_level ) ; gen_watch::mark ( "civ: river network and river terms" ) ;` became `, sea_level ) ; mark ( "civ: river network and river terms" ) ;`
+  `! ( ) ; gen_watch::mark ( "civ: settlement suitability" ) ;` became `! ( ) ; mark ( "civ: settlement suitability" ) ;`
+  `( ) ; } gen_watch::mark ( "civ: settlement placement and road network (civ_iterative_network_with)" ) ;` became `( ) ; } mark ( "civ: settlement placement and road network (civ_iterative_network_with)" ) ;`
+  `topology . edges ; gen_watch::mark ( "civ: travel cost, names, settlements" ) ;` became `topology . edges ; mark ( "civ: travel cost, names, settlements" ) ;`
+  `true ) ; } gen_watch::mark ( "civ: consolidate ways" ) ;` became `true ) ; } mark ( "civ: consolidate ways" ) ;`
+  `gw ) ; } gen_watch::mark ( "civ: trade balances" ) ;` became `gw ) ; } mark ( "civ: trade balances" ) ;`
+  `Vec::new ( ) ; gen_watch::mark ( "civ: coast distance, settlement explanations" ) ;` became `Vec::new ( ) ; mark ( "civ: coast distance, settlement explanations" ) ;`
+  `collect ( ) ; gen_watch::mark ( "civ: territory" ) ;` became `collect ( ) ; mark ( "civ: territory" ) ;`
+  `) , } ; gen_watch::mark ( "civ: provinces" ) ;` became `) , } ; mark ( "civ: provinces" ) ;`
+  `gh ) ) ; gen_watch::mark ( "civ: continents, ports, sea routes" ) ;` became `gh ) ) ; mark ( "civ: continents, ports, sea routes" ) ;`
+  `( ) } ; gen_watch::mark ( "civ: agrarian density, place extras, assembly" ) ;` became `( ) } ; mark ( "civ: agrarian density, place extras, assembly" ) ;`
+NOT LISTED  edited cartalith-godot/src/lib.rs::compute_civilisation_with 15 differences 778ad9ef

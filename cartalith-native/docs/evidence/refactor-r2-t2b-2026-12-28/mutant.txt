@@ -1,0 +1,31 @@
+cargo test -p cartalith-godot --lib gen_watch, one build of 94d428203's source with the three mutants in it; an environment variable picks one, none is the control.
+swapped: "civ: river network and river terms" and "civ: settlement suitability". dropped: "civ: provinces". elsewhere: the wrapper's hook writes the same line by a `log!` of its own in lib.rs.
+== control (no mutant): exit 0
+test gen_watch::tests::a_held_step_is_reported_and_a_finished_run_is_cleared ... ok
+test gen_watch::tests::the_civilisation_pass_logs_its_fourteen_steps_from_this_module ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 0.41s
+== swapped: exit 101
+test gen_watch::tests::a_held_step_is_reported_and_a_finished_run_is_cleared ... ok
+test gen_watch::tests::the_civilisation_pass_logs_its_fourteen_steps_from_this_module ... FAILED
+thread 'gen_watch::tests::the_civilisation_pass_logs_its_fourteen_steps_from_this_module' (13816) panicked at crates\cartalith-godot\src\gen_watch.rs:262:9:
+  left: ["civ: water bodies, biome, soil, carrying capacity", "civ: resource potentials", "civ: corridors, landmass, coast reach, flood", "civ: settlement suitability", "civ: river network and river terms", "civ: settlement placement and road network (civ_iterative_network_with)", "civ: travel cost, names, settlements", "civ: consolidate ways", "civ: trade balances", "civ: coast distance, settlement explanations", "civ: territory", "civ: provinces", "civ: continents, ports, sea routes", "civ: agrarian density, place extras, assembly"]
+ right: ["civ: water bodies, biome, soil, carrying capacity", "civ: resource potentials", "civ: corridors, landmass, coast reach, flood", "civ: river network and river terms", "civ: settlement suitability", "civ: settlement placement and road network (civ_iterative_network_with)", "civ: travel cost, names, settlements", "civ: consolidate ways", "civ: trade balances", "civ: coast distance, settlement explanations", "civ: territory", "civ: provinces", "civ: continents, ports, sea routes", "civ: agrarian density, place extras, assembly"]
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 0.42s
+error: test failed, to rerun pass `-p cartalith-godot --lib`
+== dropped: exit 101
+test gen_watch::tests::a_held_step_is_reported_and_a_finished_run_is_cleared ... ok
+test gen_watch::tests::the_civilisation_pass_logs_its_fourteen_steps_from_this_module ... FAILED
+thread 'gen_watch::tests::the_civilisation_pass_logs_its_fourteen_steps_from_this_module' (11576) panicked at crates\cartalith-godot\src\gen_watch.rs:262:9:
+  left: ["civ: water bodies, biome, soil, carrying capacity", "civ: resource potentials", "civ: corridors, landmass, coast reach, flood", "civ: river network and river terms", "civ: settlement suitability", "civ: settlement placement and road network (civ_iterative_network_with)", "civ: travel cost, names, settlements", "civ: consolidate ways", "civ: trade balances", "civ: coast distance, settlement explanations", "civ: territory", "civ: continents, ports, sea routes", "civ: agrarian density, place extras, assembly"]
+ right: ["civ: water bodies, biome, soil, carrying capacity", "civ: resource potentials", "civ: corridors, landmass, coast reach, flood", "civ: river network and river terms", "civ: settlement suitability", "civ: settlement placement and road network (civ_iterative_network_with)", "civ: travel cost, names, settlements", "civ: consolidate ways", "civ: trade balances", "civ: coast distance, settlement explanations", "civ: territory", "civ: provinces", "civ: continents, ports, sea routes", "civ: agrarian density, place extras, assembly"]
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 0.42s
+error: test failed, to rerun pass `-p cartalith-godot --lib`
+== elsewhere: exit 101
+test gen_watch::tests::a_held_step_is_reported_and_a_finished_run_is_cleared ... ok
+test gen_watch::tests::the_civilisation_pass_logs_its_fourteen_steps_from_this_module ... FAILED
+thread 'gen_watch::tests::the_civilisation_pass_logs_its_fourteen_steps_from_this_module' (16668) panicked at crates\cartalith-godot\src\gen_watch.rs:256:17:
+  left: ("cartalith_godot", "cartalith-gen")
+ right: ("cartalith_godot::gen_watch", "cartalith-gen")
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 0.40s
+error: test failed, to rerun pass `-p cartalith-godot --lib`
+source put back, sha256 2510f60aa32fe656

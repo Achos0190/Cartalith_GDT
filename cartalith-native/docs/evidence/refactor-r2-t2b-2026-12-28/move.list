@@ -1,0 +1,16 @@
+# T2-b (239e0e91b and 94d428203) against its parent a58bf96b5. One item is `rewritten`: the pass has a new name and the wrapper took the old one, so the tool
+# compares the wrapper with the old body. `body.txt` proves the body apart.
+added fn cartalith-godot/src/gen_watch.rs::tests::the_civilisation_pass_logs_its_fourteen_steps_from_this_module  # the step's test
+added fn cartalith-godot/src/lib.rs::compute_civilisation_with  # the parent's `compute_civilisation`, 15 token differences: the 14 marks and the hook (`body.txt`)
+added impl cartalith-godot/src/gen_watch.rs::tests::impl<log::Log_for_Listener>  # the test's logger
+added macro-call cartalith-godot/src/gen_watch.rs::tests::thread_local!  # where the test's thread keeps what it hears
+added member cartalith-godot/src/gen_watch.rs::tests::<log::Log_for_Listener>::enabled  # the test's logger
+added member cartalith-godot/src/gen_watch.rs::tests::<log::Log_for_Listener>::flush  # the test's logger
+added member cartalith-godot/src/gen_watch.rs::tests::<log::Log_for_Listener>::log  # the test's logger
+added static cartalith-godot/src/gen_watch.rs::tests::ONE_RUN  # the two tests that open a run take turns: the run state is the process's
+added struct cartalith-godot/src/gen_watch.rs::tests::Listener  # the test's logger
+doc cartalith-godot/src/gen_watch.rs::tests::moddoc  # names the new test's subject
+doc cartalith-godot/src/lib.rs::compute_civilisation  # the wrapper's own; the pass's doc comment went with the pass, unchanged (`body.txt`)
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 1 difference 16b6013d  # read: `lib.rs` 8800 became 8830
+edited cartalith-godot/src/gen_watch.rs::tests::a_held_step_is_reported_and_a_finished_run_is_cleared 1 difference 63b87878  # read: `let _one = ONE_RUN...` as its first line
+rewritten cartalith-godot/src/lib.rs::compute_civilisation  # read: hands its 14 arguments on, in order, behind `&gen_watch::mark`

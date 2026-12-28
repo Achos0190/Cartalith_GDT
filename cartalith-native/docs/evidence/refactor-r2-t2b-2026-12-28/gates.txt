@@ -1,0 +1,31 @@
+94d428203f75fd1f9f124a15d8dd43e4e7e9b1d9
+GATE names: OK
+gate_check par: OK  lines 0 (record 0), tests 7713 (record 7712); now compare the values
+GATE par: OK
+rr_gates: 2 of 2 passed
+GATE lint: OK
+GATE has: OK
+gate_check layer: OK  lines 2 (record 2), tests 15 (record 15); now compare the values
+GATE layer: OK
+gate_check switch: OK  lines 720 (record 720), tests 1 (record 1); now compare the values
+GATE switch: OK
+gate_check save: OK  lines 79 (record 79), tests 4 (record 4); now compare the values
+GATE save: OK
+rr_gates: 5 of 5 passed
+gate_check base: OK  lines 7246 (record 7246), tests 12 (record 12); now compare the values
+GATE base: OK
+rr_gates: 1 of 1 passed
+gate_check world: OK  lines 1960 (record 1960), tests 1 (record 1); now compare the values
+GATE world: OK
+gate_check bench: OK  lines 1 (record 1), tests 1 (record 1); now compare the values
+GATE bench: OK
+gate_check bench: OK  lines 1 (record 1), tests 1 (record 1); now compare the values
+GATE bench-planet: OK
+rr_gates: 3 of 3 passed
+surface parent: 21899 lines from 20 library crates
+surface step: 21899 lines from 20 library crates
+surface: 102 s
+GATE surface: OK
+rr_gates: 1 of 1 passed
+par_test: OK  passed 7713  failed 0  ignored 259  binaries 62  wall 214s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+names: note  new test: gen_watch::tests::the_civilisation_pass_logs_its_fourteen_steps_from_this_module
