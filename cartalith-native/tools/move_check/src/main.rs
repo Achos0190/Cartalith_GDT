@@ -4,7 +4,8 @@
 //! cd cartalith-native/tools/move_check
 //! cargo run -q -- commits <parent> <step> [--list FILE]
 //! cargo run -q -- tests <parent names> <step names> <parent ignored> <step ignored> [--list FILE]
-//! cargo run -q -- lint <clippy json> --against ../clippy_list.tsv      (or --write FILE)
+//! cargo run -q -- lint <clippy json> --against ../clippy_list.tsv
+//! cargo run -q -- lint <clippy json> --write ../clippy_list.tsv [--new "<lint>: <message>"]...
 //! cargo run -q -- sight <commit>       (how many names this tool can place, and which not)
 //! cargo test                           (the tool's own mutants)
 //! ```
@@ -20,13 +21,18 @@
 //!                                                         # both sides must be modules or crates of ours
 //! deleted moddoc cartalith-x/src/old.rs::moddoc            # an item without a twin
 //! added fn cartalith-x/src/new.rs::wrapper                 # new code
-//! edited cartalith-engine/tests/layering.rs::the_pins 2 differences  # changed by hand: every one is printed, read them; the names
-//!                                                         # around them are still compared. `rewritten`: nothing was compared
+//! edited cartalith-engine/tests/layering.rs::the_pins 2 differences 1f3a9c02  # changed by hand: every one is printed, read them; the
+//!                                                         # sum stands for these texts and no others. The names around them
+//!                                                         # are still compared. `rewritten`: nothing was compared
+//! value cartalith-x/src/lib.rs::W::new n: 1 => 0           # a field got another start value or type, wherever it stands now;
+//!                                                         # `(gone)`: a base or `Default` gives it. A pure move prints none
+//! notests cartalith-x                                      # the crate's manifest switches tests off
 //! doc cartalith-x/src/new.rs::f                            # its doc comment changed
 //! name lerp -> cartalith-jsmath/src/lib.rs::lerp           # a moved item uses a name the workspace has twice (not said when both moved together)
 //! glob cartalith-civ::journey super                        # `use super::*` in a module that received code, or a new glob
 //! glob cartalith-civ::journey - rayon::prelude             # an outside glob that no longer reaches it: is one of its names in the prelude?
-//! trait cartalith-x::new std::io::Write                    # an outside import no item there names: a trait the old place did not have
+//! trait cartalith-x::new std::io::Write                    # an outside import no item there names: a trait the old place did not have;
+//!                                                         # `- std::io::Write`: one the old place had
 //! place cartalith-x/src/new.rs::f env!(CARGO_PKG_VERSION)  # its value depends on where it stands; also `cfg(test)` inside it
 //! static cartalith-x/src/new.rs::CACHE                     # state moved; static-twice: now two copies in one program
 //! cfg cfg(test) => -                                        # the conditions around the moved items; covers every item it prints
@@ -36,6 +42,8 @@
 //!                                                         # under docs/evidence/ may end in `*`
 //! self-prefix s                                            # `self.x` became `self.s.x` (T5)
 //! unprefixed cartalith-x/src/new.rs::W::f n                # but here `self.n` stayed, while others read `self.s.n`
+//! two-places n in W and S                                  # W has `n`, and so has S, which stands in a field of W: who reads the wrong one?
+//! othertype cartalith-x/src/new.rs::S::f cap()             # f went from W to S, and its `self.cap()` is another function now
 //! test old::name => new::name                              # tests mode; `*` at both ends for a whole module
 //! testcopies some::name 2 => 1                             # a test that ran in two programs runs in one
 //! testprogram cartalith_godot => cartalith_render 120      # so many tests run in another program; each is printed
@@ -48,7 +56,7 @@
 //! ```
 //! **The clippy output for `lint`:** `cargo clippy --workspace --all-targets --keep-going --message-format=json -- --cap-lints warn > clippy.json`
 //! The committed list is exact: one finding more is red, and one fewer too. The step that removes a finding writes the list anew
-//! (`lint clippy.json --write ../clippy_list.tsv`), or the place it leaves would hide the next one.
+//! (`--write`), or the place it leaves would hide the next one. Run `--against` first; `--write` refuses what is new and not named.
 //!
 //! **Why Rust and `syn`, not a Python script:** the tokens and the item structure come from the parser the ecosystem uses, and it
 //! refuses what it does not know. **What it cannot see** stands in
@@ -56,6 +64,7 @@
 
 mod compare;
 mod lists;
+mod state;
 #[cfg(test)]
 mod tests;
 mod tree;
@@ -193,6 +202,10 @@ fn main() {
         })
     };
     let (list, against, write) = (opt("--list"), opt("--against"), opt("--write"));
+    let mut new = vec![];
+    while let Some(n) = opt("--new") {
+        new.push(n);
+    }
     let list = match List::read(&list.map_or(String::new(), |p| read(&p))) {
         Ok(l) => l,
         Err(e) => {
@@ -214,7 +227,7 @@ fn main() {
             true
         }
         ["tests", x, y, ix, iy] => lists::tests(&[read(x), read(y), read(ix), read(iy)], &list),
-        ["lint", j] => lists::lint(&read(j), against.map(|p| read(&p)), write),
+        ["lint", j] => lists::lint(&read(j), against.map(|p| read(&p)), write, &new),
         _ => {
             println!("use: commits | tests | lint; see the head of src/main.rs");
             exit(2)

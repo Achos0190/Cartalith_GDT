@@ -264,7 +264,7 @@ fn log_calls_and_type_names() {
 }
 #[test]
 fn the_self_prefix_of_t5() {
-    let mk = |b: &str| -> Files { vec![("a/src/lib.rs", format!("struct W;\nimpl W {{ fn f(&self) -> u8 {{ self.{b}x + self.{b}y() }} }}\n"))] };
+    let mk = |b: &str| -> Files { vec![("a/src/lib.rs", format!("struct S {{ x: u8 }}\nstruct W {{ s: S }}\nimpl W {{ fn f(&self) -> u8 {{ self.{b}x + self.{b}y() }} }}\n"))] };
     assert!(run(&mk(""), &mk("s."), "self-prefix s").starts_with("GREEN"));
     assert!(run(&mk(""), &mk("s."), "").contains("NOT LISTED  edited"));
     assert!(run(&mk(""), &mk(""), "self-prefix s").contains("stale"));
@@ -359,11 +359,11 @@ fn clippy_counts() {
         (0..n).map(one).collect::<String>() + "{\"reason\":\"build-finished\",\"success\":true}\n"
     };
     let list = || Some("# head\n2\tclippy::x\tm\n".to_string());
-    assert!(lists::lint(&j(2), list(), None));
-    assert!(!lists::lint(&j(3), list(), None));
-    assert!(!lists::lint(&j(2).replace("true}\n{\"reason\":\"build", "x"), Some("1\tclippy::x\tm".into()), None));
-    assert!(!lists::lint(&j(2).replace("\"success\":true", "\"success\":false"), list(), None));
-    assert!(!lists::lint(&j(0), list(), None));
+    assert!(lists::lint(&j(2), list(), None, &[]));
+    assert!(!lists::lint(&j(3), list(), None, &[]));
+    assert!(!lists::lint(&j(2).replace("true}\n{\"reason\":\"build", "x"), Some("1\tclippy::x\tm".into()), None, &[]));
+    assert!(!lists::lint(&j(2).replace("\"success\":true", "\"success\":false"), list(), None, &[]));
+    assert!(!lists::lint(&j(0), list(), None, &[]));
 }
 
 // ---- the mends after the independent check (docs/evidence/refactor-p1-verify-2026-12-28): each was green or silent before ----
@@ -457,7 +457,7 @@ fn v05_a_glob_inside_a_function() {
 fn v06_an_edited_item_shows_every_difference_and_its_names_are_compared() {
     let mk = |u: &str, x: &str, y: &str| world(u, &format!("fn p() -> i32 {{ let a = {x}; let b = 5; let c = b + b; let d = c + c; let e = {y}; max(a, d) }}"), "");
     let one = mk("use crate::n::max;", "2", "3");
-    let l = "edited a/src/m.rs::p 1 difference";
+    let l = "edited a/src/m.rs::p 1 difference 019bd639";
     let r = run(&mk("use crate::n::max;", "1", "3"), &one, l);
     assert!(r.starts_with("GREEN") && r.contains("let a = 1 ;") && r.contains("let a = 2 ;"), "{r}");
     // A second edit does not fit behind the written line, and it is shown.
@@ -467,7 +467,7 @@ fn v06_an_edited_item_shows_every_difference_and_its_names_are_compared() {
     assert!(r.contains("NOT LISTED  meaning max() "), "{r}");
     // What stands around an edited item is still looked at.
     let v = |vis: &str, n: u8| world("", &format!("/// Doc {n}.\n{vis} fn p() -> u8 {{ {n} }}"), "");
-    let r = run(&v("pub", 1), &v("", 2), "edited a/src/m.rs::p 1 difference");
+    let r = run(&v("pub", 1), &v("", 2), "edited a/src/m.rs::p 1 difference 019bd639");
     assert!(r.contains("RED  visibility narrowed") && r.contains("NOT LISTED  doc a/src/m.rs::p") && r.contains("Doc 1.") && r.contains("Doc 2."), "{r}");
 }
 #[test]
@@ -589,9 +589,9 @@ fn v15_ignored_copies_and_the_program_a_test_stands_in() {
 #[test]
 fn v16_a_finding_that_went_leaves_no_place() {
     let j = "{\"reason\":\"compiler-message\",\"message\":{\"message\":\"m\",\"code\":{\"code\":\"clippy::x\"},\"spans\":[{\"file_name\":\"a.rs\",\"line_start\":1,\"column_start\":1,\"is_primary\":true}]}}\n{\"reason\":\"build-finished\",\"success\":true}\n";
-    assert!(lists::lint(j, Some("1\tclippy::x\tm\n".into()), None));
-    assert!(!lists::lint(j, Some("2\tclippy::x\tm\n".into()), None));
-    assert!(!lists::lint(j, Some("1\tclippy::x\tm\n1\tclippy::y\tgone\n".into()), None));
+    assert!(lists::lint(j, Some("1\tclippy::x\tm\n".into()), None, &[]));
+    assert!(!lists::lint(j, Some("2\tclippy::x\tm\n".into()), None, &[]));
+    assert!(!lists::lint(j, Some("1\tclippy::x\tm\n1\tclippy::y\tgone\n".into()), None, &[]));
 }
 /// The class the check found, looked for on purpose: a program that still compiles because a name silently became something else.
 #[test]
@@ -641,4 +641,147 @@ fn c02_a_trait_from_outside_that_only_the_new_place_imports() {
     let r = run(&world(a, body, ""), &world(b, body, ""), "");
     assert!(r.contains("NOT LISTED  trait a::m std::io::Write"), "{r}");
     assert!(!r.contains("NOT LISTED  trait a::m std::collections"), "used by name, so compared by name:\n{r}");
+}
+
+// ---- the mends after the second check (the same README, "Second check"), for T5 above all ----
+
+const T5S: &str = "pub struct S { pub n: i32, pub k: Vec<u8> }\npub struct W { pub s: S, pub m: i32 }\n";
+fn one(t: String) -> Files {
+    vec![("a/src/lib.rs", t)]
+}
+#[test]
+fn w01_a_field_that_stays_behind() {
+    // `n` stays in W while S has it: one file writes the new one, another reads the old one.
+    let both = T5S.replace("pub m: i32", "pub m: i32, pub n: i32");
+    let set = |b: &str| format!("impl W {{ pub fn set(&mut self) {{ {b} = 7; }} }}\nmod other;\n");
+    let mk = |s: &str, b: &str, get: &str| vec![("a/src/lib.rs", format!("{s}{}", set(b))), ("a/src/other.rs", format!("use crate::W;\nimpl W {{ pub fn get(&self) -> i32 {{ {get} }} }}\n"))];
+    let r = run(&mk(&both, "self.n", "self.n"), &mk(&both, "self.s.n", "self.n"), "self-prefix s");
+    assert!(r.contains("NOT LISTED  unprefixed a/src/other.rs::W::get n"), "{r}");
+    // Read through another name than `self`: only the two places tell.
+    let get = "let w = self; w.n";
+    let r = run(&mk(&both, "self.n", get), &mk(&both, "self.s.n", get), "self-prefix s");
+    assert!(r.contains("NOT LISTED  two-places n in W and S"), "{r}");
+    // A field that is copied and not moved is said without the prefix too, also when `s` was there before (T5-b and later).
+    let r = run(&one(T5S.into()), &one(both.clone()), "");
+    assert!(r.contains("NOT LISTED  two-places n in W and S"), "{r}");
+    // Moved whole: nothing to say.
+    let old = "pub struct S { pub k: Vec<u8> }\npub struct W { pub s: S, pub m: i32, pub n: i32 }\n";
+    let r = run(&mk(old, "self.n", "self.n"), &mk(T5S, "self.s.n", "self.s.n"), "self-prefix s");
+    assert!(!r.contains("two-places") && !r.contains("unprefixed") && !r.contains("NOT LISTED  value"), "{r}");
+    // The prefix must be a field that holds a struct of ours.
+    let r = run(&one("impl W { fn f(&self) -> u8 { self.x } }\n".into()), &one("impl W { fn f(&self) -> u8 { self.s.x } }\n".into()), "self-prefix s");
+    assert!(r.contains("RED  self-prefix s: no struct has a field `s`"), "{r}");
+}
+#[test]
+fn w02_a_start_value_that_changes_on_the_way() {
+    let old = |n: &str| one(format!("struct S {{ k: M<u8, u8> }}\nstruct W {{ s: S, n: i32, m: i32 }}\nimpl W {{ fn new() -> W {{ W {{ n: {n}, m: 2, s: S {{ k: M::<u8, u8>::new() }} }} }} }}\n"));
+    let new = |n: &str, m: &str, t: &str| one(format!("struct S {{ k: M<u8, u8>, n: {t} }}\nstruct W {{ s: S, m: i32 }}\nimpl W {{ fn new() -> W {{ W {{ m: {m}, s: S {{ k: M::<u8, u8>::new(), n: {n} }} }} }} }}\n"));
+    let v = "NOT LISTED  value a/src/lib.rs::";
+    assert!(!run(&old("1"), &new("1", "2", "i32"), "").contains(v));
+    let r = run(&old("1"), &new("0", "2", "i32"), "");
+    assert!(r.contains(&format!("{v}W::new n: 1 => 0")), "{r}");
+    let r = run(&old("1"), &new("1", "3", "i32"), "");
+    assert!(r.contains(&format!("{v}W::new m: 2 => 3")), "{r}");
+    let r = run(&old("1"), &new("1", "2", "i64"), "");
+    assert!(r.contains(&format!("{v}W n: i32 => i64 in a/src/lib.rs::S")), "{r}");
+    // Two fields that exchange their values, and a value with a comma in it.
+    let two = |a: &str, b: &str| one(format!("impl W {{ fn new() -> W {{ W {{ p: {a}, q: {b} }} }} }}\n"));
+    let r = run(&two("f(1, 2)", "1"), &two("f(1, 3)", "1"), "");
+    assert!(r.contains(&format!("{v}W::new p: f ( 1 , 2 ) => f ( 1 , 3 )")), "{r}");
+    let r = run(&two("5", "6"), &two("6", "5"), "");
+    assert!(r.contains(&format!("{v}W::new p: 5 => 6")) && r.contains(&format!("{v}W::new q: 6 => 5")), "{r}");
+    // The start values go into a function of their own; one is forgotten and left to a base.
+    let r = run(
+        &old("1"),
+        &one("struct S { k: M<u8, u8>, n: i32 }\nstruct W { s: S, m: i32 }\nimpl W { fn new() -> W { W { m: 2, s: S::start() } } }\nimpl S { fn start() -> S { S { n: 4, k: M::<u8, u8>::new() } } }\n".into()),
+        "",
+    );
+    assert!(r.contains(&format!("{v}W::new n: 1 => 4 in a/src/lib.rs::S::start")) && !r.contains("k: M"), "{r}");
+    let r = run(&two("5", "6"), &one("impl W { fn new() -> W { W { p: 5, ..D::new() } } }\n".into()), "");
+    assert!(r.contains(&format!("{v}W::new q: 6 => (gone)")) && r.contains(&format!("{v}W::new ..: (new) => D::new ( )")), "{r}");
+}
+#[test]
+fn w03_an_edited_line_holds_for_one_text_only() {
+    let e = |q: u8, r: u8| one(format!("pub fn f() -> i32 {{ let q = {q}; let r = {r}; q * 0 + r }}\n"));
+    let r = run(&e(1, 2), &e(5, 2), "");
+    let line = r.lines().find_map(|l| l.strip_prefix("NOT LISTED  ")).unwrap().to_string();
+    assert!(run(&e(1, 2), &e(5, 2), &line).starts_with("GREEN"));
+    let r = run(&e(1, 2), &e(1, 3), &line);
+    assert!(r.contains("NOT LISTED  edited a/src/lib.rs::f 1 difference"), "{r}");
+}
+#[test]
+fn w04_a_helper_that_changes_its_type() {
+    let t = |wn: &str| format!("pub struct S {{ pub n: i32 }}\nimpl S {{ pub fn cap(&self) -> i32 {{ 9 }} pub const K: i32 = 9; }}\npub struct W {{ pub s: S{wn} }}\nimpl W {{ pub fn cap(&self) -> i32 {{ 1 }} pub const K: i32 = 1; }}\n");
+    let go = |body: &str, wn: &str| run(&one(format!("{}impl W {{ pub fn run(&self) -> i32 {{ {body} }} }}\n", t(wn))), &one(format!("{}impl S {{ pub fn run(&self) -> i32 {{ {body} }} }}\n", t(wn))), "");
+    for (body, wn, x) in [("self.cap()", "", "cap()"), ("Self::cap(self)", "", "cap"), ("Self::K", "", "K"), ("self.n", ", pub n: i32", "n")] {
+        let r = go(body, wn);
+        assert!(r.contains(&format!("NOT LISTED  othertype a/src/lib.rs::S::run {x}")), "{body}:\n{r}");
+    }
+    // Both move: the same helper as before.
+    let r = run(
+        &one("struct S;\nstruct W { s: S }\nimpl W { fn cap(&self) -> i32 { 1 } fn run(&self) -> i32 { self.cap() } }\n".into()),
+        &one("struct S;\nstruct W { s: S }\nimpl S { fn cap(&self) -> i32 { 1 } fn run(&self) -> i32 { self.cap() } }\n".into()),
+        "",
+    );
+    assert!(!r.contains("othertype"), "{r}");
+    // It leaves a type whose trait has a method of that name: a forgotten caller lands there.
+    let r = run(
+        &one("struct S;\nstruct W;\nimpl std::io::Read for W { fn read(&self) -> i32 { 70 } }\nimpl W { fn read(&self) -> i32 { 1 } }\n".into()),
+        &one("struct S;\nstruct W;\nimpl std::io::Read for W { fn read(&self) -> i32 { 70 } }\nimpl S { fn read(&self) -> i32 { 1 } }\n".into()),
+        "",
+    );
+    assert!(r.contains("NOT LISTED  othertype a/src/lib.rs::S::read leaves-W-with-a-trait's"), "{r}");
+}
+#[test]
+fn w05_an_included_file_under_another_module() {
+    let inc = |x: bool| {
+        let p = "#[path = \"../../src/m.rs\"] mod m;";
+        format!("mod x {{ pub fn helper() -> u8 {{ 1 }} {} }}\nmod y {{ pub fn helper() -> u8 {{ 5 }} {} }}\n", if x { p } else { "" }, if x { "" } else { p })
+    };
+    let f = |x| vec![("a/src/lib.rs", "mod m;\nfn helper() -> u8 { 1 }\n".into()), ("a/src/m.rs", "pub fn f() -> u8 { super::helper() }\n".into()), ("a/tests/t.rs", inc(x))];
+    let r = run(&f(true), &f(false), "");
+    assert!(r.contains("NOT LISTED  meaning super::helper() a/tests/t.rs::x::helper => a/tests/t.rs::y::helper"), "{r}");
+}
+#[test]
+fn w06_an_outside_trait_that_is_named_elsewhere_or_gone() {
+    let body = "fn p(v: X) { write!(v, \"x\"); }";
+    let near = "use std::io::Write;\npub fn other(_: &mut dyn Write) {}\n";
+    let old = vec![("a/src/lib.rs", format!("mod m;\nuse std::fmt::Write;\n{body}\n")), ("a/src/m.rs", near.to_string())];
+    let r = run(&old, &vec![("a/src/lib.rs", "mod m;\n".into()), ("a/src/m.rs", format!("{near}{body}\n"))], "");
+    assert!(r.contains("NOT LISTED  trait a::m std::io::Write"), "{r}");
+    let body = "fn p(v: X) { v.write_str(\"x\"); }";
+    let r = run(&world("use std::fmt::Write;", body, ""), &world("", body, ""), "");
+    assert!(r.contains("NOT LISTED  trait a::m - std::fmt::Write"), "{r}");
+}
+#[test]
+fn w07_a_crate_that_runs_no_tests_and_other_small_things_of_a_manifest() {
+    let mk = |t: &str| vec![("a/src/lib.rs", "pub fn p() -> X { std::env::var(\"CARGO_PKG_NAME\") }\n".to_string()), ("a/Cargo.toml", format!("[package]\n{t}"))];
+    let tree = |f: &Files| Tree::build(f.iter().map(|(p, t)| (format!("{CRATES}{p}"), t.clone())).collect());
+    let go = |t: &str| {
+        let l = List::default();
+        let mut r = compare(&tree(&mk("")), &tree(&mk(t)), &l, &[]);
+        r.close(&l, |_| true);
+        r.text
+    };
+    assert!(go("[lib]\ntest = false\n").contains("NOT LISTED  notests a"));
+    assert!(go("[features]\ndefault = [\"serde_json/preserve_order\"]\n").contains("NOT LISTED  depfeatures serde_json none => preserve_order"));
+    let r = run(&vec![("a/src/lib.rs", "pub fn p() -> X { std::env::var(\"CARGO_PKG_NAME\") }\n".into())], &vec![("b/src/lib.rs", "pub fn p() -> X { std::env::var(\"CARGO_PKG_NAME\") }\n".into())], "");
+    assert!(r.contains("NOT LISTED  place b/src/lib.rs::p env(CARGO_PKG_NAME)"), "{r}");
+}
+#[test]
+fn w08_the_lint_list_takes_nothing_new_in_unasked() {
+    let j = |m: &[&str]| {
+        let mut t: String = m.iter().map(|m| format!("{{\"reason\":\"compiler-message\",\"message\":{{\"level\":\"warning\",\"message\":\"{m}\",\"code\":{{\"code\":\"clippy::x\"}},\"spans\":[{{\"is_primary\":true,\"file_name\":\"f.rs\",\"line_start\":1,\"column_start\":1}}]}}}}\n")).collect();
+        t += "{\"reason\":\"build-finished\",\"success\":true}\n";
+        t
+    };
+    let p = std::env::temp_dir().join(format!("move_check_w08_{}.tsv", std::process::id()));
+    let go = |t: &str, new: &[&str]| lists::lint(t, None, Some(p.to_str().unwrap().into()), &new.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+    let lines = || std::fs::read_to_string(&p).unwrap().lines().filter(|l| !l.starts_with('#')).count();
+    assert!(go(&j(&["m", "k"]), &[]) && lines() == 2, "the first list is written as it is");
+    assert!(go(&j(&["m"]), &[]) && lines() == 1, "one fewer needs no word");
+    assert!(!go(&j(&["m", "n"]), &[]) && lines() == 1, "one more is refused, and the list stands as it was");
+    assert!(!go(&j(&["m"]), &["clippy::x: n"]), "a name for nothing");
+    assert!(go(&j(&["m", "n"]), &["clippy::x: n"]) && lines() == 2);
+    std::fs::remove_file(&p).unwrap();
 }

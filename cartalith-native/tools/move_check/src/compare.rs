@@ -13,10 +13,10 @@ pub struct List {
 }
 impl List {
     pub fn read(text: &str) -> Result<List, String> {
-        const WORDS: [&str; 25] = [
+        const WORDS: [&str; 29] = [
             "deleted", "added", "edited", "doc", "name", "glob", "place", "static", "static-twice", "cfg", "feature", "home", "file",
             "meaning", "test", "testcopies", "visibility", "notcompiled", "edition", "rewritten",
-            "unprefixed", "profile", "depfeatures", "testprogram", "trait",
+            "unprefixed", "profile", "depfeatures", "testprogram", "trait", "value", "othertype", "two-places", "notests",
         ];
         let mut l = List::default();
         for (n, line) in text.lines().enumerate() {
@@ -43,6 +43,16 @@ impl List {
         l.maps.sort_by_key(|m| std::cmp::Reverse(m.0.len()));
         Ok(l)
     }
+    /// The path after the step, and which `map` line says so.
+    pub fn mapped(&self, segs: &[String]) -> Option<(usize, Vec<String>)> {
+        // A single word is never mapped: it may be a local of the same name as the module.
+        self.maps.iter().enumerate().find(|(_, (a, _))| segs.len() > 1 && segs.starts_with(a)).map(|(k, (a, b))| (k, [&b[..], &segs[a.len()..]].concat()))
+    }
+}
+
+/// FNV-1a: eight characters that stand for a text too long for a list line. The same in every build, unlike the standard hasher.
+pub fn fnv(s: &str) -> String {
+    format!("{:08x}", s.bytes().fold(0x811c_9dc5u32, |h, b| (h ^ b as u32).wrapping_mul(0x0100_0193)))
 }
 
 #[derive(Default)]
@@ -56,7 +66,7 @@ pub struct Report {
     pub text: String,
 }
 impl Report {
-    fn need(&mut self, line: String) {
+    pub fn need(&mut self, line: String) {
         *self.needs.entry(line).or_default() += 1;
     }
     /// Settles the needs against the list. True: green.
@@ -65,7 +75,7 @@ impl Report {
         let mut missing = vec![];
         for (n, c) in &self.needs {
             // Items that share one id (twins under opposite cfgs) are counted, so that one entry cannot hide a second.
-            let counted = ["deleted", "added", "edited", "rewritten", "static", "static-twice", "doc", "place", "visibility", "meaning", "unprefixed"].contains(&n.split(' ').next().unwrap());
+            let counted = ["deleted", "added", "edited", "rewritten", "static", "static-twice", "doc", "place", "visibility", "meaning", "unprefixed", "value", "othertype"].contains(&n.split(' ').next().unwrap());
             let line = if counted && *c > 1 { format!("{n} x{c}") } else { n.clone() };
             // `file cartalith-native/docs/evidence/x/*` covers an evidence folder; nothing else takes a star.
             let star = list.lines.iter().find(|l| {
@@ -95,10 +105,6 @@ struct Align<'a> {
     list: &'a List,
 }
 impl Align<'_> {
-    fn mapped(&self, segs: &[String]) -> Option<(usize, Vec<String>)> {
-        // A single word is never mapped: it may be a local of the same name as the module.
-        self.list.maps.iter().enumerate().find(|(_, (a, _))| segs.len() > 1 && segs.starts_with(a)).map(|(k, (a, b))| (k, [&b[..], &segs[a.len()..]].concat()))
-    }
     /// Ok: the same tokens but for mapped paths (the maps used are returned). Err: the first difference.
     fn tokens(&self, a: &Item, b: &Item) -> Result<Vec<usize>, String> {
         let dot = Tok::S(".".into());
@@ -108,7 +114,7 @@ impl Align<'_> {
             let (x, y) = (&a.toks[i], &b.toks[j]);
             if x != y {
                 let ok = match (x, y) {
-                    (Tok::P { segs: s, bang: g, look: l }, Tok::P { segs: t, bang: h, look: m }) if g == h && l == m => match self.mapped(s) {
+                    (Tok::P { segs: s, bang: g, look: l }, Tok::P { segs: t, bang: h, look: m }) if g == h && l == m => match self.list.mapped(s) {
                         Some((k, v)) if v == *t => {
                             used.push(k);
                             true
@@ -142,7 +148,7 @@ impl Align<'_> {
     fn same(&self, x: &Tok, y: &Tok) -> bool {
         x == y
             || match (x, y) {
-                (Tok::P { segs: s, bang: g, look: l }, Tok::P { segs: t, bang: h, look: m }) => g == h && l == m && self.mapped(s).is_some_and(|(_, v)| v == *t),
+                (Tok::P { segs: s, bang: g, look: l }, Tok::P { segs: t, bang: h, look: m }) => g == h && l == m && self.list.mapped(s).is_some_and(|(_, v)| v == *t),
                 _ => false,
             }
     }
@@ -316,6 +322,7 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
     let hit: HashSet<usize> = to.iter().flatten().copied().collect();
     let mut used_maps = vec![0; list.maps.len()];
     let mut prefixed = 0;
+    let mut edits: Vec<(usize, usize)> = vec![];
     let (mut same, mut edited) = (0, 0);
     let mut moves: BTreeMap<(String, String), usize> = BTreeMap::new();
 
@@ -384,14 +391,15 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
             }
             Err(e) => {
                 edited += 1;
+                edits.push((k, n));
                 let head = format!("{id} (line {}, was {}:{})", b.line, old.id(k), a.line);
                 if let Some((pairs, diffs)) = al.diff(a, b) {
-                    // The number is part of the line: a later edit in the same item does not fit behind it.
-                    rep.need(format!("edited {id} {} difference{}", diffs.len(), if diffs.len() == 1 { "" } else { "s" }));
+                    // The number and the sum over the differences are part of the line: no other edit fits behind it.
+                    rep.need(format!("edited {id} {} difference{} {}", diffs.len(), if diffs.len() == 1 { "" } else { "s" }, fnv(&diffs.join("\n"))));
                     rep.info.extend(diffs.iter().map(|d| format!("edited {head}: {d}")));
                     for &(i, j) in &pairs {
                         if let (Tok::P { segs, .. }, true) = (&a.toks[i], a.toks[i] != b.toks[j])
-                            && let Some((m, _)) = al.mapped(segs)
+                            && let Some((m, _)) = list.mapped(segs)
                         {
                             used_maps[m] += 1;
                         }
@@ -447,6 +455,13 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
             if let Some(y) = b.homes.iter().find(|y| new.module_name(y.module) == old.module_name(x.module))
                 && !std::ptr::eq(x, ha)
             {
+                homes.push((x, y));
+            }
+        }
+        // A program that compiles the file before and after, under another module: `super::` leads somewhere else there.
+        for x in a.homes.iter().filter(|x| x.target != ha.target && !homes.iter().any(|h| std::ptr::eq(h.0, *x))).collect::<Vec<_>>() {
+            let file = &old.targets[x.target].file;
+            if let Some(y) = b.homes.iter().find(|y| new.targets[y.target].file == *file && !std::ptr::eq(*y, hb) && !homes.iter().any(|h| std::ptr::eq(h.1, *y))) {
                 homes.push((x, y));
             }
         }
@@ -590,26 +605,9 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
             }
         }
     }
-    // `self-prefix`: a field that is read through the new one somewhere is read so everywhere in that type.
-    if let Some(p) = &list.self_prefix {
-        let ty = |i: &Item| format!("{} {} {}", i.file, i.inner.join("::"), i.name.rsplit_once("::").map_or("", |x| x.0).trim_start_matches('<').split("_for_").last().unwrap().trim_end_matches('>'));
-        let reads = |i: &Item| -> Vec<(bool, String)> {
-            let s = |k: usize| if let Some(Tok::S(s)) = i.toks.get(k) { s.as_str() } else { "" };
-            (0..i.toks.len())
-                .filter(|&k| s(k) == "self" && s(k + 1) == ".")
-                .map(|k| if s(k + 2) == p && s(k + 3) == "." { (true, k + 4) } else { (false, k + 2) })
-                .map(|(y, k)| (y, format!("{}{}", s(k), if s(k + 1) == "(" { "()" } else { "" })))
-                .collect()
-        };
-        let through: HashSet<(String, String)> = new.items.iter().flat_map(|i| reads(i).into_iter().filter(|r| r.0).map(|r| (ty(i), r.1)).collect::<Vec<_>>()).collect();
-        for (n, i) in new.items.iter().enumerate() {
-            for (y, name) in reads(i) {
-                if !y && through.contains(&(ty(i), name.clone())) {
-                    rep.need(format!("unprefixed {} {name}", new.id(n)));
-                }
-            }
-        }
-    }
+    crate::state::start_values(old, new, list, &to, &edits, &mut rep);
+    crate::state::other_types(old, new, &to, &mut rep);
+    crate::state::two_places(old, new, list, &mut rep);
     // Features unify: what one manifest switches on is on for the whole build.
     let on = |t: &Tree| {
         let mut m: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
@@ -626,11 +624,23 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
                     e.extend(l.split(']').next().unwrap().split(',').map(|x| x.trim_matches('"').to_string()).filter(|x| !x.is_empty()));
                 }
             }
+            // `[features] default = ["x/y"]` switches `y` of `x` on as well.
+            let own = text.split("\n[").filter(|s| s.trim_start_matches('[').starts_with("features]")).flat_map(|s| s.split('"').skip(1).step_by(2));
+            for (d, y) in own.filter_map(|w| w.split_once('/')) {
+                m.entry(d.trim_end_matches('?').into()).or_default().insert(y.into());
+            }
         }
         m.retain(|_, s| !s.is_empty());
         m
     };
     let (fa, fb) = (on(old), on(new));
+    // A crate that no longer runs its tests, or never did.
+    for (f, text) in new.files.iter().filter(|(f, _)| f.ends_with("/Cargo.toml") && *f != ROOT) {
+        let off = |t: &str| t.lines().map(|l| l.split('#').next().unwrap().replace(' ', "")).filter(|l| ["test=false", "harness=false", "autotests=false", "doctest=false"].contains(&l.trim())).count();
+        if off(text) > old.files.get(f).map_or(0, |t| off(t)) {
+            rep.need(format!("notests {}", crate_of(f)));
+        }
+    }
     for d in fa.keys().chain(fb.keys()).collect::<BTreeSet<_>>() {
         let j = |s: Option<&BTreeSet<String>>| s.map_or("none".into(), |s| s.iter().cloned().collect::<Vec<_>>().join(","));
         if fa.get(d) != fb.get(d) {
@@ -667,12 +677,29 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
         }
     }
     // An import from outside that no item there names is a trait at work: `write!` means `io::Write` now and meant `fmt::Write`.
+    // The names of the standard traits that have methods are taken for one although an item there names them.
+    const TRAITS: [&str; 12] = ["Write", "Read", "BufRead", "Seek", "Hash", "Hasher", "BuildHasher", "FromStr", "Borrow", "BorrowMut", "Any", "Error"];
+    let silent = |t: &Tree, m: usize, path: &str, alias: &str, mine: &dyn Fn(usize) -> bool| {
+        let sure = TRAITS.contains(&path.rsplit("::").next().unwrap());
+        !t.items.iter().enumerate().any(|(k, i)| (!sure || mine(k)) && i.homes.iter().any(|h| h.module == m) && i.toks.iter().any(|t| matches!(t, Tok::P { segs, .. } if segs[0] == alias)))
+    };
     for (o, m) in places {
-        let was: BTreeSet<String> = old.imports_from_outside(o).into_iter().map(|x| x.0).collect();
-        for (path, alias) in new.imports_from_outside(m).into_iter().filter(|x| !was.contains(&x.0)) {
-            let named = new.items.iter().any(|i| i.homes.iter().any(|h| h.module == m) && i.toks.iter().any(|t| matches!(t, Tok::P { segs, .. } if segs[0] == alias)));
-            if !named {
+        let (was, now) = (old.imports_from_outside(o), new.imports_from_outside(m));
+        let without = |x: &BTreeSet<(String, String)>, y: &BTreeSet<(String, String)>| x.iter().filter(|x| !y.iter().any(|y| x.0 == y.0)).cloned().collect::<Vec<_>>();
+        // Only what came here from there, and calls something that a trait could give.
+        let came = |n: usize| from[n].is_some_and(|k| old.first_home(k).is_some_and(|h| h.module == o)) && new.first_home(n).is_some_and(|h| h.module == m);
+        let calls = |i: &Item| i.toks.windows(3).any(|w| matches!(w, [Tok::S(d), _, Tok::S(p)] if d == "." && (p == "(" || p == "::"))) || i.toks.iter().any(|t| matches!(t, Tok::P { segs, bang: true, .. } if segs.last().unwrap().starts_with("write")));
+        for (path, alias) in without(&now, &was) {
+            if silent(new, m, &path, &alias, &came) {
                 lost.insert(format!("trait {} {path}", new.module_name(m)));
+            }
+        }
+        if !(0..new.items.len()).any(|n| came(n) && calls(&new.items[n])) {
+            continue;
+        }
+        for (path, alias) in without(&was, &now) {
+            if silent(old, o, &path, &alias, &|k| to[k].is_some_and(came)) {
+                lost.insert(format!("trait {} - {path}", new.module_name(m)));
             }
         }
     }
@@ -825,6 +852,8 @@ fn place_words(t: &Tree, it: &Item, h: &crate::tree::Home, caller: usize) -> Vec
             if named && !(after(3) == "target" && after(4) == ":") {
                 out.push(format!("{}!-without-target", segs.join("::")));
             }
+        } else if ["var", "var_os"].contains(&last) && after(1) == "(" && after(2).starts_with("\"CARGO_") {
+            out.push(format!("env({})", after(2).trim_matches('"')));
         } else if last == "type_name" || last == "type_name_of_val" || (last == "caller" && segs.len() > 1) {
             out.push(last.into());
         } else if last == "feature" && after(1) == "=" {

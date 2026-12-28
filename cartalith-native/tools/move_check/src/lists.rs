@@ -163,7 +163,8 @@ fn findings(json: &str) -> Result<BTreeMap<(String, String), BTreeSet<String>>, 
     if out.is_empty() { Err("clippy reported nothing at all; the committed list is not empty".into()) } else { Ok(out) }
 }
 
-pub fn lint(json: &str, against: Option<String>, write: Option<String>) -> bool {
+/// `write`: where the list goes. What it would take in anew, against the list that stands there, must be named in `new`.
+pub fn lint(json: &str, against: Option<String>, write: Option<String>, new: &[String]) -> bool {
     let f = match findings(json) {
         Ok(f) => f,
         Err(e) => {
@@ -173,6 +174,32 @@ pub fn lint(json: &str, against: Option<String>, write: Option<String>) -> bool 
     };
     println!("note  {} findings, {} different", f.values().map(BTreeSet::len).sum::<usize>(), f.len());
     if let Some(p) = write {
+        let have = match std::fs::read_to_string(&p).map_or(Ok(BTreeMap::new()), |t| list_of(&t)) {
+            Ok(h) => h,
+            Err(e) => {
+                println!("RED  {e}");
+                return false;
+            }
+        };
+        let mut left: Vec<&String> = new.iter().collect();
+        let mut ok = true;
+        for (k, places) in f.iter().filter(|(k, p)| !have.is_empty() && p.len() > *have.get(k).unwrap_or(&0)) {
+            let name = format!("{}: {}", k.0, k.1);
+            if new.contains(&name) {
+                left.retain(|l| **l != name);
+            } else {
+                ok = false;
+                println!("RED  new, {} for {}: {name}; at {}", places.len(), have.get(k).unwrap_or(&0), places.iter().cloned().collect::<Vec<_>>().join(", "));
+            }
+        }
+        for l in left {
+            ok = false;
+            println!("RED  --new names what is not new: {l}");
+        }
+        if !ok {
+            println!("note  not written. A finding the step means to leave: --new \"<lint>: <message>\"");
+            return false;
+        }
         let mut t = String::from("# clippy's findings for GT-lint: count, lint, message. Written by tools/move_check `lint --write`; see REFACTOR_PLAN.md GT-lint.\n");
         f.iter().for_each(|((l, m), p)| t += &format!("{}\t{l}\t{m}\n", p.len()));
         std::fs::write(p, t).unwrap();
@@ -182,15 +209,13 @@ pub fn lint(json: &str, against: Option<String>, write: Option<String>) -> bool 
         println!("RED  say --against or --write");
         return false;
     };
-    let mut have: BTreeMap<(String, String), usize> = BTreeMap::new();
-    for l in old.lines().map(|l| l.trim_end_matches('\r')).filter(|l| !l.starts_with('#') && !l.is_empty()) {
-        let p: Vec<&str> = l.splitn(3, '\t').collect();
-        let (Some(Ok(n)), 3) = (p.first().map(|n| n.parse()), p.len()) else {
-            println!("RED  bad line in the list: {l}");
+    let have = match list_of(&old) {
+        Ok(h) => h,
+        Err(e) => {
+            println!("RED  {e}");
             return false;
-        };
-        have.insert((p[1].into(), p[2].into()), n);
-    }
+        }
+    };
     let mut ok = true;
     for (k, places) in &f {
         let n = *have.get(k).unwrap_or(&0);
@@ -208,4 +233,14 @@ pub fn lint(json: &str, against: Option<String>, write: Option<String>) -> bool 
         }
     }
     ok
+}
+/// The committed list: how often each lint says each message.
+fn list_of(text: &str) -> Result<BTreeMap<(String, String), usize>, String> {
+    let mut have = BTreeMap::new();
+    for l in text.lines().map(|l| l.trim_end_matches('\r')).filter(|l| !l.starts_with('#') && !l.is_empty()) {
+        let p: Vec<&str> = l.splitn(3, '\t').collect();
+        let (Some(Ok(n)), 3) = (p.first().map(|n| n.parse()), p.len()) else { return Err(format!("bad line in the list: {l}")) };
+        have.insert((p[1].into(), p[2].into()), n);
+    }
+    Ok(have)
 }
