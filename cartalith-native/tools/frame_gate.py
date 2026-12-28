@@ -61,6 +61,7 @@ DEPENDENCIES
 """
 import argparse
 import collections
+import fnmatch
 import hashlib
 import json
 import pathlib
@@ -119,9 +120,6 @@ _VOLATILE = {
     "viewkeep": (re.compile(r"\d\.\d{3}(?= of pixels\))"), "<N>"),
     # `PASS  name  detail`: levels met, frames on which the drawn set changed, metres, MB and tiles follow the frame timing
     "view3d_quadtree": (re.compile(r"^(PASS  .*?  ).*$"), r"\1<measured>"),
-    # desktop x4 after the pan: 7315 or 39547 ink px from one build, the lower one captured before the markers were drawn (a 2 s
-    # wait gave 39547 in 3 of 3 runs, RR-2 record, 2026-12-28).  This one line only: the x1.6 and zoomed-out counts stay gated.
-    "plateframe": (re.compile(r"(at x4 the overlay draws ink inside the plate \()\d+"), r"\1<N>"),
 }
 # A summary line's counts are the number of checks, which the individual lines already gate.
 _SUMMARY = re.compile(r"RESULT|^\s*==\s*done|^\s*[A-Z]+\s+-{4}|\bchecks=|\bprobe(?: \[\w+\])?:\s*(?:PASS|FAIL|\d+ FAIL)")
@@ -219,6 +217,19 @@ def info_cells(maskdir):
     return {tuple(k.split(" ", 1)): v for k, v in json.loads(f.read_text(encoding="utf-8")).items()}
 
 
+# Frames a probe takes while the picture is meant to be moving (RR-2, 2026-12-28): reported, never failed, and left out of every
+# mask.  A mask is per frame size, so their differences would blind every other frame of that size.
+#   view3d_quadtree c_path_*: taken along a camera path as tiles arrive; c_path_12 had two pictures in 15 runs of one shell (S1-a1).
+MOVING_FRAMES = {("view3d_quadtree", "desktop"): ("c_path_*",),
+                 ## A reply mid-stream, or stopped mid-stream: how many words have arrived is the mock server's timing.
+                 **{("llmpanel", f): ("llm3_*_3_streaming*", "llm3_*_7_stopped*") for f in ("desktop", "tablet", "phone")}}
+
+
+def moving(probe, form, name):
+    """Whether this frame is one of `MOVING_FRAMES`."""
+    return any(fnmatch.fnmatchcase(name, g) for g in MOVING_FRAMES.get((probe, form), ()))
+
+
 def frame_mode(probe, form, name, info=INFO_CELLS):
     """Which pixel mode a frame is in (byte, masked, info or excluded).  Review 5a items 1 to 3 plus `INFO_CELLS`; change them here and nowhere else."""
     if probe == "viewerframe":
@@ -229,7 +240,7 @@ def frame_mode(probe, form, name, info=INFO_CELLS):
         return EXCLUDED
     if re.search(r"(?:^|[_\-.])x4(?:[_\-.]|$)", name):
         return EXCLUDED
-    return INFO if (probe, form) in info else MASKED
+    return INFO if (probe, form) in info or moving(probe, form, name) else MASKED
 
 
 def _decode(path):
@@ -339,7 +350,7 @@ def compare_dirs(probe, form, rd, nd, rl, nl, maskdir, diff_out=None, check_logs
         f.append(f"run folder missing: {nd}")
         return res
     info = info_cells(maskdir)
-    res["info_why"] = info.get((probe, form), "")
+    res["info_why"] = info.get((probe, form), "a frame taken in motion (MOVING_FRAMES)")
     ref_files = {p.name: p for p in rd.iterdir() if p.is_file() and p.name != "result.json"}
     run_files = {p.name: p for p in nd.iterdir() if p.is_file() and p.name != "result.json"}
     for name in sorted(set(ref_files) - set(run_files)):
@@ -631,7 +642,7 @@ def derive_masks(dirs, probe, form, dilate=1, pixels_only=False, thin_rows=24, p
     dirs = [pathlib.Path(d) for d in dirs]
     if len(dirs) < 2 or any(not d.is_dir() for d in dirs):
         return "mkmask needs two or more existing frame folders"
-    names = sorted(p.name for p in dirs[0].glob("*.png") if frame_mode(probe, form, p.name) in (MASKED, INFO))
+    names = sorted(p.name for p in dirs[0].glob("*.png") if frame_mode(probe, form, p.name) in (MASKED, INFO) and not moving(probe, form, p.name))
     if not names:
         return f"{probe} {form} has no masked-mode frames"
     acc = {}

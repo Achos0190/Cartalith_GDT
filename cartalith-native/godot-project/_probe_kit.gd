@@ -73,8 +73,57 @@ static func strip_zip_entries(src: String, dst: String, prefix: String) -> int:
 	return dropped
 
 
+## How long `steady` waits for the picture before it gives up and says so: far above what a tile or layer build takes, a bound
+## on a stuck state and not a tuning (a labelled judgement).
+const STEADY_MS := 20000
+
+## Readouts that differ between two runs of one build: what they read is the clock or the machine, not the app's state. Each is
+## rewritten to one value in the frame, so the gate still sees the readout's place, font and colour.
+const READOUTS := [
+	["(?<![\\w.])\\d[\\d\\x{202F},.]*(?=\\s?(?:ms|s)(?![A-Za-z]))", "1"],   ## stage, repaint, search and export durations
+	["\\b\\d{1,2}:\\d{2}(:\\d{2})?\\b", "12:00"],                        ## the phone's clock, saved-at times
+	["(127\\.0\\.0\\.1:)\\d+", "${1}1"],                                  ## the mock server's ephemeral port
+	["^\\d+(\\.\\d+)? GB$", "1.0 GB"],                                    ## the process memory in the top bar
+]
+
+
+## Awaited just before a saved frame (RR-2, 2026-12-28), so two runs of one build give one picture: dismisses the phone's timed
+## coach tips, waits until nothing is still arriving (`settle`; not during a generation, whose frame is meant to be mid-way),
+## reads the stale slot now instead of at its next one-second poll, and fixes the `READOUTS`. It also stops text carets
+## blinking. It rewrites text on screen, so never call it before a check that reads a readout's number. A wait that runs out
+## prints a FAIL line, as `settle` requires.
+static func steady(app: Node, bound_ms := STEADY_MS) -> void:
+	app.call("_dismiss_coach_tips")
+	if not app.bridge.generating:
+		var why := await settle(app, bound_ms)
+		if why != "":
+			print("  FAIL  the picture had settled before the frame (%s after %d ms)" % [why, bound_ms])
+	app.call("_dismiss_coach_tips")
+	app.refresh_staleness()
+	var rules := READOUTS.map(func(r): return [RegEx.create_from_string(r[0]), r[1]])
+	_fix_readouts(app.get_tree().root, rules)
+	## Two frames for the containers to re-sort round a changed width, then the drawn frame.
+	for _i in 2:
+		await app.get_tree().process_frame
+	await RenderingServer.frame_post_draw
+
+
+static func _fix_readouts(n: Node, rules: Array) -> void:
+	if n is LineEdit or n is TextEdit:
+		n.set("caret_blink", false)   ## a blinking caret is one column in one frame and not the next
+	if n is Label or n is Button or n is RichTextLabel or n is LineEdit:
+		var t := String(n.get("text"))
+		var s := t
+		for r in rules:
+			s = (r[0] as RegEx).sub(s, r[1], true)
+		if s != t:
+			n.set("text", s)
+	for c in n.get_children(true):
+		_fix_readouts(c, rules)
+
+
 ## Why a frame taken now would differ from one taken a little later, or "" when nothing on screen is still arriving. `app` is the
-## running shell (`shell/app.gd`). Four sources, three measured by the FX-12 triage (README rows f3, f7, g3) and the overlay's found
+## running shell (`shell/app.gd`). The first four sources, three measured by the FX-12 triage (README rows f3, f7, g3) and the overlay's found
 ## while repairing them:
 ##   * the busy overlay: visible while it blocks and through its closing fade (`busy_overlay.gd`, `FINISH_S`), a dark scrim whose
 ##     alpha depends on the frame;
@@ -87,11 +136,19 @@ static func strip_zip_entries(src: String, dst: String, prefix: String) -> int:
 static func unsettled(app: Node) -> String:
 	if app.busy_overlay != null and app.busy_overlay.visible:
 		return "the busy overlay is still visible"
+	## RR-2 (2026-12-28): the markers' background job (bank points, market table, the roads waiting on it) and the town plans
+	## land after the frame that asked for them.  (`plateframe`'s frames without pins were the overlay rebuild counted below.)
+	if app.bridge._market_polling:
+		return "the markers' job is running"
+	if app.viewport.overlay._urban_pending:
+		return "town plans are being built"
 	var pending: int = app.viewport.lod_pending()
 	if pending > 0:
 		return "%d map tiles are pending" % pending
 	var builds: int = app.viewport.overlay.pending_builds()
-	if builds > 0:
+	## Only while the overlay is on screen: a hidden one (3D on, or a probe's bare capture) never draws its queued chunks, so its
+	## build stays "under way" until it is shown again, and nothing of it is in the frame.
+	if builds > 0 and app.viewport.overlay.is_visible_in_tree():
 		return "%d overlay layers are being rebuilt" % builds
 	if app._phone_root != null:
 		for c in app._phone_root.get_children():

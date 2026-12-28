@@ -59,6 +59,7 @@ extends Node
 ## mutant runs).
 ## Result line: `RESULT checks=N fail=M`. Exit 0 all held, 1 a check failed,
 ## 2 could not run.
+const Kit := preload("res://_probe_kit.gd")
 
 const ARGS: Array[String] = ["--out", "--force-touch", "--grid", "--seed", "--tier", "--timing-only", "--legs", "--density"]
 const View3DGate := preload("res://shell/view3d_gate.gd")
@@ -204,6 +205,8 @@ func _frames(n: int) -> void:
 
 func _shot(name: String) -> Image:
 	await _frames(3)
+	if name != "":
+		await Kit.steady(app)
 	var img := get_viewport().get_texture().get_image()
 	if name != "":
 		img.save_png(_out.path_join(name))

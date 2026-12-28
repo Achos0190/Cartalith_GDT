@@ -33,7 +33,7 @@ ERROR: Couldn't open directory at path "C:/cw/rr_scratch/llmpanel_desktop/appdat
   ok    with the gate open, Send is enabled
   ok    the sent line names the request and the place's generated data: 'This will send: your request (18 characters), the generated world data for Sevjuniana (4409 characters: The place (11), '
   ok    ...and no named note's text
-  ok    status names the endpoint: 'http://127.0.0.1:60685 (this computer or network) · model mock-model ·'
+  ok    status names the endpoint: 'http://127.0.0.1:64961 (this computer or network) · model mock-model ·'
   ok    the picker lists the Vault's notes (3 rows)
   ok    picking a note reads it and remembers its hash
   ok    a PARTIAL reply was visible while the server was still sending (streamed, not buffered)
@@ -78,7 +78,7 @@ ERROR: Couldn't open directory at path "C:/cw/rr_scratch/llmpanel_desktop/appdat
   ok    hiding the window joined the worker
   ok    ...and closed the socket
   ok    Reset empties the counter line: 'Tokens: not reported yet · no cap'
-  ok    the status line says where the endpoint is: 'http://127.0.0.1:60685 (this computer or network) · model mock-model · key is read from th'
+  ok    the status line says where the endpoint is: 'http://127.0.0.1:64961 (this computer or network) · model mock-model · key is read from th'
   ok    Send is enabled on the Anthropic style
   ok    the Anthropic reply is shown: 'The river runs south.'
   ok    it went to /v1/messages with x-api-key
@@ -108,183 +108,183 @@ ERROR: Couldn't open directory at path "C:/cw/rr_scratch/llmpanel_desktop/appdat
   ok    cartalith_settings.cfg (1005 bytes) holds no key
   ok    the note holds no key
   ok    no label, button, tooltip or field in the window holds the key
-  ok    godot.log (8516 bytes) holds no key
+  ok    godot.log (8492 bytes) holds no key
   ok    a project was saved after the session
   ok    the archive opens
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
 ERROR: Could not open file within zip archive.
    at: read_file (modules/zip/zip_reader.cpp:101)
    GDScript backtrace (most recent call first):
-       [0] _ready (res://_llmpanel_probe.gd:689)
-       [1] _shot (res://_llmpanel_probe.gd:88)
-       [2] _settle (res://_llmpanel_probe.gd:65)
+       [0] _ready (res://_llmpanel_probe.gd:691)
+       [1] _shot (res://_llmpanel_probe.gd:90)
+       [2] steady (res://_probe_kit.gd:108)
   ok    none of the archive's 41 entries holds the key
   ok    no worker thread is live at the end
 RESULT: PASS (0 failed)
