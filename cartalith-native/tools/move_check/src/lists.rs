@@ -1,0 +1,175 @@
+//! The two comparisons that read a program's output instead of the source: test names, and clippy's findings.
+
+use crate::compare::List;
+use std::collections::{BTreeMap, BTreeSet};
+
+type Counts = BTreeMap<String, usize>;
+
+/// Reads `cargo test -- --list`. Every program must have printed its own total, and it must equal the names read:
+/// a build that broke off half way must not look like a short list.
+fn names(text: &str, what: &str) -> Result<Counts, String> {
+    let mut out = Counts::new();
+    let mut open: Option<(String, usize)> = None;
+    let mut programs = 0;
+    for l in text.lines() {
+        let t = l.trim();
+        if let Some(p) = t.strip_prefix("Running ").or(t.strip_prefix("Doc-tests ")) {
+            if let Some((p, _)) = open {
+                return Err(format!("{what}: {p} printed no total"));
+            }
+            open = Some((p.to_string(), 0));
+            programs += 1;
+        } else if let Some(n) = t.strip_suffix(": test") {
+            let o = open.as_mut().ok_or(format!("{what}: `{n}` stands under no program"))?;
+            o.1 += 1;
+            // A doc test is named by file and line; both change in a move. What stays is the item.
+            let n = match n.split_once(".rs - ") {
+                Some((_, d)) => format!("doctest {}", d.split(" (line").next().unwrap()),
+                None => n.to_string(),
+            };
+            *out.entry(n).or_default() += 1;
+        } else if t.ends_with("benchmarks") && t.contains(" test") {
+            let (p, n) = open.take().ok_or(format!("{what}: a total under no program"))?;
+            if t.split(' ').next() != Some(&n.to_string()) {
+                return Err(format!("{what}: {p}: read {n} names, it says `{t}`"));
+            }
+        } else if t.starts_with("error") {
+            return Err(format!("{what}: {t}"));
+        }
+    }
+    if let Some((p, _)) = open {
+        return Err(format!("{what}: {p} printed no total"));
+    }
+    println!("note  {what}: {} names, {} with copies, {programs} programs", out.len(), out.values().sum::<usize>());
+    if out.is_empty() { Err(format!("{what}: no test names")) } else { Ok(out) }
+}
+
+/// Applies the written renames. Returns the entries that renamed nothing as well.
+fn rename(c: Counts, list: &List) -> (Counts, BTreeSet<String>) {
+    let rules: Vec<(&str, &str, &str)> = list.lines.iter().filter_map(|l| l.strip_prefix("test ").and_then(|r| r.split_once(" => ")).map(|(a, b)| (l.as_str(), a, b))).collect();
+    let mut unused: BTreeSet<String> = list.lines.iter().filter(|l| l.starts_with("test ")).cloned().collect();
+    let mut out = Counts::new();
+    for (n, k) in c {
+        let to = rules.iter().find_map(|(l, a, b)| match (a.strip_suffix('*'), b.strip_suffix('*')) {
+            (Some(a), Some(b)) => n.strip_prefix(a).map(|r| (l, format!("{b}{r}"))),
+            _ => (n == *a).then(|| (l, b.to_string())),
+        });
+        let n = to.map_or(n, |(l, t)| {
+            unused.remove(*l);
+            t
+        });
+        *out.entry(n).or_default() += k;
+    }
+    (out, unused)
+}
+
+/// `t`: names before, names after, ignored before, ignored after.
+pub fn tests(t: &[String; 4], list: &List) -> bool {
+    let mut read = vec![];
+    for (x, w) in t.iter().zip(["parent", "step", "parent ignored", "step ignored"]) {
+        match names(x, w) {
+            Ok(n) => read.push(n),
+            Err(e) => {
+                println!("RED  {e}");
+                return false;
+            }
+        }
+    }
+    let [a, b, ia, ib]: [Counts; 4] = read.try_into().unwrap();
+    let mut red: Vec<String> = vec![];
+    for (all, ign, w) in [(&a, &ia, "parent"), (&b, &ib, "step")] {
+        red.extend(ign.iter().filter(|(n, k)| all.get(*n).unwrap_or(&0) < k).map(|(n, _)| format!("{w}: ignored test {n} is not among its names")));
+        if ign == all {
+            red.push(format!("{w}: every test is ignored: is that really the ignored list?"));
+        }
+    }
+    let ((a, unused), (ia, _)) = (rename(a, list), rename(ia, list));
+    red.extend(unused.iter().map(|l| format!("stale list entry: {l}")));
+    let mut copies: BTreeSet<&String> = list.lines.iter().filter(|l| l.starts_with("testcopies ")).collect();
+    for (n, k) in &a {
+        match *b.get(n).unwrap_or(&0) {
+            0 => red.push(format!("test lost: {n}")),
+            m if m == *k => {}
+            m => {
+                let l = format!("testcopies {n} {k} => {m}");
+                match list.lines.get(&l) {
+                    Some(l) => drop(copies.remove(l)),
+                    None => red.push(format!("not listed: {l}")),
+                }
+            }
+        }
+        let (x, y) = (ia.contains_key(n), ib.contains_key(n));
+        if x != y && b.contains_key(n) {
+            red.push(format!("test {} ignored: {n}", if y { "is now" } else { "is no longer" }));
+        }
+    }
+    red.extend(copies.iter().map(|l| format!("stale list entry: {l}")));
+    b.keys().filter(|n| !a.contains_key(*n)).for_each(|n| println!("note  new test: {n}{}", if ib.contains_key(n) { " (ignored)" } else { "" }));
+    red.iter().for_each(|l| println!("RED  {l}"));
+    red.is_empty()
+}
+
+/// Clippy's findings, counted by lint and message. Not by place: a move changes the file and the line of every one.
+fn findings(json: &str) -> Result<BTreeMap<(String, String), BTreeSet<String>>, String> {
+    let mut out: BTreeMap<(String, String), BTreeSet<String>> = BTreeMap::new();
+    let mut done = false;
+    for l in json.lines().filter(|l| l.starts_with('{')) {
+        let v: serde_json::Value = serde_json::from_str(l).map_err(|e| format!("bad json: {e}"))?;
+        if v["reason"] == "build-finished" {
+            done = v["success"] == true;
+        }
+        let m = &v["message"];
+        if v["reason"] != "compiler-message" || m["spans"].as_array().is_none_or(|s| s.is_empty()) {
+            continue;
+        }
+        let s = m["spans"].as_array().unwrap().iter().find(|s| s["is_primary"] == true).unwrap_or(&m["spans"][0]);
+        let place = format!("{}:{}:{}", s["file_name"].as_str().unwrap_or("?").replace('\\', "/"), s["line_start"], s["column_start"]);
+        let text = m["message"].as_str().unwrap_or("").replace(['\n', '\t'], " ");
+        out.entry((m["code"]["code"].as_str().unwrap_or("none").into(), text)).or_default().insert(place);
+    }
+    if !done {
+        return Err("clippy did not finish: no `build-finished` with success".into());
+    }
+    if out.is_empty() { Err("clippy reported nothing at all; the committed list is not empty".into()) } else { Ok(out) }
+}
+
+pub fn lint(json: &str, against: Option<String>, write: Option<String>) -> bool {
+    let f = match findings(json) {
+        Ok(f) => f,
+        Err(e) => {
+            println!("RED  {e}");
+            return false;
+        }
+    };
+    println!("note  {} findings, {} different", f.values().map(BTreeSet::len).sum::<usize>(), f.len());
+    if let Some(p) = write {
+        let mut t = String::from("# clippy's findings for GT-lint: count, lint, message. Written by tools/move_check `lint --write`; see REFACTOR_PLAN.md GT-lint.\n");
+        f.iter().for_each(|((l, m), p)| t += &format!("{}\t{l}\t{m}\n", p.len()));
+        std::fs::write(p, t).unwrap();
+        return true;
+    }
+    let Some(old) = against else {
+        println!("RED  say --against or --write");
+        return false;
+    };
+    let mut have: BTreeMap<(String, String), usize> = BTreeMap::new();
+    for l in old.lines().map(|l| l.trim_end_matches('\r')).filter(|l| !l.starts_with('#') && !l.is_empty()) {
+        let p: Vec<&str> = l.splitn(3, '\t').collect();
+        let (Some(Ok(n)), 3) = (p.first().map(|n| n.parse()), p.len()) else {
+            println!("RED  bad line in the list: {l}");
+            return false;
+        };
+        have.insert((p[1].into(), p[2].into()), n);
+    }
+    let mut ok = true;
+    for (k, places) in &f {
+        let n = *have.get(k).unwrap_or(&0);
+        if places.len() > n {
+            ok = false;
+            println!("RED  {} of {}: {} (the list has {n}); at {}", places.len(), k.0, k.1, places.iter().cloned().collect::<Vec<_>>().join(", "));
+        }
+    }
+    let gone: usize = have.iter().map(|(k, n)| n.saturating_sub(f.get(k).map_or(0, BTreeSet::len))).sum();
+    println!("note  {gone} findings of the list are gone");
+    ok
+}

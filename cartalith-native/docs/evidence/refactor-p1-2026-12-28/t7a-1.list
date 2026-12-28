@@ -1,0 +1,11 @@
+# Rehearsal T7-a, commit 1: `mod tests` of cartalith-civ/src/lib.rs to src/tests.rs.
+glob cartalith-civ::tests super                     # as it was
+name LAKE_DEPTH -> cartalith-civ/src/lib.rs::LAKE_DEPTH
+name MinHeap -> cartalith-civ/src/lib.rs::MinHeap
+name Mulberry32 -> cartalith-rng/src/lib.rs::Mulberry32
+name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies
+name civ_walk_way_cells -> cartalith-civ/src/lib.rs::civ_walk_way_cells
+name lake_cells -> cartalith-civ/src/tests.rs::lake_cells
+name names -> cartalith-civ/src/tests.rs::names
+name near -> cartalith-civ/src/tests.rs::near
+name territory_influence -> cartalith-civ/src/lib.rs::territory_influence

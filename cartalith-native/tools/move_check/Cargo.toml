@@ -1,0 +1,19 @@
+# The refactor's proof tool (REFACTOR_PLAN.md step P-1). Its own workspace, so nothing here enters the shipped crates,
+# their lock file or the crate-layering test. Versions are pinned to those already in cartalith-native/Cargo.lock.
+[package]
+name = "move_check"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace]
+
+[dependencies]
+proc-macro2 = { version = "=1.0.107", features = ["span-locations"] }
+quote = "=1.0.47"
+serde_json = "=1.0.157"
+syn = { version = "=2.0.119", features = ["full", "extra-traits", "visit"] }
+
+[profile.dev]
+opt-level = 2

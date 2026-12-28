@@ -1,0 +1,107 @@
+note  wider: cartalith-civ/src/journey.rs::JP_SURFACE_GAIN_ANIMAL: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_WHEEL_BLOCKED: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_SEASON_DAYS: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_REST_MIN_TRIP_DAYS: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_WINTER_CLOSED_TERRAIN: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_WINTER_CLOSED_BIOMES: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_WINTER_CLOSED_WATER: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_animal_terrain_override: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_biome_desert_like_and_best: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_BOTTLENECK_PENALTY: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_BOTTLENECK_MIN_SHARE: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_ship_mode_ok: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_terrain_water_mod: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_TRAIN_PACE_WAGON: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_TRAIN_PACE_CART: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_TRAIN_PACE_TRAVOIS: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_TRAIN_PACE_PACK: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_TRAIN_PACE_PORTER: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_RIG_SQUARE: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_RIG_FOREAFT: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_RIG_OARED: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_ship_rig: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_WEATHER_MODS: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_animal_weather_override: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_files_by_terrain: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_RANK_SPACING_M: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_ANIMAL_ROAD_M: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_VEHICLE_ROAD_M: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_COLUMN_FLOOR: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_COST_PER_TKM_LAND: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_COST_PER_TKM_RIVER: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_COST_PER_TKM_SEA: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_COST_WAGE_DAY: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_COST_CREW_DAY: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_COST_ANIMAL_DAY: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_COST_VEHICLE_DAY: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_COST_TOLL_PER_BORDER: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_COST_TRANSSHIP: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_season_mods: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_desert_animal_mod: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_seasonal_animal: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_grazing: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_foraging_mode: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_terrain_consumption: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_forage_terrain: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_route_lookup: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_mount_blocked: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_desert_water: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_CART_CAP: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_WAGON_CAP: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_TRAVOIS_CAP: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_SLED_CAP: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_CART_DRAFT: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_WAGON_DRAFT: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_SLED_DRAFT: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_DRAFT_FOOD: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_HUMAN_FOOD: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_HUMAN_PORTER: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_MOUNT_SADDLEBAG_FRAC: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::resolve_ship_stats: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::resolve_ship_stats_for: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::resolve_animal_stats: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::resolve_animal_terrain_mod: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_capped_resupply: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_DRINKING_FLOW_DIVISOR: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_DRINKING_COARSE_MAX: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_RESUPPLY_NEAR_MULT: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_RESTOCKS_ALL: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::ELEV_TO_CART: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_ship_rig_key: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_rig_neutral_span: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JpWorld<'a>::cell_km: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JpWorld<'a>::river_inputs: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JpWorld<'a>::wrap_dx: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JpPointInfo: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JpChunk: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_add_biome_km: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_derive_stages_core: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_current_label: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::jp_merge_chunk: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_TIMELINE_MAX_DAYS: Private to Crate
+note  wider: cartalith-civ/src/journey.rs::JP_TIMELINE_MAX_ENTRIES: Private to Crate
+note  comment lines new: 0
+note  moved 315: cartalith-native/crates/cartalith-civ/src/lib.rs  -> cartalith-native/crates/cartalith-civ/src/journey.rs 
+note  items: 28264 before, 28265 after; 28264 with equal tokens (315 moved), 0 edited (NOT proven by this tool)
+note  2 files changed, 0 of them .md (not judged)
+note  named as text: p1-t7a:cartalith-native/crates/cartalith-civ/src/garrison.rs:57:/// (`cartalith-civ/src/lib.rs`, golden-verified). This is its population
+note  named as text: p1-t7a:cartalith-native/crates/cartalith-civ/src/landmark.rs:1815:/// `build_resource_potentials`, `cartalith-civ/src/lib.rs`, and already
+note  named as text: p1-t7a:cartalith-native/crates/cartalith-civ/src/landmark.rs:3332:/// (`cartalith-civ/src/lib.rs`); since GF-6 it reads §2.3's strength `s`
+note  named as text: p1-t7a:cartalith-native/crates/cartalith-civ/src/landmark.rs:3791:/// `volc_th` is `0.35` (`cartalith-civ/src/lib.rs`), so a cell this pass calls
+note  named as text: p1-t7a:cartalith-native/crates/cartalith-civ/src/lib.rs:728:/// [`build_water_bodies`] (`git show c6de2a2:crates/cartalith-civ/src/lib.rs`)
+note  named as text: p1-t7a:cartalith-native/crates/cartalith-civ/src/lib.rs:814:/// c6de2a2:crates/cartalith-civ/src/lib.rs`): the single largest below-sea
+note  named as text: p1-t7a:cartalith-native/crates/cartalith-civ/src/tests.rs:2306:/// form was ported (`git show 7521c64:cartalith-native/crates/cartalith-civ/src/lib.rs`),
+note  named as text: p1-t7a:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_sea_routes.rs:14://! new costing has its own coverage in `cartalith-civ/src/lib.rs`'s
+note  named as text: p1-t7a:cartalith-native/crates/cartalith-godot/src/lib.rs:29961:/// `RESOURCE_KEYS`' own declaration order (`cartalith-civ/src/lib.rs`),
+note  named as text: p1-t7a:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:296:/// `(crate-relative path such as "cartalith-civ/src/lib.rs", its scan)` of every source file of one crate that is
+note  named as text: p1-t7a:cartalith-native/godot-project/_tracekeys_probe.gd:4:## calls in `cartalith-civ/src/lib.rs`, swept 2026-10-12) must have a `_TRACE_TERMS` row, so no leg's source cell
+note  named as text: p1-t7a:cartalith-native/godot-project/shell/journey_planner_view.gd:4799:## or reroute" -- `cartalith-civ/src/lib.rs`'s own `jp_calc_land_ex`):
+note  named as text: p1-t7a:cartalith-native/godot-project/shell/right_dock.gd:4513:##   `cartalith-civ/src/lib.rs` states the sentinel -- *"or `0` for
+note  named as text: p1-t7a:cartalith-native/godot-project/shell/right_dock.gd:4904:## negative)"* (`cartalith-civ/src/lib.rs`). So a full bar means "this axis is
+note  named as text: p1-t7a:cartalith-native/godot-project/shell/workspaces/civilization_workspace.gd:4208:## and the zero is faithful rather than missing -- `cartalith-civ/src/lib.rs`
+listed  added moddoc cartalith-civ/src/journey.rs::moddoc
+listed  glob cartalith-civ::journey super
+listed  name REACH_KM -> cartalith-civ/src/river_class.rs::REACH_KM
+listed  name civ_walk_way_cells -> cartalith-civ/src/journey.rs::civ_walk_way_cells
+listed  name slope_at -> cartalith-civ/src/lib.rs::slope_at
+GREEN
