@@ -1,0 +1,248 @@
+h00	control: `.scale()` from the other trait
+    prints '4.0' -> '10.0'
+    move_check: NOT GREEN
+    NOT LISTED  meaning .scale() a/src/near.rs::Scale => a/src/far.rs::Scale
+    note  another meaning: `.scale()` in a/src/m.rs::f (written .scale()): a/src/near.rs::Scale became a/src/far.rs::Scale
+
+h01	const pattern `Some(LIMIT)` whose import is missing: a binding that always matches
+    prints 'false' -> 'true'
+    move_check: NOT GREEN
+    NOT LISTED  meaning LIMIT a/src/near.rs::LIMIT => nothing-of-ours
+    note  another meaning: `LIMIT` in a/src/m.rs::f (written LIMIT): a/src/near.rs::LIMIT became nothing-of-ours
+    rustc warning: unused variable: `LIMIT`
+    rustc warning: variable `LIMIT` should have a snake case name
+
+h02	`X if` arm: single const arm becomes catch-all
+    prints '"other"' -> '"limit"'
+    move_check: NOT GREEN
+    NOT LISTED  meaning LIMIT a/src/near.rs::LIMIT => nothing-of-ours
+    note  another meaning: `LIMIT` in a/src/m.rs::f (written LIMIT): a/src/near.rs::LIMIT became nothing-of-ours
+    rustc warning: unreachable pattern
+    rustc warning: unused variable: `LIMIT`
+    rustc warning: variable `LIMIT` should have a snake case name
+
+h03	a name both bound and called, now from a glob of std
+    prints '102' -> '2'
+    move_check: NOT GREEN
+    NOT LISTED  glob a::m std::cmp
+    NOT LISTED  meaning max a/src/near.rs::max => std::cmp::*
+    NOT LISTED  meaning max() a/src/near.rs::max => std::cmp::*
+    note  another meaning: `max` in a/src/m.rs::f (written max): a/src/near.rs::max became std::cmp::*
+    note  another meaning: `max()` in a/src/m.rs::f (written max()): a/src/near.rs::max became std::cmp::*
+
+h04	trait function called by path, `f64::scale(x)`
+    prints '4.0' -> '10.0'
+    move_check: NOT GREEN
+    NOT LISTED  meaning .scale() a/src/near.rs::Scale => a/src/far.rs::Scale
+    note  another meaning: `.scale()` in a/src/m.rs::f (written .scale()): a/src/near.rs::Scale became a/src/far.rs::Scale
+
+h05	trait method called inside a macro's body
+    prints '4.0' -> '10.0'
+    move_check: NOT GREEN
+    NOT LISTED  meaning .scale() a/src/near.rs::Scale => a/src/far.rs::Scale
+    note  another meaning: `.scale()` in a/src/m.rs::f (written .scale()): a/src/near.rs::Scale became a/src/far.rs::Scale
+
+h06	a nested function in one block hides the outer name used in another
+    prints '3.0' -> '11.0'
+    move_check: NOT GREEN
+    NOT LISTED  meaning lerp() (inside)_lerp|a/src/near.rs::lerp => (inside)_lerp|a/src/far.rs::lerp
+    note  another meaning: `lerp()` in a/src/m.rs::f (written lerp()): (inside)_lerp|a/src/near.rs::lerp became (inside)_lerp|a/src/far.rs::lerp
+
+h07	a `use` in one block hides the outer name used in another
+    prints '3.0' -> '11.0'
+    move_check: NOT GREEN
+    NOT LISTED  meaning lerp() a/src/near.rs::lerp|std::convert::identity => a/src/far.rs::lerp|std::convert::identity
+    note  another meaning: `lerp()` in a/src/m.rs::f (written lerp()): a/src/near.rs::lerp|std::convert::identity became a/src/far.rs::lerp|std::convert::identity
+
+h08	a glob inside a function; the step moves a `lerp` into the globbed module (only `moved` is printed)
+    prints '3.0' -> '100.0'
+    move_check: NOT GREEN
+    NOT LISTED  meaning lerp() a/src/near.rs::lerp => a/src/geom.rs::lerp|a/src/near.rs::lerp
+    note  another meaning: `lerp()` in a/src/lib.rs::f (written lerp()): a/src/near.rs::lerp became a/src/geom.rs::lerp|a/src/near.rs::lerp
+    rustc warning: unused import: `near::lerp`
+
+h09	a const as a key before `:` in a macro call (json!({KEY: 1}) has this form)
+    prints '("near", 1)' -> '("far", 1)'
+    move_check: NOT GREEN
+    NOT LISTED  meaning KEY: a/src/near.rs::KEY => a/src/far.rs::KEY
+    note  another meaning: `KEY:` in a/src/m.rs::f (written KEY:): a/src/near.rs::KEY became a/src/far.rs::KEY
+
+h10	`cfg!(test)` moved over a crate border: the tests now see the shipped value
+    prints 'size 4' -> 'size 4096'
+    move_check: NOT GREEN
+    NOT LISTED  place b/src/lib.rs::size cfg(test)
+
+h11	trait seen through a circle of globs, used in the child only
+    prints '4.0' -> '10.0'
+    move_check: NOT GREEN
+    NOT LISTED  meaning .scale() a/src/near.rs::Scale => a/src/far.rs::Scale
+    note  another meaning: `.scale()` in a/src/p/c.rs::f (written .scale()): a/src/near.rs::Scale became a/src/far.rs::Scale
+
+h12	a path through a glob of std: `consts::PI` as f32 instead of f64
+    prints '3.141592653589793' -> '3.1415927410125732'
+    move_check: NOT GREEN
+    NOT LISTED  glob a - std::f64
+    NOT LISTED  glob a::m - std::f64
+    NOT LISTED  glob a::m std::f32
+    NOT LISTED  meaning consts::PI consts::PI_of_std::f64::* => consts::PI_of_std::f32::*
+    note  another meaning: `consts::PI` in a/src/m.rs::f (written consts::PI): consts::PI_of_std::f64::* became consts::PI_of_std::f32::*
+
+h13	a width taken from a const by name inside a format string, `{:>W$}`
+    prints '"   1"' -> '"        1"'
+    move_check: NOT GREEN
+    NOT LISTED  meaning "W" a/src/near.rs::W => a/src/far.rs::W
+    note  another meaning: `"W"` in a/src/m.rs::f (written "W"): a/src/near.rs::W became a/src/far.rs::W
+
+h14	a private inherent method widened to pub takes over from the trait method of that name
+    prints '1.0' -> '70.0'
+    move_check: NOT GREEN
+    NOT LISTED  visibility a/src/lib.rs::s::S::scale
+    note  wider: a/src/lib.rs::s::S::scale: Private to Pub
+    note    and a trait of ours has a `scale` as well: a call that meant the trait's may mean this one now
+
+h15	`type_name` of a moved type in an unmoved function
+    prints '"a::T"' -> '"a::m::T"'
+    move_check: NOT GREEN
+    NOT LISTED  place a/src/lib.rs::f type_name
+
+h16	a data file moved with its text changed
+    prints '"one\\n"' -> '"two\\n"'
+    move_check: NOT GREEN
+    NOT LISTED  file cartalith-native/crates/a/data/t.txt
+    NOT LISTED  place a/src/m.rs::f include_str!(../data/t.txt)
+    note  file cartalith-native/crates/a/data/t.txt: -one
+    note  file cartalith-native/crates/a/data/t.txt: +two
+
+h17	the new crate already knows another crate under the same dependency name (its manifest does not change)
+    prints '1' -> '2'
+    move_check: NOT GREEN
+    RED  parent: cartalith-native/crates/b/Cargo.toml: a dependency under another name (`package =`); this tool takes a crate's name from its folder
+    RED  step: cartalith-native/crates/b/Cargo.toml: a dependency under another name (`package =`); this tool takes a crate's name from its folder
+    NOT LISTED  name k -> near/src/lib.rs::k
+
+h18	a crate with overflow checks off in the profile (root manifest unchanged)
+    prints 'Err(Any { .. })' -> 'Ok(4)'
+    move_check: NOT GREEN
+    NOT LISTED  profile a => b
+
+h19	an `edited` item: the listed edit is harmless, a name in it changed its meaning too
+    prints '2.0' -> '10.0'
+    move_check: NOT GREEN
+    NOT LISTED  edited a/src/m.rs::f 1 difference
+    NOT LISTED  meaning lerp() a/src/near.rs::lerp => a/src/far.rs::lerp
+    note  edited a/src/m.rs::f (line 2, was a/src/lib.rs::f:4): `{ let _q = 1 ; lerp ( 1.0` became `{ let _q = 2 ; lerp ( 1.0`
+    note  another meaning: `lerp()` in a/src/m.rs::f (written lerp()): a/src/near.rs::lerp became a/src/far.rs::lerp
+
+h20	a file included by #[path] in a test: `super::helper` there is another one, the module around it was renamed
+    prints 'size 1' -> 'size 1'
+    move_check: NOT GREEN
+    NOT LISTED  edited a/tests/t.rs::t 1 difference
+    note  edited a/tests/t.rs::t (line 3, was a/tests/t.rs::t:3): `! ( "size {}" , x::m::f ( ) ) ;` became `! ( "size {}" , y::m::f ( ) ) ;`
+
+h02b	control: enum variants whose glob import is missing
+    prints '2' -> 'NO BUILD error[E0170]: pattern binding `A` is named the same as one of the variants of the type `E` error[E0170]: pattern binding `B` is named the same as one of the var'
+    move_check: NOT GREEN
+    NOT LISTED  meaning A a/src/lib.rs::E::A => nothing-of-ours x2
+    NOT LISTED  meaning B a/src/lib.rs::E::B => nothing-of-ours x2
+    note  another meaning: `A` in a/src/m.rs::f (written A): a/src/lib.rs::E::A became nothing-of-ours
+    note  another meaning: `B` in a/src/m.rs::f (written B): a/src/lib.rs::E::B became nothing-of-ours
+    note  another meaning: `A` in a/src/lib.rs::E (written A): a/src/lib.rs::E::A became nothing-of-ours
+    note  another meaning: `B` in a/src/lib.rs::E (written B): a/src/lib.rs::E::B became nothing-of-ours
+    rustc warning: unreachable pattern
+    rustc warning: unused variable: `A`
+    rustc warning: unused variable: `B`
+    rustc warning: variable `A` should have a snake case name
+    rustc warning: variable `B` should have a snake case name
+
+h21	unmoved file: a name both bound and called, explicit import replaced by a glob of std
+    prints '102' -> '2'
+    move_check: NOT GREEN
+    NOT LISTED  glob a std::cmp
+    NOT LISTED  meaning max a/src/near.rs::max => std::cmp::*
+    NOT LISTED  meaning max() a/src/near.rs::max => std::cmp::*
+    note  another meaning: `max` in a/src/lib.rs::f (written max): a/src/near.rs::max became std::cmp::*
+    note  another meaning: `max()` in a/src/lib.rs::f (written max()): a/src/near.rs::max became std::cmp::*
+
+h22	unmoved file: `use std::f64::*` becomes `use std::f32::*`
+    prints '3.141592653589793' -> '3.1415927410125732'
+    move_check: NOT GREEN
+    NOT LISTED  glob a - std::f64
+    NOT LISTED  glob a std::f32
+    NOT LISTED  meaning consts::PI consts::PI_of_std::f64::* => consts::PI_of_std::f32::*
+    note  another meaning: `consts::PI` in a/src/lib.rs::f (written consts::PI): consts::PI_of_std::f64::* became consts::PI_of_std::f32::*
+
+h23	the other way round: a binding becomes a comparison with an outside constant (E of std)
+    prints 'true' -> 'false'
+    move_check: NOT GREEN
+    NOT LISTED  meaning E nothing-of-ours => std::f64::consts::E
+    note  another meaning: `E` in a/src/m.rs::f (written E): nothing-of-ours became std::f64::consts::E
+
+h24	control: the same with a constant of ours
+    prints 'true' -> 'false'
+    move_check: NOT GREEN
+    NOT LISTED  meaning LIMIT nothing-of-ours => a/src/near.rs::LIMIT
+    note  another meaning: `LIMIT` in a/src/m.rs::f (written LIMIT): nothing-of-ours became a/src/near.rs::LIMIT
+
+h25	own type with both `Write`s of std: another outside trait (known blind spot of the table)
+    prints '"F"' -> '"I"'
+    move_check: NOT GREEN
+    NOT LISTED  trait a::m std::io::Write
+
+l01	list line `map i => j`: a local variable swapped for another
+    prints '12' -> '22'
+    move_check: NOT GREEN
+    RED  map i => j: `i` is no module or crate of ours
+    RED  map i => j: `j` is no module or crate of ours
+    RED  stale list entry: map i => j: used 0 times
+    NOT LISTED  edited a/src/lib.rs::f 1 difference
+    note  edited a/src/lib.rs::f (line 3, was a/src/lib.rs::f:3): `j = 2 ; i * 10 + j` became `j = 2 ; j * 10 + j`
+    rustc warning: unused variable: `i`
+
+l02	list line `map f64 => f32`: precision
+    prints '"0.30000000000000004"' -> '"0.3"'
+    move_check: NOT GREEN
+    RED  map f64 => f32: `f64` is no module or crate of ours
+    RED  map f64 => f32: `f32` is no module or crate of ours
+    RED  stale list entry: map f64 => f32: used 0 times
+    NOT LISTED  edited a/src/lib.rs::f 1 difference
+    note  edited a/src/lib.rs::f (line 3, was a/src/lib.rs::f:3): `"{}" , 0.1 as f64 * 3.0 ) }` became `"{}" , 0.1 as f32 * 3.0 ) }`
+
+l03	list line `self-prefix s`: one of two reads prefixed, both fields exist
+    prints '55' -> '15'
+    move_check: NOT GREEN
+    NOT LISTED  unprefixed a/src/lib.rs::W::g n
+    note  self-prefix s: used 1 times
+
+l04	list line `cfg - => cfg(not(test))` meant for f, covers g too
+    prints '1' -> '1'
+    move_check: NOT GREEN
+    listed  cfg - => cfg(not(test))
+    NOT LISTED  glob a m
+    NOT LISTED  meaning a::f() a/src/m.rs::f => a/src/m.rs::fcfg(not(test))
+    note  surroundings changed: a/src/m.rs::f
+    note  surroundings changed: a/src/m.rs::g
+    note  another meaning: `a::f()` in b/src/main.rs::main (written a::f()): a/src/m.rs::f became a/src/m.rs::fcfg(not(test))
+
+l05	one `meaning` line, meant for f, covers g too
+    prints '2.0' -> '10.0'
+    move_check: NOT GREEN
+    NOT LISTED  meaning lerp() a/src/near.rs::lerp => a/src/far.rs::lerp x2
+    STALE LIST ENTRY  meaning lerp() a/src/near.rs::lerp => a/src/far.rs::lerp
+    note  another meaning: `lerp()` in a/src/lib.rs::f (written lerp()): a/src/near.rs::lerp became a/src/far.rs::lerp
+    note  another meaning: `lerp()` in a/src/lib.rs::g (written lerp()): a/src/near.rs::lerp became a/src/far.rs::lerp
+
+l06	`edited f` listed for a harmless edit; f also calls another lerp now
+    prints '2.0' -> '10.0'
+    move_check: NOT GREEN
+    NOT LISTED  edited a/src/m.rs::f 1 difference
+    NOT LISTED  meaning lerp() a/src/near.rs::lerp => a/src/far.rs::lerp
+    STALE LIST ENTRY  edited a/src/m.rs::f
+    note  edited a/src/m.rs::f (line 2, was a/src/lib.rs::f:4): `{ let _q = 1 ; lerp ( 1.0` became `{ let _q = 2 ; lerp ( 1.0`
+    note  another meaning: `lerp()` in a/src/m.rs::f (written lerp()): a/src/near.rs::lerp became a/src/far.rs::lerp
+
+l07	`doc` line: any text
+    prints '1' -> '1'
+    move_check: GREEN
+    listed  doc a/src/lib.rs::f
+    note  doc a/src/lib.rs::f: - Never negative.
+    note  doc a/src/lib.rs::f: + Always negative.

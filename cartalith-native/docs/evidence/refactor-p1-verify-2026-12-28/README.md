@@ -1,5 +1,7 @@
 # P-1, independent check: FAIL (2026-12-28)
 
+**This was the first build, `ab770fe1d`. The second check, of `66bb3511c`, stands at the end: PASS for T7-a, T1, T2 and T3; not yet for T5.**
+
 Checked: `cartalith-native/tools/move_check` at `ab770fe1d`. The tool was not changed. **A real move with a changed result is GREEN and
 nothing is printed** (`t7-01`), and the blind-spot table does not have it. The rest of the tool is good: 32 of 37 mutants in real moves are red
 for the right reason, and three honest moves are green with short lists.
@@ -86,3 +88,66 @@ it is GREEN (only the count `with copies` in the notes moves, and in the second 
 
 GT-save on `t3-02`; GT-world, GT-bench, GT-func and GT-has on any mutant; GT-par beyond `cartalith-civ --lib`; GT-lint on the whole workspace (only `cartalith-civ`);
 the shell. T2-c and T3-b themselves: the move over a crate border was T3-a shaped. Mends 3 to 11 are proposals and were not tried. `h20` proves nothing (its result did not change).
+
+# Second check, of the mended tool at `66bb3511c`: PASS for T7-a, T1, T2 and T3. NOT for T5
+
+The tool was not changed; its 45 self-tests pass. Everything below was run with my own scripts.
+
+## The old mutants again
+
+All 37 of the 42 that compile are red (32 before); the five that were GREEN say why (`second_rerun_42.tsv`). Of the 34 small cases 33 are not green; `l07`, a listed `doc` line,
+prints the text (`second_rerun_34.txt`). My honest moves are GREEN with 5 (T7-a), 22 (T1) and 45 lines (T3-a, 89 before).
+
+## New ones: 20 in real moves, all compiled, and 41 small ones, all run before and after
+
+Two new moves: **T3-b shaped** (`t3b.py`: `river_delta`, `river_field`, `river_meander`, `valley_shade` and the pure half of `river_stroke` to `cartalith-render`; 27 list lines)
+and **T5 shaped** (`t5.py`, `t5fix.py`, `t5b.py`: 25 fields of `WorldGen` into `cartalith_app::WorldSession`, 240 reads get `self.s.`, six helpers become its methods; 25 list lines).
+
+| Aimed at | Mutants | Result |
+|---|---|---|
+| when a name is local | `n01`-`n03`, `n23`, `n24`, `n31`, `n33`-`n35`, `t7-21`, `t7-22`, `t3b-02`, `t3b-03`, `t3b-07` | all red |
+| both items moved together | `n20`, `n21`, `n04`-`n06`, `n28`, `n40` | all red: a twin that changes place is a `meaning` or `edited` line |
+| `edited`, counted | `n18`, `n25`, `n32`, `n39`, `t5-04`-`t5-06` red. **`t5-01`, `t5-02`, `n19` GREEN**: one difference replaced by another, or a value changed inside a listed one | hole 2 |
+| `rewritten` | `n37` GREEN behind its line, and it says "read all of it" | as designed. A move does not reach it (1,500 changed tokens); `WorldGen::init`, some 1,600 tokens, would if one step moved about half its fields |
+| `unprefixed`, `self-prefix` | `n11` red. **`n10`, `n12`, `n26`, `t5-03` GREEN without a line** | hole 1 |
+| a method that changes its type | `n07`-`n09`, `n13`, `n27` red, but only as `impl W became impl S`: the other `cap()`, `K` or `n` it means now is not said | hole 3 |
+| `trait` | `n38`, `t7-20`, `t5-08` red. **`n16`, `n17` GREEN** | a row |
+| cfg, state, includes | `n29`, `n30`, `t3b-01`, `t3b-04`, `t3b-05` red. **`n15` GREEN** | a row |
+| manifest | `t3b-06` red. **`t3-20`, `t3-21`, `t5-07` GREEN** behind the new crate's `file` line, the lines printed | the gates below |
+
+## What is left
+
+| # | Hole | Blocks | Smallest mend |
+|---|---|---|---|
+| 1 | **A field stays in `WorldGen` as well, and one file goes on reading it** (`t5-03`: all of `poi_bridge.rs` reads the old `pois`, everything else `self.s.pois`; it compiles). With the list a builder writes from that tree the tool is GREEN and has *fewer* lines than for the honest move. `unprefixed` looks at one file at a time, and `impl WorldGen` stands in 36; it also misses a read not written `self.` | **T5-a to T5-e** | no field name may stand in the struct with the `s` field and in the struct behind it |
+| 2 | **A start value changes while its field goes over** (`t5-01`: `poi_next_id` 1 to 0). It hides in one printed line of some 200 words. No Rust test makes a `WorldGen`, so only gates that start the app run `init`: GT-frame, GT-func (T5-e only) and the app route of GT-save (planned until T4). Whether one of them would show a wrong `poi_next_id` was not tried | **T5-a to T5-e** | print what is left of an edit when the words that only changed place are taken out: honest `gone [] new [s : WorldSession ...]`, `t5-01` `gone [1] new [0 ...]` |
+| 3 | A helper that goes to the session and calls `self.x()`, `Self::X` or `self.x`, which both types have; an inherent method that leaves a type whose trait has one of that name | **T5-b to T5-e** | a line for each such name |
+| 4 | **`lint --write` takes in new findings without a word.** The T3-a move alone makes GT-lint red (1,013 findings for 1,055: files that were included twice are read once), the tool then says to write the list anew, and a new `unreachable_patterns` goes in with it, GREEN | nothing, with a rule in every brief: first `--against`; write only when no line says `the list has` | `--write` refuses a rise unless told |
+| 5 | An included file (`#[path]`) goes under another module of the same program, so `super::` is another one (`n15`) | nothing before T3-f; a row, T3-f should read its `mod` lines | compare the homes of one program also when the module differs |
+| 6 | An outside trait that another item of the new module names (`n16`), or that is no longer imported (`n17`). The README says such a trait is always printed | nothing: a row | print it whenever a moved item has a method call or `write!` |
+| 7 | `[features] default = ["dep/x"]` is not in `depfeatures` (`t3-21`); a `CARGO_*` variable read at run time (`n22`); a test that returns early when a relative file is missing (`n41`). None in the tree today | nothing: rows | - |
+
+**Mends 1 to 3 were tried in a copy (`mend2.diff`):** `t5-03`, `n07` to `n10`, `n12`, `n13`, `n26` and `n27` get their own red line, `t5-01` and `t5-02` are told in one short line, and all
+five honest moves stay green without a new line. Mend 2 only prints; for `init` the brief must say that both brackets are read.
+
+## Names and lint, whole workspace
+
+- **Names**, parent against the T3-a move: 7,845 names in both, 7,971 copies to 7,895, 80 programs to 82. It asks for 76 `testcopies` and 3 `testprogram` lines and is GREEN with them.
+  Changed in those real lists: the new crate without its tests (`t3-20`), one test gone, one ignored, one in both crates: all red. No two programs have one name today.
+- **Lint**, real clippy output: the parent has the list's 1,055 findings and one more, a real one of my preparation commit, and it is red for that one. The T3-a move: hole 4.
+
+## The blind-spot table: is its gate really run?
+
+| Row | Gate | Run by the step? |
+|---|---|---|
+| methods, type inference; the changed words of an edit | GT-world, GT-bench | in every step, but neither makes a `WorldGen`: **for T5-a to T5-d only GT-frame does**, in T5-e GT-func too |
+| order of `#[func]`s | GT-func | **not in T3-b, T3-c, T3-d or T5-a to T5-d**, which change files that hold them; only in X1, T5-e, T6 and T5-2 |
+| inlining, speed | GT-time, GT-bench | **no**: GT-time is in T2-f and R3-1 only, and GT-bench is asked for its digest |
+| scripts that read source | rows in GT-par; GT-has | GT-par yes; GT-has only in X1. Enough while no `#[func]` leaves the crate |
+| features of a dependency | GT-par, GT-save | yes. **Run on `t3-21`: GT-save is red**, and green on the honest move |
+| tests that share a process or a path | GT-par | yes; not for a test that skips itself |
+| `lint`: one goes, one comes | clippy's own output | no gate reads it |
+
+## Not run
+
+GT-frame, GT-world, GT-bench, GT-func and GT-has on any mutant; `float_roundtrip`; T2-c itself; the app route of GT-save; the real T5, which has more fields and helpers than mine.

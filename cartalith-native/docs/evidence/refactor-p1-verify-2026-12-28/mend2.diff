@@ -1,0 +1,57 @@
+diff --git a/C:/cw/pile/cartalith-native/tools/move_check/src/compare.rs b/src/compare.rs
+index af27364..013bf20 100644
+--- a/C:/cw/pile/cartalith-native/tools/move_check/src/compare.rs
++++ b/src/compare.rs
+@@ -389,6 +389,11 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
+                     // The number is part of the line: a later edit in the same item does not fit behind it.
+                     rep.need(format!("edited {id} {} difference{}", diffs.len(), if diffs.len() == 1 { "" } else { "s" }));
+                     rep.info.extend(diffs.iter().map(|d| format!("edited {head}: {d}")));
++                    let mut bag: BTreeMap<String, i64> = BTreeMap::new();
++                    a.toks.iter().for_each(|t| *bag.entry(tok_text(t)).or_default() -= 1);
++                    b.toks.iter().for_each(|t| *bag.entry(tok_text(t)).or_default() += 1);
++                    let part = |sign: i64| bag.iter().filter(|x| x.1 * sign > 0).map(|(t, n)| if n.abs() > 1 { format!("{t} x{}", n.abs()) } else { t.clone() }).collect::<Vec<_>>().join(" ");
++                    rep.info.push(format!("edited {id}: beside what only changed place: gone [{}] new [{}]", part(-1), part(1)));
+                     for &(i, j) in &pairs {
+                         if let (Tok::P { segs, .. }, true) = (&a.toks[i], a.toks[i] != b.toks[j])
+                             && let Some((m, _)) = al.mapped(segs)
+@@ -404,6 +409,21 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
+                 }
+             }
+         }
++        let ty = |n: &str| n.rsplit_once("::").map_or(String::new(), |x| x.0.to_string());
++        if a.kind == "member" && ty(&a.name) != ty(&b.name) && !a.name.starts_with('<') && !b.name.starts_with('<') {
++            let owns = |t: &str, x: &str| new.items.iter().any(|i| (i.kind == "member" && i.name == format!("{t}::{x}")) || (i.kind == "struct" && i.name == t && i.vis.iter().any(|v| v.0 == x)));
++            let words: Vec<String> = b.toks.iter().map(tok_text).collect();
++            let mut used: BTreeSet<&str> = words.windows(3).filter(|w| w[0] == "self" && w[1] == ".").map(|w| w[2].as_str()).collect();
++            used.extend(words.iter().filter_map(|w| w.strip_prefix("Self::")));
++            for x in used {
++                if owns(&ty(&a.name), x) && owns(&ty(&b.name), x) {
++                    rep.need(format!("othertype {id} {x}"));
++                }
++            }
++            if new.trait_with(&b.bare) && new.items.iter().any(|i| i.kind == "member" && i.bare == b.bare && i.name.ends_with(&format!("_for_{}>::{}", ty(&a.name), b.bare))) {
++                rep.need(format!("othertype {id} leaves-a-trait-method"));
++            }
++        }
+         if a.docs != b.docs {
+             rep.need(format!("doc {id}"));
+             let lines = |i: &Item| i.docs.iter().flat_map(|d| d.lines()).map(|l| l.trim().to_string()).collect::<Vec<_>>();
+@@ -610,6 +630,18 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
+             }
+         }
+     }
++    if let Some(p) = &list.self_prefix {
++        let fields = |i: &Item| i.vis.iter().map(|v| v.0.clone()).filter(|n| !n.is_empty()).collect::<BTreeSet<_>>();
++        let had = |i: &Item| from.iter().zip(&new.items).any(|(o, n)| std::ptr::eq(n, i) && o.is_some_and(|o| fields(&old.items[o]).contains(p)));
++        for w in new.items.iter().filter(|i| i.kind == "struct" && fields(i).contains(p) && !had(i)) {
++            let ty = w.toks.windows(3).find_map(|t| match t { [x, c, Tok::P { segs, .. }] if tok_text(x) == *p && tok_text(c) == ":" => segs.last().cloned(), _ => None });
++            for s in new.items.iter().filter(|i| i.kind == "struct" && Some(&i.bare) == ty.as_ref()) {
++                for f in fields(w).intersection(&fields(s)) {
++                    rep.need(format!("two-places {f} in {} and {}", w.bare, s.bare));
++                }
++            }
++        }
++    }
+     // Features unify: what one manifest switches on is on for the whole build.
+     let on = |t: &Tree| {
+         let mut m: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();

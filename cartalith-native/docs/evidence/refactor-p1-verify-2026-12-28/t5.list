@@ -1,0 +1,25 @@
+self-prefix s
+added moddoc cartalith-app/src/lib.rs::moddoc
+added struct cartalith-app/src/lib.rs::WorldSession
+doc cartalith-godot/src/lib.rs::WorldGen
+doc cartalith-godot/src/lib.rs::WorldGen::stale_stages
+doc cartalith-godot/src/vault_bridge.rs::WorldGen::entity_values
+edited cartalith-app/src/lib.rs::WorldSession::anno_poi_name 1 difference
+edited cartalith-app/src/lib.rs::WorldSession::colour_paint_for_snapshot 1 difference
+edited cartalith-app/src/lib.rs::WorldSession::colour_paint_key_term 1 difference
+edited cartalith-app/src/lib.rs::WorldSession::colour_paint_layer 1 difference
+edited cartalith-app/src/lib.rs::WorldSession::reset_forced_lakes 1 difference
+edited cartalith-app/src/lib.rs::WorldSession::town_live_pois 1 difference
+edited cartalith-godot/src/lib.rs::<IRefCounted_for_WorldGen>::init 10 differences
+edited cartalith-godot/src/lib.rs::WorldGen 10 differences
+edited cartalith-godot/src/poi_bridge.rs::WorldGen::poi_delete 2 differences
+edited cartalith-godot/src/poi_bridge.rs::WorldGen::poi_move 3 differences
+edited cartalith-godot/src/poi_bridge.rs::WorldGen::poi_rename 1 difference
+edited cartalith-godot/src/poi_bridge.rs::WorldGen::poi_set_free_kind 1 difference
+edited cartalith-godot/src/poi_bridge.rs::WorldGen::poi_set_kind 1 difference
+edited cartalith-godot/src/project_bridge.rs::used_art_slots 1 difference
+file cartalith-native/Cargo.lock
+file cartalith-native/crates/cartalith-app/Cargo.toml
+file cartalith-native/crates/cartalith-godot/Cargo.toml
+glob cartalith-app - godot::prelude
+glob cartalith-app - rayon::prelude
