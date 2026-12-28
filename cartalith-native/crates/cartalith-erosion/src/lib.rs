@@ -8,6 +8,7 @@
 
 use cartalith_jsmath::{js_hypot, js_pow, js_tan};
 use cartalith_rng::Mulberry32;
+use cartalith_terrain::d8_table;
 use rayon::prelude::*;
 
 /// The reference's own "manual" erosion passes (velocity, glacial, coastal,
@@ -492,22 +493,6 @@ pub fn threshold_hillslope(fld: &mut [f32], w: usize, h: usize, passes: i32, wra
         });
         thermal_core(fld, w, h, 1, 0.0, Some(&talus), wrap, top);
     }
-}
-
-/// The 3x3 D8 neighbour-distance table, flattened row-major by `(dy+1)*3 +
-/// (dx+1)`: `1.0` for the four orthogonal neighbours, `sqrt(2)` for the four
-/// diagonals, `0.0` for the centre cell (never read as a distance — only used
-/// to index the eight real neighbours). Shared by [`stream_power_routing`]'s
-/// fill and receiver passes so both read the identical distances the
-/// reference computes inline at each site.
-pub(crate) fn d8_table() -> [f64; 9] {
-    let mut d8 = [0f64; 9];
-    for dy in -1i32..=1 {
-        for dx in -1i32..=1 {
-            d8[((dy + 1) * 3 + (dx + 1)) as usize] = js_hypot(dx as f64, dy as f64);
-        }
-    }
-    d8
 }
 
 /// Array-based binary min-heap, ported field-for-field from the JS

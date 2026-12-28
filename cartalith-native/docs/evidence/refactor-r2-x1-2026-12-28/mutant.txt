@@ -1,0 +1,30 @@
+mutant 1, the merged slope_at (the wrap's neighbour): crates/cartalith-terrain/src/lib.rs
+  ((x + gw - 1) % gw, (x + 1) % gw)
+  became ((x + gw - 2) % gw, (x + 1) % gw)
+  cargo test -p cartalith-erosion --lib  -> exit 101
+    FAILED passes::tests::the_shared_slope_is_the_three_it_replaced
+    test result: FAILED. 61 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.78s
+    error: test failed, to rerun pass `-p cartalith-erosion --lib`
+  cargo test -p cartalith-civ --test civ_it -- golden  -> exit 101
+    FAILED golden_parity_carrying_capacity::carrying_capacity_npp_density_case_1_world_wrap
+    FAILED golden_parity_affordance::affordance_fields_case_1_world_wrap
+    FAILED golden_parity_settlement_suitability::settlement_suitability_case_1_world_wrap
+    FAILED golden_parity_settlement_naming::settlement_naming_case_1_world_wrap
+    FAILED golden_parity_settlement_placement::settlement_placement_case_1_world_wrap
+    FAILED golden_parity_faction_aggregates::faction_aggregates_case_1_world_wrap
+    test result: FAILED. 174 passed; 6 failed; 0 ignored; 0 measured; 176 filtered out; finished in 1.33s
+    error: test failed, to rerun pass `-p cartalith-civ --test civ_it`
+  cargo test -p cartalith-climate  -> exit 101
+    FAILED golden_parity_windthrow::build_wind_throw_field_matches_the_reference_on_a_real_world
+    test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    test result: FAILED. 41 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    error: test failed, to rerun pass `-p cartalith-climate --test climate_it`
+  restored, the same bytes
+mutant 2, the length guard of the sea blur: crates/cartalith-godot/src/render.rs
+  assert_eq!(src.len(), gw * gh, "smooth_sea_h: the field is not the {gw} x {gh} grid");
+  became assert!(src.len() >= gw * gh, "smooth_sea_h: the field is not the {gw} x {gh} grid");
+  cargo test -p cartalith-godot --test render_it nonsquare  -> exit 101
+    FAILED nonsquare::the_sea_blur_refuses_a_field_that_is_not_the_grid - should panic
+    test result: FAILED. 8 passed; 1 failed; 1 ignored; 0 measured; 622 filtered out; finished in 2.52s
+    error: test failed, to rerun pass `-p cartalith-godot --test render_it`
+  restored, the same bytes

@@ -310,8 +310,8 @@ impl FieldRefs<'_> {
     // `design/Cartalith Measurement Toolbar.dc.html`) read the same rasters
     // this file already borrows, through the same three helpers. Making them
     // visible one crate wide was the alternative to a fourth hand-copy of
-    // `metersPerUnit`'s anchoring -- `slope_at`'s own "third copy, deliberately
-    // so" note below is the precedent for when a duplicate is right, and this
+    // `metersPerUnit`'s anchoring -- `slope_gradient`'s own "kept apart" note
+    // below is the precedent for when a duplicate is right, and this
     // is not that case: nothing about a section profile differs from a point
     // sample except how many cells it reads.
     /// Row-major flat index `y * gw + x` into any `gw`-wide raster of this world.
@@ -342,14 +342,14 @@ impl FieldRefs<'_> {
     }
 }
 
-/// `slopeAt` (reference HTML line 7581). The **third** copy of this ~10-line
-/// pure function in the workspace, and deliberately so: `cartalith-civ`'s
-/// own copy is private and its doc comment already sanctions the duplicate
-/// (*"a deliberate, small, ponytail-sanctioned duplicate rather than a
-/// cross-crate extraction for one ~10-line pure function"*), and `render.rs`
-/// has the second as a `RenderCtx` method. `slope_at_matches_build_slope_field`
-/// below pins this copy against `cartalith_civ::build_slope_field`'s output
-/// so the duplication cannot silently drift.
+/// `slopeAt` (reference HTML line 7584) before its hypot. **Kept apart** from
+/// the one the simulation reads ([`cartalith_terrain::slope_at`], one for
+/// three crates since step X1 of `REFACTOR_PLAN.md`): [`slope_at`] below ends
+/// in `f64::hypot`, as the renderer's own `RenderCtx::slope_at` does, whose
+/// last bit can differ from `js_hypot`'s, and the aspect (`aspect_deg`)
+/// reads the two parts apart. `slope_at_matches_build_slope_field` below pins this copy
+/// against `cartalith_civ::build_slope_field`'s output so the two cannot
+/// silently drift.
 fn slope_gradient(f: &FieldRefs, x: usize, y: usize) -> (f64, f64) {
     let (gw, gh) = (f.gw, f.gh);
     let (xl, xr) = if f.world {

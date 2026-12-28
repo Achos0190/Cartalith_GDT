@@ -213,6 +213,7 @@
 use std::borrow::Cow;
 
 use cartalith_noise::{fbm, vnoise};
+use cartalith_terrain::sample_arr;
 // Milestone 6 (§21/§23): the per-pixel appearance pass and the
 // whole-raster local-contrast pass are element-wise over the grid, so they
 // parallelize without changing a single float. Every sibling engine crate
@@ -4139,69 +4140,15 @@ fn ramp3(p: &[Rgb; 3], t: f64) -> Rgb {
     if t < 0.5 { mix(p[0], p[1], t / 0.5) } else { mix(p[1], p[2], (t - 0.5) / 0.5) }
 }
 
-// Milestone 6: row-parallel. Each row runs its own independent sliding-window
-// accumulator over its own `w` source values and writes its own `w`
-// destination values, so the split reassociates nothing -- this stays
-// bit-identical, which matters because `smooth_sea_h` (and therefore every
-// ocean pixel on the JS-parity path) goes through here.
-/// `boxH`/`boxV` (reference HTML lines 2511-2512) — separable box blur,
-/// sliding-window accumulator. `f32` storage throughout (`dst` writes),
-/// matching JS's `Float32Array` truncate-on-every-store semantics
-/// (`cartalith-rust-conventions`).
-/// One horizontal box-blur pass of radius `r`: each `dst` cell is the mean of the `2r + 1`
-/// `src` cells centred on it; `wrap` wraps the row (world mode), else the ends clamp.
-fn box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {
-    let norm = 1.0 / (2 * r + 1) as f64;
-    dst[..w * h].par_chunks_mut(w).enumerate().for_each(|(y, drow)| {
-        let row = y * w;
-        let mut acc = 0.0f64;
-        let idx = |k: i64| -> usize {
-            if wrap {
-                (((k % w as i64) + w as i64) % w as i64) as usize
-            } else {
-                k.clamp(0, w as i64 - 1) as usize
-            }
-        };
-        for k in -r..=r {
-            acc += src[row + idx(k)] as f64;
-        }
-        for (x, d) in drow.iter_mut().enumerate() {
-            *d = (acc * norm) as f32;
-            let o = idx(x as i64 - r);
-            let i = idx(x as i64 + r + 1);
-            acc += src[row + i] as f64 - src[row + o] as f64;
-        }
-    });
-}
-
-// Deliberately **not** parallelized, unlike `box_h`: this pass walks columns,
-// so each task would need `&mut` to a disjoint *stride* of every row, which
-// rayon cannot express over a flat buffer without `unsafe`. The honest trade
-// is that half of each separable blur is parallel and half is not; the
-// alternative (blur-transpose-blur-transpose) would double the memory traffic
-// and touch `smooth_sea_h`, which is on the JS-parity path. Revisit only if a
-// profile says the serial half still dominates.
-/// The vertical pass: same window as [`box_h`], rows clamp at the top and bottom (poles
-/// never wrap), serial -- see the note above.
-fn box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
-    let norm = 1.0 / (2 * r + 1) as f64;
-    let clamp_y = |k: i64| -> usize { k.clamp(0, h as i64 - 1) as usize };
-    for x in 0..w {
-        let mut acc = 0.0f64;
-        for k in -r..=r {
-            acc += src[clamp_y(k) * w + x] as f64;
-        }
-        for y in 0..h {
-            dst[y * w + x] = (acc * norm) as f32;
-            let o = clamp_y(y as i64 - r);
-            let i = clamp_y(y as i64 + r + 1);
-            acc += src[i * w + x] as f64 - src[o * w + x] as f64;
-        }
-    }
-}
-
 /// `smoothSeaH` (7966-7970) — two separable box passes, radius ∝
 /// resolution, flatten the bathymetry into broad shelf/deep/abyss zones.
+/// The passes are the reference's `boxH`/`boxV` (2511-2512), shared with the
+/// generation ([`cartalith_terrain::box_h`]): bit-identical however rayon
+/// splits them, which matters because every ocean pixel on the JS-parity
+/// path goes through here.
+///
+/// Must never be given a field of another length than the grid: a longer one
+/// would be blurred in part, so it panics.
 ///
 /// `pub(crate)` rather than private (`SCULPT_LIVE_SCOPE.md` milestone L0):
 /// the L0 timing harness (`tests/render_it/sculpt_live_l0_bench.rs`) needs to call
@@ -4213,24 +4160,15 @@ fn box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
 /// `pub(crate)` is already as narrow as `pub` would be to any real
 /// consumer), no behaviour differs, `golden_parity_render.rs` is untouched.
 pub(crate) fn smooth_sea_h(src: &[f32], gw: usize, gh: usize, world: bool) -> Vec<f32> {
+    assert_eq!(src.len(), gw * gh, "smooth_sea_h: the field is not the {gw} x {gh} grid");
     let rad = ((gw as f64 / 200.0).round() as i64).max(1);
     let mut a = src.to_vec();
     let mut b = vec![0f32; src.len()];
     for _ in 0..2 {
-        box_h(&a, &mut b, gw, gh, rad, world);
-        box_v(&b, &mut a, gw, gh, rad);
+        cartalith_terrain::box_h(&a, &mut b, gw, gh, rad, world);
+        cartalith_terrain::box_v(&b, &mut a, gw, gh, rad);
     }
     a
-}
-
-/// Separable box blur at `rad`, one pass (`smooth_sea_h` does two at a
-/// fixed radius; AO wants a single pass at each of two radii instead).
-fn blur_once(src: &[f32], gw: usize, gh: usize, rad: i64, world: bool) -> Vec<f32> {
-    let mut b = vec![0f32; src.len()];
-    let mut out = vec![0f32; src.len()];
-    box_h(src, &mut b, gw, gh, rad, world);
-    box_v(&b, &mut out, gw, gh, rad);
-    out
 }
 
 /// Box radius of each [`relief_lowpass`] pass, in cells. **A labelled
@@ -4247,8 +4185,8 @@ pub(crate) const RELIEF_LOWPASS_PASSES: usize = 2;
 
 /// The lightly low-passed height that [`TerrainAppearance::relief_lowpass`]
 /// feeds to curvature and occlusion: [`RELIEF_LOWPASS_PASSES`] separable box
-/// passes of [`RELIEF_LOWPASS_RADIUS`] through [`blur_once`] (the helper AO
-/// already uses, so there is one box blur in this file). X wraps in world
+/// passes of [`RELIEF_LOWPASS_RADIUS`] through [`cartalith_terrain::blur_once`]
+/// (the helper AO already uses, so there is one box blur). X wraps in world
 /// mode, as everywhere else here.
 ///
 /// Must never reach anything that classifies water or reads the world's
@@ -4257,7 +4195,7 @@ pub(crate) const RELIEF_LOWPASS_PASSES: usize = 2;
 pub(crate) fn relief_lowpass(field: &[f32], gw: usize, gh: usize, world: bool) -> Vec<f32> {
     let mut f = field.to_vec();
     for _ in 0..RELIEF_LOWPASS_PASSES {
-        f = blur_once(&f, gw, gh, RELIEF_LOWPASS_RADIUS, world);
+        f = cartalith_terrain::blur_once(&f, gw, gh, RELIEF_LOWPASS_RADIUS, world);
     }
     f
 }
@@ -4298,8 +4236,8 @@ pub(crate) fn build_ao(field: &[f32], gw: usize, gh: usize, sea_level: f64, worl
     // speckle on flat ground — "random texture noise", on §30's anti-list.
     // Caught by a 3x zoom of the real A/B dump, not by reading the code.
     let r_fine = (r_broad / 3).max(2);
-    let b_broad = blur_once(field, gw, gh, r_broad, world);
-    let b_fine = blur_once(field, gw, gh, r_fine, world);
+    let b_broad = cartalith_terrain::blur_once(field, gw, gh, r_broad, world);
+    let b_fine = cartalith_terrain::blur_once(field, gw, gh, r_fine, world);
 
     // RMS of each scale's cavity signal, over land only — sea cells would
     // otherwise dominate the statistics with bathymetry that never gets
@@ -4572,7 +4510,7 @@ pub(crate) fn build_hydro_wetness(flow: Option<&[f32]>, gw: usize, gh: usize, wo
 
     let rad = ((gw as f64 * a.hydro_wet_radius_frac).round() as i64).max(1);
     let gain = (2 * rad + 1) as f32;
-    let mut out = blur_once(&gate, gw, gh, rad, world);
+    let mut out = cartalith_terrain::blur_once(&gate, gw, gh, rad, world);
     for v in out.iter_mut() {
         *v = (*v * gain).clamp(0.0, 1.0);
     }
@@ -10127,12 +10065,13 @@ pub fn local_contrast_rows<'a>(a: &'a TerrainAppearance, rgb: &[u8], gw: usize, 
     // `build_ao`'s `r_fine` floor: coherent noise at a couple of cells is
     // indistinguishable from speckle, so no stage may key off it.
     // The two blurs read the same buffer and write their own, so they are
-    // independent whole passes -- worth a `join` on top of `box_h`'s own
-    // row-parallelism, since this stage measured as the largest single
+    // independent whole passes -- worth a `join` on top of the box passes'
+    // own parallelism, since this stage measured as the largest single
     // remaining cost in the appearance pipeline once `cell_color` went
     // parallel (milestone 6's own cost table).
     let r_inner = (rad / 8).max(2);
-    let (fine, blurred) = rayon::join(|| blur_once(&luma, gw, rows, r_inner, world), || blur_once(&luma, gw, rows, rad, world));
+    let (fine, blurred) =
+        rayon::join(|| cartalith_terrain::blur_once(&luma, gw, rows, r_inner, world), || cartalith_terrain::blur_once(&luma, gw, rows, rad, world));
 
     let knee = a.local_contrast_knee.max(1e-3);
     Some(LocalContrast { a, fine, blurred, inv_knee2: 1.0 / (knee * knee) })
@@ -11302,44 +11241,6 @@ pub fn cell_color_river(ctx: &RenderCtx, x: usize, y: usize, river: Option<[f32;
 // `slope/0.08`) would reclassify most rock and scree as grass. Sampling the
 // grid-resolution field keeps a mountain as steep in the export as it is on
 // screen.
-
-/// `sampleArr(a, fx, fy)` (reference HTML line 10242) — bilinear sample of a
-/// grid-resolution field at a fractional cell position, clamped to the grid
-/// on both axes.
-///
-/// Transcribed in the reference's own operand order, including the clamp
-/// form and the final blend expression's association —
-/// `cartalith-rust-conventions`' "do not reorder float operations" applies
-/// to a sampler as much as to a formula, and this one feeds every value in
-/// the material path.
-///
-/// Never wraps, even in world mode. That is the reference's behaviour and it
-/// is also the right one for an export: the raster's left and right edges
-/// are the plate's edges, not a seam to blend across.
-fn sample_arr(a: &[f32], fx: f64, fy: f64, gw: usize, gh: usize) -> f64 {
-    let fx = if fx < 0.0 {
-        0.0
-    } else if fx > (gw - 1) as f64 {
-        (gw - 1) as f64
-    } else {
-        fx
-    };
-    let fy = if fy < 0.0 {
-        0.0
-    } else if fy > (gh - 1) as f64 {
-        (gh - 1) as f64
-    } else {
-        fy
-    };
-    let x0 = fx as usize;
-    let y0 = fy as usize;
-    let x1 = if x0 < gw - 1 { x0 + 1 } else { x0 };
-    let y1 = if y0 < gh - 1 { y0 + 1 } else { y0 };
-    let tx = fx - x0 as f64;
-    let ty = fy - y0 as f64;
-    (a[y0 * gw + x0] as f64 * (1.0 - tx) + a[y0 * gw + x1] as f64 * tx) * (1.0 - ty)
-        + (a[y1 * gw + x0] as f64 * (1.0 - tx) + a[y1 * gw + x1] as f64 * tx) * ty
-}
 
 /// `bakeDims(W)` (reference line 10241) — the output height that keeps the
 /// export at the world's own aspect ratio, `Math.round(W*GH/GW)`.
@@ -12972,7 +12873,7 @@ pub fn build_glacier_potential_rows(
         let km2 = flow[i] as f64 * cell_km2;
         *v = smoothstep(GLACIER_CIRQUE_KM2, GLACIER_TONGUE_KM2, km2) as f32;
     });
-    if GLACIER_BLUR_CELLS > 0 { blur_once(&p, gw, gh, GLACIER_BLUR_CELLS, world) } else { p }
+    if GLACIER_BLUR_CELLS > 0 { cartalith_terrain::blur_once(&p, gw, gh, GLACIER_BLUR_CELLS, world) } else { p }
 }
 
 /// LOD-D4 stage 2 — the **lapse relation** a tile needs to give its own
@@ -13435,7 +13336,10 @@ impl<'a> TileFields<'a> {
                 });
                 let rad = ((gw as f64 * a.local_contrast_radius_frac).round() as i64).max(3).min((gh as i64 / 4).max(3));
                 let r_inner = (rad / 8).max(2);
-                let (fine, blurred) = rayon::join(|| blur_once(&luma, gw, gh, r_inner, ctx.world), || blur_once(&luma, gw, gh, rad, ctx.world));
+                let (fine, blurred) = rayon::join(
+                    || cartalith_terrain::blur_once(&luma, gw, gh, r_inner, ctx.world),
+                    || cartalith_terrain::blur_once(&luma, gw, gh, rad, ctx.world),
+                );
                 let mut d = vec![0f32; n];
                 d.par_iter_mut().enumerate().for_each(|(i, v)| *v = (fine[i] as f64 - blurred[i] as f64) as f32);
                 d

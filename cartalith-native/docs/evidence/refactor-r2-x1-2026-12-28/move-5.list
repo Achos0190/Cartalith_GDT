@@ -1,0 +1,16 @@
+# X1, commit 5 (d62c9982e): one slope_at for what a world or a journey is computed from. The drawing side keeps its own (they end in f64::hypot).
+added fn cartalith-erosion/src/passes.rs::tests::old_civ_slope_at  # the old body, test-only, as the oracle
+added fn cartalith-erosion/src/passes.rs::tests::old_slope_at  # the old body, test-only, as the oracle
+added fn cartalith-erosion/src/passes.rs::tests::old_windthrow_slope_at  # the old body, test-only, as the oracle
+added fn cartalith-erosion/src/passes.rs::tests::the_shared_slope_is_the_three_it_replaced  # 62 cells and wraps on two fields against the three old bodies
+added fn cartalith-terrain/src/lib.rs::slope_at  # the shared one, with civ's body and its hypot table
+comment-gone 2b6ba7f0  # the same comment, naming the note as it is called now
+comment-gone 708f65f3  # the same comment, naming the note as it is called now
+deleted fn cartalith-civ/src/lib.rs::slope_at  # equal to the shared one for every cell of a grid
+deleted fn cartalith-climate/src/windthrow.rs::slope_at  # equal to the shared one for every cell of a grid
+deleted fn cartalith-erosion/src/passes.rs::slope_at  # equal to the shared one for every cell of a grid
+doc cartalith-godot/src/sample_bridge.rs::slope_gradient  # says why this one stays apart
+meaning crate::slope_at() gone:_cartalith-civ/src/lib.rs::slope_at => cartalith-terrain/src/lib.rs::slope_at  # the callers read the shared one through `use`
+meaning slope_at() gone:_cartalith-civ/src/lib.rs::slope_at => cartalith-terrain/src/lib.rs::slope_at x4  # the callers read the shared one through `use`
+meaning slope_at() gone:_cartalith-climate/src/windthrow.rs::slope_at => cartalith-terrain/src/lib.rs::slope_at  # the callers read the shared one through `use`
+meaning slope_at() gone:_cartalith-erosion/src/passes.rs::slope_at => cartalith-terrain/src/lib.rs::slope_at  # the callers read the shared one through `use`

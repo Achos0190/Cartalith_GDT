@@ -124,7 +124,7 @@
 //!
 //! What is still **not** golden-verified here: [`um_place_context`],
 //! [`run_layout`], [`settlement_layout`], [`um_terrain_orient`],
-//! [`um_route_ends`], [`um_primary_paths`], [`um_water_ctx`] and
+//! [`um_route_ends`], [`um_primary_paths_reach`], [`um_water_ctx`] and
 //! [`um_terrain_ctx`] — covered by the ordinary unit tests in [`tests`] only.
 //!
 //! **A divergence recorded here until 2026-09-02 is gone, by deletion rather
@@ -709,22 +709,12 @@ pub fn um_route_ends(
 /// The arc-length resample (every ~55 m) is the point of the function: civ way
 /// vertices are kilometres apart, so a raw vertex list would give the 1.7 km
 /// town box almost no points.
-pub fn um_primary_paths(
-    ways: &[Way],
-    px: f64,
-    py: f64,
-    gw: usize,
-    map_width_km: f64,
-    orient: f64,
-) -> Option<Vec<Vec<Vec2>>> {
-    um_primary_paths_reach(ways, px, py, gw, map_width_km, orient, js_max(SITE_WM, SITE_HM))
-}
-
-/// [`um_primary_paths`], following each road out to `max_off_m` metres of
-/// path instead of the reference box's long side: **not the reference**
+///
+/// Each road is followed out to `max_off_m` metres of path. The reference has
+/// no such argument and stops at its box's long side, which is
+/// `max(SITE_WM, SITE_HM)` here; any other reach is **not the reference**
 /// (Ruling FN; a stretched river town's box is larger, so its roads run on to
-/// its edge). With `max(SITE_WM, SITE_HM)` it is [`um_primary_paths`]
-/// exactly.
+/// its edge).
 pub fn um_primary_paths_reach(
     ways: &[Way],
     px: f64,
@@ -2227,7 +2217,7 @@ pub fn civ_coast_dist_field(field: &[f32], gw: usize, gh: usize, sea: f64, wrap:
 /// `_civPlaceConnectedRoads` (reference lines 23813-23822, the range read
 /// off the file rather than off the index) — the ways whose **endpoint**
 /// lands within the same `eps`
-/// [`um_route_ends`] and [`um_primary_paths`] already use.
+/// [`um_route_ends`] and [`um_primary_paths_reach`] already use.
 ///
 /// Private: [`um_site_profile`] is its only consumer, exactly as
 /// `_civPlaceConnectedRoads`' `roadCount`/`roadTypes` are the only fields the
@@ -2772,7 +2762,7 @@ pub struct UrbanContext {
     pub orient: f64,
     pub settlement_age: f64,
     /// `_umWallSpec(p)` (line 22638) — `none` | `ditch` | `palisade` | `stone`
-    /// ([`crate::military::WALL_SPECS`]). Handed to `generate()` untouched;
+    /// ([`crate::military::um_wall_spec`]). Handed to `generate()` untouched;
     /// `build_wall` writes it onto [`cartalith_urban::WallState::style`]
     /// (mapping `stone` onto the legacy `curtain` tag), and a renderer draws a
     /// timber palisade, an earth ditch-and-bank and a masonry curtain as three

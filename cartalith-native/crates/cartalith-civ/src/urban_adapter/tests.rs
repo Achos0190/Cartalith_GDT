@@ -3428,7 +3428,7 @@ fn the_town_rotation_answers_as_v8_does() {
             add(e.x);
             add(e.y);
         }
-        for e in um_primary_paths(ways, x, y, W, 800.0, o).expect("the road reaches the place").iter().flatten() {
+        for e in um_primary_paths_reach(ways, x, y, W, 800.0, o, js_max(SITE_WM, SITE_HM)).expect("the road reaches the place").iter().flatten() {
             add(e.x);
             add(e.y);
         }

@@ -116,7 +116,6 @@
 3	clippy::unnecessary_map_or	this `map_or` can be simplified
 2	clippy::unnecessary_sort_by	consider using `sort_by_key`
 1	clippy::unnecessary_sort_by	consider using `sort_unstable_by_key`
-1	clippy::unnecessary_to_owned	unnecessary use of `to_string`
 1	clippy::useless_format	useless use of `format!`
 8	clippy::useless_vec	useless use of `vec!`
 1	clippy::while_let_loop	this loop could be written as a `while let` loop

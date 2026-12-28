@@ -1,0 +1,18 @@
+note  doc cartalith-civ/src/sea_lanes.rs::search: + It shares the key and the window with `way_merge::search`, not the search (REFACTOR_PLAN.md D-9): a road's step is a cost
+note  doc cartalith-civ/src/sea_lanes.rs::search: + times one factor, a lane's a sailing time times these two.
+note  doc cartalith-civ/src/junction.rs::civ_junction_settlements: + Not one pass with the towns' (`place_settlements_on_rivers`) or the villages' (`civ_seed_villages_on_rivers`)
+note  doc cartalith-civ/src/junction.rs::civ_junction_settlements: + (REFACTOR_PLAN.md D-9): they read the land, this the roads that already lie on it, with random numbers of its own.
+note  doc cartalith-civ/src/junction.rs::civ_junction_settlements: + What they share, the spacing rule, is one function already.
+note  doc cartalith-engine/src/stages/mod.rs::moddoc: + - **The same call in two stages is not a repeat to be merged** (REFACTOR_PLAN.md D-9): the discharge and its routing view, the
+note  doc cartalith-engine/src/stages/mod.rs::moddoc: + stream power, the climate and the rock resistance are worked out again because the heights were written in between
+note  doc cartalith-engine/src/stages/mod.rs::moddoc: + (S16 and S18 alone have the same heights; S18 runs only where nothing is carved).
+note  doc cartalith-godot/src/pack.rs::sample_bilinear: - already documents for `render_item`.
+note  doc cartalith-godot/src/pack.rs::sample_bilinear: + already documents for `render_item`. Texel centres and RGBA bytes: not `cartalith_terrain::sample_arr`, which reads heights at cell corners.
+note  comment lines new: 0
+note  items: 28290 before, 28290 after; 28290 with equal tokens (0 moved), 0 edited (NOT proven by this tool)
+note  4 files changed, 0 of them .md (not judged)
+listed  doc cartalith-civ/src/junction.rs::civ_junction_settlements
+listed  doc cartalith-civ/src/sea_lanes.rs::search
+listed  doc cartalith-engine/src/stages/mod.rs::moddoc
+listed  doc cartalith-godot/src/pack.rs::sample_bilinear
+GREEN

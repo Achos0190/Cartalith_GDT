@@ -1,0 +1,36 @@
+ serial 2048x1311 r2: median 24.76 ms, min 22.44, digest 258f862048fefb41
+ serial 2048x1311 r24: median 25.73 ms, min 24.74, digest 7e1549748e694a12
+ serial 2048x1311: peak working set +0.1 MiB, peak commit +0.0 MiB over src and dst
+   full 2048x1311 r2: median 1.08 ms, min 1.05, digest 258f862048fefb41
+   full 2048x1311 r24: median 1.16 ms, min 0.99, digest 7e1549748e694a12
+   full 2048x1311: peak working set +11.2 MiB, peak commit +11.5 MiB over src and dst
+     32 2048x1311 r2: median 1.09 ms, min 1.03, digest 258f862048fefb41
+     32 2048x1311 r24: median 1.14 ms, min 1.01, digest 7e1549748e694a12
+     32 2048x1311: peak working set +1.2 MiB, peak commit +1.5 MiB over src and dst
+     64 2048x1311 r2: median 0.72 ms, min 0.68, digest 258f862048fefb41
+     64 2048x1311 r24: median 0.77 ms, min 0.72, digest 7e1549748e694a12
+     64 2048x1311: peak working set +1.4 MiB, peak commit +1.6 MiB over src and dst
+    128 2048x1311 r2: median 0.81 ms, min 0.78, digest 258f862048fefb41
+    128 2048x1311 r24: median 0.83 ms, min 0.78, digest 7e1549748e694a12
+    128 2048x1311: peak working set +1.9 MiB, peak commit +2.2 MiB over src and dst
+    256 2048x1311 r2: median 0.77 ms, min 0.71, digest 258f862048fefb41
+    256 2048x1311 r24: median 0.76 ms, min 0.68, digest 7e1549748e694a12
+    256 2048x1311: peak working set +2.9 MiB, peak commit +3.2 MiB over src and dst
+ serial 8192x5244 r2: median 463.91 ms, min 424.61, digest 839fa30d6a66af76
+ serial 8192x5244 r24: median 457.30 ms, min 379.76, digest 98634d3c342c9e97
+ serial 8192x5244: peak working set +0.1 MiB, peak commit +0.0 MiB over src and dst
+   full 8192x5244 r2: median 65.35 ms, min 39.52, digest 839fa30d6a66af76
+   full 8192x5244 r24: median 47.61 ms, min 25.53, digest 98634d3c342c9e97
+   full 8192x5244: peak working set +164.9 MiB, peak commit +165.4 MiB over src and dst
+     32 8192x5244 r2: median 12.97 ms, min 12.45, digest 839fa30d6a66af76
+     32 8192x5244 r24: median 12.89 ms, min 12.86, digest 98634d3c342c9e97
+     32 8192x5244: peak working set +2.1 MiB, peak commit +2.4 MiB over src and dst
+     64 8192x5244 r2: median 11.53 ms, min 11.39, digest 839fa30d6a66af76
+     64 8192x5244 r24: median 12.14 ms, min 11.80, digest 98634d3c342c9e97
+     64 8192x5244: peak working set +3.1 MiB, peak commit +3.4 MiB over src and dst
+    128 8192x5244 r2: median 23.65 ms, min 15.35, digest 839fa30d6a66af76
+    128 8192x5244 r24: median 12.51 ms, min 12.01, digest 98634d3c342c9e97
+    128 8192x5244: peak working set +5.1 MiB, peak commit +5.4 MiB over src and dst
+    256 8192x5244 r2: median 31.63 ms, min 20.41, digest 839fa30d6a66af76
+    256 8192x5244 r24: median 49.62 ms, min 12.69, digest 98634d3c342c9e97
+    256 8192x5244: peak working set +9.1 MiB, peak commit +9.3 MiB over src and dst

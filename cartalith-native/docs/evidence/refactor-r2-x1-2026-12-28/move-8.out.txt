@@ -1,0 +1,249 @@
+note  doc cartalith-godot/src/lib.rs::WorldGen: - **RIM-4's single off switch** (`set_river_deltas`): when set, the
+note  doc cartalith-godot/src/lib.rs::WorldGen: - never a world field and never saved.
+note  doc cartalith-godot/src/lib.rs::WorldGen: - **Ruling ER part B's probe switch** (`set_river_meander`): when set, the
+note  doc cartalith-godot/src/lib.rs::WorldGen: + **RIM-4's off switch**: when set, the
+note  doc cartalith-godot/src/lib.rs::WorldGen: + never a world field and never saved. **Nothing sets it**: its setter,
+note  doc cartalith-godot/src/lib.rs::WorldGen: + `set_river_deltas`, had no caller and went with step X1 of
+note  doc cartalith-godot/src/lib.rs::WorldGen: + `REFACTOR_PLAN.md`; the field stays because it is a term of the tiles'
+note  doc cartalith-godot/src/lib.rs::WorldGen: + cache key ([`Self::lod_key_with`]).
+note  doc cartalith-godot/src/lib.rs::WorldGen: + **Ruling ER part B's probe switch**: when set, the
+note  doc cartalith-godot/src/lib.rs::WorldGen: + **Nothing sets it**, as [`Self::river_delta_off`]: its setter was
+note  doc cartalith-godot/src/lib.rs::WorldGen: + `set_river_meander`.
+note  doc cartalith-godot/src/geojson_apply.rs::moddoc: - Applying an imported GeoJSON document to a live world — the other half of
+note  doc cartalith-godot/src/geojson_apply.rs::moddoc: - `geojson_bridge.rs`'s `geojson_inspect`, and `LARGE_ITEM_RULINGS.md`
+note  doc cartalith-godot/src/geojson_apply.rs::moddoc: - `geojson_inspect`'s own doc comment named three open product questions
+note  doc cartalith-godot/src/geojson_apply.rs::moddoc: - stopping an "apply" from existing at all: an imported settlement names a
+note  doc cartalith-godot/src/geojson_apply.rs::moddoc: - layer convention) is counted the same way, under the empty-string key —
+note  doc cartalith-godot/src/geojson_apply.rs::moddoc: - `geojson_inspect`'s own `unlabelled` counter is the read-only precedent
+note  doc cartalith-godot/src/geojson_apply.rs::moddoc: - for treating "no layer" as its own bucket rather than folding it into an
+note  doc cartalith-godot/src/geojson_apply.rs::moddoc: - existing one.
+note  doc cartalith-godot/src/geojson_apply.rs::moddoc: + Applying an imported GeoJSON document to a live world, behind
+note  doc cartalith-godot/src/geojson_apply.rs::moddoc: + `geojson_bridge.rs`'s `apply_geojson_document`: `LARGE_ITEM_RULINGS.md`
+note  doc cartalith-godot/src/geojson_apply.rs::moddoc: + Three open product questions stopped an "apply" from existing at all
+note  doc cartalith-godot/src/geojson_apply.rs::moddoc: + before that: an imported settlement names a
+note  doc cartalith-godot/src/geojson_apply.rs::moddoc: + layer convention) is counted the same way, under the empty-string key:
+note  doc cartalith-godot/src/geojson_apply.rs::moddoc: + "no layer" is its own bucket rather than folded into an existing one.
+note  doc cartalith-godot/src/geojson_bridge.rs::moddoc: - `geojson_inspect` reads a document back and reports what is in it. The
+note  doc cartalith-godot/src/geojson_bridge.rs::moddoc: - It **validates and summarises; it does not apply**. What an imported
+note  doc cartalith-godot/src/geojson_bridge.rs::moddoc: - feature should do to a world is a product decision this port has not taken
+note  doc cartalith-godot/src/geojson_bridge.rs::moddoc: - — see that function's own doc comment for the three questions — and no
+note  doc cartalith-godot/src/geojson_bridge.rs::moddoc: - `godot-project/` file named it when it was written.
+note  doc cartalith-godot/src/geojson_bridge.rs::moddoc: + `apply_geojson_document` reads a document back and places what it can
+note  doc cartalith-godot/src/geojson_bridge.rs::moddoc: + (`crate::geojson_apply`). The
+note  doc cartalith-godot/src/geojson_bridge.rs::moddoc: + A second reader, `geojson_inspect`, only validated and summarised a
+note  doc cartalith-godot/src/geojson_bridge.rs::moddoc: + document, for a preview step that was never built. Nothing called it, and
+note  doc cartalith-godot/src/geojson_bridge.rs::moddoc: + it went with step X1 of `REFACTOR_PLAN.md`; git has it.
+note  doc cartalith-godot/src/geojson_bridge.rs::WorldGen::apply_geojson_document: - Applies an imported GeoJSON document to this (generated) world —
+note  doc cartalith-godot/src/geojson_bridge.rs::WorldGen::apply_geojson_document: - `geojson_inspect`'s own doc comment named this as unbuilt, and
+note  doc cartalith-godot/src/geojson_bridge.rs::WorldGen::apply_geojson_document: - Refuses (`ok: false`, unchanged world) for the same parse faults
+note  doc cartalith-godot/src/geojson_bridge.rs::WorldGen::apply_geojson_document: - `geojson_inspect` reports, plus one more: no complete world with a
+note  doc cartalith-godot/src/geojson_bridge.rs::WorldGen::apply_geojson_document: + Applies an imported GeoJSON document to this (generated) world.
+note  doc cartalith-godot/src/geojson_bridge.rs::WorldGen::apply_geojson_document: + Refuses (`ok: false`, unchanged world) for a parse fault (`error`
+note  doc cartalith-godot/src/geojson_bridge.rs::WorldGen::apply_geojson_document: + names it and where it is, `feature` is its index when it is inside
+note  doc cartalith-godot/src/geojson_bridge.rs::WorldGen::apply_geojson_document: + one feature), and for one thing more: no complete world with a
+note  doc cartalith-godot/src/llm_stream.rs::moddoc: - **Cancel.** [`LlmStream::cancel`] stops the decoder from emitting anything more
+note  doc cartalith-godot/src/llm_stream.rs::moddoc: - and flips a flag the wire thread reads (`is_cancelled`), whereupon it closes the
+note  doc cartalith-godot/src/llm_stream.rs::moddoc: - socket. This class owns no thread and no socket.
+note  doc cartalith-godot/src/llm_stream.rs::moddoc: + **Cancel.** [`LlmStream::cancel`] stops the decoder from emitting anything more.
+note  doc cartalith-godot/src/llm_stream.rs::moddoc: + The socket is closed by the wire's own `cancel()` (`llm_wire.gd`), which whoever
+note  doc cartalith-godot/src/llm_stream.rs::moddoc: + stops a reply calls beside it. This class owns no thread and no socket.
+note  doc cartalith-godot/src/llm_stream.rs::LlmStream::cancel: - Stop the reply: no event is returned after this, and `is_cancelled` is true so
+note  doc cartalith-godot/src/llm_stream.rs::LlmStream::cancel: - the wire thread closes its socket. Idempotent; a no-op with no reply.
+note  doc cartalith-godot/src/llm_stream.rs::LlmStream::cancel: + Stop the reply: no event is returned after this. The wire closes its socket on its
+note  doc cartalith-godot/src/llm_stream.rs::LlmStream::cancel: + own `cancel()`, not on this. Idempotent; a no-op with no reply.
+note  edited cartalith-godot/src/pack.rs::LoadedPack (line 144, was cartalith-godot/src/pack.rs::LoadedPack:144): `DecodedImage > > , colour : Vec <` became `DecodedImage > > , # [ allow ( dead_code ) ] colour : Vec <`
+note  doc cartalith-godot/src/pack.rs::LoadedPack: - ET-E2: one colour report per decoded pack image that carried any
+note  doc cartalith-godot/src/pack.rs::LoadedPack: - colour chunk, keyed by its archive path, in decode order. Empty for an
+note  doc cartalith-godot/src/pack.rs::LoadedPack: - untagged pack. Read by `WorldGen::asset_pack_colour`.
+note  doc cartalith-godot/src/pack.rs::LoadedPack: + ET-E2: one colour report per decoded pack image that carried any colour
+note  doc cartalith-godot/src/pack.rs::LoadedPack: + chunk, by its archive path, in decode order. Empty for an untagged pack.
+note  doc cartalith-godot/src/ops_bridge.rs::moddoc: - `estimate_regional_density_km2`, `arc_label_line_width`, the icon brush
+note  doc cartalith-godot/src/ops_bridge.rs::moddoc: + `estimate_regional_density_km2`, the icon brush
+note  doc cartalith-godot/src/river_delta.rs::moddoc: - with the switch off (`WorldGen::set_river_deltas`) the field, the colour
+note  doc cartalith-godot/src/river_delta.rs::moddoc: + with the switch off (`WorldGen::river_delta_off` set) the field, the colour
+note  doc cartalith-godot/src/river_delta.rs::fans_drawn: - True when the off switch is clear (`off` is `WorldGen::set_river_deltas`
+note  doc cartalith-godot/src/river_delta.rs::fans_drawn: - negated) and the look paints its rivers into the map -- `smooth_shores`
+note  doc cartalith-godot/src/river_delta.rs::fans_drawn: + True when the off switch is clear (`off` is `WorldGen::river_delta_off`)
+note  doc cartalith-godot/src/river_delta.rs::fans_drawn: + and the look paints its rivers into the map -- `smooth_shores`
+note  doc cartalith-godot/src/river_delta.rs::tests::the_off_switch_is_the_plain_field: - plain build (`WorldGen::set_river_deltas(false)` takes this path: the
+note  doc cartalith-godot/src/river_delta.rs::tests::the_off_switch_is_the_plain_field: + plain build (`WorldGen::river_delta_off`, when set, takes this path: the
+note  doc cartalith-godot/src/chronos_bridge.rs::WorldGen::timeline_items: - skip them (`timeline_export` does).
+note  doc cartalith-godot/src/chronos_bridge.rs::WorldGen::timeline_items: + skip them (`timeline_open_document` does).
+note  comment line gone (1x) 56f544ac: // A feature with no `properties.layer` is counted outside `layers`,
+note  comment line gone (1x) 7715e334: // Omitted, not zeroed: `has("unlabelled")` distinguishes "every feature
+note  comment line gone (1x) 856b53c9: // `dl`: RIM-7's delta switch (`set_river_deltas`). The fans the
+note  comment line gone (1x) ba3db8c6: // as a real layer, which would silently merge the two counts.
+note  comment line gone (1x) 14606615: // carried a layer" from "this reader did not look".
+note  comment line gone (1x) b7e96c2f: // convention at all, and any name invented for it -- "unlabelled"
+note  comment line gone (1x) 72ba05ab: // counter is the precedent for a separate bucket rather
+note  comment line gone (1x) e34f5963: // empty string -- `geojson_inspect`'s own `unlabelled`
+note  comment line gone (1x) dd6e9d36: // included -- is a string some other writer could legitimately use
+note  comment line gone (1x) 8f42ae18: // not under a stand-in key: a foreign document has no `layer`
+note  comment line gone (1x) 49169c19: // than an invented name.
+note  comment lines new: 4
+note  items: 28289 before, 28277 after; 28276 with equal tokens (0 moved), 1 edited (NOT proven by this tool)
+note  file cartalith-native/godot-project/_func_shape_list.txt: -WorldGen	timeline_export	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
+note  file cartalith-native/godot-project/_func_shape_list.txt: -WorldGen	geojson_inspect	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
+note  file cartalith-native/godot-project/_func_shape_list.txt: -WorldGen	knowledge_world_input_json	&self	0	call	no-argument readout (body read; callees traced two hops)
+note  file cartalith-native/godot-project/_func_shape_list.txt: -WorldGen	asset_pack_colour	&self	0	call	no-argument readout (body read; callees traced two hops)
+note  file cartalith-native/godot-project/_func_shape_list.txt: -WorldGen	route_join_ways	&self	0	call	no-argument readout (body read; callees traced two hops)
+note  file cartalith-native/godot-project/_func_shape_list.txt: -LlmStream	is_cancelled	&self	0	exclude	LLM
+note  file cartalith-native/godot-project/_func_shape_list.txt: -LlmStream	is_finished	&self	0	exclude	LLM
+note  file cartalith-native/godot-project/_func_shape_list.txt: -WorldGen	arc_label_line_width	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
+note  file cartalith-native/godot-project/_func_shape_list.txt: -WorldGen	set_river_deltas	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
+note  file cartalith-native/godot-project/_func_shape_list.txt: -WorldGen	set_river_meander	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
+note  file cartalith-native/godot-project/_func_shape_list.txt: -WorldGen	rock_lod_detail	&self	0	call	no-argument readout (body read; callees traced two hops)
+note  file cartalith-native/godot-project/shell/data_manager_window.gd: -##   `cartalith_io::parse_geojson`). The bound `WorldGen::geojson_inspect`
+note  file cartalith-native/godot-project/shell/data_manager_window.gd: -##   still has no GDScript caller -- the import applies with no preview step.
+note  file cartalith-native/godot-project/shell/data_manager_window.gd: +##   `cartalith_io::parse_geojson`). The import applies with no preview step.
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -# UNREACHED, with the reason already written down somewhere real -- open that
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -# before re-flagging any of these. Two are at the definition, one is on a
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -# shipping surface:
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: +# UNREACHED, with the reason already written down at the definition -- open
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: +# that before re-flagging it:
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#   * `arc_label_line_width` (`ops_bridge.rs`) -- `map_overlay.gd::_draw_labels`
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     keeps its own halo width: that file holds no bridge reference and the
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     expression is inside a per-label draw loop, so a forwarder would add an
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     FFI round trip per label per frame to save one multiplication. **Its own
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     doc's grounds are stale and the conclusion is now stronger than they
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     say.** That doc calls the GDScript copy "one constant apart" and quotes it
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     as `maxi(1, int(font_px * 0.16))`; measured 2026-09-06, `map_overlay.gd`
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     reads `float(lb.get("halo_em", LABEL_HALO_EM_FALLBACK))` and then
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     `0 if halo_em <= 0.0 else int(maxf(1.0, font_px * halo_em))`. So 0.16 is
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     only the fallback for a row with no class spec, and there is a zero-halo
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     branch the engine function does not have (it would return 1 there, and the
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     design's halo slider starts at 0 meaning "no halo"). Routing this through
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     the binding would now CHANGE what is drawn, not just move the arithmetic.
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#   * `geojson_inspect` (`geojson_bridge.rs`) -- its doc scopes it to
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     "validates and summarises rather than importing". The import itself
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     landed without it (`d79d776`): the Data manager's GeoJSON route calls
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     `apply_geojson_document` directly, with no preview step, so nothing
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     needs this summary yet. *(Corrected 2026-09-24: this said nothing could
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -#     ingest GeoJSON.)*
+note  16 files changed, 2 of them .md (not judged)
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-civ/examples/affordance_gpu_compare.rs:11://! chain is `compute_civilisation`'s (`cartalith-godot/src/lib.rs`), so a
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-civ/src/landmark.rs:7244:    /// `compute_civilisation` (`cartalith-godot/src/lib.rs`) is a private
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-civ/src/lib.rs:6362:/// 2026-09-01.** The bridge switched: `cartalith-godot/src/lib.rs`'s
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-civ/src/lib.rs:8104:/// (`crates/cartalith-godot/src/lib.rs`, `civ_seed_villages` call site)
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-civ/src/timeline.rs:34://!   generation time (`compute_civilisation`, `cartalith-godot/src/lib.rs`)
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-civ/src/timeline.rs:48://!   (`next_tid`) lives on `CivData` (`cartalith-godot/src/lib.rs`) -- the
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-civ/src/timeline.rs:1854:// `cartalith-godot/src/lib.rs` -- `cartalith-civ` stays stateless (`ARCHITECTURE.md`). Every
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-civ/tests/civ_it/landmark_timing.rs:94:/// `cartalith-godot/src/lib.rs` repeats on every `landmark_run()`, so it is
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-civ/tests/civ_it/landmark_timing.rs:106:    // This half is what `landmark_geology_inputs()` in cartalith-godot/src/lib.rs
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-civ/tests/civ_it/landmark_timing.rs:255:/// Protects: `landmark_geology_inputs()` (cartalith-godot/src/lib.rs) redoes the whole
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-engine/src/region_export.rs:969:    /// `grid_w.max(4)` (`cartalith-godot/src/lib.rs`, the `generate()`
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-engine/tests/layering.rs:837:    assert_eq!((added, stale.len()), (vec![("cartalith-godot/tests/params_mapping.rs".to_string(), "cartalith-godot/src/lib.rs"
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/geojson_bridge.rs:56://! A second reader, `geojson_inspect`, only validated and summarised a
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/lib.rs:7756:    /// `set_river_deltas`, had no caller and went with step X1 of
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/lib.rs:7766:    /// `set_river_meander`.
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/lib.rs:7778:    /// **GF-6 §4.10's off switch** (`set_rock_lod_detail`): when set, the
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/lib.rs:7784:    rock_lod_detail_off: std::cell::Cell<bool>,
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/lib.rs:8510:    /// sets with `set_route_join_ways`, **on by default** (owner question Q1's
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/lib.rs:8514:    route_join_ways: bool,
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/lib.rs:8656:            route_join_ways: true,
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/lib.rs:8708:            rock_lod_detail_off: std::cell::Cell::new(false),
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/lib.rs:19890:        let join = self.route_join_ways.then(|| cartalith_civ::way_join::WayJoin::new(civ.ways.len() + manual_ways.len()));
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/lib.rs:19911:    /// commits, planner re-routes and regenerate re-snaps (`route_join_ways`'s
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/lib.rs:19914:    fn set_route_join_ways(&mut self, on: bool) {
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/lib.rs:19915:        self.route_join_ways = on;
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/lib.rs:22735:            // `set_rock_lod_detail` without a regeneration.
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/lib.rs:24677:        let join = self.route_join_ways.then(|| cartalith_civ::way_join::WayJoin::new(civ.ways.len() + manual_ways.len()));
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/rock_detail_bridge.rs:8://! ([`WorldGen::set_rock_lod_detail`]). `lod_cache_key`'s `rd` term reads
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/rock_detail_bridge.rs:31:        if self.rock_lod_detail_off.get() {
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/rock_detail_bridge.rs:69:    fn set_rock_lod_detail(&self, on: bool) {
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/rock_detail_bridge.rs:70:        self.rock_lod_detail_off.set(!on);
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/rock_detail_bridge.rs:75:    /// [`Self::rock_lod_detail_active`] is false; otherwise also `land`
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/rock_detail_bridge.rs:86:    fn rock_lod_detail_stats(&self) -> VarDictionary {
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/rock_detail_bridge.rs:131:    fn rock_lod_detail_active(&self) -> bool {
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/src/story_bridge.rs:651:        let join = self.route_join_ways.then(|| cartalith_civ::way_join::WayJoin::new(civ.ways.len() + manual_ways.len()));
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/tests/params_it/nwprev_cost.rs:92:/// `ARCHETYPES` in `cartalith-godot/src/lib.rs` (the reference's five presets), as
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/tests/params_it/nwprev_cost.rs:340:    }; // `ARCHETYPES["earth"]`, `cartalith-godot/src/lib.rs`
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/tests/planner_audit_journey.rs:564:/// (`cartalith-godot/src/lib.rs`) builds them for the planner, from `p`.
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/tests/render_it/ki_frames.rs:55:        // `ARCHETYPES`' `earth` row (cartalith-godot/src/lib.rs), derived as the New World dialog does.
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-godot/tests/render_it/mrb_belts.rs:98:    // `ARCHETYPES`' `earth` row (cartalith-godot/src/lib.rs), the reference's own preset.
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:90:    ("cartalith-godot/src/river_stroke.rs", &["visible_share_at"], "draw only: how many rivers show at a zoom"),
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:91:    ("cartalith-godot/src/rock_detail_bridge.rs", &["steepest"], "draw only: which spot a rock picture is taken of"),
+note  named as text: edc5cfe17:cartalith-native/crates/cartalith-vault/src/links.rs:126:    /// `grep -n "landmark_store.invalidate" crates/cartalith-godot/src/lib.rs`
+note  named as text: edc5cfe17:cartalith-native/godot-project/_func_shape_list.txt:426:WorldGen	set_route_join_ways	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
+note  named as text: edc5cfe17:cartalith-native/godot-project/_func_shape_list.txt:788:WorldGen	set_rock_lod_detail	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
+note  named as text: edc5cfe17:cartalith-native/godot-project/_func_shape_list.txt:789:WorldGen	rock_lod_detail_stats	&self	0	call	no-argument readout (body read; callees traced two hops)
+note  named as text: edc5cfe17:cartalith-native/godot-project/_func_shape_list.txt:790:WorldGen	rock_lod_detail_active	&self	0	call	no-argument readout (body read; callees traced two hops)
+note  named as text: edc5cfe17:cartalith-native/godot-project/_gf6lod_probe.gd:10:##      styling must be inactive (`rock_lod_detail_active() == false`), and
+note  named as text: edc5cfe17:cartalith-native/godot-project/_gf6lod_probe.gd:11:##      flipping the view switch (`set_rock_lod_detail`) must move NO pixel at
+note  named as text: edc5cfe17:cartalith-native/godot-project/_gf6lod_probe.gd:22:## substrate. Phase B takes the engine's picks from `rock_lod_detail_stats`
+note  named as text: edc5cfe17:cartalith-native/godot-project/_gf6lod_probe.gd:35:## `PROBE-CANNOT-RUN: headless` exits 2; on a build without `set_rock_lod_detail`
+note  named as text: edc5cfe17:cartalith-native/godot-project/_gf6lod_probe.gd:37:## `PROBE-CANNOT-RUN: no set_rock_lod_detail` and exits 2 -- those frames are for
+note  named as text: edc5cfe17:cartalith-native/godot-project/_gf6lod_probe.gd:113:	var has_switch: bool = wg.has_method("set_rock_lod_detail")
+note  named as text: edc5cfe17:cartalith-native/godot-project/_gf6lod_probe.gd:122:		_check("A: styling inactive on the app's world", not wg.rock_lod_detail_active())
+note  named as text: edc5cfe17:cartalith-native/godot-project/_gf6lod_probe.gd:137:	_check("B: styling active with the processes on", wg.rock_lod_detail_active())
+note  named as text: edc5cfe17:cartalith-native/godot-project/_gf6lod_probe.gd:139:	# (`rock_lod_detail_stats`, `tests/gf6_rock_ladder.rs`' rule: the steepest
+note  named as text: edc5cfe17:cartalith-native/godot-project/_gf6lod_probe.gd:141:	var stats: Dictionary = wg.rock_lod_detail_stats()
+note  named as text: edc5cfe17:cartalith-native/godot-project/_gf6lod_probe.gd:182:	if _br.world_gen.has_method("set_rock_lod_detail"):
+note  named as text: edc5cfe17:cartalith-native/godot-project/_gf6lod_probe.gd:183:		_br.world_gen.set_rock_lod_detail(true)
+note  named as text: edc5cfe17:cartalith-native/godot-project/_gf6lod_probe.gd:190:	printerr("PROBE-CANNOT-RUN: no set_rock_lod_detail (a build before GF-6 4.10); switch-on frames captured for comparison only")
+note  named as text: edc5cfe17:cartalith-native/godot-project/_gf6lod_probe.gd:218:## The view switch, then the repaint and tile drop `set_rock_lod_detail`'s doc
+note  named as text: edc5cfe17:cartalith-native/godot-project/_gf6lod_probe.gd:221:	_br.world_gen.set_rock_lod_detail(on)
+note  named as text: edc5cfe17:cartalith-native/godot-project/_glaciallodkey_probe.gd:2:## Mutation-testing gap in `WorldGen::lod_cache_key` (`cartalith-godot/src/lib.rs`,
+note  named as text: edc5cfe17:cartalith-native/godot-project/_jpwayriver_probe.gd:22:## join OFF and ON (`set_route_join_ways`) through the planner's own commit
+note  named as text: edc5cfe17:cartalith-native/godot-project/_jpwayriver_probe.gd:222:	if not wg.has_method("set_route_join_ways"):
+note  named as text: edc5cfe17:cartalith-native/godot-project/_jpwayriver_probe.gd:223:		_fail("this binary has no set_route_join_ways (stale DLL?)")
+note  named as text: edc5cfe17:cartalith-native/godot-project/_jpwayriver_probe.gd:267:		wg.set_route_join_ways(false)
+note  named as text: edc5cfe17:cartalith-native/godot-project/_jpwayriver_probe.gd:269:		wg.set_route_join_ways(true)
+note  named as text: edc5cfe17:cartalith-native/godot-project/_llmstream_probe.gd:4:## (`cartalith-godot/src/llm_stream.rs`), against a REAL loopback HTTP/1.1 server
+note  named as text: edc5cfe17:cartalith-native/godot-project/_lodshowcase_probe.gd:100:	# sample_cell's own wrapper (cartalith-godot/src/lib.rs, the
+note  named as text: edc5cfe17:cartalith-native/godot-project/_newworld_sync_probe.gd:15:## Expected values are LITERALS written here (the archetype table is `ARCHETYPES` in `cartalith-godot/src/lib.rs`), never read back
+note  named as text: edc5cfe17:cartalith-native/godot-project/_newworld_sync_probe.gd:27:## `cartalith-godot/src/lib.rs`). Typed here on purpose.
+note  named as text: edc5cfe17:cartalith-native/godot-project/_verify_region2_probe.gd:52:	var src := FileAccess.get_file_as_string("res://../crates/cartalith-godot/src/ops_bridge.rs")
+note  named as text: edc5cfe17:cartalith-native/godot-project/_wayv_probe.gd:191:	wg.set_route_join_ways(true)
+note  named as text: edc5cfe17:cartalith-native/godot-project/shell/dcc_shell.gd:7043:# (`cartalith-godot/src/lib.rs:400 CivData::civ_goto_year` -- note there are
+note  named as text: edc5cfe17:cartalith-native/godot-project/shell/dcc_shell.gd:7128:## (`cartalith-godot/src/lib.rs:11062 WorldGen::civ_goto_year` -- the
+note  named as text: edc5cfe17:cartalith-native/godot-project/shell/engine_bridge.gd:1023:	## `set_params` (`cartalith-godot/src/lib.rs`) returns `{"rejected": [...],
+note  named as text: edc5cfe17:cartalith-native/godot-project/shell/gen_info_dialog.gd:14:## show it" -- `WorldGen.get_params()` (`cartalith-godot/src/lib.rs`) is
+note  named as text: edc5cfe17:cartalith-native/godot-project/shell/right_dock.gd:4510:## `get_factions()` enumerates `1..roster.len` (`cartalith-godot/src/lib.rs`,
+note  named as text: edc5cfe17:cartalith-native/godot-project/shell/right_dock.gd:5782:	## (`cartalith-godot/src/lib.rs:6559 fn get_factions`) carries the real
+note  named as text: edc5cfe17:cartalith-native/godot-project/shell/right_dock.gd:5803:	## `dict!` (`cartalith-godot/src/lib.rs:6578-6579`, the `"government"` and
+note  named as text: edc5cfe17:cartalith-native/godot-project/shell/right_dock.gd:5877:	## `get_factions`'s `dict!` (`cartalith-godot/src/lib.rs:6578`, the
+note  named as text: edc5cfe17:cartalith-native/godot-project/shell/right_dock.gd:7148:	## (`cartalith-godot/src/lib.rs`, `fn region_get`) has carried `x`/`y` all
+note  named as text: edc5cfe17:cartalith-native/godot-project/shell/workspaces/civilization_workspace.gd:6179:## `explain_settlement`'s (`cartalith-godot/src/lib.rs:4920`), whose own doc
+note  named as text: edc5cfe17:cartalith-native/godot-project/shell/workspaces/civilization_workspace.gd:6750:## side, `cartalith-godot/src/lib.rs::stale_stages`) for
+note  named as text: edc5cfe17:cartalith-native/tools/run_probe.py:209:                 f"in no build, such as a #[cfg(test)] module, touch crates/cartalith-godot/src/lib.rs first).")
+listed  comment-gone 14606615
+listed  comment-gone 49169c19
+listed  comment-gone 56f544ac
+listed  comment-gone 72ba05ab
+listed  comment-gone 7715e334
+listed  comment-gone 856b53c9
+listed  comment-gone 8f42ae18
+listed  comment-gone b7e96c2f
+listed  comment-gone ba3db8c6
+listed  comment-gone dd6e9d36
+listed  comment-gone e34f5963
+listed  deleted fn cartalith-godot/src/geojson_bridge.rs::bump
+listed  deleted member cartalith-godot/src/chronos_bridge.rs::WorldGen::timeline_export
+listed  deleted member cartalith-godot/src/geojson_bridge.rs::WorldGen::geojson_inspect
+listed  deleted member cartalith-godot/src/knowledge_bridge.rs::WorldGen::knowledge_world_input_json
+listed  deleted member cartalith-godot/src/lib.rs::WorldGen::asset_pack_colour
+listed  deleted member cartalith-godot/src/lib.rs::WorldGen::route_join_ways
+listed  deleted member cartalith-godot/src/llm_stream.rs::LlmStream::is_cancelled
+listed  deleted member cartalith-godot/src/llm_stream.rs::LlmStream::is_finished
+listed  deleted member cartalith-godot/src/ops_bridge.rs::WorldGen::arc_label_line_width
+listed  deleted member cartalith-godot/src/river_stroke.rs::WorldGen::set_river_deltas
+listed  deleted member cartalith-godot/src/river_stroke.rs::WorldGen::set_river_meander
+listed  deleted member cartalith-godot/src/rock_detail_bridge.rs::WorldGen::rock_lod_detail
+listed  doc cartalith-godot/src/chronos_bridge.rs::WorldGen::timeline_items
+listed  doc cartalith-godot/src/geojson_apply.rs::moddoc
+listed  doc cartalith-godot/src/geojson_bridge.rs::WorldGen::apply_geojson_document
+listed  doc cartalith-godot/src/geojson_bridge.rs::moddoc
+listed  doc cartalith-godot/src/lib.rs::WorldGen
+listed  doc cartalith-godot/src/llm_stream.rs::LlmStream::cancel
+listed  doc cartalith-godot/src/llm_stream.rs::moddoc
+listed  doc cartalith-godot/src/ops_bridge.rs::moddoc
+listed  doc cartalith-godot/src/pack.rs::LoadedPack
+listed  doc cartalith-godot/src/river_delta.rs::fans_drawn
+listed  doc cartalith-godot/src/river_delta.rs::moddoc
+listed  doc cartalith-godot/src/river_delta.rs::tests::the_off_switch_is_the_plain_field
+listed  edited cartalith-godot/src/pack.rs::LoadedPack 1 difference aa5be38b
+listed  file cartalith-native/godot-project/_func_shape_list.txt
+listed  file cartalith-native/godot-project/shell/data_manager_window.gd
+listed  file cartalith-native/godot-project/shell/engine_bridge.gd
+GREEN

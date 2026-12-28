@@ -628,16 +628,6 @@ impl WorldGen {
         };
         GString::from(v.to_string().as_str())
     }
-
-    /// The collected [`WorldInput`] as JSON (what the evaluation fixtures commit), or `""` when
-    /// there is no generated world. Read-only.
-    #[func]
-    fn knowledge_world_input_json(&self) -> GString {
-        match self.knowledge_input() {
-            Some(i) => GString::from(serde_json::to_string(&i).unwrap_or_default().as_str()),
-            None => GString::new(),
-        }
-    }
 }
 
 impl WorldGen {

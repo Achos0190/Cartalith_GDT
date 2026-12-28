@@ -714,7 +714,6 @@ pub struct ColourPaint {
     marks: Vec<Prepared>,
     index: Option<BucketIndex>,
     any_water: bool,
-    any_emissive: bool,
 }
 
 /// The renderer's per-pixel query: where, how wide a pixel is, and whether
@@ -791,8 +790,7 @@ impl ColourPaint {
         let margin_km = if margin_km.is_finite() && margin_km > 0.0 { margin_km } else { 0.0 };
         let index = if marks.is_empty() { None } else { Some(build_index(&marks, margin_km, flatten)) };
         let any_water = marks.iter().any(|m| !m.land_only);
-        let any_emissive = marks.iter().any(|m| m.emissive.is_some());
-        Ok(ColourPaint { layers, doc, marks, index, any_water, any_emissive })
+        Ok(ColourPaint { layers, doc, marks, index, any_water })
     }
 
     /// The marks the renderer composites, as a version-1 document: every
@@ -845,11 +843,6 @@ impl ColourPaint {
     /// [`ColourPaint::apply_lit`], which returns the glow as well.
     pub fn apply(&self, c: [f64; 3], q: PaintQuery) -> [f64; 3] {
         self.apply_lit(c, q).0
-    }
-
-    /// Whether any mark carries an emissive material.
-    pub fn has_emissive(&self) -> bool {
-        self.any_emissive && !self.is_inert()
     }
 
     /// The material colour after the marks (as [`ColourPaint::apply`]) and

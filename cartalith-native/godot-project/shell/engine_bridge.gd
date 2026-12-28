@@ -756,33 +756,13 @@ func missing_bindings() -> PackedStringArray:
 #     which is forwarded below and called by `vault_window.gd::
 #     _generate_snapshot()`. Every §21 map snapshot goes through it.
 #
-# UNREACHED, with the reason already written down somewhere real -- open that
-# before re-flagging any of these. Two are at the definition, one is on a
-# shipping surface:
+# UNREACHED, with the reason already written down at the definition -- open
+# that before re-flagging it:
 #
-#   * `arc_label_line_width` (`ops_bridge.rs`) -- `map_overlay.gd::_draw_labels`
-#     keeps its own halo width: that file holds no bridge reference and the
-#     expression is inside a per-label draw loop, so a forwarder would add an
-#     FFI round trip per label per frame to save one multiplication. **Its own
-#     doc's grounds are stale and the conclusion is now stronger than they
-#     say.** That doc calls the GDScript copy "one constant apart" and quotes it
-#     as `maxi(1, int(font_px * 0.16))`; measured 2026-09-06, `map_overlay.gd`
-#     reads `float(lb.get("halo_em", LABEL_HALO_EM_FALLBACK))` and then
-#     `0 if halo_em <= 0.0 else int(maxf(1.0, font_px * halo_em))`. So 0.16 is
-#     only the fallback for a row with no class spec, and there is a zero-halo
-#     branch the engine function does not have (it would return 1 there, and the
-#     design's halo slider starts at 0 meaning "no halo"). Routing this through
-#     the binding would now CHANGE what is drawn, not just move the arithmetic.
 #   * `project_read_document` (`project_bridge.rs`) -- carries a "No shell
 #     caller, deliberately" section naming both candidate consumers and why
 #     each was declined. It is the one capability `project_open` structurally
 #     cannot offer (read one document, keep the current world).
-#   * `geojson_inspect` (`geojson_bridge.rs`) -- its doc scopes it to
-#     "validates and summarises rather than importing". The import itself
-#     landed without it (`d79d776`): the Data manager's GeoJSON route calls
-#     `apply_geojson_document` directly, with no preview step, so nothing
-#     needs this summary yet. *(Corrected 2026-09-24: this said nothing could
-#     ingest GeoJSON.)*
 #
 # UNREACHED, no caller today, and the missing piece is NOT the forwarder:
 #

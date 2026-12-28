@@ -172,6 +172,7 @@ fn river_paths(ws: &WorldState, gw: usize, gh: usize, km: f64) -> HashSet<usize>
 }
 
 /// `(lake bodies, of which 1-3 cells)`: 4-connected bodies of class 2, as `_lake_totals` counts them.
+/// Does not wrap in x. Not one counter with the others: `lake_floor_measurement.rs::bodies` says why.
 fn lake_bodies(class: &[u8], gw: usize, gh: usize) -> (usize, usize) {
     let mut seen = vec![false; gw * gh];
     let (mut bodies, mut small) = (0, 0);

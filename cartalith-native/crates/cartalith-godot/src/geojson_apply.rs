@@ -1,9 +1,9 @@
-//! Applying an imported GeoJSON document to a live world — the other half of
-//! `geojson_bridge.rs`'s `geojson_inspect`, and `LARGE_ITEM_RULINGS.md`
+//! Applying an imported GeoJSON document to a live world, behind
+//! `geojson_bridge.rs`'s `apply_geojson_document`: `LARGE_ITEM_RULINGS.md`
 //! Ruling V, owner-authorised 2026-09-21.
 //!
-//! `geojson_inspect`'s own doc comment named three open product questions
-//! stopping an "apply" from existing at all: an imported settlement names a
+//! Three open product questions stopped an "apply" from existing at all
+//! before that: an imported settlement names a
 //! `faction`/`factionName` this world may not have; an imported territory is
 //! a polygon outline where [`crate`]'s own `CivData::territory` is a
 //! per-cell raster; an imported way carries a type string with no `WayType`
@@ -69,10 +69,8 @@
 //!   than guessed at here.
 //!
 //! A feature with no `properties.layer` at all (a foreign document with no
-//! layer convention) is counted the same way, under the empty-string key —
-//! `geojson_inspect`'s own `unlabelled` counter is the read-only precedent
-//! for treating "no layer" as its own bucket rather than folding it into an
-//! existing one.
+//! layer convention) is counted the same way, under the empty-string key:
+//! "no layer" is its own bucket rather than folded into an existing one.
 //!
 //! # Coordinates
 //!

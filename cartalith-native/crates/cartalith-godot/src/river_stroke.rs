@@ -2503,37 +2503,6 @@ impl WorldGen {
         true
     }
 
-    /// **RIM-4's single off switch**: whether the painted river draws delta
-    /// fans (`river_delta`) -- a few short distributaries at the mouth of each
-    /// large river -- on the screen's painted path. `true` is the default
-    /// render path. `false` is exactly the painted river before RIM-4: the
-    /// field and the colour field are built from the network alone, bit for
-    /// bit (`river_delta::tests::the_off_switch_is_the_plain_field`). The next
-    /// repaint (`generate`, a look change) applies it; this does not repaint by
-    /// itself. A view setting: never saved, never a world field.
-    ///
-    /// RIM-7: the same switch governs the deep-zoom tiles and the export,
-    /// which stroke the fans before the network ([`rasterize_with`]) --
-    /// `false` hands both no fans, exactly their pre-RIM-7 input. The tiles'
-    /// cache key carries it (`lod_cache_key`'s `dl`), so the
-    /// next tile request after a repaint draws the new state; the shell must
-    /// still repaint and drop its live tiles (`invalidate_lod_tiles`) for the
-    /// change to show.
-    #[func]
-    fn set_river_deltas(&self, on: bool) {
-        self.river_delta_off.set(!on);
-    }
-
-    /// **Ruling ER part B's probe switch**: `on = false` draws the rivers
-    /// without the display meander (`river_meander`), for a before/after
-    /// frame. The next repaint rebuilds every river raster (the switch is in
-    /// the network's cache key). Diagnostic; nothing in the shell calls it,
-    /// and it must never be wired to the UI or saved.
-    #[func]
-    fn set_river_meander(&self, on: bool) {
-        self.river_meander_off.set(!on);
-    }
-
     /// **RR-1's probe knob** (Ruling ES item 1, *"Show me 1 and 2 cella"*): the
     /// full width in cells of the world's largest drawn river
     /// (`river_realism::W_MAX_CELLS` 1.0 by default), for the owner's

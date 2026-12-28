@@ -1,0 +1,46 @@
+note  edited cartalith-terrain/src/lib.rs::box_v (line 769, was cartalith-terrain/src/lib.rs::box_v:769): `BOX_V_BLOCK ) ; let mut scratch = vec ! [` became `BOX_V_BLOCK ) ; let rows = BOX_V_BAND . min ( h ) ; let mut sums = vec ! [`
+note  edited cartalith-terrain/src/lib.rs::box_v (line 769, was cartalith-terrain/src/lib.rs::box_v:769): `= vec ! [ 0f32 ; nb * BOX_V_BLOCK * h ] ; scratch . par_chunks_mut ( BOX_V_BLOCK * h ) . enumerate (` became `= vec ! [ [ 0f64 ; BOX_V_BLOCK ] ; nb ] ; sums . par_iter_mut ( ) . enumerate (`
+note  edited cartalith-terrain/src/lib.rs::box_v (line 769, was cartalith-terrain/src/lib.rs::box_v:769): `| ( bi , blk ) | { let` became `| ( bi , acc ) | { let`
+note  edited cartalith-terrain/src/lib.rs::box_v (line 769, was cartalith-terrain/src/lib.rs::box_v:769): `- x0 ) ; let mut acc = [ 0f64 ; BOX_V_BLOCK ] ; for k in -` became `- x0 ) ; for k in -`
+note  edited cartalith-terrain/src/lib.rs::box_v (line 769, was cartalith-terrain/src/lib.rs::box_v:769): `f64 ; } } for y in 0 ..` became `f64 ; } } } ) ; let mut scratch = vec ! [ 0f32 ; nb * BOX_V_BLOCK * rows ] ; for ( band , drows ) in dst [ .. w * h ] . chunks_mut ( w * rows ) . enumerate ( ) { let y0 = band * rows ; let band_rows = drows . len ( ) / w ; scratch . par_chunks_mut ( BOX_V_BLOCK * rows ) . zip ( & mut sums ) . enumerate ( ) . for_each ( | ( bi , ( blk , acc ) ) | { let x0 = bi * BOX_V_BLOCK ; let bw = BOX_V_BLOCK . min ( w - x0 ) ; for y in 0 ..`
+note  edited cartalith-terrain/src/lib.rs::box_v (line 769, was cartalith-terrain/src/lib.rs::box_v:769): `y in 0 .. h { let out =` became `y in 0 .. band_rows { let out =`
+note  edited cartalith-terrain/src/lib.rs::box_v (line 769, was cartalith-terrain/src/lib.rs::box_v:769): `) . zip ( & acc ) { * o =` became `) . zip ( acc . iter ( ) ) { * o =`
+note  edited cartalith-terrain/src/lib.rs::box_v (line 769, was cartalith-terrain/src/lib.rs::box_v:769): `} let yi = y as i64 ; let` became `} let yi = ( y0 + y ) as i64 ; let`
+note  edited cartalith-terrain/src/lib.rs::box_v (line 769, was cartalith-terrain/src/lib.rs::box_v:769): `} } ) ; dst [ .. w * h ] . par_chunks_mut ( w` became `} } ) ; drows . par_chunks_mut ( w`
+note  edited cartalith-terrain/src/lib.rs::box_v (line 769, was cartalith-terrain/src/lib.rs::box_v:769): `; let from = bi * BOX_V_BLOCK * h + y * BOX_V_BLOCK ; drow` became `; let from = ( bi * rows + y ) * BOX_V_BLOCK ; drow`
+note  edited cartalith-terrain/src/lib.rs::box_v (line 769, was cartalith-terrain/src/lib.rs::box_v:769): `} ) ; }` became `} ) ; } }`
+note  doc cartalith-terrain/src/lib.rs::box_v: - computes which column, and in what memory order, changed. The scratch is
+note  doc cartalith-terrain/src/lib.rs::box_v: - block-major (`block * BOX_V_BLOCK * h + y * BOX_V_BLOCK + lane`) and is
+note  doc cartalith-terrain/src/lib.rs::box_v: - copied back one destination row per task, in parallel, with `f32` moves
+note  doc cartalith-terrain/src/lib.rs::box_v: - and no arithmetic. Measured about 8 times faster on the whole three-pass
+note  doc cartalith-terrain/src/lib.rs::box_v: - blur at 2048 wide; the figures are in
+note  doc cartalith-terrain/src/lib.rs::box_v: + computes which column, and in what memory order, changed. Measured about 8
+note  doc cartalith-terrain/src/lib.rs::box_v: + times faster on the whole three-pass blur at 2048 wide; the figures are in
+note  doc cartalith-terrain/src/lib.rs::box_v: + **[`BOX_V_BAND`] rows at a time** (`REFACTOR_PLAN.md` step X1). The blocks
+note  doc cartalith-terrain/src/lib.rs::box_v: + write into a scratch that holds one band (block-major:
+note  doc cartalith-terrain/src/lib.rs::box_v: + `(block * rows + y) * BOX_V_BLOCK + lane`), which is copied into `dst` one
+note  doc cartalith-terrain/src/lib.rs::box_v: + row per task before the next band starts; the running sums live on from
+note  doc cartalith-terrain/src/lib.rs::box_v: + band to band, so no addition moves. Until X1 the scratch held the whole
+note  doc cartalith-terrain/src/lib.rs::box_v: + grid, 4 bytes a cell: the map renderer, which joined this blur then, runs
+note  doc cartalith-terrain/src/lib.rs::box_v: + it over export rasters and budgets their memory without a scratch
+note  doc cartalith-terrain/src/lib.rs::box_v: + (`export_raster.rs::PEAK_BYTES_PER_PIXEL` in `cartalith-godot`). Must never
+note  doc cartalith-terrain/src/lib.rs::box_v: + seed the sums again for a later band: a fresh sum rounds otherwise than a
+note  doc cartalith-terrain/src/lib.rs::box_v: + running one.
+note  edited cartalith-terrain/src/lib.rs::blur_tests::SHAPES (line 6262, was cartalith-terrain/src/lib.rs::blur_tests::SHAPES:6238): `, usize ) ; 8 ] = [ (` became `, usize ) ; 11 ] = [ (`
+note  edited cartalith-terrain/src/lib.rs::blur_tests::SHAPES (line 6262, was cartalith-terrain/src/lib.rs::blur_tests::SHAPES:6238): `97 , 61 ) ] ;` became `97 , 61 ) , ( 17 , 64 ) , ( 5 , 65 ) , ( 33 , 150 ) ] ;`
+note  doc cartalith-terrain/src/lib.rs::blur_tests::SHAPES: - block, a ragged last block, a height below the radius, and a width
+note  doc cartalith-terrain/src/lib.rs::blur_tests::SHAPES: - below it (the wrap's far path).
+note  doc cartalith-terrain/src/lib.rs::blur_tests::SHAPES: + block, a ragged last block, a height below the radius, a width
+note  doc cartalith-terrain/src/lib.rs::blur_tests::SHAPES: + below it (the wrap's far path), one whole band of [`BOX_V_BAND`] rows,
+note  doc cartalith-terrain/src/lib.rs::blur_tests::SHAPES: + one row more, and three bands with a short last one.
+note  comment lines new: 0
+note  items: 28291 before, 28292 after; 28289 with equal tokens (0 moved), 2 edited (NOT proven by this tool)
+note  3 files changed, 0 of them .md (not judged)
+listed  added const cartalith-terrain/src/lib.rs::BOX_V_BAND
+listed  doc cartalith-terrain/src/lib.rs::blur_tests::SHAPES
+listed  doc cartalith-terrain/src/lib.rs::box_v
+listed  edited cartalith-terrain/src/lib.rs::blur_tests::SHAPES 2 differences 7a307bfc
+listed  edited cartalith-terrain/src/lib.rs::box_v 11 differences f1157b37
+listed  file cartalith-native/docs/evidence/refactor-r2-x1-2026-12-28/boxv_bench/main.rs
+listed  file cartalith-native/docs/evidence/refactor-r2-x1-2026-12-28/boxv_bench/out.txt
+GREEN

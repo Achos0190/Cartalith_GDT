@@ -299,3 +299,19 @@ fn dump_non_square_pngs() {
         println!("wrote {path} ({gw}x{gh}, {} bytes of field)", ws.field.len());
     }
 }
+
+/// Protects: the guard in front of the box passes the renderer shares with the generation since step X1 of
+/// `REFACTOR_PLAN.md` (DUP X-03): a field of another length than the grid is refused with the function's own message.
+/// Without it a longer field would be blurred in part by a release build, where `box_h`'s own check is compiled out.
+#[test]
+#[should_panic(expected = "smooth_sea_h: the field is not the 8 x 6 grid")]
+fn the_sea_blur_refuses_a_field_that_is_not_the_grid() {
+    render::smooth_sea_h(&[0.5; 8 * 6 + 8], 8, 6, false);
+}
+
+/// Protects: the same guard on the one-pass blur, reached through its smallest caller; as the test above.
+#[test]
+#[should_panic(expected = "blur_once: the field is not the 8 x 6 grid")]
+fn the_one_pass_blur_refuses_a_field_that_is_not_the_grid() {
+    render::relief_lowpass(&[0.5; 8 * 6 + 8], 8, 6, true);
+}
