@@ -37,6 +37,7 @@ extends Node
 ## failed (`[VERDICT] CONTROLS FAILED (n)`), 2 on an unknown argument, 1 when the
 ## extension did not load.
 
+const Kit := preload("res://_probe_kit.gd")
 const WORLD := 2048
 const SEED := 483920
 const REPS := 3
@@ -101,7 +102,7 @@ func _sample(n: int) -> Dictionary:
 
 func _set_vsync(on: bool) -> void:
 	var mode := DisplayServer.VSYNC_ENABLED if on else DisplayServer.VSYNC_DISABLED
-	for wid in DisplayServer.get_window_list():
+	for wid in Kit.native_windows():
 		DisplayServer.window_set_vsync_mode(mode, wid)
 	Engine.max_fps = 0
 
@@ -132,7 +133,7 @@ func _mem_line(tag: String) -> void:
 		_mb(int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))),
 		_mb(int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED))),
 		_mb(int(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED))),
-		DisplayServer.get_window_list().size()])
+		Kit.native_windows().size()])
 
 ## The three existing long-lived shell dialogs used as "a native window" stand-ins.
 func _wins() -> Array:
@@ -309,7 +310,7 @@ func _theme_and_scale() -> void:
 	var ok2: Button = w.get_ok_button()
 	var other2 := _first_button(w, ok2)
 	print("[PW0 theme] native:   is_embedded=%s  window_list=%d  size=%s  content_scale_factor=%s mode=%d  theme_set=%s" % [
-		str(w.is_embedded()), DisplayServer.get_window_list().size(), str(w.size),
+		str(w.is_embedded()), Kit.native_windows().size(), str(w.size),
 		str(w.content_scale_factor), w.content_scale_mode, str(w.theme != null)])
 	var tex_img := w.get_texture().get_image() if w.get_texture() != null else null
 	if tex_img != null:
@@ -561,12 +562,12 @@ func _ready() -> void:
 	print("[PW0 embed] ProjectSettings.has_setting=%s value=%s ; root.gui_embed_subwindows=%s ; FEATURE_SUBWINDOWS=%s" % [
 		str(ProjectSettings.has_setting(key)), str(ProjectSettings.get_setting(key, "<absent>")),
 		str(get_tree().root.gui_embed_subwindows), str(DisplayServer.has_feature(DisplayServer.FEATURE_SUBWINDOWS))])
-	print("[PW0 embed] windows before any dialog: %d" % DisplayServer.get_window_list().size())
+	print("[PW0 embed] windows before any dialog: %d" % Kit.native_windows().size())
 	app.faction_roster_window.open()
 	await _frames(6)
 	print("[PW0 embed] roster (no force_native) open: is_embedded=%s force_native=%s visible=%s windows=%d" % [
-		str(w0.is_embedded()), str(w0.force_native), str(w0.visible), DisplayServer.get_window_list().size()])
-	_control("embed: the engine default embeds an unmodified shell dialog", w0.is_embedded() and DisplayServer.get_window_list().size() == 1)
+		str(w0.is_embedded()), str(w0.force_native), str(w0.visible), Kit.native_windows().size()])
+	_control("embed: the engine default embeds an unmodified shell dialog", w0.is_embedded() and Kit.native_windows().size() == 1)
 	w0.hide()
 	await _frames(4)
 

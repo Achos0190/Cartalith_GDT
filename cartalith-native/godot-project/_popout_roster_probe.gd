@@ -39,6 +39,7 @@ extends Node
 ##   9. bar (d): a child process that opens the native roster and quits its main tree exits (no orphan).
 ## Result: `RESULT: PASS|FAIL (<n> failed, <m> checks)`. Exit 0 pass, 1 fail, 2 bad argument/watchdog.
 
+const Kit := preload("res://_probe_kit.gd")
 const KEY := "faction_roster_window"
 const SEEDS := [483920, 24601, 71077345]
 const GRID_SMALL := Vector2i(160, 120)
@@ -74,7 +75,7 @@ func _finish() -> void:
 
 
 func _nwin() -> int:
-	return DisplayServer.get_window_list().size()
+	return Kit.native_windows().size()
 
 
 func _ready() -> void:
@@ -241,7 +242,9 @@ func _snap_state() -> Dictionary:
 func _button_and_state() -> void:
 	print("== 2. the button ==")
 	DccSettings.set_popout_enabled(false)
-	_w.open(3, "economy")
+	## The Identity tab: the pane has to be long enough to scroll and hold a text field (the Economy tab no longer scrolls at 880 x 620 since
+	## its "Not built" block was removed, `027616e90`).
+	_w.open(3, "identity")
 	await _settle(10)
 	_ok(_w.visible and _w.is_embedded() and not _w.force_native and _nwin() == 1, "setting off: the roster opens embedded, window count 1")
 	var b := _btn()
@@ -254,14 +257,15 @@ func _button_and_state() -> void:
 	_ok(absf(mid - 431.0) <= 1.0, "Close is where the pristine tree puts it, centre x 431 (got %.1f)" % mid)
 
 	print("== 3. state across a move, setting OFF (manual pop-out) ==")
-	# a state worth keeping: faction 3, Economy tab, both scrollers scrolled, half-typed text
+	# a state worth keeping: faction 3, Identity tab, both scrollers scrolled, half-typed text
 	var isc := _inspector_scroll()
 	isc.scroll_vertical = 70
 	_list_scroll().scroll_vertical = 0
 	await _settle(3)
 	var before := _snap_state()
-	_ok(before["sel"] == 3 and before["tab"] == "economy" and before["iv"] == 70, "set up: faction 3, tab economy, inspector scroll 70 (%s)" % str(before))
+	_ok(before["sel"] == 3 and before["tab"] == "identity" and before["iv"] == 70, "set up: faction 3, tab identity, inspector scroll 70 (%s)" % str(before))
 	var field: LineEdit = _first("LineEdit") as LineEdit
+	_ok(field != null, "set up: the tab holds a text field to type into")
 	var typed := ""
 	if field != null:
 		typed = field.text + "~pw2"
@@ -487,6 +491,10 @@ func _popups() -> void:
 			var ex := clampf(br.get_center().x - pw * 0.5, 0.0, maxf(0.0, frame.x - pw))
 			var below := br.end.y
 			var ey := below if below + ph <= frame.y else (br.position.y - ph if br.position.y - ph >= 0.0 else maxf(0.0, frame.y - ph))
+			## The shell then lifts a popup that ends within 8 px of the frame's bottom up to 8 px clear of it, never
+			## above 8 (`DccWidgets._lift_popup_off_edge`, `52bad8cb6`; the literal is that commit's step).
+			if ey + ph > frame.y - 8.0:
+				ey = maxf(8.0, frame.y - 8.0 - ph)
 			_ok(absf(float(pop.position.x) - ex) <= 2.0 and absf(float(pop.position.y) - ey) <= 2.0,
 				"%s: the colour popup opens where the engine's rule puts it for its button within 2 px (popup %s, expected (%.0f, %.0f), frame %s)" % [mode, str(pop.position), ex, ey, str(frame)])
 			colour_rel[mode] = Vector2(pop.position)
@@ -756,6 +764,9 @@ func _hashes() -> void:
 	for seed in SEEDS:
 		var res := {}
 		for mode in ["docked", "native"]:
+			## A new project for each mode: a generate over the same seed keeps the user's work (`3ff649fec`), so the
+			## second mode would edit a world that already carries the first mode's ten steps.
+			_bridge.close_world()
 			await _gen(seed, GRID_SMALL)
 			_w.open(2, "identity")
 			await _settle(8)

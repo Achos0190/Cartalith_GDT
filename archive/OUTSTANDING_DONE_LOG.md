@@ -823,3 +823,10 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-3d-stream-2026-12-28/`):
     > - **Part of a small stream is missing in the 3D view** at 4 times zoom (seed 483920, desktop, near the highest summit; found 2026-12-28 by `_view3d_quadtree_probe.gd` leg B, there before the bumps went off): the 2D map draws a thin blue line over about 130 pixels that the 3D frame of the same place has not, while other streams are in both. Not diagnosed; at 64 times the two views agree to 0.05 L*. `cartalith-native/docs/evidence/refactor-r1.5-soft-relief-bumps-off-2026-12-27/README.md`, section 2.
+
+## 2026-12-28 (refactor R1.5, gui-small2: the pen status row, the dock scroll, four probes)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small2-2026-12-28/`):
+    > - **A dock forgets its scroll when a resize passes through a size where the whole dock fits** (S, low): the shell reads it at the class swap, after Godot has clamped it to 0 (`dcc_shell.gd::_capture_shell_state`).
+    > - **Four probes still count the window Godot lists from boot** (S): `_pc8planner_probe`, `_popcard_probe`, `_popout_roster_probe`, `_popout_probe` read `get_window_list().size()` with `INVALID_WINDOW_ID` in it; `_popout_windows_probe::_nwin` has the filter. Not run by the gui-small lane.
+    > - **`_menuwire_probe` tablet and phone, 1 red each** (S): "disabled with no reason: PenLinkChoice". The disabled "Status" item has no tooltip (`menus.gd::_build_penlink_submenu`, since `0399c3684`).

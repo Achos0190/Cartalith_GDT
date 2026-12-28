@@ -4421,8 +4421,10 @@ func _build_penlink_submenu(p: PopupMenu) -> void:
 	_penlink_popup.add_check_item("Pen link on", ID_PEN_LINK_ON)
 	_penlink_popup.set_item_tooltip(0,
 		"Reads the double tap, side slide and battery of the OnePlus Stylo 2 over Bluetooth. Android asks once for the Nearby devices permission. It never changes the pen's settings. Experimental.")
-	_penlink_popup.add_item("Status", ID_PEN_STATUS)
-	_penlink_popup.set_item_disabled(_penlink_popup.item_count - 1, true)
+	## A readout (`_readout()`), given its own id because `_refresh_penlink_menu` rewrites it by id.
+	var pen_status := _readout(_penlink_popup, "Status",
+		"What the pen link is doing now. A reading, not a setting: there is nothing to press.")
+	_penlink_popup.set_item_id(pen_status, ID_PEN_STATUS)
 	_penlink_popup.add_check_item("Flip slide direction", ID_PEN_SLIDE_FLIP)
 	_penlink_popup.set_item_tooltip(_penlink_popup.item_count - 1,
 		"Which end of the strip raises the value is not known for every pen; flip it here.")

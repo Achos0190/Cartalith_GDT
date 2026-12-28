@@ -5,6 +5,12 @@ extends RefCounted
 ##   * `unsettled` / `settle`: wait until the shell has stopped changing the picture, so a frame does not depend on when it was taken.
 ## It must never write a setting, press a control or judge a result: a caller turns what it returns into its own check line.
 
+## The native OS windows. Godot 4.8 on Windows lists `INVALID_WINDOW_ID` (-1) beside the main window from boot, with no
+## window of the app open (an empty project does too), so the raw list is one long; a probe counts and walks real ids only.
+static func native_windows() -> Array:
+	return Array(DisplayServer.get_window_list()).filter(func(id: int) -> bool: return id != DisplayServer.INVALID_WINDOW_ID)
+
+
 ## How many frames in a row `unsettled` must stay silent before `settle` believes it: a labelled judgement. More than one because a
 ## camera change queues its tiles a frame or two later, so one quiet frame can be the gap before the work starts.
 const CALM_FRAMES := 5
