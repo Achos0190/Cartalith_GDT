@@ -30,7 +30,7 @@ equal S4 to S6b by hand, and the land curve equals S8 to S12 by hand. All equal.
    only memory. The test asserts `none.is_none()` on its own call, not on `generate_terrain`'s.
 2. **`stage_graph` sees less than before at one spot.** The tail used to be chosen inside the scanned driver; now `generate_terrain`
    chooses it and is not scanned. The hand-written list itself is still an exact two-way match and its new lines only copy. A wrapper
-   round the tail is left to the value tests (the head test and GT-world caught mine's kind: values).
+   round the tail is left to the value tests; the head test caught mine (GT-world was not run on a mutant).
 3. **The four things not handed back are only in this folder's README.** All four are true by the code (`belt_rock` stays with the
    driver; `settle_sea_floor`'s `FloorCurve` is dropped at S6b; the crater list never leaves the crater stage; `late::open_sea` is a
    tail stage). `OUTSTANDING_WORK.md`, the plan's row and STATUS do not name them. The world-scale pre-analysis lists them among what a
