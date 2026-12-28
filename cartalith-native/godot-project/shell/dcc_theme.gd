@@ -2250,9 +2250,12 @@ static func hero2(text: String) -> Label:
 	return mono_label(text, "accent", role_px("fs_hero_2"), 0, true)
 
 ## A 1 px `line`-coloured divider: horizontal by default (expands to fill width),
-## vertical when `vertical` (expands to fill height).
+## vertical when `vertical` (expands to fill height). **A divider takes no input**: a `ColorRect` stops the pointer by
+## default, so a swipe that began on the 1 px line never reached the `ScrollContainer` around it and the list stood still
+## (`_phonescroll_probe` phone 393, the MENU File list, 3 strokes of 12).
 static func rule(vertical: bool = false) -> Control:
 	var r := ColorRect.new()
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.color = c("line")
 	if vertical:
 		r.custom_minimum_size = Vector2(1, 0)

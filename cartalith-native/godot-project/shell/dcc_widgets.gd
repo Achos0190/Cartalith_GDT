@@ -3861,6 +3861,9 @@ static func _paint_switch(cb: BaseButton) -> void:
 	cb.add_theme_color_override("checkbox_unchecked_color", Color(1, 1, 1))
 
 
+## Meta key: per icon slot of a bare switch, `[source, made]`: the icon `phone_switch()` scaled and the one it made of it.
+const SWITCH_SOURCE_META := "dcc_switch_source"
+
 ## Meta key: the phone unit a switch was last painted at (see `phone_switch()` and `_paint_switch()`).
 const SWITCH_UNIT_META := "dcc_switch_unit"
 ## The shortest a bare (unpainted) `CheckBox` / `CheckButton` glyph may be on the phone, in phone units. A labelled
@@ -3897,11 +3900,18 @@ static func phone_switch(cb: BaseButton, unit: float, in_window: bool = false) -
 		(cb.get_meta(PAINTER_META) as Callable).call()   ## `_paint_switch` or `_paint_tick`; both read the unit
 		return
 	unit = local
+	## Always scaled from the source, never from an icon made here: a new unit (a phone turned, a window entered) scaled
+	## the last result again, 76, 148, 388 px on the real shell in one round of `_ms1swap_probe --leg glyphs`, and out of
+	## memory when left to run (2026-12-27). An icon something else has set since is a new source.
+	var held: Dictionary = cb.get_meta(SWITCH_SOURCE_META, {})
 	for slot in ["checked", "unchecked", "checked_disabled", "unchecked_disabled",
 			"radio_checked", "radio_unchecked"]:
 		if not cb.has_theme_icon(slot):
 			continue
 		var tex: Texture2D = cb.get_theme_icon(slot)
+		var was: Array = held.get(slot, [])
+		if not was.is_empty() and was[1] == tex:
+			tex = was[0]
 		if tex == null or tex.get_height() <= 0:
 			continue
 		var scale: float = maxf(unit, float(PHONE_BARE_GLYPH_UNITS) * unit / float(tex.get_height()))
@@ -3911,7 +3921,10 @@ static func phone_switch(cb: BaseButton, unit: float, in_window: bool = false) -
 		img = img.duplicate()
 		img.resize(maxi(1, int(round(img.get_width() * scale))), maxi(1, int(round(img.get_height() * scale))),
 			Image.INTERPOLATE_LANCZOS)
-		cb.add_theme_icon_override(slot, ImageTexture.create_from_image(img))
+		var made := ImageTexture.create_from_image(img)
+		held[slot] = [tex, made]
+		cb.add_theme_icon_override(slot, made)
+	cb.set_meta(SWITCH_SOURCE_META, held)
 
 ## Colours a `SpinBox`'s four arrow states from palette tokens. The eight
 ## `*_icon_modulate` names are not in `DccShell._THEME_COLOR_OVERRIDES`, which is

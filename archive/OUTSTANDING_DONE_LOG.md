@@ -785,3 +785,9 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - **Closed, from the check of one seed** (never a row; `refactor-r1.5-one-seed-verify-2026-12-27/`): the note on a province that stayed off on seed 99, the old save's waiting places without a pin, and the road ends that `_autopopulate_probe` no longer compared.
 - **Closed: a note never opens on another place than the one it was written on** (the final check's finding on seeds 99 and 654, never a row; `STATUS.md` "Codebase refactor"), and with it this row, as it stood:
   > - **Two landmasses can still swap numbers**, and with them the notes written on them, when one "Recompute civilisation" finds the coasts of both moved: neither has a key then, and the pass numbers them by size. A landmass or province that is the same as before keeps its number (2026-12-27). `regen_keep::keep_landmass_ids`.
+
+## 2026-12-28 (refactor R1.5, gui-small round 2: the phone's tick-box crash and the pressure bar)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small-2026-12-27/`, "Round 2"):
+    > - **A phone's plain tick boxes grow at every change of the phone unit, and can crash the app** (S): `DccWidgets.phone_switch` rescales the icon the box holds NOW, which is the one it scaled last time, so each new unit multiplies it. A probe that re-sizes a 1080 x 2340, density 2.8125 phone to 1280 x 800 and back ended in an out-of-memory crash there. Older than the gui-small lane; `refactor-r1.5-gui-small-2026-12-27/README.md`, "Left".
+    > - **On the phone the Stylus tester's pressure bar lies over the readout column** (S), 56 to 32 units in from the right, under any row long enough to reach it (`shell/stylus_tester.gd::_draw`; read in the code, older than the gui-small lane).

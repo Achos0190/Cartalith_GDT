@@ -59,30 +59,63 @@ tablet, phone 393 x 852), `_regenflow_probe` form and rest (desktop, tablet, pho
 `_pc9menus_probe` (three forms), `_storymenus_probe`, `_sheetgrab_probe`, `_genrules_probe`, `_markettown_probe`,
 `_pinmoves_probe`, `_tlcsv_probe`, `_closebutton_probe` (desktop world leg), `_phoneclose_probe`, `tools/stylus_landscape_drive.gd` (1600 x 960 and 1080 x 2340).
 
-Red, and the same on the tree before:
-
-| Probe | Red |
-|---|---|
-| `_menuwire_probe` tablet, phone | "disabled with no reason: PenLinkChoice", 1 each |
-| `_exportoverlay_probe` | 6 pixel comparisons, same counts |
-| `_popout_settings_probe` desktop | 4 on the pre-PW-1 fixture |
-| `_popout_windows_probe` desktop | 78 of 457 |
-| `_pw5_probe` desktop | "the roster opened as a native window (count 3)" |
-| `_ms1swap_probe` carry | 2: "the left dock is scrolled to 50" |
-| `_phonescroll_probe` phone 393 x 852 | MENU File: 3 strokes ignored (1 of 181) |
-| `_ms3_probe` phone 1080 x 2340 at 2.8125 | "the scroller is at least 120 dp tall" (303 px) |
+Red on the tree before and on this branch at the first round; every one is accounted for in "Round 2" below.
 
 `_fx12p_probe` e2 now turns the wheel 60 ticks instead of 25: the column, no longer wider than the window, wraps its text and
 is longer at the minimum size.
 
 `_regenflow_probe`'s form leg on a phone needs 393 x 852: at 1080 x 2340 with a density its "other form" is still a phone.
 
+## Round 2 (2026-12-28)
+
+### The phone's tick boxes (mended)
+
+`phone_switch` now keeps, per box, the icon it was given (`SWITCH_SOURCE_META`) and scales from that, so a new phone unit
+never scales a scaled icon. `_ms1swap_probe --leg glyphs` (new): phone, phone turned, phone, tablet, ten rounds with the
+shell's own switches and one of the probe's. Before: glyphs 76, 148, 388 px in the first round, stopped by the probe's limit
+(the out-of-memory crash of round 1 is the same growth left to run). After: ten rounds, tallest 76 px; phone 76, phone turned
+56, tablet 16, each equal to round 1; texture memory +0.0 MB from round 2 to round 10 in all four forms (75.5, 48.8, 75.5,
+114.4 MB). No sibling needed the change: the painted switch, tick and spin arrows draw at a set size, sliders draw new dots,
+`dcc_icons` rasterises from the SVG and `pin_marker` resizes from the source file.
+
+A persisting box keeps its phone-sized glyph if it is carried to the tablet (`phone_switch` returns at unit 1). Only the
+probe's own box does that here: every shell switch on the tablet is rebuilt and reads 16 px. Not changed.
+
+### The pressure bar (measured, true, mended)
+
+On the phone the bar at `x = 356..380` of 393 lay under readout text reaching 389 and 379 (`_fx12p_probe` e1 "no readout
+lies under the pressure bar", red before). It is 8 wide inside the column's 16 margin now (`StylusTester.bar_rect`). Desktop
+and tablet are unchanged.
+
+### The probes that were red before and after
+
+| Probe | Reds | Cause | Done |
+|---|---|---|---|
+| `_popout_windows_probe` desktop | about 74 of 78 | this machine and engine: Godot 4.8 on Windows lists `INVALID_WINDOW_ID` beside the main window from boot (an empty project does too), so every count was one high. `6cc958959` mended the same in two sibling probes | `_nwin` counts real ids; 457 of 457 |
+| the same | 3, "place editor native: the scripted edit changed the state" | stale: Generate keeps a rename on the same seed (`3ff649fec`), so the second mode's edit changed nothing | the name is put back after each mode |
+| the same | 1, "feature off: Send is disabled with its reason" | stale: `beee4808a` made Send read "Turn on Assistant enabled" | the check asks for that button and its reason |
+| `_pw5_probe` desktop | 1 | the listed `INVALID_WINDOW_ID` | filtered; 37 of 37 |
+| `_popout_settings_probe` desktop | 4 | this run: the scratch copy lacked the probe's fixture file | nothing in the tree; 4 pass with the file |
+| `_exportoverlay_probe` desktop | 3 composite comparisons | stale: an export carries the plate frame margin (`b211ff46f`) | the map is cut out of the file before comparing |
+| the same | 1 pin registration (the other capital passed on a solid fill, so held nothing) | stale: teardrop pins (`92a63f486`) and river-bank offsets (`4e273cb24`) | Circles style for this section, the bank offset added, a solid centre refused |
+| the same | 1 "every border pixel is its cell's texel" | stale: the copy draws the vector border and province lines (`fcea02b18`) | the wash is compared alone; the line is asked for separately |
+| the same | 1 "the copy differs from the live overlay" | stale: the live map is clipped to its plate (`35308b4c2`), and its bank offsets arrive late after a resize (`a24f9a799`), so the copy was taken too early | the live overlay settles first, the copy is given the plate |
+| `_ms1swap_probe` carry | 2, "the left dock is scrolled to 50" | stale fixture: at 880 x 1564 the whole dock fits, and Godot clamps the scroll before the swap reads it (no single commit identified) | swaps through 880 x 880, and checks the resize alone keeps the scroll; 69 of 69 |
+| `_phonescroll_probe` phone 393 | 1, three strokes ignored | real: a `DccTheme.rule` hairline is a `ColorRect` that stopped the pointer | `MOUSE_FILTER_IGNORE`; 181 of 181 |
+| `_ms3_probe` phone 1080 x 2340 | 1, "at least 120 dp tall" (108 dp) | real: the tool palette (`f7f99c948`) and the Journeys door sit above the scroller | left, needs a layout choice; `OUTSTANDING_WORK.md` |
+| `_menuwire_probe` tablet, phone | 1 each, PenLinkChoice | real, minor: the disabled "Status" item has no tooltip (`0399c3684`) | left, `menus.gd` was another lane's; `OUTSTANDING_WORK.md` |
+
+Mutants, each run on the scratch copy and each turning its check red: a stray native window in `app.gd` (`_pw5_probe`, 1;
+`_popout_windows_probe --only stay`, 6); the off-gate Send reading "Send" (10e, 1); the place editor's name box writing
+nothing (`--only hashes`, the control, docked and native on three seeds); the export camera 3 px off (both capitals, 2.5 px),
+no border line (0 px), a copy without the labels (20 898 px differ); the left dock's scroll not restored (carry, 2); the old
+880 x 1564 size (carry, 3). The hairline, the glyph growth and the bar are red on the tree before.
+
+The Assistant section of `_popout_windows_probe` uses the local LM Studio model named in its title.
+
 ## Left
 
 - Row 8 (two pop-outs, `popout_close.rs`): Rust, not touched.
-- **Found, not mended: a phone's plain tick boxes grow at every change of the phone unit.** `DccWidgets.phone_switch` rescales
-  the icon the box holds now, which is the one it scaled before. The first regenflow run on the old tree at 1080 x 2340,
-  density 2.8125, re-sizing to 1280 x 800 and back, ended in an out-of-memory crash inside it. Older than this lane
-  (`OUTSTANDING_WORK.md`). The export dialog's and travel library's boxes are no longer of that kind.
-- On the phone the Stylus tester's pressure bar lies over the readout column (by reading; older; `OUTSTANDING_WORK.md`).
+- `_ms3_probe` phone and `_menuwire_probe` PenLinkChoice stay red, with rows in `OUTSTANDING_WORK.md`.
+- Four other probes still count `get_window_list()` raw (`OUTSTANDING_WORK.md`); not run.
 - `label_manager_window.gd` unchanged.

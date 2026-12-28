@@ -1445,6 +1445,7 @@ RR and the first ten R2 steps were re-read at `0025ffd60` with a builder brief e
 - **Known limits of the gates:** `REFACTOR_PLAN.md` §2, and each lane's README.
 - **Small layout faults of the shell mended** (2026-12-27, GDScript only): Generation rules' Close stays inside the window, the status bar inside a tablet at UI scale 125 and 150 % (`dcc_shell.gd::_fit_status_row`), the phone's sheet headers are 44 dp, the Stylus tester's dial lies under no readout, and the waiting list keeps its place across a change of form (`right_dock.gd::_hold_waiting_top`). Evidence `evidence/refactor-r1.5-gui-small-2026-12-27/`.
 - **No category widens its dock, and the tick boxes can be seen** (2026-12-27, GDScript only): a column's slider name gives way (`DccWidgets.slider`), the tablet's Religion chips and label rows fit, and the export dialog's and travel library's boxes are `DccWidgets.tick_box`'s. Evidence `evidence/refactor-r1.5-gui-small-2026-12-27/`.
+- **A phone's tick boxes keep one size, and the Stylus tester's pressure bar is off the text** (2026-12-28, GDScript only): `DccWidgets.phone_switch` scales from the box's own source icon (it multiplied the last result and could run the app out of memory), `StylusTester.bar_rect` sits in the column's margin on a phone, and a `DccTheme.rule` hairline no longer stops a swipe. Probes that were red before the lane are mended or given a row. Evidence `evidence/refactor-r1.5-gui-small-2026-12-27/`, "Round 2".
 
 ### CB-8's foreland keeps sloping away: tried and REVERTED (2026-12-21)
 

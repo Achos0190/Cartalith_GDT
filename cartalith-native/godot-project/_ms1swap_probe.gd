@@ -19,6 +19,8 @@ extends Node
 ##   ... -- --leg ringcard --force-touch --vp 1800x1000 --density 1       (S4.6: the radial ring and the context card across a swap)
 ##   ... -- --leg b5 --force-touch --vp 1800x1000 --density 1       (S4.6: B5's three windows in turn, each open across the swap, and the swap's timing)
 ##   ... -- --leg assistant --force-touch --vp 1800x1000 --density 1       (S4.5's last window: the assistant dialog is KEPT and re-laid out in place, mid-conversation, with a pending card and a simulated running request; S4_INVENTORY.md 18.11)
+##   ... -- --leg glyphs --force-touch --vp 1080x2340 --density 2.8125   (a switch's glyph stays one size over ten rounds of
+##         phone, phone turned, phone, tablet)
 ##   ... -- --leg norm [--world] --force-touch --vp 880x1564 --density 1 --out <file>   (cold boot, optionally with a world)
 ##
 ## Legs:
@@ -135,8 +137,8 @@ func _ready() -> void:
 	var leg := _arg("--leg", "")
 	_debug_names = "--names" in OS.get_cmdline_user_args()
 	var parts := _arg("--vp", "").split("x")
-	if not leg in ["quiet", "dump", "roundtrip", "norm", "crossclass", "carry", "live", "represent", "ringcard", "b5", "assistant"] or parts.size() != 2:
-		print("ABORT: needs --leg quiet|dump|roundtrip|norm|crossclass|carry|live|represent|ringcard|b5|assistant and --vp WxH")
+	if not leg in ["quiet", "dump", "roundtrip", "norm", "crossclass", "carry", "live", "represent", "ringcard", "b5", "assistant", "glyphs"] or parts.size() != 2:
+		print("ABORT: needs --leg quiet|dump|roundtrip|norm|crossclass|carry|live|represent|ringcard|b5|assistant|glyphs and --vp WxH")
 		get_tree().quit(2)
 		return
 	var vw := int(parts[0])
@@ -186,10 +188,80 @@ func _ready() -> void:
 		await _b5()
 	elif leg == "assistant":
 		await _assistant()
+	elif leg == "glyphs":
+		await _glyphs()
 	else:
 		await _roundtrip()
 	print("RESULT: %s (%d failed, %d checks)" % ["PASS" if _fails == 0 else "FAIL", _fails, _checks])
 	get_tree().quit(0 if _fails == 0 else 1)
+
+## The tallest state icon, in px, of every switch under the shell that nothing paints (a painted one redraws from scratch).
+func _glyph_heights() -> Dictionary:
+	var out := {}
+	for n in _app.find_children("*", "BaseButton", true, false):
+		if not (n is CheckBox or n is CheckButton) or n.has_meta(DccWidgets.PAINTER_META):
+			continue
+		var h := 0
+		for slot in ["checked", "unchecked", "checked_disabled", "unchecked_disabled"]:
+			if n.has_theme_icon(slot):
+				h = maxi(h, n.get_theme_icon(slot).get_height())
+		out[String((n as Button).text).left(32) if (n as Button).text != "" else str(n.name)] = h
+	return out
+
+## **A switch's glyph is scaled from the stock icon, never from the last one made** (`DccWidgets.phone_switch`, which grew
+## it at every new phone unit until the app ran out of memory, 2026-12-27). Ten rounds of phone portrait, phone landscape
+## (a new unit, same class), portrait, tablet. A bare box of the probe's own is taken out and put back after each change,
+## as a turned or remounted composition does with the shell's. Stops at the first glyph past `LIMIT`, so the fault is
+## red before it can exhaust the machine.
+func _glyphs() -> void:
+	const LIMIT := 200   ## px; the largest right glyph here is 29 units x 2.625
+	const SIZES: Array[Vector2i] = [Vector2i(1080, 2340), Vector2i(1280, 800), Vector2i(1080, 2340), Vector2i(2700, 3600)]
+	const NAMES := ["phone", "phone turned", "phone again", "tablet"]
+	var own := CheckBox.new()
+	own.text = "probe's own box"
+	_app.add_child(own)
+	await _frames(4)
+	var first := {}
+	var mem := {}
+	var runs0: int = _app.class_swap_runs
+	var worst := 0
+	var rounds := 0
+	for n in 10:
+		for k in SIZES.size():
+			await _resize(SIZES[k].x, SIZES[k].y)
+			await get_tree().create_timer(0.3).timeout
+			_app.remove_child(own)
+			_app.add_child(own)
+			await _frames(6)
+			var now := _glyph_heights()
+			var top := 0
+			for key in now:
+				top = maxi(top, int(now[key]))
+			worst = maxi(worst, top)
+			if n == 0:
+				first[k] = now
+				print("  info: %s: %s" % [NAMES[k], str(now)])
+			else:
+				var moved := []
+				for key in now:
+					if first[k].has(key) and first[k][key] != now[key]:
+						moved.append("%s %d was %d" % [key, now[key], first[k][key]])
+				if not moved.is_empty() or n == 9:
+					_ok(moved.is_empty(), "round %d, %s: every glyph the size of round 1's (%s)" % [n + 1, NAMES[k], str(moved.slice(0, 4))])
+			mem[[n, k]] = Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0
+			if worst > LIMIT:
+				break
+		if worst > LIMIT:
+			break
+		rounds += 1
+		print("  info: round %d: tallest glyph %d px, texture memory MB %s" % [n + 1, worst,
+			str([snappedf(mem[[n, 0]], 0.1), snappedf(mem[[n, 1]], 0.1), snappedf(mem[[n, 2]], 0.1), snappedf(mem[[n, 3]], 0.1)])])
+	_ok(rounds == 10 and worst <= LIMIT, "ten rounds, no glyph past %d px (tallest %d, %d rounds)" % [LIMIT, worst, rounds])
+	_ok(_app.class_swap_runs - runs0 >= 2 * rounds - 1, "control: the shell changed between phone and tablet (%d times)" % (_app.class_swap_runs - runs0))
+	if rounds == 10:
+		for k in SIZES.size():
+			var grew: float = mem[[9, k]] - mem[[1, k]]
+			_ok(mem[[9, k]] > 0.0 and grew < 4.0, "%s: texture memory flat from round 2 to round 10 (%+.1f MB)" % [NAMES[k], grew])
 
 func _quiet() -> void:
 	_ok(DccTheme.is_tablet(), "boots 1800 x 3200 dp as a tablet")
@@ -684,7 +756,13 @@ func _carry() -> void:
 	## desktop remounted twice (`--leg carry` without `--force-touch`, 1600x1000).
 	if String(_app.class_key()) == "tablet":
 		print("-- tablet -> phone")
-		await _swap_to("phone", 880, 1564)
+		## Short on purpose. The shell reads a dock's scroll when it swaps, after the window has already changed size: at a
+		## size where the whole dock fits (880 x 1564 is one) Godot has clamped it to 0 by then, and
+		## the leg asks for a scroll nothing holds. The check below says the resize alone kept it.
+		_vp.size = Vector2i(880, 880)
+		await _frames(2)
+		_ok(_app._left_dock_scroll.scroll_vertical == 50, "the resize alone keeps the dock's scroll (%d): the carry has something to carry" % _app._left_dock_scroll.scroll_vertical)
+		await _swap_to("phone", 880, 880)
 		_check_common("on the phone")
 		_app.set_phone_detent("full")
 		await _frames(4)
@@ -695,7 +773,7 @@ func _carry() -> void:
 		_check_common("back on the tablet")
 		_check_chrome("back on the tablet")
 		print("-- tablet -> phone, again")
-		await _swap_to("phone", 880, 1564)
+		await _swap_to("phone", 880, 880)
 		_check_common("on the phone, second visit")
 		_ok(_app.phone_detent() == "full", "phone, second visit: the detent is still full (%s)" % _app.phone_detent())
 		print("-- phone -> tablet, again")

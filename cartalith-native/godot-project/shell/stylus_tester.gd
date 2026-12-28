@@ -372,11 +372,9 @@ func _draw() -> void:
 	var r := size
 	if r.x <= 0.0 or r.y <= 0.0:
 		return
-	## Desktop and tablet: the dial at the foot of the clear strip, the bar above it. The phone's dial is `_dial`.
+	## Desktop and tablet: the dial at the foot of the clear strip. The phone's dial is `_dial`.
 	var dial := dial_rect()
-	var bar := Rect2(r.x - 56.0, 80.0, 24.0, maxf(r.y - 160.0, 10.0))
-	if _dial == null:
-		bar = Rect2(dial.get_center().x - 12.0, 80.0, 24.0, maxf(dial.position.y - 8.0 - 80.0, 10.0))
+	var bar := bar_rect()
 	draw_rect(bar, _panel)
 	draw_rect(bar, _dim, false, 1.0)
 	if _pressure >= 0.0:
@@ -390,6 +388,15 @@ func _draw() -> void:
 		draw_arc(_pos, 18.0, 0.0, TAU, 32, _ink, 1.5)
 		if _pressure > 0.0:
 			draw_arc(_pos, 18.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(_pressure, 0.0, 1.0), 24, _accent, 3.0)
+
+## Where the pressure bar is drawn, in the tester's own units: on desktop and tablet in the clear strip above the dial
+## (`BAR_STRIP`); on the phone inside the column's `PAD` margin at the right, 8 wide, where no readout reaches (it was
+## 56 to 32 units in, over the rows). Public, as `dial_rect()`.
+func bar_rect() -> Rect2:
+	if _dial != null:
+		return Rect2(size.x - 12.0, 80.0, 8.0, maxf(size.y - 160.0, 10.0))
+	var dial := dial_rect()
+	return Rect2(dial.get_center().x - 12.0, 80.0, 24.0, maxf(dial.position.y - 8.0 - 80.0, 10.0))
 
 ## Where the tilt dial is drawn, in the tester's own units. Public so a probe can hold that no readout lies on it.
 func dial_rect() -> Rect2:

@@ -331,6 +331,35 @@ func _dial_clear(w: Window, t: StylusTester, at: String) -> void:
 		and Rect2(Vector2.ZERO, Vector2(w.get_visible_rect().size)).encloses(dial), "dial %s under %s" % [dial, under])
 
 
+## No readout's ink lies under the pressure bar (the phone's bar was drawn 56 to 32 units in from the right, over the
+## column). Ink, not the label's box: a label fills its column whatever it says, so each row is measured by its letters.
+## A shell without `bar_rect()` draws the phone's bar there.
+func _bar_clear(w: Window, t: StylusTester, at: String) -> void:
+	var bar: Rect2 = t.bar_rect() if t.has_method("bar_rect") else Rect2(t.size.x - 56.0, 80.0, 24.0, t.size.y - 160.0)
+	bar = t.get_global_transform() * bar
+	var scroll := w.find_children("*", "ScrollContainer", true, false)
+	var under: PackedStringArray = []
+	var right := 0.0
+	for c in w.find_children("*", "Label", true, false):
+		var l := c as Label
+		if not l.is_visible_in_tree():
+			continue
+		var ink := Rect2()
+		for i in l.text.length():
+			var b := l.get_character_bounds(i)
+			if b.size.x > 0.0:
+				ink = b if ink.size.x == 0.0 else ink.merge(b)
+		ink = l.get_global_transform() * ink
+		if not scroll.is_empty():
+			ink = ink.intersection((scroll[0] as Control).get_global_rect())
+		right = maxf(right, ink.end.x)
+		if ink.intersects(bar):
+			under.append("'%s' to %d" % [l.text.left(24), roundi(ink.end.x)])
+	_ok("e1 no readout lies under the pressure bar%s" % at, under.is_empty() and right > 0.0 and bar.size.y > 40.0
+		and Rect2(Vector2.ZERO, Vector2(w.get_visible_rect().size)).encloses(bar),
+		"bar %s, ink to %d, under %s" % [bar, roundi(right), under])
+
+
 func _leg_e1(ts: float) -> void:
 	print("FX12P -- e1 at text size %.2f" % ts)
 	app.menus._on_stylus_choice(app.menus.ID_PREF_TESTER)
@@ -342,6 +371,7 @@ func _leg_e1(ts: float) -> void:
 		and t.size.y >= w.get_visible_rect().size.y - 1.0, "%s in %s" % [t.size, w.get_visible_rect().size])
 	await _shot("e1_open_%d" % roundi(ts * 100.0))
 	_dial_clear(w, t, "")
+	_bar_clear(w, t, "")
 	if DccTheme.is_phone():
 		_ok("e1 phone: no scroller, as before", w.find_children("*", "ScrollContainer", true, false).is_empty())
 		w.close_requested.emit()
@@ -378,6 +408,7 @@ func _leg_e1(ts: float) -> void:
 	var bottom := sc.scroll_vertical
 	await _shot("e1_scrolled_%d" % roundi(ts * 100.0))
 	_dial_clear(w, t, ", scrolled to the end")
+	_bar_clear(w, t, ", scrolled to the end")
 	await _wheel(left, true, 20)
 	_ok("e1 wheel up returns to the top", sc.scroll_vertical == 0 and (bottom > 0) == big, "bottom was %d" % bottom)
 
