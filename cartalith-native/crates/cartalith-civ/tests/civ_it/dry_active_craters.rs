@@ -102,7 +102,7 @@ fn an_active_crater_is_dry_and_a_dormant_or_extinct_one_keeps_its_lake() {
         let before = cartalith_civ::build_water_bodies(&f, GW, GH, SEA, false, Some(&rain));
         assert!(lake_cells(&before.classification, 18.0) > 0 && lake_cells(&before.classification, 46.0) > 0, "premise: both craters pool");
         let f0 = f.clone();
-        let r = dry_active_craters(GW, GH, false, false, &mut f, SEA, None, &eds);
+        let r = dry_active_craters(GW, GH, false, false, &mut f, SEA, None, false, &eds);
         assert_eq!(r.craters, 1, "one active crater dried");
         assert!(r.cells > 0);
         let after = cartalith_civ::build_water_bodies(&f, GW, GH, SEA, false, Some(&rain));
@@ -134,7 +134,7 @@ fn a_cell_another_edifice_owns_is_not_raised() {
     other.cx = 21.0;
     eds.push(other);
     let f0 = f.clone();
-    dry_active_craters(GW, GH, false, false, &mut f, SEA, None, &eds);
+    dry_active_craters(GW, GH, false, false, &mut f, SEA, None, false, &eds);
     let idx = cartalith_terrain::volcano_attr::VolcanoIndex::new(&eds, GW, GH);
     let (mut kept, mut raised) = (0, 0);
     for i in 0..GW * GH {
@@ -154,6 +154,47 @@ fn a_cell_another_edifice_owns_is_not_raised() {
     assert!(kept > 0 && raised > 0, "premise: the pit is split between two owners ({kept} kept, {raised} raised)");
 }
 
+/// Protects: a lake at the foot of a living volcano is no lake in its crater. The west cone is a stratocone here, rim at a tenth of its radius, and a lake 0.05 deep
+/// laps on its slope at three tenths, inside the summit zone (0.4) and far from the rim. With `crater_only` the crater is dried and the lake and the slope under it keep
+/// every bit; without it (a world made before the height limit) the slope is lifted into a terrace. And a crater smaller than a cell still is one: its vent's cell.
+/// MUTATIONS: `if crater_only { crater_t(e)` as `if crater_only { summit_zone_t(e)`; in `crater_t`, `.max(...)` dropped.
+#[test]
+fn a_lake_at_the_foot_of_a_living_volcano_is_left_alone() {
+    let (mut f, mut eds) = world(10.0);
+    eds.truncate(1);
+    eds[0] = PlacedEdifice { kind: Some(EdificeKind::Strato), crater: Some((0.05, 0.1)), ..eds[0].clone() };
+    let at = |x: usize, y: usize| y * GW + x;
+    // Only the vent's cell is a crater; the rest of the fixture's pit is filled up to the slope round it.
+    for (x, y) in (15..22).flat_map(|x| (21..28).map(move |y| (x, y))) {
+        f[at(x, y)] = (0.7 - 0.02 * (x as f64 - 18.0).hypot(y as f64 - 24.0)) as f32;
+    }
+    f[at(18, 24)] = 0.6;
+    // The lake: a pool with a flat bed, against the slope on the east side and closed in by higher ground.
+    for (x, y) in (20..32).flat_map(|x| (20..29).map(move |y| (x, y))) {
+        let shore = x == 31 || y == 20 || y == 28;
+        if shore { f[at(x, y)] = f[at(x, y)].max(0.62) } else if x >= 21 { f[at(x, y)] = 0.57 }
+    }
+    let rain = vec![1.0f32; GW * GH];
+    let lakes = |f: &[f32]| cartalith_civ::build_water_bodies(f, GW, GH, SEA, false, Some(&rain)).classification;
+    let was = lakes(&f);
+    assert!(was[at(18, 24)] == 2 && was[at(21, 24)] == 2, "premise: the crater and the foot hold water");
+    let mut old = f.clone();
+    let mut new = f.clone();
+    dry_active_craters(GW, GH, false, false, &mut old, SEA, None, false, &eds);
+    dry_active_craters(GW, GH, false, false, &mut new, SEA, None, true, &eds);
+    assert!(old[at(21, 24)] > f[at(21, 24)] + 0.04, "premise: the wide zone lifts the slope under the lake");
+    let moved: Vec<usize> = (0..GW * GH).filter(|&i| new[i] != f[i]).collect();
+    assert_eq!(moved, [at(18, 24)], "only the crater moves");
+    let now = lakes(&new);
+    assert!(now[at(18, 24)] == 0 && now[at(21, 24)] == 2, "the crater is dry and the lake is where it was");
+    // Between four cells the vent is 0.7 cells from the nearest, the rim 0.3: the crater is those cells still.
+    eds[0].r = 3.0;
+    (eds[0].cx, eds[0].cy) = (17.51, 23.51);
+    let mut small = f.clone();
+    assert_eq!(dry_active_craters(GW, GH, false, false, &mut small, SEA, None, true, &eds).craters, 1);
+    assert_eq!(lakes(&small)[at(18, 24)], 0, "a crater smaller than a cell");
+}
+
 /// Protects: the gate: with no active edifice the step changes nothing (and
 /// costs no flood), and an edifice with no morphology is never treated as
 /// active.
@@ -162,10 +203,10 @@ fn no_active_edifice_means_no_change() {
     let (mut f, mut eds) = world(1_000.0);
     eds[0].years = Some(500.0);
     let f0 = f.clone();
-    assert_eq!(dry_active_craters(GW, GH, false, false, &mut f, SEA, None, &eds).cells, 0);
+    assert_eq!(dry_active_craters(GW, GH, false, false, &mut f, SEA, None, false, &eds).cells, 0);
     assert_eq!(f, f0);
     eds[0].years = Some(10.0);
     eds[0].kind = None;
-    assert_eq!(dry_active_craters(GW, GH, false, false, &mut f, SEA, None, &eds).cells, 0);
+    assert_eq!(dry_active_craters(GW, GH, false, false, &mut f, SEA, None, false, &eds).cells, 0);
     assert_eq!(f, f0);
 }

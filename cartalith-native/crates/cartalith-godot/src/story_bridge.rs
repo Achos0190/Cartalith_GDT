@@ -306,7 +306,7 @@ impl WorldGen {
         jw.road_cells = cartalith_civ::jp_road_cells(&civ.ways, manual_ways, &civ.road_edges, gw);
         // The Journey Planner's real current/wind fields, computed fresh
         // exactly as the Wind/Ocean-currents debug views compute theirs.
-        let (ocean, wind) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, self.world, self.sea_level, &self.params);
+        let (ocean, wind) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, self.world, self.sea_level, ws.sea_floor_settled, &self.params);
         // Ruling CD item 1. The same call shape as `RouteInputs::build`'s
         // `fresh_river_order` (world sea level, live `river_density`, the
         // world's own `integrated_drainage`), so a cell the router's mixed

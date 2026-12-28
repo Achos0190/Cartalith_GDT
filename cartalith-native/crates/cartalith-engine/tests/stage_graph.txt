@@ -16,7 +16,8 @@ the causal order's own (K9 and K10 stand in the head, for K7 alone).
 
 WHAT THE LISTS CANNOT SHOW: a switch a stage reads from the parameters, and a value it works out inside its own body. Two of those
 are early estimates of the sea level, taken from the field before S11 settles it (CAUSAL_ORDER_DESIGN.md section 4.5; RX-06
-measures them): `sea0` in S6, and `sea_for_scale` in S8.
+measures them): `sea0` in S6, and `sea_for_scale` in S8. A third is the level itself, not an estimate: S6b settles it in `sea` before S8, with
+`volc.height_limit` or `sea_floor_earth` on, and S11 answers with it.
 
 A STALE VALUE is a product computed from an input that a later stage then changed, and used after that. Some are the design
 and some are faults. Each must be allowed here, with the order it is in (`reference`, `causal` or `both`), the open R1.5 step
@@ -40,6 +41,7 @@ ALLOWED STALE VALUES: product <- input | order | step that ends it | reason
     raw_land <- volcano_trace | both | stays | its purpose: the volcanoes as S8 stamped them; S13 rewrites their craters, and K10 cuts the same ones anew
     land_curve <- field | both | stays | its purpose: the curve S12 laid the planned land on, on which K10 lays the ground
     land_curve <- volcanic_field | both | stays | as against the field: S13 adds the supervolcano's marks after it
+    held_curve <- field | both | stays | its purpose: the land curve of the world as its volcanoes were drawn (S6b), on which S12 lays the land they stand on now
     early_sea <- field | both | stays | the sea level the ceiling was settled on; K10 puts the ground under the same ceiling
     young_ground <- field | causal | stays | its purpose: how much higher the planned land stood than the ground. S15 may lower both, by the same
     young_ground <- volcanic_field | causal | stays | as land_curve: S12 levelled by the marks before S13 added the supervolcano's
@@ -96,7 +98,7 @@ there is none today. A sub-driver's call is listed with what it is handed. None 
     generate_terrain_inner | let GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river, volcanoes } = st;
     generate_terrain_inner | let Routing { integrate, rough_seed, tilt, .. } = routing;
     generate_terrain_inner | let (channels, stream_order, river_mask, river_floor) = match river { Some(r) => (Some(r.channels), Some(r.stream_order), Some(r.river_mask), Some(r.river_floor)), None => (None, None, None, None), };
-    generate_terrain_inner | WorldState { sea_level, field: Arc::new(field), plate_id, boundary_mask: stress.boundary_mask, stress_field: stress.stress_field, age_field: Arc::new(age_field), resistance_field: Arc::new(resistance_field), crust_field: Arc::new(base_raw), boundary_type: stress.boundary_type, shear_field: stress.shear_field, volcanic_field: Arc::new(volcanic_field), impact_field, temperature: Arc::new(temperature), rainfall: Arc::new(rainfall), flow_discharge: Arc::new(flow_discharge), integrated_drainage: integrate, routing_roughness: rough_seed, basin_routing: tilt == cartalith_hydrology::FillTilt::Floor, channels, stream_order, river_mask, river_floor, gpu_stages_used, geology, volcanoes, volcanoes_aged: p.volc.age_weathering, }
+    generate_terrain_inner | WorldState { sea_level, field: Arc::new(field), plate_id, boundary_mask: stress.boundary_mask, stress_field: stress.stress_field, age_field: Arc::new(age_field), resistance_field: Arc::new(resistance_field), crust_field: Arc::new(base_raw), boundary_type: stress.boundary_type, shear_field: stress.shear_field, volcanic_field: Arc::new(volcanic_field), impact_field, temperature: Arc::new(temperature), rainfall: Arc::new(rainfall), flow_discharge: Arc::new(flow_discharge), integrated_drainage: integrate, routing_roughness: rough_seed, basin_routing: tilt == cartalith_hydrology::FillTilt::Floor, channels, stream_order, river_mask, river_floor, gpu_stages_used, geology, volcanoes, volcanoes_aged: p.volc.age_weathering, sea_floor_settled: p.sea_floor_earth, }
     generate_terrain_inner | let Substrate { plates, plate_id, stress, base_raw, age_field, mut field, oro, window, belt_rock, belt_env, cover } = tectonic_substrate( p, tect_plates, tect_vel, world_structure_arg, p.map_width_km, gpu_set.as_ref(), &mut gpu_stages_used, );
     tectonic_substrate | let gw = p.gw;
     tectonic_substrate | let gpu_device: Option<&cartalith_gpu::GpuDevice> = gpu_set.map(|s| s.primary());
@@ -269,8 +271,12 @@ S6 orogen relief [orogen_relief]
     reads    belt_env*, oro*, stamps, stress, window_frame
     makes    belt_weight, cb7_rock, orogen_belt, uplift_env
     rewrites field
+S6b frame [frame_as_drawn]
+    reads    belt_weight, plate_id, plates, stamps, stress, volc_count, window_frame
+    makes    held_curve
+    rewrites field, sea
 S8 volcanism [volcanism]
-    reads    plate_id, plates, stress, volc_count
+    reads    plate_id, plates, sea, stress, volc_count
     makes    volcanic_field, volcano_trace
     rewrites field
 S9 craters [craters]
@@ -288,7 +294,7 @@ S11 sea level [settle_sea_level]
     reads    early_sea, field, sea
     makes    sea_level
 S12 land remap [remap_land]
-    reads    belt_weight*, crater_relief*, sea, sea_level, stamps, volcanic_field, window_frame
+    reads    belt_weight*, crater_relief*, held_curve*, sea, sea_level, stamps, volcanic_field, window_frame
     makes    land_at_remap, land_curve
     rewrites field
 S13 old volcano kinds [old_volcano_kinds]
@@ -495,9 +501,9 @@ COARSE GRAPH (staleness::pipeline_stage_graph), and the stages behind each edge
     climate -> hydrology (generation only): S18 S19g1 S19h S20e S20f S20i
 
 STALE VALUES as computed: product <- input | computed at | input changed at
-    belt_weight <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    belt_weight <- field | S6 | S6b S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     caldera_floors <- field | S13 | S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
-    cb7_rock <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    cb7_rock <- field | S6 | S6b S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     crater_relief <- field | S9 | S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     early_sea <- field | S10 | S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     field <- flow_discharge | S20c | S20i
@@ -510,13 +516,14 @@ STALE VALUES as computed: product <- input | computed at | input changed at
     geology <- rainfall | S19a S19c S19f S19g1 S20f | S19h S20e S20i
     geology <- resistance_field | S19a | S19d S19e S20b S20e
     geology <- temperature | S19e S20b | S19h S20e S20i
+    held_curve <- field | S6b | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     impact_field <- field | S9 | S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
-    land_at_remap <- field | S6 S9 S12 | S8 S9 S10 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    land_at_remap <- field | S6 S6b S9 S12 | S6b S8 S9 S10 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     land_at_remap <- volcanic_field | S12 | S13
-    land_curve <- field | S6 S9 S12 | S8 S9 S10 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    land_curve <- field | S6 S6b S9 S12 | S6b S8 S9 S10 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     land_curve <- volcanic_field | S12 | S13
     open_sea <- field | S21b | S22 S23b S23d S23e S24
-    orogen_belt <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    orogen_belt <- field | S6 | S6b S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     rainfall <- field | S17 S19h S20i | S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     raw_land <- field | K9 | S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     raw_land <- volcano_trace | K9 | S13
@@ -526,11 +533,11 @@ STALE VALUES as computed: product <- input | computed at | input changed at
     river <- geology | S19g1 S19g | S20b S20c S20e S20f
     river <- rainfall | S19g1 | S19h S20e S20i
     rock <- geology | S14 | S15 S19a S19b S19c S19e S19f S19g S20b S20c S20e S20f
-    sea <- field | S5 | S6 S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    sea <- field | S5 | S6 S6b S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     sea_level <- field | S11 | S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     super_site <- field | S13 | S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     temperature <- field | S17 S19h S20i | S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
-    uplift_env <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    uplift_env <- field | S6 | S6b S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     volcanic_field <- field | S8 | S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     volcano_trace <- field | S8 | S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     volcanoes <- field | S8 S14 S23c | S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
@@ -598,8 +605,12 @@ S6 orogen relief [orogen_relief]
     reads    belt_env*, oro*, stamps, stress, window_frame
     makes    belt_weight, cb7_rock, orogen_belt, uplift_env
     rewrites field
+S6b frame [frame_as_drawn]
+    reads    belt_weight, plate_id, plates, stamps, stress, volc_count, window_frame
+    makes    held_curve
+    rewrites field, sea
 S8 volcanism [volcanism]
-    reads    plate_id, plates, stress, volc_count
+    reads    plate_id, plates, sea, stress, volc_count
     makes    volcanic_field, volcano_trace
     rewrites field
 S9 craters [craters]
@@ -617,7 +628,7 @@ S11 sea level [settle_sea_level]
     reads    early_sea, field, sea
     makes    sea_level
 S12 land remap [remap_land]
-    reads    belt_weight*, crater_relief*, sea, sea_level, stamps, volcanic_field, window_frame
+    reads    belt_weight*, crater_relief*, held_curve*, sea, sea_level, stamps, volcanic_field, window_frame
     makes    land_at_remap, land_curve
     rewrites field
 S13 old volcano kinds [old_volcano_kinds]
@@ -653,7 +664,7 @@ S18 pre-carve discharge [precarve_discharge]
     reads    field, rainfall, routing, sea_level
     makes    flow_discharge
 K7 young cones off [young_cones_off]
-    reads    volcanic_field, volcanoes, world_top, young_ground
+    reads    sea_level, volcanic_field, volcanoes, world_top, young_ground
     makes    young
     rewrites field, geology
   -- only with p.carve_rivers --
@@ -698,7 +709,7 @@ S20h clamp [erode_finish_clamp]
     reads    world_top
     rewrites field
 K8 young cones on [young_cones_on]
-    reads    volcanoes, world_top, young*
+    reads    sea_level, volcanoes, world_top, young*
     rewrites field, geology
 S21 edifice pit fill [edifice_pit_fill]
     reads    volcanic_field
@@ -836,9 +847,9 @@ COARSE GRAPH (staleness::pipeline_stage_graph), and the stages behind each edge
     climate -> hydrology (generation only): S18 K1 S20e S20f S19g1 K6
 
 STALE VALUES as computed: product <- input | computed at | input changed at
-    belt_weight <- field | S6 | S8 S9 S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
+    belt_weight <- field | S6 | S6b S8 S9 S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     caldera_floors <- field | S13 | S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
-    cb7_rock <- field | S6 | S8 S9 S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
+    cb7_rock <- field | S6 | S6b S8 S9 S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     constructed <- field | S15 | K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     constructed <- geology | S15 | K7 S19a S19b S19c S20b S19f S20e S20f K8 S19g
     crater_relief <- field | S9 | S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
@@ -851,13 +862,14 @@ STALE VALUES as computed: product <- input | computed at | input changed at
     geology <- resistance_field | S19a S20f | S19d S20b S20e K5
     geology <- temperature | S20b | S20e K6
     geology <- volcanoes | K7 K8 | S23a S23b S23c
+    held_curve <- field | S6b | S8 S9 S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     impact_field <- field | S9 | S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
-    land_at_remap <- field | S6 S9 S12 | S8 S9 S10 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
+    land_at_remap <- field | S6 S6b S9 S12 | S6b S8 S9 S10 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     land_at_remap <- volcanic_field | S12 | S13
-    land_curve <- field | S6 S9 S12 | S8 S9 S10 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
+    land_curve <- field | S6 S6b S9 S12 | S6b S8 S9 S10 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     land_curve <- volcanic_field | S12 | S13
     open_sea <- field | S21b | S22 S23b S23d S23e S24 S19g
-    orogen_belt <- field | S6 | S8 S9 S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
+    orogen_belt <- field | S6 | S6b S8 S9 S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     rainfall <- field | S17 K1 | K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     raw_land <- field | K9 | S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     raw_land <- volcano_trace | K9 | S13
@@ -865,11 +877,11 @@ STALE VALUES as computed: product <- input | computed at | input changed at
     resistance_field <- temperature | S20b | S20e K6
     river <- rainfall | S19g1 | K6
     rock <- geology | S14 | S15 K7 S19a S19b S19c S20b S19f S20e S20f K8 S19g
-    sea <- field | S5 | S6 S8 S9 S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
+    sea <- field | S5 | S6 S6b S8 S9 S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     sea_level <- field | S11 | S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     super_site <- field | S13 | S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     temperature <- field | K1 | S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
-    uplift_env <- field | S6 | S8 S9 S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
+    uplift_env <- field | S6 | S6b S8 S9 S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     vents <- field | K3 | S23d S23e S24 S19g
     volcanic_field <- field | S8 | S9 S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     volcano_trace <- field | S8 | S9 S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
@@ -878,7 +890,7 @@ STALE VALUES as computed: product <- input | computed at | input changed at
     world_top <- field | S10 | S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     young <- field | K7 | S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     young <- geology | K7 | S19a S19b S19c S20b S19f S20e S20f K8 S19g
-    young_ground <- field | S6 S9 K9 S12 K10 | S8 S9 S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
+    young_ground <- field | S6 S6b S9 K9 S12 K10 | S6b S8 S9 S10 S12 S13 S15 K7 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h K8 S21 S22 S23b S23d S23e S24 S19g
     young_ground <- volcanic_field | S12 | S13
     young_ground <- volcano_trace | K9 | S13
 

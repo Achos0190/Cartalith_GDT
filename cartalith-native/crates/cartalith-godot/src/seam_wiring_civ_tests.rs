@@ -48,7 +48,7 @@ fn a_village_track_on_a_planet_counts_the_step_at_the_date_line() {
         village_tids: [2].into_iter().collect(),
         way_tids: Default::default(),
     };
-    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, true, ws.sea_level, &p);
+    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, true, ws.sea_level, ws.sea_floor_settled, &p);
     let civ = compute_civilisation(&ws, p.gw, p.gh, true, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], Some(keep), (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
     let tracks: Vec<u64> = civ.ways.iter().filter(|w| w.way_type == WayType::Ancient).map(|w| civ.settlements[w.b_idx].tid).collect();
     assert_eq!(tracks, [3], "one track, to the town on the flat");
@@ -64,7 +64,7 @@ fn a_town_by_the_date_line_reaches_a_river_bank_because_the_ocean_is_near() {
     // Sea level is 0.42; the land rises slowly from the first column, so nothing on it is a lake.
     let (mut ws, p) = drawn_planet(|x, _| if x >= GW - 3 { 0.3 } else { 0.55 + 0.002 * x as f32 });
     ws.flow_discharge = std::sync::Arc::new((0..ws.field.len()).map(|i| if i % GW == 4 { 1.0e4 } else { 0.0 }).collect());
-    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, true, ws.sea_level, &p);
+    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, true, ws.sea_level, ws.sea_floor_settled, &p);
     let civ = compute_civilisation(&ws, p.gw, p.gh, true, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
     let by_the_line: Vec<usize> = civ.settlements.iter().map(|s| s.placement.x).filter(|&x| x < 8).collect();
     assert!(!by_the_line.is_empty(), "premise: towns between the date line and the river");
@@ -83,7 +83,7 @@ fn the_fjord_layer_finds_a_shore_across_the_date_line() {
     let layer = |world: bool| {
         let base = cartalith_engine::sea_level_base_temps(&p);
         let f = sample_bridge::FieldRefs {
-            gw: p.gw, gh: p.gh, world, sea_level: ws.sea_level, peak_m: p.peak_m, map_width_km: p.map_width_km,
+            gw: p.gw, gh: p.gh, world, sea_level: ws.sea_level, sea_floor: ws.sea_floor_settled, peak_m: p.peak_m, map_width_km: p.map_width_km,
             field: &ws.field, temperature: &ws.temperature, rainfall: &ws.rainfall, flow_discharge: &ws.flow_discharge, stream_order: None, channel_recv: None,
             plate_id: &ws.plate_id, boundary_mask: &ws.boundary_mask, boundary_type: &ws.boundary_type, stress_field: &ws.stress_field,
             age_field: &ws.age_field, crust_field: &ws.crust_field, resistance_field: &ws.resistance_field, volcanic_field: &ws.volcanic_field, shear_field: &ws.shear_field,

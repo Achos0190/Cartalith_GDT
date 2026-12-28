@@ -304,7 +304,7 @@ mod tests {
     /// reference the live path is compared against. Must stay a real `compute_civilisation`
     /// call, never a stub.
     fn civ_at(p: &cartalith_engine::WorldParams, ws: &cartalith_engine::WorldState) -> crate::CivData {
-        let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
+        let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
         compute_civilisation(ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill)
     }
 

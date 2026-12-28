@@ -942,6 +942,8 @@ fn app_params_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> Wo
     p.relief_reads_rock = false;
     // And C-7 (on in the app since 2026-12-27): it needs `causal_tail`, off above; held off by name so that the replay does not hang on that.
     p.volc.young_after_ice = false;
+    // And C-11, the lava's course and C-13 (on in the app since 2026-12-27): the replay knows no height limit and no settled sea floor.
+    (p.volc.height_limit, p.volc.lava_course, p.sea_floor_earth) = (false, false, false);
     // The orogen relief term (Ruling CU item 1, 2026-10-19) stays OFF here:
     // every GF bar in `GEOLOGY_FIRST_SCOPE.md` was measured on the app's
     // smooth-belt world, and this harness's test-side replay of the pipeline
@@ -2568,6 +2570,7 @@ fn currents(p: &WorldParams, sea: f64, field: &[f32], temp: &mut [f32], rain: &m
             c.wind_dir_deg,
             c.press_k,
             c.current_k,
+            cartalith_climate::shelf_over(sea, p.sea_floor_earth),
         );
     }
 }
@@ -2799,7 +2802,7 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
     if p.volc.dry_active_craters
         && let Some(v) = volcanoes.as_deref()
     {
-        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, p.world, false, &mut field, sea, None, v);
+        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, p.world, false, &mut field, sea, None, p.volc.height_limit, v);
     }
     // Ruling IH's end-of-run coast guard (`generate_terrain_inner`, `land_at_remap`), only with the remap on.
     // The land the remap kept is read from the pre-erosion world's final field, which went through the same
@@ -2845,6 +2848,7 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
         geology: cartalith_engine::Geology::Column(Box::new(column)),
         volcanoes,
         volcanoes_aged: p.volc.age_weathering,
+        sea_floor_settled: p.sea_floor_earth,
     }
 }
 
@@ -3360,6 +3364,7 @@ fn fixture_world(z0: Vec<f32>, col: GeologyColumn, sea: f64) -> WorldState {
         geology: cartalith_engine::Geology::Column(Box::new(col)),
         volcanoes: None,
         volcanoes_aged: false,
+        sea_floor_settled: false,
     }
 }
 

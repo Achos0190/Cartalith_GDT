@@ -1,0 +1,504 @@
+W|-|123456|1024|classic|800|sea 0.4200|peak 5339|unit 9206|land 0.6802|top 6561|p50 901.2|islands 22 12|floor deepest 3823 p50 217 p95 1326 over 11 km 0.0000|curve -|towns 46 villages 6 people 115548
+S|-|123456|1024|classic|land steps p99 491 max 2443, over 500 m 4301 1000 m 604 2000 m 25|seam -|river cells off lakes 15238, climbing over 50 m 3, most 107 m
+C|-|123456|classic|settlements 46|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 2|middle soil 0.0209
+W|h|123456|1024|classic|800|sea 0.4200|peak 5339|unit 9206|land 0.6793|top 6014|p50 900.1|islands 22 11|floor deepest 3823 p50 217 p95 1326 over 11 km 0.0000|curve -|towns 42 villages 2 people 114119
+S|h|123456|1024|classic|land steps p99 488 max 2443, over 500 m 4184 1000 m 602 2000 m 25|seam -|river cells off lakes 15244, climbing over 50 m 3, most 107 m
+C|h|123456|classic|settlements 42|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 3|middle soil 0.0211
+W|hf|123456|1024|classic|800|sea 0.4200|peak 5339|unit 9206|land 0.6793|top 6014|p50 900.1|islands 22 11|floor deepest 3823 p50 217 p95 1326 over 11 km 0.0000|curve -|towns 42 villages 2 people 114119
+S|hf|123456|1024|classic|land steps p99 488 max 2443, over 500 m 4184 1000 m 602 2000 m 25|seam -|river cells off lakes 15244, climbing over 50 m 3, most 107 m
+C|hf|123456|classic|settlements 42|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 3|middle soil 0.0211
+W|lhcf|123456|1024|classic|800|sea 0.4200|peak 5339|unit 9206|land 0.6793|top 6014|p50 900.1|islands 22 11|floor deepest 3823 p50 217 p95 1326 over 11 km 0.0000|curve -|towns 42 villages 2 people 114119
+S|lhcf|123456|1024|classic|land steps p99 488 max 2443, over 500 m 4184 1000 m 602 2000 m 25|seam -|river cells off lakes 15244, climbing over 50 m 3, most 107 m
+C|lhcf|123456|classic|settlements 42|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 3|middle soil 0.0211
+W|-|24601|1024|classic|800|sea 0.4200|peak 5423|unit 9351|land 0.8584|top 6851|p50 930.9|islands 4 2|floor deepest 3904 p50 362 p95 1908 over 11 km 0.0000|curve -|towns 44 villages 4 people 131625
+S|-|24601|1024|classic|land steps p99 327 max 2016, over 500 m 1229 1000 m 133 2000 m 2|seam -|river cells off lakes 20699, climbing over 50 m 0, most 38 m
+C|-|24601|classic|settlements 44|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0213
+W|h|24601|1024|classic|800|sea 0.4200|peak 5423|unit 9351|land 0.8583|top 6720|p50 930.9|islands 4 2|floor deepest 3904 p50 362 p95 1908 over 11 km 0.0000|curve -|towns 44 villages 4 people 131624
+S|h|24601|1024|classic|land steps p99 324 max 2016, over 500 m 1160 1000 m 133 2000 m 2|seam -|river cells off lakes 20688, climbing over 50 m 0, most 38 m
+C|h|24601|classic|settlements 44|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0213
+W|hf|24601|1024|classic|800|sea 0.4200|peak 5423|unit 9351|land 0.8583|top 6720|p50 930.9|islands 4 2|floor deepest 3904 p50 362 p95 1908 over 11 km 0.0000|curve -|towns 44 villages 4 people 131624
+S|hf|24601|1024|classic|land steps p99 324 max 2016, over 500 m 1160 1000 m 133 2000 m 2|seam -|river cells off lakes 20688, climbing over 50 m 0, most 38 m
+C|hf|24601|classic|settlements 44|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0213
+W|lhcf|24601|1024|classic|800|sea 0.4200|peak 5423|unit 9351|land 0.8583|top 6720|p50 930.9|islands 4 2|floor deepest 3904 p50 362 p95 1908 over 11 km 0.0000|curve -|towns 44 villages 4 people 131624
+S|lhcf|24601|1024|classic|land steps p99 324 max 2016, over 500 m 1160 1000 m 133 2000 m 2|seam -|river cells off lakes 20688, climbing over 50 m 0, most 38 m
+C|lhcf|24601|classic|settlements 44|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0213
+W|-|5501|1024|volcanic|400|sea 0.7856|peak 8767|unit 40890|land 0.0548|top 11397|p50 583.6|islands 23 13|floor deepest 32107 p50 19326 p95 27469 over 11 km 0.6118|curve -|towns 25 villages 0 people 78774
+S|-|5501|1024|volcanic|land steps p99 1193 max 4240, over 500 m 1734 1000 m 571 2000 m 109|seam -|river cells off lakes 2230, climbing over 50 m 0, most 29 m
+C|-|5501|volcanic|settlements 25|in a living crater 0, by its rim 1, in a dead crater 1, on slopes 11|middle soil 0.0709
+W|h|5501|1024|volcanic|400|sea 0.7856|peak 8767|unit 40890|land 0.0525|top 5230|p50 557.5|islands 22 12|floor deepest 32107 p50 19411 p95 27473 over 11 km 0.6207|curve -|towns 23 villages 0 people 75176
+S|h|5501|1024|volcanic|land steps p99 437 max 3184, over 500 m 267 1000 m 80 2000 m 50|seam -|river cells off lakes 2175, climbing over 50 m 0, most 27 m
+C|h|5501|volcanic|settlements 23|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 6|middle soil 0.0749
+W|hf|5501|1024|volcanic|400|sea 0.7856|peak 8767|unit 40890|land 0.0562|top 5379|p50 578.1|islands 25 13|floor deepest 8232 p50 4945 p95 7044 over 11 km 0.0000|curve -|towns 25 villages 1 people 80777
+S|hf|5501|1024|volcanic|land steps p99 488 max 1167, over 500 m 355 1000 m 27 2000 m 0|seam -|river cells off lakes 2280, climbing over 50 m 1, most 150 m
+C|hf|5501|volcanic|settlements 25|in a living crater 1, by its rim 0, in a dead crater 1, on slopes 9|middle soil 0.0714
+W|lhcf|5501|1024|volcanic|400|sea 0.7856|peak 8767|unit 40890|land 0.0562|top 5379|p50 578.1|islands 25 13|floor deepest 8232 p50 4945 p95 7044 over 11 km 0.0000|curve -|towns 24 villages 1 people 71577
+S|lhcf|5501|1024|volcanic|land steps p99 488 max 1167, over 500 m 355 1000 m 27 2000 m 0|seam -|river cells off lakes 2280, climbing over 50 m 1, most 150 m
+C|lhcf|5501|volcanic|settlements 24|in a living crater 0, by its rim 0, in a dead crater 2, on slopes 4|middle soil 0.0714
+W|-|5502|1024|volcanic|800|sea 0.7155|peak 8657|unit 30426|land 0.0558|top 9144|p50 519.8|islands 16 10|floor deepest 21767 p50 16338 p95 19226 over 11 km 0.8234|curve -|towns 20 villages 0 people 74528
+S|-|5502|1024|volcanic|land steps p99 897 max 1974, over 500 m 1118 1000 m 254 2000 m 0|seam -|river cells off lakes 2334, climbing over 50 m 1, most 53 m
+C|-|5502|volcanic|settlements 20|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 2|middle soil 0.0131
+W|h|5502|1024|volcanic|800|sea 0.7155|peak 8657|unit 30426|land 0.0546|top 4365|p50 506.4|islands 15 9|floor deepest 21767 p50 16340 p95 19226 over 11 km 0.8280|curve -|towns 20 villages 0 people 75030
+S|h|5502|1024|volcanic|land steps p99 492 max 1072, over 500 m 324 1000 m 2 2000 m 0|seam -|river cells off lakes 2323, climbing over 50 m 1, most 53 m
+C|h|5502|volcanic|settlements 20|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0142
+W|hf|5502|1024|volcanic|800|sea 0.7155|peak 8657|unit 30426|land 0.0564|top 4357|p50 500.0|islands 18 10|floor deepest 5592 p50 4198 p95 4940 over 11 km 0.0000|curve -|towns 25 villages 5 people 119595
+S|hf|5502|1024|volcanic|land steps p99 489 max 782, over 500 m 319 1000 m 0 2000 m 0|seam -|river cells off lakes 2374, climbing over 50 m 0, most 48 m
+C|hf|5502|volcanic|settlements 25|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 3|middle soil 0.0142
+W|lhcf|5502|1024|volcanic|800|sea 0.7155|peak 8657|unit 30426|land 0.0564|top 4357|p50 500.0|islands 18 10|floor deepest 5592 p50 4198 p95 4940 over 11 km 0.0000|curve -|towns 25 villages 5 people 119595
+S|lhcf|5502|1024|volcanic|land steps p99 489 max 782, over 500 m 319 1000 m 0 2000 m 0|seam -|river cells off lakes 2374, climbing over 50 m 0, most 48 m
+C|lhcf|5502|volcanic|settlements 25|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 3|middle soil 0.0142
+W|-|5503|1024|volcanic|1200|sea 0.6652|peak 8898|unit 26574|land 0.0538|top 9446|p50 1000.4|islands 26 20|floor deepest 17673 p50 13493 p95 16016 over 11 km 0.7539|curve -|towns 25 villages 3 people 69919
+S|-|5503|1024|volcanic|land steps p99 912 max 2112, over 500 m 2695 1000 m 267 2000 m 4|seam -|river cells off lakes 2972, climbing over 50 m 4, most 93 m
+C|-|5503|volcanic|settlements 25|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 4|middle soil 0.0167
+W|h|5503|1024|volcanic|1200|sea 0.6652|peak 8898|unit 26574|land 0.0538|top 8185|p50 995.7|islands 26 20|floor deepest 17673 p50 13493 p95 16016 over 11 km 0.7542|curve -|towns 24 villages 2 people 76585
+S|h|5503|1024|volcanic|land steps p99 854 max 1913, over 500 m 2234 1000 m 198 2000 m 0|seam -|river cells off lakes 3006, climbing over 50 m 1, most 114 m
+C|h|5503|volcanic|settlements 24|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 5|middle soil 0.0170
+W|hf|5503|1024|volcanic|1200|sea 0.6652|peak 8898|unit 26574|land 0.0541|top 8180|p50 990.2|islands 28 20|floor deepest 5410 p50 4131 p95 4903 over 11 km 0.0000|curve -|towns 24 villages 3 people 76717
+S|hf|5503|1024|volcanic|land steps p99 839 max 1910, over 500 m 2213 1000 m 183 2000 m 0|seam -|river cells off lakes 3056, climbing over 50 m 1, most 114 m
+C|hf|5503|volcanic|settlements 24|in a living crater 1, by its rim 0, in a dead crater 0, on slopes 5|middle soil 0.0174
+W|lhcf|5503|1024|volcanic|1200|sea 0.6652|peak 8898|unit 26574|land 0.0541|top 8180|p50 990.2|islands 28 20|floor deepest 5410 p50 4131 p95 4903 over 11 km 0.0000|curve -|towns 23 villages 2 people 76717
+S|lhcf|5503|1024|volcanic|land steps p99 839 max 1910, over 500 m 2213 1000 m 183 2000 m 0|seam -|river cells off lakes 3056, climbing over 50 m 1, most 114 m
+C|lhcf|5503|volcanic|settlements 23|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 4|middle soil 0.0174
+W|-|5504|1024|volcanic|2000|sea 0.6967|peak 8969|unit 29570|land 0.0515|top 11086|p50 554.7|islands 29 13|floor deepest 20574 p50 15684 p95 19312 over 11 km 0.8458|curve -|towns 24 villages 5 people 107350
+S|-|5504|1024|volcanic|land steps p99 1338 max 3945, over 500 m 1460 1000 m 613 2000 m 92|seam -|river cells off lakes 3436, climbing over 50 m 2, most 56 m
+C|-|5504|volcanic|settlements 24|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0690
+W|h|5504|1024|volcanic|2000|sea 0.6967|peak 8969|unit 29570|land 0.0505|top 4618|p50 546.3|islands 26 9|floor deepest 20574 p50 15678 p95 19311 over 11 km 0.8455|curve -|towns 24 villages 5 people 107332
+S|h|5504|1024|volcanic|land steps p99 709 max 1851, over 500 m 797 1000 m 117 2000 m 0|seam -|river cells off lakes 3470, climbing over 50 m 2, most 56 m
+C|h|5504|volcanic|settlements 24|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0748
+W|hf|5504|1024|volcanic|2000|sea 0.6967|peak 8969|unit 29570|land 0.0526|top 4607|p50 532.9|islands 33 13|floor deepest 5251 p50 4004 p95 4928 over 11 km 0.0000|curve -|towns 23 villages 4 people 125249
+S|hf|5504|1024|volcanic|land steps p99 746 max 1790, over 500 m 1120 1000 m 126 2000 m 0|seam -|river cells off lakes 3517, climbing over 50 m 3, most 107 m
+C|hf|5504|volcanic|settlements 23|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0683
+W|lhcf|5504|1024|volcanic|2000|sea 0.6967|peak 8969|unit 29570|land 0.0526|top 4607|p50 532.9|islands 33 13|floor deepest 5251 p50 4004 p95 4928 over 11 km 0.0000|curve -|towns 23 villages 4 people 125249
+S|lhcf|5504|1024|volcanic|land steps p99 746 max 1790, over 500 m 1120 1000 m 126 2000 m 0|seam -|river cells off lakes 3517, climbing over 50 m 3, most 107 m
+C|lhcf|5504|volcanic|settlements 23|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0683
+W|-|5505|1024|archipelago|600|sea 0.6576|peak 8853|unit 25859|land 0.1555|top 11458|p50 493.8|islands 22 8|floor deepest 17003 p50 11959 p95 15546 over 11 km 0.6429|curve -|towns 47 villages 7 people 147155
+S|-|5505|1024|archipelago|land steps p99 777 max 2185, over 500 m 3116 1000 m 619 2000 m 6|seam -|river cells off lakes 4537, climbing over 50 m 2, most 123 m
+C|-|5505|archipelago|settlements 47|in a living crater 0, by its rim 0, in a dead crater 1, on slopes 3|middle soil 0.0193
+W|h|5505|1024|archipelago|600|sea 0.6576|peak 8853|unit 25859|land 0.1524|top 9597|p50 476.1|islands 22 8|floor deepest 17003 p50 11950 p95 15545 over 11 km 0.6411|curve -|towns 45 villages 5 people 132255
+S|h|5505|1024|archipelago|land steps p99 493 max 1899, over 500 m 997 1000 m 353 2000 m 0|seam -|river cells off lakes 4521, climbing over 50 m 1, most 123 m
+C|h|5505|archipelago|settlements 45|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 4|middle soil 0.0203
+W|hf|5505|1024|archipelago|600|sea 0.6576|peak 8853|unit 25859|land 0.1567|top 9593|p50 476.6|islands 25 8|floor deepest 6077 p50 4276 p95 5557 over 11 km 0.0000|curve -|towns 45 villages 5 people 131131
+S|hf|5505|1024|archipelago|land steps p99 460 max 916, over 500 m 755 1000 m 0 2000 m 0|seam -|river cells off lakes 4608, climbing over 50 m 4, most 123 m
+C|hf|5505|archipelago|settlements 45|in a living crater 0, by its rim 1, in a dead crater 0, on slopes 9|middle soil 0.0203
+W|lhcf|5505|1024|archipelago|600|sea 0.6576|peak 8853|unit 25859|land 0.1567|top 9593|p50 476.6|islands 25 8|floor deepest 6077 p50 4276 p95 5557 over 11 km 0.0000|curve -|towns 44 villages 4 people 128845
+S|lhcf|5505|1024|archipelago|land steps p99 460 max 916, over 500 m 755 1000 m 0 2000 m 0|seam -|river cells off lakes 4608, climbing over 50 m 4, most 123 m
+C|lhcf|5505|archipelago|settlements 44|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 14|middle soil 0.0203
+W|-|5506|1024|archipelago|1000|sea 0.6115|peak 8944|unit 23025|land 0.1544|top 4526|p50 451.0|islands 27 11|floor deepest 14075 p50 11364 p95 12970 over 11 km 0.5863|curve -|towns 55 villages 15 people 148482
+S|-|5506|1024|archipelago|land steps p99 440 max 1077, over 500 m 714 1000 m 2 2000 m 0|seam -|river cells off lakes 5945, climbing over 50 m 0, most 35 m
+C|-|5506|archipelago|settlements 55|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0782
+W|h|5506|1024|archipelago|1000|sea 0.6115|peak 8944|unit 23025|land 0.1542|top 4526|p50 449.8|islands 27 11|floor deepest 14075 p50 11368 p95 12970 over 11 km 0.5877|curve -|towns 52 villages 12 people 145353
+S|h|5506|1024|archipelago|land steps p99 425 max 1077, over 500 m 588 1000 m 2 2000 m 0|seam -|river cells off lakes 5944, climbing over 50 m 0, most 35 m
+C|h|5506|archipelago|settlements 52|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0786
+W|hf|5506|1024|archipelago|1000|sea 0.6115|peak 8944|unit 23025|land 0.1565|top 4519|p50 450.8|islands 31 12|floor deepest 5474 p50 4420 p95 5044 over 11 km 0.0000|curve -|towns 48 villages 8 people 148643
+S|hf|5506|1024|archipelago|land steps p99 429 max 1045, over 500 m 562 1000 m 2 2000 m 0|seam -|river cells off lakes 5966, climbing over 50 m 0, most 35 m
+C|hf|5506|archipelago|settlements 48|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0756
+W|lhcf|5506|1024|archipelago|1000|sea 0.6115|peak 8944|unit 23025|land 0.1565|top 4519|p50 450.8|islands 31 12|floor deepest 5474 p50 4420 p95 5044 over 11 km 0.0000|curve -|towns 48 villages 8 people 148643
+S|lhcf|5506|1024|archipelago|land steps p99 429 max 1045, over 500 m 562 1000 m 2 2000 m 0|seam -|river cells off lakes 5966, climbing over 50 m 0, most 35 m
+C|lhcf|5506|archipelago|settlements 48|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0756
+W|-|5507|1024|rift|500|sea 0.5902|peak 8714|unit 21266|land 0.4073|top 8882|p50 405.5|islands 35 9|floor deepest 12541 p50 8700 p95 10789 over 11 km 0.0394|curve -|towns 41 villages 1 people 159655
+S|-|5507|1024|rift|land steps p99 362 max 2141, over 500 m 1206 1000 m 478 2000 m 2|seam -|river cells off lakes 9983, climbing over 50 m 0, most 47 m
+C|-|5507|rift|settlements 41|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 2|middle soil 0.0558
+W|h|5507|1024|rift|500|sea 0.5902|peak 8714|unit 21266|land 0.4065|top 6336|p50 400.7|islands 35 9|floor deepest 12541 p50 8700 p95 10792 over 11 km 0.0396|curve -|towns 43 villages 3 people 137652
+S|h|5507|1024|rift|land steps p99 320 max 2085, over 500 m 627 1000 m 229 2000 m 2|seam -|river cells off lakes 9977, climbing over 50 m 0, most 49 m
+C|h|5507|rift|settlements 43|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 2|middle soil 0.0561
+W|hf|5507|1024|rift|500|sea 0.5902|peak 8714|unit 21266|land 0.4078|top 6331|p50 400.3|islands 33 9|floor deepest 7275 p50 5049 p95 6260 over 11 km 0.0000|curve -|towns 40 villages 0 people 186231
+S|hf|5507|1024|rift|land steps p99 325 max 1247, over 500 m 733 1000 m 24 2000 m 0|seam -|river cells off lakes 10037, climbing over 50 m 0, most 49 m
+C|hf|5507|rift|settlements 40|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 3|middle soil 0.0549
+W|lhcf|5507|1024|rift|500|sea 0.5902|peak 8714|unit 21266|land 0.4078|top 6331|p50 400.3|islands 33 9|floor deepest 7275 p50 5049 p95 6260 over 11 km 0.0000|curve -|towns 40 villages 0 people 186231
+S|lhcf|5507|1024|rift|land steps p99 325 max 1247, over 500 m 733 1000 m 24 2000 m 0|seam -|river cells off lakes 10037, climbing over 50 m 0, most 49 m
+C|lhcf|5507|rift|settlements 40|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 3|middle soil 0.0549
+W|-|5508|1024|rift|900|sea 0.6314|peak 8607|unit 23351|land 0.4024|top 11030|p50 414.7|islands 31 8|floor deepest 14742 p50 10628 p95 13364 over 11 km 0.4278|curve -|towns 45 villages 5 people 165078
+S|-|5508|1024|rift|land steps p99 294 max 1239, over 500 m 242 1000 m 16 2000 m 0|seam -|river cells off lakes 10541, climbing over 50 m 0, most 4 m
+C|-|5508|rift|settlements 45|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0569
+W|h|5508|1024|rift|900|sea 0.6314|peak 8607|unit 23351|land 0.4024|top 8379|p50 413.6|islands 31 8|floor deepest 14742 p50 10628 p95 13364 over 11 km 0.4278|curve -|towns 45 villages 5 people 164755
+S|h|5508|1024|rift|land steps p99 268 max 1055, over 500 m 96 1000 m 4 2000 m 0|seam -|river cells off lakes 10491, climbing over 50 m 0, most 5 m
+C|h|5508|rift|settlements 45|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0569
+W|hf|5508|1024|rift|900|sea 0.6314|peak 8607|unit 23351|land 0.4037|top 8379|p50 410.9|islands 30 6|floor deepest 6677 p50 4816 p95 6053 over 11 km 0.0000|curve -|towns 47 villages 7 people 134812
+S|hf|5508|1024|rift|land steps p99 269 max 797, over 500 m 100 1000 m 0 2000 m 0|seam -|river cells off lakes 10608, climbing over 50 m 0, most 5 m
+C|hf|5508|rift|settlements 47|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0576
+W|lhcf|5508|1024|rift|900|sea 0.6314|peak 8607|unit 23351|land 0.4037|top 8379|p50 410.9|islands 30 6|floor deepest 6677 p50 4816 p95 6053 over 11 km 0.0000|curve -|towns 47 villages 7 people 134812
+S|lhcf|5508|1024|rift|land steps p99 269 max 797, over 500 m 100 1000 m 0 2000 m 0|seam -|river cells off lakes 10608, climbing over 50 m 0, most 5 m
+C|lhcf|5508|rift|settlements 47|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0576
+W|-|5509|1024|rift|1500|sea 0.6891|peak 8956|unit 28806|land 0.4010|top 6755|p50 660.2|islands 63 17|floor deepest 19836 p50 14642 p95 18458 over 11 km 0.6552|curve -|towns 53 villages 13 people 185054
+S|-|5509|1024|rift|land steps p99 415 max 2787, over 500 m 1637 1000 m 223 2000 m 29|seam -|river cells off lakes 13811, climbing over 50 m 6, most 79 m
+C|-|5509|rift|settlements 53|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0082
+W|h|5509|1024|rift|1500|sea 0.6891|peak 8956|unit 28806|land 0.4009|top 4912|p50 659.3|islands 63 17|floor deepest 19836 p50 14641 p95 18458 over 11 km 0.6551|curve -|towns 53 villages 13 people 185054
+S|h|5509|1024|rift|land steps p99 401 max 2070, over 500 m 1353 1000 m 136 2000 m 4|seam -|river cells off lakes 13816, climbing over 50 m 6, most 79 m
+C|h|5509|rift|settlements 53|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0082
+W|hf|5509|1024|rift|1500|sea 0.6891|peak 8956|unit 28806|land 0.4019|top 4885|p50 656.8|islands 63 17|floor deepest 6656 p50 4913 p95 6191 over 11 km 0.0000|curve -|towns 47 villages 7 people 207944
+S|hf|5509|1024|rift|land steps p99 402 max 1616, over 500 m 1336 1000 m 96 2000 m 0|seam -|river cells off lakes 13849, climbing over 50 m 6, most 78 m
+C|hf|5509|rift|settlements 47|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0082
+W|lhcf|5509|1024|rift|1500|sea 0.6891|peak 8956|unit 28806|land 0.4019|top 4885|p50 656.8|islands 63 17|floor deepest 6656 p50 4913 p95 6191 over 11 km 0.0000|curve -|towns 47 villages 7 people 207944
+S|lhcf|5509|1024|rift|land steps p99 402 max 1616, over 500 m 1336 1000 m 96 2000 m 0|seam -|river cells off lakes 13849, climbing over 50 m 6, most 78 m
+C|lhcf|5509|rift|settlements 47|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0082
+W|-|5510|1024|earth|350|sea 0.6363|peak 8526|unit 23443|land 0.3074|top 10989|p50 545.6|islands 19 10|floor deepest 14879 p50 8538 p95 13403 over 11 km 0.3762|curve -|towns 44 villages 4 people 108282
+S|-|5510|1024|earth|land steps p99 552 max 2557, over 500 m 2606 1000 m 353 2000 m 49|seam -|river cells off lakes 8269, climbing over 50 m 2, most 156 m
+C|-|5510|earth|settlements 44|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0382
+W|h|5510|1024|earth|350|sea 0.6363|peak 8526|unit 23443|land 0.3051|top 9534|p50 533.5|islands 19 10|floor deepest 14879 p50 8529 p95 13401 over 11 km 0.3751|curve -|towns 44 villages 4 people 108271
+S|h|5510|1024|earth|land steps p99 463 max 2624, over 500 m 1796 1000 m 364 2000 m 27|seam -|river cells off lakes 8240, climbing over 50 m 1, most 93 m
+C|h|5510|earth|settlements 44|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0384
+W|hf|5510|1024|earth|350|sea 0.6363|peak 8526|unit 23443|land 0.3079|top 9528|p50 540.7|islands 19 10|floor deepest 7494 p50 4294 p95 6739 over 11 km 0.0000|curve -|towns 41 villages 1 people 136831
+S|hf|5510|1024|earth|land steps p99 444 max 1568, over 500 m 1628 1000 m 72 2000 m 0|seam -|river cells off lakes 8274, climbing over 50 m 2, most 114 m
+C|hf|5510|earth|settlements 41|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0380
+W|lhcf|5510|1024|earth|350|sea 0.6363|peak 8526|unit 23443|land 0.3079|top 9528|p50 540.7|islands 19 10|floor deepest 7494 p50 4294 p95 6739 over 11 km 0.0000|curve -|towns 41 villages 1 people 136831
+S|lhcf|5510|1024|earth|land steps p99 444 max 1568, over 500 m 1628 1000 m 72 2000 m 0|seam -|river cells off lakes 8274, climbing over 50 m 2, most 114 m
+C|lhcf|5510|earth|settlements 41|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0380
+W|-|5511|1024|earth|800|sea 0.6999|peak 8592|unit 28632|land 0.3012|top 9952|p50 455.9|islands 50 16|floor deepest 19829 p50 14165 p95 17315 over 11 km 0.6881|curve -|towns 42 villages 2 people 117628
+S|-|5511|1024|earth|land steps p99 432 max 1113, over 500 m 1099 1000 m 8 2000 m 0|seam -|river cells off lakes 7215, climbing over 50 m 0, most 45 m
+C|-|5511|earth|settlements 42|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0147
+W|h|5511|1024|earth|800|sea 0.6999|peak 8592|unit 28632|land 0.3012|top 7775|p50 455.6|islands 50 16|floor deepest 19829 p50 14169 p95 17316 over 11 km 0.6905|curve -|towns 44 villages 4 people 122649
+S|h|5511|1024|earth|land steps p99 417 max 926, over 500 m 960 1000 m 0 2000 m 0|seam -|river cells off lakes 7218, climbing over 50 m 0, most 45 m
+C|h|5511|earth|settlements 44|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0148
+W|hf|5511|1024|earth|800|sea 0.6999|peak 8592|unit 28632|land 0.3023|top 7771|p50 451.1|islands 48 17|floor deepest 6392 p50 4566 p95 5582 over 11 km 0.0000|curve -|towns 48 villages 8 people 102988
+S|hf|5511|1024|earth|land steps p99 409 max 926, over 500 m 942 1000 m 0 2000 m 0|seam -|river cells off lakes 7267, climbing over 50 m 0, most 43 m
+C|hf|5511|earth|settlements 48|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0148
+W|lhcf|5511|1024|earth|800|sea 0.6999|peak 8592|unit 28632|land 0.3023|top 7771|p50 451.1|islands 48 17|floor deepest 6392 p50 4566 p95 5582 over 11 km 0.0000|curve -|towns 48 villages 8 people 102988
+S|lhcf|5511|1024|earth|land steps p99 409 max 926, over 500 m 942 1000 m 0 2000 m 0|seam -|river cells off lakes 7267, climbing over 50 m 0, most 43 m
+C|lhcf|5511|earth|settlements 48|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0148
+W|-|5512|1024|earth|1600|sea 0.6230|peak 8747|unit 23206|land 0.3014|top 5423|p50 927.1|islands 36 16|floor deepest 14457 p50 11929 p95 13773 over 11 km 0.6399|curve -|towns 40 villages 0 people 136430
+S|-|5512|1024|earth|land steps p99 615 max 2299, over 500 m 4111 1000 m 304 2000 m 2|seam -|river cells off lakes 13690, climbing over 50 m 1, most 50 m
+C|-|5512|earth|settlements 40|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0168
+W|h|5512|1024|earth|1600|sea 0.6230|peak 8747|unit 23206|land 0.3012|top 4374|p50 923.5|islands 36 16|floor deepest 14457 p50 11929 p95 13773 over 11 km 0.6401|curve -|towns 40 villages 0 people 136428
+S|h|5512|1024|earth|land steps p99 611 max 2308, over 500 m 3967 1000 m 276 2000 m 2|seam -|river cells off lakes 13662, climbing over 50 m 1, most 50 m
+C|h|5512|earth|settlements 40|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0168
+W|hf|5512|1024|earth|1600|sea 0.6230|peak 8747|unit 23206|land 0.3019|top 4370|p50 917.2|islands 37 16|floor deepest 5677 p50 4619 p95 5332 over 11 km 0.0000|curve -|towns 42 villages 2 people 93877
+S|hf|5512|1024|earth|land steps p99 608 max 2323, over 500 m 3896 1000 m 275 2000 m 2|seam -|river cells off lakes 13762, climbing over 50 m 1, most 50 m
+C|hf|5512|earth|settlements 42|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0167
+W|lhcf|5512|1024|earth|1600|sea 0.6230|peak 8747|unit 23206|land 0.3019|top 4370|p50 917.2|islands 37 16|floor deepest 5677 p50 4619 p95 5332 over 11 km 0.0000|curve -|towns 42 villages 2 people 93877
+S|lhcf|5512|1024|earth|land steps p99 608 max 2323, over 500 m 3896 1000 m 275 2000 m 2|seam -|river cells off lakes 13762, climbing over 50 m 1, most 50 m
+C|lhcf|5512|earth|settlements 42|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0167
+W|-|5513|1024|supercontinent|1200|sea 0.9006|peak 8563|unit 86152|land 0.6011|top 10152|p50 924.4|islands 75 19|floor deepest 77480 p50 5351 p95 39716 over 11 km 0.4308|curve -|towns 45 villages 5 people 125687
+S|-|5513|1024|supercontinent|land steps p99 269 max 1529, over 500 m 1183 1000 m 271 2000 m 0|seam -|river cells off lakes 17754, climbing over 50 m 72, most 214 m
+C|-|5513|supercontinent|settlements 45|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.1010
+W|h|5513|1024|supercontinent|1200|sea 0.9006|peak 8563|unit 86152|land 0.5996|top 6716|p50 919.3|islands 75 20|floor deepest 77479 p50 5269 p95 39665 over 11 km 0.4293|curve -|towns 48 villages 8 people 131789
+S|h|5513|1024|supercontinent|land steps p99 247 max 773, over 500 m 35 1000 m 0 2000 m 0|seam -|river cells off lakes 17635, climbing over 50 m 73, most 215 m
+C|h|5513|supercontinent|settlements 48|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0990
+W|hf|5513|1024|supercontinent|1200|sea 0.9006|peak 8563|unit 86152|land 0.6028|top 6716|p50 917.6|islands 72 16|floor deepest 10929 p50 1288 p95 8406 over 11 km 0.0000|curve -|towns 48 villages 8 people 140027
+S|hf|5513|1024|supercontinent|land steps p99 244 max 773, over 500 m 37 1000 m 0 2000 m 0|seam -|river cells off lakes 17733, climbing over 50 m 73, most 215 m
+C|hf|5513|supercontinent|settlements 48|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0992
+W|lhcf|5513|1024|supercontinent|1200|sea 0.9006|peak 8563|unit 86152|land 0.6028|top 6716|p50 917.6|islands 72 16|floor deepest 10929 p50 1288 p95 8406 over 11 km 0.0000|curve -|towns 48 villages 8 people 140027
+S|lhcf|5513|1024|supercontinent|land steps p99 244 max 773, over 500 m 37 1000 m 0 2000 m 0|seam -|river cells off lakes 17733, climbing over 50 m 73, most 215 m
+C|lhcf|5513|supercontinent|settlements 48|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0992
+W|-|5514|1024|classic|800|sea 0.4200|peak 5776|unit 9958|land 0.6205|top 6751|p50 1092.7|islands 3 2|floor deepest 4159 p50 836 p95 1826 over 11 km 0.0000|curve -|towns 45 villages 5 people 137189
+S|-|5514|1024|classic|land steps p99 490 max 2142, over 500 m 3741 1000 m 239 2000 m 4|seam -|river cells off lakes 17735, climbing over 50 m 0, most 26 m
+C|-|5514|classic|settlements 45|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0061
+W|h|5514|1024|classic|800|sea 0.4200|peak 5776|unit 9958|land 0.6205|top 6751|p50 1092.7|islands 3 2|floor deepest 4159 p50 835 p95 1826 over 11 km 0.0000|curve -|towns 45 villages 5 people 137189
+S|h|5514|1024|classic|land steps p99 490 max 2142, over 500 m 3737 1000 m 239 2000 m 4|seam -|river cells off lakes 17736, climbing over 50 m 0, most 26 m
+C|h|5514|classic|settlements 45|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0061
+W|hf|5514|1024|classic|800|sea 0.4200|peak 5776|unit 9958|land 0.6205|top 6751|p50 1092.7|islands 3 2|floor deepest 4159 p50 835 p95 1826 over 11 km 0.0000|curve -|towns 45 villages 5 people 137189
+S|hf|5514|1024|classic|land steps p99 490 max 2142, over 500 m 3737 1000 m 239 2000 m 4|seam -|river cells off lakes 17736, climbing over 50 m 0, most 26 m
+C|hf|5514|classic|settlements 45|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0061
+W|lhcf|5514|1024|classic|800|sea 0.4200|peak 5776|unit 9958|land 0.6205|top 6751|p50 1092.7|islands 3 2|floor deepest 4159 p50 835 p95 1826 over 11 km 0.0000|curve -|towns 45 villages 5 people 137189
+S|lhcf|5514|1024|classic|land steps p99 490 max 2142, over 500 m 3737 1000 m 239 2000 m 4|seam -|river cells off lakes 17736, climbing over 50 m 0, most 26 m
+C|lhcf|5514|classic|settlements 45|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0061
+W|-|5515|1024|classic|800|sea 0.4200|peak 4324|unit 7455|land 0.5478|top 5452|p50 798.0|islands 5 5|floor deepest 3112 p50 713 p95 1601 over 11 km 0.0000|curve -|towns 44 villages 4 people 143061
+S|-|5515|1024|classic|land steps p99 297 max 1296, over 500 m 491 1000 m 30 2000 m 0|seam -|river cells off lakes 14755, climbing over 50 m 0, most 42 m
+C|-|5515|classic|settlements 44|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0161
+W|h|5515|1024|classic|800|sea 0.4200|peak 4324|unit 7455|land 0.5478|top 5452|p50 798.0|islands 5 5|floor deepest 3112 p50 713 p95 1601 over 11 km 0.0000|curve -|towns 44 villages 4 people 143061
+S|h|5515|1024|classic|land steps p99 296 max 1296, over 500 m 480 1000 m 30 2000 m 0|seam -|river cells off lakes 14759, climbing over 50 m 0, most 42 m
+C|h|5515|classic|settlements 44|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0161
+W|hf|5515|1024|classic|800|sea 0.4200|peak 4324|unit 7455|land 0.5478|top 5452|p50 798.0|islands 5 5|floor deepest 3112 p50 713 p95 1601 over 11 km 0.0000|curve -|towns 44 villages 4 people 143061
+S|hf|5515|1024|classic|land steps p99 296 max 1296, over 500 m 480 1000 m 30 2000 m 0|seam -|river cells off lakes 14759, climbing over 50 m 0, most 42 m
+C|hf|5515|classic|settlements 44|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0161
+W|lhcf|5515|1024|classic|800|sea 0.4200|peak 4324|unit 7455|land 0.5478|top 5452|p50 798.0|islands 5 5|floor deepest 3112 p50 713 p95 1601 over 11 km 0.0000|curve -|towns 44 villages 4 people 143061
+S|lhcf|5515|1024|classic|land steps p99 296 max 1296, over 500 m 480 1000 m 30 2000 m 0|seam -|river cells off lakes 14759, climbing over 50 m 0, most 42 m
+C|lhcf|5515|classic|settlements 44|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0161
+W|-|5516|1024|classic|800|sea 0.4200|peak 4798|unit 8273|land 0.4682|top 5405|p50 847.5|islands 4 3|floor deepest 3455 p50 824 p95 1702 over 11 km 0.0000|curve -|towns 42 villages 2 people 141560
+S|-|5516|1024|classic|land steps p99 487 max 1671, over 500 m 2783 1000 m 111 2000 m 0|seam -|river cells off lakes 13205, climbing over 50 m 0, most 26 m
+C|-|5516|classic|settlements 42|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0002
+W|h|5516|1024|classic|800|sea 0.4200|peak 4798|unit 8273|land 0.4677|top 5405|p50 844.9|islands 4 3|floor deepest 3455 p50 824 p95 1701 over 11 km 0.0000|curve -|towns 43 villages 3 people 141561
+S|h|5516|1024|classic|land steps p99 487 max 1671, over 500 m 2759 1000 m 110 2000 m 0|seam -|river cells off lakes 13203, climbing over 50 m 0, most 26 m
+C|h|5516|classic|settlements 43|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0002
+W|hf|5516|1024|classic|800|sea 0.4200|peak 4798|unit 8273|land 0.4677|top 5405|p50 844.9|islands 4 3|floor deepest 3455 p50 824 p95 1701 over 11 km 0.0000|curve -|towns 43 villages 3 people 141561
+S|hf|5516|1024|classic|land steps p99 487 max 1671, over 500 m 2759 1000 m 110 2000 m 0|seam -|river cells off lakes 13203, climbing over 50 m 0, most 26 m
+C|hf|5516|classic|settlements 43|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0002
+W|lhcf|5516|1024|classic|800|sea 0.4200|peak 4798|unit 8273|land 0.4677|top 5405|p50 844.9|islands 4 3|floor deepest 3455 p50 824 p95 1701 over 11 km 0.0000|curve -|towns 43 villages 3 people 141561
+S|lhcf|5516|1024|classic|land steps p99 487 max 1671, over 500 m 2759 1000 m 110 2000 m 0|seam -|river cells off lakes 13203, climbing over 50 m 0, most 26 m
+C|lhcf|5516|classic|settlements 43|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0002
+W|-|5517|1024|classic|400|sea 0.4200|peak 4249|unit 7326|land 0.6790|top 5208|p50 1442.5|islands 2 1|floor deepest 3040 p50 895 p95 1691 over 11 km 0.0000|curve -|towns 41 villages 1 people 130463
+S|-|5517|1024|classic|land steps p99 418 max 1657, over 500 m 2549 1000 m 138 2000 m 0|seam -|river cells off lakes 17542, climbing over 50 m 0, most 20 m
+C|-|5517|classic|settlements 41|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0002
+W|h|5517|1024|classic|400|sea 0.4200|peak 4249|unit 7326|land 0.6790|top 5208|p50 1442.4|islands 1 1|floor deepest 3040 p50 895 p95 1691 over 11 km 0.0000|curve -|towns 41 villages 1 people 130463
+S|h|5517|1024|classic|land steps p99 418 max 1657, over 500 m 2560 1000 m 138 2000 m 0|seam -|river cells off lakes 17540, climbing over 50 m 0, most 20 m
+C|h|5517|classic|settlements 41|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0002
+W|hf|5517|1024|classic|400|sea 0.4200|peak 4249|unit 7326|land 0.6790|top 5208|p50 1442.4|islands 1 1|floor deepest 3040 p50 895 p95 1691 over 11 km 0.0000|curve -|towns 41 villages 1 people 130463
+S|hf|5517|1024|classic|land steps p99 418 max 1657, over 500 m 2560 1000 m 138 2000 m 0|seam -|river cells off lakes 17540, climbing over 50 m 0, most 20 m
+C|hf|5517|classic|settlements 41|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0002
+W|lhcf|5517|1024|classic|400|sea 0.4200|peak 4249|unit 7326|land 0.6790|top 5208|p50 1442.4|islands 1 1|floor deepest 3040 p50 895 p95 1691 over 11 km 0.0000|curve -|towns 41 villages 1 people 130463
+S|lhcf|5517|1024|classic|land steps p99 418 max 1657, over 500 m 2560 1000 m 138 2000 m 0|seam -|river cells off lakes 17542, climbing over 50 m 0, most 20 m
+C|lhcf|5517|classic|settlements 41|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0002
+W|-|5518|1024|classic|1600|sea 0.4200|peak 7474|unit 12886|land 0.7419|top 8112|p50 956.8|islands 9 5|floor deepest 5383 p50 529 p95 3104 over 11 km 0.0000|curve -|towns 45 villages 5 people 188281
+S|-|5518|1024|classic|land steps p99 583 max 2304, over 500 m 7066 1000 m 676 2000 m 7|seam -|river cells off lakes 26643, climbing over 50 m 2, most 68 m
+C|-|5518|classic|settlements 45|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0242
+W|h|5518|1024|classic|1600|sea 0.4200|peak 7474|unit 12886|land 0.7418|top 8112|p50 956.6|islands 9 5|floor deepest 5383 p50 529 p95 3104 over 11 km 0.0000|curve -|towns 45 villages 5 people 188180
+S|h|5518|1024|classic|land steps p99 582 max 2304, over 500 m 7006 1000 m 674 2000 m 7|seam -|river cells off lakes 26635, climbing over 50 m 2, most 68 m
+C|h|5518|classic|settlements 45|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0242
+W|hf|5518|1024|classic|1600|sea 0.4200|peak 7474|unit 12886|land 0.7418|top 8112|p50 956.6|islands 9 5|floor deepest 5383 p50 529 p95 3104 over 11 km 0.0000|curve -|towns 45 villages 5 people 188180
+S|hf|5518|1024|classic|land steps p99 582 max 2304, over 500 m 7006 1000 m 674 2000 m 7|seam -|river cells off lakes 26635, climbing over 50 m 2, most 68 m
+C|hf|5518|classic|settlements 45|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0242
+W|lhcf|5518|1024|classic|1600|sea 0.4200|peak 7474|unit 12886|land 0.7418|top 8112|p50 956.6|islands 9 5|floor deepest 5383 p50 529 p95 3104 over 11 km 0.0000|curve -|towns 45 villages 5 people 188180
+S|lhcf|5518|1024|classic|land steps p99 582 max 2304, over 500 m 7006 1000 m 674 2000 m 7|seam -|river cells off lakes 26635, climbing over 50 m 2, most 68 m
+C|lhcf|5518|classic|settlements 45|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0242
+W|-|5519|1024|classic|800|sea 0.4200|peak 6092|unit 10504|land 0.6293|top 7920|p50 924.3|islands 5 5|floor deepest 4399 p50 1245 p95 2787 over 11 km 0.0000|curve -|towns 48 villages 8 people 163228
+S|-|5519|1024|classic|land steps p99 409 max 1886, over 500 m 2486 1000 m 178 2000 m 0|seam -|river cells off lakes 16898, climbing over 50 m 1, most 70 m
+C|-|5519|classic|settlements 48|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0228
+W|h|5519|1024|classic|800|sea 0.4200|peak 6092|unit 10504|land 0.6292|top 7900|p50 924.1|islands 5 5|floor deepest 4399 p50 1245 p95 2786 over 11 km 0.0000|curve -|towns 48 villages 8 people 142411
+S|h|5519|1024|classic|land steps p99 381 max 1887, over 500 m 1937 1000 m 171 2000 m 0|seam -|river cells off lakes 16941, climbing over 50 m 1, most 70 m
+C|h|5519|classic|settlements 48|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 2|middle soil 0.0232
+W|hf|5519|1024|classic|800|sea 0.4200|peak 6092|unit 10504|land 0.6292|top 7900|p50 924.1|islands 5 5|floor deepest 4399 p50 1245 p95 2786 over 11 km 0.0000|curve -|towns 48 villages 8 people 142411
+S|hf|5519|1024|classic|land steps p99 381 max 1887, over 500 m 1937 1000 m 171 2000 m 0|seam -|river cells off lakes 16941, climbing over 50 m 1, most 70 m
+C|hf|5519|classic|settlements 48|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 2|middle soil 0.0232
+W|lhcf|5519|1024|classic|800|sea 0.4200|peak 6092|unit 10504|land 0.6292|top 7900|p50 924.1|islands 5 5|floor deepest 4399 p50 1245 p95 2786 over 11 km 0.0000|curve -|towns 48 villages 8 people 142411
+S|lhcf|5519|1024|classic|land steps p99 381 max 1887, over 500 m 1937 1000 m 171 2000 m 0|seam -|river cells off lakes 16941, climbing over 50 m 1, most 70 m
+C|lhcf|5519|classic|settlements 48|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 2|middle soil 0.0232
+W|-|5520|1024|volcanic|40075|sea 0.8294|peak 8884|unit 52080|land 0.0501|top 9211|p50 769.2|islands 2 2|floor deepest 43089 p50 15555 p95 22513 over 11 km 0.9309|curve -|towns 17 villages 4 people 126003
+S|-|5520|1024|volcanic|land steps p99 1348 max 6359, over 500 m 2397 1000 m 569 2000 m 37|seam p95 step over the line 742, other columns p50 518 max 1606|river cells off lakes 12854, climbing over 50 m 7, most 220 m
+C|-|5520|volcanic|settlements 17|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0094
+W|h|5520|1024|volcanic|40075|sea 0.8294|peak 8884|unit 52080|land 0.0501|top 5533|p50 769.2|islands 2 2|floor deepest 43089 p50 15555 p95 22513 over 11 km 0.9310|curve -|towns 17 villages 4 people 126003
+S|h|5520|1024|volcanic|land steps p99 1341 max 3278, over 500 m 2395 1000 m 564 2000 m 30|seam p95 step over the line 742, other columns p50 518 max 1606|river cells off lakes 12854, climbing over 50 m 7, most 220 m
+C|h|5520|volcanic|settlements 17|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0094
+W|hf|5520|1024|volcanic|40075|sea 0.8294|peak 8884|unit 52080|land 0.0501|top 5519|p50 760.0|islands 2 2|floor deepest 10034 p50 3622 p95 5245 over 11 km 0.0000|curve -|towns 17 villages 5 people 109679
+S|hf|5520|1024|volcanic|land steps p99 1311 max 3283, over 500 m 2288 1000 m 561 2000 m 34|seam p95 step over the line 190, other columns p50 121 max 519|river cells off lakes 13117, climbing over 50 m 7, most 221 m
+C|hf|5520|volcanic|settlements 17|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0097
+W|lhcf|5520|1024|volcanic|40075|sea 0.8294|peak 8884|unit 52080|land 0.0501|top 5519|p50 760.0|islands 2 2|floor deepest 10034 p50 3622 p95 5245 over 11 km 0.0000|curve -|towns 17 villages 5 people 109679
+S|lhcf|5520|1024|volcanic|land steps p99 1311 max 3283, over 500 m 2288 1000 m 561 2000 m 34|seam p95 step over the line 190, other columns p50 121 max 519|river cells off lakes 13117, climbing over 50 m 7, most 221 m
+C|lhcf|5520|volcanic|settlements 17|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0097
+W|-|5521|1024|archipelago|20000|sea 0.6388|peak 8866|unit 24545|land 0.1502|top 10229|p50 988.4|islands 11 7|floor deepest 15560 p50 2742 p95 5885 over 11 km 0.0057|curve -|towns 51 villages 11 people 142091
+S|-|5521|1024|archipelago|land steps p99 1938 max 4807, over 500 m 8548 1000 m 3894 2000 m 690|seam p95 step over the line 271, other columns p50 195 max 1163|river cells off lakes 22101, climbing over 50 m 22, most 1235 m
+C|-|5521|archipelago|settlements 51|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0078
+W|h|5521|1024|archipelago|20000|sea 0.6388|peak 8866|unit 24545|land 0.1502|top 10229|p50 988.4|islands 11 7|floor deepest 15560 p50 2742 p95 5885 over 11 km 0.0057|curve -|towns 52 villages 12 people 142104
+S|h|5521|1024|archipelago|land steps p99 1935 max 4807, over 500 m 8537 1000 m 3879 2000 m 680|seam p95 step over the line 271, other columns p50 195 max 1163|river cells off lakes 22104, climbing over 50 m 22, most 1235 m
+C|h|5521|archipelago|settlements 52|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0078
+W|hf|5521|1024|archipelago|20000|sea 0.6388|peak 8866|unit 24545|land 0.1502|top 10229|p50 988.4|islands 11 7|floor deepest 10902 p50 2742 p95 5886 over 11 km 0.0000|curve -|towns 52 villages 12 people 142104
+S|hf|5521|1024|archipelago|land steps p99 1935 max 4807, over 500 m 8537 1000 m 3879 2000 m 680|seam p95 step over the line 271, other columns p50 194 max 1163|river cells off lakes 22100, climbing over 50 m 22, most 1235 m
+C|hf|5521|archipelago|settlements 52|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0078
+W|lhcf|5521|1024|archipelago|20000|sea 0.6388|peak 8866|unit 24545|land 0.1502|top 10229|p50 988.4|islands 11 7|floor deepest 10902 p50 2742 p95 5886 over 11 km 0.0000|curve -|towns 52 villages 12 people 142104
+S|lhcf|5521|1024|archipelago|land steps p99 1935 max 4807, over 500 m 8537 1000 m 3879 2000 m 680|seam p95 step over the line 271, other columns p50 194 max 1163|river cells off lakes 22100, climbing over 50 m 22, most 1235 m
+C|lhcf|5521|archipelago|settlements 52|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0078
+W|-|5522|1024|earth|40075|sea 0.5355|peak 8549|unit 18405|land 0.3001|top 10863|p50 1041.5|islands 15 7|floor deepest 9807 p50 1558 p95 4346 over 11 km 0.0000|curve -|towns 52 villages 12 people 106667
+S|-|5522|1024|earth|land steps p99 1487 max 3828, over 500 m 5125 1000 m 3179 2000 m 410|seam p95 step over the line 50, other columns p50 154 max 1234|river cells off lakes 33628, climbing over 50 m 13, most 166 m
+C|-|5522|earth|settlements 52|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0036
+W|h|5522|1024|earth|40075|sea 0.5355|peak 8549|unit 18405|land 0.3001|top 9492|p50 1041.5|islands 15 7|floor deepest 9807 p50 1558 p95 4346 over 11 km 0.0000|curve -|towns 52 villages 12 people 106667
+S|h|5522|1024|earth|land steps p99 1484 max 3540, over 500 m 5125 1000 m 3179 2000 m 405|seam p95 step over the line 50, other columns p50 154 max 1234|river cells off lakes 33635, climbing over 50 m 13, most 166 m
+C|h|5522|earth|settlements 52|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0036
+W|hf|5522|1024|earth|40075|sea 0.5355|peak 8549|unit 18405|land 0.3001|top 9492|p50 1041.5|islands 15 7|floor deepest 9807 p50 1558 p95 4346 over 11 km 0.0000|curve -|towns 52 villages 12 people 106667
+S|hf|5522|1024|earth|land steps p99 1484 max 3540, over 500 m 5125 1000 m 3179 2000 m 405|seam p95 step over the line 50, other columns p50 154 max 1234|river cells off lakes 33635, climbing over 50 m 13, most 166 m
+C|hf|5522|earth|settlements 52|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0036
+W|lhcf|5522|1024|earth|40075|sea 0.5355|peak 8549|unit 18405|land 0.3001|top 9492|p50 1041.5|islands 15 7|floor deepest 9807 p50 1558 p95 4346 over 11 km 0.0000|curve -|towns 52 villages 12 people 106667
+S|lhcf|5522|1024|earth|land steps p99 1484 max 3540, over 500 m 5125 1000 m 3179 2000 m 405|seam p95 step over the line 50, other columns p50 154 max 1234|river cells off lakes 33635, climbing over 50 m 13, most 166 m
+C|lhcf|5522|earth|settlements 52|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0036
+W|-|5523|1024|volcanic|6000|sea 0.8665|peak 8903|unit 66707|land 0.0506|top 11370|p50 2050.1|islands 3 1|floor deepest 57366 p50 20753 p95 27529 over 11 km 0.9809|curve -|towns 18 villages 5 people 169815
+S|-|5523|1024|volcanic|land steps p99 2328 max 7104, over 500 m 8184 1000 m 3222 2000 m 467|seam p95 step over the line 681, other columns p50 651 max 2456|river cells off lakes 6038, climbing over 50 m 3, most 388 m
+C|-|5523|volcanic|settlements 18|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0031
+W|h|5523|1024|volcanic|6000|sea 0.8665|peak 8903|unit 66707|land 0.0505|top 7161|p50 2047.7|islands 2 1|floor deepest 57368 p50 20755 p95 27547 over 11 km 0.9810|curve -|towns 18 villages 5 people 169806
+S|h|5523|1024|volcanic|land steps p99 2285 max 3560, over 500 m 8154 1000 m 3192 2000 m 438|seam p95 step over the line 681, other columns p50 651 max 2456|river cells off lakes 6038, climbing over 50 m 3, most 388 m
+C|h|5523|volcanic|settlements 18|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0031
+W|hf|5523|1024|volcanic|6000|sea 0.8665|peak 8903|unit 66707|land 0.0509|top 7138|p50 2002.9|islands 4 1|floor deepest 10023 p50 3626 p95 4809 over 11 km 0.0000|curve -|towns 18 villages 5 people 142675
+S|hf|5523|1024|volcanic|land steps p99 2258 max 3868, over 500 m 8209 1000 m 3226 2000 m 433|seam p95 step over the line 119, other columns p50 124 max 823|river cells off lakes 6061, climbing over 50 m 3, most 386 m
+C|hf|5523|volcanic|settlements 18|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0032
+W|lhcf|5523|1024|volcanic|6000|sea 0.8665|peak 8903|unit 66707|land 0.0509|top 7138|p50 2002.9|islands 4 1|floor deepest 10023 p50 3626 p95 4809 over 11 km 0.0000|curve -|towns 18 villages 5 people 142675
+S|lhcf|5523|1024|volcanic|land steps p99 2258 max 3868, over 500 m 8209 1000 m 3226 2000 m 433|seam p95 step over the line 119, other columns p50 124 max 823|river cells off lakes 6061, climbing over 50 m 3, most 386 m
+C|lhcf|5523|volcanic|settlements 18|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0032
+W|-|5524|1024|rift|12000|sea 0.7242|peak 8931|unit 32382|land 0.4002|top 10134|p50 683.8|islands 3 2|floor deepest 23409 p50 7684 p95 13962 over 11 km 0.1033|curve -|towns 51 villages 11 people 142442
+S|-|5524|1024|rift|land steps p99 1559 max 5264, over 500 m 8021 1000 m 4314 2000 m 1057|seam p95 step over the line 396, other columns p50 376 max 1662|river cells off lakes 45668, climbing over 50 m 10, most 1080 m
+C|-|5524|rift|settlements 51|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0142
+W|h|5524|1024|rift|12000|sea 0.7242|peak 8931|unit 32382|land 0.4002|top 10134|p50 683.8|islands 3 2|floor deepest 23409 p50 7684 p95 13962 over 11 km 0.1033|curve -|towns 51 villages 11 people 142442
+S|h|5524|1024|rift|land steps p99 1559 max 5264, over 500 m 8021 1000 m 4314 2000 m 1057|seam p95 step over the line 396, other columns p50 376 max 1662|river cells off lakes 45666, climbing over 50 m 10, most 1080 m
+C|h|5524|rift|settlements 51|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0142
+W|hf|5524|1024|rift|12000|sea 0.7242|peak 8931|unit 32382|land 0.4004|top 10134|p50 683.5|islands 3 2|floor deepest 10919 p50 3696 p95 6706 over 11 km 0.0000|curve -|towns 49 villages 9 people 105547
+S|hf|5524|1024|rift|land steps p99 1559 max 5264, over 500 m 7978 1000 m 4314 2000 m 1055|seam p95 step over the line 194, other columns p50 191 max 1125|river cells off lakes 45901, climbing over 50 m 10, most 1077 m
+C|hf|5524|rift|settlements 49|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0140
+W|lhcf|5524|1024|rift|12000|sea 0.7242|peak 8931|unit 32382|land 0.4004|top 10134|p50 683.5|islands 3 2|floor deepest 10919 p50 3696 p95 6706 over 11 km 0.0000|curve -|towns 49 villages 9 people 105547
+S|lhcf|5524|1024|rift|land steps p99 1559 max 5264, over 500 m 7978 1000 m 4314 2000 m 1055|seam p95 step over the line 194, other columns p50 191 max 1125|river cells off lakes 45901, climbing over 50 m 10, most 1077 m
+C|lhcf|5524|rift|settlements 49|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0140
+W|-|5525|1024|volcanic|10000|sea 0.8818|peak 8990|unit 76041|land 0.0505|top 10795|p50 522.6|islands 33 20|floor deepest 66482 p50 6549 p95 17339 over 11 km 0.2238|curve -|towns 34 villages 3 people 100554
+S|-|5525|1024|volcanic|land steps p99 1510 max 6318, over 500 m 4843 1000 m 1005 2000 m 101|seam p95 step over the line 546, other columns p50 701 max 2822|river cells off lakes 10444, climbing over 50 m 4, most 356 m
+C|-|5525|volcanic|settlements 34|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0264
+W|h|5525|1024|volcanic|10000|sea 0.8818|peak 8990|unit 76041|land 0.0504|top 7675|p50 520.9|islands 30 20|floor deepest 66489 p50 6550 p95 17342 over 11 km 0.2238|curve -|towns 34 villages 4 people 100740
+S|h|5525|1024|volcanic|land steps p99 1402 max 2810, over 500 m 4784 1000 m 924 2000 m 34|seam p95 step over the line 546, other columns p50 701 max 2822|river cells off lakes 10447, climbing over 50 m 4, most 356 m
+C|h|5525|volcanic|settlements 34|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0265
+W|hf|5525|1024|volcanic|10000|sea 0.8818|peak 8990|unit 76041|land 0.0507|top 7651|p50 512.1|islands 31 19|floor deepest 10919 p50 3091 p95 7599 over 11 km 0.0000|curve -|towns 31 villages 2 people 85823
+S|hf|5525|1024|volcanic|land steps p99 1403 max 2809, over 500 m 4703 1000 m 908 2000 m 36|seam p95 step over the line 274, other columns p50 305 max 827|river cells off lakes 10596, climbing over 50 m 4, most 357 m
+C|hf|5525|volcanic|settlements 31|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0292
+W|lhcf|5525|1024|volcanic|10000|sea 0.8818|peak 8990|unit 76041|land 0.0507|top 7651|p50 512.1|islands 31 19|floor deepest 10919 p50 3091 p95 7599 over 11 km 0.0000|curve -|towns 31 villages 2 people 85823
+S|lhcf|5525|1024|volcanic|land steps p99 1403 max 2809, over 500 m 4703 1000 m 908 2000 m 36|seam p95 step over the line 274, other columns p50 305 max 827|river cells off lakes 10596, climbing over 50 m 4, most 357 m
+C|lhcf|5525|volcanic|settlements 31|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0292
+W|-|7106|1024|volcanic|800|sea 0.8439|peak 8981|unit 57525|land 0.0560|top 11270|p50 1058.4|islands 16 13|floor deepest 48450 p50 36466 p95 45040 over 11 km 0.8522|curve -|towns 32 villages 5 people 85587
+S|-|7106|1024|volcanic|land steps p99 1530 max 2863, over 500 m 2092 1000 m 858 2000 m 111|seam -|river cells off lakes 2254, climbing over 50 m 5, most 186 m
+C|-|7106|volcanic|settlements 32|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 8|middle soil 0.0433
+W|h|7106|1024|volcanic|800|sea 0.8439|peak 8981|unit 57525|land 0.0535|top 7656|p50 967.3|islands 14 12|floor deepest 48450 p50 36451 p95 45036 over 11 km 0.8555|curve -|towns 34 villages 7 people 71843
+S|h|7106|1024|volcanic|land steps p99 609 max 1295, over 500 m 637 1000 m 24 2000 m 0|seam -|river cells off lakes 2228, climbing over 50 m 5, most 185 m
+C|h|7106|volcanic|settlements 34|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0479
+W|hf|7106|1024|volcanic|800|sea 0.8439|peak 8981|unit 57525|land 0.0583|top 7656|p50 971.8|islands 15 14|floor deepest 5634 p50 4238 p95 5232 over 11 km 0.0000|curve -|towns 31 villages 4 people 75895
+S|hf|7106|1024|volcanic|land steps p99 566 max 1267, over 500 m 637 1000 m 20 2000 m 0|seam -|river cells off lakes 2334, climbing over 50 m 5, most 186 m
+C|hf|7106|volcanic|settlements 31|in a living crater 0, by its rim 0, in a dead crater 1, on slopes 3|middle soil 0.0478
+W|lhcf|7106|1024|volcanic|800|sea 0.8439|peak 8981|unit 57525|land 0.0583|top 7656|p50 971.8|islands 15 14|floor deepest 5634 p50 4238 p95 5232 over 11 km 0.0000|curve -|towns 31 villages 4 people 75895
+S|lhcf|7106|1024|volcanic|land steps p99 566 max 1267, over 500 m 637 1000 m 20 2000 m 0|seam -|river cells off lakes 2334, climbing over 50 m 5, most 186 m
+C|lhcf|7106|volcanic|settlements 31|in a living crater 0, by its rim 0, in a dead crater 1, on slopes 3|middle soil 0.0478
+W|-|7205|1024|volcanic|20000|sea 0.5479|peak 8930|unit 19753|land 0.0501|top 9467|p50 978.7|islands 15 11|floor deepest 10757 p50 3374 p95 6297 over 11 km 0.0000|curve -|towns 22 villages 3 people 55424
+S|-|7205|1024|volcanic|land steps p99 2478 max 5277, over 500 m 5483 1000 m 2920 2000 m 642|seam p95 step over the line 300, other columns p50 274 max 1293|river cells off lakes 7989, climbing over 50 m 6, most 1178 m
+C|-|7205|volcanic|settlements 22|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0062
+W|h|7205|1024|volcanic|20000|sea 0.5479|peak 8930|unit 19753|land 0.0501|top 9467|p50 978.8|islands 14 11|floor deepest 10757 p50 3374 p95 6297 over 11 km 0.0000|curve -|towns 22 villages 3 people 55424
+S|h|7205|1024|volcanic|land steps p99 2478 max 5277, over 500 m 5474 1000 m 2917 2000 m 642|seam p95 step over the line 300, other columns p50 274 max 1293|river cells off lakes 7989, climbing over 50 m 6, most 1178 m
+C|h|7205|volcanic|settlements 22|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0062
+W|hf|7205|1024|volcanic|20000|sea 0.5479|peak 8930|unit 19753|land 0.0501|top 9467|p50 978.8|islands 14 11|floor deepest 10757 p50 3374 p95 6297 over 11 km 0.0000|curve -|towns 22 villages 3 people 55424
+S|hf|7205|1024|volcanic|land steps p99 2478 max 5277, over 500 m 5474 1000 m 2917 2000 m 642|seam p95 step over the line 300, other columns p50 274 max 1293|river cells off lakes 7989, climbing over 50 m 6, most 1178 m
+C|hf|7205|volcanic|settlements 22|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0062
+W|lhcf|7205|1024|volcanic|20000|sea 0.5479|peak 8930|unit 19753|land 0.0501|top 9467|p50 978.8|islands 14 11|floor deepest 10757 p50 3374 p95 6297 over 11 km 0.0000|curve -|towns 22 villages 3 people 55424
+S|lhcf|7205|1024|volcanic|land steps p99 2478 max 5277, over 500 m 5474 1000 m 2917 2000 m 642|seam p95 step over the line 300, other columns p50 274 max 1293|river cells off lakes 7989, climbing over 50 m 6, most 1178 m
+C|lhcf|7205|volcanic|settlements 22|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0062
+W|-|9103|1024|volcanic|800|sea 0.8358|peak 8949|unit 54501|land 0.0540|top 11634|p50 672.6|islands 23 16|floor deepest 45115 p50 24700 p95 33726 over 11 km 0.8405|curve -|towns 25 villages 0 people 107775
+S|-|9103|1024|volcanic|land steps p99 1493 max 4531, over 500 m 4181 1000 m 1539 2000 m 92|seam -|river cells off lakes 2393, climbing over 50 m 2, most 150 m
+C|-|9103|volcanic|settlements 25|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 8|middle soil 0.0792
+W|h|9103|1024|volcanic|800|sea 0.8358|peak 8949|unit 54501|land 0.0505|top 7940|p50 630.2|islands 17 12|floor deepest 45112 p50 24696 p95 33710 over 11 km 0.8532|curve -|towns 24 villages 1 people 62837
+S|h|9103|1024|volcanic|land steps p99 1031 max 1843, over 500 m 2034 1000 m 392 2000 m 0|seam -|river cells off lakes 2380, climbing over 50 m 1, most 128 m
+C|h|9103|volcanic|settlements 24|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0896
+W|hf|9103|1024|volcanic|800|sea 0.8358|peak 8949|unit 54501|land 0.0558|top 7931|p50 603.3|islands 24 17|floor deepest 7395 p50 4048 p95 5526 over 11 km 0.0000|curve -|towns 32 villages 1 people 86784
+S|hf|9103|1024|volcanic|land steps p99 984 max 1839, over 500 m 2092 1000 m 344 2000 m 0|seam -|river cells off lakes 2483, climbing over 50 m 1, most 129 m
+C|hf|9103|volcanic|settlements 32|in a living crater 1, by its rim 1, in a dead crater 3, on slopes 11|middle soil 0.0828
+W|lhcf|9103|1024|volcanic|800|sea 0.8358|peak 8949|unit 54501|land 0.0558|top 7931|p50 603.3|islands 24 17|floor deepest 7395 p50 4048 p95 5526 over 11 km 0.0000|curve -|towns 31 villages 1 people 85443
+S|lhcf|9103|1024|volcanic|land steps p99 984 max 1839, over 500 m 2092 1000 m 344 2000 m 0|seam -|river cells off lakes 2483, climbing over 50 m 1, most 129 m
+C|lhcf|9103|volcanic|settlements 31|in a living crater 0, by its rim 0, in a dead crater 4, on slopes 8|middle soil 0.0828
+W|-|9104|1024|volcanic|600|sea 0.7293|peak 8977|unit 33161|land 0.0502|top 11030|p50 636.7|islands 10 5|floor deepest 24182 p50 16767 p95 22009 over 11 km 0.7564|curve -|towns 25 villages 3 people 62899
+S|-|9104|1024|volcanic|land steps p99 1171 max 3265, over 500 m 1222 1000 m 372 2000 m 185|seam -|river cells off lakes 1893, climbing over 50 m 3, most 309 m
+C|-|9104|volcanic|settlements 25|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 2|middle soil 0.0183
+W|h|9104|1024|volcanic|600|sea 0.7293|peak 8977|unit 33161|land 0.0498|top 6760|p50 629.0|islands 10 5|floor deepest 24182 p50 16777 p95 22008 over 11 km 0.7615|curve -|towns 25 villages 3 people 69461
+S|h|9104|1024|volcanic|land steps p99 536 max 2798, over 500 m 401 1000 m 177 2000 m 69|seam -|river cells off lakes 1858, climbing over 50 m 0, most 41 m
+C|h|9104|volcanic|settlements 25|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 2|middle soil 0.0189
+W|hf|9104|1024|volcanic|600|sea 0.7293|peak 8977|unit 33161|land 0.0516|top 6808|p50 619.1|islands 13 8|floor deepest 6058 p50 4201 p95 5514 over 11 km 0.0000|curve -|towns 25 villages 2 people 64373
+S|hf|9104|1024|volcanic|land steps p99 560 max 1048, over 500 m 535 1000 m 4 2000 m 0|seam -|river cells off lakes 1937, climbing over 50 m 1, most 64 m
+C|hf|9104|volcanic|settlements 25|in a living crater 0, by its rim 1, in a dead crater 2, on slopes 6|middle soil 0.0199
+W|lhcf|9104|1024|volcanic|600|sea 0.7293|peak 8977|unit 33161|land 0.0516|top 6808|p50 619.1|islands 13 8|floor deepest 6058 p50 4201 p95 5514 over 11 km 0.0000|curve -|towns 23 villages 1 people 84143
+S|lhcf|9104|1024|volcanic|land steps p99 560 max 1048, over 500 m 535 1000 m 4 2000 m 0|seam -|river cells off lakes 1937, climbing over 50 m 1, most 64 m
+C|lhcf|9104|volcanic|settlements 23|in a living crater 0, by its rim 0, in a dead crater 2, on slopes 5|middle soil 0.0199
+W|-|9108|1024|volcanic|2400|sea 0.8488|peak 8927|unit 59034|land 0.0525|top 10947|p50 873.9|islands 51 18|floor deepest 50075 p50 37651 p95 45621 over 11 km 0.9029|curve -|towns 19 villages 1 people 85670
+S|-|9108|1024|volcanic|land steps p99 1183 max 5621, over 500 m 1671 1000 m 524 2000 m 122|seam -|river cells off lakes 3736, climbing over 50 m 14, most 211 m
+C|-|9108|volcanic|settlements 19|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0091
+W|h|9108|1024|volcanic|2400|sea 0.8488|peak 8927|unit 59034|land 0.0524|top 6947|p50 872.9|islands 50 17|floor deepest 50075 p50 37650 p95 45621 over 11 km 0.9035|curve -|towns 20 villages 2 people 85015
+S|h|9108|1024|volcanic|land steps p99 1125 max 3144, over 500 m 1624 1000 m 477 2000 m 77|seam -|river cells off lakes 3736, climbing over 50 m 14, most 211 m
+C|h|9108|volcanic|settlements 20|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0092
+W|hf|9108|1024|volcanic|2400|sea 0.8488|peak 8927|unit 59034|land 0.0532|top 6900|p50 843.3|islands 55 19|floor deepest 5423 p50 4078 p95 4942 over 11 km 0.0000|curve -|towns 22 villages 3 people 81487
+S|hf|9108|1024|volcanic|land steps p99 939 max 3098, over 500 m 1448 1000 m 319 2000 m 46|seam -|river cells off lakes 3796, climbing over 50 m 16, most 235 m
+C|hf|9108|volcanic|settlements 22|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0095
+W|lhcf|9108|1024|volcanic|2400|sea 0.8488|peak 8927|unit 59034|land 0.0532|top 6900|p50 843.3|islands 55 19|floor deepest 5423 p50 4078 p95 4942 over 11 km 0.0000|curve -|towns 22 villages 3 people 81487
+S|lhcf|9108|1024|volcanic|land steps p99 939 max 3098, over 500 m 1448 1000 m 319 2000 m 46|seam -|river cells off lakes 3796, climbing over 50 m 16, most 235 m
+C|lhcf|9108|volcanic|settlements 22|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0095
+W|-|9201|1024|volcanic|40075|sea 0.6787|peak 8957|unit 27878|land 0.0501|top 9306|p50 988.0|islands 26 13|floor deepest 18829 p50 4141 p95 9927 over 11 km 0.0338|curve -|towns 35 villages 3 people 94201
+S|-|9201|1024|volcanic|land steps p99 2344 max 7240, over 500 m 2706 1000 m 1701 2000 m 454|seam p95 step over the line 550, other columns p50 381 max 1173|river cells off lakes 9070, climbing over 50 m 5, most 141 m
+C|-|9201|volcanic|settlements 35|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0036
+W|h|9201|1024|volcanic|40075|sea 0.6787|peak 8957|unit 27878|land 0.0501|top 9306|p50 986.7|islands 25 13|floor deepest 18829 p50 4141 p95 9927 over 11 km 0.0338|curve -|towns 35 villages 3 people 94202
+S|h|9201|1024|volcanic|land steps p99 2321 max 4594, over 500 m 2691 1000 m 1686 2000 m 444|seam p95 step over the line 550, other columns p50 381 max 1173|river cells off lakes 9070, climbing over 50 m 5, most 141 m
+C|h|9201|volcanic|settlements 35|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0036
+W|hf|9201|1024|volcanic|40075|sea 0.6787|peak 8957|unit 27878|land 0.0501|top 9305|p50 982.5|islands 25 13|floor deepest 10914 p50 3310 p95 7635 over 11 km 0.0000|curve -|towns 32 villages 1 people 92539
+S|hf|9201|1024|volcanic|land steps p99 2320 max 4594, over 500 m 2688 1000 m 1687 2000 m 445|seam p95 step over the line 440, other columns p50 274 max 938|river cells off lakes 9065, climbing over 50 m 5, most 140 m
+C|hf|9201|volcanic|settlements 32|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0038
+W|lhcf|9201|1024|volcanic|40075|sea 0.6787|peak 8957|unit 27878|land 0.0501|top 9305|p50 982.5|islands 25 13|floor deepest 10914 p50 3310 p95 7635 over 11 km 0.0000|curve -|towns 32 villages 1 people 92539
+S|lhcf|9201|1024|volcanic|land steps p99 2320 max 4594, over 500 m 2688 1000 m 1687 2000 m 445|seam p95 step over the line 440, other columns p50 274 max 938|river cells off lakes 9065, climbing over 50 m 5, most 140 m
+C|lhcf|9201|volcanic|settlements 32|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0038
+W|-|9203|1024|volcanic|4000|sea 0.8160|peak 8980|unit 48799|land 0.0506|top 9287|p50 493.5|islands 29 22|floor deepest 39571 p50 6027 p95 15406 over 11 km 0.1419|curve -|towns 35 villages 0 people 97267
+S|-|9203|1024|volcanic|land steps p99 1648 max 4842, over 500 m 7780 1000 m 1107 2000 m 140|seam p95 step over the line 496, other columns p50 660 max 1563|river cells off lakes 4312, climbing over 50 m 0, most 3 m
+C|-|9203|volcanic|settlements 35|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0031
+W|h|9203|1024|volcanic|4000|sea 0.8160|peak 8980|unit 48799|land 0.0497|top 7394|p50 480.2|islands 25 19|floor deepest 39571 p50 6029 p95 15402 over 11 km 0.1418|curve -|towns 35 villages 0 people 108910
+S|h|9203|1024|volcanic|land steps p99 1298 max 2156, over 500 m 7296 1000 m 671 2000 m 12|seam p95 step over the line 496, other columns p50 633 max 1563|river cells off lakes 4452, climbing over 50 m 0, most 3 m
+C|h|9203|volcanic|settlements 35|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0035
+W|hf|9203|1024|volcanic|4000|sea 0.8160|peak 8980|unit 48799|land 0.0503|top 7381|p50 471.9|islands 27 21|floor deepest 10920 p50 3296 p95 7804 over 11 km 0.0000|curve -|towns 36 villages 1 people 102403
+S|hf|9203|1024|volcanic|land steps p99 1291 max 2156, over 500 m 7288 1000 m 675 2000 m 12|seam p95 step over the line 243, other columns p50 326 max 1095|river cells off lakes 4532, climbing over 50 m 0, most 3 m
+C|hf|9203|volcanic|settlements 36|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0043
+W|lhcf|9203|1024|volcanic|4000|sea 0.8160|peak 8980|unit 48799|land 0.0503|top 7381|p50 471.9|islands 27 21|floor deepest 10920 p50 3296 p95 7804 over 11 km 0.0000|curve -|towns 36 villages 1 people 102403
+S|lhcf|9203|1024|volcanic|land steps p99 1291 max 2156, over 500 m 7288 1000 m 675 2000 m 12|seam p95 step over the line 243, other columns p50 326 max 1095|river cells off lakes 4532, climbing over 50 m 0, most 3 m
+C|lhcf|9203|volcanic|settlements 36|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0043
+W|-|9414|256|volcanic|3000|sea 0.7073|peak 8921|unit 30482|land 0.0495|top 10194|p50 1549.8|islands 7 3|floor deepest 21039 p50 9787 p95 16871 over 11 km 0.3456|curve -|towns 15 villages 5 people 79397
+S|-|9414|256|volcanic|land steps p99 3804 max 5329, over 500 m 1176 1000 m 734 2000 m 271|seam p95 step over the line 681, other columns p50 798 max 1963|river cells off lakes 1237, climbing over 50 m 8, most 680 m
+C|-|9414|volcanic|settlements 15|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0003
+W|h|9414|256|volcanic|3000|sea 0.7073|peak 8921|unit 30482|land 0.0490|top 9248|p50 1551.7|islands 5 3|floor deepest 21039 p50 9791 p95 16885 over 11 km 0.3462|curve -|towns 15 villages 5 people 79263
+S|h|9414|256|volcanic|land steps p99 3684 max 4761, over 500 m 1157 1000 m 711 2000 m 247|seam p95 step over the line 681, other columns p50 788 max 1963|river cells off lakes 1224, climbing over 50 m 8, most 680 m
+C|h|9414|volcanic|settlements 15|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0003
+W|hf|9414|256|volcanic|3000|sea 0.7073|peak 8921|unit 30482|land 0.0500|top 9248|p50 1465.5|islands 7 3|floor deepest 7927 p50 3685 p95 6357 over 11 km 0.0000|curve -|towns 10 villages 0 people 79106
+S|hf|9414|256|volcanic|land steps p99 3636 max 4766, over 500 m 1173 1000 m 726 2000 m 250|seam p95 step over the line 271, other columns p50 307 max 1523|river cells off lakes 1235, climbing over 50 m 7, most 681 m
+C|hf|9414|volcanic|settlements 10|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0005
+W|lhcf|9414|256|volcanic|3000|sea 0.7073|peak 8921|unit 30482|land 0.0500|top 9248|p50 1465.5|islands 7 3|floor deepest 7927 p50 3685 p95 6357 over 11 km 0.0000|curve -|towns 10 villages 0 people 79106
+S|lhcf|9414|256|volcanic|land steps p99 3636 max 4766, over 500 m 1173 1000 m 726 2000 m 250|seam p95 step over the line 271, other columns p50 307 max 1523|river cells off lakes 1235, climbing over 50 m 7, most 681 m
+C|lhcf|9414|volcanic|settlements 10|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0005
+W|-|9419|256|volcanic|3000|sea 0.8902|peak 8936|unit 81379|land 0.0509|top 11616|p50 5536.1|islands 4 2|floor deepest 72098 p50 40389 p95 55799 over 11 km 0.9685|curve -|towns 12 villages 2 people 91962
+S|-|9419|256|volcanic|land steps p99 6859 max 11615, over 500 m 1427 1000 m 1246 2000 m 899|seam p95 step over the line 1978, other columns p50 3283 max 13809|river cells off lakes 1143, climbing over 50 m 4, most 778 m
+C|-|9419|volcanic|settlements 12|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 2|middle soil 0.0000
+W|h|9419|256|volcanic|3000|sea 0.8902|peak 8936|unit 81379|land 0.0508|top 8936|p50 5438.0|islands 3 2|floor deepest 72099 p50 40529 p95 55800 over 11 km 0.9703|curve -|towns 10 villages 0 people 69629
+S|h|9419|256|volcanic|land steps p99 6252 max 8091, over 500 m 1424 1000 m 1246 2000 m 886|seam p95 step over the line 1978, other columns p50 2962 max 13797|river cells off lakes 1163, climbing over 50 m 6, most 2899 m
+C|h|9419|volcanic|settlements 10|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0000
+W|hf|9419|256|volcanic|3000|sea 0.8902|peak 8936|unit 81379|land 0.0560|top 8936|p50 4965.7|islands 5 3|floor deepest 6755 p50 3785 p95 5231 over 11 km 0.0000|curve -|towns 11 villages 1 people 89551
+S|hf|9419|256|volcanic|land steps p99 5339 max 6494, over 500 m 1579 1000 m 1356 2000 m 883|seam p95 step over the line 185, other columns p50 381 max 5086|river cells off lakes 1198, climbing over 50 m 8, most 1976 m
+C|hf|9419|volcanic|settlements 11|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0000
+W|lhcf|9419|256|volcanic|3000|sea 0.8902|peak 8936|unit 81379|land 0.0560|top 8936|p50 4965.7|islands 5 3|floor deepest 6755 p50 3785 p95 5231 over 11 km 0.0000|curve -|towns 11 villages 1 people 89551
+S|lhcf|9419|256|volcanic|land steps p99 5339 max 6494, over 500 m 1579 1000 m 1356 2000 m 883|seam p95 step over the line 185, other columns p50 381 max 5086|river cells off lakes 1198, climbing over 50 m 8, most 1976 m
+C|lhcf|9419|volcanic|settlements 11|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0000
+W|-|9601|1024|volcanic|350|sea 0.6720|peak 8979|unit 27370|land 0.0504|top 10956|p50 500.6|islands 8 6|floor deepest 17455 p50 13470 p95 15361 over 11 km 0.7568|curve -|towns 17 villages 0 people 108559
+S|-|9601|1024|volcanic|land steps p99 984 max 2759, over 500 m 1912 1000 m 329 2000 m 60|seam -|river cells off lakes 2064, climbing over 50 m 2, most 235 m
+C|-|9601|volcanic|settlements 17|in a living crater 0, by its rim 0, in a dead crater 1, on slopes 12|middle soil 0.0065
+W|h|9601|1024|volcanic|350|sea 0.6720|peak 8979|unit 27370|land 0.0446|top 7464|p50 454.6|islands 3 3|floor deepest 17455 p50 13458 p95 15361 over 11 km 0.7538|curve -|towns 17 villages 1 people 151272
+S|h|9601|1024|volcanic|land steps p99 495 max 2237, over 500 m 290 1000 m 172 2000 m 18|seam -|river cells off lakes 1929, climbing over 50 m 0, most 24 m
+C|h|9601|volcanic|settlements 17|in a living crater 0, by its rim 0, in a dead crater 1, on slopes 7|middle soil 0.0082
+W|hf|9601|1024|volcanic|350|sea 0.6720|peak 8979|unit 27370|land 0.0555|top 7457|p50 499.6|islands 7 6|floor deepest 5208 p50 4022 p95 4583 over 11 km 0.0000|curve -|towns 21 villages 0 people 63432
+S|hf|9601|1024|volcanic|land steps p99 460 max 894, over 500 m 259 1000 m 0 2000 m 0|seam -|river cells off lakes 2209, climbing over 50 m 1, most 76 m
+C|hf|9601|volcanic|settlements 21|in a living crater 0, by its rim 1, in a dead crater 0, on slopes 20|middle soil 0.0063
+W|lhcf|9601|1024|volcanic|350|sea 0.6720|peak 8979|unit 27370|land 0.0555|top 7457|p50 499.6|islands 7 6|floor deepest 5208 p50 4022 p95 4583 over 11 km 0.0000|curve -|towns 20 villages 0 people 70126
+S|lhcf|9601|1024|volcanic|land steps p99 460 max 894, over 500 m 259 1000 m 0 2000 m 0|seam -|river cells off lakes 2209, climbing over 50 m 1, most 76 m
+C|lhcf|9601|volcanic|settlements 20|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 16|middle soil 0.0063
+W|-|9604|1024|volcanic|1400|sea 0.8578|peak 8781|unit 61764|land 0.0520|top 7763|p50 930.3|islands 20 10|floor deepest 52972 p50 36042 p95 48860 over 11 km 0.8978|curve -|towns 22 villages 2 people 103386
+S|-|9604|1024|volcanic|land steps p99 1102 max 4375, over 500 m 1921 1000 m 533 2000 m 61|seam -|river cells off lakes 2993, climbing over 50 m 22, most 223 m
+C|-|9604|volcanic|settlements 22|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0076
+W|h|9604|1024|volcanic|1400|sea 0.8578|peak 8781|unit 61764|land 0.0519|top 7763|p50 929.0|islands 18 9|floor deepest 52972 p50 36104 p95 48860 over 11 km 0.8999|curve -|towns 22 villages 2 people 100230
+S|h|9604|1024|volcanic|land steps p99 1056 max 2716, over 500 m 1808 1000 m 467 2000 m 8|seam -|river cells off lakes 3017, climbing over 50 m 22, most 223 m
+C|h|9604|volcanic|settlements 22|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0076
+W|hf|9604|1024|volcanic|1400|sea 0.8578|peak 8781|unit 61764|land 0.0538|top 7761|p50 879.6|islands 22 13|floor deepest 5744 p50 3908 p95 5299 over 11 km 0.0000|curve -|towns 23 villages 1 people 95301
+S|hf|9604|1024|volcanic|land steps p99 869 max 2053, over 500 m 1726 1000 m 180 2000 m 2|seam -|river cells off lakes 3058, climbing over 50 m 20, most 250 m
+C|hf|9604|volcanic|settlements 23|in a living crater 1, by its rim 0, in a dead crater 1, on slopes 8|middle soil 0.0080
+W|lhcf|9604|1024|volcanic|1400|sea 0.8578|peak 8781|unit 61764|land 0.0538|top 7761|p50 879.6|islands 22 13|floor deepest 5744 p50 3908 p95 5299 over 11 km 0.0000|curve -|towns 22 villages 1 people 93491
+S|lhcf|9604|1024|volcanic|land steps p99 869 max 2053, over 500 m 1726 1000 m 180 2000 m 2|seam -|river cells off lakes 3058, climbing over 50 m 20, most 250 m
+C|lhcf|9604|volcanic|settlements 22|in a living crater 0, by its rim 0, in a dead crater 1, on slopes 6|middle soil 0.0080
+W|-|9606|1024|volcanic|2000|sea 0.6296|peak 8932|unit 24114|land 0.0513|top 8228|p50 497.1|islands 21 7|floor deepest 15179 p50 11581 p95 13940 over 11 km 0.6193|curve -|towns 22 villages 5 people 116288
+S|-|9606|1024|volcanic|land steps p99 1125 max 2357, over 500 m 3333 1000 m 526 2000 m 2|seam -|river cells off lakes 3623, climbing over 50 m 3, most 63 m
+C|-|9606|volcanic|settlements 22|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 2|middle soil 0.0083
+W|h|9606|1024|volcanic|2000|sea 0.6296|peak 8932|unit 24114|land 0.0513|top 6909|p50 495.4|islands 19 7|floor deepest 15179 p50 11582 p95 13941 over 11 km 0.6195|curve -|towns 18 villages 1 people 134170
+S|h|9606|1024|volcanic|land steps p99 1074 max 1934, over 500 m 3160 1000 m 485 2000 m 0|seam -|river cells off lakes 3628, climbing over 50 m 3, most 63 m
+C|h|9606|volcanic|settlements 18|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 1|middle soil 0.0084
+W|hf|9606|1024|volcanic|2000|sea 0.6296|peak 8932|unit 24114|land 0.0516|top 6910|p50 489.5|islands 23 8|floor deepest 5106 p50 3895 p95 4689 over 11 km 0.0000|curve -|towns 21 villages 3 people 84908
+S|hf|9606|1024|volcanic|land steps p99 1080 max 1934, over 500 m 3179 1000 m 496 2000 m 0|seam -|river cells off lakes 3634, climbing over 50 m 4, most 63 m
+C|hf|9606|volcanic|settlements 21|in a living crater 0, by its rim 0, in a dead crater 1, on slopes 2|middle soil 0.0087
+W|lhcf|9606|1024|volcanic|2000|sea 0.6296|peak 8932|unit 24114|land 0.0516|top 6910|p50 489.5|islands 23 8|floor deepest 5106 p50 3895 p95 4689 over 11 km 0.0000|curve -|towns 21 villages 3 people 84908
+S|lhcf|9606|1024|volcanic|land steps p99 1080 max 1934, over 500 m 3179 1000 m 496 2000 m 0|seam -|river cells off lakes 3634, climbing over 50 m 4, most 63 m
+C|lhcf|9606|volcanic|settlements 21|in a living crater 0, by its rim 0, in a dead crater 1, on slopes 2|middle soil 0.0087
+W|-|9607|512|volcanic|600|sea 0.7679|peak 8942|unit 38520|land 0.0517|top 10502|p50 762.7|islands 9 7|floor deepest 28390 p50 18943 p95 23994 over 11 km 0.8130|curve -|towns 18 villages 1 people 60244
+S|-|9607|512|volcanic|land steps p99 1821 max 3581, over 500 m 1712 1000 m 472 2000 m 56|seam -|river cells off lakes 1001, climbing over 50 m 3, most 229 m
+C|-|9607|volcanic|settlements 18|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 4|middle soil 0.0282
+W|h|9607|512|volcanic|600|sea 0.7679|peak 8942|unit 38520|land 0.0454|top 8080|p50 649.3|islands 8 6|floor deepest 28390 p50 18967 p95 23990 over 11 km 0.8255|curve -|towns 16 villages 0 people 61093
+S|h|9607|512|volcanic|land steps p99 1570 max 2028, over 500 m 737 1000 m 209 2000 m 4|seam -|river cells off lakes 921, climbing over 50 m 1, most 54 m
+C|h|9607|volcanic|settlements 16|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 2|middle soil 0.0418
+W|hf|9607|512|volcanic|600|sea 0.7679|peak 8942|unit 38520|land 0.0599|top 8063|p50 758.8|islands 10 8|floor deepest 6262 p50 4183 p95 5295 over 11 km 0.0000|curve -|towns 20 villages 0 people 65230
+S|hf|9607|512|volcanic|land steps p99 1449 max 2029, over 500 m 845 1000 m 211 2000 m 4|seam -|river cells off lakes 1180, climbing over 50 m 3, most 153 m
+C|hf|9607|volcanic|settlements 20|in a living crater 1, by its rim 0, in a dead crater 0, on slopes 8|middle soil 0.0325
+W|lhcf|9607|512|volcanic|600|sea 0.7679|peak 8942|unit 38520|land 0.0599|top 8063|p50 758.8|islands 10 8|floor deepest 6262 p50 4183 p95 5295 over 11 km 0.0000|curve -|towns 19 villages 0 people 63412
+S|lhcf|9607|512|volcanic|land steps p99 1449 max 2029, over 500 m 845 1000 m 211 2000 m 4|seam -|river cells off lakes 1180, climbing over 50 m 3, most 153 m
+C|lhcf|9607|volcanic|settlements 19|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 5|middle soil 0.0325
+W|-|9610|1024|volcanic|12000|sea 0.5931|peak 8999|unit 22114|land 0.0503|top 10545|p50 1005.6|islands 19 11|floor deepest 12972 p50 2806 p95 6019 over 11 km 0.0026|curve -|towns 22 villages 2 people 67020
+S|-|9610|1024|volcanic|land steps p99 2572 max 4876, over 500 m 4689 1000 m 2463 2000 m 619|seam p95 step over the line 443, other columns p50 223 max 752|river cells off lakes 10109, climbing over 50 m 5, most 137 m
+C|-|9610|volcanic|settlements 22|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0036
+W|h|9610|1024|volcanic|12000|sea 0.5931|peak 8999|unit 22114|land 0.0502|top 10545|p50 1004.8|islands 16 11|floor deepest 12972 p50 2806 p95 6019 over 11 km 0.0026|curve -|towns 22 villages 2 people 67019
+S|h|9610|1024|volcanic|land steps p99 2470 max 4876, over 500 m 4651 1000 m 2429 2000 m 588|seam p95 step over the line 443, other columns p50 223 max 752|river cells off lakes 10108, climbing over 50 m 5, most 137 m
+C|h|9610|volcanic|settlements 22|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0036
+W|hf|9610|1024|volcanic|12000|sea 0.5931|peak 8999|unit 22114|land 0.0502|top 10545|p50 1004.8|islands 16 11|floor deepest 10864 p50 2806 p95 6019 over 11 km 0.0000|curve -|towns 22 villages 2 people 67021
+S|hf|9610|1024|volcanic|land steps p99 2470 max 4876, over 500 m 4651 1000 m 2429 2000 m 588|seam p95 step over the line 443, other columns p50 214 max 752|river cells off lakes 10107, climbing over 50 m 5, most 137 m
+C|hf|9610|volcanic|settlements 22|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0036
+W|lhcf|9610|1024|volcanic|12000|sea 0.5931|peak 8999|unit 22114|land 0.0502|top 10545|p50 1004.8|islands 16 11|floor deepest 10864 p50 2806 p95 6019 over 11 km 0.0000|curve -|towns 22 villages 2 people 67021
+S|lhcf|9610|1024|volcanic|land steps p99 2470 max 4876, over 500 m 4651 1000 m 2429 2000 m 588|seam p95 step over the line 443, other columns p50 214 max 752|river cells off lakes 10107, climbing over 50 m 5, most 137 m
+C|lhcf|9610|volcanic|settlements 22|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0036
+W|-|9611|256|volcanic|3000|sea 0.7288|peak 8941|unit 32965|land 0.0503|top 8004|p50 1004.3|islands 9 1|floor deepest 23887 p50 9328 p95 16470 over 11 km 0.3524|curve -|towns 14 villages 4 people 121889
+S|-|9611|256|volcanic|land steps p99 5086 max 6667, over 500 m 959 1000 m 456 2000 m 86|seam p95 step over the line 1415, other columns p50 1041 max 2167|river cells off lakes 1252, climbing over 50 m 8, most 213 m
+C|-|9611|volcanic|settlements 14|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0038
+W|h|9611|256|volcanic|3000|sea 0.7288|peak 8941|unit 32965|land 0.0483|top 8004|p50 997.1|islands 4 1|floor deepest 23887 p50 9350 p95 16470 over 11 km 0.3533|curve -|towns 13 villages 3 people 113060
+S|h|9611|256|volcanic|land steps p99 2161 max 2585, over 500 m 890 1000 m 390 2000 m 37|seam p95 step over the line 1359, other columns p50 979 max 1670|river cells off lakes 1221, climbing over 50 m 8, most 213 m
+C|h|9611|volcanic|settlements 13|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0047
+W|hf|9611|256|volcanic|3000|sea 0.7288|peak 8941|unit 32965|land 0.0509|top 7992|p50 965.4|islands 9 1|floor deepest 9473 p50 3699 p95 6528 over 11 km 0.0000|curve -|towns 14 villages 4 people 124606
+S|hf|9611|256|volcanic|land steps p99 2497 max 3278, over 500 m 957 1000 m 448 2000 m 51|seam p95 step over the line 561, other columns p50 439 max 979|river cells off lakes 1257, climbing over 50 m 8, most 213 m
+C|hf|9611|volcanic|settlements 14|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0050
+W|lhcf|9611|256|volcanic|3000|sea 0.7288|peak 8941|unit 32965|land 0.0509|top 7992|p50 965.4|islands 9 1|floor deepest 9473 p50 3699 p95 6528 over 11 km 0.0000|curve -|towns 14 villages 4 people 124606
+S|lhcf|9611|256|volcanic|land steps p99 2497 max 3278, over 500 m 957 1000 m 448 2000 m 51|seam p95 step over the line 561, other columns p50 439 max 979|river cells off lakes 1257, climbing over 50 m 8, most 213 m
+C|lhcf|9611|volcanic|settlements 14|in a living crater 0, by its rim 0, in a dead crater 0, on slopes 0|middle soil 0.0050

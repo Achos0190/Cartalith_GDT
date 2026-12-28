@@ -86,6 +86,25 @@ fn the_same_depth_has_the_same_colour_on_two_worlds() {
     assert!(worst(false) > 5.0, "the control: the share rule gives two colours, {}", worst(false));
 }
 
+/// Protects: a look that colours the sea by a share of its height, not by metres, over a settled floor (C-13, `WorldState::sea_floor_settled`). Settled, a deep sea fills
+/// little of that height, and the whole of it would be drawn as shallows; so the share is an ordinary map's, and the same water has the same colour at sea level 0.42 and
+/// 0.84. The control is the unsettled floor's rule, under which the high sea stays pale. MUTATIONS: `darkest_depth` in `RenderCtx::sea_depth` as `self.sea_level`; `settled` left out of `darkest_depth`.
+#[test]
+fn a_settled_floor_keeps_the_share_rules_colours() {
+    let floor = |x: usize| 80.0 * (x - 9) as f64; // to 4 300 m, the ordinary map's 6 445 m of height under the sea
+    let (a, b) = (world(0.42, 8900.0, 800.0, 12.0, floor), world(0.84, 8900.0, 800.0, 12.0, floor));
+    let look = |w: &World, settled| { let mut l = TerrainAppearance::default(); (l.npr.peak_m, l.npr.sea_floor) = (w.peak, settled); l };
+    let ordinary = ctx(&a, look(&a, true));
+    for (settled, same) in [(true, true), (false, false)] {
+        let high = ctx(&b, look(&b, settled));
+        let worst = (20..GW).map(|x| { let (p, q) = (render::cell_color(&ordinary, x, 20), render::cell_color(&high, x, 20)); (p.0 - q.0).abs().max((p.1 - q.1).abs()).max((p.2 - q.2).abs()) * 255.0 }).fold(0.0, f64::max);
+        assert_eq!(worst < 1.0, same, "settled {settled}: {worst} levels apart");
+        assert!(same || worst > 15.0, "the control: {worst}");
+        // The look says so in the tile cache's key when it is on, and an old project saved again gains no key when it is not.
+        assert_eq!(serde_json::to_string(&look(&b, settled)).expect("a look is plain data").contains("sea_floor"), settled);
+    }
+}
+
 /// Protects: no pale band by latitude over the deep sea -- warm (27 C) and cold (0 C) water 3 000 m deep and more has the
 /// colour of mild water -- while the shelf keeps its tints. MUTATION: `(k, k)` -> `(k, 1.0)` turns the cold row red.
 #[test]

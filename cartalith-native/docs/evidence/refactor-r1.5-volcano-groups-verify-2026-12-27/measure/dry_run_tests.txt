@@ -1,0 +1,37 @@
+cartalith_godot: test result: FAILED. 1657 passed; 3 failed; 75 ignored; 0 measured; 0 filtered out; finished in 113.13s
+test export_raster::adjust_census_tests::empty_stacks_render_every_consumer_byte_identical_to_head ... FAILED
+test knowledge_bridge::tests::committed_fixture_worlds_equal_what_the_engine_produces_today ... FAILED
+test project_bridge::substrate_tests::the_manifest_records_each_optional_grid_as_it_was ... FAILED
+test result: FAILED. 1657 passed; 3 failed; 75 ignored; 0 measured; 0 filtered out; finished in 113.13s
+coast_detail: test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.95s
+damaged_saves: test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+godot_it: test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+gui_text_words: test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+ki_frames: test result: ok. 60 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+library_pin_condition: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+mountain_relief: test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+mrb_belts: test result: ok. 60 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.01s
+params_it: test result: FAILED. 118 passed; 2 failed; 50 ignored; 0 measured; 0 filtered out; finished in 12.55s
+test param_catalogue_tests::every_offered_key_has_a_description_and_no_row_is_stale ... FAILED
+test param_catalogue_tests::internal_switches_keep_their_rows_and_are_offered_nowhere ... FAILED
+test result: FAILED. 118 passed; 2 failed; 50 ignored; 0 measured; 0 filtered out; finished in 12.55s
+params_mapping: test result: FAILED. 64 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.59s
+test an_old_save_without_the_causal_belts_regenerates_as_made_and_is_offered_all_three ... FAILED
+test exactly_the_ruled_divergences_ship_at_the_app_boundary ... FAILED
+test keys_are_unique_and_grouped ... FAILED
+test the_civ_group_is_a_real_contiguous_group_of_twenty_five ... FAILED
+test result: FAILED. 64 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.59s
+planner_audit_journey: test result: ok. 0 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.00s
+planner_audit_rivers: test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+planner_audit_slope: test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+regen_keep_gate: test result: ok. 0 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.00s
+render_it: test result: FAILED. 550 passed; 2 failed; 50 ignored; 0 measured; 0 filtered out; finished in 16.24s
+test lava_flows::lava_flows_are_satellite_relief_only ... FAILED
+test lava_flows::lava_flows_serialises_only_when_set ... FAILED
+test result: FAILED. 550 passed; 2 failed; 50 ignored; 0 measured; 0 filtered out; finished in 16.24s
+resave_gate: test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.06s
+switch_dump: test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+volcano_appearance: test result: FAILED. 74 passed; 2 failed; 8 ignored; 0 measured; 0 filtered out; finished in 13.54s
+test every_other_look_is_byte_identical_with_the_table_attached ... FAILED
+test an_active_crater_holds_no_lake_and_glows_on_an_app_world ... FAILED
+test result: FAILED. 74 passed; 2 failed; 8 ignored; 0 measured; 0 filtered out; finished in 13.54s

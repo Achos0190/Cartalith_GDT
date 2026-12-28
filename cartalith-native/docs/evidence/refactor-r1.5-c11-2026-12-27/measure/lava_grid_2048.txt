@@ -1,0 +1,28 @@
+6 worlds 144 flows; G [105, 20, 69, 15] benches [3, 2, 3]
+flows of cones under 10,000 y: 105
+ vent height over the ground before the cones: median 3907.0
+ vent below its cone foot: 11  vent t range 0.03 0.9
+  rise>0: finished 26, ground before 61; all flows 35/144  rise>10: finished 24, ground before 56; all flows 31/144  rise>25: finished 22, ground before 50; all flows 27/144  rise>50: finished 20, ground before 47; all flows 23/144  rise>100: finished 17, ground before 36; all flows 19/144  rise>500: finished 4, ground before 10; all flows 4/144
+('Cinder', 'basalt', 'Vent')                 n   62 len p10   1.08 p50   2.48 p90   5.47 max   7.20 | width p50 0.31 p90 0.36 max 0.42 | area p50   0.77 max     2.4| end {('Budget', '-'): 49, ('Stalled', '-'): 2, ('Sea', '-'): 11}
+('Strato', 'andesite', 'Vent')               n   82 len p10   1.17 p50   2.93 p90   6.25 max   7.81 | width p50 0.48 p90 0.91 max 1.23 | area p50   1.11 max     9.3| end {('Budget', '-'): 59, ('Edge', 'edge'): 1, ('Sea', '-'): 22}
+unstopped (Budget) lengths by map width class
+  0-700 km Strato: n 21 len p50 4.27 max 7.57 width p50 0.58
+  0-700 km Cinder: n 18 len p50 3.59 max 7.20 width p50 0.31
+  700-1500 km Strato: n 38 len p50 3.52 max 7.81 width p50 0.51
+  700-1500 km Cinder: n 31 len p50 3.12 max 5.86 width p50 0.30
+colour by flow age
+  0-50 y: n 6 bare share p10 0.56 p50 0.95 p90 1.00 | glowing 4 active 4 | light p50 34
+  50-1000 y: n 38 bare share p10 0.02 p50 0.32 p90 0.99 | glowing 0 active 0 | light p50 70
+  1000-10000 y: n 41 bare share p10 0.00 p50 0.00 p90 0.47 | glowing 0 active 0 | light p50 73
+  10000-100000 y: n 38 bare share p10 0.00 p50 0.00 p90 0.02 | glowing 0 active 0 | light p50 75
+  100000-500000 y: n 21 bare share p10 0.00 p50 0.00 p90 -0.00 | glowing 0 active 0 | light p50 76
+flows on extinct cones 0
+worst climbs
+   F|9104|42|Strato|Arc|edifice 297 yr|flow 522 yr|active false|basalt false|Vent|r 23.93|len 1.76|width 0.914|area 1.61|hw0 0.457|vent t 0.03|vent 7487 m|top 10667|foot -18185|end -325 m|rise 1471|up 1471|down 9283|rise on the ground before 1983|leaves the cone at NaN km|Sea -|alpha 0.00|glow 0|lum 72|s0 0.00|vent before -275
+   F|24601|13|Cinder|Arc|edifice 3529 yr|flow 3529 yr|active false|basalt true|Vent|r 1.36|len 5.08|width 0.267|area 1.36|hw0 0.132|vent t 0.90|vent 1542 m|top 1991|foot 1391|end 1267 m|rise 603|up 603|down 878|rise on the ground before 686|leaves the cone at 0.39 km|Budget -|alpha 0.00|glow 0|lum 58|s0 0.00|vent before 1438
+   F|9601|56|Cinder|Arc|edifice 494 yr|flow 494 yr|active false|basalt true|Vent|r 1.66|len 3.59|width 0.289|area 1.04|hw0 0.144|vent t 0.90|vent 2559 m|top 5171|foot 3901|end 2551 m|rise 574|up 1123|down 1130|rise on the ground before 265|leaves the cone at 0.17 km|Budget -|alpha 0.00|glow 0|lum 50|s0 0.00|vent before 404
+   F|9601|48|Strato|Arc|edifice 1335 yr|flow 15903 yr|active false|basalt false|Vent|r 26.45|len 5.38|width 0.844|area 4.47|hw0 0.420|vent t 0.03|vent 5892 m|top 6004|foot -11692|end 2573 m|rise 510|up 577|down 3896|rise on the ground before 645|leaves the cone at NaN km|Budget -|alpha -0.00|glow 0|lum -0|s0 0.00|vent before 3312
+   F|9601|48|Strato|Arc|edifice 1335 yr|flow 1335 yr|active false|basalt false|Vent|r 26.45|len 5.04|width 0.838|area 4.15|hw0 0.417|vent t 0.03|vent 5835 m|top 6004|foot -11692|end 2508 m|rise 442|up 608|down 3935|rise on the ground before 620|leaves the cone at NaN km|Budget -|alpha 0.00|glow 0|lum 70|s0 0.00|vent before 3255
+   F|7102|2|Cinder|Arc|edifice 490 yr|flow 490 yr|active false|basalt true|Vent|r 1.27|len 1.46|width 0.316|area 0.46|hw0 0.158|vent t 0.90|vent 1385 m|top -488|foot -5012|end -150 m|rise 408|up 408|down 1942|rise on the ground before 519|leaves the cone at 0.24 km|Sea -|alpha 0.77|glow 0|lum 50|s0 0.00|vent before 408
+   F|9601|48|Strato|Arc|edifice 1335 yr|flow 16476 yr|active false|basalt false|Vent|r 26.45|len 5.90|width 0.869|area 5.05|hw0 0.435|vent t 0.03|vent 5868 m|top 6004|foot -11692|end 2182 m|rise 403|up 559|down 4245|rise on the ground before 548|leaves the cone at NaN km|Budget -|alpha -0.00|glow 0|lum -0|s0 0.00|vent before 3289
+   F|9601|4|Strato|Arc|edifice 26 yr|flow 1996 yr|active false|basalt false|Vent|r 19.60|len 2.73|width 0.404|area 1.11|hw0 0.200|vent t 0.03|vent 331 m|top 897|foot -10592|end 412 m|rise 337|up 681|down 601|rise on the ground before 511|leaves the cone at NaN km|Budget -|alpha 0.00|glow 0|lum 77|s0 0.00|vent before -5884

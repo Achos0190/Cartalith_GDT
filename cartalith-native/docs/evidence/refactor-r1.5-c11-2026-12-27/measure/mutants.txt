@@ -1,0 +1,58 @@
+height: not lowered: red a_volcano_stands_no_higher_than_its_kind_can, morphometric_cinder_radius_is_the_cited_aspect_ratio
+height: the width forgets: red morphometric_cinder_radius_is_the_cited_aspect_ratio
+height: no highest of its kind: red a_volcano_stands_no_higher_than_its_kind_can
+height: no conversion: red a_volcano_stands_no_higher_than_its_kind_can
+height: another sea level: red a_volcano_stands_no_higher_than_its_kind_can
+height: Paricutin twice: red a_volcano_stands_no_higher_than_its_kind_can
+height: a higher stratocone: red a_volcano_stands_no_higher_than_its_kind_can
+height: a lower shield: red a_volcano_stands_no_higher_than_its_kind_can
+height: no hair for rounding: red a_volcano_stands_no_higher_than_its_kind_can
+height: the switch does not arrive: red the_height_limit_reaches_the_world
+lava: carried uphill: red a_flow_keeps_to_the_ground_and_to_its_length, a_flow_that_sets_out_uphill_turns_back
+lava: whole steps only: red a_flow_keeps_to_the_ground_and_to_its_length
+lava: a flow of one step is lost: red a_flow_keeps_to_the_ground_and_to_its_length, a_flow_that_sets_out_uphill_turns_back
+lava: looks ahead only: red a_flow_that_sets_out_uphill_turns_back
+lava: the benches keep the old course: red the_lava_course_reaches_the_benches
+lava: the look keeps the old course: red the_flows_drawn_take_the_course_the_world_says
+lava: every old look is written anew: red the_flows_drawn_take_the_course_the_world_says
+lava: the tiles do not know: red the_flows_drawn_take_the_course_the_world_says
+crater: half the zone: red a_living_crater_and_its_edge_are_barred_and_the_slopes_are_not
+crater: the lower slopes too: red a_small_cone_keeps_its_lower_slopes
+crater: active ones alone: red a_living_crater_and_its_edge_are_barred_and_the_slopes_are_not
+crater: a dead one bars all: red a_dead_crater_is_open_where_its_soil_is_good
+crater: a dead one bars nothing: red a_dead_crater_is_open_where_its_soil_is_good
+crater: a zone round the dead: red a_dead_crater_is_open_where_its_soil_is_good
+crater: cut at the date line: red a_zone_goes_on_over_the_date_line
+crater: the lake loses its class: red a_living_crater_and_its_edge_are_barred_and_the_slopes_are_not
+crater: a flood basalt has one: red a_cone_that_was_never_stamped_bars_nothing
+crater: a cone that stands nowhere has one: red a_cone_that_was_never_stamped_bars_nothing
+crater: the switch does not arrive: red no_pass_founds_a_settlement_beside_a_living_crater
+crater: the first placement does not ask: red no_pass_founds_a_settlement_beside_a_living_crater
+crater: the junctions do not ask: red no_pass_founds_a_settlement_beside_a_living_crater
+crater: the villages do not ask: red no_pass_founds_a_settlement_beside_a_living_crater
+crater: the seeds do not ask: red a_wide_zone_costs_the_world_no_town
+style: fresh lava of one colour: red every_style_has_lava_of_its_own
+style: molten lava of one colour: red every_style_has_lava_of_its_own
+style: molten lava is red sand: red every_style_has_lava_of_its_own
+style: molten lava too weak: red every_style_has_lava_of_its_own
+style: fresh lava too light: red every_style_has_lava_of_its_own
+style: the ramp does not colour it: red every_style_has_lava_of_its_own
+style: the ramp does not colour the molten: red every_style_has_lava_of_its_own
+style: toon fills are shaded: red a_style_treats_lava_in_its_own_way
+style: toon turns old too late: red a_style_treats_lava_in_its_own_way, every_style_has_lava_of_its_own
+style: no pen: red a_style_treats_lava_in_its_own_way
+style: toon's keyline is no pen: red a_style_treats_lava_in_its_own_way
+style: old lava lies on snow: red a_style_treats_lava_in_its_own_way
+style: no lava in the crater: red a_styles_lava_lies_where_the_lava_is
+style: no strength: red a_style_treats_lava_in_its_own_way
+style: Satellite relief gets it too: red a_styles_lava_lies_where_the_lava_is
+style: nobody reads the volcanoes: red a_styles_lava_lies_where_the_lava_is
+style: Satellite's own colours on every style: red a_styles_lava_lies_where_the_lava_is
+style: the pixel has no flows: red a_styles_lava_lies_where_the_lava_is
+style: the table has no flows: red a_styles_lava_lies_where_the_lava_is
+style: the shipped ramp colours it: red a_styles_lava_lies_where_the_lava_is
+style: every old look is written anew: red lava_flows_serialises_only_when_set
+style: the tiles' digest does not know: red the_input_fingerprint_moves_with_every_tile_input_and_not_with_the_key
+style: the tiles have no table: red the_tiles_know_a_volcano_over_the_date_line_as_one
+style: the export has no table: red a_snapshot_knows_the_far_half_of_a_volcano_over_the_line
+style: old lava of one colour: red every_style_has_lava_of_its_own

@@ -66,6 +66,8 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
     p.relief_reads_rock = false;
     // And C-7 (`volc.young_after_ice`, on there since 2026-12-27), for the same reason.
     p.volc.young_after_ice = false;
+    // And the volcanoes' height, the lava's course and the depth of the sea (R1.5 C-11 and C-13, on there since 2026-12-27), for the same reason.
+    (p.volc.height_limit, p.volc.lava_course, p.sea_floor_earth) = (false, false, false);
     cartalith_engine::resolve_peak(&mut p);
     p
 }

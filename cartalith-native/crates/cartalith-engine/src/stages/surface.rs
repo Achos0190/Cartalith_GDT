@@ -284,6 +284,7 @@ pub(crate) fn priming_climate(
             p.climate.wind_dir_deg,
             p.climate.press_k,
             p.climate.current_k,
+            weather_params.shelf,
         );
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S17 priming climate", "temperature" => temperature, "rainfall" => rainfall);

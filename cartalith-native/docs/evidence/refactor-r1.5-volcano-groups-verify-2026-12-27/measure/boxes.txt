@@ -1,0 +1,48 @@
+BOX p384cap asks [{ "id": "borders", "keys": ["civ.border_friction"], "ticked": true, "unsure": [] }, { "id": "towns", "keys": ["civ.bank_sites", "civ.river_front", "civ.map_rivers", "civ.harbour_box"
+BOX p384cap V_ON lhcf ticked [] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON lhcf ticked ["borders"] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON lhcf ticked ["towns"] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON lhcf ticked ["roads"] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON lhcf ticked ["states"] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON lhcf ticked ["rivers"] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON lhcf ticked ["land"] true rejected [] sea cells 6817, mean depth 817 m, deepest 3519 m
+BOX p384cap V_ON lhcf ticked ["journeys"] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON lhcf ticked ["names"] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON lhcf ticked ["borders", "towns", "roads", "states", "rivers", "land", "journeys", "names"] true rejected [] sea cells 6817, mean depth 817 m, deepest 3519 m
+BOX p384cap V_ON - ticked [] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON - ticked ["borders"] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON - ticked ["towns"] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON - ticked ["roads"] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON - ticked ["states"] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON - ticked ["rivers"] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON - ticked ["land"] true rejected [] sea cells 6817, mean depth 817 m, deepest 3519 m
+BOX p384cap V_ON - ticked ["journeys"] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON - ticked ["names"] true rejected [] sea cells 6077, mean depth 677 m, deepest 2875 m
+BOX p384cap V_ON - ticked ["borders", "towns", "roads", "states", "rivers", "land", "journeys", "names"] true rejected [] sea cells 6817, mean depth 817 m, deepest 3519 m
+BOX presub asks [{ "id": "borders", "keys": ["civ.border_friction"], "ticked": true, "unsure": [] }, { "id": "towns", "keys": ["civ.bank_sites", "civ.river_front", "civ.map_rivers", "civ.harbour_box",
+BOX presub V_ON lhcf ticked [] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON lhcf ticked ["borders"] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON lhcf ticked ["towns"] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON lhcf ticked ["roads"] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON lhcf ticked ["states"] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON lhcf ticked ["rivers"] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON lhcf ticked ["land"] true rejected [] sea cells 373, mean depth 1525 m, deepest 3525 m
+BOX presub V_ON lhcf ticked ["journeys"] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON lhcf ticked ["names"] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON lhcf ticked ["borders", "towns", "roads", "states", "rivers", "land", "journeys", "names"] true rejected [] sea cells 373, mean depth 1525 m, deepest 3525 m
+BOX presub V_ON - ticked [] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON - ticked ["borders"] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON - ticked ["towns"] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON - ticked ["roads"] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON - ticked ["states"] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON - ticked ["rivers"] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON - ticked ["land"] true rejected [] sea cells 373, mean depth 1525 m, deepest 3525 m
+BOX presub V_ON - ticked ["journeys"] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON - ticked ["names"] true rejected [] sea cells 374, mean depth 1193 m, deepest 2786 m
+BOX presub V_ON - ticked ["borders", "towns", "roads", "states", "rivers", "land", "journeys", "names"] true rejected [] sea cells 373, mean depth 1525 m, deepest 3525 m
+BOX old9601 asks [] was sea cells 159494, mean depth 12240 m, deepest 17445 m
+BOX old9601 V_ON lhcf ticked [] true rejected [] sea cells 159440, mean depth 4094 m, deepest 5855 m
+BOX old9601 V_ON - ticked [] true rejected [] sea cells 159486, mean depth 12240 m, deepest 17445 m
+BOX populated_2026-12-21 asks [] was sea cells 577, mean depth 1179 m, deepest 3196 m
+BOX populated_2026-12-21 V_ON lhcf ticked [] true rejected [] sea cells 508, mean depth 1125 m, deepest 3195 m
+BOX populated_2026-12-21 V_ON - ticked [] true rejected [] sea cells 508, mean depth 1125 m, deepest 3194 m

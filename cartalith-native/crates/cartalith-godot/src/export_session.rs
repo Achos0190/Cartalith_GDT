@@ -245,7 +245,7 @@ impl ExportSnapshot {
         let volcano_index = i
             .litho
             .as_ref()
-            .filter(|_| i.appearance.volcano_look > 0.0)
+            .filter(|_| i.appearance.reads_volcanoes())
             .and_then(|l| Some((l.volcanoes.as_ref()?, &l.volcanic)))
             .map(|(v, marks)| render::volcano_index_for(v, &i.field, gw, gh, i.sea_level, Some(i.map_width_km), &i.appearance, i.world.then_some(marks.as_slice())));
         // Ruling CC's floor and Ruling BO's forced lakes (the ones the screen
@@ -1167,16 +1167,17 @@ mod tests {
     #[test]
     fn a_snapshot_knows_the_far_half_of_a_volcano_over_the_line() {
         let w = world();
-        let far = |cut: bool| {
+        let far = |cut: bool, look: f64| {
             let (e, marks) = crate::seam_wiring_tests::cone_over_the_line(GW, GH, cut);
             let mut i = inputs(&w, 800.0, true);
-            (i.world, i.appearance.volcano_look) = (true, 1.0);
+            (i.world, i.appearance.volcano_look, i.appearance.lava_style) = (true, look, 1.0 - look);
             let l = i.litho.as_mut().expect("lithology");
             (l.volcanic, l.volcanoes) = (Arc::new(marks), Some(Arc::new(vec![e])));
             let s = ExportSnapshot::build(i, None, None).expect("snapshot");
             s.parts.volcano_index.as_ref().expect("an index").winner_at(GW as f64 - 3.0, e.cy).is_some()
         };
-        assert!(far(false) && !far(true));
+        // In Satellite relief, and in a style with lava of its own (`lava_style`).
+        assert!([1.0, 0.0].iter().all(|&look| far(false, look) && !far(true, look)));
     }
 
     /// Protects: RV-5's snapshot half: the overlay session's snapshot draws

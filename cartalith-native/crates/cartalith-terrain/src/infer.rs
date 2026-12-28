@@ -261,6 +261,10 @@ pub fn pick_plate_seeds(relief: &[f32], w: usize, h: usize, count: Option<usize>
 /// the Voronoi gives one of them nothing) falls back to `mean = sea`, which
 /// classifies it continental at the `0.55` floor — the reference's own
 /// `cnt[p]?...:sea` behaviour, kept rather than special-cased.
+///
+/// `darkest`: the depth, in units of height, at which a plate counts as the deepest ocean: `sea` itself in the
+/// reference, and [`crate::sea_floor::darkest_depth`] where the floor was settled (C-13), whose plates would all read as
+/// the shallowest crust there is by a share of `sea`.
 #[must_use]
 pub fn classify_plate_crust(
     fld: &[f32],
@@ -269,6 +273,7 @@ pub fn classify_plate_crust(
     w: usize,
     h: usize,
     sea: f64,
+    darkest: f64,
 ) -> Vec<f32> {
     let n = w * h;
     let mut sum = vec![0f64; n_plates];
@@ -288,7 +293,7 @@ pub fn classify_plate_crust(
                 let c = ((mean - sea) / (1.0 - sea).max(1e-6)).min(1.0);
                 0.55 + 0.45 * c
             } else {
-                let c = ((sea - mean) / sea.max(1e-6)).min(1.0);
+                let c = ((sea - mean) / darkest.max(1e-6)).min(1.0);
                 -(0.55 + 0.45 * c)
             };
             v as f32
@@ -782,10 +787,19 @@ mod tests {
         // Two cells, one plate each, one side of sea level each.
         let fld = [0.2f32, 0.8];
         let ids = [0u16, 1];
-        let base = classify_plate_crust(&fld, &ids, 2, 2, 1, 0.5);
+        let base = classify_plate_crust(&fld, &ids, 2, 2, 1, 0.5, 0.5);
         assert!(base[0] < 0.0 && base[1] > 0.0);
         assert!(base[0].abs() >= 0.55 && base[1] >= 0.55);
         assert!(base[0].abs() <= 1.0 && base[1] <= 1.0);
+    }
+
+    /// Protects the crust under a settled floor (C-13): a plate as deep as the darkest an ordinary map shows is the oldest, thickest-drowned crust, whatever share of the level that is.
+    /// MUTATION: `darkest` left for `sea`; red.
+    #[test]
+    fn a_settled_floor_has_deep_plates_too() {
+        let of = |darkest| classify_plate_crust(&[0.74f32, 0.64], &[0, 1], 2, 2, 1, 0.84, darkest);
+        assert_eq!(of(0.12)[1], -1.0);
+        assert!((of(0.20)[0] + 0.55 + 0.45 * 0.5).abs() < 1e-6 && of(0.84)[1] > -0.67, "{:?}", of(0.20));
     }
 
     /// Protects: the reference's own `cnt[p]?...:sea` fallback for a
@@ -795,7 +809,7 @@ mod tests {
     fn classify_plate_crust_treats_an_empty_plate_as_sea_level() {
         let fld = [0.9f32, 0.9];
         let ids = [0u16, 0];
-        let base = classify_plate_crust(&fld, &ids, 2, 2, 1, 0.4);
+        let base = classify_plate_crust(&fld, &ids, 2, 2, 1, 0.4, 0.4);
         // Plate 1 got no cells: mean == sea == 0.4, which is `>= sea`, so
         // continental at exactly the 0.55 floor.
         assert_eq!(base[1], 0.55);

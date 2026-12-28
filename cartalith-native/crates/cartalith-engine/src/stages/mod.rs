@@ -71,6 +71,8 @@ pub(crate) struct SeaSolver {
     /// CB-3: the level the substrate levelled a causal belt's ground against, `None` where no causal belt was drawn. The
     /// world does not keep the value; S12 and S22 read whether it exists.
     pub(crate) causal_sea: Option<f64>,
+    /// C-11, C-13: the level S6b settled the world's frame on ([`relief::frame_as_drawn`], which says why), `None` where it did not run. It is the world's level from there on.
+    pub(crate) settled: Option<f64>,
 }
 
 impl SeaSolver {
@@ -80,7 +82,14 @@ impl SeaSolver {
     /// the volcanoes, is the exact order statistic (`cartalith_terrain::exact_world_structure_sea_level`) and not the
     /// reference's 2 000-bin histogram, whose coast bin goes whole to land (B13a on 3 200 km 31337: +0.0073 at the solve).
     /// Every other world, the switch off included, keeps the reference's solve, golden-pinned, by control flow.
+    ///
+    /// Where S6b settled the level already, that one: a volcano that is lower now, or that reaches the surface over the settled floor, is land less or more than
+    /// the archetype's share, as the island arcs are (CB-4b), and moves no coast but its own. Solved again, 800 km seed 7106's level moved by up to 280 m and a
+    /// sixth of its land with it.
     pub(crate) fn solve(&self, p: &WorldParams, f: &[f32]) -> f64 {
+        if let Some(level) = self.settled {
+            return level;
+        }
         match &self.arc_islands {
             Some(m) => world_sea_level_without(m, f, p.world_structure.continentality),
             None => world_sea_level(self.causal_sea.is_some(), f, p.world_structure.continentality),

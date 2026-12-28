@@ -32,6 +32,7 @@
 //! | `integrated_drainage` | the manifest member's `integrated_drainage` |
 //! | `routing_roughness` | the manifest member's optional `routing_roughness` (Ruling ER), absent for a plain-D8 world and every earlier archive |
 //! | `basin_routing` | the manifest member's optional `basin_routing` (Ruling EV), absent for a breadth-first world and every earlier archive |
+//! | `sea_floor_settled` | the manifest member's optional `sea_floor_settled` (C-13), absent for a world whose floor is the reference's and every earlier archive |
 //! | `gpu_stages_used` | not stored: it says which stages ran on the GPU *in this process*, and nothing ran for a reopened world. Rebuilt empty, which is `load_save`'s long-standing answer |
 //!
 //! **Nothing is recomputed from the terrain.** Flow, channels and the carve
@@ -157,6 +158,11 @@ pub(crate) struct SubstrateManifest {
     /// (`SAVEFILE_COMPAT.md` §8.3).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub basin_routing: bool,
+    /// `WorldState::sea_floor_settled` (R1.5 C-13): whether the sea floor of this ground lies at Earth's depths, so that a reopened world is drawn as it was, whatever the
+    /// switch says by then. **Optional and omitted when `false`**, as `basin_routing`: every archive written before it reads back `false`, the floor it has, and is written
+    /// again byte for byte (`SAVEFILE_COMPAT.md` §8.3).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sea_floor_settled: bool,
     /// `channels` was `Some`: `channel_receiver.i32` and `channel_mask.u8` are
     /// present.
     pub channels: bool,
@@ -222,6 +228,7 @@ pub(crate) fn substrate_rasters(ws: &WorldState, n: usize) -> Result<(Vec<(&'sta
         integrated_drainage: ws.integrated_drainage,
         routing_roughness: ws.routing_roughness,
         basin_routing: ws.basin_routing,
+        sea_floor_settled: ws.sea_floor_settled,
         channels: ws.channels.is_some(),
         river_intensity,
         stream_order: ws.stream_order.is_some(),
@@ -377,6 +384,7 @@ pub(crate) fn world_from_project(data: &mut ProjectData, save: &SaveData) -> Res
         volcanoes: None,
         // Set with the table, by `geology_save::restore_into`.
         volcanoes_aged: false,
+        sea_floor_settled: m.sea_floor_settled,
     };
     debug_assert_eq!(ws.field.len(), n);
     Ok(Some(ws))

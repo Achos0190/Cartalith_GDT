@@ -1,0 +1,97 @@
+arms: C:/cw/pile_run/sum > C:/cw/pile_run/piles2
+worlds 47 volcanoes [1091, 1091]
+Cinder of 534 > 534
+  summit over the bar above the ring round its own foot (the check's measure) 45 > 30
+     the most, m                                                              2263 > 2257
+Strato of 401 > 401
+  summit over the bar above the ring round its own foot (the check's measure) 86 > 50
+     the most, m                                                              10249 > 8834
+     of these, less than the bar without the old ground's own step            42 > 50
+  all the volcanoes on the summit add more than the bar                       41 > 0
+     the most they add, m                                                     7931 > 4849
+Shield of 156 > 156
+  summit over the bar above the ring round its own foot (the check's measure) 0 > 0
+     the most, m                                                              9921 > 9851
+     of these, less than the bar without the old ground's own step            0 > 0
+  all the volcanoes on the summit add more than the bar                       0 > 0
+     the most they add, m                                                     10241 > 9555
+Groups (summits of stratocones and shields, a summit once): over the bar of the group, above the ring round the group's foot
+  stratocone groups                                                           232 > 245
+     stand over the bar                                                       70 > 60
+     the most, m                                                              10466 > 9051
+     of these the pile itself is over the bar                                 27 > 0
+     of these the ground under the summit was the rest above the ring already 43 > 60
+  groups with a shield                                                        74 > 74
+     stand over the bar                                                       0 > 0
+     the most, m                                                              9851 > 9851
+     of these the pile itself is over the bar                                 0 > 0
+     of these the ground under the summit was the rest above the ring already 0 > 0
+  two and more on one summit                                                  133 > 143
+     stand over the bar                                                       55 > 44
+     the most, m                                                              10466 > 9051
+     of these the pile itself is over the bar                                 27 > 0
+     of these the ground under the summit was the rest above the ring already 28 > 44
+Scoria cones over the bar above their ring: on a stratocone or shield, on open ground
+                                                                              36 + 9 > 22 + 8
+Pairs of the arms: how much lower the highest summits became, m, median of the groups of two and more: 392 p90 1992 n 357; 
+Exceptions in the last arm, by world: volcano, summit over the group's ring = pile + old ground over that ring's old ground ; heights of the group
+  7101 (942,221) stratocones 5380 = 2361 + 3030 (the ring since: -11); [4703]
+  7101 (27,458) stratocones 8085 = 2426 + 5659 (the ring since: +0); [3770]
+  7102 (600,478) stratocones 7293 = 1299 + 6009 (the ring since: -15); [1554, 2353]
+  7102 (504,175) stratocones 6659 = 3664 + 2935 (the ring since: +60); [2122, 4885, 4601, 2454]
+  7102 (504,177) stratocones 6598 = 3593 + 2945 (the ring since: +60); [2122, 4885, 4601, 2454]
+  7102 (505,179) stratocones 6420 = 3447 + 2913 (the ring since: +60); [2122, 4885, 4601, 2454]
+  7102 (605,500) stratocones 6532 = 1175 + 5372 (the ring since: -15); [1554, 2353]
+  7103 (888,234) stratocones 5594 = 3185 + 2417 (the ring since: -8); [4900]
+  7106 (506,370) stratocones 6264 = 4712 + 1567 (the ring since: -15); [4900, 3984, 1711]
+  7106 (507,372) stratocones 5971 = 4379 + 1607 (the ring since: -15); [4900, 3984, 1711]
+  7106 (517,335) stratocones 5758 = 4150 + 1623 (the ring since: -15); [4900, 1638, 1569, 3133, 3244, 2115, 2214]
+  7106 (517,342) stratocones 5486 = 3933 + 1568 (the ring since: -15); [4900, 1638, 1569, 3133, 3244, 2115, 2214]
+  7106 (528,346) stratocones 5409 = 3901 + 1523 (the ring since: -15); [4900, 1638, 1569, 3133, 3244, 2115, 2214]
+  7107 (941,291) stratocones 8977 = 1659 + 7333 (the ring since: -15); [4229, 4900]
+  7107 (140,439) stratocones 7317 = 1734 + 5615 (the ring since: -32); [4232]
+  7107 (7,516) stratocones 8303 = 953 + 7364 (the ring since: -14); [3433]
+  7107 (939,297) stratocones 7580 = 3696 + 3899 (the ring since: -15); [4229, 4900]
+  7108 (690,130) stratocones 6562 = 1976 + 4530 (the ring since: +56); [4575]
+  7108 (697,143) stratocones 5662 = 2441 + 3165 (the ring since: +56); [4575, 3437]
+  7108 (704,104) stratocones 5241 = 1265 + 3920 (the ring since: +56); [4575, 2665]
+  9101 (737,381) stratocones 5744 = 3254 + 2502 (the ring since: -12); [4491, 2920, 2979, 3304]
+  9101 (739,378) stratocones 5339 = 3224 + 2127 (the ring since: -12); [4491, 2920, 2979, 3304]
+  9101 (742,376) stratocones 4968 = 3064 + 1916 (the ring since: -12); [4491, 2920, 2979, 3304]
+  9103 (309,510) stratocones 6156 = 3605 + 2576 (the ring since: -25); [4556, 4297, 2122, 4518]
+  9103 (264,590) stratocones 5132 = 4545 + 602 (the ring since: -15); [1572, 2319, 4900]
+  9103 (310,515) stratocones 5317 = 3128 + 2214 (the ring since: -25); [4556, 4297, 2122, 4518]
+  9103 (267,590) stratocones 4955 = 4489 + 481 (the ring since: -15); [1572, 2319, 4900]
+  9104 (505,409) stratocones 8405 = 3274 + 5148 (the ring since: -17); [4397, 3539, 4034]
+  9104 (502,409) stratocones 7901 = 3899 + 4019 (the ring since: -17); [4397, 3539, 4034]
+  9104 (477,641) stratocones 7232 = 2991 + 4244 (the ring since: -3); [3882, 2379, 3070, 2228, 2121]
+  9104 (477,642) stratocones 7226 = 2959 + 4270 (the ring since: -3); [3882, 2379, 3070, 2228, 2121]
+  9104 (469,651) stratocones 4993 = 3097 + 1899 (the ring since: -3); [3882, 2379, 3070, 2228, 2121]
+  9109 (517,385) stratocones 5418 = 4386 + 1032 (the ring since: +0); [4400, 2602, 4571]
+  9110 (766,1267) stratocones 7374 = 1973 + 5421 (the ring since: -20); [4592, 3399]
+  9110 (783,1242) stratocones 7278 = 2311 + 4987 (the ring since: -20); [2971, 4592, 4349, 3399]
+  9301 (101,573) stratocones 5062 = 2090 + 2936 (the ring since: +36); [4284]
+  9419 (83,29) stratocones 7806 = 468 + 4245 (the ring since: +3093); [4878]
+  9601 (462,228) stratocones 9051 = 3460 + 5590 (the ring since: +1); [4593, 3790, 3632]
+  9601 (453,230) stratocones 7285 = 3924 + 3360 (the ring since: +1); [4593, 3790, 3632]
+  9601 (664,241) stratocones 6015 = 4418 + 1632 (the ring since: -35); [4499, 4644]
+  9601 (812,191) stratocones 5306 = 3233 + 2108 (the ring since: -35); [2841, 1583, 1741, 4101, 2430]
+  9601 (812,192) stratocones 5254 = 3186 + 2103 (the ring since: -35); [2841, 1583, 1741, 4101, 2430]
+  9602 (751,607) stratocones 7458 = 4383 + 3074 (the ring since: +1); [4900]
+  9603 (324,296) stratocones 6982 = 2287 + 4728 (the ring since: -33); [4568]
+  9603 (286,262) stratocones 5957 = 638 + 5322 (the ring since: -3); [1761, 4568]
+  9603 (582,605) stratocones 5157 = 1177 + 3995 (the ring since: -15); [4024]
+  9604 (710,539) stratocones 5431 = 4676 + 757 (the ring since: -2); [4900, 3323]
+  9604 (692,528) stratocones 5421 = 4428 + 995 (the ring since: -2); [4900, 4521, 4540, 2937, 4013]
+  9604 (710,535) stratocones 5390 = 4499 + 893 (the ring since: -2); [4900, 3323]
+  9604 (691,527) stratocones 5366 = 4375 + 993 (the ring since: -2); [4900, 4521, 4540, 2937, 4013]
+  9608 (86,22) stratocones 7333 = 1424 + 6061 (the ring since: -152); [4900]
+  9612 (1020,10) stratocones 8718 = 2819 + 5908 (the ring since: -9); [1781, 4900]
+  9612 (1015,12) stratocones 8683 = 2881 + 5811 (the ring since: -9); [1781, 4900]
+  9612 (709,183) stratocones 6977 = 4849 + 2918 (the ring since: -790); [4900]
+  9612 (639,211) stratocones 5151 = 1824 + 3340 (the ring since: -13); [2508, 3021, 4900]
+  24601 (318,644) stratocones 5567 = 3090 + 193 (the ring since: +2284); [4390]
+  24601 (314,596) stratocones 5100 = 2551 + 314 (the ring since: +2235); [4143]
+  123456 (469,497) stratocones 5452 = 1772 + 3621 (the ring since: +59); [4502]
+  483920 (1589,174) stratocones 5849 = 1882 + 3959 (the ring since: +8); [2871, 3765, 2101]
+  483920 (1591,179) stratocones 5610 = 1523 + 4079 (the ring since: +8); [2871, 3765, 2101]

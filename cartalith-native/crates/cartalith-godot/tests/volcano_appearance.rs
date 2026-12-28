@@ -184,7 +184,10 @@ fn the_volcano_stage_is_satellite_relief_only() {
 /// Protects: the ruling's "every other look byte-identical": attaching the
 /// volcano table under every other look moves no byte, nor under Satellite
 /// relief with the stage set to 0.0 -- identity by control flow. Positive
-/// control: under Satellite relief it does move bytes.
+/// control: under Satellite relief it does move bytes. The one thing the table
+/// gives every other look since 2026-12-27, the lava in its own colours
+/// (`lava_style`, owner Ruling LC item 70, tested in `render_it/lava_flows.rs`), is taken
+/// off here: nothing else of the volcanoes may reach them.
 #[test]
 fn every_other_look_is_byte_identical_with_the_table_attached() {
     let w = world();
@@ -198,6 +201,7 @@ fn every_other_look_is_byte_identical_with_the_table_attached() {
         ("Antique Parchment", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE)),
         ("Satellite, stage off", off_sat),
     ] {
+        let a = TerrainAppearance { lava_style: 0.0, ..a };
         assert!(screen(&ctx(&w, a.clone(), Some(&idx))) == screen(&ctx(&w, a, None)), "{name}: the table moved bytes");
     }
     assert!(screen(&ctx(&w, sat(), Some(&idx))) != screen(&ctx(&w, sat(), None)), "positive control: the stage must reach Satellite relief");
@@ -521,60 +525,53 @@ fn only_active_craters_glow_and_under_the_cap() {
     }
 }
 
-/// Protects: owner Ruling CX item 6 on a real app world: every ACTIVE edifice's summit
-/// zone holds no lake cell in the classification the map draws
-/// (`render::water_bodies_floored`, the one every map path and the civ
-/// layer read), and its vent carries the daytime glow in Satellite relief;
-/// a dormant or extinct summit zone may hold water. Seed 24601's
-/// archipelago at 2048 x 1311 and 800 km, the census world whose active
-/// craters held 14-20 lake cells before the step (`volcano_cx_bars.rs`).
+/// Protects: owner Ruling CX item 6 on real app worlds: **no lake in a living crater.** No cell of an ACTIVE
+/// volcano's crater (`volcano_attr::crater_t`) is a lake in the classification the map draws (`render::water_bodies_floored`, the one every map
+/// path and the civ layer read); dormant and extinct craters may hold one. Its vent carries the daytime glow in Satellite relief.
+///
+/// Two worlds, both archipelagos. **Seed 5505** (1024 cells, 600 km): without the step a living crater holds a lake, so the bar is the step's work.
+/// **Seed 24601** (2048 x 1311, 800 km): with the height limit (`volc.height_limit`) a lake laps on the foot of a living volcano. That is no lake in
+/// its crater, and the bar here is the crater. That the step leaves such a foot alone is held by `late::tests::the_height_limit_keeps_the_dry_step_to_the_crater`
+/// and by `cartalith-civ`'s `a_lake_at_the_foot_of_a_living_volcano_is_left_alone`; a finished map cannot show it, as rivers run after the step.
+/// MUTATION: in `late::dry_active_craters`, `if p.volc.dry_active_craters` as `if false` (the lake of 5505).
 #[test]
 fn an_active_crater_holds_no_lake_and_glows_on_an_app_world() {
     let w = &WORLDS[1];
     assert_eq!(w.seed, 24601);
     let mut p = world_params(w, 2048, 1311);
-    // The census world as the step and its control were measured: on its own plates. BR-1 (`tect.planet_window`,
-    // owner Ruling KC D1, 2026-12-13) makes this World Structure region a window onto a planet's plates, another set
-    // of edifices on which no active crater pools even with the step off, so the positive control below would have
-    // nothing to show (measured: it read 0; the main bar, no lake in an active summit zone, held).
+    // On its own plates, as it was measured: BR-1 (`tect.planet_window`, owner Ruling KC D1, 2026-12-13) makes this World Structure region
+    // a window onto a planet's plates, with another set of volcanoes.
     p.tect.planet_window = false;
-    let ws = cartalith_engine::generate_terrain(&p);
+    let mut pools = params::defaults();
+    (pools.gw, pools.gh, pools.tect.seed, pools.map_width_km, pools.world_structure) = (1024, 655, 5505, 600.0, p.world_structure.clone());
+    cartalith_engine::apply_world_structure_derivation(&mut pools);
+    cartalith_engine::resolve_peak(&mut pools);
+    // A world, and its lake cells in active, dormant and extinct craters.
+    let made = |p: &cartalith_engine::WorldParams| {
+        let ws = cartalith_engine::generate_terrain(p);
+        let class = render::water_bodies_floored(&ws.field, &ws.rainfall, p.gw, p.gh, ws.sea_level, p.world, None).classification;
+        let idx = VolcanoIndex::new(ws.volcanoes.as_deref().expect("the app records a volcano table"), p.gw, p.gh);
+        let mut wet = [0usize; 3];
+        for i in (0..class.len()).filter(|&i| class[i] == 2) {
+            if let Some(h) = idx.winner_at((i % p.gw) as f64, (i / p.gw) as f64)
+                && volcano_attr::crater_t(h.edifice).is_some_and(|z| h.t < z)
+            {
+                wet[volcano_attr::activity(h.edifice) as usize] += 1;
+            }
+        }
+        (wet, ws)
+    };
+    assert_eq!(made(&pools).0[0], 0, "seed 5505: lake cells inside active craters");
+    pools.volc.dry_active_craters = false;
+    assert!(made(&pools).0[0] > 0, "premise: without the step an active crater of 5505 holds a lake");
+    let (wet, ws) = made(&p);
+    assert_eq!(wet[0], 0, "seed 24601: lake cells inside active craters (active/dormant/extinct: {wet:?})");
+    assert!(wet[1] + wet[2] > 0, "premise: dormant or extinct craters still hold water ({wet:?})");
     let (gw, gh) = (p.gw, p.gh);
-    let vt = ws.volcanoes.as_deref().expect("the app records a volcano table");
-    let class = render::water_bodies_floored(&ws.field, &ws.rainfall, gw, gh, ws.sea_level, p.world, None).classification;
+    let vt = ws.volcanoes.as_deref().expect("a table");
     let idx = VolcanoIndex::new(vt, gw, gh);
-    let mut wet = [0usize; 3];
-    for i in 0..gw * gh {
-        if class[i] != 2 {
-            continue;
-        }
-        if let Some(h) = idx.winner_at((i % gw) as f64, (i / gw) as f64)
-            && volcano_attr::summit_zone_t(h.edifice).is_some_and(|z| h.t < z)
-        {
-            wet[volcano_attr::activity(h.edifice) as usize] += 1;
-        }
-    }
     let active: Vec<&PlacedEdifice> = vt.iter().filter(|e| e.kind.is_some() && volcano_attr::activity(e) == Activity::Active).collect();
     assert!(!active.is_empty(), "premise: the world has an active edifice");
-    assert_eq!(wet[0], 0, "lake cells inside active summit zones (active/dormant/extinct: {wet:?})");
-    assert!(wet[1] + wet[2] > 0, "premise: dormant or extinct summit zones still hold water ({wet:?})");
-    // The positive control: the same world with the step off pools water in
-    // an active summit zone (measured 7 cells before the step existed). Under
-    // Ruling IE's cone cap (`peak_earth`, 2026-11-29) this world's active
-    // crater no longer pools even with the step off (measured: the control
-    // read 0), so the control also takes the ceiling the step was measured
-    // under; `idx` stays the app world's (edifices are stamped before the
-    // cap, which only reshapes heights above the knee).
-    let mut q = p.clone();
-    q.volc.dry_active_craters = false;
-    q.peak_earth = false;
-    let wsq = cartalith_engine::generate_terrain(&q);
-    let cq = render::water_bodies_floored(&wsq.field, &wsq.rainfall, gw, gh, wsq.sea_level, q.world, None).classification;
-    let wet_off = (0..gw * gh)
-        .filter(|&i| cq[i] == 2)
-        .filter(|&i| idx.winner_at((i % gw) as f64, (i / gw) as f64).is_some_and(|h| volcano_attr::summit_zone_t(h.edifice).is_some_and(|z| h.t < z) && volcano_attr::activity(h.edifice) == Activity::Active))
-        .count();
-    assert!(wet_off > 0, "premise: without the step an active crater on this world pools");
     // The glow, at each active vent, under the app's look.
     let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(LOOK_SATELLITE);
     a.npr.peak_m = p.peak_m;

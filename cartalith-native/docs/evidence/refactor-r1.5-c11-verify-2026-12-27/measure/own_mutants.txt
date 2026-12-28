@@ -1,0 +1,6 @@
+a shield has no highest | control: 0 passed, 0 failed []
+a shield has no highest | reverted: 0 passed, 0 failed []
+no zone round a living crater | control: 5 passed, 0 failed []
+no zone round a living crater | reverted: 2 passed, 3 failed ['crater_zone::tests::a_small_cone_keeps_its_lower_slopes', 'crater_zone::tests::a_living_crater_and_its_edge_are_barred_and_the_slopes_are_not', 'crater_zone::tests::a_zone_goes_on_over_the_date_line']
+a shield has no highest | control: 1 passed, 0 failed []
+a shield has no highest | reverted: 0 passed, 1 failed ['volcano_edifice::a_volcano_stands_no_higher_than_its_kind_can']

@@ -1,0 +1,9 @@
+9104: living zone 1>0 | in a dead crater 0>0 | settlements 22>22 villages 2>2 people 63054>63054
+   off T|9104|(479,653) Hamlet people 143 village false|35|Strato|55073 yr|Dormant|vent 2.10 km|rim 3.73 km|over the rim -1.63 km|r 15.54 km|height 2116 m|soil 0.114
+9601: living zone 1>0 | in a dead crater 1>0 | settlements 17>16 villages 0>0 people 115028>111391
+   off T|9601|(443,239) Hamlet people 129 village false|50|Strato|1606 yr|Dormant|vent 4.05 km|rim 0.81 km|over the rim 3.24 km|r 26.87 km|height 18 m|soil 0.000
+   off T|9601|(443,239) Hamlet people 129 village false|47|Strato|556241 yr|Extinct|vent 4.45 km|rim 4.61 km|over the rim -0.16 km|r 19.20 km|height 18 m|soil 0.000
+9603: living zone 1>0 | in a dead crater 0>0 | settlements 45>45 villages 5>5 people 163524>163524
+   off T|9603|(587,600) Hamlet people 128 village false|11|Strato|128285 yr|Dormant|vent 4.94 km|rim 7.05 km|over the rim -2.11 km|r 29.38 km|height 1 m|soil 0.000
+totals: living zone, dead crater, settlements, people (off, on) [3, 0, 1, 0, 1705, 1704, 5736877, 5733240]
+worlds whose places are unchanged 44

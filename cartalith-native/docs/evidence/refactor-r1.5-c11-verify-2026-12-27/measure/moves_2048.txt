@@ -1,0 +1,9 @@
+5501 volcanic        sea 0.8779 > 0.8760 moved by: sea level land over 50 km from a cone n 123721 p50 123.53 p95 144.96 max 5387    land gone 4422 (off cones 0) born 6811 (off cones 6811)        river cells kept 0.9024 towns 26 moved 18 (over 10 km 3)
+5505 archipelago     sea 0.6159 > 0.6143 moved by: sea level land over 50 km from a cone n 254142 p50 35.05 p95 36.86 max 997       land gone 9121 (off cones 0) born 10333 (off cones 10323)      river cells kept 0.9018 towns 45 moved 30 (over 10 km 8)
+5516 classic         sea 0.4200 > 0.4200 moved by: neither   land over 50 km from a cone n 913557 p50 0.00 p95 0.00 max 62          land gone 26 (off cones 1) born 1 (off cones 1)                river cells kept 0.9990 towns 42 moved 0 (over 10 km 0)
+5519 classic         sea 0.4200 > 0.4200 moved by: curve     land over 50 km from a cone n 932115 p50 0.01 p95 0.02 max 45          land gone 3 (off cones 0) born 0 (off cones 0)                 river cells kept 0.9964 towns 45 moved 2 (over 10 km 0)
+5522 earth           sea 0.5798 > 0.5798 moved by: neither   land over 50 km from a cone n 629244 p50 0.00 p95 0.00 max 239         land gone 0 (off cones 0) born 0 (off cones 0)                 river cells kept 0.9992 towns 48 moved 0 (over 10 km 0)
+('curve', True) worlds 1 towns 45 moved 2 over 10 km 0
+('neither', False) worlds 1 towns 48 moved 0 over 10 km 0
+('neither', True) worlds 1 towns 42 moved 0 over 10 km 0
+('sea level', False) worlds 2 towns 71 moved 48 over 10 km 11

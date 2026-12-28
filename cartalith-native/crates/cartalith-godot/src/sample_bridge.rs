@@ -207,6 +207,8 @@ pub struct FieldRefs<'a> {
     pub gh: usize,
     pub world: bool,
     pub sea_level: f64,
+    /// `WorldState::sea_floor_settled`: [`hypso`] reads the sea of a settled floor as an ordinary map's, and the currents and tides read its depths in metres.
+    pub sea_floor: bool,
     pub peak_m: f64,
     pub map_width_km: f64,
     pub field: &'a [f32],
@@ -1053,7 +1055,10 @@ pub fn hsl(h: f64, s: f64, l: f64) -> Rgb {
 }
 
 /// `SEA`/`LAND`/`hypso` (reference HTML lines 8332-8337).
-pub fn hypso(v: f64, sea: f64) -> Rgb {
+///
+/// `sea_floor`: whether the world's floor is settled (`WorldState::sea_floor_settled`); off, the reference's own arithmetic
+/// ([`cartalith_terrain::sea_floor::darkest_depth`]).
+pub fn hypso(v: f64, sea: f64, sea_floor: bool) -> Rgb {
     // The reference's own `SEA` colours (lines 8332-8337): shallow, mid and deep water.
     const SEA: [Rgb; 3] = [(10.0, 28.0, 46.0), (26.0, 86.0, 140.0), (70.0, 140.0, 196.0)];
     // The reference's own `LAND` stops (lines 8332-8337): (fraction of land height above sea,
@@ -1068,7 +1073,8 @@ pub fn hypso(v: f64, sea: f64) -> Rgb {
     ];
     let mix = |a: Rgb, b: Rgb, t: f64| (lerp(a.0, b.0, t), lerp(a.1, b.1, t), lerp(a.2, b.2, t));
     if v < sea {
-        let d = if sea <= 0.0 { 0.0 } else { (sea - v) / sea };
+        let d = if sea <= 0.0 { 0.0 } else { (sea - v) / cartalith_terrain::sea_floor::darkest_depth(sea, sea_floor) };
+        let d = if sea_floor { d.min(1.0) } else { d };
         return if d < 0.5 { mix(SEA[2], SEA[1], d / 0.5) } else { mix(SEA[1], SEA[0], (d - 0.5) / 0.5) };
     }
     let r = if (1.0 - sea) <= 0.0 { 0.0 } else { (v - sea) / (1.0 - sea) };
@@ -1380,9 +1386,9 @@ pub(crate) fn flow_log_max(flow: &[f32]) -> f64 {
 
 /// The River-flow view's colour for one sample: `h` is the height that
 /// decides water (below `sea`) and tints land, `q` the discharge there.
-pub(crate) fn flow_px(h: f64, q: f64, log_max: f64, sea: f64) -> Rgb {
+pub(crate) fn flow_px(h: f64, q: f64, log_max: f64, sea: f64, sea_floor: bool) -> Rgb {
     if h < sea {
-        let c = hypso(h, sea);
+        let c = hypso(h, sea, sea_floor);
         (c.0 * 0.7, c.1 * 0.75, c.2)
     } else {
         let a = (1.0 + q).ln() / log_max;
@@ -1537,6 +1543,7 @@ fn flow_fx_raster(f: &FieldRefs, kind: &str) -> Option<Vec<u8>> {
                 f.wind_manual,
                 f.wind_dir_deg,
                 f.press_k,
+                cartalith_climate::shelf_over(f.sea_level, f.sea_floor),
             );
             // Bilinear on the mask, not nearest — `_windFxOceanAt` samples it
             // with the same `bilC` it samples `u`/`v` with, so a particle on a
@@ -1986,7 +1993,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
     match id {
         "elevation" => {
             for i in 0..n {
-                push(&mut out, hypso(f.field[i] as f64, sea));
+                push(&mut out, hypso(f.field[i] as f64, sea, f.sea_floor));
             }
         }
         "temp" => {
@@ -2057,7 +2064,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
         "flow" => {
             let log_max = flow_log_max(f.flow_discharge);
             for i in 0..n {
-                push(&mut out, flow_px(f.field[i] as f64, f.flow_discharge[i] as f64, log_max, sea));
+                push(&mut out, flow_px(f.field[i] as f64, f.flow_discharge[i] as f64, log_max, sea, f.sea_floor));
             }
         }
         "strahler" => {
@@ -2310,6 +2317,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
                 f.wind_dir_deg,
                 f.press_k,
                 f.current_k,
+                cartalith_climate::shelf_over(sea, f.sea_floor),
             );
             // `ocean_sst_anomaly` already zeroes land cells internally, so
             // the max-abs here matches the reference's own `maxAnom` (which
@@ -2352,7 +2360,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
             let flood = build_flood_field(f.field, f.flow_discharge, &raw_slope, f.gw, f.gh, sea);
             for (i, &fv) in flood.iter().enumerate().take(n) {
                 if is_water(i) {
-                    let c = hypso(f.field[i] as f64, sea);
+                    let c = hypso(f.field[i] as f64, sea, f.sea_floor);
                     push(&mut out, (c.0 * 0.7, c.1 * 0.75, c.2));
                 } else {
                     let u = fv as f64;
@@ -2629,7 +2637,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
                 sea,
                 None,
                 &TideParams {
-                    g: f.g, wrap: f.world,
+                    g: f.g, wrap: f.world, unit: cartalith_terrain::sea_floor::ordinary_unit(sea, f.sea_floor),
                     ..TideParams::default()
                 },
             );
@@ -2691,6 +2699,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
                 terrain_wind_deflection: c.terrain_wind_deflection,
                 currents: c.currents,
                 current_k: c.current_k,
+                shelf: cartalith_climate::shelf_over(sea, f.sea_floor),
             };
             let kp = KoppenParams {
                 world: f.world,
@@ -2926,6 +2935,7 @@ mod tests {
             gh: o.gh,
             world: false,
             sea_level: 0.42,
+            sea_floor: false,
             peak_m: 4000.0,
             map_width_km: 800.0,
             field: &o.field,
@@ -3258,6 +3268,7 @@ mod tests {
             gh: 8,
             world: false,
             sea_level: 0.42,
+            sea_floor: false,
             peak_m: 4000.0,
             map_width_km: 800.0,
             field: &flat,
@@ -3326,6 +3337,7 @@ mod tests {
             gh,
             world: false,
             sea_level: 0.42,
+            sea_floor: false,
             peak_m: 4000.0,
             map_width_km: 800.0,
             field: &field,
@@ -3386,6 +3398,7 @@ mod tests {
             gh,
             world: false,
             sea_level: 0.42,
+            sea_floor: false,
             peak_m: 4000.0,
             map_width_km: 800.0,
             field: &field,
@@ -3550,8 +3563,14 @@ mod tests {
         assert_eq!(div_color(1.0), (205.0, 72.0, 52.0));
         assert_eq!(div_color(-1.0), (66.0, 120.0, 190.0));
         // hypso's sea floor and its snow cap.
-        assert_eq!(hypso(0.0, 0.42), (10.0, 28.0, 46.0));
-        assert_eq!(hypso(1.0, 0.42), (248.0, 248.0, 250.0));
+        assert_eq!(hypso(0.0, 0.42, false), (10.0, 28.0, 46.0));
+        assert_eq!(hypso(1.0, 0.42, false), (248.0, 248.0, 250.0));
+        // Over a settled floor (C-13) the same water, 3 222 m under a peak of 8 900 m, has the same colour at sea level 0.84 as at 0.42, and deeper than an ordinary map's sea is
+        // the darkest colour and no further. MUTATIONS: `darkest_depth(sea, sea_floor)` as `sea`; `d.min(1.0)` as `d`.
+        let (low, high) = (hypso(0.21, 0.42, false), hypso(0.84 - 0.21 * 0.16 / 0.58, 0.84, true));
+        assert!((low.0 - high.0).abs() < 1e-9 && (low.2 - high.2).abs() < 1e-9, "{low:?} {high:?}");
+        assert_eq!(hypso(0.5, 0.84, true), (10.0, 28.0, 46.0));
+        assert_eq!(hypso(0.21, 0.42, true), low, "an ordinary map keeps its colours");
         // hsl's achromatic short-circuit and a known hue.
         assert_eq!(hsl(0.0, 0.0, 1.0), (255.0, 255.0, 255.0));
         let red = hsl(0.0, 1.0, 0.5);

@@ -773,6 +773,7 @@ mod tests {
             gh: GH,
             world: false,
             sea_level: 0.5,
+            sea_floor: false,
             peak_m: 4000.0,
             map_width_km: 320.0, // 10 km per cell
             field: &w.field,

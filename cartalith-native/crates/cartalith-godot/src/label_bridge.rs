@@ -2531,7 +2531,7 @@ mod cull_vs_drawn_tests {
         p.use_gpu = false;
         p.civ.villages = true;
         let ws = cartalith_engine::generate_terrain(&p);
-        let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
+        let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
         let civ = crate::compute_civilisation(
             &ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
         );

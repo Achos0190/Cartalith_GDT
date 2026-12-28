@@ -63,6 +63,8 @@
 //!   sample only when `TerrainAppearance::volcano_look > 0` (Satellite relief
 //!   only), a volcano table is attached and the map width is known; every
 //!   other look, `default()` and `js_reference()` never reach this module.
+//!   The exception is [`style_lava`], the lava of the other styles, behind
+//!   `TerrainAppearance::lava_style` (on in every look, owner Ruling LC item 70).
 //!   The lava flows need `TerrainAppearance::lava_flows > 0` as well, and an
 //!   index built with them (`render::volcano_index_for`).
 //! - Never change world data or generation: it reads the edifice record and
@@ -70,7 +72,7 @@
 //! - Never guess a kind: an edifice with no morphology (the reference model)
 //!   yields no sample.
 
-use super::{luma, mix, LithoSample, Rgb, TerrainAppearance};
+use super::{lerp, luma, mix, ramp3, saturate, LithoSample, Rgb, Rgba, TerrainAppearance};
 use cartalith_jsmath::smoothstep;
 use cartalith_noise::vnoise;
 use cartalith_spatial::colour_paint::{EmissiveMaterial, GlowRamp, ProceduralLava};
@@ -795,6 +797,13 @@ pub struct FlowSample {
     pub fissure: bool,
 }
 
+impl FlowSample {
+    /// The share of the flow that shows through snow ([`PxGround::over_snow`]).
+    fn over_snow(&self) -> f64 {
+        if self.active { 1.0 } else { 1.0 - smoothstep(1.7, 2.5, self.log_years) }
+    }
+}
+
 /// The flows at one pixel, youngest (on top) first; at most two are drawn
 /// (a third flow under two others is hidden). `Default` is none.
 #[derive(Clone, Copy, Debug, Default)]
@@ -1032,8 +1041,7 @@ pub fn ground_px(a: &TerrainAppearance, v: &VolcanoPx, rain01: f64, tt: f64, flo
             let wb = out.bare * (1.0 - fa);
             out.rock = ((fr.0 * fa + out.rock.0 * wb) / na, (fr.1 * fa + out.rock.1 * wb) / na, (fr.2 * fa + out.rock.2 * wb) / na);
         }
-        let fresh = if f.active { 1.0 } else { 1.0 - smoothstep(1.7, 2.5, f.log_years) };
-        out.over_snow = if na > 0.0 { (fa * fresh + out.over_snow * out.bare * (1.0 - fa)) / na } else { 0.0 };
+        out.over_snow = if na > 0.0 { (fa * f.over_snow() + out.over_snow * out.bare * (1.0 - fa)) / na } else { 0.0 };
         out.bare = na;
         out.vis = out.vis.max(fa);
         // A flow is one rock: off the edifices it sets the category where it
@@ -1052,6 +1060,132 @@ pub fn ground_px(a: &TerrainAppearance, v: &VolcanoPx, rain01: f64, tt: f64, flo
         out.glow = Some(cap_luma(sum));
     }
     out
+}
+
+// ===========================================================================
+// Lava in the other styles (owner, 2026-12-27: "The lava colouring should go with the style")
+// ===========================================================================
+
+/// How far molten lava stands from grey: twice as far as the red-desert ramp it is taken from. A labelled judgement: at 1 it is that style's red
+/// desert and cannot be told from one; the ramp keeps its hue and its lightness, so a muted style keeps a muted fire.
+const MOLTEN_CHROMA: f64 = 2.0;
+/// The daytime glow, luminance 0 to 255 ([`capped_glow`]), that a style paints as wholly molten. A labelled judgement on the glow of a flow 900 m wide:
+/// over a pixel of 500 m it is about 50 near the vent, 22 halfway and 6 near the end, and close up 62 in a crack and 7 on the crust between. So a flow is
+/// molten at the vent and dark at its end on the whole map, and shows its cracks from near by.
+const MOLTEN_GLOW: f64 = 40.0;
+/// The age, log10 of years, at which a style of flat fills ([`TerrainAppearance::toon_strength`]) turns from its fresh to its old lava: 1 000 years, the
+/// middle of [`aged_rock`]'s span. The share of heat over which it fills a pixel with molten lava is [`FLAT_HEAT`]. Labelled judgements.
+const FLAT_LOG_YEARS: f64 = 3.0;
+/// See [`FLAT_LOG_YEARS`].
+const FLAT_HEAT: f64 = 0.3;
+/// How dark fresh lava is drawn beside [`flow_ground`]'s own tone for it: three quarters. A labelled judgement: at the full tone it stands under 6 (OKLab
+/// times 100) from Natural Vibrant's and Antique's darkest wood, too near to follow a flow through a forest; so it stands 6 or more from it.
+const FRESH_DEPTH: f64 = 0.75;
+/// The pen's own weight in `render::apply_npr` (`n.ink * 0.8`), so the line round a flow is as dark as the lines the pen style draws on ridges.
+const PEN: f64 = 0.8;
+
+/// How much of the molten red fresh lava keeps on a dark sheet ([`molten`]): an ember. A labelled judgement: at 0.6 it stands 5 (OKLab times 100, after Night's
+/// grade) from a slope in shade, at this 8; at 0.9 it comes under 6 of the molten.
+const EMBER: f64 = 0.8;
+
+/// How much less the plants hide lava under a colour ramp that takes the ground over: the bare share of an old flow is raised to 1 less this. Such a ramp draws
+/// height and no plants, so lava that fades among them fades into nothing: of the eighteen styles the four with a ramp of 0.8 and more were the four with the
+/// faintest lava. A labelled judgement: half, so that a flow a quarter bare shows as one half bare, and one that is grown over is gone in every style.
+const RAMP_BARE: f64 = 0.5;
+/// The lightest lava can be under such a ramp, as a share of the ramp's own colour. Lava some ten thousand years old has the tone of the style's plain rock, and in a
+/// style with the ground's colours its brown still tells it apart; a ramp gives both one colour, so it was gone in Tanaka relief. A labelled judgement: at 0.7 a bare
+/// old flow stands 6 or more (OKLab times 100) from the ramp, after the style's grade.
+const RAMP_LIGHTEST: f64 = 0.7;
+
+/// How far the warmth (red less blue, of 255) of a colour ramp's stops may spread for a ramp of one ink, whose colours differ in light alone. A labelled judgement:
+/// Blueprint spreads 14 and Ink wash 16, a coloured ramp 51 and more (Vintage atlas 55, Imhof 62, Atlas 72).
+const ONE_INK: f64 = 25.0;
+
+/// Molten lava in the style `a`, and whether the style is a dark sheet. Molten is its own red (`sand_red`, the lightest stop) at [`MOLTEN_CHROMA`] times its
+/// chroma. Under a colour ramp of [`ONE_INK`], which has no red, the ramp's lightest stop instead, by the ramp's strength: the white line of a blueprint, the bare
+/// paper of an ink wash. Not under a coloured ramp: there white cracks in dark crust came to the ground's own grey, and Tanaka relief's molten flows were gone.
+/// A ramp with nothing lighter than that red (Night, of the shipped ones) is a dark sheet: there the fire is the light, and it stays red.
+fn molten(a: &TerrainAppearance, ramp: bool) -> (Rgb, bool) {
+    let c = saturate(a.sand_red[2], MOLTEN_CHROMA);
+    let c = (c.0.clamp(0.0, 255.0), c.1.clamp(0.0, 255.0), c.2.clamp(0.0, 255.0));
+    match a.ramp.stops().iter().map(|s| (s.col.0, s.col.1, s.col.2)).max_by(|x, y| luma(*x).total_cmp(&luma(*y))) {
+        Some(top) if ramp && luma(top) > luma(c) => {
+            let (cool, warm) = a.ramp.stops().iter().map(|s| s.col.0 - s.col.2).fold((f64::INFINITY, f64::NEG_INFINITY), |(l, h), w| (l.min(w), h.max(w)));
+            (if warm - cool < ONE_INK { mix(c, top, a.ramp_strength.clamp(0.0, 1.0)) } else { c }, false)
+        }
+        _ => (c, ramp),
+    }
+}
+
+/// **The lava of every style but Satellite relief**, laid over the style's finished ground `ground` in the style's own colours, before the light, the
+/// paper, the grade and the Painter styles, which then treat it like the rest of the map ([`TerrainAppearance::lava_style`]). `ramp` is the colour ramp's
+/// colour here where the ramp colours the ground, `None` where it does not (the shipped one only sets the brightness); `snow` the ground's share of snow.
+///
+/// What a flow covers, how much of it has overgrown, how it lightens with age, its rubble and levees and where it still glows are
+/// [`flow_ground`]'s: only the colours are the style's.
+/// - **Fresh lava** is the style's ink (`border_ink`), **old lava** its own basalt or andesite, at the tone `flow_ground` gives: dark when fresh, lighter
+///   with the years.
+/// - **Molten lava**, in a flow or in an active crater, is [`molten`], painted on by the heat. Not a glow added after the light: a drawn map
+///   has pigment, and the light and the paper must act on it.
+/// - **Under a colour ramp** the ramp's own colour, darker by as much as lava is darker than the style's plain rock and never lighter than [`RAMP_LIGHTEST`], so a blueprint's lava stays
+///   blue; and old lava stays longer, as the ramp draws no plants over it ([`RAMP_BARE`]).
+/// - **On a dark sheet** (Night) nothing can be darker than the ground, so lava is light on it, in the style's own red: fresh an ember ([`EMBER`]), old the ground's
+///   colour with rust in it, the red desert's lightest stop added to it.
+/// - **Flat fills** (toon): fresh, old or molten, one flat colour each.
+/// - **A pen** (`npr.ink`, or toon's keyline) draws the outline of a flow that is wide enough to have one: what a pen drawing has for lava, whose tone alone
+///   is lost among its hatched slopes.
+///
+/// Returns the colour and the share of the pixel that shows lava, of a flow or in a crater, for the lines drawn over it later.
+///
+/// What it must never do: change ground no lava is on, run under Satellite relief ([`TerrainAppearance::lava_in_style`]), or name a colour of its own.
+pub fn style_lava(a: &TerrainAppearance, v: &VolcanoPx, ground: Rgb, ramp: Option<Rgba>, snow: f64, rain01: f64, tt: f64) -> (Rgb, f64) {
+    let times = |c: Rgb, k: f64| (c.0 * k, c.1 * k, c.2 * k);
+    let flat = a.toon_strength.clamp(0.0, 1.0);
+    let pen = PEN * a.npr.ink.max(a.toon_outline).clamp(0.0, 1.0);
+    let (hot, dark_sheet) = molten(a, ramp.is_some());
+    // The share of the pixel that is molten, from Satellite relief's daytime glow.
+    let heat = |glow: Option<Rgb>| {
+        let h = glow.map_or(0.0, |g| luma(g) / MOLTEN_GLOW).min(1.0);
+        lerp(h, if h > FLAT_HEAT { 1.0 } else { 0.0 }, flat)
+    };
+    let mut c = ground;
+    let mut lava_shows = 0.0;
+    // The crater first: a flow leaves it and lies on it.
+    if let Some(p) = v.edifice {
+        let h = heat(ground_pair(a, &p, rain01, tt).glow);
+        c = mix(c, hot, h);
+        lava_shows = h;
+    }
+    for f in v.flows.layers.iter().rev().flatten() {
+        let (rock, cover, e) = flow_ground(a, f, rain01, tt);
+        let weathered = LithoSample::One(if f.basaltic { 1 } else { 2 }).ramp(a, tt);
+        let flat_old = if f.log_years < FLAT_LOG_YEARS { 0.0 } else { 1.0 };
+        let old = lerp(smoothstep(2.0, 4.0, f.log_years), flat_old, flat);
+        let tone = lerp(luma(rock), lerp(luma(FRESH_AA), luma(weathered), flat_old), flat) * lerp(FRESH_DEPTH, 1.0, old);
+        let own = mix(a.border_ink, weathered, old);
+        let mut lava = times(own, tone / luma(own).max(1.0));
+        let mut cover = cover;
+        if let Some(rc) = ramp {
+            let share = (a.ramp_strength * rc.3).clamp(0.0, 1.0);
+            if f.cov > 0.0 {
+                cover = f.cov * (cover / f.cov).powf(1.0 - RAMP_BARE * share);
+            }
+            let on_ramp = if dark_sheet {
+                let rust = a.sand_red[2];
+                mix(times(hot, EMBER), (rc.0 + rust.0, rc.1 + rust.1, rc.2 + rust.2), old)
+            } else {
+                times((rc.0, rc.1, rc.2), (tone / luma(ramp3(&a.rock_scree, 0.5)).max(1.0)).min(RAMP_LIGHTEST))
+            };
+            lava = mix(lava, on_ramp, share);
+        }
+        let line = pen * smoothstep(1.5, 0.5, f.inside_km.abs() / f.px_km) * smoothstep(2.0, 4.0, f.hw_km / f.px_km);
+        // Snow hides an old flow and not a young one, as in Satellite relief.
+        let shows = 1.0 - smoothstep(0.0, 0.5, snow) * (1.0 - f.over_snow());
+        c = mix(c, times(lava, 1.0 - line), cover * shows);
+        lava_shows = lerp(lava_shows, 1.0, cover * shows);
+        c = mix(c, hot, heat(capped_glow((e[0], e[1], e[2]))));
+    }
+    (mix(ground, c, a.lava_style.min(1.0)), lava_shows)
 }
 
 /// `e` scaled down to [`GLOW_LUMA_CAP`] luminance if brighter (hue kept):

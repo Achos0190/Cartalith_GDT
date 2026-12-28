@@ -1,0 +1,8 @@
+GREEN as it is | an_active_crater_holds | 
+GREEN as it is | a_lake_at_the_foot | 
+RED   the step does nothing | an_active_crater_holds | assertion `left == right` failed: seed 5505: lake cells inside active craters
+GREEN as it is | the_height_limit_keeps | 
+RED   the wide zone with the limit too | the_height_limit_keeps | assertion `left == right` failed: limit true: the hollow on the slope
+RED   the crater alone without the limit too | the_height_limit_keeps | assertion `left == right` failed: limit false: the hollow on the slope
+RED   the wide zone in the step | a_lake_at_the_foot | assertion `left == right` failed: only the crater moves
+RED   a crater under a cell is none | a_lake_at_the_foot | assertion `left == right` failed

@@ -215,7 +215,7 @@ fn measure_planner_way_join_and_river_offers() {
             &ws.field, &civ.water_bodies, &ws.temperature, &ws.rainfall, gw, gh, p.world, ws.sea_level, &civ.ways, &civ.settlements,
         );
         jw.road_cells = cartalith_civ::jp_road_cells(&civ.ways, &[], &civ.road_edges, gw);
-        let (ocean, wind) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
+        let (ocean, wind) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
         let (river_order, river_recv) = cartalith_civ::fresh_river_channels_with(
             &ws.field,
             &ws.flow_discharge,

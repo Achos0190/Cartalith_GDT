@@ -634,7 +634,7 @@ fn river_port_census() {
             (q.placement.x, q.placement.y) = (mx, my);
             ports_on.push(q);
         }
-        let (o, wf) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
+        let (o, wf) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
         let time = |ports: &[cartalith_civ::NamedSettlement]| {
             let mut t: Vec<f64> = (0..3)
                 .map(|_| {

@@ -1,0 +1,5 @@
+bench CPU [1 passed, 0 failed]: DIGEST terrain=102dda51bd4380fd civ=28d9be07a7fea673 settlements=45 ways=64 gpu_stages_used=[]
+bench GPU [1 passed, 0 failed]: DIGEST terrain=12775145ef6d79e4 civ=3a8688dffe0884e1 settlements=46 ways=59 gpu_stages_used=["plate_assignment", "base_field_blur"]
+lod [1 passed, 0 failed]: digest-of-digests 470bbac77a258b43
+fh_r2: 6 passed, 1 failed
+g1: 3 passed, 2 failed

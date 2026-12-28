@@ -1,0 +1,11 @@
+GREEN as it is | authorised | 
+RED   volc.height_limit off in the app | authorised | assertion `left == right` failed: volc.height_limit is on in the app; assertion `left == right` failed: a save that lacks the keys
+RED   volc.lava_course off in the app | authorised | assertion `left == right` failed: volc.lava_course is on in the app; assertion `left == right` failed: a save that lacks the keys
+RED   sea_floor_earth off in the app | authorised | assertion `left == right` failed: gen.sea_floor_earth is on in the app; assertion `left == right` failed: a save that lacks the keys
+RED   civ.crater_keep_out off in the app | authorised | assertion `left == right` failed: civ.crater_keep_out is on in the app; assertion `left == right` failed: a save that lacks the keys
+RED   the crater rule not in R15_FIXES | authorised | assertion `left == right` failed: civ.crater_keep_out loads off from an older save, unless it is one of R1.5's fixes; assertion `left == right` failed: a save that lacks the keys
+RED   the height limit offered | authorised | assertion `left == right` failed; volc.height_limit is offered nowhere
+RED   the lava course not in EXCLUDED | authorised | volc.lava_course is withheld from the assistant; assertion `left == right` failed; called `Option::unwrap()` on a `None` value; assertion `left == right` failed: every offered key is answ
+RED   the sea floor has a setter that writes nothing | authorised | assertion `left == right` failed: each key reads and writes its own switch
+GREEN as it is | lava_flows | 
+RED   no lava in the styles | lava_flows | assertion `left == right` failed: default: the lava of its own style; assertion `left == right` failed

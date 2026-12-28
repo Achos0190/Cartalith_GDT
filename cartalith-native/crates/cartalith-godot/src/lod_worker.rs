@@ -613,10 +613,10 @@ impl SnapshotInputs {
                 d.f32s(g);
             }
             // Ruling CW: the volcano table, hashed only when the look draws
-            // it (`volcano_look > 0`, Satellite relief) -- so every other
+            // it (`TerrainAppearance::reads_volcanoes`) -- so every other
             // look's snapshots fingerprint exactly as before, and a pyramid
             // stored without the table never seeds one drawn with it.
-            if appearance.volcano_look > 0.0
+            if appearance.reads_volcanoes()
                 && let Some(v) = l.volcanoes.as_ref()
             {
                 d.word(VOLCANO_TAG);
@@ -850,7 +850,7 @@ pub struct LodSnapshot {
     edifice_frame: Option<cartalith_terrain::edifice_pits::EdificeFrame>,
     /// Ruling CW: the volcano table, indexed, for the Satellite relief
     /// volcano colours. Built only when the look draws them
-    /// (`volcano_look > 0`) and the world has a table; in the fingerprint
+    /// (`TerrainAppearance::reads_volcanoes`) and the world has a table; in the fingerprint
     /// under the same condition (`VOLCANO_TAG`).
     volcano_index: Option<cartalith_terrain::volcano_attr::VolcanoIndex>,
     fields: TileFields<'static>,
@@ -994,7 +994,7 @@ impl LodSnapshot {
             });
         let volcano_index = litho
             .as_ref()
-            .filter(|_| appearance.volcano_look > 0.0)
+            .filter(|_| appearance.reads_volcanoes())
             .and_then(|l| Some((l.volcanoes.as_ref()?, &l.volcanic)))
             .map(|(v, marks)| render::volcano_index_for(v, &field, gw, gh, sea_level, Some(map_width_km), &appearance, world.then_some(marks.as_slice())));
         let info_age = litho.as_ref().map(|l| Arc::clone(&l.age));
@@ -1260,6 +1260,7 @@ impl LodSnapshot {
             gw: self.gw,
             gh: self.gh,
             sea: self.sea_level,
+            sea_floor: self.appearance.npr.sea_floor,
             seed: self.seed,
             peak_m: self.peak_m,
             map_width_km: self.map_width_km,
@@ -2581,10 +2582,10 @@ mod tests {
     #[test]
     fn the_tiles_know_a_volcano_over_the_date_line_as_one() {
         let (gw, gh) = (64usize, 40usize);
-        let built = |cut: bool, world: bool| {
+        let built = |cut: bool, world: bool, look: f64| {
             let (e, marks) = crate::seam_wiring_tests::cone_over_the_line(gw, gh, cut);
             let mut i = inputs_with_litho(gw, gh);
-            (i.world, i.appearance.volcano_look, i.appearance.edifice_furrows) = (world, 1.0, 1.0);
+            (i.world, i.appearance.volcano_look, i.appearance.lava_style, i.appearance.edifice_furrows) = (world, look, 1.0 - look, 1.0);
             if let Some(l) = i.litho.as_mut() {
                 (l.volcanic, l.volcanoes) = (Arc::new(marks), Some(Arc::new(vec![e])));
             }
@@ -2593,7 +2594,10 @@ mod tests {
             let f = s.edifice_frame.as_ref().expect("a frame");
             (far, f.edifices.len(), f.wrap)
         };
-        assert_eq!((built(false, true), built(true, true), built(false, false)), ((true, 1, true), (false, 1, false), (false, 2, false)));
+        // In Satellite relief, and in a style with lava of its own (`lava_style`).
+        for look in [1.0, 0.0] {
+            assert_eq!((built(false, true, look), built(true, true, look), built(false, false, look)), ((true, 1, true), (false, 1, false), (false, 2, false)));
+        }
     }
 
     /// Drive `request_info` the way the shell does (ask, drain, ask again) until
@@ -3447,6 +3451,18 @@ mod tests {
         };
         assert_ne!(aged(Some(5.0e3), true), aged(Some(5.0e5), true), "the years must move the digest of an aged world");
         assert_eq!(aged(Some(5.0e3), false), aged(Some(5.0e5), false), "an age-blind world never reads them");
+        // A style with lava of its own reads the table, so a volcano's age moves its tiles' digest.
+        let styled = |age: f64| {
+            let (mut i, g) = (inputs(gw, gh), Arc::new(vec![0.1f32; gw * gh]));
+            let row = cartalith_terrain::PlacedEdifice {
+                setting: cartalith_terrain::VolcanicSetting::Arc, cx: 5.0, cy: 5.0, r: 4.0, h: 0.2, kind: Some(cartalith_terrain::EdificeKind::Strato), age,
+                years: None, crater: None, rift_bearing: None,
+            };
+            (i.appearance.volcano_look, i.appearance.lava_style) = (0.0, 1.0);
+            i.litho = Some(LithoSource { age: g.clone(), volcanic: g.clone(), crust: g.clone(), resistance: g, volcanoes: Some(Arc::new(vec![row])), volcano_ages: false });
+            i.fingerprint()
+        };
+        assert_ne!(styled(0.0), styled(0.2), "the volcanoes must move the digest of a style that draws their lava");
         // Gated inputs: a finished grid raster with local contrast OFF is
         // never read by a tile, so it must not refuse a valid seed.
         let mut i = inputs(gw, gh);

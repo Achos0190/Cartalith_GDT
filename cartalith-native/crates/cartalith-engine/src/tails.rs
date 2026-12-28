@@ -169,7 +169,7 @@ pub(crate) fn tail_causal(
     // The progress marks stand outside the gate: a world without a carve passes them just the same.
     crate::progress::advance(crate::progress::EROSION);
     // The volcanoes younger than the ice had not erupted yet (C-7): off the land until it has gone.
-    let young = late::young_cones_off(p, s.world_top, s.young_ground, s.volcanic_field, st.volcanoes.as_ref(), &mut st.geology, &mut st.field);
+    let young = late::young_cones_off(p, s.sea_level, s.world_top, s.young_ground, s.volcanic_field, st.volcanoes.as_ref(), &mut st.geology, &mut st.field);
     // The long past: rivers and slopes wear the land under the first climate.
     if p.carve_rivers {
         carve::light_block(p, s, st);
@@ -230,7 +230,7 @@ pub(crate) fn tail_causal(
     passes::tidal_flats(p, s.sea_level, &mut st.field);
     passes::erode_finish_clamp(p, s.world_top, &mut st.field);
     // The young volcanoes and their forms, and the repairs, on ground no erosion will touch again but the rivers.
-    late::young_cones_on(p, s.world_top, young, st.volcanoes.as_ref(), &mut st.geology, &mut st.field);
+    late::young_cones_on(p, s.sea_level, s.world_top, young, st.volcanoes.as_ref(), &mut st.geology, &mut st.field);
     late::edifice_pit_fill(p, s.volcanic_field, &mut st.field);
     let open_sea = late::open_sea(p, s.sea_level, &st.field);
     late::late_belt_breach(p, s.sea_level, s.causal_sea, orogen_belt, s.volcanic_field, open_sea.as_deref(), Causal(true), &mut st.field);

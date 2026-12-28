@@ -209,6 +209,7 @@ fn world_lines(ws: &WorldState) -> Lines {
         geology,
         volcanoes,
         volcanoes_aged,
+        sea_floor_settled,
     } = ws;
     let mut d = Lines::new();
     put(&mut d, "ws.sea_level", sea_level);
@@ -265,6 +266,7 @@ fn world_lines(ws: &WorldState) -> Lines {
     }
     put(&mut d, "ws.volcanoes", &volcanoes.as_ref().map(|v| Dbg(v.as_slice())));
     put(&mut d, "ws.volcanoes_aged", volcanoes_aged);
+    put(&mut d, "ws.sea_floor_settled", sea_floor_settled);
     d
 }
 
@@ -414,7 +416,7 @@ fn app_params(gw: usize, seed: i32) -> WorldParams {
 /// `compute_civilisation` as `WorldGen::absorb` calls it for a new world: the default roster cultures, auto-populate,
 /// no forced lakes.
 fn fresh_civ(p: &WorldParams, ws: &WorldState) -> CivData {
-    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
+    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
     compute_civilisation(ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill)
 }
 
@@ -520,7 +522,7 @@ fn world_digest() {
     // routes still digest the plain generated layer.
     let mut fresh = fresh;
     println!("KEEP_SEEDED {}", seed_carried_state(&mut fresh));
-    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
+    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
     let keep = KeptCiv {
         rock_column: fresh.rock_column,
         seed_villages: false,
@@ -729,6 +731,10 @@ fn world_digest_flip_isolation() {
         }),
         ("ws.volcanoes_aged", |w, _, _| {
             w.volcanoes_aged = !w.volcanoes_aged;
+            true
+        }),
+        ("ws.sea_floor_settled", |w, _, _| {
+            w.sea_floor_settled = !w.sea_floor_settled;
             true
         }),
         ("civ.settlements", |_, c, _| c.settlements.first_mut().map(|s| s.pop ^= 1).is_some()),
