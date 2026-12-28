@@ -1080,7 +1080,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("lod_sweep.rs", 927),
     // 169 + 14: P-2 after its independent check (2026-12-28), test-only: the tile gate draws the river and the valley.
     // 183 + 31: P-2, the recheck's gaps (2026-12-28), test-only: the grid raster, delta fans and the young-volcano world.
-    ("lod_tile_bench.rs", 214),
+    // 214 + 13: R2 T3-0's first commit (2026-12-28), test-only: tiles on both sides of a planet's seam.
+    ("lod_tile_bench.rs", 227),
     // +42: R1.5 C-5 (REFACTOR_PLAN.md): the snapshot carries whether the world's volcanoes were aged, its fingerprint reads
     // their years, and the test of it. The law itself is in `cartalith_terrain::volcano_age`.
     // +39: R1.5 SW-1, a world records how its volcanoes were stamped: `LithoSource::of`, and the test that the tiles follow the years.

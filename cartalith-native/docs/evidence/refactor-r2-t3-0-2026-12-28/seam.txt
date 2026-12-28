@@ -1,0 +1,13 @@
+GT-lod with the tiles of a planet's seam (R2 T3-0, first commit, 2026-12-28; tests only)
+
+The old record cc9cbd4d43d24963, 288 tiles. The new one 4b3500e86d805ddb, 324 tiles, the same in three processes.
+Each of the 288 old tiles has the digest it had (compared by name, one by one); the 36 new ones are `planet-seam`:
+the last and the first column of world40k, 3 rows, x4 x16 x64, conformed and not.
+
+Mutants, one test program (tools/seam_mutant.py), TileFields::new without the world wrap where LODMUT names it, TILE_REPS=1:
+  none (control): 4b3500e86d805ddb, 0 of 324 tiles differ
+  the two blurs of the local-contrast band (M5 of X1's check): ebcacfbfc2d0bdb2, 36 of 324 tiles differ, all 36 at the seam
+  the water bodies: 3db56f6ead78b479, 2 of 324 tiles differ, all 2 at the seam
+  both: 419a23d390274a73, 36 of 324 tiles differ, all 36 at the seam
+
+So the 288 old tiles see neither. X1's check found the other `lod` tests green under the first mutant too (not run again here).
