@@ -1,0 +1,3 @@
+GATE_CHECK gate=android commit=74e6ea24db64b8e6c63112d2e60c0d6c9fd5bf0b dirty=2
+GATE_CHECK run  cargo ndk -t arm64-v8a check -p cartalith-godot
+    Finished `dev` profile [optimized + debuginfo] target(s) in 8.34s

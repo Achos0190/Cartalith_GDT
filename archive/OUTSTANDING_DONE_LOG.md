@@ -904,3 +904,11 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
     > - **RR-2's recording needs the gate tools mended first** (S, tooling; dry run 2026-12-28, same README, "Must change first"): `frame_gate.py` compares `regenflow`'s saved `.ctl` files byte for byte (five cells always fail); `_VERDICT` misses `[newworld_sync]` lines (133 per form gate nothing) and `GATES_NOTHING` still holds that probe; `run_probe.py::PROBES["regenflow_shots"]` runs legs that cannot pass at density 2.8125.
 - **Closed** (mended: `view3d.gd::card_rect_changed`, `right_dock.gd::_on_waiting_view_mode`). The row read:
     > - **Phone, 3D: the waiting list's rows stay unpressable after 3D is switched on** (S, real fault; RR-2 dry run 2026-12-28): at 1080 x 2340, density 2.8125, `right_dock.gd::_on_waiting_view_mode` calls `_refresh_waiting` before the 3D view's card has its size: no `ShowPlace` row is made although `_waiting_can_show()` is true and 412 px of map lie under the card; a second call gives all 134. At 393 x 852 the card does fill the map and none is right. Red: `_regenflow_probe` leg `threed` under `regenflow_shots phone` (`cartalith-native/docs/evidence/refactor-rr2-dry-2026-12-28/README.md`).
+
+## 2026-12-28 (refactor RR-1: the engine records, branch `rr1-records`)
+
+- **Closed** (RR-1's record runs gave every expected value twice; `cartalith-native/docs/evidence/refactor-rr-2026-12-28/`). The rows read:
+    > - lane C's fix round (the `#[func]` shape list) had no second verifier: closes when G0-k reruns GT-func;
+    > - P-2 and P-3's last commit (GT-export and GT-lod gain delta fans, the grid raster, an acid lake and a planet; `run_probe.py` asks the library's tree) had no independent check: closes with RR-1's record runs;
+    > - GT-lod in three processes on today's reference (read in one process);
+    > - GT-func and GT-has were last run on `f3581494b` (`merge13`);

@@ -1,0 +1,10 @@
+GATE_CHECK gate=time commit=74e6ea24db64b8e6c63112d2e60c0d6c9fd5bf0b dirty=2
+GATE_CHECK run SNAP_REPS=5 SNAP_WORLD=world40k cargo test --release -p cartalith-godot --lib device_stage_bench -- --ignored --nocapture --test-threads 1
+    Finished `release` profile [optimized] target(s) in 0.17s
+test device_stage_bench::device_stage_bench ... CONFIG world=world40k gw=2048 gh=1024 seed=12345 use_gpu=false reps=5 warm=1 rayon_threads=16 available_parallelism=Some(16)
+TOTAL rep=0 8512.2 ms
+TOTAL rep=1 8882.1 ms
+TOTAL rep=2 8793.3 ms
+TOTAL rep=3 8805.2 ms
+TOTAL rep=4 8638.0 ms
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 51.82s

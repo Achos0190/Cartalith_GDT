@@ -1,0 +1,9 @@
+GATE_CHECK gate=layer commit=74e6ea24db64b8e6c63112d2e60c0d6c9fd5bf0b dirty=2
+GATE_CHECK run  cargo test -p cartalith-engine --test layering
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.16s
+     Running tests\layering.rs (layering-966e7943615dbba7.exe)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+GATE_CHECK run  cargo test -p cartalith-rng --test rng_it crate_layering
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.05s
+     Running tests\rng_it\main.rs (rng_it-dbb27683f88d735b.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
