@@ -73,7 +73,7 @@ The rest of the workspace was not run (no Rust changed).
 ## Second pass (same day): centring, the four red probes, the two not run
 
 GDScript only, on `f4a10280f`. The library is the one built after the last Rust commit (`8d19358da`). Two temporary
-mutant builds were made and undone (below). Triangulation aside, no frame was judged by eye: pixel claims are scripts.
+mutant builds were made and undone (below). Pixel claims are measured by scripts.
 
 ### Center landmasses frames the map again
 
