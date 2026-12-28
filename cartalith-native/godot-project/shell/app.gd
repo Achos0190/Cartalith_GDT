@@ -6086,6 +6086,7 @@ func _load_project(path: String, warm_on_worker: bool = false) -> bool:
 	last_open_refusal = ""
 	var opened: bool = (await bridge.load_save_warmed(path)) if warm_on_worker else bridge.load_save(path)
 	if opened:
+		forget_domain_scrolls()   ## another world: every domain's dock starts at the top
 		current_project_path = path
 		DccSettings.remember_project(path)
 		var notes := _restore_project_documents()
@@ -7543,12 +7544,14 @@ func _begin_untitled_world() -> void:
 	_phone_saved_at = ""   ## the phone overflow's Save time belongs to the previous world too
 	_last_autosave_at = ""   ## the card's "last autosave" row belongs to the previous world
 	_refresh_save_status()
+	forget_domain_scrolls()   ## another world: every domain's dock starts at the top
 
 ## Closes the current world after its confirmation: drops the engine world, clears
 ## `current_project_path` and returns the status bar to the empty-world state
 ## `_ready()` boots into. Never call without the unsaved-work prompt.
 func _close_world() -> void:
 	bridge.close_world()
+	forget_domain_scrolls()
 	current_project_path = ""
 	_clear_overlay_adjust()   ## ET-C4: the stack belongs to the project just closed
 	set_status("pass", "no world", "text_faint")
