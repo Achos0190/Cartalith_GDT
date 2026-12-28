@@ -1411,7 +1411,7 @@ Arm 1 only (today's pipeline at `params::defaults()`, 2048 x 1311, five seeds x 
 
 ### 5.5 GF-1 findings: the column's first values (measured 2026-09-27)
 
-GF-1 left every pre-existing array byte-identical on all 15 worlds (tests: `cartalith-engine/tests/rules_it/geology_gf1.rs`), so the harness's control arm from then on is §5.1's (`c = 0`, no new stages). The column's first values: granite 0.57-0.75 of land. Archived original: `archive/GEOLOGY_FIRST_SCOPE_2026-11-29.md`, same heading.
+GF-1 left every pre-existing array byte-identical on all 15 worlds (tests: `cartalith-engine/tests/engine_it/geology_gf1.rs`), so the harness's control arm from then on is §5.1's (`c = 0`, no new stages). The column's first values: granite 0.57-0.75 of land. Archived original: `archive/GEOLOGY_FIRST_SCOPE_2026-11-29.md`, same heading.
 
 ### 5.6 GF-2 findings: control against treatment (measured 2026-09-27)
 
@@ -1558,7 +1558,7 @@ generate a world and then test a civ port against a reference capture:
 **Re-recorded with old → new disclosed in the commit:**
 - `cartalith-engine/tests/engine_it/golden_parity_carve.rs`'s port-versus-port field
   hashes (RV-1 already records its old and new pairs in the file).
-- `cartalith-engine/tests/rules_it/world_structure_orogeny.rs`'s generated-world hashes.
+- `cartalith-engine/tests/engine_it/world_structure_orogeny.rs`'s generated-world hashes.
 - Any test that runs `cartalith_godot::params::defaults` with a value
   assertion. GF-9 opens each candidate and classifies it:
   - `lod_d4_ice_and_snow.rs`

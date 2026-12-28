@@ -926,7 +926,7 @@ still absent.
   now forms at rift boundaries. Before the ruling the port hardcoded
   `fold_k: 0.16, trench_k: 1.0, fault_block_k: 0.0` and this entry wrongly
   called those the reference's defaults; World-Structure and archetype worlds
-  moved (pinned in `cartalith-engine/tests/rules_it/world_structure_orogeny.rs`).
+  moved (pinned in `cartalith-engine/tests/engine_it/world_structure_orogeny.rs`).
   Exposing the knobs as parameters is a separate question the ruling does not
   decide.
 - **Geoid** (`geoidChk`, `geoidAmp`) — a default-off sub-object of

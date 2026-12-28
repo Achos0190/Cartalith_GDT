@@ -190,7 +190,7 @@ pub mod geo_clock;
 /// bake and the differential re-erosion of the painted window. **No
 /// production caller yet**: the shell's Rock paint target (GF-8's second
 /// slice) is to call [`rock_paint::commit`] from `WorldGen::paint_commit`;
-/// today only `tests/gf8_rock_paint.rs` does. Nothing in `generate_terrain`
+/// today only `tests/engine_it/gf8_rock_paint.rs` does. Nothing in `generate_terrain`
 /// calls it, so it cannot move a generated world.
 pub mod rock_paint;
 
@@ -2117,7 +2117,7 @@ pub struct WorldParams {
     /// alone moves no other array (GF-1, asserted by
     /// `geology_stage_leaves_every_other_array_bit_identical`). The processes
     /// read it only with [`Self::geology_processes`] on as well
-    /// (`tests/geology_gf2.rs`). It
+    /// (`tests/engine_it/geology_gf2.rs`). It
     /// gets no GUI control (§6.1) and no `PARAMS` row: GF-9 removes it.
     pub geology_model: bool,
     /// GF-2's landform processes read the column (`GEOLOGY_FIRST_SCOPE.md`

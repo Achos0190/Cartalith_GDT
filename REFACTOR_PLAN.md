@@ -902,7 +902,7 @@ There are 20 includes in 7 test files (26 in 11 until 2026-12-28, when four file
 |---|---|
 | `cartalith-civ/tests/civ_it/main.rs` | `../../../cartalith-godot/src/params.rs` (cross-crate) |
 | `cartalith-godot/tests/coast_detail.rs`, `params_mapping.rs` | `../src/params.rs` |
-| `cartalith-godot/tests/volcano_appearance.rs` | `../src/render.rs`, `../src/params.rs` |
+| `cartalith-godot/tests/render_it/volcano_appearance.rs` | `../src/render.rs`, `../src/params.rs` |
 | `cartalith-godot/tests/params_it/main.rs` | `params`, `param_catalogue`, `knowledge_service`, `world_summary`, `substrate`, `geology_save`, `river_straight`, `river_realism` |
 | `cartalith-godot/tests/render_it/main.rs` | `render`, `pack`, `export_stream`, `export_options`, `params`, `paint_bridge` |
 | `cartalith-gpu/tests/multi_gpu.rs` | `../src/timing_harness.rs` (own crate; stays) |

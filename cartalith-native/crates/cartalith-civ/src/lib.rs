@@ -10300,7 +10300,7 @@ struct SmoothedPath {
 /// short step across the seam between its runs (the reference counts nothing
 /// there). The returned line is those samples with each run's ends replaced by
 /// its restored endpoints, so `km` matches the drawn line to within each
-/// endpoint's half-cell rounding (`tests/route_km_on_map.rs` holds that
+/// endpoint's half-cell rounding (`tests/civ_it/route_km_on_map.rs` holds that
 /// bound) and never includes an off-map excursion. It must never return a
 /// point off the map, and never sum km over an unclamped sample.
 fn civ_smooth_path(
