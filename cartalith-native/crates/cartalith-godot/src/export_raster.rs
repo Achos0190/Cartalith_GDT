@@ -2106,7 +2106,7 @@ impl WorldGen {
             ],
         });
 
-        let entries = match channel_atlas::entries(&groups, gw, gh, env!("CARGO_PKG_VERSION")) {
+        let entries = match channel_atlas::entries(&groups, gw, gh, cartalith_engine::APP_VERSION) {
             Ok(e) => e,
             Err(e) => return fail(format!("channel atlas encode failed: {e}")),
         };
@@ -2198,7 +2198,7 @@ pub(crate) fn write_tiles(dir: &Path, rgb: &mut [u8], w: usize, h: usize, seed: 
         bounds: None,
         height_encoding: String::new(),
         compression: String::new(),
-        version: env!("CARGO_PKG_VERSION").to_string(),
+        version: cartalith_engine::APP_VERSION.to_string(),
     };
     let m = build_tile_manifest(&opts, Some(&|r: usize, c: usize| format!("tile_{r}_{c}.png")));
     let json = manifest_json(&m, Some(2));

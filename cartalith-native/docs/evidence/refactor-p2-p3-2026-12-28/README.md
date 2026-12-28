@@ -28,3 +28,31 @@ shields, 94 lava flows on 143 cells, two maar lakes, 468 cells whose water class
 **Clippy** (`clippy_before.txt`, `clippy_after.txt`, `-p cartalith-godot -p cartalith-engine --all-targets
 --cap-lints warn`): 529 unique before, 526 after; removed `very complex type` (`tests/layering.rs`), two
 `unnecessary cast` in `export_digest.rs` and one in `info_tile_digest.rs`; none added.
+
+## P-3: the gate repairs
+
+| Repair | Shown green | Mutant, red |
+|---|---|---|
+| GT-android, `cargo ndk -t arm64-v8a check -p cartalith-godot` | `android_check.log` (exit 0) | a type error inside `cfg(target_os = "android")`: desktop check exit 0, GT-android exit 101 (`android_mutant.txt`) |
+| `tools/gate_check.py`: no gate passes on an empty or shorter output | `--selftest` 97 of 97; R0 logs against themselves | three, one per count test (`gate_check_selftest.txt`) |
+| `run_probe.py` records `dll_sha256`; `frame_gate.py --rust-step` | `frame_gate_selftest.txt` 67 checks; `dll_probe.txt` | same-library check removed, and the flag ignored (`frame_gate_mutants.txt`) |
+| `cartalith_engine::APP_VERSION` for the five `env!` sites | `version_text.txt` | `version_text.txt`, last block |
+
+The sixth `env!("CARGO_PKG_VERSION")`, in `cartalith-io` `project.rs` (the save's `generator`), stays: io ranks below
+the engine. All crates are version `0.1.0` today.
+
+## Gates
+
+On the final code of both commits together:
+
+| Gate | Result |
+|---|---|
+| `cargo test -p cartalith-engine -p cartalith-godot` (debug) | 2881 passed, 0 failed, 221 ignored, 23 binaries (`crate_tests.log`) |
+| GT-layer (both layering tests) | 13 and 2 passed; three pins raised for the test-only lines of P-2 |
+| GT-export, GT-info | the values above, two runs each, release |
+| GT-lod | `2d44bfec8c8e10c4`, three processes (`lod.log`) |
+| GT-bench, processor | `terrain=24528f73409c9c9e civ=ff9e8355f4956a62`, 45 towns, 64 ways (`bench.log`) |
+| GT-save, io route and app route | green (`save.log`, `save_app.log`) |
+
+**Not run:** the full suite, GT-par, GT-gold, GT-coast, GT-switch, GT-world, GT-base, GT-frame on real GUI cells (only
+its selftest and one headless probe's hashes), GT-bench GPU, GT-time.

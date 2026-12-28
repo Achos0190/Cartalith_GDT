@@ -87,6 +87,14 @@
 //!   traceRiverPolylines itself is untouched so the generate()/carve
 //!   pipeline stays bit-identical").
 
+/// The version text this app writes into its exports: the atlas and channel
+/// atlas manifests, the tile manifest, the GeoJSON document and a baked tile's
+/// record. One constant here, so the writers cannot disagree and keep their
+/// text when they move between crates (`REFACTOR_PLAN.md` P-3). It is this
+/// package's own version. The project save's `generator` is not this: it is
+/// `cartalith-io`'s own version, and io ranks below the engine.
+pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
+
 /// Cartalith's generation-stage dependency chain as a deferred staleness
 /// graph (`UNIFIED_TOOL_PLAN.md` milestone A). `generate_terrain_inner`
 /// below does not consult it directly, but it is wired: `cartalith-godot`

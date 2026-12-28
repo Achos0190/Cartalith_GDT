@@ -28,8 +28,9 @@
 //! the world (`of_world`). Before P-2 the bare flood was used and no volcano was attached.
 //!
 //! **Limits, stated:** no delta fans, no painted-river source and no shaded valley field (they come from `WorldGen`,
-//! which a `cargo test` cannot build); no asset pack. `index.json` embeds `CARGO_PKG_VERSION`, so a
-//! version bump of this crate moves the manifest digest (and nothing else): that is the manifest changing, not a regression.
+//! which a `cargo test` cannot build); no asset pack. `index.json` embeds `cartalith_engine::APP_VERSION`, so a
+//! version bump of the engine crate moves the manifest digest (and nothing else): that is the manifest changing, not
+//! a regression.
 //!
 //! **Must never:** assert a number (the record is the gate's: G0-k keeps it), run under a parallel suite (it is
 //! `#[ignore]`d and prints), or read the clock or the machine. Run alone, release:

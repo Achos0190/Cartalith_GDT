@@ -865,3 +865,8 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-p2-p3-2026-12-28/`). The text taken out of the RR row read:
     > L-08 with the clippy warnings
+
+## 2026-12-28 (refactor RR: the proof tool P-3, branch `rr-p2-p3-gates`)
+
+- **Closed** (what is built and the evidence: as P-2's above). The text taken out of the RR row read:
+    > the gate repairs

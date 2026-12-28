@@ -1,0 +1,13 @@
+run_probe.py savereopen headless, once on each library (the step's and its parent's, built from this worktree):
+ "probe": "savereopen",
+ "tag": "parent",
+ "verdict": "PASS",
+ "dll_sha256": "274de78eb5625517d2965102e5625b31245affafcbb8f2205cf5f33e0ee4dafb",
+ "probe": "savereopen",
+ "tag": "step",
+ "verdict": "PASS",
+ "dll_sha256": "9cf8b6fb10c639b070611ee9ba1688dc7fd6bb7593b13ba244a6adb1ec8b5197",
+
+frame_gate.rust_step_fails over those two result files:
+parent against step: []
+step against itself: SAME DLL 9cf8b6fb10c6

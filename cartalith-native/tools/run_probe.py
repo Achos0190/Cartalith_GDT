@@ -23,10 +23,11 @@ What it does, and why (MISTAKES.md rows quoted in README.md):
   * a fresh scratch APPDATA/LOCALAPPDATA/TEMP/TMP per run, so the owner's settings, worlds and Vault are never read or written;
   * `C:/cw/.win_lock` taken by `mkdir` plus an owner file, held only while a windowed Godot runs, released only if the owner file is ours;
   * a wall-clock bound in Python; on expiry only OUR OWN process tree is killed (taskkill /T on our PID), never by name;
-  * frames go to `baseline_gui/frames/<probe>/<form>[_<tag>]/` and each is sha256'd into `result.json`.
+  * frames go to `baseline_gui/frames/<probe>/<form>[_<tag>]/` and each is sha256'd into `result.json`, as is the library
+    the run loads (`dll_sha256`, see `loaded_dll`).
 It never sends a real OS click: the probes post input inside Godot.
 """
-import hashlib, json, os, pathlib, shutil, subprocess, sys, time
+import hashlib, json, os, pathlib, re, shutil, subprocess, sys, time
 
 # The `cartalith-native` folder this file is in: where the committed test fixtures are read from.
 NATIVE = pathlib.Path(__file__).resolve().parents[1]
@@ -115,9 +116,25 @@ def lay_out_fixtures(proj):
             shutil.copy2(NATIVE / rel, dst)
 
 
+def loaded_dll(proj):
+    """(path, sha256) of the library a run of `proj` loads: the `windows.debug.x86_64` entry of its `cartalith.gdextension`
+    (the Godot exe above runs a project with the debug libraries).  It is in every result file so that two runs can show
+    they loaded different builds (P-3; `frame_gate.py --rust-step`).  Stops the run when there is no entry or no file:
+    a run whose library cannot be named proves nothing about a Rust change."""
+    ext = pathlib.Path(proj) / "cartalith.gdextension"
+    m = re.search(r'^windows\.debug\.x86_64\s*=\s*"res://([^"]+)"', ext.read_text(encoding="utf-8"), re.M)
+    if not m:
+        sys.exit(f"run_probe.py: no windows.debug.x86_64 entry in {ext}")
+    dll = (pathlib.Path(proj) / m.group(1)).resolve()
+    if not dll.is_file():
+        sys.exit(f"run_probe.py: the project's library is missing: {dll}")
+    return str(dll), hashlib.sha256(dll.read_bytes()).hexdigest()
+
+
 def run(probe, form, tag="", timeout=1800):
     spec = PROBES[probe]
     lay_out_fixtures(PROJ)
+    dll, dll_sha = loaded_dll(PROJ)  # before the launch: what Godot is about to load
     name = f"{probe}_{form}{('_' + tag) if tag else ''}"
     scratch = SCRATCH / name
     shutil.rmtree(scratch, ignore_errors=True)
@@ -193,12 +210,12 @@ def run(probe, form, tag="", timeout=1800):
     res = [l for l in lines if "RESULT" in l or "PASS" in l.split("  ")[0][:40] and ("probe" in l.lower())]
     pngs = {q.name: hashlib.sha256(q.read_bytes()).hexdigest() for q in sorted(frames.rglob("*.png"))}
     verdict = "PASS" if rc == 0 and status == "exit" else ("TIMEOUT" if status == "TIMEOUT" else ("FAIL" if rc == 1 else f"ERROR(exit {rc})"))
-    r = dict(probe=probe, form=form, tag=tag, verdict=verdict, exit=rc, wall_s=round(wall, 1), cmd=cmd, frames=len(pngs), sha256=pngs,
+    r = dict(probe=probe, form=form, tag=tag, verdict=verdict, exit=rc, wall_s=round(wall, 1), cmd=cmd, dll=dll, dll_sha256=dll_sha, frames=len(pngs), sha256=pngs,
              fail_lines=fails[:40], result_lines=res[-6:], script_errors=sum(1 for l in lines if l.lstrip().startswith("SCRIPT ERROR")),
              tail=lines[-6:])
     (frames / "result.json").write_text(json.dumps(r, indent=1))
     (logs / f"{name}.json").write_text(json.dumps(r, indent=1))
-    print(f"{name}: {verdict} exit={rc} wall={wall:.0f}s frames={len(pngs)} script_errors={r['script_errors']} fails={len(fails)}", flush=True)
+    print(f"{name}: {verdict} exit={rc} wall={wall:.0f}s frames={len(pngs)} script_errors={r['script_errors']} fails={len(fails)} dll={dll_sha[:12]}", flush=True)
     return r
 
 

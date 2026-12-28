@@ -248,10 +248,9 @@ impl WorldGen {
             map_width_km: self.map_width_km,
             // The reference writes its own `VERSION` global here. That is a
             // shell concern in this port (`GeoJsonWorld::version`'s own doc
-            // comment says so), and this crate's package version is the only
-            // build identity that exists — `region_export_tiles` makes the
-            // same call with its own `"cartalith-native"` default.
-            version: concat!("cartalith-native ", env!("CARGO_PKG_VERSION")),
+            // comment says so), and `cartalith_engine::APP_VERSION` is the
+            // only build identity that exists.
+            version: &format!("cartalith-native {}", cartalith_engine::APP_VERSION),
             seed: self.seed,
             places: &places,
             ways: &ways,
