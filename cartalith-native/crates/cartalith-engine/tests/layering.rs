@@ -1067,7 +1067,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 2: R1.5 test holes (2026-12-27), the `mod seam_wiring_civ_tests` lines.
     // 8851 - 51: R2 T1 and T1-b, `mod params`, `with_call_args` and `reference_grid_h` to the engine.
     // 8800 + 30: R2 T2-b, `compute_civilisation` as the wrapper that hands the pass its log hook. The pass goes to civ at T2-d; the wrapper stays (D-7).
-    ("lib.rs", 8830),
+    // 8830 + 1: R2 T3-0, the `mod` line of `river_stroke_core.rs`.
+    ("lib.rs", 8831),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1174,7 +1175,10 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("river_meander.rs", 270),
     ("river_realism.rs", 854),
     ("river_straight.rs", 303),
-    ("river_stroke.rs", 3411),
+    // 3411 - 3408: R2 T3-0 (REFACTOR_PLAN.md), the geometry stands in a file of its own, in place; T3-b takes that file to `cartalith-render`.
+    ("river_stroke.rs", 3),
+    // R2 T3-0: `river_stroke.rs`'s geometry and its tests, 34 lines more than fell there: the module doc, which counted as Godot's above `use godot::prelude`.
+    ("river_stroke_core.rs", 3442),
     ("rock_detail_bridge.rs", 55),
     // Test-only: C-8's wiring, the keep rule and the guard against a second rock.
     // 167 + 1: P-2 (2026-12-28), test-only: the row for the gates' copy of the screen's grid raster (`gate_world.rs`).

@@ -7,3 +7,5 @@ testprogram multi_gpu => integrated_gpu_8192 1
 # New since the check of T1 and T9 (a new name needs no word here, the gate prints it as `new test`):
 #   the_integrated_card_prints_its_name (cartalith-gpu, multi_gpu), reference_grid_h_keeps_at_least_four_rows and
 #   with_call_args_refuses_a_width_below_zero (cartalith-godot, params_mapping). A step that renames one of them edits this note.
+# T3-0 (refactor-r2-t3-0-2026-12-28): the tests go with what they test, to the file cut beside the old one.
+test river_stroke::tests::* => river_stroke_core::tests::*

@@ -87,7 +87,7 @@ const ALLOWED: &[(&str, &[&str], &str)] = &[
     ("cartalith-godot/src/river_delta.rs", &["downhill", "grow", "delta_fans", "shape_of"], "draw only: the arms of a drawn delta; towns read the river without them (`bank_site::StrokeIndex`)"),
     ("cartalith-godot/src/river_realism.rs", &["tone_order"], "draw only: the colour of a river by its rank"),
     ("cartalith-godot/src/river_straight.rs", &["straight_stats", "comb_stats"], "measurement only: how straight drawn rivers are"),
-    ("cartalith-godot/src/river_stroke.rs", &["visible_share_at"], "draw only: how many rivers show at a zoom"),
+    ("cartalith-godot/src/river_stroke_core.rs", &["visible_share_at"], "draw only: how many rivers show at a zoom"),
     ("cartalith-godot/src/rock_detail_bridge.rs", &["steepest"], "draw only: which spot a rock picture is taken of"),
     ("cartalith-godot/src/valley_shade.rs", &["recut_run"], "draw only: the ground the light is worked out on; the land keeps its own heights"),
     ("cartalith-godot/src/volcano_look.rs", &["from_hit", "trap_riser", "flow_px", "style_lava"], "draw only: the colours of volcanoes and lava"),

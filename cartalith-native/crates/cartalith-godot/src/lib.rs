@@ -171,6 +171,7 @@ mod river_meander;
 mod river_realism;
 mod river_field;
 mod river_stroke;
+mod river_stroke_core;
 mod river_straight;
 mod sample_bridge;
 mod sculpt_bridge;
