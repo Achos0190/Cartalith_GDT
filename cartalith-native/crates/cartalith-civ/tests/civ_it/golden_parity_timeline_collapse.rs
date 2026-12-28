@@ -257,94 +257,97 @@ fn settlement_stress_character_weighting_matches_the_reference() {
 
 // ---------- _civGravityMigrate ----------
 
-/// Protects: two destinations at EQUAL distance (400km) and equal headroom (500) from
-/// one origin -- the only difference is A's explicit `fortified` trait.
-/// A single saturation pass (neither destination's headroom binds) is
-/// enough to isolate `_CIV_FORTIFIED_BONUS`'s effect cleanly: A receives
-/// exactly `1.5x` what B receives (`bonusFactor` 1.5 vs 1.0), not merely
-/// "more".
+/// Protects where people go when a place falls: walls draw more, a full place sends the rest on, and those with no room are lost.
 #[test]
-fn gravity_migrate_fortified_bonus_changes_destination_weighting() {
-    // Protects: `_civGravityMigrate` (24738-24778) and
-    // `_CIV_FORTIFIED_BONUS`: with two destinations at equal distance and
-    // headroom, the fortified one receives exactly 1.5 times the other (180
-    // vs 120 of 300). Red means the bonus factor changed or stopped applying.
-    let origin = place(1, 10, 50, SettlementKind::Town, 0.0, false, false);
-    let fortified_dest = place(2, 50, 50, SettlementKind::Town, 0.0, true, false);
-    let unfortified_dest = place(3, 10, 90, SettlementKind::Town, 0.0, false, false);
-    let places = [origin, fortified_dest, unfortified_dest];
-    let migrants = [300.0, 0.0, 0.0];
-    let cap_field = [0.0, 500.0, 500.0];
+fn gravity_migration_matches_the_record_in_every_case() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: two destinations at EQUAL distance (400km) and equal headroom (500) from
+    // one origin -- the only difference is A's explicit `fortified` trait.
+    // A single saturation pass (neither destination's headroom binds) is
+    // enough to isolate `_CIV_FORTIFIED_BONUS`'s effect cleanly: A receives
+    // exactly `1.5x` what B receives (`bonusFactor` 1.5 vs 1.0), not merely
+    // "more".
+    println!("case gravity migrate fortified bonus changes destination weighting");
+    {
+        // Protects: `_civGravityMigrate` (24738-24778) and
+        // `_CIV_FORTIFIED_BONUS`: with two destinations at equal distance and
+        // headroom, the fortified one receives exactly 1.5 times the other (180
+        // vs 120 of 300). Red means the bonus factor changed or stopped applying.
+        let origin = place(1, 10, 50, SettlementKind::Town, 0.0, false, false);
+        let fortified_dest = place(2, 50, 50, SettlementKind::Town, 0.0, true, false);
+        let unfortified_dest = place(3, 10, 90, SettlementKind::Town, 0.0, false, false);
+        let places = [origin, fortified_dest, unfortified_dest];
+        let migrants = [300.0, 0.0, 0.0];
+        let cap_field = [0.0, 500.0, 500.0];
 
-    let r = civ_gravity_migrate(&places, |i| migrants[i], &cap_field, 10.0, GW as f64, false);
-    assert_close(r.received[1], 180.0, "fortified destination received");
-    assert_close(r.received[2], 120.0, "unfortified destination received");
-    assert_close(r.unplaced, 0.0, "unplaced (single pass, no saturation)");
-    assert_close(
-        r.received[1] / r.received[2],
-        1.5,
-        "exactly the fortified bonus ratio",
-    );
-}
+        let r = civ_gravity_migrate(&places, |i| migrants[i], &cap_field, 10.0, GW as f64, false);
+        assert_close(r.received[1], 180.0, "fortified destination received");
+        assert_close(r.received[2], 120.0, "unfortified destination received");
+        assert_close(r.unplaced, 0.0, "unplaced (single pass, no saturation)");
+        assert_close(
+            r.received[1] / r.received[2],
+            1.5,
+            "exactly the fortified bonus ratio",
+        );
+    }
+    // Protects: A close destination (headroom 50) and a far destination (headroom
+    // 2000): a single proportional pass would over-allocate to the close one
+    // (its raw distance-weighted share exceeds 50), so the algorithm MUST
+    // cap it and re-offer the clipped remainder to the far one on a later
+    // pass -- exercising the up-to-4-pass saturation loop, not just the
+    // single-pass common case the fortified-bonus fixture above covers.
+    println!("case gravity migrate saturates the near destination and reoffers the remainder");
+    {
+        // Protects: the multi-pass saturation in `_civGravityMigrate`: a near
+        // destination capped at its headroom (50) and the clipped remainder
+        // re-offered to a far one (950), with nothing unplaced. Red means a
+        // single-pass allocation overfilled the near destination or dropped
+        // migrants.
+        let origin = place(1, 10, 50, SettlementKind::Town, 0.0, false, false);
+        let near = place(2, 20, 50, SettlementKind::Town, 0.0, false, false);
+        let far = place(3, 90, 50, SettlementKind::Town, 0.0, false, false);
+        let places = [origin, near, far];
+        let migrants = [1000.0, 0.0, 0.0];
+        let cap_field = [0.0, 50.0, 2000.0];
 
-/// Protects: A close destination (headroom 50) and a far destination (headroom
-/// 2000): a single proportional pass would over-allocate to the close one
-/// (its raw distance-weighted share exceeds 50), so the algorithm MUST
-/// cap it and re-offer the clipped remainder to the far one on a later
-/// pass -- exercising the up-to-4-pass saturation loop, not just the
-/// single-pass common case the fortified-bonus fixture above covers.
-#[test]
-fn gravity_migrate_saturates_the_near_destination_and_reoffers_the_remainder() {
-    // Protects: the multi-pass saturation in `_civGravityMigrate`: a near
-    // destination capped at its headroom (50) and the clipped remainder
-    // re-offered to a far one (950), with nothing unplaced. Red means a
-    // single-pass allocation overfilled the near destination or dropped
-    // migrants.
-    let origin = place(1, 10, 50, SettlementKind::Town, 0.0, false, false);
-    let near = place(2, 20, 50, SettlementKind::Town, 0.0, false, false);
-    let far = place(3, 90, 50, SettlementKind::Town, 0.0, false, false);
-    let places = [origin, near, far];
-    let migrants = [1000.0, 0.0, 0.0];
-    let cap_field = [0.0, 50.0, 2000.0];
+        let r = civ_gravity_migrate(&places, |i| migrants[i], &cap_field, 10.0, GW as f64, false);
+        assert_close(
+            r.received[1],
+            50.0,
+            "near destination saturates at its headroom",
+        );
+        assert_close(
+            r.received[2],
+            950.0,
+            "far destination absorbs the reoffered remainder",
+        );
+        assert_close(r.unplaced, 0.0, "combined headroom covers every migrant");
+    }
+    // Protects: same near/far shape, but now BOTH destinations' combined headroom (150)
+    // is less than the migrant pool (1000) -- proves the system-wide
+    // unplaced/diaspora-loss statistic actually accumulates what remaining
+    // headroom cannot absorb, not just "some number came out of the loop".
+    println!("case gravity migrate reports unplaced diaspora loss when headroom is exhausted");
+    {
+        // Protects: the unplaced (diaspora loss) total of `_civGravityMigrate`:
+        // with combined headroom of 150 against 1000 migrants, 850 are reported
+        // unplaced. Red means unabsorbed migrants vanish or are double counted.
+        let origin = place(1, 10, 50, SettlementKind::Town, 0.0, false, false);
+        let near = place(2, 20, 50, SettlementKind::Town, 0.0, false, false);
+        let far = place(3, 90, 50, SettlementKind::Town, 0.0, false, false);
+        let places = [origin, near, far];
+        let migrants = [1000.0, 0.0, 0.0];
+        let cap_field = [0.0, 50.0, 100.0];
 
-    let r = civ_gravity_migrate(&places, |i| migrants[i], &cap_field, 10.0, GW as f64, false);
-    assert_close(
-        r.received[1],
-        50.0,
-        "near destination saturates at its headroom",
-    );
-    assert_close(
-        r.received[2],
-        950.0,
-        "far destination absorbs the reoffered remainder",
-    );
-    assert_close(r.unplaced, 0.0, "combined headroom covers every migrant");
-}
-
-/// Protects: same near/far shape, but now BOTH destinations' combined headroom (150)
-/// is less than the migrant pool (1000) -- proves the system-wide
-/// unplaced/diaspora-loss statistic actually accumulates what remaining
-/// headroom cannot absorb, not just "some number came out of the loop".
-#[test]
-fn gravity_migrate_reports_unplaced_diaspora_loss_when_headroom_is_exhausted() {
-    // Protects: the unplaced (diaspora loss) total of `_civGravityMigrate`:
-    // with combined headroom of 150 against 1000 migrants, 850 are reported
-    // unplaced. Red means unabsorbed migrants vanish or are double counted.
-    let origin = place(1, 10, 50, SettlementKind::Town, 0.0, false, false);
-    let near = place(2, 20, 50, SettlementKind::Town, 0.0, false, false);
-    let far = place(3, 90, 50, SettlementKind::Town, 0.0, false, false);
-    let places = [origin, near, far];
-    let migrants = [1000.0, 0.0, 0.0];
-    let cap_field = [0.0, 50.0, 100.0];
-
-    let r = civ_gravity_migrate(&places, |i| migrants[i], &cap_field, 10.0, GW as f64, false);
-    assert_close(r.received[1], 50.0, "near destination fully saturated");
-    assert_close(r.received[2], 100.0, "far destination fully saturated");
-    assert_close(
-        r.unplaced,
-        850.0,
-        "everything neither could absorb is unplaced",
-    );
+        let r = civ_gravity_migrate(&places, |i| migrants[i], &cap_field, 10.0, GW as f64, false);
+        assert_close(r.received[1], 50.0, "near destination fully saturated");
+        assert_close(r.received[2], 100.0, "far destination fully saturated");
+        assert_close(
+            r.unplaced,
+            850.0,
+            "everything neither could absorb is unplaced",
+        );
+    }
 }
 
 // ---------- _civCollapseStep: abandonment floor ----------
@@ -543,77 +546,82 @@ fn collapse_step_character_changes_which_settlements_fail() {
 
 // ---------- _civRecoveryGrowthStep: ruins clearing on exchange-tier promotion ----------
 
-/// Protects: A `ruins`+`fortified` Town (simulating a former City that collapsed
-/// down to Town, still fortified in its own ruins) with a high enough local
-/// agrarian density (300/km², vs 10 elsewhere in this file) that its OWN
-/// Town-kind catchment ceiling (`24*300=7200`) clears the City floor
-/// (`5000`) -- so 100 years of 5%/yr logistic regrowth from a low starting
-/// population (300) crosses all the way into City tier in one step.
-/// Promotion into an EXCHANGE tier (city/capital) is what clears `ruins`;
-/// `fortified` is never cleared, even on promotion.
+/// Protects the growth step: a rise to a trading rank clears the ruins, a lower one keeps them.
 #[test]
-fn recovery_growth_step_promotes_into_exchange_tier_and_clears_ruins() {
-    // Protects: `_civRecoveryGrowthStep` (24852-24870): 100 years of 5%/yr
-    // logistic regrowth takes a ruined, fortified Town (pop 300, density 300)
-    // to 6211 and City tier, clearing `ruins` because City is an exchange
-    // tier while `fortified` stays set. Red means ruins stayed, fortification
-    // was cleared, or the growth moved.
-    let dens = uniform_field(300.0);
-    let field = uniform_field(0.6);
-    let places = [place(9, 50, 50, SettlementKind::Town, 300.0, true, true)];
+fn recovery_growth_matches_the_record_in_both_cases() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: A `ruins`+`fortified` Town (simulating a former City that collapsed
+    // down to Town, still fortified in its own ruins) with a high enough local
+    // agrarian density (300/km², vs 10 elsewhere in this file) that its OWN
+    // Town-kind catchment ceiling (`24*300=7200`) clears the City floor
+    // (`5000`) -- so 100 years of 5%/yr logistic regrowth from a low starting
+    // population (300) crosses all the way into City tier in one step.
+    // Promotion into an EXCHANGE tier (city/capital) is what clears `ruins`;
+    // `fortified` is never cleared, even on promotion.
+    println!("case recovery growth step promotes into exchange tier and clears ruins");
+    {
+        // Protects: `_civRecoveryGrowthStep` (24852-24870): 100 years of 5%/yr
+        // logistic regrowth takes a ruined, fortified Town (pop 300, density 300)
+        // to 6211 and City tier, clearing `ruins` because City is an exchange
+        // tier while `fortified` stays set. Red means ruins stayed, fortification
+        // was cleared, or the growth moved.
+        let dens = uniform_field(300.0);
+        let field = uniform_field(0.6);
+        let places = [place(9, 50, 50, SettlementKind::Town, 300.0, true, true)];
 
-    let r = civ_recovery_growth_step(
-        &places,
-        0.05,
-        100,
-        &dens,
-        &field,
-        GW,
-        GH,
-        SEA,
-        false,
-        MAP_WIDTH_KM,
-    );
-    assert_eq!(r.stats.grew, 1);
-    let p = &r.places[0];
-    assert_eq!(p.pop, 6211.0);
-    assert_eq!(p.kind, SettlementKind::City);
-    assert!(!p.ruins, "promotion into an exchange tier must clear ruins");
-    assert!(p.fortified, "fortified is never cleared, even on promotion");
+        let r = civ_recovery_growth_step(
+            &places,
+            0.05,
+            100,
+            &dens,
+            &field,
+            GW,
+            GH,
+            SEA,
+            false,
+            MAP_WIDTH_KM,
+        );
+        assert_eq!(r.stats.grew, 1);
+        let p = &r.places[0];
+        assert_eq!(p.pop, 6211.0);
+        assert_eq!(p.kind, SettlementKind::City);
+        assert!(!p.ruins, "promotion into an exchange tier must clear ruins");
+        assert!(p.fortified, "fortified is never cleared, even on promotion");
+    }
+    // Protects: same shape, lower density (100/km², so Village's own catchment ceiling
+    // -- `13.75*100=1375` -- clears the Town floor (800) but NOT the City
+    // floor): promotes Village -> Town over 100 years, but Town is NOT an
+    // exchange tier, so `ruins` must stay set.
+    println!("case recovery growth step promotion into a non exchange tier keeps ruins");
+    {
+        // Protects: the contrast to the test above: a ruined, fortified Village
+        // at density 100 grows to 1266 and Town tier, which is not an exchange
+        // tier, so `ruins` must stay set (and `fortified` too). Red means ruins
+        // are cleared by any promotion.
+        let dens = uniform_field(100.0);
+        let field = uniform_field(0.6);
+        let places = [place(9, 50, 50, SettlementKind::Village, 100.0, true, true)];
+
+        let r = civ_recovery_growth_step(
+            &places,
+            0.05,
+            100,
+            &dens,
+            &field,
+            GW,
+            GH,
+            SEA,
+            false,
+            MAP_WIDTH_KM,
+        );
+        let p = &r.places[0];
+        assert_eq!(p.pop, 1266.0);
+        assert_eq!(p.kind, SettlementKind::Town);
+        assert!(
+            p.ruins,
+            "promotion into a NON-exchange tier must not clear ruins"
+        );
+        assert!(p.fortified);
+    }
 }
 
-/// Protects: same shape, lower density (100/km², so Village's own catchment ceiling
-/// -- `13.75*100=1375` -- clears the Town floor (800) but NOT the City
-/// floor): promotes Village -> Town over 100 years, but Town is NOT an
-/// exchange tier, so `ruins` must stay set.
-#[test]
-fn recovery_growth_step_promotion_into_a_non_exchange_tier_keeps_ruins() {
-    // Protects: the contrast to the test above: a ruined, fortified Village
-    // at density 100 grows to 1266 and Town tier, which is not an exchange
-    // tier, so `ruins` must stay set (and `fortified` too). Red means ruins
-    // are cleared by any promotion.
-    let dens = uniform_field(100.0);
-    let field = uniform_field(0.6);
-    let places = [place(9, 50, 50, SettlementKind::Village, 100.0, true, true)];
-
-    let r = civ_recovery_growth_step(
-        &places,
-        0.05,
-        100,
-        &dens,
-        &field,
-        GW,
-        GH,
-        SEA,
-        false,
-        MAP_WIDTH_KM,
-    );
-    let p = &r.places[0];
-    assert_eq!(p.pop, 1266.0);
-    assert_eq!(p.kind, SettlementKind::Town);
-    assert!(
-        p.ruins,
-        "promotion into a NON-exchange tier must not clear ruins"
-    );
-    assert!(p.fortified);
-}

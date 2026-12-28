@@ -6,47 +6,33 @@
 
 use cartalith_terrain::{build_plates, Plate, WorldStructure};
 
-/// Protects: build_plates() matching the reference bit-for-bit with no Lloyd relaxation iterations,
-/// non-world (no X-wrap), no world structure.
+/// Protects the seeds, the motion and the crust of the plates.
 #[test]
-fn build_plates_case_0() {
-    let plates = build_plates(6, 5, 12345, 4, 0, false, None);
-    let expected: Vec<Plate> = vec![
-        Plate { x: 1.8405135869979858, y: 2.421027107629925, vx: 0.6358688250184059, vy: 0.018856738694012165, base: 0.7063623372116127 },
-        Plate { x: 4.598378804046661, y: 4.984132196987048, vx: 0.6500449702143669, vy: -0.08013025298714638, base: -0.9756298837019131 },
-        Plate { x: 5.8160621132701635, y: 3.138302640290931, vx: -0.5023486507125199, vy: -0.05331432167440653, base: 0.6872703166562133 },
-        Plate { x: 5.1910492605529726, y: 3.232343114214018, vx: 0.5602990980260074, vy: 0.574639807920903, base: 0.8438120876788162 },
-    ];
-    assert_eq!(plates, expected);
-}
-
-/// Protects: build_plates() matching the reference bit-for-bit with 2 Lloyd relaxation iterations,
-/// non-world, no world structure.
-#[test]
-fn build_plates_case_1() {
-    let plates = build_plates(6, 5, 12345, 4, 2, false, None);
-    let expected: Vec<Plate> = vec![
-        Plate { x: 1.2941176470588236, y: 1.7058823529411764, vx: 0.6358688250184059, vy: 0.018856738694012165, base: 0.7063623372116127 },
-        Plate { x: 3.2, y: 3.6, vx: 0.6500449702143669, vy: -0.08013025298714638, base: -0.9756298837019131 },
-        Plate { x: 5.0, y: 3.5, vx: -0.5023486507125199, vy: -0.05331432167440653, base: 0.6872703166562133 },
-        Plate { x: 4.5, y: 1.0, vx: 0.5602990980260074, vy: 0.574639807920903, base: 0.8438120876788162 },
-    ];
-    assert_eq!(plates, expected);
-}
-
-/// Protects: build_plates() matching the reference bit-for-bit with the same seed/relaxation count
-/// as case 1 but world (X-wrap) enabled -- this is the feature golden for the world-wrap
-/// circular-mean path.
-#[test]
-fn build_plates_case_2() {
-    let plates = build_plates(6, 5, 12345, 4, 2, true, None);
-    let expected: Vec<Plate> = vec![
-        Plate { x: 2.0, y: 1.2, vx: 0.6358688250184059, vy: 0.018856738694012165, base: 0.7063623372116127 },
-        Plate { x: 3.4999999999999996, y: 3.6666666666666665, vx: 0.6500449702143669, vy: -0.08013025298714638, base: -0.9756298837019131 },
-        Plate { x: 0.39022040743950903, y: 3.2, vx: -0.5023486507125199, vy: -0.05331432167440653, base: 0.6872703166562133 },
-        Plate { x: 4.873515175517084, y: 1.1111111111111112, vx: 0.5602990980260074, vy: 0.574639807920903, base: 0.8438120876788162 },
-    ];
-    assert_eq!(plates, expected);
+fn plates_match_the_record_in_every_case() {
+    // `name` is printed first: on a failure the last one printed is the case that failed.
+    let case = |name: &str, lloyd_iters, world, x, y, x2, y2, x3, y3, x4, y4| {
+        println!("case {name}");
+        let plates = build_plates(6, 5, 12345, 4, lloyd_iters, world, None);
+        let expected: Vec<Plate> = vec![
+            Plate { x, y, vx: 0.6358688250184059, vy: 0.018856738694012165, base: 0.7063623372116127 },
+            Plate { x: x2, y: y2, vx: 0.6500449702143669, vy: -0.08013025298714638, base: -0.9756298837019131 },
+            Plate { x: x3, y: y3, vx: -0.5023486507125199, vy: -0.05331432167440653, base: 0.6872703166562133 },
+            Plate { x: x4, y: y4, vx: 0.5602990980260074, vy: 0.574639807920903, base: 0.8438120876788162 },
+        ];
+        assert_eq!(plates, expected);
+    };
+    // Protects: build_plates() matching the reference bit-for-bit with no Lloyd relaxation iterations,
+    // non-world (no X-wrap), no world structure.
+    case(
+        "case 0", 0, false, 1.8405135869979858, 2.421027107629925, 4.598378804046661, 4.984132196987048, 5.8160621132701635, 3.138302640290931, 5.1910492605529726, 3.232343114214018,
+    );
+    // Protects: build_plates() matching the reference bit-for-bit with 2 Lloyd relaxation iterations,
+    // non-world, no world structure.
+    case("case 1", 2, false, 1.2941176470588236, 1.7058823529411764, 3.2, 3.6, 5.0, 3.5, 4.5, 1.0);
+    // Protects: build_plates() matching the reference bit-for-bit with the same seed/relaxation count
+    // as case 1 but world (X-wrap) enabled -- this is the feature golden for the world-wrap
+    // circular-mean path.
+    case("case 2", 2, true, 2.0, 1.2, 3.4999999999999996, 3.6666666666666665, 0.39022040743950903, 3.2, 4.873515175517084, 1.1111111111111112);
 }
 
 /// Protects: build_plates() matching the reference bit-for-bit at a different grid size, seed and

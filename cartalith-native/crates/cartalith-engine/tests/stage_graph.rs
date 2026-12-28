@@ -11,8 +11,8 @@
 //!   lists by hand ([`the_drivers_do_nothing_else`]), a call of a sub-driver among them. A stage's argument is a name and no
 //!   expression ([`products`]). Any other statement or argument fails, and regenerating the file does not help. A progress mark that
 //!   moves shows in the generated part.
-//! - **The runtime order and the measured writes** come from `fixtures/stage_reference.txt` and `stage_reference_causal.txt`, the traces of 19 and 8 worlds, which
-//!   `stage_reference.rs` compares with the running code. With the `stage-trace` feature this file runs three worlds itself.
+//! - **The runtime order and the measured writes** come from `fixtures/stage_reference.txt`, `stage_reference_causal.txt` and `stage_reference_app.txt`, the traces of 19, 8 and
+//!   9 worlds, which `stage_reference.rs` compares with the running code. With the `stage-trace` feature this file runs three worlds itself.
 //! - **Two things are per order**: the tail driver ([`ORDERS`]) and so each graph, and the lines of the allow-list and the order
 //!   rules, which name the order they speak of or `both`.
 //! - **Stale values** are computed (see [`stale`]) and must equal the hand-written allow-list exactly: a new one fails, and so
@@ -815,6 +815,7 @@ fn the_tail_switch_is_read_once() {
 /// Protects the causal order against losing a process: every stage of the reference's tail runs in it too, unless
 /// [`REPLACED_IN_CAUSAL`] names the stage that took its work over, which must then run. MUTATION: drop `tidal_flats` from
 /// `tail_causal` and regenerate the graph file; red.
+// RR-4, class (c): only the HTML's order runs this, so it goes with RR-5.
 #[test]
 fn no_stage_is_lost_between_the_orders() {
     let ids = |tail| scan(tail).stages.into_iter().map(|s| s.id).collect::<BTreeSet<_>>();
@@ -979,19 +980,42 @@ fn expected_rows(g: &Graph, rows: &[String]) -> Vec<String> {
 /// the graph's order, and every value a trace shows changing was changed by a stage declared to write it.
 #[test]
 fn the_recorded_worlds_follow_the_graph() {
-    follow("tail_reference", "stage_reference", 19);
-    follow("tail_causal", "stage_reference_causal", 8);
+    follow("tail_reference", "stage_reference", 19, false);
+    follow("tail_causal", "stage_reference_causal", 8, false);
+    // The two above go with RR-5 (RR-4, class (c)); this one, at the app's settings, stays.
+    follow("tail_causal", "stage_reference_app", 9, true);
 }
 
-/// [`the_recorded_worlds_follow_the_graph`] for one tail driver and its record of at least `least` worlds.
-fn follow(tail: &str, file: &str, least: usize) {
+/// The rows S6b prints: it runs these four stages on a copy of the land first, for the sea level and the land curve the world
+/// keeps (`stages::relief::frame_as_drawn`; with `volc.height_limit` or `sea_floor_earth`, so in every world of the app). The
+/// graph has them once, in their own place.
+const REHEARSED: [&str; 4] = ["S8 volcanism", "S9 craters", "S10 ceiling", "S11 sea level"];
+
+/// [`the_recorded_worlds_follow_the_graph`] for one tail driver and its record of at least `least` worlds, each with the rows of
+/// S6b in it or none of them.
+fn follow(tail: &str, file: &str, least: usize, rehearsed: bool) {
     let g = scan(tail);
-    let worlds = recorded(file);
+    let mut worlds = recorded(file);
     assert!(worlds.len() >= least, "{} worlds recorded", worlds.len());
     let mut seen = 0usize;
-    for (w, rows) in &worlds {
+    for (w, rows) in &mut worlds {
+        let first = rows.iter().position(|(r, _)| r == REHEARSED[0]).expect("S8 prints its row in every world");
+        let twice: Vec<&str> = rows[first..].iter().take(2 * REHEARSED.len()).map(|(r, _)| r.as_str()).collect();
+        assert_eq!(twice == [REHEARSED, REHEARSED].concat(), rehearsed, "{w}: S6b's rows: {twice:?}");
+        if rehearsed {
+            rows.drain(first..first + REHEARSED.len());
+        }
         let names: Vec<String> = rows.iter().map(|(r, _)| r.clone()).collect();
         assert_eq!(names, expected_rows(&g, &names), "{w}: the trace's order against the graph's");
+        // Per stage that ran: the last row printed when it was done. Its own, or, of a stage that prints none (the young cones,
+        // K7 and K8), the one before it, so what it wrote shows from the next row on.
+        let done: Vec<(&Stage, usize)> = (0..g.stages.len())
+            .filter(|&i| !g.stages[i].traced || names.contains(&g.stages[i].id))
+            .filter_map(|i| {
+                let row = names.iter().rposition(|n| g.stages[..=i].iter().any(|s| s.traced && s.id == *n))?;
+                Some((&g.stages[i], if g.stages[i].traced { row } else { row + 1 }))
+            })
+            .collect();
         // Per traced value: its last digest and the row that printed it.
         let mut last: BTreeMap<&str, (&str, usize)> = BTreeMap::new();
         for (at, (row, kv)) in rows.iter().enumerate() {
@@ -1004,8 +1028,7 @@ fn follow(tail: &str, file: &str, least: usize) {
                 };
                 if let Some((old, from)) = last.insert(k, (v, at)).filter(|(old, _)| old != v) {
                     seen += 1;
-                    let between = &names[from + 1..=at];
-                    let written = g.stages.iter().any(|s| between.contains(&s.id) && s.writes().contains(product));
+                    let written = done.iter().any(|(s, row)| (from + 1..=at).contains(row) && s.writes().contains(product));
                     // `ran` says whether a stage ran; it is not a value anything carries.
                     assert!(written || k == "ran", "{w}: {k} went from {old} to {v} by `{row}`, and no stage since declares writing {product}");
                 }

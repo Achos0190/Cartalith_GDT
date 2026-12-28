@@ -159,22 +159,91 @@ fn check(g: &Golden, wb: Arc<[u8]>, radius: f64, taps: &[(i64, i64, u8)]) {
     }
 }
 
-/// Protects: apply()'s disc geometry over open land matching the reference's own `_paintAt` output
-/// exactly (count, fold, samples). Radius 6 -> 113 cells, the integer-lattice disc of pi*r^2 ~=
-/// 113.1.
+/// Protects the cells a brush disc covers: open land, erasing, the edge of the map, two discs, the smallest radius.
 #[test]
-fn a_disc_on_open_land_matches_the_reference() {
-    check(
-        &Golden {
-            name: "paint_no_water",
-            painted: 113,
-            fold: 1_962_874_917,
-            samples: [5, 0, 5, 5, 0, 0],
-        },
-        wb_none(),
-        6.0,
-        &[(32, 32, 5)],
-    );
+fn painted_discs_match_the_record_in_every_case() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: apply()'s disc geometry over open land matching the reference's own `_paintAt` output
+    // exactly (count, fold, samples). Radius 6 -> 113 cells, the integer-lattice disc of pi*r^2 ~=
+    // 113.1.
+    println!("case a disc on open land");
+    {
+        check(
+            &Golden {
+                name: "paint_no_water",
+                painted: 113,
+                fold: 1_962_874_917,
+                samples: [5, 0, 5, 5, 0, 0],
+            },
+            wb_none(),
+            6.0,
+            &[(32, 32, 5)],
+        );
+    }
+    // Protects: an erase tap (value 0) applied after a paint tap matching the reference's
+    // `_paintErase` output exactly.
+    println!("case erasing over an existing disc");
+    {
+        check(
+            &Golden {
+                name: "paint_erase_over",
+                painted: 24,
+                fold: 2_144_451_283,
+                samples: [0, 0, 3, 3, 0, 0],
+            },
+            wb_none(),
+            6.0,
+            &[(32, 32, 3), (34, 32, 0)],
+        );
+    }
+    // Protects: a disc centred near the grid edge clipping exactly as the reference's bounds-checked
+    // loop does, with no wraparound or panic.
+    println!("case a disc clipped by the grid edge");
+    {
+        check(
+            &Golden {
+                name: "paint_edge_clamped",
+                painted: 48,
+                fold: 2_640_520_818,
+                samples: [0, 0, 0, 0, 0, 0],
+            },
+            wb_none(),
+            6.0,
+            &[(1, 1, 2)],
+        );
+    }
+    // Protects: two overlapping taps in sequence producing the reference's own last-write-wins result,
+    // not an average or an accumulation.
+    println!("case overlapping discs let the last one win");
+    {
+        check(
+            &Golden {
+                name: "paint_overlap_last_wins",
+                painted: 119,
+                fold: 709_132_905,
+                samples: [9, 0, 0, 0, 0, 0],
+            },
+            wb_none(),
+            5.0,
+            &[(30, 32, 4), (34, 32, 9)],
+        );
+    }
+    // Protects: radius 1 matching the reference's own plus-shape output -- five cells, not nine:
+    // `hypot(1,1)` is 1.41, and the gate is `> R`.
+    println!("case radius one");
+    {
+        check(
+            &Golden {
+                name: "paint_radius_one",
+                painted: 5,
+                fold: 601_559_462,
+                samples: [6, 0, 0, 0, 0, 0],
+            },
+            wb_none(),
+            1.0,
+            &[(32, 32, 6)],
+        );
+    }
 }
 
 /// Protects: the mask gate excluding ocean cells (wb == 1) exactly as the reference does.
@@ -210,70 +279,3 @@ fn the_lake_gate_matches_the_reference() {
     );
 }
 
-/// Protects: an erase tap (value 0) applied after a paint tap matching the reference's
-/// `_paintErase` output exactly.
-#[test]
-fn erasing_over_an_existing_disc_matches_the_reference() {
-    check(
-        &Golden {
-            name: "paint_erase_over",
-            painted: 24,
-            fold: 2_144_451_283,
-            samples: [0, 0, 3, 3, 0, 0],
-        },
-        wb_none(),
-        6.0,
-        &[(32, 32, 3), (34, 32, 0)],
-    );
-}
-
-/// Protects: a disc centred near the grid edge clipping exactly as the reference's bounds-checked
-/// loop does, with no wraparound or panic.
-#[test]
-fn a_disc_clipped_by_the_grid_edge_matches_the_reference() {
-    check(
-        &Golden {
-            name: "paint_edge_clamped",
-            painted: 48,
-            fold: 2_640_520_818,
-            samples: [0, 0, 0, 0, 0, 0],
-        },
-        wb_none(),
-        6.0,
-        &[(1, 1, 2)],
-    );
-}
-
-/// Protects: two overlapping taps in sequence producing the reference's own last-write-wins result,
-/// not an average or an accumulation.
-#[test]
-fn overlapping_discs_let_the_last_one_win() {
-    check(
-        &Golden {
-            name: "paint_overlap_last_wins",
-            painted: 119,
-            fold: 709_132_905,
-            samples: [9, 0, 0, 0, 0, 0],
-        },
-        wb_none(),
-        5.0,
-        &[(30, 32, 4), (34, 32, 9)],
-    );
-}
-
-/// Protects: radius 1 matching the reference's own plus-shape output -- five cells, not nine:
-/// `hypot(1,1)` is 1.41, and the gate is `> R`.
-#[test]
-fn radius_one_matches_the_reference() {
-    check(
-        &Golden {
-            name: "paint_radius_one",
-            painted: 5,
-            fold: 601_559_462,
-            samples: [6, 0, 0, 0, 0, 0],
-        },
-        wb_none(),
-        1.0,
-        &[(32, 32, 6)],
-    );
-}

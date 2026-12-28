@@ -34,7 +34,6 @@ use cartalith_civ::SettlementKind;
 use cartalith_civ::timeline::{
     civ_agrarian_density_km2, civ_catchment_density_mean, civ_catchment_pop,
     civ_current_agrarian_density, civ_settlement_population, civ_subsistence_mode_at,
-    civ_tier_for_population,
 };
 
 /// Asserts a scalar is within `ATOL + RTOL * |expected|` of the golden,
@@ -94,224 +93,186 @@ fn subsistence_mode_and_agrarian_density_match_the_reference() {
 
 // ---------- currentAgrarianDensity ----------
 
-/// Protects: `currentAgrarianDensity` (23441-23460) on a three-cell fixture: land cells scale to
-/// the reference's normalised f32 values and the below-sea cell is 0. Red means the normalisation
-/// or the sea mask changed.
+/// Protects the people a cell feeds, on land beside sea and where all is sea.
 #[test]
-fn current_agrarian_density_matches_the_reference_on_a_mixed_land_sea_fixture() {
-    let k = [0.9f32, 0.2, 0.9];
-    let water = [0.9f32, 0.9, 0.9];
-    let biome = [7u8, 7, 7];
-    let rain = [0.9f32, 0.9, 0.9];
-    let field = [0.6f32, 0.6, 0.3]; // cell 2 below sea (0.42)
-    let sea = 0.42;
-    let out = civ_current_agrarian_density(&k, &water, Some(&biome), &rain, &field, sea);
-    let expected = [210.07957458496094f32, 9.920424461364746, 0.0];
-    for i in 0..3 {
-        assert_close(out[i] as f64, expected[i] as f64, &format!("dens[{i}]"));
+fn agrarian_density_matches_the_record_in_both_cases() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: `currentAgrarianDensity` (23441-23460) on a three-cell fixture: land cells scale to
+    // the reference's normalised f32 values and the below-sea cell is 0. Red means the normalisation
+    // or the sea mask changed.
+    println!("case current agrarian density on a mixed land sea fixture");
+    {
+        let k = [0.9f32, 0.2, 0.9];
+        let water = [0.9f32, 0.9, 0.9];
+        let biome = [7u8, 7, 7];
+        let rain = [0.9f32, 0.9, 0.9];
+        let field = [0.6f32, 0.6, 0.3]; // cell 2 below sea (0.42)
+        let sea = 0.42;
+        let out = civ_current_agrarian_density(&k, &water, Some(&biome), &rain, &field, sea);
+        let expected = [210.07957458496094f32, 9.920424461364746, 0.0];
+        for i in 0..3 {
+            assert_close(out[i] as f64, expected[i] as f64, &format!("dens[{i}]"));
+        }
     }
-}
-
-/// Protects: the all-sea fallback of `currentAgrarianDensity`: with no land the normaliser falls
-/// back to 1 and the output is a single 0.0, not NaN.
-#[test]
-fn current_agrarian_density_falls_back_to_norm_one_when_all_cells_are_sea() {
-    let k = [0.9f32];
-    let water = [0.9f32];
-    let biome = [7u8];
-    let rain = [0.9f32];
-    let field = [0.1f32]; // below sea 0.42
-    let out = civ_current_agrarian_density(&k, &water, Some(&biome), &rain, &field, 0.42);
-    assert_eq!(out, vec![0.0f32]);
+    // Protects: the all-sea fallback of `currentAgrarianDensity`: with no land the normaliser falls
+    // back to 1 and the output is a single 0.0, not NaN.
+    println!("case current agrarian density falls back to norm one when all cells are sea");
+    {
+        let k = [0.9f32];
+        let water = [0.9f32];
+        let biome = [7u8];
+        let rain = [0.9f32];
+        let field = [0.1f32]; // below sea 0.42
+        let out = civ_current_agrarian_density(&k, &water, Some(&biome), &rain, &field, 0.42);
+        assert_eq!(out, vec![0.0f32]);
+    }
 }
 
 // ---------- _civCatchmentDensityMean ----------
 
-/// Protects: `_civCatchmentDensityMean` (23461-23469): a below-sea cell inside the disc is excluded
-/// from both sum and count (mean 11.75). Red means sea cells were averaged in.
+/// Protects the mean over a place's surroundings: a sea cell left out, the seam, and sea all round.
 #[test]
-fn catchment_density_mean_matches_the_reference_with_a_sea_cell_excluded() {
-    let gw = 5usize;
-    let gh = 5usize;
-    let mut field = vec![0.6f32; gw * gh];
-    field[2 * gw + 3] = 0.1; // sea cell at (x=3, y=2)
-    let dens: Vec<f32> = (0..gw * gh).map(|i| i as f32).collect();
-    let mean = civ_catchment_density_mean(2, 2, 1, &dens, &field, gw, gh, 0.42, false);
-    assert_close(mean, 11.75, "catchment_density_mean");
-}
-
-/// Protects: the x-wrap of `_civCatchmentDensityMean`: at the left edge the wrapped disc includes
-/// the right-edge column (mean 4.8) and the unwrapped one does not (4.25).
-#[test]
-fn catchment_density_mean_wrap_vs_no_wrap_matches_the_reference() {
-    let gw = 4usize;
-    let gh = 3usize;
-    let field = vec![0.6f32; gw * gh];
-    let dens: Vec<f32> = (0..gw * gh).map(|i| i as f32).collect();
-    let mean_wrap = civ_catchment_density_mean(0, 1, 1, &dens, &field, gw, gh, 0.42, true);
-    let mean_no_wrap = civ_catchment_density_mean(0, 1, 1, &dens, &field, gw, gh, 0.42, false);
-    assert_close(mean_wrap, 4.8, "mean_wrap");
-    assert_close(mean_no_wrap, 4.25, "mean_no_wrap");
-}
-
-/// Protects: the empty-disc guard: a disc with no land returns 0, not NaN.
-/// (Ruling KH, 2026-12-14: `src/timeline.rs` held a body-identical twin, `catchment_density_mean_returns_zero_when_no_land_cell_is_in_range`,
-/// removed; this is the copy that stays, in the parity file.)
-#[test]
-fn catchment_density_mean_is_zero_when_every_cell_in_range_is_sea() {
-    let gw = 3usize;
-    let gh = 3usize;
-    let field = vec![0.1f32; gw * gh];
-    let dens = vec![5.0f32; gw * gh];
-    let mean = civ_catchment_density_mean(1, 1, 1, &dens, &field, gw, gh, 0.42, false);
-    assert_eq!(mean, 0.0);
+fn catchment_density_mean_matches_the_record_in_every_case() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: `_civCatchmentDensityMean` (23461-23469): a below-sea cell inside the disc is excluded
+    // from both sum and count (mean 11.75). Red means sea cells were averaged in.
+    println!("case catchment density mean with a sea cell excluded");
+    {
+        let gw = 5usize;
+        let gh = 5usize;
+        let mut field = vec![0.6f32; gw * gh];
+        field[2 * gw + 3] = 0.1; // sea cell at (x=3, y=2)
+        let dens: Vec<f32> = (0..gw * gh).map(|i| i as f32).collect();
+        let mean = civ_catchment_density_mean(2, 2, 1, &dens, &field, gw, gh, 0.42, false);
+        assert_close(mean, 11.75, "catchment_density_mean");
+    }
+    // Protects: the x-wrap of `_civCatchmentDensityMean`: at the left edge the wrapped disc includes
+    // the right-edge column (mean 4.8) and the unwrapped one does not (4.25).
+    println!("case catchment density mean wrap vs no wrap");
+    {
+        let gw = 4usize;
+        let gh = 3usize;
+        let field = vec![0.6f32; gw * gh];
+        let dens: Vec<f32> = (0..gw * gh).map(|i| i as f32).collect();
+        let mean_wrap = civ_catchment_density_mean(0, 1, 1, &dens, &field, gw, gh, 0.42, true);
+        let mean_no_wrap = civ_catchment_density_mean(0, 1, 1, &dens, &field, gw, gh, 0.42, false);
+        assert_close(mean_wrap, 4.8, "mean_wrap");
+        assert_close(mean_no_wrap, 4.25, "mean_no_wrap");
+    }
+    // Protects: the empty-disc guard: a disc with no land returns 0, not NaN.
+    // (Ruling KH, 2026-12-14: `src/timeline.rs` held a body-identical twin, `catchment_density_mean_returns_zero_when_no_land_cell_is_in_range`,
+    // removed; this is the copy that stays, in the parity file.)
+    println!("case catchment density mean is zero when every cell in range is sea");
+    {
+        let gw = 3usize;
+        let gh = 3usize;
+        let field = vec![0.1f32; gw * gh];
+        let dens = vec![5.0f32; gw * gh];
+        let mean = civ_catchment_density_mean(1, 1, 1, &dens, &field, gw, gh, 0.42, false);
+        assert_eq!(mean, 0.0);
+    }
 }
 
 // ---------- _civCatchmentPop / _civSettlementPopulation ----------
 
-/// Protects: all five settlement kinds, on a 10x10 all-land map with a uniform
-/// density-10 field (map_width_km=800, so `cellKm=80` and every kind's
-/// catchment radius rounds down to the minimum 1 cell -- the reference's
-/// own `_civCatchmentRadiusCells` floor -- which is exactly why the mean
-/// density stays a flat 10 for every kind and `catchmentPop` isolates the
-/// per-tier catchment-area scaling).
+/// Protects the people of a place of every rank, and that a map of sea with no value to scale by gives none.
 #[test]
-fn catchment_pop_and_settlement_population_match_the_reference_across_all_kinds() {
-    // Protects: `_civCatchmentPop` and `_civSettlementPopulation`
-    // (23484-23511) for all five kinds, at `normB` 0 and 1: the per-tier
-    // catchment-area scaling and the normalisation blend. A mutation of a
-    // tier's catchment area or of the blend weights moves a row.
-    let gw = 10usize;
-    let gh = 10usize;
-    let field = vec![0.6f32; gw * gh];
-    let dens = vec![10.0f32; gw * gh];
-    let map_width_km = 800.0;
-    let sea = 0.42;
-    let cases: [(SettlementKind, f64, f64, f64); 5] = [
-        (SettlementKind::Hamlet, 60.0, 39.0, 48.75),
-        (SettlementKind::Village, 250.0, 137.5, 206.25),
-        (SettlementKind::Town, 1500.0, 240.0, 504.0),
-        (SettlementKind::City, 8000.0, 960.0, 2592.0),
-        (SettlementKind::Capital, 14000.0, 1540.0, 4466.0),
-    ];
-    for (kind, want_catchment_pop, want_pop_norm_b0, want_pop_norm_b1) in cases {
-        let catchment_pop =
-            civ_catchment_pop(5, 5, kind, &dens, &field, gw, gh, sea, false, map_width_km);
-        assert_close(
-            catchment_pop,
-            want_catchment_pop,
-            &format!("{kind:?} catchmentPop"),
-        );
-        let pop0 = civ_settlement_population(
-            kind,
-            5,
-            5,
+fn settlement_population_matches_the_record_in_every_case() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: all five settlement kinds, on a 10x10 all-land map with a uniform
+    // density-10 field (map_width_km=800, so `cellKm=80` and every kind's
+    // catchment radius rounds down to the minimum 1 cell -- the reference's
+    // own `_civCatchmentRadiusCells` floor -- which is exactly why the mean
+    // density stays a flat 10 for every kind and `catchmentPop` isolates the
+    // per-tier catchment-area scaling).
+    println!("case catchment pop and settlement population across all kinds");
+    {
+        // Protects: `_civCatchmentPop` and `_civSettlementPopulation`
+        // (23484-23511) for all five kinds, at `normB` 0 and 1: the per-tier
+        // catchment-area scaling and the normalisation blend. A mutation of a
+        // tier's catchment area or of the blend weights moves a row.
+        let gw = 10usize;
+        let gh = 10usize;
+        let field = vec![0.6f32; gw * gh];
+        let dens = vec![10.0f32; gw * gh];
+        let map_width_km = 800.0;
+        let sea = 0.42;
+        let cases: [(SettlementKind, f64, f64, f64); 5] = [
+            (SettlementKind::Hamlet, 60.0, 39.0, 48.75),
+            (SettlementKind::Village, 250.0, 137.5, 206.25),
+            (SettlementKind::Town, 1500.0, 240.0, 504.0),
+            (SettlementKind::City, 8000.0, 960.0, 2592.0),
+            (SettlementKind::Capital, 14000.0, 1540.0, 4466.0),
+        ];
+        for (kind, want_catchment_pop, want_pop_norm_b0, want_pop_norm_b1) in cases {
+            let catchment_pop =
+                civ_catchment_pop(5, 5, kind, &dens, &field, gw, gh, sea, false, map_width_km);
+            assert_close(
+                catchment_pop,
+                want_catchment_pop,
+                &format!("{kind:?} catchmentPop"),
+            );
+            let pop0 = civ_settlement_population(
+                kind,
+                5,
+                5,
+                &dens,
+                &field,
+                gw,
+                gh,
+                sea,
+                false,
+                map_width_km,
+                0.0,
+            );
+            assert_close(
+                pop0,
+                want_pop_norm_b0,
+                &format!("{kind:?} settlePop normB=0"),
+            );
+            let pop1 = civ_settlement_population(
+                kind,
+                5,
+                5,
+                &dens,
+                &field,
+                gw,
+                gh,
+                sea,
+                false,
+                map_width_km,
+                1.0,
+            );
+            assert_close(
+                pop1,
+                want_pop_norm_b1,
+                &format!("{kind:?} settlePop normB=1"),
+            );
+        }
+    }
+    // Protects: the NaN guard: an all-sea map with a NaN `normB` gives population 0 rather than
+    // propagating NaN.
+    // (Ruling KH, 2026-12-14: `src/timeline.rs` held a body-identical twin, `settlement_population_never_negative_and_nan_norm_b_is_treated_as_zero`,
+    // removed; this is the copy that stays, in the parity file.)
+    println!("case settlement population is zero for a nan norm b over an all sea map");
+    {
+        let gw = 3usize;
+        let gh = 3usize;
+        let field = vec![0.1f32; gw * gh];
+        let dens = vec![0.0f32; gw * gh];
+        let pop = civ_settlement_population(
+            SettlementKind::Hamlet,
+            1,
+            1,
             &dens,
             &field,
             gw,
             gh,
-            sea,
+            0.42,
             false,
-            map_width_km,
-            0.0,
+            800.0,
+            f64::NAN,
         );
-        assert_close(
-            pop0,
-            want_pop_norm_b0,
-            &format!("{kind:?} settlePop normB=0"),
-        );
-        let pop1 = civ_settlement_population(
-            kind,
-            5,
-            5,
-            &dens,
-            &field,
-            gw,
-            gh,
-            sea,
-            false,
-            map_width_km,
-            1.0,
-        );
-        assert_close(
-            pop1,
-            want_pop_norm_b1,
-            &format!("{kind:?} settlePop normB=1"),
-        );
+        assert_eq!(pop, 0.0);
     }
-}
-
-/// Protects: the NaN guard: an all-sea map with a NaN `normB` gives population 0 rather than
-/// propagating NaN.
-/// (Ruling KH, 2026-12-14: `src/timeline.rs` held a body-identical twin, `settlement_population_never_negative_and_nan_norm_b_is_treated_as_zero`,
-/// removed; this is the copy that stays, in the parity file.)
-#[test]
-fn settlement_population_is_zero_for_a_nan_norm_b_over_an_all_sea_map() {
-    let gw = 3usize;
-    let gh = 3usize;
-    let field = vec![0.1f32; gw * gh];
-    let dens = vec![0.0f32; gw * gh];
-    let pop = civ_settlement_population(
-        SettlementKind::Hamlet,
-        1,
-        1,
-        &dens,
-        &field,
-        gw,
-        gh,
-        0.42,
-        false,
-        800.0,
-        f64::NAN,
-    );
-    assert_eq!(pop, 0.0);
-}
-
-// ---------- _civTierForPopulation ----------
-
-/// Protects: the reference's own six-tier table has a `metropolis` entry above
-/// `capital` (floor 150000). This test used to stop one tier short and
-/// assert `Capital` on the last two rows -- the DOCUMENTED divergence
-/// `TIMELINE_SCOPE.md` §9 recorded while `SettlementKind` had no
-/// `Metropolis` variant. Porting `_civSelectMetropolises` (owner decision,
-/// 2026-08-20) removed that divergence, so both rows now carry the
-/// reference's own answer, re-extracted rather than hand-flipped:
-/// `golden_parity_metropolis_recovery.rs`'s
-/// `tier_for_population_matches_the_full_six_tier_reference_table` runs all
-/// thirteen boundary samples straight out of the extraction harness, and
-/// this test's two rows are two of them.
-#[test]
-fn tier_for_population_matches_the_full_reference_table_including_metropolis() {
-    // Protects: `_civTierForPopulation` (24618): the 150 / 800 / 5 000 / 30
-    // 000 floors at just below and exactly at, plus the metropolis rows at
-    // 150 000 and above. See the doc above for why the last rows were
-    // re-extracted. A mutation of a floor flips a row.
-    let cases: [(f64, SettlementKind); 9] = [
-        (0.0, SettlementKind::Hamlet),
-        (149.999, SettlementKind::Hamlet),
-        (150.0, SettlementKind::Village),
-        (799.999, SettlementKind::Village),
-        (800.0, SettlementKind::Town),
-        (4999.999, SettlementKind::Town),
-        (5000.0, SettlementKind::City),
-        (29999.999, SettlementKind::City),
-        (30000.0, SettlementKind::Capital),
-    ];
-    for (pop, want) in cases {
-        assert_eq!(civ_tier_for_population(pop), want, "pop={pop}");
-    }
-    // The reference answers "metropolis" for both of these, and so does this
-    // port now.
-    assert_eq!(
-        civ_tier_for_population(149_999.999),
-        SettlementKind::Capital
-    );
-    assert_eq!(
-        civ_tier_for_population(150_000.0),
-        SettlementKind::Metropolis
-    );
-    assert_eq!(
-        civ_tier_for_population(5_000_000.0),
-        SettlementKind::Metropolis
-    );
 }

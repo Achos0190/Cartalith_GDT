@@ -186,7 +186,7 @@ fn golden_data_is_not_vacuous() {
         "too few non-trivial shorelines"
     );
     for w in golden::WATERS {
-        assert_eq!(w.mask.len().min(w.mw * w.mh), w.mask.len().min(w.mw * w.mh));
+        assert_eq!(w.mask.len(), w.mw * w.mh, "{}: a mask of another size than its raster", w.name);
         assert!(w.mw > 0 && w.mh > 0 && w.cell_m > 0.0, "{}: degenerate raster", w.name);
     }
     let mut any_water_probe = false;

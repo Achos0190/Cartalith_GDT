@@ -32,11 +32,12 @@ fn check(name: &str, before: &[K], pairs: &[(usize, usize)], btw_bits: &[u64], a
     assert_eq!(kinds, after, "{name}: tiers");
 }
 
-/// Protects: the hub case: the star's centre carries all the betweenness (ratio 1.0, over the 0.65
-/// promote threshold) and moves up one tier, while every zero-betweenness leaf moves down one tier and the
-/// bottom tier (Hamlet) clamps instead of falling off the table.
+/// Protects how central each place is (bit for bit) and the rise and fall of its rank that follows, on twenty graphs. `check` names the graph that fails.
 #[test]
-fn star() {
+fn betweenness_and_tiers_match_the_record_on_every_graph() {
+    // Protects: the hub case: the star's centre carries all the betweenness (ratio 1.0, over the 0.65
+    // promote threshold) and moves up one tier, while every zero-betweenness leaf moves down one tier and the
+    // bottom tier (Hamlet) clamps instead of falling off the table.
     check(
         "star",
         &[K::Hamlet, K::Capital, K::City, K::Town, K::Village, K::Hamlet],
@@ -44,12 +45,8 @@ fn star() {
         &[0x3ff0000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000],
         &[K::Village, K::City, K::Town, K::Village, K::Hamlet, K::Hamlet],
     );
-}
-
-/// Protects: the promote threshold from just above: the four interior places (ratios ~0.667, 1.0, 1.0,
-/// ~0.667, the lowest just over 0.65) are all promoted, and both zero-betweenness ends are demoted.
-#[test]
-fn path() {
+    // Protects: the promote threshold from just above: the four interior places (ratios ~0.667, 1.0, 1.0,
+    // ~0.667, the lowest just over 0.65) are all promoted, and both zero-betweenness ends are demoted.
     check(
         "path",
         &[K::Town, K::Town, K::Town, K::Town, K::Town, K::Town],
@@ -57,12 +54,8 @@ fn path() {
         &[0x0000000000000000, 0x3fd999999999999a, 0x3fe3333333333333, 0x3fe3333333333333, 0x3fd999999999999a, 0x0000000000000000],
         &[K::Village, K::City, K::City, K::City, K::City, K::Village],
     );
-}
-
-/// Protects: the degenerate graph with no ways: betweenness is 0, the reference's `max(.., 1e-9)` floor
-/// keeps the ratio finite (no 0/0 NaN), and the lone Capital is demoted one tier.
-#[test]
-fn single() {
+    // Protects: the degenerate graph with no ways: betweenness is 0, the reference's `max(.., 1e-9)` floor
+    // keeps the ratio finite (no 0/0 NaN), and the lone Capital is demoted one tier.
     check(
         "single",
         &[K::Capital],
@@ -70,12 +63,8 @@ fn single() {
         &[0x0000000000000000],
         &[K::City],
     );
-}
-
-/// Protects: that a bare link gives no centrality: two joined places both have zero betweenness, so both
-/// are demoted one tier.
-#[test]
-fn pair() {
+    // Protects: that a bare link gives no centrality: two joined places both have zero betweenness, so both
+    // are demoted one tier.
     check(
         "pair",
         &[K::City, K::Village],
@@ -83,12 +72,8 @@ fn pair() {
         &[0x0000000000000000, 0x0000000000000000],
         &[K::Town, K::Hamlet],
     );
-}
-
-/// Protects: tie handling in the betweenness count: in a complete graph every shortest path is direct,
-/// so all five betweenness values are exactly 0 and all five Capitals are demoted together.
-#[test]
-fn complete5() {
+    // Protects: tie handling in the betweenness count: in a complete graph every shortest path is direct,
+    // so all five betweenness values are exactly 0 and all five Capitals are demoted together.
     check(
         "complete5",
         &[K::Capital, K::Capital, K::Capital, K::Capital, K::Capital],
@@ -96,13 +81,9 @@ fn complete5() {
         &[0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000],
         &[K::City, K::City, K::City, K::City, K::City],
     );
-}
-
-/// Protects: input hygiene and the metropolis exemption: a duplicate pair, a self pair and an
-/// out-of-range pair are ignored by the betweenness count, components do not leak into each other, and
-/// the isolated Metropolis is left alone rather than demoted.
-#[test]
-fn components() {
+    // Protects: input hygiene and the metropolis exemption: a duplicate pair, a self pair and an
+    // out-of-range pair are ignored by the betweenness count, components do not leak into each other, and
+    // the isolated Metropolis is left alone rather than demoted.
     check(
         "components",
         &[K::City, K::Town, K::Village, K::Hamlet, K::Capital, K::Town, K::Metropolis],
@@ -110,14 +91,10 @@ fn components() {
         &[0x0000000000000000, 0x0000000000000000, 0x3fc1111111111111, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000],
         &[K::Town, K::Village, K::Town, K::Hamlet, K::City, K::Village, K::Metropolis],
     );
-}
-
-/// Protects: seeded random graph 0 (8-30 places: a random spanning tree plus extra, possibly
-/// duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
-/// against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
-/// threshold shows up here.
-#[test]
-fn random0() {
+    // Protects: seeded random graph 0 (8-30 places: a random spanning tree plus extra, possibly
+    // duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
+    // against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
+    // threshold shows up here.
     check(
         "random0",
         &[K::Town, K::Village, K::Capital, K::Village, K::City, K::Town, K::Village, K::Village, K::Hamlet, K::City, K::Village, K::Hamlet, K::Town, K::City, K::Hamlet, K::Hamlet, K::Hamlet, K::City, K::Hamlet, K::Metropolis, K::City, K::Village, K::Town, K::Town, K::Capital, K::Village],
@@ -125,14 +102,10 @@ fn random0() {
         &[0x3fc5cba987654320, 0x3fdd70a3d70a3d72, 0x3fd31c71c71c71c8, 0x3fc159e26af37c05, 0x3fc0da740da740da, 0x3fa1eb851eb851eb, 0x3fa0c83fb72ea61e, 0x3fa8091a2b3c4d5e, 0x3fd11a2b3c4d5e70, 0x3fb47ae147ae147b, 0x0000000000000000, 0x3f9c71c71c71c71b, 0x3fb47ae147ae147b, 0x3fb6789abcdf0124, 0x3fb3333333333333, 0x3f9d0369d0369d03, 0x3f8b4e81b4e81b4f, 0x0000000000000000, 0x3fb7777777777777, 0x3f93a06d3a06d3a0, 0x0000000000000000, 0x0000000000000000, 0x3fa5555555555554, 0x0000000000000000, 0x3f907f6e5d4c3b2a, 0x3f9c71c71c71c71b],
         &[K::Town, K::Town, K::Capital, K::Village, K::City, K::Village, K::Hamlet, K::Village, K::Hamlet, K::City, K::Hamlet, K::Hamlet, K::Town, K::City, K::Hamlet, K::Hamlet, K::Hamlet, K::Town, K::Hamlet, K::Metropolis, K::Town, K::Hamlet, K::Town, K::Village, K::City, K::Hamlet],
     );
-}
-
-/// Protects: seeded random graph 1 (8-30 places: a random spanning tree plus extra, possibly
-/// duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
-/// against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
-/// threshold shows up here.
-#[test]
-fn random1() {
+    // Protects: seeded random graph 1 (8-30 places: a random spanning tree plus extra, possibly
+    // duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
+    // against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
+    // threshold shows up here.
     check(
         "random1",
         &[K::Capital, K::Village, K::Village, K::Capital, K::City, K::Village, K::City, K::Village, K::Town, K::Capital, K::City, K::Hamlet, K::Hamlet, K::City, K::Capital, K::Capital, K::Village, K::City, K::Capital, K::Capital],
@@ -140,14 +113,10 @@ fn random1() {
         &[0x3fc4f5853d614f58, 0x3fe08fb823ee08fc, 0x3fcc71c71c71c71c, 0x0000000000000000, 0x0000000000000000, 0x3fe2ce98b3a62cea, 0x0000000000000000, 0x3fd2b6a4ada92b6a, 0x3fbc71c71c71c71c, 0x3fc4f5853d614f58, 0x0000000000000000, 0x0000000000000000, 0x3fbaf286bca1af28, 0x3fb7f405fd017f40, 0x3fbaf286bca1af28, 0x3f91f7047dc11f70, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000],
         &[K::Capital, K::Town, K::Village, K::City, K::Town, K::Town, K::Town, K::Village, K::Town, K::Capital, K::Town, K::Hamlet, K::Hamlet, K::City, K::Capital, K::City, K::Hamlet, K::Town, K::City, K::City],
     );
-}
-
-/// Protects: seeded random graph 2 (8-30 places: a random spanning tree plus extra, possibly
-/// duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
-/// against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
-/// threshold shows up here.
-#[test]
-fn random2() {
+    // Protects: seeded random graph 2 (8-30 places: a random spanning tree plus extra, possibly
+    // duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
+    // against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
+    // threshold shows up here.
     check(
         "random2",
         &[K::Village, K::Village, K::City, K::Town, K::Town, K::City, K::City, K::Hamlet, K::City, K::Town],
@@ -155,14 +124,10 @@ fn random2() {
         &[0x3fba12f684bda12f, 0x3fd097b425ed097b, 0x3fe0e38e38e38e39, 0x3fcc71c71c71c71c, 0x0000000000000000, 0x3faa12f684bda12f, 0x3fa7b425ed097b42, 0x3fdd555555555555, 0x0000000000000000, 0x0000000000000000],
         &[K::Village, K::Village, K::Capital, K::Town, K::Village, K::City, K::City, K::Village, K::Town, K::Village],
     );
-}
-
-/// Protects: seeded random graph 3 (8-30 places: a random spanning tree plus extra, possibly
-/// duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
-/// against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
-/// threshold shows up here.
-#[test]
-fn random3() {
+    // Protects: seeded random graph 3 (8-30 places: a random spanning tree plus extra, possibly
+    // duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
+    // against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
+    // threshold shows up here.
     check(
         "random3",
         &[K::Town, K::Village, K::City, K::Capital, K::City, K::City, K::Town, K::Town, K::Hamlet, K::Village, K::City, K::Hamlet, K::Hamlet, K::City, K::Hamlet],
@@ -170,14 +135,10 @@ fn random3() {
         &[0x3fe04b04b04b04b0, 0x3fd5735735735735, 0x3fc2492492492492, 0x3fa0e10e10e10e11, 0x3fc6096096096095, 0x3f9fe1fe1fe1fe1f, 0x0000000000000000, 0x0000000000000000, 0x3fc5915915915915, 0x3f96816816816817, 0x3fc1951951951952, 0x3fab31b31b31b31b, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000],
         &[K::City, K::Town, K::City, K::City, K::City, K::Town, K::Village, K::Village, K::Hamlet, K::Hamlet, K::City, K::Hamlet, K::Hamlet, K::Town, K::Hamlet],
     );
-}
-
-/// Protects: seeded random graph 4 (8-30 places: a random spanning tree plus extra, possibly
-/// duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
-/// against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
-/// threshold shows up here.
-#[test]
-fn random4() {
+    // Protects: seeded random graph 4 (8-30 places: a random spanning tree plus extra, possibly
+    // duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
+    // against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
+    // threshold shows up here.
     check(
         "random4",
         &[K::Metropolis, K::Village, K::Village, K::Village, K::City, K::Capital, K::Capital, K::City, K::Village, K::Hamlet, K::City, K::Town, K::Town, K::Hamlet, K::City, K::City, K::City, K::Hamlet, K::Hamlet, K::Village, K::City, K::Town, K::City, K::Town, K::Village, K::Town, K::Town, K::Town],
@@ -185,14 +146,10 @@ fn random4() {
         &[0x3fc7d7a3673fef42, 0x3fbc963b2acf1eb9, 0x3fc3417ff21217a6, 0x3fb2f684bda12f68, 0x3fc40695beb14069, 0x3fb22c3f35ba781a, 0x3fb9103bae659104, 0x3f85f3264ed6b488, 0x3fbd39d39d39d39e, 0x3fa27a570dbcb5dd, 0x3fa1d839f56672d9, 0x3f9756cac201756d, 0x3fc321dcc877321d, 0x3fb78ece423978ee, 0x3fbac8c8fe5701e3, 0x3f9564e4872c00f9, 0x3f7908acfc96e5e0, 0x3fa7250088ec1cfb, 0x3fbe8c6d847976fe, 0x3fb2152152152152, 0x3fa123bce679123c, 0x0000000000000000, 0x3f98018018018017, 0x3f9eec997441eec9, 0x3f73e26d8f24cc60, 0x0000000000000000, 0x3fb7f216d593463d, 0x3fa30f69da2bdba0],
         &[K::Metropolis, K::Village, K::Town, K::Village, K::Capital, K::Capital, K::Capital, K::Town, K::Village, K::Hamlet, K::City, K::Town, K::City, K::Hamlet, K::City, K::City, K::Town, K::Hamlet, K::Hamlet, K::Village, K::City, K::Village, K::City, K::Town, K::Hamlet, K::Village, K::Town, K::Town],
     );
-}
-
-/// Protects: seeded random graph 5 (8-30 places: a random spanning tree plus extra, possibly
-/// duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
-/// against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
-/// threshold shows up here.
-#[test]
-fn random5() {
+    // Protects: seeded random graph 5 (8-30 places: a random spanning tree plus extra, possibly
+    // duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
+    // against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
+    // threshold shows up here.
     check(
         "random5",
         &[K::Town, K::Capital, K::Town, K::City, K::Hamlet, K::Capital, K::Capital, K::Capital, K::Town, K::Metropolis, K::Village, K::Hamlet, K::Town, K::Hamlet, K::Capital, K::Capital, K::Metropolis, K::Capital, K::Hamlet, K::City, K::Capital, K::City, K::Town, K::Hamlet, K::Capital, K::Village, K::Town, K::City],
@@ -200,14 +157,10 @@ fn random5() {
         &[0x3fe1526a7bfd1527, 0x3fe8578578578578, 0x3fd526a7bfd1526a, 0x3fc2992992992993, 0x3fcafc5a7051afc6, 0x3fb2f684bda12f68, 0x3fd7e2d3828d7e2d, 0x3fb2f684bda12f68, 0x3fd1811811811812, 0x0000000000000000, 0x3fb2f684bda12f68, 0x0000000000000000, 0x3fc2992992992993, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x3fb2f684bda12f68, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000],
         &[K::City, K::Capital, K::Town, K::City, K::Hamlet, K::Capital, K::Capital, K::Capital, K::Town, K::Metropolis, K::Village, K::Hamlet, K::Town, K::Hamlet, K::City, K::City, K::Metropolis, K::City, K::Hamlet, K::Town, K::City, K::Town, K::Town, K::Hamlet, K::City, K::Hamlet, K::Village, K::Town],
     );
-}
-
-/// Protects: seeded random graph 6 (8-30 places: a random spanning tree plus extra, possibly
-/// duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
-/// against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
-/// threshold shows up here.
-#[test]
-fn random6() {
+    // Protects: seeded random graph 6 (8-30 places: a random spanning tree plus extra, possibly
+    // duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
+    // against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
+    // threshold shows up here.
     check(
         "random6",
         &[K::Hamlet, K::Metropolis, K::City, K::Town, K::Hamlet, K::Capital, K::Village, K::Town, K::Hamlet],
@@ -215,14 +168,10 @@ fn random6() {
         &[0x3fd9249249249249, 0x3fd9249249249249, 0x0000000000000000, 0x0000000000000000, 0x3fd4924924924925, 0x0000000000000000, 0x0000000000000000, 0x3fd4924924924925, 0x0000000000000000],
         &[K::Village, K::Metropolis, K::Town, K::Village, K::Village, K::City, K::Hamlet, K::City, K::Hamlet],
     );
-}
-
-/// Protects: seeded random graph 7 (8-30 places: a random spanning tree plus extra, possibly
-/// duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
-/// against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
-/// threshold shows up here.
-#[test]
-fn random7() {
+    // Protects: seeded random graph 7 (8-30 places: a random spanning tree plus extra, possibly
+    // duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
+    // against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
+    // threshold shows up here.
     check(
         "random7",
         &[K::Capital, K::Hamlet, K::Town, K::Hamlet, K::City, K::Town, K::Town, K::Town, K::City],
@@ -230,14 +179,10 @@ fn random7() {
         &[0x3fcdb6db6db6db6e, 0x3fd4924924924925, 0x3fcdb6db6db6db6e, 0x3fdb6db6db6db6db, 0x0000000000000000, 0x0000000000000000, 0x3fd0000000000000, 0x0000000000000000, 0x0000000000000000],
         &[K::Capital, K::Village, K::Town, K::Village, K::Town, K::Village, K::Town, K::Village, K::Town],
     );
-}
-
-/// Protects: seeded random graph 8 (8-30 places: a random spanning tree plus extra, possibly
-/// duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
-/// against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
-/// threshold shows up here.
-#[test]
-fn random8() {
+    // Protects: seeded random graph 8 (8-30 places: a random spanning tree plus extra, possibly
+    // duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
+    // against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
+    // threshold shows up here.
     check(
         "random8",
         &[K::Town, K::Capital, K::Village, K::Hamlet, K::Hamlet, K::Capital, K::Capital, K::Town, K::Metropolis, K::Hamlet, K::Hamlet, K::Metropolis, K::Hamlet, K::Town, K::Village, K::Hamlet],
@@ -245,14 +190,10 @@ fn random8() {
         &[0x3fc9659659659659, 0x3fc4ed4ed4ed4ed4, 0x3fd3193193193192, 0x3fceadeadeadeade, 0x0000000000000000, 0x3fc27d27d27d27d2, 0x3faad1ad1ad1ad1b, 0x3fc41d41d41d41d4, 0x3f96c16c16c16c16, 0x0000000000000000, 0x3fa9319319319318, 0x3f73813813813814, 0x3f9ba1ba1ba1ba1b, 0x0000000000000000, 0x3fb2492492492492, 0x3f9d41d41d41d41d],
         &[K::City, K::Capital, K::Town, K::Village, K::Hamlet, K::Capital, K::Capital, K::Town, K::Metropolis, K::Hamlet, K::Hamlet, K::Metropolis, K::Hamlet, K::Village, K::Village, K::Hamlet],
     );
-}
-
-/// Protects: seeded random graph 9 (8-30 places: a random spanning tree plus extra, possibly
-/// duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
-/// against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
-/// threshold shows up here.
-#[test]
-fn random9() {
+    // Protects: seeded random graph 9 (8-30 places: a random spanning tree plus extra, possibly
+    // duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
+    // against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
+    // threshold shows up here.
     check(
         "random9",
         &[K::Hamlet, K::Hamlet, K::City, K::Capital, K::Town, K::Town, K::City, K::City, K::Village, K::Capital, K::Town, K::Town, K::Hamlet, K::Capital, K::Capital, K::Town, K::Town, K::City, K::Village, K::Town, K::City, K::Capital, K::City, K::Town, K::City, K::Capital, K::Village],
@@ -260,14 +201,10 @@ fn random9() {
         &[0x3fc1b91b91b91b92, 0x3fe025cf29bf68c3, 0x3fdeb851eb851eb8, 0x3fc3b13b13b13b14, 0x3fc08aa243bdd577, 0x3fd967300c9a6340, 0x3fcbf68c359025cf, 0x3fcb2ce601934c68, 0x3fca633fcd967301, 0x3fb3b13b13b13b14, 0x0000000000000000, 0x3fc3b13b13b13b14, 0x3fc0ef755dbc422b, 0x0000000000000000, 0x3fac5b5f4f8e9283, 0x0000000000000000, 0x3fc025cf29bf68c3, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x3f7934c67f9b2ce6, 0x3f82e794dfb461ad, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x0000000000000000, 0x3fb1544877baaede],
         &[K::Hamlet, K::Village, K::Capital, K::Capital, K::Town, K::City, K::City, K::City, K::Village, K::Capital, K::Village, K::Town, K::Hamlet, K::City, K::Capital, K::Village, K::Town, K::Town, K::Hamlet, K::Village, K::Town, K::City, K::Town, K::Village, K::Town, K::City, K::Village],
     );
-}
-
-/// Protects: seeded random graph 10 (8-30 places: a random spanning tree plus extra, possibly
-/// duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
-/// against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
-/// threshold shows up here.
-#[test]
-fn random10() {
+    // Protects: seeded random graph 10 (8-30 places: a random spanning tree plus extra, possibly
+    // duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
+    // against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
+    // threshold shows up here.
     check(
         "random10",
         &[K::City, K::Village, K::City, K::Capital, K::Hamlet, K::Hamlet, K::Hamlet, K::Village, K::Capital, K::Capital, K::Capital, K::Hamlet, K::Hamlet, K::Capital, K::Capital, K::Town, K::Town, K::City, K::Hamlet, K::Metropolis, K::City, K::City, K::Hamlet, K::City, K::Hamlet, K::City, K::Hamlet, K::Capital],
@@ -275,14 +212,10 @@ fn random10() {
         &[0x3fca87a87a87a879, 0x3fc9315a3214e86a, 0x0000000000000000, 0x3fba4e16a886fa36, 0x3fb90a74357c3b54, 0x3fc1222e94b06778, 0x3f8e25708fec8d04, 0x3fa1049e82cbbaf4, 0x3fcf78a234cdf78b, 0x3fc8818818818817, 0x3fc860db630b860f, 0x0000000000000000, 0x3fca58fae503a590, 0x0000000000000000, 0x3fa42db4a2669831, 0x3f8836d8c2e1836e, 0x3f9e25708fec8d01, 0x0000000000000000, 0x0000000000000000, 0x3fb42a97fed542a8, 0x3fa79507895c23fa, 0x3fb84ca13bdada1f, 0x3fa7ec296d417ec2, 0x3fa049e82cbbaf49, 0x3f884fbddf6c2fa6, 0x0000000000000000, 0x3f8c338a5517188f, 0x3fa4e86af876a3dc],
         &[K::Capital, K::Town, K::Town, K::Capital, K::Hamlet, K::Hamlet, K::Hamlet, K::Village, K::Capital, K::Capital, K::Capital, K::Hamlet, K::Village, K::City, K::Capital, K::Village, K::Town, K::Town, K::Hamlet, K::Metropolis, K::City, K::City, K::Hamlet, K::City, K::Hamlet, K::Town, K::Hamlet, K::Capital],
     );
-}
-
-/// Protects: seeded random graph 11 (8-30 places: a random spanning tree plus extra, possibly
-/// duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
-/// against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
-/// threshold shows up here.
-#[test]
-fn random11() {
+    // Protects: seeded random graph 11 (8-30 places: a random spanning tree plus extra, possibly
+    // duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
+    // against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
+    // threshold shows up here.
     check(
         "random11",
         &[K::Town, K::Village, K::Town, K::Hamlet, K::Hamlet, K::Hamlet, K::Hamlet, K::Village, K::City],
@@ -290,14 +223,10 @@ fn random11() {
         &[0x3fe1b6db6db6db6e, 0x3fc2492492492492, 0x3fd0000000000000, 0x0000000000000000, 0x3fa2492492492492, 0x3fb6db6db6db6db7, 0x3fa2492492492492, 0x3fa2492492492492, 0x3fb2492492492492],
         &[K::City, K::Village, K::Town, K::Hamlet, K::Hamlet, K::Hamlet, K::Hamlet, K::Hamlet, K::City],
     );
-}
-
-/// Protects: seeded random graph 12 (8-30 places: a random spanning tree plus extra, possibly
-/// duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
-/// against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
-/// threshold shows up here.
-#[test]
-fn random12() {
+    // Protects: seeded random graph 12 (8-30 places: a random spanning tree plus extra, possibly
+    // duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
+    // against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
+    // threshold shows up here.
     check(
         "random12",
         &[K::Hamlet, K::Hamlet, K::Town, K::Town, K::Hamlet, K::Village, K::Capital, K::Capital, K::City, K::Village, K::Hamlet, K::Town, K::Capital, K::Hamlet, K::Village, K::Capital, K::Town, K::Metropolis, K::Capital, K::Village, K::Capital, K::Village, K::City, K::City, K::City, K::Town, K::City, K::Capital, K::Village],
@@ -305,14 +234,10 @@ fn random12() {
         &[0x3fb32da090e47bff, 0x3fcf12acc3db23f8, 0x3fa0cd17a77d2d53, 0x3fbfc63546e2a70c, 0x3faffd1c438b5525, 0x3fb3d220b043e7cd, 0x3f8ef90c028744e6, 0x3fb2df206683054f, 0x3fb3ed0747a69836, 0x3fa9afc0e9180cc3, 0x3fa0319acdd2ca36, 0x3fbe28a6f1602fbf, 0x3fb2ea68e4dcdd62, 0x3fa686878fc0c5dd, 0x3f91282ef4b667d8, 0x3fa0a6fa2e9ed9ad, 0x3fa43a2730abee4d, 0x3fa546bf6d519570, 0x0000000000000000, 0x3f9a69a69a69a69a, 0x3f7a2fdbe14c4da9, 0x3fc335ad4272a112, 0x3fad3c0ca4587e6b, 0x3f9195fcee07c40b, 0x3fb5a38f0c3df8b3, 0x3f82b12b12b12b12, 0x3f84c4da868bf6f8, 0x3fb32de7045d4f50, 0x3fb18bdfda6f6e13],
         &[K::Hamlet, K::Village, K::Town, K::Town, K::Hamlet, K::Village, K::City, K::Capital, K::City, K::Village, K::Hamlet, K::Town, K::Capital, K::Hamlet, K::Hamlet, K::Capital, K::Town, K::Metropolis, K::City, K::Village, K::City, K::Village, K::City, K::Town, K::City, K::Village, K::Town, K::Capital, K::Village],
     );
-}
-
-/// Protects: seeded random graph 13 (8-30 places: a random spanning tree plus extra, possibly
-/// duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
-/// against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
-/// threshold shows up here.
-#[test]
-fn random13() {
+    // Protects: seeded random graph 13 (8-30 places: a random spanning tree plus extra, possibly
+    // duplicate or self, edges, shuffled): betweenness is compared bit for bit and tiers exactly
+    // against the reference's own run, so a changed accumulation order or a moved 0.65/0.08
+    // threshold shows up here.
     check(
         "random13",
         &[K::Town, K::City, K::Town, K::Village, K::Hamlet, K::Village, K::Town, K::Capital],
@@ -321,3 +246,4 @@ fn random13() {
         &[K::Town, K::City, K::Village, K::Town, K::Hamlet, K::Hamlet, K::Town, K::City],
     );
 }
+

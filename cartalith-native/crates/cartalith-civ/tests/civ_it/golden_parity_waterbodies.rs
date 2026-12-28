@@ -49,13 +49,8 @@
 //! actual output, not merely copied from history on the assumption it
 //! would still match.
 
-// RV-1 (Ruling BD): this suite proves parity on the reference's world; see
-// `pre_rv1_world.rs` for why the carve's six arrays are pinned back to it.
-/// Shared engine-test fixture that pins the carve's six arrays back to the
-/// pre-RV1 (reference) world (RV-1, Ruling BD), so classification runs on the
-/// world the reference capture saw.
-/// Must never: be skipped; the `sea_level` assert in each test depends on it.
-// Ruling KH (test trim): `pre_rv1_world` is compiled once, in this binary's main.rs, from `pre_rv1_world.rs`.
+// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what they are and where the
+// numbers come from). Compiled once, in this binary's main.rs (Ruling KH).
 use crate::pre_rv1_world;
 
 /// Asserts two `f32` rasters have equal length and agree within `ATOL + RTOL
@@ -80,23 +75,36 @@ fn assert_close(actual: &[f32], expected: &[f32], label: &str) {
     }
 }
 
-/// Protects: `buildWaterBodies` (reference 5753) on a bounded 14 x 11 region: classification
-/// bit-exact (79 land, 75 ocean, no lakes) and the continuous `fill_level` raster. A case with no
-/// pooled lakes still pins that the priority flood runs and finds nothing to pool. Untouched by
-/// Rulings Q and T (module doc), so this one is the reference's own output. Red means the
-/// ocean/lake split or the fill moved. case 0: region: gw=14 gh=11 seed=24601 world=false. No
-/// above-sea pooled lakes form in this configuration -- classification is 0/1 only (79 land, 75
-/// ocean), which is itself a real, useful case: the priority-flood machinery runs and correctly
-/// finds nothing to pool.
+/// Protects ocean, lake and land of every cell, and the lake levels, of the two frozen worlds.
 #[test]
-fn water_bodies_case_0_region() {
-    let expected_classification: Vec<u8> = vec![
+fn water_bodies_match_the_record_on_both_worlds() {
+    // `name` is printed first: on a failure the last one printed is the case that failed.
+    let case = |name: &str, expected_classification: Vec<u8>, expected_fill: Vec<f32>, gw, gh, seed, world| {
+        println!("case {name}");
+        let (_, ws) = pre_rv1_world::saved(gw, gh, seed, world);
+
+        let wb = cartalith_civ::build_water_bodies(&ws.field, gw, gh, ws.sea_level, world, Some(&ws.rainfall));
+
+        assert_eq!(wb.classification, expected_classification, "classification");
+        assert_close(&wb.fill_level, &expected_fill, "fill_level");
+    };
+    // Protects: `buildWaterBodies` (reference 5753) on a bounded 14 x 11 region: classification
+    // bit-exact (79 land, 75 ocean, no lakes) and the continuous `fill_level` raster. A case with no
+    // pooled lakes still pins that the priority flood runs and finds nothing to pool. Untouched by
+    // Rulings Q and T (module doc), so this one is the reference's own output. Red means the
+    // ocean/lake split or the fill moved. case 0: region: gw=14 gh=11 seed=24601 world=false. No
+    // above-sea pooled lakes form in this configuration -- classification is 0/1 only (79 land, 75
+    // ocean), which is itself a real, useful case: the priority-flood machinery runs and correctly
+    // finds nothing to pool.
+    case(
+        "region",
+        vec![
         0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0,
         0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0,
         0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1,
         1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    ];
-    let expected_fill: Vec<f32> = vec![
+    ],
+        vec![
         0.8640562295913696f32, 0.7786418199539185f32, 0.6850417256355286f32, 0.6560115814208984f32, 0.6181289553642273f32, 0.4768886864185333f32,
         0.4512621760368347f32, 0.4579582214355469f32, 0.455786794424057f32, 0.38202551007270813f32, 0.34962502121925354f32, 0.33881452679634094f32,
         0.3697913885116577f32, 0.3857390284538269f32, 0.850577175617218f32, 0.7163345813751221f32, 0.6448685526847839f32, 0.6420062184333801f32,
@@ -123,44 +131,32 @@ fn water_bodies_case_0_region() {
         0.12487001717090607f32, 0.005248506087809801f32, 0.7472889423370361f32, 0.6620296239852905f32, 0.5572002530097961f32, 0.5241872668266296f32,
         0.38885411620140076f32, 0.37194257974624634f32, 0.3441046476364136f32, 0.2798146903514862f32, 0.33529844880104065f32, 0.20280706882476807f32,
         0.2382887601852417f32, 0.18706771731376648f32, 0.12252187728881836f32, 0.005232839845120907f32,
-    ];
-
-    let mut p = cartalith_engine::WorldParams::defaults(14, 11, 24601);
-    p.world = false;
-    p.climate.w_iters = 12;
-    let mut ws = cartalith_engine::generate_terrain(&p);
-    pre_rv1_world::pin(&mut ws, p.gw, p.gh, p.tect.seed, p.world);
-    assert!((ws.sea_level - 0.42f64).abs() < 1e-9, "sea_level mismatch, harness assumption broken");
-
-    let wb = cartalith_civ::build_water_bodies(&ws.field, 14, 11, ws.sea_level, false, Some(&ws.rainfall));
-
-    assert_eq!(wb.classification, expected_classification, "classification");
-    assert_close(&wb.fill_level, &expected_fill, "fill_level");
-}
-
-/// Protects: the classification (127 land, 13 ocean, 52 lake) and `fill_level` on a wrapped 16 x 12
-/// world. This pins Ruling T: a `world=true` map keeps the reference's size-primary ocean/lake
-/// rule, not Ruling Q's topology-primary one (module doc). Red means the wrapped-map branch of the
-/// water-body rule changed, which also moves the placement, biome, resource and road fixtures that
-/// read it. case 1: world_wrap: gw=16 gh=12 seed=314159 world=true. RE-BASELINED AGAIN 2026-09-21
-/// (Ruling T, see this file's own header) -- reverted to its PRE-Ruling-Q values: 127 land, 13
-/// ocean, 52 lake, matching this exact literal before commit cc834d2 (`git show
-/// c6de2a2:crates/cartalith-civ/tests/civ_it/golden_parity_waterbodies.rs`). Ruling T special-cases
-/// `world=true` back to the reference's original size-primary rule (X has no real edge on a wrapped
-/// map, so Ruling Q's boundary-touching argument does not apply here), so this fixture's own
-/// `build_water_bodies` call now runs the identical pre-Ruling-Q code path again and reproduces its
-/// identical output -- re-run and confirmed against this crate's own actual current output, not
-/// pasted from memory of the old file.
-#[test]
-fn water_bodies_case_1_world_wrap() {
-    let expected_classification: Vec<u8> = vec![
+    ],
+        14, 11, 24601, false,
+    );
+    // Protects: the classification (127 land, 13 ocean, 52 lake) and `fill_level` on a wrapped 16 x 12
+    // world. This pins Ruling T: a `world=true` map keeps the reference's size-primary ocean/lake
+    // rule, not Ruling Q's topology-primary one (module doc). Red means the wrapped-map branch of the
+    // water-body rule changed, which also moves the placement, biome, resource and road fixtures that
+    // read it. case 1: world_wrap: gw=16 gh=12 seed=314159 world=true. RE-BASELINED AGAIN 2026-09-21
+    // (Ruling T, see this file's own header) -- reverted to its PRE-Ruling-Q values: 127 land, 13
+    // ocean, 52 lake, matching this exact literal before commit cc834d2 (`git show
+    // c6de2a2:crates/cartalith-civ/tests/civ_it/golden_parity_waterbodies.rs`). Ruling T special-cases
+    // `world=true` back to the reference's original size-primary rule (X has no real edge on a wrapped
+    // map, so Ruling Q's boundary-touching argument does not apply here), so this fixture's own
+    // `build_water_bodies` call now runs the identical pre-Ruling-Q code path again and reproduces its
+    // identical output -- re-run and confirmed against this crate's own actual current output, not
+    // pasted from memory of the old file.
+    case(
+        "wrapped world",
+        vec![
         2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 2, 0, 0, 0, 0, 2, 0,
         0, 0, 0, 2, 2, 0, 2, 2, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 2, 2, 0, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 1,
         0, 1, 0, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 1, 1, 1, 1, 0, 0, 2, 2, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 0, 2, 0, 2, 0, 0, 2, 2, 0, 0, 0,
         0, 0, 0, 1, 1, 0, 0, 0, 2, 0, 0, 2, 2, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 2, 2, 0, 2, 2, 2, 0,
         0, 0, 2, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 0, 0, 0,
-    ];
-    let expected_fill: Vec<f32> = vec![
+    ],
+        vec![
         0.24780429899692535f32, 0.2490912228822708f32, 0.678697407245636f32, 0.7500452399253845f32, 0.6631426811218262f32, 0.5706902742385864f32,
         0.5540948510169983f32, 0.6184535622596741f32, 0.5798957943916321f32, 0.4886443614959717f32, 0.5160454511642456f32, 0.44300875067710876f32,
         0.429338663816452f32, 0.43521448969841003f32, 0.5797481536865234f32, 0.517819344997406f32, 0.460106760263443f32, 0.2490922212600708f32,
@@ -193,17 +189,8 @@ fn water_bodies_case_1_world_wrap() {
         0.3975178599357605f32, 0.44830694794654846f32, 0.7278714776039124f32, 0.7826177477836609f32, 0.3519030809402466f32, 0.5308783054351807f32,
         0.4306774437427521f32, 0.4202764630317688f32, 0.447693407535553f32, 0.5603107810020447f32, 0.670928955078125f32, 0.31099510192871094f32,
         0.254678338766098f32, 0.32745879888534546f32, 0.39751482009887695f32, 0.7357265949249268f32, 0.5704076290130615f32, 0.5211255550384521f32,
-    ];
-
-    let mut p = cartalith_engine::WorldParams::defaults(16, 12, 314159);
-    p.world = true;
-    p.climate.w_iters = 12;
-    let mut ws = cartalith_engine::generate_terrain(&p);
-    pre_rv1_world::pin(&mut ws, p.gw, p.gh, p.tect.seed, p.world);
-    assert!((ws.sea_level - 0.42f64).abs() < 1e-9, "sea_level mismatch, harness assumption broken");
-
-    let wb = cartalith_civ::build_water_bodies(&ws.field, 16, 12, ws.sea_level, true, Some(&ws.rainfall));
-
-    assert_eq!(wb.classification, expected_classification, "classification");
-    assert_close(&wb.fill_level, &expected_fill, "fill_level");
+    ],
+        16, 12, 314159, true,
+    );
 }
+

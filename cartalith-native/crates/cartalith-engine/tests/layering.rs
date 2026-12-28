@@ -1233,7 +1233,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 813 + 6: R1.5 SW-1, a world records how its volcanoes were stamped: its line.
     // + 3: R1.5 C-8 (as `lib.rs`).
     // +6: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): its line.
-    ("world_digest.rs", 828),
+    // 828 + 59: RR-4 (REFACTOR_PLAN.md, Ruling LE): the record of the civilisation layer at the app's settings, a test. It calls
+    // `compute_civilisation`, which only this crate sees; it moves with it (T5).
+    ("world_digest.rs", 887),
     ("world_summary.rs", 129),
     // + 1: R1.5 C-8 (as `lib.rs`).
     ("zero_factions_tests.rs", 370),
