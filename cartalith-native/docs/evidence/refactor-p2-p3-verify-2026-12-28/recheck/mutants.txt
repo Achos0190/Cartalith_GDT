@@ -1,0 +1,8 @@
+control              exit 0  561s  GT-export b068ddb301d8e8a7 aff8e4ee53fe0682 unchanged  GT-lod 63f56503fe5b8124 unchanged
+painted_river        exit 0   65s  GT-export 09f68b054369aae1 ddc3b31ce47e36fe MOVED  GT-lod 68df26438d6e36aa MOVED
+multi_sun            exit 0   82s  GT-export c48e45ca95132b55 337d99202abb167a MOVED  GT-lod 6c00c3d97c9d06a3 MOVED
+acid_tint_half       exit 0   90s  GT-export c394f9c873e9b9c0 4890238fd101419d MOVED  GT-lod 63f56503fe5b8124 unchanged
+valley_fill          exit 0  127s  GT-export 827dc6ddea983167 c671d12f9c77daf1 MOVED  GT-lod 659392885c9a4a92 MOVED
+coast_edge           exit 0  136s  GT-export 297f94b8b7dd5c4d 5d9977ed485ef8e6 MOVED  GT-lod 63f56503fe5b8124 unchanged
+river_bank_post      exit 0   92s  GT-export 83d6b96097282289 88fb0c56bc9ad151 MOVED  GT-lod 63f56503fe5b8124 unchanged
+tile_local_contrast  exit 0   97s  GT-export b068ddb301d8e8a7 aff8e4ee53fe0682 unchanged  GT-lod 63f56503fe5b8124 unchanged

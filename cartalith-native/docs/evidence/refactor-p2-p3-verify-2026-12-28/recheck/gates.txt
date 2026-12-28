@@ -1,0 +1,10 @@
+GATE_CHECK gate=export commit=f7538c288380aecf4bc2d1bad3e1d8a32e358410 dirty=2
+EXPORT digest-of-digests b068ddb301d8e8a7 over 15 artifacts
+EXPORT digest-of-digests aff8e4ee53fe0682 over 15 artifacts (young volcano world)
+GATE_CHECK gate=info commit=f7538c288380aecf4bc2d1bad3e1d8a32e358410 dirty=2
+INFO digest-of-digests 6a1dcb2133c099f2 over 96 tiles (levels [3, 5, 7])
+INFO digest-of-digests 48d99273bbd7034f over 96 tiles (levels [3, 5, 7]) (young volcano world)
+GATE_CHECK gate=lod commit=f7538c288380aecf4bc2d1bad3e1d8a32e358410 dirty=2
+BENCH digest-of-digests 63f56503fe5b8124
+BENCH digest-of-digests 63f56503fe5b8124
+BENCH digest-of-digests 63f56503fe5b8124

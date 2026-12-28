@@ -1,0 +1,5 @@
+viewerframe_desktop: ERROR(exit 2) exit=2 wall=0s frames=0 script_errors=0 fails=0 dll=3fcc2875370f
+recorded 3fcc2875370f  on disk at launch 5412c21fb099  equal: False
+
+two builds of one identical cdylib source (scratch crate, MSVC debug): before clean, after clean rebuild
+8d6bef7e276099e7  8548163c4412f26b

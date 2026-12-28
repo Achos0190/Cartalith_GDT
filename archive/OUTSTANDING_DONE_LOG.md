@@ -861,6 +861,16 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-test-consolidation-2026-12-28/`). What waits for the file split and RR-4 stands in their rows of `REFACTOR_PLAN.md` (T3-f, RR-4). The row read:
     > - **Test consolidation, second round, once `r1.5-volcano-groups` has landed:** `volcano_appearance.rs` into `render_it` (61 second runs, about 33 s of compiling), `rules_it` into `engine_it`, and at most 63 near twins in the files that branch changes (`cartalith-civ/src/lib.rs` 33); perhaps a third of those are one rule. What is left after that waits for T1, T3 to T5 and RR-4. `refactor-r1.5-test-consolidation-2026-12-28/README.md`, section 6.
 
+## 2026-12-28 (refactor RR: the proof tool P-2, branch `rr-p2-p3-gates`)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-p2-p3-2026-12-28/`). The text taken out of the RR row read:
+    > L-08 with the clippy warnings
+
+## 2026-12-28 (refactor RR: the proof tool P-3, branch `rr-p2-p3-gates`)
+
+- **Closed** (what is built and the evidence: as P-2's above). The text taken out of the RR row read:
+    > the gate repairs
+
 ## 2026-12-28 (refactor R1.5, gui-small4: the Journeys door scrolls, pack symbols stop at the map's edge)
 
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small4-2026-12-28/`):

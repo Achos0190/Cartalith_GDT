@@ -1,0 +1,4 @@
+delta fan widths                     exit 0 g=f252c38ed5104e29 y=de412bd8878352fb p=fbe556565705f700 l=2f0951aad60bea4d moved [gypl] needs [gypl] ok
+planet latitude                      exit 0 g=f6dac009c2e44602 y=0ef0dc37d036bde2 p=eccb403fc6271984 l=f72db26beecb638a moved [pl] needs [p] ok
+planet wrap (the relief's east-west neighbours) exit 0 g=f6dac009c2e44602 y=0ef0dc37d036bde2 p=8381d8e2cb8e110a l=cc9cbd4d43d24963 moved [p] needs [p] ok
+exit 0

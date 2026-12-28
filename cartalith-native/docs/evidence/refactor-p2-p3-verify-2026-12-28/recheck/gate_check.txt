@@ -1,0 +1,27 @@
+== crash: the record's own log plus a binary that died
+  export itself=0 + crash=1
+  info   itself=0 + crash=1
+  layer  itself=0 + crash=1
+  par    itself=0 + crash=1
+  layer record, run = par log: 1  run = the two-crate test log: 1
+== bench and time
+  bench record, bench run: 0
+  time run that is a region800 bench log, record a world40k log: (1, "gate_check time: FAIL  GT-time needs SNAP_WORLD=world40k, the run's CONFIG names {'region800'}")
+  bench run that is a world40k log, record region800: (1, "gate_check bench: FAIL  the run's world is {'world40k'}, the record's {'region800'}")
+  time: R0's own record (names no world) against itself: (1, "gate_check time: FAIL  GT-time needs SNAP_WORLD=world40k, the run's CONFIG names {None}")
+== old log (judge, against the real tree)
+  three days old: 1
+  the same old content copied just now (commit in its header: 5f6c6860e ): 0
+  header naming another commit: 0
+== run, with a stand-in command
+  full output, exit 0: 0
+  full output, exit 101: 1
+  prints nothing, exit 0: 1
+  prints nothing, exit 1: 1
+  no such program: 1
+  two commands, the second fails: 1
+== command line
+REFUSED: the run would overwrite the record
+  run onto the record: 2
+REFUSED: gate 'lint' has no entry: its comparison is the compact list of clippy diagnostics (P-1/RR-1), which refuses its own empty input
+  lint: 2

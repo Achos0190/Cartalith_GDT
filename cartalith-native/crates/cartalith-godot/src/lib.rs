@@ -21166,7 +21166,7 @@ impl WorldGen {
             &wk,
             self.gw as usize,
             self.gh as usize,
-            env!("CARGO_PKG_VERSION"),
+            cartalith_engine::APP_VERSION,
             0,
             params,
             gzip,
@@ -21497,7 +21497,7 @@ impl WorldGen {
             tile_size: self.bake.tile_size,
             amplify: &amplify,
             visual,
-            version: env!("CARGO_PKG_VERSION"),
+            version: cartalith_engine::APP_VERSION,
         };
         let t0 = std::time::Instant::now();
         let report = if max_z >= 0 {
