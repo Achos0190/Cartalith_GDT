@@ -3603,6 +3603,14 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     share the height their kind may reach.
 72. **Satellite relief's grey deep sea is fine as it is** (owner, 2026-12-27). On island maps whose sea was one flat dark shade the deep
     sea turns grey with item 67, as that style draws the deep sea of every ordinary map.
+73. **The volcanoes, craters and sea floor go into the working branch** (owner, 2026-12-28, on the before/after sheet of
+   `refactor-r1.5-volcano-golive-verify-2026-12-28/`: *"Yes, looks good"*), with young volcanoes standing in old
+   collapsed craters instead of being cut open by them.
+74. **The clean-up of the code may start by itself** once item 73 is merged and the new reference values are recorded
+   (owner, 2026-12-28: *"Yes, start"*). The small open choices take the plan's own defaults (OG-12): both layering tests
+   stay, T6 as approved, `WorldParams::defaults` stays. This ends the "Wait" of 2026-12-23.
+75. **Phone, CIVIL panel: the Journeys button scrolls along with the list** (owner, 2026-12-28); the panel keeps its height.
+76. **Asset-pack symbols are cut off at the map frame** (owner, 2026-12-28: *"Yes, cut them off"*).
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 

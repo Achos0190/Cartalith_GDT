@@ -1125,7 +1125,7 @@ Every step also follows Ruling BK annotation for new and changed code, and runs 
 | OG-11 | after the duplicate audit and its Fable review (Ruling LC items 15 and 16) | each near-duplicate: what differs, which behaviour Fable judges right and why | **answered** (item 18): OG-11a to OG-11d, S-02 in FX-13, S-03 to S-05, X-08 in FU-01, L-08 in RR-1; the rest stay (D-9) |
 | OG-8 | RX-06 | `sea0` and `sea_for_scale` against the final sea level | **answered by the measurement:** within 0.05 %, no change |
 | OG-9 | FX-15d | `_simplify_keep` differs from its Rust candidate | the GDScript stays. Equal on Windows; open for Android arm64, and answered by the device run before T6 switches the paint tool |
-| OG-12 | before R2 | three points of PREP-F §9 that Ruling LC item 50 does not answer: one layering test instead of two (T9); parking the auto-populate and document-map half of T6; `WorldParams::defaults` staying as the constructor under `params::defaults`, against the wording of Ruling LE | both tests stay; T6 as approved; it stays, because the app's own settings are built on it |
+| OG-12 | before R2 | three points of PREP-F §9 that Ruling LC item 50 does not answer: one layering test instead of two (T9); parking the auto-populate and document-map half of T6; `WorldParams::defaults` staying as the constructor under `params::defaults`, against the wording of Ruling LE | both tests stay; T6 as approved; it stays, because the app's own settings are built on it. **Taken as they stand (Ruling LC item 74)** |
 | — | each phase | the owner's go (memory: refactor planning order). **RR and R2: after the last world change is live** (Ruling LC item 50) | wait |
 
 ---
