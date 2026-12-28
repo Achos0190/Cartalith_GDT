@@ -9,6 +9,7 @@ extends Node
 ##   ... -- --leg crossclass --vp 1600x1000 --steps tablet:1800x1000,phone:880x1564,tablet:1800x1000 --density 1
 ##         --out <file>     (S4.3: remount across classes; the final dump must equal a cold boot's)
 ##   ... -- --leg carry --force-touch --vp 1800x1000 --density 1          (S4.3: each carried state item round-trips)
+##   ... -- --leg carry --vp 1600x700 --density 1                          (the desktop half: 700 high, so its dock scrolls)
 ##   ... -- --leg live --force-touch --vp 1800x1000 --density 1 --out <prefix> [--trips N] [--window]
 ##         (S4.4: the REAL swap. Resizes through the resize path, `--window` through `DisplayServer.window_set_size()`,
 ##         across the 900 dp line with hysteresis; a window open makes the swap wait with a reason; ten round trips;
@@ -750,19 +751,16 @@ func _carry() -> void:
 	_ok(String(_app.class_key()) in ["tablet", "desktop"], "boots as a tablet or the desktop (class_key %s)" % _app.class_key())
 	await _make_world()
 	await _carry_fixture()
+	await _scroll_kept()
 
 	## ---- the chain ----
 	## The touch flag is hardware, so the chain keeps it: on a touch build tablet <-> phone, on a pointer build the
 	## desktop remounted twice (`--leg carry` without `--force-touch`, 1600x1000).
 	if String(_app.class_key()) == "tablet":
 		print("-- tablet -> phone")
-		## Short on purpose. The shell reads a dock's scroll when it swaps, after the window has already changed size: at a
-		## size where the whole dock fits (880 x 1564 is one) Godot has clamped it to 0 by then, and
-		## the leg asks for a scroll nothing holds. The check below says the resize alone kept it.
-		_vp.size = Vector2i(880, 880)
-		await _frames(2)
-		_ok(_app._left_dock_scroll.scroll_vertical == 50, "the resize alone keeps the dock's scroll (%d): the carry has something to carry" % _app._left_dock_scroll.scroll_vertical)
-		await _swap_to("phone", 880, 880)
+		## 880 x 1564 on purpose: the whole dock fits there, so Godot has clamped the scroll to 0 by the time the swap
+		## reads it, and only the shell's kept scroll (`_hold_dock_scrolls()`) can carry 50 to the far side.
+		await _swap_to("phone", 880, 1564)
 		_check_common("on the phone")
 		_app.set_phone_detent("full")
 		await _frames(4)
@@ -773,7 +771,7 @@ func _carry() -> void:
 		_check_common("back on the tablet")
 		_check_chrome("back on the tablet")
 		print("-- tablet -> phone, again")
-		await _swap_to("phone", 880, 880)
+		await _swap_to("phone", 880, 1564)
 		_check_common("on the phone, second visit")
 		_ok(_app.phone_detent() == "full", "phone, second visit: the detent is still full (%s)" % _app.phone_detent())
 		print("-- phone -> tablet, again")
@@ -782,12 +780,43 @@ func _carry() -> void:
 		_check_chrome("tablet, second visit")
 	else:
 		print("-- desktop -> desktop (the same class, state carried through two remounts)")
-		await _swap_to("desktop", 1600, 1000)
+		await _swap_to("desktop", _vp.size.x, _vp.size.y)
 		_check_common("desktop remount 1")
 		_check_chrome("desktop remount 1")
-		await _swap_to("desktop", 1600, 1000)
+		await _swap_to("desktop", _vp.size.x, _vp.size.y)
 		_check_common("desktop remount 2")
 		_check_chrome("desktop remount 2")
+
+## A dock's scroll is kept over a resize through a size where the whole dock fits, until the user scrolls. The
+## user's scroll is a real wheel event. Leaves the left dock at 50, as the fixture set it.
+func _scroll_kept() -> void:
+	var sc: ScrollContainer = _app._left_dock_scroll
+	var home := _vp.size
+	print("-- the scroll over a resize")
+	await _through_fit(sc, home, 50)
+	var at := sc.get_global_transform_with_canvas() * Vector2(4.0, sc.size.y * 0.5)
+	for down in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_WHEEL_DOWN
+		ev.pressed = down
+		ev.position = at
+		ev.global_position = at
+		_vp.push_input(ev)
+	await _frames(20)
+	var mine := sc.scroll_vertical
+	_ok(mine > 50, "a wheel notch scrolls the dock on (%d)" % mine)
+	await _through_fit(sc, home, mine)
+	sc.scroll_vertical = 50
+	await _frames(3)
+
+## Resizes to a window tall enough for the whole dock and back; `want` must be there again.
+func _through_fit(sc: ScrollContainer, home: Vector2i, want: int) -> void:
+	_vp.size = Vector2i(home.x, 3200)
+	await _frames(8)
+	_ok(sc.scroll_vertical == 0 and _scroll_max(sc) <= 0, "at %d x 3200 the whole dock fits (scroll %d)" % [home.x, sc.scroll_vertical])
+	_vp.size = home
+	await _frames(8)
+	_ok(sc.scroll_vertical == want, "back at %d x %d the dock is at %d again (%d)" % [home.x, home.y, want, sc.scroll_vertical])
 
 ## Generates the probe's world (seed 4242, 256 x 192) and waits for it; asserts two settlements stand.
 func _make_world() -> void:

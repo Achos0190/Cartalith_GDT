@@ -966,6 +966,8 @@ func _ready() -> void:
 	## (the classification above, the resize connection below, `_booted`) stays here.
 	_mount_composition()
 	get_tree().root.size_changed.connect(_on_window_resized)
+	## Not deferred: the scrolls are read before the new size is laid out (`_hold_dock_scrolls()`).
+	resized.connect(_hold_dock_scrolls)
 	## The menu bar is refitted when the shell's width in units changes: a window resize or a UI scale change.
 	resized.connect(_fit_menu_bar, CONNECT_DEFERRED)
 	## MS-1 S3: from here on only a class swap may change `_phone` (see the field).
@@ -1140,6 +1142,7 @@ func _unmount_composition() -> void:
 	_workspace_panels.clear()
 	_left_dock_scroll = null
 	_right_dock_scroll = null
+	_scroll_keep.clear()
 	_left_dock_mode_switch = null
 	_left_dock_col = null
 	_dock_in_sheet = false
@@ -1258,9 +1261,46 @@ func _capture_shell_state() -> void:
 		m["detent"] = _phone_detent
 		m["tab"] = _phone_tab
 		m["scroll_tool"] = _phone_tool_scroll.scroll_vertical if _phone_tool_scroll != null and is_instance_valid(_phone_tool_scroll) else 0
-	m["scroll_left"] = _left_dock_scroll.scroll_vertical if _left_dock_scroll != null and is_instance_valid(_left_dock_scroll) else 0
-	m["scroll_right"] = _right_dock_scroll.scroll_vertical if _right_dock_scroll != null and is_instance_valid(_right_dock_scroll) else 0
+	m["scroll_left"] = _asked_scroll(_left_dock_scroll) if _left_dock_scroll != null and is_instance_valid(_left_dock_scroll) else 0
+	m["scroll_right"] = _asked_scroll(_right_dock_scroll) if _right_dock_scroll != null and is_instance_valid(_right_dock_scroll) else 0
 	_class_memory[key] = m
+
+## The dock scroll the user asked for, kept over a resize: Godot clamps `scroll_vertical` when the content fits and
+## never puts it back. `{ScrollContainer: {"asked": int, "left": int}}`, `left` being what the scroller could reach
+## when `asked` was last written: a scroller that no longer reads `left` was scrolled since, and that wins. Must never
+## outlive the content it was asked in (`_select_domain()`, the sheet's reset to top, a new composition).
+var _scroll_keep: Dictionary = {}
+var _scroll_hold_pending := false
+
+## `sc`'s scroll as asked for: the kept one while nothing has scrolled it since, else what it reads now.
+func _asked_scroll(sc: ScrollContainer) -> int:
+	var k: Dictionary = _scroll_keep.get(sc, {})
+	if not k.is_empty() and (_scroll_hold_pending or sc.scroll_vertical == int(k["left"])):
+		return int(k["asked"])
+	return sc.scroll_vertical
+
+## Writes `asked` to `sc` and remembers what the layout allowed. Only for a laid-out scroller.
+func _put_scroll(sc: ScrollContainer, asked: int) -> void:
+	sc.scroll_vertical = asked
+	_scroll_keep[sc] = {"asked": asked, "left": sc.scroll_vertical}
+
+## The shell changed size: take each dock's asked scroll before the layout clamps it, write it back two frames
+## later. One hold at a time: the sizes of a drag that follow are read from the first.
+func _hold_dock_scrolls() -> void:
+	if _scroll_hold_pending or not is_inside_tree():
+		return
+	var asked := {}
+	for sc in [_left_dock_scroll, _right_dock_scroll]:
+		if sc != null and is_instance_valid(sc):
+			asked[sc] = _asked_scroll(sc)
+			_scroll_keep[sc] = {"asked": asked[sc], "left": sc.scroll_vertical}
+	_scroll_hold_pending = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_scroll_hold_pending = false
+	for sc in asked:
+		if is_instance_valid(sc):
+			_put_scroll(sc, asked[sc])
 
 ## Puts back, BEFORE the mount, what the build reads: the dock widths. A class never visited keeps what
 ## `_compute_layout_mode()` just published for it (the role widths), which is a real default and not a guess.
@@ -1314,7 +1354,7 @@ func _restore_view_state() -> void:
 			[_phone_tool_scroll, "scroll_tool"]]:
 		var sc = pair[0]
 		if sc != null and is_instance_valid(sc) and m.has(pair[1]):
-			(sc as ScrollContainer).scroll_vertical = int(m[pair[1]])
+			_put_scroll(sc, int(m[pair[1]]))
 
 ## Republishes the class for a swap to the one the host's size and `touch` name, exactly as a cold boot decides
 ## it: `_layout` is cleared (a boot has no previous classification to be hysteretic about), the classification
@@ -5604,6 +5644,8 @@ func _select_domain(id: String) -> void:
 	## domain, its mode and the rail exactly as they were.
 	if _session_refuses(id):
 		return
+	if id != _active_domain:
+		_scroll_keep.clear()   ## another domain's content: the kept scroll was not asked for in it
 	_active_domain = id
 	LagLog.step_begin("domain_inks")
 	for key in _domain_buttons:
@@ -13478,6 +13520,7 @@ func _set_sheet_open(side: String, open: bool) -> void:
 func _reset_dock_scroll(scroll: ScrollContainer) -> void:
 	if scroll == null:
 		return
+	_scroll_keep.erase(scroll)   ## a sheet opens at its top, whatever was asked before
 	scroll.scroll_vertical = 0
 	scroll.call_deferred("set", "scroll_vertical", 0)
 

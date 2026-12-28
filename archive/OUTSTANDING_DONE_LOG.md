@@ -818,3 +818,10 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small-2026-12-27/`, "Round 2"):
     > - **A phone's plain tick boxes grow at every change of the phone unit, and can crash the app** (S): `DccWidgets.phone_switch` rescales the icon the box holds NOW, which is the one it scaled last time, so each new unit multiplies it. A probe that re-sizes a 1080 x 2340, density 2.8125 phone to 1280 x 800 and back ended in an out-of-memory crash there. Older than the gui-small lane; `refactor-r1.5-gui-small-2026-12-27/README.md`, "Left".
     > - **On the phone the Stylus tester's pressure bar lies over the readout column** (S), 56 to 32 units in from the right, under any row long enough to reach it (`shell/stylus_tester.gd::_draw`; read in the code, older than the gui-small lane).
+
+## 2026-12-28 (refactor R1.5, gui-small2: the pen status row, the dock scroll, four probes)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small2-2026-12-28/`):
+    > - **A dock forgets its scroll when a resize passes through a size where the whole dock fits** (S, low): the shell reads it at the class swap, after Godot has clamped it to 0 (`dcc_shell.gd::_capture_shell_state`).
+    > - **Four probes still count the window Godot lists from boot** (S): `_pc8planner_probe`, `_popcard_probe`, `_popout_roster_probe`, `_popout_probe` read `get_window_list().size()` with `INVALID_WINDOW_ID` in it; `_popout_windows_probe::_nwin` has the filter. Not run by the gui-small lane.
+    > - **`_menuwire_probe` tablet and phone, 1 red each** (S): "disabled with no reason: PenLinkChoice". The disabled "Status" item has no tooltip (`menus.gd::_build_penlink_submenu`, since `0399c3684`).

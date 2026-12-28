@@ -22,6 +22,7 @@ extends Node
 ##      (anchor = dialog position + canvas transform); popped again it goes back inside the pop-out.
 
 const Pin := preload("res://shell/pin_marker.gd")
+const Kit := preload("res://_probe_kit.gd")
 const VAULT := "user://popcard_probe_vault"
 
 var _fails := 0
@@ -47,7 +48,7 @@ func _settle(n: int = 4) -> void:
 
 
 func _nwin() -> int:
-	return DisplayServer.get_window_list().size()
+	return Kit.native_windows().size()
 
 
 func _finish() -> void:
@@ -220,10 +221,11 @@ func _run() -> void:
 	_ok(bool(_bridge.vault_connect(_root, "Chronicle").get("ok", false)), "a throw-away vault binds")
 	var pid: int = _bridge.poi_add(float(s["x"]) + 0.5 + 0.12, float(s["y"]) + 0.5 + 0.05, "tavern", "Popcard Tavern")
 	_ok(pid >= 0, "a POI beside the market")
-	## A second POI on the far side: the first one's head sits UNDER the town's card (the card opens beside its pin and is
-	## 322 px wide), so a click there lands on the card and rightly never reaches the map. K needs a pin the card leaves clear.
-	var pid2: int = _bridge.poi_add(float(s["x"]) + 0.5 - 0.10, float(s["y"]) + 0.5 - 0.05, "shop", "Popcard Shop")
-	_ok(pid2 >= 0, "a second POI on the other side of the market")
+	## A second POI far to the east: the first one's head sits UNDER the town's card (the card opens beside its pin and is
+	## 322 px wide), so a click there lands on the card and rightly never reaches the map. K needs a pin the card leaves
+	## clear: 0.32 cells is 750 m on this map, past the card's right edge and inside the viewer's `POI_TOWN_RADIUS_M`.
+	var pid2: int = _bridge.poi_add(float(s["x"]) + 0.5 + 0.32, float(s["y"]) + 0.5, "shop", "Popcard Shop")
+	_ok(pid2 >= 0, "a second POI east of the market")
 	_app.viewport.refresh_annotations()
 	_app.arm_tool("inspect")
 	var cv: CityViewerWindow = _app.city_viewer_window
@@ -309,7 +311,8 @@ func _run() -> void:
 	var kp := -1
 	var want_id := -1
 	var card_rect := Rect2(_card().position, _card().size) if _card_open() else Rect2()
-	for w in 2:
+	## Every POI pin is tried, not the first two: where the towns' marks stand moves with the town layout.
+	for w in cv._pins().size():
 		var cand := _pin_index(cv, true, w)
 		if cand >= 0 and not card_rect.has_point(_head_in_window(cv, cand)) and Rect2(Vector2.ZERO, cv._canvas.size).has_point(_head_in_window(cv, cand)):
 			kp = cand

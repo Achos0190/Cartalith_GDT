@@ -47,6 +47,8 @@ extends Node
 ## tab's own opener) for the harness to compare with two captures of the pristine tree.
 ## Exit 0 pass, 1 fail, 2 bad argument, watchdog or no world, 3 a leg could not run.
 
+const Kit := preload("res://_probe_kit.gd")
+
 ## The baseline hashes of leg R, **re-baselined 2026-11-15** on origin/main `5baac436`. Key "seed:pair" ->
 ## [result hash, request hash].
 ##
@@ -78,15 +80,20 @@ extends Node
 ## moved (111 checks, only these six rows red before the paste). The tablet form no longer prints ROUTE lines (its leg
 ## runs seven checks), so there was no tablet oracle to compare against this time; the direct-compute check is the
 ## oracle that remains.
+## **Re-baselined 2026-12-28** on `cc049c270` with a DLL built at it. The request hash moved 416343692 -> 253232214
+## because the engine's default plan gained four switches: `river_current_im` (`972c73eb1`), `hull_table_io`
+## (`6ebbfb335`), `hull_pax_io` (`350765cd6`), `river_reading_ki` (`0afcc39da`). Each of the six requests with those
+## four keys erased hashed 416343692 again. The result hashes moved with the generation and planner work since; every
+## row's direct `jp_compute` check passed, and two runs gave the same six.
 ## Run the desktop form with `--resolution 1600x1000` as the header says: at the default window size the M, S, C, E and
 ## P legs fail (no three settlements clear of the window), which looks like a product break and is not.
 const BASELINE_ROUTES := {
-	"4242:0": [2467951731, 416343692],
-	"4242:1": [3332414007, 416343692],
-	"24601:0": [3646277639, 416343692],
-	"24601:1": [574735172, 416343692],
-	"71077345:0": [3211709332, 416343692],
-	"71077345:1": [3119163115, 416343692],
+	"4242:0": [1715814228, 253232214],
+	"4242:1": [156565831, 253232214],
+	"24601:0": [20038810, 253232214],
+	"24601:1": [2298254687, 253232214],
+	"71077345:0": [1883791835, 253232214],
+	"71077345:1": [2216148753, 253232214],
 }
 
 const SEEDS := [4242, 24601, 71077345]
@@ -856,7 +863,7 @@ func _leg_popout(w: AcceptDialog) -> void:
 	await _press_in(w, pop, "Pop out")
 	await _settle(12)
 	_ok(not w.is_embedded() and w.visible, "P: a real click pops it out (native, visible)")
-	_ok(DisplayServer.get_window_list().size() == 2, "P: two OS windows (%d)" % DisplayServer.get_window_list().size())
+	_ok(Kit.native_windows().size() == 2, "P: two OS windows (%d)" % Kit.native_windows().size())
 	_ok(_app.viewport.visible, "P: the main map is still visible")
 	var mem1 := Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)
 	print("  info texture memory docked %.1f MB, popped out %.1f MB (delta %+.1f MB)" % [mem0 / 1048576.0, mem1 / 1048576.0, (mem1 - mem0) / 1048576.0])
@@ -901,7 +908,7 @@ func _leg_popout(w: AcceptDialog) -> void:
 			await _settle(3)
 		await _settle(12)
 	_ok(w.is_embedded() and w.visible, "P: Dock brings it back embedded")
-	_ok(DisplayServer.get_window_list().size() == 1, "P: one OS window again")
+	_ok(Kit.native_windows().size() == 1, "P: one OS window again")
 
 
 func _leg_busy(w: AcceptDialog) -> void:

@@ -1598,7 +1598,7 @@ func reset_context_panel() -> void:
 	_write_context_arrangement(d)
 	open_context_tab("inspect")
 	if _right_dock_scroll != null:
-		_right_dock_scroll.scroll_vertical = 0
+		_reset_dock_scroll(_right_dock_scroll)
 	set_status("hint", "Context panel reset: %s." % " · ".join(Array(d).map(func(k): return String(k).capitalize())), "text_dim")
 
 # -- PC-10: bookmarks, saved in the world file (Ruling DY: "In the world file") ---------------------

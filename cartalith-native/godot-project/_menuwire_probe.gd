@@ -233,6 +233,17 @@ func _ready() -> void:
 			if pm.get_item_tooltip(i).strip_edges() == "":
 				noreason += 1
 				_bad("disabled with no reason: %s :: '%s'" % [pm.name, txt])
+	## The pen link's Status row (touch only) is a readout, which the sweep above exempts: it must still say why
+	## it is grey, because the phone draws the tooltip as the row's second line.
+	if DccTheme.is_touch():
+		var said := false
+		for p in menu_pops:
+			var pm := p as PopupMenu
+			var i := pm.get_item_index(DccMenus.ID_PEN_STATUS) if pm.name == "PenLinkChoice" else -1
+			if i >= 0:
+				said = pm.is_item_disabled(i) and _exempt(pm, i) and pm.get_item_tooltip(i).strip_edges() != ""
+		if not said:
+			_bad("the pen link's Status row is not a disabled readout that says why")
 	_p("%d items total, %d pressed, %d disabled-without-reason" % [n_items, n_pressed, noreason])
 
 	_p("DONE fail=%d" % _fail)
