@@ -1,0 +1,18 @@
+ERROR: Couldn't open directory at path "C:/cw/rr_scratch/pc1roster_desktop/appdata/Godot/app_userdata/Cartalith gate/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5833)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2998)
+  ok    control: two real, different factions (2, 1)
+  ok    the CIVIL dock carries the Open factions… row
+  ok    1. settlement of A selected: the roster shows A
+  ok    2. settlement of B selected: the roster shows B
+  ok    3. faction A selected: the roster shows A
+  ok    4. control: nothing selected, current_faction() is -1
+  ok    4. nothing selected: the roster reopens on the last faction viewed (A)
+RESULT: PASS (0 failed, 7 checks)

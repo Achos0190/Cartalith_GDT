@@ -1,0 +1,71 @@
+ERROR: Couldn't open directory at path "C:/cw/rr_scratch/vault_desktop/appdata/Godot/app_userdata/Cartalith gate/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5833)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2998)
+VAULT    OK  continents: at least one landmass listed
+VAULT    OK  continents: ids are 1..n by descending area
+VAULT    OK  continents: every one is named
+VAULT    OK  continents: the biggest one has a real bounding box
+VAULT    OK  connect: a real folder binds
+VAULT    OK  browse: both .md files listed
+VAULT    OK  browse: four headings parsed
+VAULT    OK  world: settlements exist to link
+VAULT    OK  world: the settlement carries a stable tid
+VAULT    OK  attach: a section link is created
+VAULT    OK  attach: the imported text is the section, heading included
+VAULT    OK  attach: a section that does not exist is refused
+VAULT    OK  status: the fresh link is Connected
+VAULT    OK  status: an edited working copy reports local_changes
+VAULT    OK  preview: a section write previews
+VAULT    OK  write: the section is written back
+VAULT    OK  write: what was previewed is exactly what landed
+VAULT    OK  write: the section changed
+VAULT    OK  write: the old section text is gone
+VAULT    OK  write: hand-authored content survived — tags: [worldbuilding]
+VAULT    OK  write: hand-authored content survived — # Nareth
+VAULT    OK  write: hand-authored content survived — A river town at the third ford. The author wrote this sentence by hand.
+VAULT    OK  write: hand-authored content survived — ## History
+VAULT    OK  write: hand-authored content survived — Founded in the third age by the Ashfall clans.
+VAULT    OK  write: hand-authored content survived — ## Trade
+VAULT    OK  write: hand-authored content survived — Grain downriver, salt up.
+VAULT    OK  status: after writing, the link is Connected again
+VAULT    OK  block: fields are offered for a settlement
+VAULT    OK  block: the body names the settlement
+VAULT    OK  block: first write previews as an insert
+VAULT    OK  block: it writes
+VAULT    OK  block: the marker is in the file
+VAULT    OK  block: it is plain Markdown, not an Obsidian construct
+VAULT    OK  block: the author's prose survived the insert
+VAULT    OK  block: the earlier section edit survived
+VAULT    OK  block: a second write previews as a replace
+VAULT    OK  block: updating does not add a second block
+VAULT    OK  block: updating left everything else alone
+VAULT    OK  attach: a whole-document link is created
+VAULT    OK  fields: the fill previews
+VAULT    OK  fields: an author-filled field is skipped, not clobbered
+VAULT    OK  fields: an empty field is written
+VAULT    OK  fields: the author's own value is byte-identical
+VAULT    OK  fields: the empty one now carries a number
+VAULT    OK  stale: an externally edited source is reported Stale
+VAULT    OK  stale: the write refuses
+VAULT    OK  stale: not one byte was written
+VAULT    OK  panel: the place editor shows a KNOWLEDGE section
+VAULT    OK  panel: it reports the linked notes
+VAULT    OK  panel: the vault window shows the connection
+VAULT    OK  panel: it lists the attached note
+VAULT    OK  panel: the reader and the feedback checkboxes build
+VAULT    OK  panel: a checkbox row carries the entity's real value
+VAULT    OK  panel: the write actions are offered
+VAULT    OK  panel: a continent opens the same window
+VAULT    OK  persist: the sidecar is written
+VAULT    OK  persist: it carries the links and the device binding
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,0 +1,64 @@
+  PASS  plate_margin_cells() > 0 under the default look (10)
+  PASS  plate_frame_images() is four strips sized [(404, 10), (404, 10), (10, 288), (10, 288)] ([(404, 10), (404, 10), (10, 288), (10, 288)])
+  PASS  the map's outer 10 cells are terrain: 0 % of 72 edge-band samples are the frame's paper (bar 30 %)
+  PASS  with border 0 every sampled framebuffer pixel over the map is unchanged (0 of 587496 differ)
+  PASS  control: with border 0 the frame's pixels outside the map do change (14040 differ)
+  PASS  zoomed to contain the plate, the frame's rule shows on all four sides: [0, 1, 2, 3]
+  PASS  control: zoomed out, the overlay draws ink inside the plate (180158 px)
+  PASS  zoomed out, no label or pin ink lies outside the plate (0 px)
+  PASS  zoomed out, every name lies wholly inside the plate (21 checked, 0 cut)
+  PASS  a town stands within 10 cells of the west edge, where the old frame lay (#124 at x 1)
+  PASS  town #124's marker point lies inside the map's interior
+  PASS  town #124's pin is the hit target at its point
+  PASS  a real tap on town #124 fires settlement_selected for it ([124])
+  PASS  zoomed in (12 steps), town #124's plan is drawn (draw list [124])
+  PASS  the pan brought the plate's west edge into the view (at 324 of 1080)
+  PASS  control: at x4 the overlay draws ink inside the plate (49622 px)
+  PASS  at x4 by the edge town, no label or pin ink lies outside the plate (0 px)
+  PASS  at x4 by the edge town, every name lies wholly inside the plate (228 checked, 0 cut)
+  PASS  after the pan, a real tap on town #124 still selects it ([124])
+  PASS  a generated or hand label exists to centre the x1.6 leg on
+  PASS  control: at x1.6 the overlay draws ink inside the plate (129069 px)
+  PASS  at x1.6 with the scissor off, no label ink lies west of the plate: no name is cut at the west edge (0 px; 0 outside in all)
+  PASS  control: at x1.6 at least one name was slid inside the plate by the nudge (6)
+  PASS  at x1.6, every name lies wholly inside the plate (38 checked, 0 cut)
+  PASS  a drawn pin stands on the map's first rows (Wahwahmirqirspan at y 7)
+  PASS  control: the first-row pin's head rises past the plate's top edge (57.0 framebuffer px)
+  PASS  the first-row pin's head draws whole above the plate's top edge (561 of 561 px are ink)
+  PASS  export_image under the default look reports margin_px > 0 (53)
+  PASS  the framed export is the map plus the margin on each side ((2154, 1642), map 2048x1536)
+  PASS  with border_width_frac 0 the export is the map alone ((2048, 1536), margin 0)
+  PASS  the framed export's map region is the border-0 export byte for byte (0 of 9437184 bytes differ)
+  PASS  export_image_estimate reports the written margin (53) and prices the framed file's pixels (3536868, want 3536868)
+  PASS  with border 0 the estimate is the map alone, and the framed file is priced larger (3317868 > 2975169 bytes)
+  PASS  export_raster_png writes the same padded size ((2154, 1642), margin 53)
+  PASS  control: the live overlay under the default look has a plate margin (10 cells)
+  PASS  control: the set-up edge label's box [P: (-445.9, 723.15), S: (891.8, 89.7)] crosses the live plate [P: (-53.33333, -53.33333), S: (2154.667, 1642.667)]
+  PASS  control: the export copy holds labels to compare (14)
+  PASS  the framed export copy's label boxes equal the border-0 copy's: 0 differ, 0 slid
+  PASS  the export copy's settlement-name path moves no box ([P: (-40.0, -30.0), S: (120.0, 30.0)])
+  PASS  control: handed the live plate margin, the export-sized copy slides >= 1 label (5)
+  PASS  control: a zoom label and a fixed label to measure
+  PASS  2048 px: boxes and heads are bit-identical to the uncapped copy's
+  PASS  4096 px: boxes and heads are bit-identical to the uncapped copy's
+  PASS  8192 px: boxes and heads are bit-identical to the uncapped copy's
+  PASS  2048 px: the gain is the layout's own size.x / live width, unchanged (1.9003 vs 1.9003)
+  PASS  4096 px: the gain is the layout's own size.x / live width, unchanged (3.8016 vs 3.8016)
+  PASS  8192 px: the gain is the layout's own size.x / live width, unchanged (7.6041 vs 7.6041)
+  PASS  control: 8K's label and pin head are larger than 2048's
+  PASS  16384 px: the label box (2520.4, 361.4) equals 8K's (2520.4, 361.4) (+-1 px)
+  PASS  16384 px: the fixed label box (2944.0, 176.8) equals 8K's (2944.0, 176.8) (+-1 px)
+  PASS  16384 px: the pin head radii 68.44 / 109.50 equal 8K's 68.44 / 109.50 (+-1 px)
+  PASS  16384 px: the way-stroke scale 7.604 equals 8K's 7.604
+  PASS  16384 px: the manual icon radius 41.82 equals 8K's 41.82 (+-1 px)
+  PASS  16384 px: the landmark mark radius 136.87 equals 8K's 136.87 (+-1 px)
+  PASS  16384 px: the border line width 12.17 equals 8K's 12.17 (+-1 px)
+  PASS  32768 px: the label box (2520.4, 361.4) equals 8K's (2520.4, 361.4) (+-1 px)
+  PASS  32768 px: the fixed label box (2944.0, 176.8) equals 8K's (2944.0, 176.8) (+-1 px)
+  PASS  32768 px: the pin head radii 68.44 / 109.50 equal 8K's 68.44 / 109.50 (+-1 px)
+  PASS  32768 px: the way-stroke scale 7.604 equals 8K's 7.604
+  PASS  32768 px: the manual icon radius 41.82 equals 8K's 41.82 (+-1 px)
+  PASS  32768 px: the landmark mark radius 136.87 equals 8K's 136.87 (+-1 px)
+  PASS  32768 px: the border line width 12.17 equals 8K's 12.17 (+-1 px)
+  PASS  control: 8K's icon, landmark mark and border line are larger than 2048's, so the equalities above are not a flat zero
+RESULT: PASS (0 failed) checks=63

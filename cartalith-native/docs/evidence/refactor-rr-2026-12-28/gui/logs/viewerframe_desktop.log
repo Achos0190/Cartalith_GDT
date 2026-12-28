@@ -1,0 +1,21 @@
+ERROR: Couldn't open directory at path "C:/cw/rr_scratch/viewerframe_desktop/appdata/Godot/app_userdata/Cartalith gate/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5833)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2998)
+  PASS  the world generated (245 settlements)
+  PASS  skipped, not seed 483920 at 384
+  PASS  at most 8 river-kind towns open without water (0)
+  PASS  a river 30 m off pulls the frame to it plus one river width, 140 m ([P: (0.0, -10.0), S: (140.0, 110.0)])
+  PASS  a river 100 m off (over 0.6 of 100 m) leaves the frame alone
+  PASS  a river through the built mass leaves the frame alone
+  PASS  no water leaves the frame alone
+  PASS  a 20 m hamlet reaches a river 25 m off (the 30 m floor, [P: (0.0, -3.375), S: (49.0, 23.375)])
+  PASS  a water body 20 m off pulls the frame to it
+  PASS  a map-water mask run 15 m off pulls the frame to it
+RESULT: PASS (0 failed) checks=10

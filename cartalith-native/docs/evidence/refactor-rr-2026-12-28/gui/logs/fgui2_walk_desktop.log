@@ -1,0 +1,38 @@
+ERROR: Couldn't open directory at path "C:/cw/rr_scratch/fgui2_walk_desktop/appdata/Godot/app_userdata/Cartalith gate/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5833)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2998)
+WALK 532 command rows
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/Fgui2Walk/@SubViewport@2/App/@AcceptDialog@1215, parent window: /root, current exclusive child window: /root/Fgui2Walk/@SubViewport@2/App/@AcceptDialog@915
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] _open_slicer (res://shell/asset_library_window.gd:5580)
+       [1] open (res://shell/asset_library_window.gd:1479)
+       [2] open_asset_library (res://shell/app.gd:7933)
+       [3] _on_assets (res://shell/menus.gd:3248)
+       [4] _fire (res://shell/command_index.gd:735)
+       [5] _walk (res://_fgui2_walk_probe.gd:288)
+       [6] _frames (res://_fgui2_walk_probe.gd:36)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/Fgui2Walk/@SubViewport@2/App/@AcceptDialog@13044, parent window: /root, current exclusive child window: /root/Fgui2Walk/@SubViewport@2/App/@AcceptDialog@915
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] present (res://shell/popout_host.gd:647)
+       [1] _spawn (res://shell/browse_dialog.gd:460)
+       [2] choose_file (res://shell/browse_dialog.gd:155)
+       [3] open_pack_compare_picker (res://shell/app.gd:7657)
+       [4] _on_assets (res://shell/menus.gd:3245)
+       [5] _fire (res://shell/command_index.gd:735)
+       [6] _walk (res://_fgui2_walk_probe.gd:288)
+       [7] _frames (res://_fgui2_walk_probe.gd:36)
+WALK ok    every walked window keeps its controls inside it and clear of each other  -- 0 issues in 67 windows
+WALK ---- 1 checks, PASS ----
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)

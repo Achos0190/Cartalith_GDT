@@ -17,6 +17,9 @@ WHAT IT DOES
                    probe, form and image size (`--masks`, made by `mkmask` from the pixels that differed between EVERY available
                    run of the cell, widened over text lines: the plan's "two runs" was measured insufficient, see lane-D README).
                    Pixels inside the mask are not compared; they are counted so a mask that swallows the frame is visible.
+                   WHICH CELLS ARE INFO belongs to the masks: a mask folder with an `info_cells.json` ({"probe form": reason})
+                   names them for the reference it was measured on; without the file the built-in `INFO_CELLS` holds (R0's
+                   reference and lane D's masks).
                    ONE exception to zero (`rounding_places`, Ruling LC item 43): a frame whose only differences are 1 of 255, in at
                    most 24 pixels, in runs one pixel wide, is printed as ROUNDING with its places and does not fail.
       3. EXCLUDED  `x4` frames, every `townpins` phone frame and every `newproj` frame: not compared for pixels (what moves
@@ -116,6 +119,9 @@ _VOLATILE = {
     "viewkeep": (re.compile(r"\d\.\d{3}(?= of pixels\))"), "<N>"),
     # `PASS  name  detail`: levels met, frames on which the drawn set changed, metres, MB and tiles follow the frame timing
     "view3d_quadtree": (re.compile(r"^(PASS  .*?  ).*$"), r"\1<measured>"),
+    # desktop x4 after the pan: 7315 or 39547 ink px from one build, the lower one captured before the markers were drawn (a 2 s
+    # wait gave 39547 in 3 of 3 runs, RR-2 record, 2026-12-28).  This one line only: the x1.6 and zoomed-out counts stay gated.
+    "plateframe": (re.compile(r"(at x4 the overlay draws ink inside the plate \()\d+"), r"\1<N>"),
 }
 # A summary line's counts are the number of checks, which the individual lines already gate.
 _SUMMARY = re.compile(r"RESULT|^\s*==\s*done|^\s*[A-Z]+\s+-{4}|\bchecks=|\bprobe(?: \[\w+\])?:\s*(?:PASS|FAIL|\d+ FAIL)")
@@ -203,7 +209,17 @@ def table_fields(raw_bytes):
     return out
 
 
-def frame_mode(probe, form, name):
+def info_cells(maskdir):
+    """{(probe, form): reason} of the cells whose pixels are reported and never fail, for this mask folder: its
+    `info_cells.json` when it has one (the list then replaces `INFO_CELLS`, so a cell absent from it gates), else
+    `INFO_CELLS`."""
+    f = maskdir / "info_cells.json" if maskdir else None
+    if f is None or not f.is_file():
+        return {c: "lane D: leaked in a held-out run (INFO_CELLS)" for c in INFO_CELLS}
+    return {tuple(k.split(" ", 1)): v for k, v in json.loads(f.read_text(encoding="utf-8")).items()}
+
+
+def frame_mode(probe, form, name, info=INFO_CELLS):
     """Which pixel mode a frame is in (byte, masked, info or excluded).  Review 5a items 1 to 3 plus `INFO_CELLS`; change them here and nowhere else."""
     if probe == "viewerframe":
         return BYTE
@@ -213,7 +229,7 @@ def frame_mode(probe, form, name):
         return EXCLUDED
     if re.search(r"(?:^|[_\-.])x4(?:[_\-.]|$)", name):
         return EXCLUDED
-    return INFO if (probe, form) in INFO_CELLS else MASKED
+    return INFO if (probe, form) in info else MASKED
 
 
 def _decode(path):
@@ -322,6 +338,8 @@ def compare_dirs(probe, form, rd, nd, rl, nl, maskdir, diff_out=None, check_logs
     if not nd.is_dir():
         f.append(f"run folder missing: {nd}")
         return res
+    info = info_cells(maskdir)
+    res["info_why"] = info.get((probe, form), "")
     ref_files = {p.name: p for p in rd.iterdir() if p.is_file() and p.name != "result.json"}
     run_files = {p.name: p for p in nd.iterdir() if p.is_file() and p.name != "result.json"}
     for name in sorted(set(ref_files) - set(run_files)):
@@ -339,7 +357,7 @@ def compare_dirs(probe, form, rd, nd, rl, nl, maskdir, diff_out=None, check_logs
             if why := save_diff(rp, np_):
                 f.append(f"{name}: SAVE MISMATCH, {why}")
             continue
-        mode = frame_mode(probe, form, name)
+        mode = frame_mode(probe, form, name, info)
         if mode == EXCLUDED:
             res["excluded"] += 1
             continue
@@ -508,6 +526,8 @@ def cmd_compare(a):
         print(f"{r['probe'] + ' ' + r['form']:<26}{r['byte']:>5}{r['masked']:>7}{r['excluded']:>5}{r['masked_px_inside']:>11}{r['info_px']:>9}{r['ok_lines']:>9}{r['fail_lines']:>11}  {v}")
         if r["saves"]:
             print(f"      = {r['saves']} save(s) compared member by member (GT-save's rule; the archive's clock is not read)")
+        if r["info"]:
+            print(f"      i INFO cell, pixels never fail: {r['info_why']}")
         for m in r["info"]:
             print(f"      i info: {m}")
         for m in r["rounding"]:

@@ -912,3 +912,10 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
     > - P-2 and P-3's last commit (GT-export and GT-lod gain delta fans, the grid raster, an acid lake and a planet; `run_probe.py` asks the library's tree) had no independent check: closes with RR-1's record runs;
     > - GT-lod in three processes on today's reference (read in one process);
     > - GT-func and GT-has were last run on `f3581494b` (`merge13`);
+
+## 2026-12-28 (refactor, RR-2 recorded, branch `rr2-records`)
+
+- **Closed** by the reruns of RR-2 (evidence `cartalith-native/docs/evidence/refactor-rr-2026-12-28/gui/`): the frame gate and its self-test were run again on `f057cf090`. A rerun, not a second reading of the lanes' code. The lines read:
+    > - lane D's fix round (the frame gate and its INFO cells) had no second verifier: closes when G0-k reruns GT-frame;
+    > - the FX-12 triage and its probe repairs had no independent check (the builder's two green passes and 22 mutants stand): closes with RR-2's records;
+    > - GT-frame's shell cells on the merged tree: closes with RR-2's reference set.
