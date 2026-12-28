@@ -1,0 +1,40 @@
+0 parent planet, no belts (GT-time's) working set 277.4 commit 288.5 MiB
+0 step planet, no belts (GT-time's) working set 277.6 commit 288.5 MiB
+1 step planet, no belts (GT-time's) working set 277.7 commit 288.6 MiB
+1 parent planet, no belts (GT-time's) working set 277.5 commit 288.5 MiB
+2 parent planet, no belts (GT-time's) working set 277.8 commit 288.3 MiB
+2 step planet, no belts (GT-time's) working set 277.4 commit 288.4 MiB
+{'DIGEST terrain=94f1d385f5e84499'}
+planet, no belts (GT-time's) WS    parent median     277.5 [277.4..277.8] MiB n=3
+planet, no belts (GT-time's) WS    step   median     277.6 [277.4..277.7] MiB n=3
+planet, no belts (GT-time's) WS    step/parent +0.02 %
+planet, no belts (GT-time's) commit parent median     288.5 [288.3..288.5] MiB n=3
+planet, no belts (GT-time's) commit step   median     288.5 [288.4..288.6] MiB n=3
+planet, no belts (GT-time's) commit step/parent -0.01 %
+0 parent planet with belts (c9) working set 511.4 commit 517.4 MiB
+0 step planet with belts (c9) working set 511.7 commit 517.7 MiB
+1 step planet with belts (c9) working set 510.8 commit 517.7 MiB
+1 parent planet with belts (c9) working set 510.8 commit 517.6 MiB
+2 parent planet with belts (c9) working set 510.7 commit 517.7 MiB
+2 step planet with belts (c9) working set 512.1 commit 519.2 MiB
+{'height digest 0x5c2b3fb48baf1821'}
+planet with belts (c9) WS          parent median     510.8 [510.7..511.4] MiB n=3
+planet with belts (c9) WS          step   median     511.7 [510.8..512.1] MiB n=3
+planet with belts (c9) WS          step/parent +0.19 %
+planet with belts (c9) commit      parent median     517.6 [517.4..517.7] MiB n=3
+planet with belts (c9) commit      step   median     517.7 [517.7..519.2] MiB n=3
+planet with belts (c9) commit      step/parent +0.01 %
+0 parent 3 200 km region with belts (c9) working set 653.8 commit 664.6 MiB
+0 step 3 200 km region with belts (c9) working set 654.3 commit 664.7 MiB
+1 step 3 200 km region with belts (c9) working set 653.6 commit 664.1 MiB
+1 parent 3 200 km region with belts (c9) working set 653.1 commit 663.6 MiB
+2 parent 3 200 km region with belts (c9) working set 654.6 commit 665.2 MiB
+2 step 3 200 km region with belts (c9) working set 653.6 commit 664.3 MiB
+{'height digest 0x7c0fa91f3609cdb1'}
+3 200 km region with belts (c9) WS parent median     653.8 [653.1..654.6] MiB n=3
+3 200 km region with belts (c9) WS step   median     653.6 [653.6..654.3] MiB n=3
+3 200 km region with belts (c9) WS step/parent -0.03 %
+3 200 km region with belts (c9) commit parent median     664.6 [663.6..665.2] MiB n=3
+3 200 km region with belts (c9) commit step   median     664.3 [664.1..664.7] MiB n=3
+3 200 km region with belts (c9) commit step/parent -0.04 %
+exit 0

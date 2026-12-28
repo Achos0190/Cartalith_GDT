@@ -1,0 +1,8 @@
+control | test result: ok. 1 passed; 0 failed; 0 ignore | 
+belt_env taken before S6 | test result: FAILED. 0 passed; 1 failed; 0 ig | region: field differs at the tail's door
+belt_weight taken before S12 | test result: FAILED. 0 passed; 1 failed; 0 ig | Classic: field differs at the tail's door
+cover taken before S14 | test result: FAILED. 0 passed; 1 failed; 0 ig | region: geology differs at the tail's door
+caldera_floors taken before the tail | test result: FAILED. 0 passed; 1 failed; 0 ig | region: caldera_floors differs at the tail's door
+land_curve kept as before S12 | test result: FAILED. 0 passed; 1 failed; 0 ig | assertion `left == right` failed: Classic: the land's curve
+held_curve kept as before S6b | test result: FAILED. 0 passed; 1 failed; 0 ig | assertion `left == right` failed: region: the held curve
+kept unasked | test result: FAILED. 0 passed; 1 failed; 0 ig | region: nothing is kept unasked

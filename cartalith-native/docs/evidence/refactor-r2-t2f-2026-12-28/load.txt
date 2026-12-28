@@ -1,0 +1,3 @@
+2026-12-28 20:16, before the time runs: processor 11.3, 9.7, 18.3, 12.7, 18.6, 13.3 %; one cargo with one rustc and one Godot window of the lanes beside.
+Before the second time run (tools/ab3.py):
+20:22:48 load 36.8, 52.3, 41.9, 57.1, 42.5, 32.1 %; programs: cargo cargo cargo cargo cartalith_godot-832d48ef7f2350a1 Godot_v4.8-stable_win64 Godot_v4.8-stable_win64_console rustc rustc rustc
