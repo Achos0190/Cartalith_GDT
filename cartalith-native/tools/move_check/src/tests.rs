@@ -584,7 +584,10 @@ fn v15_ignored_copies_and_the_program_a_test_stands_in() {
     // Lost in one program, new in another.
     let moved = prog("x", &["t"]) + &prog("y", &["t", "u"]);
     assert!(!go(&moved, y.clone(), y.clone(), ""));
-    assert!(go(&moved, y.clone(), y, "testprogram x => y 1"));
+    assert!(go(&moved, y.clone(), y.clone(), "testprogram x => y 1"));
+    // A record's form, without the folder, reads the same.
+    let cut = |s: &str| s.replace("target/debug/deps/", "");
+    assert!(lists::tests(&[cut(&all), cut(&moved), cut(&y), y], &List::read("testprogram x => y 1").unwrap()));
 }
 #[test]
 fn v16_a_finding_that_went_leaves_no_place() {
