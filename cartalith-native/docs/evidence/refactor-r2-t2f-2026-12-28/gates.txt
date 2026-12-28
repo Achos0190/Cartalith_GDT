@@ -44,3 +44,17 @@ note  new test: reference_grid_h_keeps_at_least_four_rows
 note  new test: stages::tests::the_head_alone_hands_down_what_the_world_was_made_from
 note  new test: the_integrated_card_prints_its_name
 note  new test: with_call_args_refuses_a_width_below_zero
+
+55afffc33, the merge of claude/codebase-refactor (5c28fb418), names layer trace lint bench world:
+GATE names: OK
+gate_check layer: OK  lines 2 (record 2), tests 15 (record 15); now compare the values
+GATE layer: OK
+gate_check trace: OK  lines 2 (record 2), tests 21 (record 20); now compare the values
+GATE trace: OK
+GATE lint: OK
+gate_check bench: OK  lines 1 (record 1), tests 1 (record 1); now compare the values
+GATE bench: OK
+gate_check world: OK  lines 1960 (record 1960), tests 1 (record 1); now compare the values
+GATE world: OK
+rr_gates: 6 of 6 passed
+exit 0

@@ -57,6 +57,9 @@ The step left `stage_graph.rs` unchanged (`git diff 0c5eb1691 644394b97` names n
 plain statements moved, four in, one out, one changed; the generated parts are byte-equal. **It caught a fault of mine before the commit:** the first form of the new test
 named `causal_tail`, and `the_tail_switch_is_read_once` went red.
 
+**On the merged tree** (`55afffc33`, with `claude/codebase-refactor` at `5c28fb418`; the merge brought no code): `names`, `layer`, `trace` (21 tests, the record's 20 and the check's), `lint`, `bench`
+and `world` equal the records, 6 of 6 (`gates.txt`, last part).
+
 ## Peak memory, the flag off
 
 One terrain a process, polled from outside, three alternating pairs (`mem.txt`, `tools/ab.py`). `world40k` in GT-time **is** the planet, and it has no belts, so `belt_env` is
@@ -105,6 +108,7 @@ compiler; it makes the recorded world (`terrain=4e8658818fc66499`).
 - **Erosion and Climate must be read together.** Alone they say +702 and -608 ms, because the causal order (R1.5) moved work from under the one mark to under the other.
 - **Where the 0.6 s of Tectonics probably is:** S6b (`relief::frame_as_drawn`, new with the volcanoes' height and the sea's depth) stands under that mark and makes the volcanoes, the craters, the sea level and the land's curve once more on a
   copy; the volcano stage itself takes 618 ms. Not measured apart. It is a lead for R3.
+- **Ruling LC item 77** (owner, 2026-12-28) covers the 18 %: the moves go on and R3 wins it back. With that G0-k is closed.
 
 ## Not run
 
