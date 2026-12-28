@@ -1066,7 +1066,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // function a test can call (`WorldSource`, 14), its two test modules (4), and the currents and tides over a settled sea floor (`WorldState::sea_floor_settled`, 3).
     // + 2: R1.5 test holes (2026-12-27), the `mod seam_wiring_civ_tests` lines.
     // 8851 - 51: R2 T1 and T1-b, `mod params`, `with_call_args` and `reference_grid_h` to the engine.
-    ("lib.rs", 8800),
+    // 8800 + 30: R2 T2-b, `compute_civilisation` as the wrapper that hands the pass its log hook. The pass goes to civ at T2-d; the wrapper stays (D-7).
+    ("lib.rs", 8830),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),

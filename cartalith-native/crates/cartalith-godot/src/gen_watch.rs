@@ -179,16 +179,95 @@ pub fn stall_reports() -> u64 {
     STALLS.load(Ordering::SeqCst)
 }
 
-/// Tests of the stall watchdog's bookkeeping: a held step is reported and a finished run cleared.
+/// Tests of the stall watchdog's bookkeeping (a held step is reported and a finished run cleared) and of the civilisation pass's lines.
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::cell::RefCell;
+
+    /// Held by a test for as long as it has a run open: the run state is the process's, and tests run beside each other.
+    static ONE_RUN: Mutex<()> = Mutex::new(());
+
+    thread_local! {
+        /// The log records of this thread as (module path, target, text) while its test listens, else `None`. Per thread, because other
+        /// tests run `compute_civilisation`, and so log its steps, at the same time.
+        static HEARD: RefCell<Option<Vec<(Option<String>, String, String)>>> = const { RefCell::new(None) };
+    }
+
+    /// The test program's one logger: a process takes one, and `install_logger` runs only under Godot.
+    struct Listener;
+
+    impl log::Log for Listener {
+        /// Every record: [`Self::log`] chooses by thread.
+        fn enabled(&self, _: &log::Metadata) -> bool {
+            true
+        }
+
+        /// Keeps the record if this thread's test listens. `try_with`: a thread that logs while it ends must not panic here.
+        fn log(&self, r: &log::Record) {
+            let _ = HEARD.try_with(|h| {
+                if let Some(h) = h.borrow_mut().as_mut() {
+                    h.push((r.module_path().map(str::to_string), r.target().to_string(), r.args().to_string()));
+                }
+            });
+        }
+
+        /// Nothing is held back.
+        fn flush(&self) {}
+    }
+
+    /// Protects: what the owner reads in logcat of the civilisation pass (`REFACTOR_PLAN.md` D-7). Its fourteen steps are logged in
+    /// their order, each once, from **this** module, whose path is the device's tag, wherever the pass itself lives (step T2-b's
+    /// hook), and nothing else on that thread. The steps are written out here, not read from the code. MUTATIONS: two marks
+    /// swapped; one dropped; a `log!` in `compute_civilisation` in place of [`mark`]; each red.
+    #[test]
+    fn the_civilisation_pass_logs_its_fourteen_steps_from_this_module() {
+        const STEPS: [&str; 14] = [
+            "civ: water bodies, biome, soil, carrying capacity",
+            "civ: resource potentials",
+            "civ: corridors, landmass, coast reach, flood",
+            "civ: river network and river terms",
+            "civ: settlement suitability",
+            "civ: settlement placement and road network (civ_iterative_network_with)",
+            "civ: travel cost, names, settlements",
+            "civ: consolidate ways",
+            "civ: trade balances",
+            "civ: coast distance, settlement explanations",
+            "civ: territory",
+            "civ: provinces",
+            "civ: continents, ports, sea routes",
+            "civ: agrarian density, place extras, assembly",
+        ];
+        let _one = ONE_RUN.lock().unwrap_or_else(|e| e.into_inner());
+        log::set_logger(&Listener).expect("another test installs a logger: share this one");
+        log::set_max_level(log::LevelFilter::Info);
+        let mut p = crate::params::defaults();
+        (p.gw, p.gh, p.tect.seed, p.use_gpu) = (96, 64, 4242, false);
+        let ws = cartalith_engine::generate_terrain(&p);
+        let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
+        // Open on this thread, as the generation worker has it: [`mark`] times a step only for the thread that opened the run.
+        let _run = begin("generate");
+        HEARD.set(Some(Vec::new()));
+        crate::compute_civilisation(&ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
+        let heard = HEARD.take().expect("set above");
+        let steps: Vec<&str> = heard
+            .iter()
+            .map(|(module, target, line)| {
+                assert_eq!((module.as_deref(), target.as_str()), (Some("cartalith_godot::gen_watch"), "cartalith-gen"), "{line}");
+                // `[generate +0.1 s] <this step> (previous step '<the last one>' took 0.0 s)`
+                let step = line.split_once(" s] ").and_then(|(_, l)| l.rsplit_once(" (previous step '"));
+                step.unwrap_or_else(|| panic!("not a line of this thread's run: {line}")).0
+            })
+            .collect();
+        assert_eq!(steps, STEPS);
+    }
 
     /// Protects: the watchdog's one job: a step that holds on past the interval is reported (the stall counter moves
     /// and the held step is the one named), a step that moves on is not reported again, and the run is cleared when
     /// its guard drops. One test, because the run state is process-global and a parallel test would share it.
     #[test]
     fn a_held_step_is_reported_and_a_finished_run_is_cleared() {
+        let _one = ONE_RUN.lock().unwrap_or_else(|e| e.into_inner());
         assert_eq!(current_step(), None, "control: no run is open before the test");
         let g = begin_with("generate", Duration::from_millis(30));
         mark("held");
