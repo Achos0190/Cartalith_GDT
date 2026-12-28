@@ -1,0 +1,17 @@
+--- compare.rs
++++ compare.rs.mended
+@@ -334,8 +334,12 @@
+                     // A local name: the compiler proves it stays local when nothing else of that name is left, and a function or a
+                     // module cannot take the place of a local binding. A constant can (it turns a pattern into a comparison).
+                     let local = a.bound.contains(bare);
+-                    let takes = mb.iter().any(|(r, _)| matches!(r, R::Def(s, _) if ["const", "static", "struct", "enum"].contains(&new.items[*s].kind)));
+-                    let local_ok = local && ((ma.is_empty() && !takes) || mb.is_empty());
++                    let fixed = |t: &Tree, m: &Meaning| m.iter().any(|(r, _)| match r {
++                        R::Def(s, _) => ["const", "static", "struct", "enum"].contains(&t.items[*s].kind),
++                        R::Ext(e) => !e.starts_with('(') && e.rsplit("::").next().is_some_and(|l| l.starts_with(|c: char| c.is_uppercase())),
++                        _ => false,
++                    });
++                    let local_ok = local && !fixed(old, ma) && !fixed(new, mb) && !w.ends_with("()") && (ma.is_empty() || mb.is_empty());
+                     if !local_ok && said.insert(w.clone()) {
+                         rep.need(format!("meaning {} {} => {}", w.replace(' ', "_"), show(&ca), show(&cb)));
+                         rep.info.push(format!("another meaning: `{w}` in {id} (written {w2}): {} became {}", show(&ca), show(&cb)));
