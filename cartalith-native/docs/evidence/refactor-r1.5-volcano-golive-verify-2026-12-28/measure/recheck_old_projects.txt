@@ -1,0 +1,11 @@
+61074 archive against the go-live's: DIFFER; pictures 74, differ 0 
+61259 archive against the go-live's: DIFFER; pictures 74, differ 1 > 68|Satellite relief|1024x655|2910279911a1854f24206b9192fa3a56f9ff171331d9cc30dfb4b392dadbf03a;
+62041 archive against the go-live's: DIFFER; pictures 74, differ 2 > 68|Satellite relief|1024x655|fa8b7f65467d3df990397296b67e1e1993038eb2348b581766e9b56f86c6109f;> 69|Satellite relief tile 2|256x164|27db4753408171819a01d04cc82ea1a291a45ac7fce54cd15a2fbcca196c74d6;
+62205 archive against the go-live's: DIFFER; pictures 74, differ 1 > 68|Satellite relief|1024x655|94bc8e7884478405ce4beb833295984fbfcb8779b7f8dc50ef3836e622fe7822;
+63000 archive against the go-live's: DIFFER; pictures 74, differ 0 
+63043 archive against the go-live's: DIFFER; pictures 74, differ 0 
+63086 archive against the go-live's: DIFFER; pictures 74, differ 1 > 68|Satellite relief|1024x655|6884f6d6a4568bdc6b3549078b3712bd4afc827197a5d59be35e3ad822ef903e;
+64000 archive against the go-live's: DIFFER; pictures 74, differ 0 
+populated_2026-12-21 archive against the go-live's: DIFFER; pictures 74, differ 0 
+project_384cap_512x328_2026-09-28 archive against the go-live's: DIFFER; pictures 74, differ 0 
+project_pre_substrate_2026-09-24 archive against the go-live's: DIFFER; pictures 74, differ 0 
