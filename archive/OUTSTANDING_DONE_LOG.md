@@ -818,3 +818,8 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small-2026-12-27/`, "Round 2"):
     > - **A phone's plain tick boxes grow at every change of the phone unit, and can crash the app** (S): `DccWidgets.phone_switch` rescales the icon the box holds NOW, which is the one it scaled last time, so each new unit multiplies it. A probe that re-sizes a 1080 x 2340, density 2.8125 phone to 1280 x 800 and back ended in an out-of-memory crash there. Older than the gui-small lane; `refactor-r1.5-gui-small-2026-12-27/README.md`, "Left".
     > - **On the phone the Stylus tester's pressure bar lies over the readout column** (S), 56 to 32 units in from the right, under any row long enough to reach it (`shell/stylus_tester.gd::_draw`; read in the code, older than the gui-small lane).
+
+## 2026-12-28 (refactor R1.5: a small stream missing in the 3D view, branch `r1.5-3d-stream`)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-3d-stream-2026-12-28/`):
+    > - **Part of a small stream is missing in the 3D view** at 4 times zoom (seed 483920, desktop, near the highest summit; found 2026-12-28 by `_view3d_quadtree_probe.gd` leg B, there before the bumps went off): the 2D map draws a thin blue line over about 130 pixels that the 3D frame of the same place has not, while other streams are in both. Not diagnosed; at 64 times the two views agree to 0.05 L*. `cartalith-native/docs/evidence/refactor-r1.5-soft-relief-bumps-off-2026-12-27/README.md`, section 2.

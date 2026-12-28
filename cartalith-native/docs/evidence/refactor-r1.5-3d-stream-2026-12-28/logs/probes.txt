@@ -1,0 +1,24 @@
+== q_d
+PASS  B1 x4: the 2D map's water, thin streams included, is in 3D  1 of 139012 water-blue px in 2D have none within 2 px in 3D (bar 40)
+PASS  B1 x16: the 2D map's water, thin streams included, is in 3D  0 of 25012 water-blue px in 2D have none within 2 px in 3D (bar 40)
+RESULT checks=74 fail=0
+== q_p
+PASS  B1 x4: the 2D map's water, thin streams included, is in 3D  1 of 71535 water-blue px in 2D have none within 2 px in 3D (bar 40)
+FAIL  K: the 256 borrowed layers cost no more than §3.12's 136 MB + 10 %  0.0 MB
+RESULT checks=73 fail=1
+== q_t
+PASS  B1 x4: the 2D map's water, thin streams included, is in 3D  0 of 81036 water-blue px in 2D have none within 2 px in 3D (bar 40)
+FAIL  H: leaving 3D rebuilds 2D's deep-zoom frame byte-identical  759 px differ; 115 tiles before, 115 after
+RESULT checks=73 fail=1
+== m_d
+FAIL  B1 x4: the 2D map's water, thin streams included, is in 3D  158 of 139012 water-blue px in 2D have none within 2 px in 3D (bar 40)
+PASS  B1 x16: the 2D map's water, thin streams included, is in 3D  0 of 25012 water-blue px in 2D have none within 2 px in 3D (bar 40)
+RESULT checks=38 fail=1
+== m_p
+FAIL  B1 x4: the 2D map's water, thin streams included, is in 3D  108 of 71535 water-blue px in 2D have none within 2 px in 3D (bar 40)
+RESULT checks=37 fail=1
+== m_t
+FAIL  B1 x4: the 2D map's water, thin streams included, is in 3D  149 of 81036 water-blue px in 2D have none within 2 px in 3D (bar 40)
+RESULT checks=37 fail=1
+== light_d
+RESULT checks=115 fail=0
