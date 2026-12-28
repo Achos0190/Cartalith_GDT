@@ -1,0 +1,35 @@
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 928, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `, ( "lib.rs" , 8800 ) , ( "llm_bridge.rs"` became `, ( "lib.rs" , 8830 ) , ( "llm_bridge.rs"`
+note  rewritten cartalith-godot/src/lib.rs::compute_civilisation (line 5656, was cartalith-godot/src/lib.rs::compute_civilisation:5656): too different to compare, read all of it; it starts to differ at `) -> CivData { gen_watch::mark ( "civ: water bodies, biome, soil, carrying capacity" ) ;` became `) -> CivData { compute_civilisation_with ( & gen_watch::mark ,`
+note  doc cartalith-godot/src/lib.rs::compute_civilisation: - The civilisation pass over a finished world: biome, soil, water access, carrying capacity, resource potentials,
+note  doc cartalith-godot/src/lib.rs::compute_civilisation: - settlement suitability, placement, roads, provinces and naming, in the order the body below runs them, returned as one [`CivData`].
+note  doc cartalith-godot/src/lib.rs::compute_civilisation: - Why a free function: it reads only the world state and the arguments, so generation, a re-run after an edit and the
+note  doc cartalith-godot/src/lib.rs::compute_civilisation: - tests all call the same body. `keep` set means the SG-02 keep path (existing places are re-used and nothing is placed);
+note  doc cartalith-godot/src/lib.rs::compute_civilisation: - `None` is auto-populate. `ocean_wind` and `faction_cultures` are passed in rather than re-derived, for the reasons at
+note  doc cartalith-godot/src/lib.rs::compute_civilisation: - each parameter.
+note  doc cartalith-godot/src/lib.rs::compute_civilisation: - Must never read `self` or any state outside `ws` and its arguments (two calls with equal arguments must give equal
+note  doc cartalith-godot/src/lib.rs::compute_civilisation: - civilisations), and runs on the CPU whatever `use_gpu` says (Ruling EZ item 3, noted at the resource potentials). The
+note  doc cartalith-godot/src/lib.rs::compute_civilisation: - early `drop`s below are memory only: a release must follow the value's last reader, never precede it.
+note  doc cartalith-godot/src/lib.rs::compute_civilisation: + [`compute_civilisation_with`], its steps named in the log through [`gen_watch::mark`]: what generation, every re-run and the tests call.
+note  doc cartalith-godot/src/lib.rs::compute_civilisation: + Why a wrapper: on a device a line's logcat tag is the module its `log!` stands in, and the owner greps for this crate's
+note  doc cartalith-godot/src/lib.rs::compute_civilisation: + (`REFACTOR_PLAN.md` D-7), so the body may leave this crate (step T2-d) and the log call may not. Must only hand its arguments on.
+note  doc cartalith-godot/src/gen_watch.rs::tests::moddoc: - Tests of the stall watchdog's bookkeeping: a held step is reported and a finished run cleared.
+note  doc cartalith-godot/src/gen_watch.rs::tests::moddoc: + Tests of the stall watchdog's bookkeeping (a held step is reported and a finished run cleared) and of the civilisation pass's lines.
+note  edited cartalith-godot/src/gen_watch.rs::tests::a_held_step_is_reported_and_a_finished_run_is_cleared (line 265, was cartalith-godot/src/gen_watch.rs::tests::a_held_step_is_reported_and_a_finished_run_is_cleared:187): `a_held_step_is_reported_and_a_finished_run_is_cleared ( ) { assert_eq ! ( current_step` became `a_held_step_is_reported_and_a_finished_run_is_cleared ( ) { let _one = ONE_RUN . lock ( ) . unwrap_or_else ( | e | e . into_inner ( ) ) ; assert_eq ! ( current_step`
+note  comment lines new: 6
+note  items: 28289 before, 28298 after; 28286 with equal tokens (0 moved), 3 edited (NOT proven by this tool)
+note  3 files changed, 0 of them .md (not judged)
+listed  added fn cartalith-godot/src/gen_watch.rs::tests::the_civilisation_pass_logs_its_fourteen_steps_from_this_module
+listed  added fn cartalith-godot/src/lib.rs::compute_civilisation_with
+listed  added impl cartalith-godot/src/gen_watch.rs::tests::impl<log::Log_for_Listener>
+listed  added macro-call cartalith-godot/src/gen_watch.rs::tests::thread_local!
+listed  added member cartalith-godot/src/gen_watch.rs::tests::<log::Log_for_Listener>::enabled
+listed  added member cartalith-godot/src/gen_watch.rs::tests::<log::Log_for_Listener>::flush
+listed  added member cartalith-godot/src/gen_watch.rs::tests::<log::Log_for_Listener>::log
+listed  added static cartalith-godot/src/gen_watch.rs::tests::ONE_RUN
+listed  added struct cartalith-godot/src/gen_watch.rs::tests::Listener
+listed  doc cartalith-godot/src/gen_watch.rs::tests::moddoc
+listed  doc cartalith-godot/src/lib.rs::compute_civilisation
+listed  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 1 difference 16b6013d
+listed  edited cartalith-godot/src/gen_watch.rs::tests::a_held_step_is_reported_and_a_finished_run_is_cleared 1 difference 63b87878
+listed  rewritten cartalith-godot/src/lib.rs::compute_civilisation
+GREEN
