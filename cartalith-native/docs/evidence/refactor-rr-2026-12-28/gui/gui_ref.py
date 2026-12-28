@@ -2,7 +2,7 @@
 
 WHAT IT DOES
     `build REF PASS [PASS ...] [--dry ROOT ...]`
-        REF is the reference run (C:/cw/rr_ref/gui); each PASS a further recorded pass; each --dry root a rehearsal run made
+        REF is the reference run (C:/cw/rr_ref/gui2); each PASS a further recorded pass; each --dry root a rehearsal run made
         on an earlier tree.  For every cell with screenshots compared by pixels:
           * a rehearsal run counts as a run of the cell only if it is the SAME PICTURE: under the masks of the recorded
             passes alone, every frame matches REF outside the mask;
@@ -53,14 +53,8 @@ def over(mask_from, probe, form, a, b):
 
 
 # Causes seen by hand, added to a cell's report-only reason.  A cell named here is report-only even if its held-out runs
-# would prove it: each of these differs between runs of one shell in a way five runs need not show.
-NOTES = {
-    "view3d_quadtree desktop": "frames c_path_* and a_entry differ between runs of one shell (c_path_12 has two pictures, both seen over "
-                               "15 runs, lane S1-a1), and so does any frame that shows the WORLD dock's stage times",
-    "plateframe desktop": "the x4 captures race the map's marker redraw: without the markers (7315 ink px) or with them (39547); "
-                          "a 2 s wait before the capture gave 39547 in 3 of 3 runs",
-    "regenflow_shots phone": "deep-zoom tiles are still streaming when the probe takes its frames",
-}
+# would prove it (for a difference seen between runs of one shell that four or five runs need not show).
+NOTES = {}  # empty since the probes wait for the picture (`_probe_kit.gd::Kit.steady`); frames taken in motion are `frame_gate.MOVING_FRAMES`
 
 
 def build(ref, passes, dry):

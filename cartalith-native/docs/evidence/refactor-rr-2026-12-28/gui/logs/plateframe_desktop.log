@@ -24,7 +24,7 @@ ERROR: Couldn't open directory at path "C:/cw/rr_scratch/plateframe_desktop/appd
   PASS  a real click on town #124 fires settlement_selected for it ([124])
   PASS  zoomed in (15 steps), town #124's plan is drawn (draw list [124])
   PASS  the pan brought the plate's west edge into the view (at 285 of 950)
-  PASS  control: at x4 the overlay draws ink inside the plate (7315 px)
+  PASS  control: at x4 the overlay draws ink inside the plate (39547 px)
   PASS  at x4 by the edge town, no label or pin ink lies outside the plate (0 px)
   PASS  at x4 by the edge town, every name lies wholly inside the plate (243 checked, 0 cut)
   PASS  after the pan, a real click on town #124 still selects it ([124])

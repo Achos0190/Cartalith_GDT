@@ -46,11 +46,11 @@ PASS  B6 x64 slope: 3D shows the ground's own detail (>= 0.98 of 2D without the 
 PASS  B1 x64 slope: 3D is the 2D map without the added bumps, mean |dL*| <= 1.0 and p99 <= 4.0  mean 0.042, p99 0.373
 PASS  B6 x64 slope: no blank or missing piece of ground  0 of 285 blocks
 PASS  B2: skirt shows on at most 0.0010 of pixels (gaps the skirts cover)  0.00001
-PASS  B2: no hole on any frame of a descent through level changes  0 hole px over 48 frames, level spans ["1-3", "2-3", "3-4", "2-4", "4-5", "3-5", "5-5", "5-6", "4-6", "3-6"]
-PASS  B2: the path crossed level changes  ["1-3", "2-3", "3-4", "2-4", "4-5", "3-5", "5-5", "5-6", "4-6", "3-6"]
-PASS  B3: no pop at a selection change (T_i <= 1.5 x neighbours, unreprojected)  0 of 84 change frames
-PASS  B3: the dolly changed the selection  84 change frames
-PASS  B3: on a steep slope the camera's aim never drops (at most 40 m in one step of 2 %)  8.3 m
+PASS  B2: no hole on any frame of a descent through level changes  0 hole px over 48 frames, level spans ["2-3", "1-3", "3-4", "2-4", "4-5", "3-5", "5-5", "4-6", "5-6", "3-6"]
+PASS  B2: the path crossed level changes  ["2-3", "1-3", "3-4", "2-4", "4-5", "3-5", "5-5", "4-6", "5-6", "3-6"]
+PASS  B3: no pop at a selection change (T_i <= 1.5 x neighbours, unreprojected)  0 of 81 change frames
+PASS  B3: the dolly changed the selection  81 change frames
+PASS  B3: on a steep slope the camera's aim never drops (at most 40 m in one step of 2 %)  18.9 m
 PASS  B4: entering 3D over the deepest valley ends at the distance and pitch asked for  dist 5361 of 5361 m, pitch 55.0 of 55
 PASS  B4: a jump down to the valley floor ends there, at the pitch it had  dist 5361 of 5361 m, pitch 35.0 of 35
 PASS  B4: a camera held up by a slope rests  pitch 23.36 to 23.36 for 5 asked
@@ -72,13 +72,13 @@ PASS  K: the 256 borrowed layers cost no more than §3.12's 136 MB + 10 %  137.1
 PASS  G: the wheel zooms the 3D camera in  248198 -> 215825 m
 PASS  G: a right drag orbits  yaw 0.0° -> -25.0°
 PASS  G: the quadtree still draws after the gestures  
-PASS  F: dropping the 3D view freed its tile layers before 2D's baseline was read  145.8 MB freed, 256 layers, bar 68.0 MB
+PASS  F: dropping the 3D view freed its tile layers before 2D's baseline was read  145.0 MB freed, 256 layers, bar 68.0 MB
 PASS  F: the dropped view comes back  
-PASS  F: Standard frame bar, static: p95 <= 16.7 ms  p95 3.407 ms
-PASS  F: frame bar, orbiting: p95 <= 16.7 ms  p95 9.891 ms
-PASS  F: frame bar, zooming through levels: p95 <= 16.7 ms  p95 10.435 ms, 178 tiles landed
-PASS  F: 2D's baseline was read (the placeholder is -1.0)  83.8 MB
-PASS  F: 3D video memory above 2D's steady state <= the tier's §3.12 figure + 10 %  134.6 MB vs 149.6 MB
+PASS  F: Standard frame bar, static: p95 <= 16.7 ms  p95 3.535 ms
+PASS  F: frame bar, orbiting: p95 <= 16.7 ms  p95 9.367 ms
+PASS  F: frame bar, zooming through levels: p95 <= 16.7 ms  p95 12.081 ms, 182 tiles landed
+PASS  F: 2D's baseline was read (the placeholder is -1.0)  82.7 MB
+PASS  F: 3D video memory above 2D's steady state <= the tier's §3.12 figure + 10 %  135.7 MB vs 149.6 MB
 PASS  H: 2D's tiles are freed while 3D shows  124 live before, 0 in 3D
 PASS  H: leaving 3D rebuilds 2D's deep-zoom frame byte-identical  0 px differ; 124 tiles before, 124 after
 PASS  no wait for the quadtree to settle timed out  0 timeouts

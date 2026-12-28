@@ -148,12 +148,27 @@ def synthetic(results):
             ("view3d_quadtree", "PASS  B3: no pop  0 of 83 frames", "PASS  B3: no pop  0 of 85 frames", 0),
             ("view3d_quadtree", "PASS  B3: no pop  0 of 83 frames", "PASS  B3: another check  0 of 83 frames", 1),
             ("declutter", "  ok   control: changed (0.905 of pixels)", "  ok   control: changed (0.971 of pixels)", 1),
+            ## The plate frame's ink count gates since its probe waits for the pins (7315 px was a frame without them).
             ("plateframe", "  PASS  control: at x4 the overlay draws ink inside the plate (7315 px)",
-             "  PASS  control: at x4 the overlay draws ink inside the plate (39547 px)", 0),
-            ("plateframe", "  PASS  control: at x1.6 the overlay draws ink inside the plate (30185 px)",
-             "  PASS  control: at x1.6 the overlay draws ink inside the plate (9 px)", 1)]:
+             "  PASS  control: at x4 the overlay draws ink inside the plate (39547 px)", 1)]:
         cell(f"{probe}: {one.strip()!r} against {two.strip()!r}", probe, [one], [two], want_rc=want_rc,
              want="OK LINE MISSING" if want_rc else None)
+    # A frame taken in motion reports only, in a cell that gates; its neighbours in the same cell still gate.
+    for name, want in [("c_path_12.png", g.INFO), ("c_skirt_00.png", g.MASKED), ("a_entry.png", g.MASKED)]:
+        got = g.frame_mode("view3d_quadtree", "desktop", name, {})
+        results.append(got == want)
+        print(f"{'OK ' if got == want else 'BAD'} view3d_quadtree {name} is {want}: got {got}")
+    roots = [pathlib.Path(tempfile.mkdtemp(prefix="fg_move_")) for _ in range(2)]
+    try:
+        for k, root in enumerate(roots):
+            Image.new("RGB", (8, 8), (10 + 40 * k, 0, 0)).save(root / "c_path_00.png")
+            Image.new("RGB", (8, 8), (7, 7, 7)).save(root / "a_entry.png")
+        masked = int(g.derive_masks(roots, "view3d_quadtree", "desktop")[(8, 8)][0].sum())
+    finally:
+        for root in roots:
+            shutil.rmtree(root, ignore_errors=True)
+    results.append(masked == 0)
+    print(f"{'OK ' if masked == 0 else 'BAD'} a frame taken in motion adds nothing to the mask of its size: {masked} px masked")
     # A mask folder's own list of INFO cells replaces the built-in one: the pixel that fails here is only reported when the
     # folder names the cell, and a built-in INFO cell the folder does not name gates again.
     for name, probe, form, listed, want_rc, want in [

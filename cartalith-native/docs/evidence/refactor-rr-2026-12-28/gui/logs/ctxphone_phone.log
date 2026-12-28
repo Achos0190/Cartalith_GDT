@@ -63,7 +63,7 @@ PASS  PP fixture: the play timer exists and is not paused  got=true want=true
 PASS  PP the hold opened the peek sheet  got=true want=true
 PASS  PP peek sheet open pauses the timer  got=true want=true
 PASS  PP ...still reads as playing (held, not stopped)  got=true want=true
-PASS  PP paused: time_left does not advance while the sheet is open  got=0.626897 want=0.626897
+PASS  PP paused: time_left does not advance while the sheet is open  got=0.63795866666667 want=0.63795866666667
 PASS  PP scrim-dismiss closed the sheet  got=false want=false
 PASS  PP sheet close resumes the timer  got=false want=false
 PASS  PP ...playback state untouched by the pause/resume itself  got=true want=true

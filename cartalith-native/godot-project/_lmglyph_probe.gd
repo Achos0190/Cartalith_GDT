@@ -172,6 +172,7 @@ func _shot(name: String) -> void:
 	if why != "":
 		_check("the shell settled before %s" % name, false, "%s after %d ms" % [why, SETTLE_MS])
 	await _frames(3)
+	await Kit.steady(app)
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(_out.path_join(name))

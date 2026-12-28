@@ -557,9 +557,9 @@ ERROR: Condition "!viewport->canvas_map.has(p_canvas)" is true.
    GDScript backtrace (most recent call first):
        [0] _capture_preview_png (res://shell/app.gd:6792)
        [1] _write_project (res://shell/app.gd:6833)
-       [2] _run_transfer_nogrid (res://_factionhub_probe.gd:3126)
-       [3] _run (res://_factionhub_probe.gd:612)
-       [4] _press (res://_factionhub_probe.gd:219)
+       [2] _run_transfer_nogrid (res://_factionhub_probe.gd:3125)
+       [3] _run (res://_factionhub_probe.gd:611)
+       [4] _press (res://_factionhub_probe.gd:218)
        [5] _frames (res://_factionhub_probe.gd:133)
 FACTIONHUB ok    FH9 NOGRID control -- the project was written
 FACTIONHUB ok    FH9 NOGRID control -- the claim grid was taken out of the copy
@@ -621,7 +621,7 @@ ERROR: Condition "!viewport->canvas_map.has(p_canvas)" is true.
    GDScript backtrace (most recent call first):
        [0] _capture_preview_png (res://shell/app.gd:6792)
        [1] _write_project (res://shell/app.gd:6833)
-       [2] _run_religions (res://_factionhub_probe.gd:3518)
+       [2] _run_religions (res://_factionhub_probe.gd:3517)
        [3] _frames (res://_factionhub_probe.gd:133)
 FACTIONHUB ok    R1 SAVE the project was written
 FACTIONHUB ok    R1 SAVE ... with an entities/religions.json member

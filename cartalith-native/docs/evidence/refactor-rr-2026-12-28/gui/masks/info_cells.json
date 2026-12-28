@@ -1,17 +1,7 @@
 {
- "ctxphone phone": "leaked in 2 of 4 held-out runs: ref 24 px in 1 frame(s); B 18 px in 1 frame(s)",
- "exportdialog desktop": "leaked in 2 of 4 held-out runs: B 137 px in 4 frame(s); C 113 px in 4 frame(s)",
- "factionhub desktop": "leaked in 2 of 4 held-out runs: ref 31 px in 3 frame(s); B 78 px in 3 frame(s)",
- "factionhub phone": "3 runs of this picture, 4 held-out runs are needed to prove its pixels",
- "llmpanel desktop": "leaked in 2 of 4 held-out runs: ref 116 px in 1 frame(s); B 59 px in 12 frame(s)",
- "llmpanel tablet": "leaked in 1 of 5 held-out runs: ref 1782 px in 11 frame(s)",
- "lmglyph desktop": "leaked in 1 of 5 held-out runs: C 33 px in 2 frame(s)",
- "packclip desktop": "leaked in 1 of 5 held-out runs: C 78 px in 3 frame(s)",
- "plateframe desktop": "3 runs of this picture, 4 held-out runs are needed to prove its pixels; the x4 captures race the map's marker redraw: without the markers (7315 ink px) or with them (39547); a 2 s wait before the capture gave 39547 in 3 of 3 runs",
- "plateframe phone": "3 runs of this picture, 4 held-out runs are needed to prove its pixels",
+ "ctxphone phone": "leaked in 1 of 6 held-out runs: C 26 px in 2 frame(s)",
  "regenflow desktop": "2 runs of this picture, 4 held-out runs are needed to prove its pixels",
  "regenflow phone": "leaked in 1 of 4 held-out runs: ref 15 px in 1 frame(s)",
  "regenflow tablet": "2 runs of this picture, 4 held-out runs are needed to prove its pixels",
- "regenflow_shots phone": "2 runs of this picture, 4 held-out runs are needed to prove its pixels; deep-zoom tiles are still streaming when the probe takes its frames",
- "view3d_quadtree desktop": "2 runs of this picture, 4 held-out runs are needed to prove its pixels; frames c_path_* and a_entry differ between runs of one shell (c_path_12 has two pictures, both seen over 15 runs, lane S1-a1), and so does any frame that shows the WORLD dock's stage times"
+ "regenflow_shots phone": "leaked in 1 of 5 held-out runs: B 94 px in 1 frame(s)"
 }

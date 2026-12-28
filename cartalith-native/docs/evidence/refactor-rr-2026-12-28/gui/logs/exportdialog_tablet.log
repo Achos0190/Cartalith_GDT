@@ -26,12 +26,12 @@ ERROR: Couldn't open directory at path "C:/cw/rr_scratch/exportdialog_tablet/app
   ok    while generating: 'A generation is running. The export snapshots a finished world; wait for it to finish.'
   ok    2048 with a destination: Export enabled
   ok    every unticked box in view stands 3:1 off its ground: [5.77, 5.77, 5.77, 5.77, 5.77, 5.77, 5.77, 5.77], faint []
-  ok    export ok: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_desktop.png", "width": 2048, "height": 1536, "margin_px": 53, "format": "png", "color_space": "sRGB", "bytes": 3525983, "bands": 1, "ms": 529.5384 }
+  ok    export ok: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_desktop.png", "width": 2048, "height": 1536, "margin_px": 53, "format": "png", "color_space": "sRGB", "bytes": 3525983, "bands": 1, "ms": 596.0781 }
   ok    the file is a PNG
   ok    the PNG decodes as the 2048 px map with its 53 px margin on each side ((2154, 1642))
   ok    the PNG is (2154, 1642) px, frame included ((2154, 1642))
   ok    the progress bar reached the end (1.00)
-  ok    status: 'Wrote 2154 x 1642 px, 3.5 MB, in 0.5 s: C:/cw/rr_scratch/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_desktop.png'
+  ok    status: 'Wrote 2154 x 1642 px, 3.5 MB, in 0.6 s: C:/cw/rr_scratch/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_desktop.png'
   ok    cancel reports cancelled: { "ok": false, "error": "cancelled", "cancelled": true }
   ok    a cancelled export leaves no file
   ok    an existing destination opens the replace prompt
@@ -43,7 +43,7 @@ ERROR: Couldn't open directory at path "C:/cw/rr_scratch/exportdialog_tablet/app
   ok    picker: Current look + the engine's 4 looks, default Current look
   ok    Current look sends no style key
   ok    a named look sends style.look: { "look": "Quality tier" }
-  ok    export with a named look ok: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_desktop_look.png", "width": 2048, "height": 1536, "margin_px": 53, "format": "png", "color_space": "sRGB", "bytes": 3507572, "bands": 1, "ms": 453.7838 }
+  ok    export with a named look ok: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_desktop_look.png", "width": 2048, "height": 1536, "margin_px": 53, "format": "png", "color_space": "sRGB", "bytes": 3507572, "bands": 1, "ms": 519.0712 }
   ok    the named look changed the exported pixels
   ok    the live map's look is unchanged (Natural Vibrant)
   ok    FORMAT: PNG (default), JPEG and Print sheet (PDF)
@@ -51,17 +51,17 @@ ERROR: Couldn't open directory at path "C:/cw/rr_scratch/exportdialog_tablet/app
   ok    JPEG: quality row shown, sends format jpeg quality 90: jpeg / 90
   ok    the destination became .jpg: C:/cw/rr_scratch/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_desktop_j.jpg
   ok    2048 is priced as a JPEG: '2 154 x 1 642 px  ·  about 0.6 MB (estimate)'
-  ok    q90 export ok, reports jpeg q90: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_desktop_q90.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "sRGB", "bytes": 865508, "bands": 1, "ms": 497.3568, "quality": 90 }
+  ok    q90 export ok, reports jpeg q90: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_desktop_q90.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "sRGB", "bytes": 865508, "bands": 1, "ms": 495.9875, "quality": 90 }
   ok    baseline JFIF: { "soi": true, "sof0": true, "sof2": false, "icc_segments": 0, "icc_acsp": false }
   ok    sRGB JPEG carries no ICC profile
   ok    the JPEG decodes (0)
   ok    the JPEG decodes as the 2048 px map with its 53 px margin on each side ((2154, 1642))
   ok    the JPEG is (2154, 1642) px, frame included ((2154, 1642))
-  ok    q40 export ok, reports jpeg q40: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_desktop_q40.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "sRGB", "bytes": 332966, "bands": 1, "ms": 495.5105, "quality": 40 }
-  ok    q95 export ok, reports jpeg q95: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_desktop_q95.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "sRGB", "bytes": 1247935, "bands": 1, "ms": 515.1151, "quality": 95 }
+  ok    q40 export ok, reports jpeg q40: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_desktop_q40.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "sRGB", "bytes": 332966, "bands": 1, "ms": 496.1366, "quality": 40 }
+  ok    q95 export ok, reports jpeg q95: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_desktop_q95.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "sRGB", "bytes": 1247935, "bands": 1, "ms": 523.1525, "quality": 95 }
   ok    file grows with quality: { 90: 865508, 40: 332966, 95: 1247935 }
   ok    Display P3 is offered
-  ok    P3 JPEG export ok: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_desktop_p3.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "Display P3", "bytes": 838143, "bands": 1, "ms": 547.2929, "quality": 90 }
+  ok    P3 JPEG export ok: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_desktop_p3.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "Display P3", "bytes": 838143, "bands": 1, "ms": 547.495, "quality": 90 }
   ok    P3 JPEG embeds an ICC profile (APP2): { "soi": true, "sof0": true, "sof2": false, "icc_segments": 1, "icc_acsp": true }
   ok    P3 JPEG decodes
   ok    the P3 JPEG decodes as the 2048 px map with its 53 px margin on each side ((2154, 1642))
