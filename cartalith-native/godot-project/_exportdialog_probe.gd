@@ -73,6 +73,33 @@ func _ok(cond: bool, what: String) -> void:
 	if not cond:
 		_fails += 1
 
+static func _lum(c: Color) -> float:
+	var l := c.srgb_to_linear()
+	return 0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b
+
+## The WCAG contrast of an unticked box as drawn: the most contrasting pixel where its icon is, against the ground at the
+## row's far end. 0 when the box is not wholly inside the dialog. Leaves the box as it was.
+func _unticked_contrast(d: Window, cb: CheckBox) -> float:
+	var was := cb.button_pressed
+	cb.set_pressed_no_signal(false)
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	var xf := d.get_final_transform()
+	var r: Rect2 = xf * cb.get_global_rect()
+	r.position += Vector2(d.position)
+	cb.set_pressed_no_signal(was)
+	if not cb.is_visible_in_tree() or not Rect2(Vector2(d.position), Vector2(d.size)).encloses(r) or not Rect2(Vector2.ZERO, Vector2(img.get_size())).encloses(r):
+		return 0.0
+	var ground := _lum(img.get_pixel(int(r.end.x) - 2, int(r.position.y) + 1))
+	var best := 1.0
+	var wide := int((float(cb.get_theme_icon("unchecked").get_width()) + 8.0) * xf.get_scale().x)
+	for x in range(int(r.position.x), int(r.position.x) + mini(wide, int(r.size.x))):
+		for y in range(int(r.position.y), int(r.end.y)):
+			var l := _lum(img.get_pixel(x, y))
+			best = maxf(best, (maxf(l, ground) + 0.05) / (minf(l, ground) + 0.05))
+	return best
+
 func _find_row(n: Node, text: String) -> Array:
 	if n is PopupMenu:
 		var p := n as PopupMenu
@@ -222,6 +249,17 @@ func _ready() -> void:
 	var shot := "user://_exportdialog_%s.png" % mode
 	get_viewport().get_texture().get_image().save_png(shot)
 	print("SHOT %s" % ProjectSettings.globalize_path(shot))
+
+	## Godot's own unticked box is 1.8 to 1 on this ground; 3 to 1 is WCAG's floor for a control's edge.
+	var measured: Array = []
+	var faint: PackedStringArray = []
+	for cb in d.find_children("*", "CheckBox", true, false):
+		var c: float = await _unticked_contrast(d, cb)
+		if c > 0.0:
+			measured.append(snappedf(c, 0.01))
+			if c < 3.0:
+				faint.append("'%s' %.2f" % [cb.text, c])
+	_ok(measured.size() >= 4 and faint.is_empty(), "every unticked box in view stands 3:1 off its ground: %s, faint %s" % [measured, faint])
 
 	print("== 5. a real 2048 export, then a cancel ==")
 	var seen := [0.0]

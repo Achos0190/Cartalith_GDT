@@ -2128,7 +2128,7 @@ func _mount_compact(entry: Dictionary) -> void:
 	wide.remove_child(readout)
 	host.remove_child(wide)
 
-	## Keeps its `ROW_LABEL_W` floor (untouched) and now grows to push the
+	## Keeps the floor `slider()` gave it (untouched) and grows to push the
 	## readout to the line's right edge, matching the canvas's `flex:1` label
 	## -- there is no spacer in this shape to give that slack to instead.
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL

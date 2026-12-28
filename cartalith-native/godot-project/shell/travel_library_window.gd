@@ -1094,11 +1094,8 @@ func _build_field(parent: Control, f: Dictionary, editable: bool) -> void:
 			row.add_child(l)
 			var current: Array = String(_val(key, "")).split(",", false)
 			for role in ["pack", "mount", "draft"]:
-				var cb := CheckBox.new()
-				cb.text = role
-				cb.button_pressed = current.has(role)
+				var cb := DccWidgets.tick_box(row, role, current.has(role))
 				cb.disabled = not editable
-				cb.focus_mode = Control.FOCUS_NONE
 				cb.add_theme_font_size_override("font_size", DccTheme.FS_TINY)
 				cb.toggled.connect(func(_v: bool):
 					var picked: Array = []
@@ -1107,7 +1104,6 @@ func _build_field(parent: Control, f: Dictionary, editable: bool) -> void:
 							picked.append((c as CheckBox).text)
 					_draft[key] = ",".join(picked)
 					_refresh_footer_state())
-				row.add_child(cb)
 			parent.add_child(row)
 		"modes":
 			var row := HBoxContainer.new()
@@ -1118,11 +1114,8 @@ func _build_field(parent: Control, f: Dictionary, editable: bool) -> void:
 			row.add_child(l)
 			var current: Array = String(_val(key, "")).split(",", false)
 			for m in ["river", "sea"]:
-				var cb := CheckBox.new()
-				cb.text = m
-				cb.button_pressed = current.has(m)
+				var cb := DccWidgets.tick_box(row, m, current.has(m))
 				cb.disabled = not editable
-				cb.focus_mode = Control.FOCUS_NONE
 				cb.add_theme_font_size_override("font_size", DccTheme.FS_TINY)
 				cb.toggled.connect(func(_v: bool):
 					var picked: Array = []
@@ -1131,7 +1124,6 @@ func _build_field(parent: Control, f: Dictionary, editable: bool) -> void:
 							picked.append((c as CheckBox).text)
 					_draft[key] = ",".join(picked)
 					_refresh_footer_state())
-				row.add_child(cb)
 			parent.add_child(row)
 		"affinity":
 			var row := HBoxContainer.new()
@@ -1150,12 +1142,8 @@ func _build_field(parent: Control, f: Dictionary, editable: bool) -> void:
 			sb.editable = editable and not blocked
 			sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row.add_child(sb)
-			var blocked_cb := CheckBox.new()
-			blocked_cb.text = "blocked"
-			blocked_cb.button_pressed = blocked
+			var blocked_cb := DccWidgets.tick_box(row, "blocked", blocked)
 			blocked_cb.disabled = not editable
-			blocked_cb.focus_mode = Control.FOCUS_NONE
-			row.add_child(blocked_cb)
 			sb.value_changed.connect(func(v: float): _draft[key] = v; _refresh_footer_state())
 			blocked_cb.toggled.connect(func(v: bool):
 				sb.editable = editable and not v
@@ -1184,13 +1172,9 @@ func _build_terrain_row(parent: Control, slug: String, label: String, editable: 
 	sb.editable = editable and not blocked
 	sb.custom_minimum_size.x = 90
 	row.add_child(sb)
-	var blocked_cb := CheckBox.new()
-	blocked_cb.text = "blocked"
-	blocked_cb.button_pressed = blocked
+	var blocked_cb := DccWidgets.tick_box(row, "blocked", blocked)
 	blocked_cb.disabled = not editable
-	blocked_cb.focus_mode = Control.FOCUS_NONE
 	blocked_cb.add_theme_font_size_override("font_size", DccTheme.FS_TINY)
-	row.add_child(blocked_cb)
 	sb.value_changed.connect(func(v: float): _draft[key] = v; _refresh_footer_state())
 	blocked_cb.toggled.connect(func(v: bool):
 		sb.editable = editable and not v

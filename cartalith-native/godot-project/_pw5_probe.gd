@@ -244,8 +244,10 @@ func _generate() -> void:
 		_app.open_project_dialog.hide()
 
 
+## The native OS windows. Godot 4.8 on Windows lists `INVALID_WINDOW_ID` (-1) beside the main window from boot, with no
+## scene of ours loaded, so only real ids are counted: a window of the shell's left native still has one and still counts.
 func _nwin() -> int:
-	return DisplayServer.get_window_list().size()
+	return Array(DisplayServer.get_window_list()).filter(func(id: int) -> bool: return id != DisplayServer.INVALID_WINDOW_ID).size()
 
 
 func _zero_native() -> void:

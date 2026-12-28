@@ -21,11 +21,6 @@ extends Node
 ## Prints `GTXT ok|FAIL`; exit 0, 1 on a failure, 2 when it could not run, 3 on the watchdog. Mutant: `--mutate bake` (the
 ## bake offered) turns the `bake` checks red, `--mutate empty` (a section with nothing in it) the `empty` one, `--mutate wide` (a row of 2 000 px and a clipped button) the two `fits` ones.
 
-## Rows that were too wide before this lane and are as wide after it (2 to 41 px; OUTSTANDING, small finds). A new one, or a
-## wider one, is red.
-const KNOWN_WIDE := ["Layers: the dock grew from 323 to 326", "Labels: the dock grew from 323 to 325",
-	"Icons: the dock grew from 323 to 331", "Religion: the dock grew from 313 to 354", "Colours: the dock grew from 313 to 327",
-	"HBoxContainer '' 324 of 313", "Label '0' 324 of 313"]
 
 var app: Node
 var bridge: EngineBridge
@@ -241,7 +236,7 @@ func _ready() -> void:
 	f.store_string("\n".join(layout) + "\n")
 	f.close()
 	_check("empty: every category was on screen", _seen > 25 and Array(layout).filter(func(l): return l.begins_with("CLOSED")).is_empty(), [_seen, layout])
-	_check("fits: nothing is wider than its dock", Array(layout).filter(func(l): return l.begins_with("WIDE") and not KNOWN_WIDE.any(func(k): return l.ends_with(k))).is_empty(), layout)
+	_check("fits: nothing is wider than its dock", Array(layout).filter(func(l): return l.begins_with("WIDE")).is_empty(), layout)
 	_check("fits: no button's text is cut", Array(layout).filter(func(l): return l.begins_with("CUT")).is_empty(), layout)
 	_check("empty: no section without a row", Array(layout).filter(func(l): return l.begins_with("EMPTY")).is_empty(), layout)
 	_check("empty: no empty menu and no stray separator", Array(layout).filter(func(l): return l.begins_with("MENU")).is_empty(), layout)
