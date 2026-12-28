@@ -23,6 +23,9 @@ extends Node
 ## no-op (the sheet stays the one-line tool row), the WORLD `ws == null` guard in `_refresh_phone_sheet_body` dropped is not a mutant of this
 ## file (it is `_eh1_probe`'s); `_set_sheet_open`'s hand-back removed (Window > Left dock opens empty).
 ##
+## Since 2026-12-28 it also walks the CIVIL sheet's Journeys door (`_journeys_door`); its mutant is the door
+## added back to `_phone_dom_host` instead of `left_dock_body` (`dcc_shell.gd::_ensure_dom_rows`).
+##
 ## Result: `RESULT: PASS|FAIL (<n> failed, <m> checks)`. Exit 0 pass, 1 fail, 2 bad argument.
 
 var _fails := 0
@@ -183,6 +186,49 @@ func _settle() -> void:
 
 # ---- the run -------------------------------------------------------------------------------------------------
 
+## The STORY > Journeys door of the CIVIL sheet (owner, 2026-12-28): it is the first row INSIDE the dock's
+## scroller and scrolls away with the categories, so it costs the list no height; it stays a full touch target, a
+## drag that starts on it scrolls and opens nothing, and a tap on it still opens the planner. Leaves the list at
+## its top and the CIVIL sheet up.
+func _journeys_door(sc: ScrollContainer) -> void:
+	var door := _app._phone_dom_journeys_row as Button
+	_ok(door != null and door.is_visible_in_tree(), "the Journeys door is drawn in the CIVIL sheet")
+	if door == null:
+		return
+	_ok(sc.is_ancestor_of(door), "the Journeys door is inside the dock scroller, so it scrolls with the categories")
+	sc.scroll_vertical = 0
+	await _settle()
+	var view := sc.get_global_rect()
+	var dr := door.get_global_rect()
+	print("METRIC door: %.0f dp high, top %.0f dp under the list's top edge, bottom %.0f dp above its bottom edge; scroll needed to see it: %.0f dp" % [
+		dr.size.y / _dens, (dr.position.y - view.position.y) / _dens, (view.end.y - dr.end.y) / _dens,
+		maxf(0.0, dr.end.y - view.end.y) / _dens])
+	_ok(view.encloses(dr), "with the list at its top the whole door is in view (%s in %s)" % [dr, view])
+	## The phone's 44 dp floor, as the category headers are held to it above.
+	_ok(dr.size.y >= 44.0 * float(_app.phone_scale()) - 1.0, "the door meets the 44 dp floor (%.1f px)" % dr.size.y)
+	var was := Input.emulate_touch_from_mouse
+	Input.emulate_touch_from_mouse = true  ## Godot drag-scrolls only where it has a touchscreen; a desktop has none
+	var from := dr.get_center()
+	await _hold_slide(from, from - Vector2(0, dr.size.y * 2.0), 0, true, true)
+	await get_tree().create_timer(1.0).timeout  ## the fling after the lift
+	Input.emulate_touch_from_mouse = was
+	var moved := sc.scroll_vertical
+	_ok(moved > dr.size.y * 0.5, "a swipe that starts on the door scrolls the list (%d px)" % moved)
+	_ok(_app._phone_tab == "domain" and not _menu_has("Journey planner"), "and opens nothing (tab %s)" % _app._phone_tab)
+	_ok(absf((dr.position.y - door.get_global_rect().position.y) - float(moved)) <= 1.0,
+		"and the door moved up with the list (%.0f px for %d px of scroll)" % [dr.position.y - door.get_global_rect().position.y, moved])
+	sc.scroll_vertical = 0
+	await _settle()
+	await _tap(door.get_global_rect().get_center(), true)
+	await _settle()
+	_ok(_app._phone_tab == "story" and _menu_has("Journey planner"), "a real tap on the door opens STORY > Journeys (tab %s)" % _app._phone_tab)
+	await _tap(_centre("domain"), true)
+	await _settle()
+	if _app._phone_detent == "peek":
+		await _tap(_centre("domain"), true)
+		await _settle()
+	_ok(_in_sheet() and _app._phone_tab == "domain" and sc.is_visible_in_tree(), "the domain tab brings the CIVIL sheet back")
+
 ## Hand-written from `RAIL_NODES`' `owns` lists (proposal section 2.1): every category the domain's nodes own.
 const CIVIL_CATS := ["Landmarks", "Populate", "Settlements", "Factions", "Territories", "Relationships",
 	"Military", "Culture", "Religion", "Economy", "Timeline", "Routes & ways", "Travel"]
@@ -261,6 +307,11 @@ func _run(vw: int, vh: int) -> void:
 		_ok(r.size.y / _dens >= 120.0 and r.end.y <= vh + 0.5 and r.end.x <= vw + 0.5 and r.position.x >= -0.5,
 			"%s: the scroller is at least 120 dp tall and on screen (%s)" % [dom, str(r)])
 		_walk(dom, CIVIL_CATS if dom == "civilization" else CARTO_CATS)
+		## The sheet's own heights per domain, for a before/after comparison of the domains nothing changed in.
+		print("METRIC %s: sheet %.0f dp, dock scroller %.0f dp, scroll %d" % [dom,
+			(_app._phone_tool_sheet as Control).size.y / _dens, r.size.y / _dens, sc.scroll_vertical])
+		if dom == "civilization":
+			await _journeys_door(sc)
 		# a real tap on a closed category's header opens its body
 		var ws: Node = _app._workspace_panels.get(dom)
 		var picked := false
@@ -312,3 +363,6 @@ func _run(vw: int, vh: int) -> void:
 	_ok(_app._active_domain == "world", "swipe from CARTO wraps to WORLD (got %s)" % _app._active_domain)
 	_ok(_in_sheet() and _app._phone_dom_host.visible and not _app._phone_tool_scroll.visible,
 		"WORLD again: the dock is the body")
+	await _settle()
+	print("METRIC world: sheet %.0f dp, dock scroller %.0f dp" % [(_app._phone_tool_sheet as Control).size.y / _dens,
+		_dock_scroll().size.y / _dens])
