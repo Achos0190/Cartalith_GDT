@@ -45,3 +45,9 @@ file cartalith-native/godot-project/shell/workspaces/world_workspace.gd  # read:
 file cartalith-native/tools/rr_gates.py  # read: `names` passes `names.list` to `move_check tests`
 file cartalith-native/tools/clippy_list.tsv  # read: one line fewer, `is_new_world_rule` is never used
 file cartalith-native/docs/evidence/refactor-r2-t1-2026-12-28/*  # this evidence
+# Added 2026-12-28 (branch rr-surface-gate): the tool now asks for `comment-gone` lines.
+comment-gone 1f33a723 x42  # the note on each module of a shared test program: `params` is the engine's now, not compiled in main.rs
+comment-gone d6f7a9b5 x7  # the same note, its other wording
+comment-gone 9be79dcb  # reworded in `layering.rs`: why `rules_question.rs` stayed, first half
+comment-gone e067d060  # reworded in `layering.rs`: the same, second half
+comment-gone a00a421f  # reworded in `stage_reference.rs`: `reference_grid_h` is in `cartalith_engine::params`

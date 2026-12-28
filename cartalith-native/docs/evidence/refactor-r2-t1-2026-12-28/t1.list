@@ -34,3 +34,29 @@ home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/c
 home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/params_mapping.rs  # it imports the engine's module now
 home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs  # it imports the engine's module now
 home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/switch_dump.rs  # it imports the engine's module now
+# Added 2026-12-28 (branch rr-surface-gate): the tool now asks for `mod`, `wider` and `comment-gone` lines.
+mod + cartalith-engine::params Pub  # the table in the engine; public, so that the app crate and the tests import it
+mod - cartalith-godot::params Private  # the module moved to the engine; the app crate imports it with `use`
+mod - cartalith-civ/examples/_memlane_peak.rs::params Private  # this program's `#[path] mod params` went; it imports the engine's
+mod - cartalith-civ/tests/civ_it/main.rs::params Private  # this program's `#[path] mod params` went; it imports the engine's
+mod - cartalith-civ/tests/no_platform_maths.rs::params Private  # this program's `#[path] mod params` went; it imports the engine's
+mod - cartalith-godot/examples/ws_tile_timing.rs::params Private  # this program's `#[path] mod params` went; it imports the engine's
+mod - cartalith-godot/tests/coast_detail.rs::params Private  # this program's `#[path] mod params` went; it imports the engine's
+mod - cartalith-godot/tests/params_it/main.rs::params Private  # this program's `#[path] mod params` went; it imports the engine's
+mod - cartalith-godot/tests/params_mapping.rs::params Private  # this program's `#[path] mod params` went; it imports the engine's
+mod - cartalith-godot/tests/render_it/main.rs::params Private  # this program's `#[path] mod params` went; it imports the engine's
+mod - cartalith-godot/tests/switch_dump.rs::params Private  # this program's `#[path] mod params` went; it imports the engine's
+comment-gone 2d1f592f  # reworded in `params.rs`: `cartalith_engine::` became `crate::`
+comment-gone 95ab0df7  # reworded in `params.rs`: `cartalith_engine::` became `crate::`
+comment-gone 68d5a8b2  # reworded in `params.rs`: `cartalith_engine::` became `crate::`
+comment-gone 727a8119  # reworded in `params.rs`: `cartalith_engine::` became `crate::`
+comment-gone adec96d8  # reworded in `layering.rs`: the test it names is renamed
+comment-gone d983d92a  # reworded in `layering.rs`: 18 includes became 13
+comment-gone f1f78d6d  # `layering.rs`: the note on a raise of `params.rs`'s line ceiling (R1.5, the load rule); the row went with the file
+comment-gone c4a05a4c  # `layering.rs`: the note on a raise of `params.rs`'s line ceiling (SW-1); the row went with the file
+comment-gone f722beee  # `layering.rs`: the note on a raise of `params.rs`'s line ceiling (LC-32 and OG-11); the row went with the file
+comment-gone 2aca36c6  # `layering.rs`: the note on a raise of `params.rs`'s line ceiling (SW-2); the row went with the file
+comment-gone f3fa5e79  # `layering.rs`: the note on a raise of `params.rs`'s line ceiling (C-4); the row went with the file
+comment-gone 43229c0b  # `layering.rs`: the note on a raise of `params.rs`'s line ceiling (C-7); the row went with the file
+comment-gone 0ab2ade4  # `layering.rs`: the note on a raise of `params.rs`'s line ceiling (one seed); the row went with the file
+comment-gone 3f70fd79  # `layering.rs`: the note on a raise of `params.rs`'s line ceiling (the volcano and sea switch-on); the row went with the file

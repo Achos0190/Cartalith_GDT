@@ -280,6 +280,8 @@ Every comparison with a committed record strips `\r` first: this checkout is CRL
 **Rules for every step that moves code** (PREP §5, PREP-F §5).
 - **P-1 proves the move** (`cartalith-native/tools/move_check/`), and the step gives it its lists: paths, renamed tests, deleted items. Move the text
   verbatim, without rustfmt, and put every edit in a commit of its own: an edited item is named, not proven.
+- **P-1 is red on a wider visibility, a changed `mod` line and a lost comment line** until the step's list names each, with a reason (`wider`, `mod -`/`mod +`, `comment-gone`).
+- **A step that moves code also runs `rr_gates.py <run> surface --parent <commit> [--surface-list <list>]`** (public surface of every library by rustdoc JSON; 24 s warm, 78 s cold).
 - **Before a file moves, look for tests that read source files:** `grep -rnE "read_dir|include_str" crates/*/{src,tests} --include=*.rs`. An
   `include_str!` of a moved file stops the build. A `read_dir` compiles either way and sees the old folder without the file, or the new one with it
   (T1: `stage_graph.rs::the_tail_switch_is_read_once`). A test that must not find a word is the quiet kind: it passes when the file has left its

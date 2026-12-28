@@ -12,7 +12,8 @@
 //! Exit 0: green. 1: red. Anything else: the tool could not run, which is red too.
 //!
 //! **How a step uses it.** Commit the move (text verbatim: no rustfmt, no other edit), run `commits`, read every
-//! `NOT LISTED` line, and write it into the step's list only when it is meant, with a reason behind ` #`. The list is
+//! `NOT LISTED` line, and write it into the step's list only when it is meant, with a reason behind ` #` (`wider`, `mod` and
+//! `comment-gone` lines are refused without one). The list is
 //! part of the step's evidence. An entry the step does not need is red as well. `edited` entries are **not proven**: read them.
 //!
 //! Example, T1 (`params.rs` to the engine):
@@ -27,6 +28,9 @@
 //! value cartalith-x/src/lib.rs::W::new n: 1 => 0           # a field got another start value or type, wherever it stands now;
 //!                                                         # `(gone)`: a base or `Default` gives it. A pure move prints none
 //! notests cartalith-x                                      # the crate's manifest switches tests off
+//! wider cartalith-x/src/new.rs::f: Private to Crate        # an item or field is seen from more places than before
+//! mod + cartalith-x::new Private                           # a `mod` line came (`-`: went); made `pub`, it is one of each
+//! comment-gone 1f3a9c02                                    # a `//` line of this sum went (the note above it shows the text); ` x2`: twice
 //! doc cartalith-x/src/new.rs::f                            # its doc comment changed
 //! name lerp -> cartalith-jsmath/src/lib.rs::lerp           # a moved item uses a name the workspace has twice (not said when both moved together)
 //! glob cartalith-civ::journey super                        # `use super::*` in a module that received code, or a new glob

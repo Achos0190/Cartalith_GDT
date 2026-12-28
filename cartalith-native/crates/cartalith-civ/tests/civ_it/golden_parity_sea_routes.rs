@@ -11,7 +11,7 @@
 //! below still passes `None, None` for both, which is byte-for-byte the
 //! reference's own `if(!oceanF&&!windF) return null` fallback and is
 //! exactly what keeps these golden values meaning "matches v2.10" -- the
-//! new costing has its own coverage in `cartalith-civ/src/lib.rs`'s
+//! new costing has its own coverage in `cartalith-civ/src/tests.rs`'s
 //! `civ_sea_time_edge_cost`/`civ_sea_routes` unit tests instead, on a
 //! synthetic fixture built to show a real difference rather than on this
 //! file's extracted-from-the-reference ports.

@@ -15,3 +15,6 @@ file cartalith-native/docs/evidence/refactor-rr-2026-12-28/records/names.list  #
 meaning real_devices() cartalith-gpu/tests/multi_gpu.rs::real_devices => cartalith-engine/tests/integrated_gpu_8192.rs::real_devices  # the copy
 name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies  # the example says `civ::build_water_bodies`, before and after
 value cartalith-engine/tests/layering.rs::workspace_layering_holds pkg: & str | parsed [ c ] . deps . iter ( ) . any ( | d | d . kind == kind && d . pkg == pkg ) ; assert ! ( has ( "cartalith-... 5ad6a530 => & str | parsed [ c ] . deps . iter ( ) . any ( | d | d . kind == kind && d . pkg == pkg ) ; assert ! ( has ( "cartalith-... 2ede67ee  # read: the dev edge that must be seen is now civ to gpu
+# Added 2026-12-28 (branch rr-surface-gate): the tool now asks for `comment-gone` lines.
+comment-gone 7ac79587  # `layering.rs`: the comment on the stale-allowance check, which went with the allowance
+comment-gone 1308f61a  # `layering.rs`: the step comment of the renamed test's stale half, which went
