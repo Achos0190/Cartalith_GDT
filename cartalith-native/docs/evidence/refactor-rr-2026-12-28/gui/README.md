@@ -34,7 +34,6 @@ reference is still the recorded one. The masks, the report-only list, the check-
 - `masks/`: one mask a cell and frame size (white is masked), `INDEX.json` with the share each hides, `info_cells.json` the report-only cells with reasons.
 - `logs/`: each cell's check and error lines only, the set the gate reads.
 - `manifest.sha256`: the reference's files.
-- `func_shape.tsv`: GT-func's record.
 - `gui_ref.py`, `make_copy.sh`, `record.sh`: how they were made.
 
 ## What the gate reaches
@@ -70,7 +69,7 @@ zoomed-out counts still gate. The probe is not changed. Whether a user sees the 
 | pass C, 15 cells | frame gate | **pass**: 15 cells, each gated alone, 0 failed |
 | mutant: the dark theme's `panel` colour `#121314` to `#141516` in the copy's `shell/dcc_theme.gd`, `declutter desktop` and `factionhub tablet` | frame gate; both probes themselves passed | **red**, both cells: 559698 px outside the mask in each of the 2 shell frames of `declutter` (its exports are unmoved), and all 28 frames of `factionhub` |
 
-GT-func: 542 lines against 542 in `merge13`'s record, 4 differ: `get_param_info` returns `fix` too (`e8619066b`) and
+GT-func: the list is RR-1's `../records/func_shape.tsv`. Against `merge13`'s record, 542 lines both, 4 differ: `get_param_info` returns `fix` too (`e8619066b`) and
 `feature_icon_draw_list` takes `wrap_x` too (`6d489dfce`), each with and without a world. No function removed.
 GT-has (`sh tools/has_func_join.sh`): 731 guards, 975 functions, the 8 known unmatched.
 

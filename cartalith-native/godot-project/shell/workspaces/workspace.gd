@@ -347,15 +347,6 @@ func push_dock_readout() -> void:
 			app.set_dock_readout("left", String(d["rail"]))
 			return
 
-## Draw the honest placeholder a workspace shows while its engine binding does
-## not exist. Each call site carries its own reason; `STRANDED_TOOLS.md` kept
-## that list until it closed on 2026-08-19, when every tool it named got a
-## home, and is history now. This makes the gap visible in the product rather
-## than only in a document, so nobody mistakes an empty panel for a finished one.
-func _not_built(what: String, why: String) -> void:
-	var body := DccWidgets.section(self, what)
-	DccWidgets.note(body, why)
-
 # -- IA-2: the dock's commands in the command index ----------------------------
 #
 # Ruling IK, `MENU_REORGANISATION_PROPOSAL.md` 6.4 and audit G-7: a dock-only action had no row in the command index,

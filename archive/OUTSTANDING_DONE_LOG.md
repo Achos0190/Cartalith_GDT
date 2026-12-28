@@ -905,10 +905,17 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - **Closed** (mended: `view3d.gd::card_rect_changed`, `right_dock.gd::_on_waiting_view_mode`). The row read:
     > - **Phone, 3D: the waiting list's rows stay unpressable after 3D is switched on** (S, real fault; RR-2 dry run 2026-12-28): at 1080 x 2340, density 2.8125, `right_dock.gd::_on_waiting_view_mode` calls `_refresh_waiting` before the 3D view's card has its size: no `ShowPlace` row is made although `_waiting_can_show()` is true and 412 px of map lie under the card; a second call gives all 134. At 393 x 852 the card does fill the map and none is right. Red: `_regenflow_probe` leg `threed` under `regenflow_shots phone` (`cartalith-native/docs/evidence/refactor-rr2-dry-2026-12-28/README.md`).
 
+## 2026-12-28 (refactor RR-1: the engine records, branch `rr1-records`)
+
+- **Closed** (RR-1's record runs gave every expected value twice; `cartalith-native/docs/evidence/refactor-rr-2026-12-28/`). The rows read:
+    > - lane C's fix round (the `#[func]` shape list) had no second verifier: closes when G0-k reruns GT-func;
+    > - P-2 and P-3's last commit (GT-export and GT-lod gain delta fans, the grid raster, an acid lake and a planet; `run_probe.py` asks the library's tree) had no independent check: closes with RR-1's record runs;
+    > - GT-lod in three processes on today's reference (read in one process);
+    > - GT-func and GT-has were last run on `f3581494b` (`merge13`);
+
 ## 2026-12-28 (refactor, RR-2 recorded, branch `rr2-records`)
 
-- **Closed** by the reruns of RR-2 (evidence `cartalith-native/docs/evidence/refactor-rr-2026-12-28/gui/`): GT-func, GT-has and the frame gate were run again on `f057cf090`. A rerun of each gate and its self-test, not a second reading of the lanes' code. The lines read:
-    > - lane C's fix round (the `#[func]` shape list) had no second verifier: closes when G0-k reruns GT-func;
+- **Closed** by the reruns of RR-2 (evidence `cartalith-native/docs/evidence/refactor-rr-2026-12-28/gui/`): the frame gate and its self-test were run again on `f057cf090`. A rerun, not a second reading of the lanes' code. The lines read:
     > - lane D's fix round (the frame gate and its INFO cells) had no second verifier: closes when G0-k reruns GT-frame;
     > - the FX-12 triage and its probe repairs had no independent check (the builder's two green passes and 22 mutants stand): closes with RR-2's records;
-    > - GT-frame's shell cells on the merged tree: closes with RR-2's reference set. GT-func and GT-has were last run on `f3581494b` (`merge13`);
+    > - GT-frame's shell cells on the merged tree: closes with RR-2's reference set.

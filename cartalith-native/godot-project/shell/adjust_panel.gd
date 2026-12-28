@@ -248,11 +248,6 @@ func layer_ids() -> Array:
 	return _layer_ids.duplicate()
 
 
-## The layer on show. Read by the probe.
-func current_layer() -> String:
-	return _layer
-
-
 ## Select a layer programmatically (the same path as the picker). Used by `on_look_restored`
 ## callers and the probe.
 func select_layer(id: String) -> void:

@@ -881,7 +881,7 @@ pub fn civ_inherit_way_tids(
 /// framing ("places array + cellKm in, adjacency/betweenness out") already
 /// implies at the type level, and matches this crate's existing "just
 /// positions" idiom (`civ_passed_settlements`'s `pts: &[(f64, f64)]`,
-/// `jp_resupply_reach`'s `pts`, both in `lib.rs`). `world_wrap` mirrors the
+/// `jp_resupply_reach`'s `pts`, both in `journey.rs`). `world_wrap` mirrors the
 /// reference's own `!!state.world` and `gw` its module-global `GW` (grid
 /// width in cells) -- both caller-supplied here, matching
 /// [`civ_catchment_density_mean`]'s and `civ_passed_settlements`'s own

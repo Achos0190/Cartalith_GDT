@@ -1,0 +1,39 @@
+GATE_CHECK gate=export commit=74e6ea24db64b8e6c63112d2e60c0d6c9fd5bf0b dirty=2
+GATE_CHECK run  cargo test --release -p cartalith-godot --lib export_digest -- --ignored --nocapture --test-threads 1
+    Finished `release` profile [optimized] target(s) in 0.21s
+test export_digest::export_digest ... EXPORT banded_png_antique             1290239 bytes 5a0ca0d3215964a1
+EXPORT banded_tiff_antique            1283912 bytes e55589ac91bed5ae
+EXPORT banded_jpeg_antique             258397 bytes 9d44bcb2a6909ac4
+EXPORT banded_png_antique_p3          1287263 bytes c68cda8a3674b396
+EXPORT banded_png_vibrant             1125973 bytes a04242bd0ce6d918
+EXPORT banded_png_satellite           1125850 bytes cc41cb296f8f7e04
+EXPORT banded_png_antique_noriver     1284443 bytes fde6a22d6e3cacc8
+EXPORT banded_png_antique_stroke      1288992 bytes 78a706f6a77cd6bb
+EXPORT banded_png_vibrant_savedflag   1125480 bytes dce38c17e9ae660c
+EXPORT mono_png_antique               1290276 bytes 705c6fe141261766
+EXPORT tiles/index.json                   430 bytes 0b83d0931dc0be7a
+EXPORT tiles/tile_0_0.png             1086279 bytes fe29e8d6b20a4414
+EXPORT tiles/tile_0_1.png              206683 bytes 3f4b28812f8d6e69
+EXPORT session_png_overlay            3239947 bytes 20b346762fade252
+EXPORT print_sheet_pdf                 260674 bytes e3e9b9eb4c55df2f
+EXPORT digest-of-digests f6dac009c2e44602 over 15 artifacts
+EXPORT young/banded_png_antique             1308992 bytes f93aa3e74cb4f957
+EXPORT young/banded_tiff_antique            1297647 bytes e0350bcb84fcbd51
+EXPORT young/banded_jpeg_antique             255304 bytes 07f88a2359112ea6
+EXPORT young/banded_png_antique_p3          1306313 bytes 5af7bbde18951c44
+EXPORT young/banded_png_vibrant             1120963 bytes 29a7a011081cfd98
+EXPORT young/banded_png_satellite           1083813 bytes d22746dd6a741bf6
+EXPORT young/banded_png_antique_noriver     1304123 bytes 28810c1067f61edd
+EXPORT young/banded_png_antique_stroke      1307818 bytes a724726c8753c2d2
+EXPORT young/banded_png_vibrant_savedflag   1122972 bytes bbe1d4460f8a76b4
+EXPORT young/mono_png_antique               1309036 bytes e0a0816d750cc888
+EXPORT young/tiles/index.json                   425 bytes 4ff0ddb810b002f3
+EXPORT young/tiles/tile_0_0.png             1106103 bytes 959d07c129719825
+EXPORT young/tiles/tile_0_1.png              204606 bytes 951dea6787956e83
+EXPORT young/session_png_overlay            3230100 bytes 7260158e71457b9e
+EXPORT young/print_sheet_pdf                 257576 bytes 6139edb3f4c829e4
+EXPORT digest-of-digests 0ef0dc37d036bde2 over 15 artifacts (young volcano world)
+EXPORT planet/banded_png_antique             1076341 bytes 7d99348cc581499a
+EXPORT planet/session_png_overlay            2505692 bytes 7d21dba1bb769acc
+EXPORT digest-of-digests fb343df8d21a5e29 over 2 artifacts (planet world)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 11.68s

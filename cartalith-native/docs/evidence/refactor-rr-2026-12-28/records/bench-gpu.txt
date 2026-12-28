@@ -1,0 +1,11 @@
+GATE_CHECK gate=bench commit=74e6ea24db64b8e6c63112d2e60c0d6c9fd5bf0b dirty=2
+GATE_CHECK run SNAP_REPS=5 cargo test --release -p cartalith-godot --lib device_stage_bench -- --ignored --nocapture --test-threads 1
+    Finished `release` profile [optimized] target(s) in 0.16s
+test device_stage_bench::device_stage_bench ... CONFIG world=region800 gw=2048 gh=1311 seed=12345 use_gpu=true reps=5 warm=1 rayon_threads=16 available_parallelism=Some(16)
+TOTAL rep=0 7923.2 ms
+DIGEST terrain=9c1bd25fc52c3dd4 civ=107303fa4112b4af settlements=46 ways=59 gpu_stages_used=["plate_assignment", "base_field_blur"]
+TOTAL rep=1 7907.7 ms
+TOTAL rep=2 7813.9 ms
+TOTAL rep=3 8188.4 ms
+TOTAL rep=4 7924.1 ms
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 48.68s

@@ -2694,7 +2694,7 @@ mod forced_lake_tests {
     /// (item 2, `OUTSTANDING_WORK.md` "Map-data residuals"): ocean/lake
     /// override climate outright, whatever the temperature/rainfall say --
     /// mirroring `build_biome_raster_water_overrides_climate` (`cartalith-
-    /// civ/src/lib.rs`) at this crate's own seam. A hot, wet cell (which
+    /// civ/src/tests.rs`) at this crate's own seam. A hot, wet cell (which
     /// `classify_biome` alone would call something like rainforest) must
     /// still read "ocean"/"lake" once the map draws it as one.
     #[test]

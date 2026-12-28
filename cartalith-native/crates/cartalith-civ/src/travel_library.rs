@@ -28,7 +28,7 @@
 //! subsystem in this port (`CivData`, `AssetDB`-shaped stores, etc.).
 //! `cartalith-godot` already depends on `cartalith-civ`, and `jp_capacity_ex`/
 //! `jp_calc_land_ex`/`jp_plan_ex` (this milestone's other half, in
-//! `cartalith-civ`'s own `lib.rs`) need to be *computable* from a Travel
+//! `cartalith-civ`'s own `journey.rs`) need to be *computable* from a Travel
 //! Library's data without a Godot runtime -- exactly what putting the shapes
 //! here, rather than in `cartalith-godot`, buys.
 //!
@@ -1919,7 +1919,7 @@ mod tests {
     fn a_partially_incomplete_override_yields_no_stats_for_that_species() {
         // `animal_resolver_fns`' own contract: an incomplete override does
         // not partially apply here -- `resolve_animal_stats` (cartalith-civ
-        // lib.rs) is what falls back to the built-in table field-by-field,
+        // journey.rs) is what falls back to the built-in table field-by-field,
         // by re-trying `jp_animal_stats` whenever this closure returns
         // `None` for the whole struct.
         let mut donkey = stock_animals()

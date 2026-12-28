@@ -255,10 +255,6 @@ func stats() -> Dictionary:
 		"installed_total": _installed_total, "dropped_stale": _dropped_stale,
 	}
 
-## The live tile at `key` (`"z,col,row"`), or null. For probes.
-func tile_at(key: String) -> Sprite2D:
-	return _tiles.get(key, null)
-
 # -- internals ---------------------------------------------------------------
 
 ## Requests one tile from the shared worker. A refusal (cap full, snapshot

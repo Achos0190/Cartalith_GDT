@@ -508,7 +508,7 @@ fn degenerate_inputs_are_empty_not_a_panic() {
 // versus what it built. No golden fixture: pure, branch-complete, no
 // RNG/state, every branch traceable to the reference with no iteration
 // order to get subtly wrong -- the same justification `civ_resource_trade_balance`'s
-// own tests (this crate's `lib.rs`) already used for real unit tests in
+// own tests (this crate's `src/tests.rs`) already used for real unit tests in
 // place of a Node-harness extraction, and it applies here for the same
 // reasons.
 

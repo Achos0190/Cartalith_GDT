@@ -1,0 +1,63 @@
+note  doc cartalith-civ/src/lib.rs::civ_snap_to_water_edge: - see this file's own `tests::civ_snap_to_water_edge_matches_reference_*`
+note  doc cartalith-civ/src/lib.rs::civ_snap_to_water_edge: - unit tests below), so `dy` must be the outer loop and `dx` the inner
+note  doc cartalith-civ/src/lib.rs::civ_snap_to_water_edge: + see the unit tests `tests::civ_snap_to_water_edge_matches_reference_*`,
+note  doc cartalith-civ/src/lib.rs::civ_snap_to_water_edge: + `src/tests.rs`), so `dy` must be the outer loop and `dx` the inner
+note  doc cartalith-civ/src/lib.rs::territory_influence: - principled-equivalence latitude, verified by the tests below.
+note  doc cartalith-civ/src/lib.rs::territory_influence: + principled-equivalence latitude, verified by the tests in `src/tests.rs`.
+note  doc cartalith-civ/src/lib.rs::civ_generate_provinces: - written yet. Verified instead, for now, by the tests below: every owned
+note  doc cartalith-civ/src/lib.rs::civ_generate_provinces: + written yet. Verified instead, for now, by the tests in `src/tests.rs`: every owned
+note  doc cartalith-civ/src/belief.rs::moddoc: - lib.rs is a second, in-crate witness to the same index dependency.
+note  doc cartalith-civ/src/belief.rs::moddoc: + `src/tests.rs` is a second, in-crate witness to the same index dependency.
+note  doc cartalith-civ/src/belief.rs::culture_domain: - (`culture_terrain_fit_gives_no_verdict_without_a_terrain_key` in lib.rs).
+note  doc cartalith-civ/src/belief.rs::culture_domain: + (`culture_terrain_fit_gives_no_verdict_without_a_terrain_key` in `src/tests.rs`).
+note  doc cartalith-civ/src/journey.rs::moddoc: - `jp*`/`_jp*` functions.
+note  doc cartalith-civ/src/journey.rs::moddoc: + `jp*`/`_jp*` functions (reference lines ~17300-20400), built milestone by milestone
+note  doc cartalith-civ/src/journey.rs::moddoc: + (`archive/JOURNEY_PLANNER_SCOPE.md`).
+note  doc cartalith-civ/src/timeline.rs::civ_proximity_adjacency: - `jp_resupply_reach`'s `pts`, both in `lib.rs`). `world_wrap` mirrors the
+note  doc cartalith-civ/src/timeline.rs::civ_proximity_adjacency: + `jp_resupply_reach`'s `pts`, both in `journey.rs`). `world_wrap` mirrors the
+note  doc cartalith-civ/src/travel_library.rs::moddoc: - `cartalith-civ`'s own `lib.rs`) need to be *computable* from a Travel
+note  doc cartalith-civ/src/travel_library.rs::moddoc: + `cartalith-civ`'s own `journey.rs`) need to be *computable* from a Travel
+note  doc cartalith-godot/src/lib.rs::forced_lake_tests::the_sample_biome_word_lets_live_water_override_climate: - civ/src/lib.rs`) at this crate's own seam. A hot, wet cell (which
+note  doc cartalith-godot/src/lib.rs::forced_lake_tests::the_sample_biome_word_lets_live_water_override_climate: + civ/src/tests.rs`) at this crate's own seam. A hot, wet cell (which
+note  comment line gone (2x): // ============================================================================
+note  comment line gone (1x): // Journey Planner (`jp*`/`_jp*`, reference lines ~17300-20400): ~70 functions,
+note  comment line gone (1x): // `ECONOMY_SCOPE.md`'s investigation -- comparable in size to this port's
+note  comment line gone (1x): // `ROADMAP.md`'s own "consider it a sub-phase" warning confirmed accurate by
+note  comment line gone (1x): // `vm.runInContext` (no DOM), and every expected value in the tests below is
+note  comment line gone (1x): // and `lib.rs`'s `jp_compute` call site passes a live
+note  comment line gone (1x): // caller yet -- same "ship the primitive ahead of the orchestration that
+note  comment line gone (1x): // calls it" precedent `civ_resource_trade_balance` and `civ_culture_terrain_
+note  comment line gone (1x): // closure logic cluster (reference's own "v1.52: the four items v1.43/v1.49/
+note  comment line gone (1x): // entire civ-layer effort to date. `JOURNEY_PLANNER_SCOPE.md` (repo root)
+note  comment line gone (1x): // every expected value in the tests below -- including all eleven `jpCalcLand`
+note  comment line gone (1x): // fit` already set this session.
+note  comment line gone (1x): // formula` in `lib.rs` for that).
+note  comment line gone (1x): // has the full milestone breakdown for what remains; this first slice is the
+note  comment line gone (1x): // lib.rs) is what falls back to the built-in table field-by-field,
+note  comment line gone (1x): // object at all: the tiny physical-modeling primitives, and the seasonal/
+note  comment line gone (1x): // own tests (this crate's `lib.rs`) already used for real unit tests in
+note  comment line gone (1x): // two fully self-contained categories that need no route/plan/vessel context
+note  comment line gone (1x): // v1.51 each deferred" block). Both are real, tested, pure functions with no
+note  comment line gone (1x): // verdict/blocked-message text, which the goldens below compare against the
+note  comment lines new: 7
+note  items: 28296 before, 28296 after; 28296 with equal tokens (0 moved), 0 edited (NOT proven by this tool)
+note  file cartalith-native/godot-project/_jpunits_probe.gd: -		"cartalith-civ lib.rs:11168, term(\"column\", format!(\"{} km of column\", ...))",
+note  file cartalith-native/godot-project/_jpunits_probe.gd: +		"cartalith-civ journey.rs, term(\"column\", format!(\"{} km of column\", ...))",
+note  file cartalith-native/godot-project/_tracekeys_probe.gd: -## calls in `cartalith-civ/src/lib.rs`, swept 2026-10-12) must have a `_TRACE_TERMS` row, so no leg's source cell
+note  file cartalith-native/godot-project/_tracekeys_probe.gd: +## calls in `cartalith-civ/src/journey.rs`, swept 2026-10-12) must have a `_TRACE_TERMS` row, so no leg's source cell
+note  file cartalith-native/godot-project/shell/journey_planner_view.gd: -## or reroute" -- `cartalith-civ/src/lib.rs`'s own `jp_calc_land_ex`):
+note  file cartalith-native/godot-project/shell/journey_planner_view.gd: +## or reroute" -- `cartalith-civ/src/journey.rs`'s own `jp_calc_land_ex`):
+note  12 files changed, 1 of them .md (not judged)
+listed  doc cartalith-civ/src/belief.rs::culture_domain
+listed  doc cartalith-civ/src/belief.rs::moddoc
+listed  doc cartalith-civ/src/journey.rs::moddoc
+listed  doc cartalith-civ/src/lib.rs::civ_generate_provinces
+listed  doc cartalith-civ/src/lib.rs::civ_snap_to_water_edge
+listed  doc cartalith-civ/src/lib.rs::territory_influence
+listed  doc cartalith-civ/src/timeline.rs::civ_proximity_adjacency
+listed  doc cartalith-civ/src/travel_library.rs::moddoc
+listed  doc cartalith-godot/src/lib.rs::forced_lake_tests::the_sample_biome_word_lets_live_water_override_climate
+listed  file cartalith-native/godot-project/_jpunits_probe.gd
+listed  file cartalith-native/godot-project/_tracekeys_probe.gd
+listed  file cartalith-native/godot-project/shell/journey_planner_view.gd
+GREEN
