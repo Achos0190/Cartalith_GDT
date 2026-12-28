@@ -880,3 +880,8 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-p1-2026-12-28/`). Its part of the row read:
     > - **RR:** P-1 to P-3 (the move checker, L-08 with the clippy warnings, the gate repairs), then every baseline once
+
+## 2026-12-28 (refactor R1.5, gui-small6: a pin near the top edge keeps its head at every zoom)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small4-2026-12-28/`, its second follow-up). The row read:
+    > - **A map pin near the top edge loses the top of its head after zooming out** (S; seen on the tablet, 1280 x 800, where `_plateframe_probe`'s first-row pin check is red): `map_overlay.gd::_draw` lays the overlay's scissor with a top allowance that depends on the zoom (`_plate_scissor_rect`), and a camera zoom does not lay it again (clip off, or one redraw, shows the whole head). `cartalith-native/docs/evidence/refactor-r1.5-gui-small4-2026-12-28/README.md`, its follow-up.
