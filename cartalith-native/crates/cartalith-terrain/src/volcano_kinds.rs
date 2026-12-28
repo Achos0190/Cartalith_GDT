@@ -860,6 +860,9 @@ pub fn late_kinds(
 /// where the dome made it a pit (pooled after, not before), and never one
 /// inside the dome's own disc. `wrap`: the window may cross a planet's seam.
 /// Returns the cells raised.
+///
+/// Its own small flood, not one of the map's (REFACTOR_PLAN.md D-9): it compares two spill levels, before and after the
+/// dome, inside one window, and must not touch a hollow that was there already. The whole-map floods fill every hollow.
 #[allow(clippy::too_many_arguments)]
 fn fill_new_pockets(field: &mut [f32], gw: usize, sea: f64, before: &[(usize, f32)], sx: f64, sy: f64, r_cells: f64, wrap: bool) -> usize {
     use std::cmp::Reverse;

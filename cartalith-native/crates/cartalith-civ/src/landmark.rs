@@ -3058,6 +3058,9 @@ fn fmt_km(v: f64) -> String {
 /// `cross_type_competition == false` gives each kind its own exclusion field.
 /// [`Landmark::key`] is the identity; this is the seed, and widening it would
 /// move every existing landmark's value for no gain this port can yet spend.
+///
+/// Its loop looks like the FNV-1a folds elsewhere and is not one (REFACTOR_PLAN.md D-9): it takes whole words and mixes
+/// after each. Another fold would give every landmark another seed.
 fn landmark_seed(world_seed: u64, feature: u64, class: LandmarkClass, version: u64) -> u64 {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     for v in [world_seed, feature, class.index() as u64, version] {
@@ -4365,6 +4368,8 @@ fn pool_confluence(c: &Ctx<'_>) -> Option<Pool> {
 
 /// One candidate per connected lake body, at its deepest cell — not one per
 /// water cell, which would make a single lake into four hundred landmarks.
+/// Its bodies are those of the civ layer's own classification (`Inputs::water`), not of the drawn one
+/// (REFACTOR_PLAN.md D-9): landmarks belong to the world the civilisation was built on.
 fn pool_lake(c: &Ctx<'_>) -> Option<Pool> {
     let water = c.water?;
     let gw = c.inp.gw;

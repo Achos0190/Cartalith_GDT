@@ -77,6 +77,11 @@ fn nb4(i: usize, gw: usize, gh: usize, wrap: bool) -> impl Iterator<Item = usize
 
 /// 4-connected bodies of `classification == 2`. Asserts it found every lake
 /// cell (a silently-empty helper is the failure `MISTAKES.md` names).
+///
+/// The lake counters of the harnesses (this one, `peak_refit_harness::lake_components`,
+/// `gf9_karst_carve.rs::lake_bodies`, `integrated_drainage.rs::lake_cells`, `sea_live_bridge::water_counts`)
+/// stay apart (REFACTOR_PLAN.md D-9): each counts another classification (bare, floored, drawn) with its own
+/// seam rule, so one shared counter would move a recorded number.
 fn bodies(class: &[u8], gw: usize, gh: usize, wrap: bool) -> Vec<Vec<usize>> {
     let n = gw * gh;
     let mut seen = vec![false; n];

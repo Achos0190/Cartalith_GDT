@@ -357,6 +357,9 @@ fn next_up_by(v: f32, k: u32) -> f32 {
 /// neighbour, or depend on anything but its arguments: every filled cell is
 /// raised strictly above the cell that reached it, and every cell the open
 /// queue keeps is higher than the cell that reached it.
+///
+/// **Not one flood with `cartalith_civ::build_water_bodies`** (`DECISIONS.md` §7o; REFACTOR_PLAN.md D-9): that one
+/// draws the lakes with the reference's own heap and raise; its doc says what a merge would move.
 pub fn build_routing_surface_with(field: &[f32], gw: usize, gh: usize, sea: f64, world: bool, tilt: FillTilt) -> Vec<f32> {
     use std::cmp::Reverse;
     use std::collections::{BinaryHeap, VecDeque};

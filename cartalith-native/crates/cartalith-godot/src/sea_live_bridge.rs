@@ -101,7 +101,7 @@ pub(crate) fn restamp_draft(draft: &mut PassBuffer<SculptStamp>, sea: f64) -> us
 
 /// `(land, ocean, lake)` cell counts of a `build_water_bodies`
 /// classification (`0`/`1`/`2`). A byte outside those three counts nowhere,
-/// so the three can sum to less than the grid — never to more.
+/// so the three can sum to less than the grid — never to more. Cells, not lakes: kept apart from the lake counters, as `lake_floor_measurement.rs::bodies` says.
 pub(crate) fn water_counts(class: &[u8]) -> (usize, usize, usize) {
     class.iter().fold((0, 0, 0), |(l, o, k), &c| match c {
         0 => (l + 1, o, k),

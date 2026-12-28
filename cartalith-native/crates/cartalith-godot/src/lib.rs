@@ -6166,7 +6166,7 @@ fn compute_civilisation(
     let mut is_village = vec![false; settlements.len()];
     // Ruling EU item 1: a merged network is consolidated without the
     // extend-back pass, which would draw each shared trunk twice
-    // (`civ_consolidate_merged_ways`' doc). The reference's network keeps it.
+    // (`civ_consolidate_merged_ways`' doc). The reference's network keeps it. Its three calls are never one: `civ_consolidate_and_smooth_ways`' doc.
     let consolidate = if opts.merge_ways {
         cartalith_civ::civ_consolidate_merged_ways
     } else {
@@ -8950,6 +8950,10 @@ impl WorldGen {
     /// the mask itself to draw a forced lake's edge
     /// (`render::shore_field_forced`). A world with no forced lake gets the
     /// classification byte-identical to before this post-pass existed.
+    ///
+    /// The civ layer keeps its own copy (`CivData::water_bodies`), taken when the civilisation was computed, and the two
+    /// calls are never to be made one (REFACTOR_PLAN.md D-9): this one follows a later edit, that one is what the towns
+    /// were placed on, and the edits that must move both write both.
     pub(crate) fn drawn_water_bodies(&self) -> Option<cartalith_civ::WaterBodies> {
         // Owner Ruling DJ item 2: a generated world's table keeps its maar
         // lakes under the floor; a loaded save carries no table here.

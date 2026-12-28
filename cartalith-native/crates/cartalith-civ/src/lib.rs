@@ -815,6 +815,11 @@ pub const LAKE_RAIN: f64 = 0.22;
 /// from those of the sound field. Making a damaged height map sound is the
 /// caller's job, before this call, never this function's: it must not replace
 /// a height with a plausible value.
+///
+/// **Not one flood with `cartalith_hydrology::build_routing_surface_with`** (`DECISIONS.md` §7o; REFACTOR_PLAN.md
+/// D-9). This one is the reference's heap with its raise of `1e-6`, stored as `f32`, and the lakes are drawn from it;
+/// the other raises by the smallest step and rivers are routed on it. Either raise in the other's place moves lakes or
+/// rivers.
 pub fn build_water_bodies(
     field: &[f32],
     gw: usize,
@@ -5732,6 +5737,10 @@ pub fn label_land_components(
 /// neighbouring lake's pooled fill level, so it reads dry on the map but
 /// wet once a sub-cell renderer floods the shoreline band. `lake_fill` is
 /// `WaterBodies::fill_level` (milestone 2's `build_water_bodies` output).
+///
+/// Not the drawn shore (`render::shore_margins_with`: wet where `fill - LAKE_DEPTH` is above the ground, across the
+/// seam too), and never to be merged with it (REFACTOR_PLAN.md D-9): this is the reference's placement rule, without
+/// the depth and without the seam, and it keeps settlements off a band the map draws dry.
 fn civ_lake_flooded(
     x: usize,
     y: usize,
@@ -10451,6 +10460,11 @@ pub struct Way {
 /// milestone 12 used (`civ_routing_grid` is a pure function of
 /// `field`/`gw`/`gh` -- deterministic, safe to recompute rather than
 /// threading `rw`/`sc` through `HierarchicalNetworkResult` for this alone).
+///
+/// `compute_civilisation` in `cartalith-godot` calls it, or its merged form, three times, for three purposes, and the
+/// calls are never to be made one (Ruling LC item 15; REFACTOR_PLAN.md D-9): on the base network, so that the junction
+/// hamlets have roads to stand on; on the grown list of settlements, for the network of the world; and on what a
+/// recovery leaves. The first two only look like a repeat: the list of settlements has grown between them.
 pub fn civ_consolidate_and_smooth_ways(
     topology: &HierarchicalNetworkResult,
     places: &[NamedSettlement],

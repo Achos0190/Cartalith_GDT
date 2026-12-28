@@ -53,6 +53,9 @@ use rayon::prelude::*;
 
 /// One horizontal box-blur pass. `world` wraps the sample window in X.
 ///
+/// Not [`crate::box_h`], and neither is [`box_v`] its [`crate::box_v`] (REFACTOR_PLAN.md D-9): these two leave out the
+/// cells beyond an edge and divide by how many are left, where those repeat the edge cell and keep a running sum.
+///
 /// Separable, so a full blur is this then [`box_v`] — an O(n·r) pair rather
 /// than the O(n·r²) a square window would cost. The running-sum form is
 /// deliberately NOT used: it accumulates differently at each x and the

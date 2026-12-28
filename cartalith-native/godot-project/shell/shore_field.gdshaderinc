@@ -25,6 +25,11 @@
 // Bilinear `shore_field` at texture UV `uv` (texel centres at `(i + 0.5) /
 // size`, the same UV the map's `TextureRect` and the stroke's mesh use),
 // clamped at the grid's edge.
+//
+// `render.rs` has the same rule twice in f64 (`BakeFields::shore_cover` over the
+// stored field, `is_lake_pixel` over depths it works out itself). The three stay
+// apart on purpose (REFACTOR_PLAN.md D-9): f32 on the GPU, f64 on the CPU, and
+// another order of additions in each, so one form would move pixels of the shore.
 float shore_value(sampler2D fld, vec2 uv) {
 	ivec2 sz = textureSize(fld, 0);
 	vec2 p = uv * vec2(sz) - 0.5;

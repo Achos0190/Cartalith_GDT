@@ -262,6 +262,9 @@ pub fn hillslope_diffuse_to(
 /// `fx|0` is JS `ToInt32` — truncation toward zero — but `fx` is clamped
 /// non-negative one line above, so truncation *is* `floor` here and a plain
 /// `as usize` reproduces it.
+///
+/// Not `cartalith_terrain::bil_c` (REFACTOR_PLAN.md D-9): the reference has both forms, this one a sum of four
+/// weighted corners and that one a blend of two blends. They differ in the last bit, which the goldens see.
 #[inline]
 fn bilin(a: &[f32], fx: f64, fy: f64, w: usize, h: usize) -> f64 {
     let fx = fx.clamp(0.0, (w - 1) as f64);

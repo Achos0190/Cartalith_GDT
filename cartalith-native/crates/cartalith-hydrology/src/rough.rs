@@ -78,7 +78,8 @@ pub struct Roughness {
 }
 
 /// SplitMix64's finaliser (Steele, Lea & Flood 2014), the project's usual
-/// integer hash: a well-mixed `u64` of its input.
+/// integer hash: a well-mixed `u64` of its input. Not `cartalith_noise`'s hash, which is the reference's and bound by the
+/// goldens (REFACTOR_PLAN.md D-9): this roughness is the port's own (`DECISIONS.md` §7p).
 fn mix(mut z: u64) -> u64 {
     z = z.wrapping_add(0x9E37_79B9_7F4A_7C15);
     z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
