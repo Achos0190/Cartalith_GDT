@@ -213,6 +213,7 @@
 use std::borrow::Cow;
 
 use cartalith_noise::{fbm, vnoise};
+use cartalith_terrain::sample_arr;
 // Milestone 6 (§21/§23): the per-pixel appearance pass and the
 // whole-raster local-contrast pass are element-wise over the grid, so they
 // parallelize without changing a single float. Every sibling engine crate
@@ -11302,44 +11303,6 @@ pub fn cell_color_river(ctx: &RenderCtx, x: usize, y: usize, river: Option<[f32;
 // `slope/0.08`) would reclassify most rock and scree as grass. Sampling the
 // grid-resolution field keeps a mountain as steep in the export as it is on
 // screen.
-
-/// `sampleArr(a, fx, fy)` (reference HTML line 10242) — bilinear sample of a
-/// grid-resolution field at a fractional cell position, clamped to the grid
-/// on both axes.
-///
-/// Transcribed in the reference's own operand order, including the clamp
-/// form and the final blend expression's association —
-/// `cartalith-rust-conventions`' "do not reorder float operations" applies
-/// to a sampler as much as to a formula, and this one feeds every value in
-/// the material path.
-///
-/// Never wraps, even in world mode. That is the reference's behaviour and it
-/// is also the right one for an export: the raster's left and right edges
-/// are the plate's edges, not a seam to blend across.
-fn sample_arr(a: &[f32], fx: f64, fy: f64, gw: usize, gh: usize) -> f64 {
-    let fx = if fx < 0.0 {
-        0.0
-    } else if fx > (gw - 1) as f64 {
-        (gw - 1) as f64
-    } else {
-        fx
-    };
-    let fy = if fy < 0.0 {
-        0.0
-    } else if fy > (gh - 1) as f64 {
-        (gh - 1) as f64
-    } else {
-        fy
-    };
-    let x0 = fx as usize;
-    let y0 = fy as usize;
-    let x1 = if x0 < gw - 1 { x0 + 1 } else { x0 };
-    let y1 = if y0 < gh - 1 { y0 + 1 } else { y0 };
-    let tx = fx - x0 as f64;
-    let ty = fy - y0 as f64;
-    (a[y0 * gw + x0] as f64 * (1.0 - tx) + a[y0 * gw + x1] as f64 * tx) * (1.0 - ty)
-        + (a[y1 * gw + x0] as f64 * (1.0 - tx) + a[y1 * gw + x1] as f64 * tx) * ty
-}
 
 /// `bakeDims(W)` (reference line 10241) — the output height that keeps the
 /// export at the world's own aspect ratio, `Math.round(W*GH/GW)`.

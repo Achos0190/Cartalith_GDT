@@ -192,17 +192,17 @@ pub fn d8_table() -> [f64; 9] {
 }
 
 /// Bilinear sample on a coarse `ww`×`wh` grid, with optional x-wrap —
-/// `bilC()` (reference HTML line 5537). Duplicated locally rather than
-/// shared with `cartalith-climate`'s own private `bil_c` (same reasoning
-/// as `js_round`'s per-crate duplication elsewhere in this port): one
-/// line's worth of dependency isn't worth a shared crate for. The map
-/// sampler in `cartalith-godot` (`sample_bridge::bil_c`) calls this one
-/// (FU-01, X-08, Ruling LC item 18).
+/// `bilC()` (reference HTML line 5537). The one corner sampler of the
+/// workspace: terrain's coarse fields, the climate grid
+/// (`cartalith-climate`), the map sampler in `cartalith-godot`
+/// (`sample_bridge::bil_c`; FU-01, X-08, Ruling LC item 18) and, without
+/// the wrap, every reader of [`sample_arr`].
 ///
 /// The wrap is the reference's `((x%n)+n)%n`: its outer `%` keeps the result
 /// below `ww` even for a tiny negative `fx`, where `rem_euclid` rounds up to
 /// `ww` itself and would read outside the row. Must never be called with a
 /// zero-sized grid.
+#[inline]
 pub fn bil_c(a: &[f32], fx: f64, fy: f64, ww: usize, wh: usize, wrap_x: bool) -> f64 {
     let fx = if wrap_x {
         ((fx % ww as f64) + ww as f64) % ww as f64
@@ -224,6 +224,21 @@ pub fn bil_c(a: &[f32], fx: f64, fy: f64, ww: usize, wh: usize, wrap_x: bool) ->
     let top = a[y0 * ww + x0] as f64 * (1.0 - tx) + a[y0 * ww + x1] as f64 * tx;
     let bot = a[y1 * ww + x0] as f64 * (1.0 - tx) + a[y1 * ww + x1] as f64 * tx;
     top * (1.0 - ty) + bot * ty
+}
+
+/// `sampleArr(a, fx, fy)` (reference HTML line 10242): bilinear sample of a
+/// grid-resolution field at a fractional cell position, clamped to the grid
+/// on both axes. The reference writes it out beside `bilC`; its clamp, its
+/// corners and the order of its additions are [`bil_c`]'s without the wrap,
+/// so it is that call.
+///
+/// Never wraps, even in world mode. That is the reference's behaviour and it
+/// is also the right one for an export: the raster's left and right edges
+/// are the plate's edges, not a seam to blend across. Must never be called
+/// with a zero-sized grid: a caller that can hold one checks it first.
+#[inline]
+pub fn sample_arr(a: &[f32], fx: f64, fy: f64, gw: usize, gh: usize) -> f64 {
+    bil_c(a, fx, fy, gw, gh, false)
 }
 
 /// `generateContinentalityField()` (reference HTML lines 2556-2589) —

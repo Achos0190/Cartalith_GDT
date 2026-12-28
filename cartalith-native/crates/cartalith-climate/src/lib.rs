@@ -14,6 +14,7 @@ pub mod windthrow;
 // the reference's `||` is JS truthiness, which is falsy for both.
 // Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
 use cartalith_jsmath::{js_cos, js_exp, js_hypot, js_pow, js_sin, smoothstep};
+use cartalith_terrain::{bil_c, sample_arr};
 
 /// This file's own Earth-default axial tilt (reference HTML line 5099) —
 /// `insolationContrastK` is normalized to `1.0` here so `equatorTemp`/
@@ -191,31 +192,6 @@ fn sat_cap(t: f64) -> f64 {
     0.16 * js_exp(0.058 * t)
 }
 
-/// `bilC()` (reference HTML line 5537): bilinear sample on the coarse
-/// weather grid, with optional x-wrap.
-fn bil_c(a: &[f32], fx: f64, fy: f64, ww: usize, wh: usize, wrap_x: bool) -> f64 {
-    let fx = if wrap_x {
-        ((fx % ww as f64) + ww as f64) % ww as f64
-    } else {
-        fx.clamp(0.0, ww as f64 - 1.0)
-    };
-    let fy = fy.clamp(0.0, wh as f64 - 1.0);
-    let x0 = fx as i64;
-    let y0 = fy as i64;
-    let x1 = if x0 + 1 >= ww as i64 {
-        if wrap_x { 0 } else { ww as i64 - 1 }
-    } else {
-        x0 + 1
-    };
-    let y1 = (y0 + 1).min(wh as i64 - 1);
-    let tx = fx - x0 as f64;
-    let ty = fy - y0 as f64;
-    let (x0, x1, y0, y1) = (x0 as usize, x1 as usize, y0 as usize, y1 as usize);
-    let top = a[y0 * ww + x0] as f64 * (1.0 - tx) + a[y0 * ww + x1] as f64 * tx;
-    let bot = a[y1 * ww + x0] as f64 * (1.0 - tx) + a[y1 * ww + x1] as f64 * tx;
-    top * (1.0 - ty) + bot * ty
-}
-
 /// How a coarse weather-grid field is brought up to the full grid: the three
 /// places [`finish_weather_grid`] and [`apply_climate_moisture_correctors`]
 /// sample the `ww x wh` grid at every full-resolution cell.
@@ -289,24 +265,6 @@ fn bspline_c(a: &[f32], fx: f64, fy: f64, ww: usize, wh: usize, wrap_x: bool) ->
         }
     }
     s
-}
-
-/// `sampleArr()` (reference HTML line 10242): bilinear sample on the
-/// full-resolution grid, clamp-only (no wrap — used for reading the
-/// height field at a coarse weather-grid position).
-fn sample_arr(a: &[f32], fx: f64, fy: f64, gw: usize, gh: usize) -> f64 {
-    let fx = fx.clamp(0.0, gw as f64 - 1.0);
-    let fy = fy.clamp(0.0, gh as f64 - 1.0);
-    let x0 = fx as i64;
-    let y0 = fy as i64;
-    let x1 = if x0 < gw as i64 - 1 { x0 + 1 } else { x0 };
-    let y1 = if y0 < gh as i64 - 1 { y0 + 1 } else { y0 };
-    let tx = fx - x0 as f64;
-    let ty = fy - y0 as f64;
-    let (x0, x1, y0, y1) = (x0 as usize, x1 as usize, y0 as usize, y1 as usize);
-    let top = a[y0 * gw + x0] as f64 * (1.0 - tx) + a[y0 * gw + x1] as f64 * tx;
-    let bot = a[y1 * gw + x0] as f64 * (1.0 - tx) + a[y1 * gw + x1] as f64 * tx;
-    top * (1.0 - ty) + bot * ty
 }
 
 /// `blurCoarse()` (reference HTML line 5543): separable 3-tap box blur —
@@ -1782,6 +1740,108 @@ pub fn apply_climate_moisture_correctors_with(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// This crate's own `bil_c` until step X1 of `REFACTOR_PLAN.md`, kept test-only as the oracle. It must never be
+    /// changed to follow the shared one.
+    fn old_bil_c(a: &[f32], fx: f64, fy: f64, ww: usize, wh: usize, wrap_x: bool) -> f64 {
+        let fx = if wrap_x {
+            ((fx % ww as f64) + ww as f64) % ww as f64
+        } else {
+            fx.clamp(0.0, ww as f64 - 1.0)
+        };
+        let fy = fy.clamp(0.0, wh as f64 - 1.0);
+        let x0 = fx as i64;
+        let y0 = fy as i64;
+        let x1 = if x0 + 1 >= ww as i64 {
+            if wrap_x { 0 } else { ww as i64 - 1 }
+        } else {
+            x0 + 1
+        };
+        let y1 = (y0 + 1).min(wh as i64 - 1);
+        let tx = fx - x0 as f64;
+        let ty = fy - y0 as f64;
+        let (x0, x1, y0, y1) = (x0 as usize, x1 as usize, y0 as usize, y1 as usize);
+        let top = a[y0 * ww + x0] as f64 * (1.0 - tx) + a[y0 * ww + x1] as f64 * tx;
+        let bot = a[y1 * ww + x0] as f64 * (1.0 - tx) + a[y1 * ww + x1] as f64 * tx;
+        top * (1.0 - ty) + bot * ty
+    }
+
+    /// This crate's own `sample_arr` until step X1; as [`old_bil_c`].
+    fn old_sample_arr(a: &[f32], fx: f64, fy: f64, gw: usize, gh: usize) -> f64 {
+        let fx = fx.clamp(0.0, gw as f64 - 1.0);
+        let fy = fy.clamp(0.0, gh as f64 - 1.0);
+        let x0 = fx as i64;
+        let y0 = fy as i64;
+        let x1 = if x0 < gw as i64 - 1 { x0 + 1 } else { x0 };
+        let y1 = if y0 < gh as i64 - 1 { y0 + 1 } else { y0 };
+        let tx = fx - x0 as f64;
+        let ty = fy - y0 as f64;
+        let (x0, x1, y0, y1) = (x0 as usize, x1 as usize, y0 as usize, y1 as usize);
+        let top = a[y0 * gw + x0] as f64 * (1.0 - tx) + a[y0 * gw + x1] as f64 * tx;
+        let bot = a[y1 * gw + x0] as f64 * (1.0 - tx) + a[y1 * gw + x1] as f64 * tx;
+        top * (1.0 - ty) + bot * ty
+    }
+
+    /// The map renderer's own `sample_arr` (`cartalith-godot`'s `render.rs`) until step X1; as [`old_bil_c`].
+    fn old_render_sample_arr(a: &[f32], fx: f64, fy: f64, gw: usize, gh: usize) -> f64 {
+        let fx = if fx < 0.0 {
+            0.0
+        } else if fx > (gw - 1) as f64 {
+            (gw - 1) as f64
+        } else {
+            fx
+        };
+        let fy = if fy < 0.0 {
+            0.0
+        } else if fy > (gh - 1) as f64 {
+            (gh - 1) as f64
+        } else {
+            fy
+        };
+        let x0 = fx as usize;
+        let y0 = fy as usize;
+        let x1 = if x0 < gw - 1 { x0 + 1 } else { x0 };
+        let y1 = if y0 < gh - 1 { y0 + 1 } else { y0 };
+        let tx = fx - x0 as f64;
+        let ty = fy - y0 as f64;
+        (a[y0 * gw + x0] as f64 * (1.0 - tx) + a[y0 * gw + x1] as f64 * tx) * (1.0 - ty)
+            + (a[y1 * gw + x0] as f64 * (1.0 - tx) + a[y1 * gw + x1] as f64 * tx) * ty
+    }
+
+    /// Protects: the one corner sampler (`cartalith_terrain::bil_c`) and its form without the wrap (`sample_arr`) give
+    /// the bits of the three copies they replaced, for every input a caller can give: grids one cell wide or high,
+    /// positions on a cell, between cells, on and past each edge, `-0.0`, NaN and the infinities, and a field that
+    /// holds NaN and the infinities itself (there "equal" is NaN in both). 70 positions, each on two fields.
+    #[test]
+    fn the_shared_samplers_are_the_copies_they_replaced() {
+        let same = |a: f64, b: f64| a.to_bits() == b.to_bits() || (a.is_nan() && b.is_nan());
+        let mut finite = 0;
+        for (w, h) in [(1usize, 1usize), (1, 4), (4, 1), (2, 2), (7, 5)] {
+            let plain: Vec<f32> = (0..w * h).map(|i| if i % 6 == 5 { -0.0 } else { ((i * 37) % 11) as f32 * 0.137 - 0.4 }).collect();
+            let mut odd = plain.clone();
+            odd[0] = f32::NAN;
+            odd[w * h / 2] = f32::INFINITY;
+            odd[w * h - 1] = f32::NEG_INFINITY;
+            let at = |n: usize| {
+                let e = n as f64 - 1.0;
+                [-1.0e300, -3.25, -1.0e-17, -0.0, 0.0, 0.3, e - 0.7, e, e + 1.0e-9, e + 0.5, e + 1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY]
+            };
+            let (xs, ys) = (at(w), at(h));
+            for (i, &fx) in xs.iter().enumerate() {
+                let fy = ys[(i * 5 + 3) % ys.len()];
+                for a in [&plain, &odd] {
+                    for wrap in [false, true] {
+                        assert!(same(bil_c(a, fx, fy, w, h, wrap), old_bil_c(a, fx, fy, w, h, wrap)), "bil_c at ({fx}, {fy}) of {w}x{h}, wrap {wrap}");
+                    }
+                    let new = sample_arr(a, fx, fy, w, h);
+                    assert!(same(new, old_sample_arr(a, fx, fy, w, h)), "climate's sample_arr at ({fx}, {fy}) of {w}x{h}");
+                    assert!(same(new, old_render_sample_arr(a, fx, fy, w, h)), "the renderer's sample_arr at ({fx}, {fy}) of {w}x{h}");
+                    finite += usize::from(new.is_finite());
+                }
+            }
+        }
+        assert!(finite > 50, "the comparison read numbers, not only NaN: {finite}");
+    }
 
     /// A 12 x 9 coarse grid with one spike, the rest a gentle ramp: enough
     /// structure that a wrong weight or a wrong node index moves a sample.
