@@ -14,13 +14,19 @@
 //! Reproduces `cartalith-godot::compute_civilisation`'s default auto-populate
 //! path (keep None, fixed counts off, villages/metropolis/biome_k off,
 //! recovery Stable, CPU) call for call. Terrain parameters are the shipped
-//! app's `cartalith_godot::params::defaults()` (its seven divergence flags on)
-//! unless MEMLANE_REF is set. Sea routes get no ocean/wind field (a <=240-wide
+//! app's own `params::defaults()`, read from its file (until 2026-12-28 a list
+//! by hand, which stood at the seven switches of September), with the peak
+//! derived as the app does it, unless MEMLANE_REF is set. Sea routes get no ocean/wind field (a <=240-wide
 //! coarse grid, negligible memory).
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
+
+/// The app's parameter table, included by path (the crate is a `cdylib`, so an example cannot link it).
+#[allow(dead_code)]
+#[path = "../../cartalith-godot/src/params.rs"]
+mod params;
 
 /// Bytes currently allocated through [`Tracking`]. Raised by `bump`, lowered
 /// by dealloc and by a shrinking realloc.
@@ -174,25 +180,19 @@ fn main() {
     GMAX.store(LIVE.load(Ordering::Relaxed), Ordering::Relaxed);
     println!("baseline live {:.2} MiB", live());
 
-    let mut p = cartalith_engine::WorldParams::defaults(gw, gh, seed);
+    let mut p = if reference { cartalith_engine::WorldParams::defaults(gw, gh, seed) } else { params::defaults() };
+    (p.gw, p.gh, p.tect.seed, p.map_width_km) = (gw, gh, seed, km);
     if !reference {
-        // cartalith_godot::params::defaults()' seven divergence flags (the seventh below).
-        p.crater.physical_model = true;
-        p.volc.exclude_transform = true;
-        p.volc.edifice_model = true;
-        p.integrate_drainage = true;
-        p.tect.narrow_plate_base_blur = true;
-        p.passes.glacial = true;
-        // The seventh (Ruling BH, GF-1): the geology stage and its column.
-        p.geology_model = std::env::var("MEMLANE_NO_GEOLOGY").is_err();
+        cartalith_engine::resolve_peak(&mut p); // as `WorldGen::generate_sized`
+        // GF-1: the geology stage and its column.
+        p.geology_model &= std::env::var("MEMLANE_NO_GEOLOGY").is_err();
     }
     // GF-11's storage decision is measured as RELIEF against PROCESSES: the
     // only difference is construction and the structural surface it keeps.
     let relief = std::env::var("MEMLANE_RELIEF").is_ok();
-    p.geology_processes = relief || std::env::var("MEMLANE_PROCESSES").is_ok();
-    p.relief_model = relief;
+    p.geology_processes |= relief || std::env::var("MEMLANE_PROCESSES").is_ok();
+    p.relief_model |= relief;
     println!("geology_model {} geology_processes {} relief_model {}", p.geology_model, p.geology_processes, p.relief_model);
-    p.map_width_km = km;
     let ws = cartalith_engine::generate_terrain(&p);
     cp("generate_terrain", &t0);
 

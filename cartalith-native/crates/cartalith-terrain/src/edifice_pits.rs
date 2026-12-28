@@ -398,6 +398,11 @@ pub struct DryCraters {
 /// cones of the height limit stand in such lakes. `false` keeps a world made without the limit to the bit; it moved 45 cells on 3 of
 /// 51 worlds.
 ///
+/// With it a closed crater **under the sea** is dried too, to a floor over the sea (Ruling CX item 6; 2026-12-28). A lower cone may
+/// hardly reach over the water, and its bowl, a twelfth of the height it has from the sea floor up, then ends under it: 7 lake cells within a
+/// whole rim on seed 71183, and lakes like it on ten of 50 small volcanic maps. A crater the sea stands in stays the sea's.
+/// Without `crater_only` a floor under the sea is left as it was made, a lake.
+///
 /// `wrap` (LC-32, `WorldParams::seam_fit`; a planet only): the edifices were stamped across the date line, so a crater there is
 /// dried on both sides.
 ///
@@ -488,6 +493,8 @@ pub fn dry_active_craters(
     // Raise each active summit zone's pooled cells to the dry floor.
     let index = VolcanoIndex::round(edifices, gw, gh, |_| wrap);
     let margin = (DRY_FLOOR_SHARE * CLASSIFIER_LAKE_DEPTH) as f32;
+    // The first height that is over the sea however `sea_level` rounds.
+    let over_sea = (sea_level as f32).next_up();
     let mut out = DryCraters::default();
     let mut dried = vec![false; edifices.len()];
     for &k in &active {
@@ -505,8 +512,12 @@ pub fn dry_active_craters(
                 if h.index != k || h.t >= zt {
                     continue;
                 }
-                let floor = filled[i] - margin;
-                if field[i] < floor && (field[i] as f64) >= sea_level {
+                let mut floor = filled[i] - margin;
+                if crater_only {
+                    // Over the sea as well: a floor under it that no sea reaches is a lake however shallow. In the open sea `filled` is the ground itself.
+                    floor = floor.max(over_sea.min(filled[i]));
+                }
+                if field[i] < floor && (crater_only || (field[i] as f64) >= sea_level) {
                     out.max_raise = out.max_raise.max(floor - field[i]);
                     field[i] = floor;
                     out.cells += 1;

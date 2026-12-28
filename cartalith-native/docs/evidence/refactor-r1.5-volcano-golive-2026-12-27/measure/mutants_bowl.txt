@@ -1,0 +1,20 @@
+GREEN as it is | -- volcan young_cones | 
+GREEN as it is | civ_it dry_active | 
+GREEN as it is | crater_lakes_are_acid | 
+RED   an old caldera cuts a young stratocone | -- volcan young_cones | Strato on Strato, cell 4377: 0.25980304803906284 on a floor of 0.2013367759203371
+RED   an old stratocone's caldera cuts a young shield | -- volcan young_cones | Shield on Strato, cell 4377: 0.6043663780944928 on a floor of 0.2013367759203371
+RED   an old shield's caldera cuts a young shield | -- volcan young_cones | Shield on Shield, cell 4978: 0.954840225348216 on a floor of 0.8748580848571703
+RED   an old shield's caldera cuts a young stratocone | -- volcan young_cones | Strato on Shield, cell 4978: 0.8993184058991875 on a floor of 0.8748580848571703
+RED   the stratocone fills by the shield's room | -- volcan young_cones | Strato on Strato, cell 4377: 0.2598150629414715 on a floor of 0.2013367759203371
+RED   old cones fill it too | -- volcan young_cones | Strato on Strato, cell 4377: 0.2598685235800793 on a floor of 0.2013367759203371; Strato, cell 4377: 0.00004231795221432133 deep, the deepest is 0.00013886000419338474
+RED   old hollows add up | -- volcan young_cones | Strato, cell 4500: 0.022774676314204656 deep, the deepest is 0.022388326312252384
+RED   the last old hollow counts | -- volcan young_cones | Strato on Strato, cell 4377: 0.25992647915390144 on a floor of 0.2013367759203371; its crater is 134.32 m deep; Strato, cell 4377: 0 deep, the deepest is 0.00013886000419338474; 0.0015833974 left; cell 4504: 0.15516289493449986 fo
+RED   young craters count as old | -- volcan young_cones | its crater is 0 m deep; Strato on Strato, cell 4377: 0.25980304803906284 on a floor of 0.2013367759203371
+RED   S8 stamps every hollow as a young one | -- volcan young_cones | 0.024926633 left
+RED   S13 cuts every hollow as a young one | -- volcan young_cones | cell 3592: 0.64691573 for 0.6469176 and a dome of 0
+RED   a sunk crater is left | civ_it dry_active | sea 0.626754478931427: water at 1425; assertion `left == right` failed: seed 71183: lake cells in living craters
+RED   the floor may stay under the sea | civ_it dry_active | sea 0.635754478931427: water at 1425
+RED   the open sea is filled up | civ_it dry_active | assertion `left == right` failed: sea 0.626754478931427, cell 1324: the open crater
+RED   without the limit too | civ_it dry_active | assertion `left == right` failed: without the height limit
+RED   the acid colour over the summit zone | crater_lakes_are_acid | assertion `left == right` failed: a lake on its slope is not
+RED   an old scoria cone's crater cuts a young one | -- volcan young_cones | Cinder on Cinder, cell 3658: 0.038125118662031325 on a floor of 0.034539751108441534

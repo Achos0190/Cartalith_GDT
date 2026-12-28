@@ -69,7 +69,7 @@
 use crate::{edifice_shape, Edifice, EdificeKind, PlacedEdifice, VolcanicSetting};
 use crate::volcano_age;
 use crate::volcano_attr::{activity, years, Activity};
-use crate::volcano_piles::{change, Cone, Room};
+use crate::volcano_piles::{change, is_old, Cone, Room};
 use cartalith_jsmath::{js_atan2, js_cos, js_hypot, js_log, js_sin};
 
 // ===========================================================================
@@ -219,7 +219,7 @@ pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mu
         };
         let r = e.r;
         if room.is_some() {
-            let cone = |profile| Cone { kind: EdificeKind::Strato, cx: e.cx, cy: e.cy, r, profile };
+            let cone = |profile| Cone { kind: EdificeKind::Strato, cx: e.cx, cy: e.cy, r, profile, old: is_old(years(e)) };
             let new = cone(new);
             for (y, (x, _, t)) in (0..gh).flat_map(|y| new.row(y, gw, wrap).map(move |c| (y, c))).filter(|(_, c)| dome_h > 0.0 && c.2 < dome_r) {
                 *domes.entry(y * gw + x).or_insert(0.0) += dome(t);

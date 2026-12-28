@@ -1231,18 +1231,20 @@ const SULPHUR_SLICK: Rgb = (196.0, 206.0, 168.0);
 pub const ACID_STRENGTH: f64 = 0.85;
 
 /// Owner Ruling CX item 5 (2026-10-24, research G10): the lake surface at
-/// grid position `(x, y)` when it lies inside the summit zone
-/// (`volcano_attr::summit_zone_t`) of an **active or dormant** edifice --
+/// grid position `(x, y)` when it lies inside the crater
+/// (`volcano_attr::crater_t`) of an **active or dormant** edifice --
 /// an acid crater lake, turquoise to emerald -- else `base` unchanged. An
 /// extinct crater's lake is neutral and keeps the generic lake palette
 /// (research §3.5). Each edifice draws its own place on the turquoise-emerald
 /// line from a hash of its index (Yudamari moved between the two over
 /// years), mottled in kilometre noise and streaked with a pale sulphur slick
 /// under the zoom law, so the lake keeps gaining structure as the view zooms
-/// in without its overall tone moving. The colour fades in over the outer
-/// fifth of the zone so a lake straddling the zone's edge has no seam.
+/// in without its overall tone moving. The colour is whole inside the rim and
+/// fades out over the quarter beyond it, so a lake that also lies outside has no seam.
 /// `strength` is the look's `volcano_look`. What it must never do: tint a
-/// lake off every active or dormant summit zone, or change water/land: it
+/// lake outside every active or dormant crater (until 2026-12-28 it did, over the whole
+/// summit zone, `volcano_attr::summit_zone_t`: lakes on the slope of a cone and at its
+/// foot, where no gas of the vent comes up through the water), or change water/land: it
 /// only colours a pixel the caller already drew as lake.
 pub fn crater_lake(index: &VolcanoIndex, x: f64, y: f64, km_per_cell: f64, px_km: f64, base: Rgb, strength: f64) -> Rgb {
     if !(strength > 0.0 && km_per_cell.is_finite() && km_per_cell > 0.0 && px_km.is_finite() && px_km > 0.0) {
@@ -1255,7 +1257,8 @@ pub fn crater_lake(index: &VolcanoIndex, x: f64, y: f64, km_per_cell: f64, px_km
     if volcano_attr::activity(e) == Activity::Extinct || e.kind == Some(EdificeKind::Maar) {
         return base;
     }
-    let Some(zt) = volcano_attr::summit_zone_t(e) else { return base };
+    let Some(zt) = volcano_attr::crater_t(e) else { return base };
+    // `crater_t` is the rim and a quarter: whole at the rim, nothing at its end.
     let w = smoothstep(zt, zt * 0.8, h.t);
     if w <= 0.0 {
         return base;
@@ -1282,9 +1285,10 @@ mod tests {
     /// Protects: owner Ruling CX item 5: a lake pixel at the centre of an
     /// active or a dormant crater turns turquoise-to-emerald (green and blue
     /// both above red by a margin, literals), an extinct crater's lake and a
-    /// lake outside every summit zone keep `base` exactly, strength 0 is
+    /// lake outside every crater keep `base` exactly, also one on the slope of a stratocone inside its summit zone, strength 0 is
     /// identity, and the mean colour over a crater stays put across a 100x
     /// zoom (the zoom law: detail is added, tone is not moved).
+    /// MUTATION: `crater_t` as `summit_zone_t` in `crater_lake`; red.
     #[test]
     fn active_and_dormant_crater_lakes_are_acid_and_extinct_ones_are_not() {
         use cartalith_terrain::{PlacedEdifice, VolcanicSetting};
@@ -1304,6 +1308,11 @@ mod tests {
             }
             assert_eq!(crater_lake(&idx, 20.0 + 8.0, 20.0, 0.4, 0.01, base, 1.0), base, "outside the summit zone");
         }
+        // A stratocone 30 cells wide, its crater's rim at 3 cells: a lake 1 cell from the vent, and one 7 cells from it, on the slope (the summit zone goes to 12).
+        let cone = PlacedEdifice { kind: Some(EdificeKind::Strato), r: 30.0, crater: Some((0.045, 0.1)), ..ed(10.0) };
+        let idx = VolcanoIndex::new(&[cone], 64, 48);
+        assert!(crater_lake(&idx, 21.0, 20.0, 0.4, 0.01, base, 1.0) != base, "a lake in its crater is acid");
+        assert_eq!(crater_lake(&idx, 27.0, 20.0, 0.4, 0.01, base, 1.0), base, "a lake on its slope is not");
         let idx = VolcanoIndex::new(&[ed(10.0)], 64, 48);
         let mean = |px: f64| {
             let n = 60;

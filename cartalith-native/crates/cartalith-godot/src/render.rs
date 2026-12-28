@@ -6011,7 +6011,7 @@ impl<'a> RenderCtx<'a> {
 
     /// Owner Ruling CX item 5: `lake` (a lake pixel's finished colour from
     /// [`lake_color`]) at fractional grid position `(gx, gy)`, recoloured as
-    /// an acid crater lake inside an active or dormant edifice's summit zone
+    /// an acid crater lake inside an active or dormant edifice's crater
     /// ([`volcano_look::crater_lake`]). Identity -- `lake` returned
     /// unchanged by control flow -- unless the look turns
     /// [`TerrainAppearance::volcano_look`] on (Satellite relief only), a

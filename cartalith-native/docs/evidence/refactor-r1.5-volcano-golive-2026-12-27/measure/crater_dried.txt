@@ -1,0 +1,828 @@
+
+running 1 test
+test crater::crater ... 
+H|61000 on|ed0aa5a5a2568c7e
+
+M|C 61000 classic 300 km 1024 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4905 land 294614 moved 0 by 0
+
+H|61037 on|64801a565db66f7f
+
+K|C 61037 on|volcano 2 Cinder h 735 r 2.5|1 cells raised by up to 45 m, floor 496 to 541, middle of the rim 1447, the crater is 906 m deep
+
+M|C 61037 classic 500 km 1024 |on: living 3 raised 1 most 45 m plugs 0 walls 0 steep 66 wet 0/0 top 5478 land 446623 moved 0 by 0
+
+H|61074 on|8ec63e5490197ac0
+
+K|C 61074 on|volcano 0 Cinder h 735 r 2.5|1 cells raised by up to 6 m, floor 416 to 422, middle of the rim 448, the crater is 26 m deep
+
+K|C 61074 on|volcano 4 Cinder h 644 r 2.5|1 cells raised by up to 10 m, floor 3236 to 3246, middle of the rim 3556, the crater is 309 m deep
+
+K|C 61074 on|volcano 16 Cinder h 735 r 2.5|1 cells raised by up to 39 m, floor 2774 to 2813, middle of the rim 2817, the crater is 4 m deep
+
+K|C 61074 on|volcano 19 Cinder h 735 r 2.5|1 cells raised by up to 22 m, floor 4031 to 4053, middle of the rim 4072, the crater is 19 m deep
+
+M|C 61074 classic 800 km 1024 |on: living 7 raised 4 most 39 m plugs 0 walls 1 steep 111 wet 0/0 top 5820 land 411376 moved 0 by 0
+
+H|61111 on|8f53d51fbb5ab9c6
+
+M|C 61111 classic 800 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 29 wet 0/0 top 6398 land 359243 moved 0 by 0
+
+H|61148 on|6d4a8bc6bd2dee35
+
+M|C 61148 classic 1200 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 38 wet 0/0 top 5987 land 481464 moved 0 by 0
+
+H|61185 on|0c47ed7d9cbf5027
+
+K|C 61185 on|volcano 17 Cinder h 735 r 2.5|1 cells raised by up to 63 m, floor 2258 to 2321, middle of the rim 2327, the crater is 7 m deep
+
+M|C 61185 classic 2000 km 1024 |on: living 2 raised 1 most 63 m plugs 0 walls 0 steep 47 wet 0/0 top 8002 land 396677 moved 0 by 0
+
+H|61222 on|165aa922c127a87d
+
+M|C 61222 classic 3000 km 1024 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8711 land 494456 moved 0 by 0
+
+H|61259 on|19fcc68b703edc81
+
+K|C 61259 on|volcano 11 Strato h 4900 r 78.6|4 cells raised by up to 91 m, floor 4433 to 4524, middle of the rim 4680, the crater is 155 m deep
+
+M|C 61259 classic 300 km 1024 |on: living 1 raised 4 most 91 m plugs 0 walls 0 steep 40 wet 0/0 top 4941 land 430324 moved 0 by 0
+
+H|61296 on|1ccccec84b1a7e94
+
+K|C 61296 on|volcano 5 Cinder h 735 r 2.5|1 cells raised by up to 43 m, floor 3914 to 3957, middle of the rim 4011, the crater is 54 m deep
+
+K|C 61296 on|volcano 6 Strato h 3182 r 45.3|1 cells raised by up to 10 m, floor 5647 to 5657, middle of the rim 5713, the crater is 56 m deep
+
+K|C 61296 on|volcano 16 Strato h 3421 r 39.0|3 cells raised by up to 131 m, floor 2136 to 2268, middle of the rim 2309, the crater is 42 m deep
+
+M|C 61296 classic 500 km 1024 |on: living 4 raised 5 most 131 m plugs 1 walls 1 steep 93 wet 0/0 top 5765 land 411543 moved 0 by 0
+
+H|61333 on|3240c66c6c56ee29
+
+M|C 61333 classic 800 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 14 wet 0/0 top 7825 land 565184 moved 0 by 0
+
+H|61370 on|9abc299f2c95c895
+
+M|C 61370 classic 800 km 1024 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6122 land 225215 moved 0 by 0
+
+H|61407 on|6df06017ebb5c532
+
+M|C 61407 classic 1200 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 12 wet 0/0 top 7716 land 310441 moved 0 by 0
+
+H|61444 on|57dc59dc9ace51eb
+
+M|C 61444 classic 2000 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 14 wet 0/0 top 7843 land 466111 moved 0 by 0
+
+H|61481 on|f01ec0d8aacb26be
+
+M|C 61481 classic 3000 km 1024 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7696 land 479213 moved 0 by 0
+
+H|62000 on|b9b3920b30d2cb6e
+
+K|C 62000 on|volcano 39 Strato h 4900 r 78.6|9 cells raised by up to 177 m, floor 456 to 633, middle of the rim 699, the crater is 66 m deep
+
+M|C 62000 volcanic 250 km 1024 |on: living 5 raised 9 most 177 m plugs 7 walls 0 steep 146 wet 0/0 top 3853 land 34605 moved 0 by 0
+
+H|62041 on|7f0b171012ddff06
+
+M|C 62041 volcanic 400 km 1024 |on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 98 wet 0/0 top 7736 land 41377 moved 0 by 0
+
+H|62082 on|24c03e2dea0590f4
+
+M|C 62082 volcanic 600 km 1024 |on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7852 land 38679 moved 0 by 0
+
+H|62123 on|2aaa2998ee5b4d59
+
+K|C 62123 on|volcano 16 Strato h 3820 r 37.8|2 cells raised by up to 12 m, floor 866 to 878, middle of the rim 1075, the crater is 197 m deep
+
+M|C 62123 volcanic 800 km 1024 |on: living 8 raised 2 most 12 m plugs 0 walls 0 steep 49 wet 0/0 top 6256 land 38834 moved 0 by 0
+
+H|62164 on|5dad1e87c9b088d6
+
+M|C 62164 volcanic 1000 km 1024 |on: living 5 raised 0 most 0 m plugs 0 walls 0 steep 23 wet 0/0 top 6066 land 36474 moved 0 by 0
+
+H|62205 on|c8000622b772d9af
+
+M|C 62205 volcanic 1500 km 1024 |on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 7 wet 0/0 top 7080 land 35905 moved 0 by 0
+
+H|62246 on|ae09a8cbf7114a2b
+
+M|C 62246 volcanic 2500 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 5742 land 35589 moved 0 by 0
+
+H|62287 on|764688de21b260cd
+
+M|C 62287 volcanic 250 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6342 land 33411 moved 0 by 0
+
+H|62328 on|e44e1c3fbe0b505b
+
+B|62328 on|lake of 138 cells, bed -190 to 28, lowest shore 32|["7.4 cells from a vent (rim 1.6)"]|its cells in calderas ["24 Strato h 4589 534595 years: 138", "25 Strato h 4566 575430 years: 138"]
+
+K|C 62328 on|volcano 44 Strato h 4292 r 45.2|2 cells raised by up to 120 m, floor 2016 to 2136, middle of the rim 2336, the crater is 200 m deep
+
+M|C 62328 volcanic 400 km 1024 |on: living 10 raised 2 most 120 m plugs 1 walls 0 steep 169 wet 0/0 top 4452 land 36738 moved 0 by 0
+
+H|62369 on|104466afe43bc8a2
+
+K|C 62369 on|volcano 38 Strato h 3757 r 30.5|2 cells raised by up to 79 m, floor 305 to 384, middle of the rim 525, the crater is 141 m deep
+
+M|C 62369 volcanic 600 km 1024 |on: living 5 raised 2 most 79 m plugs 0 walls 0 steep 87 wet 0/0 top 4875 land 38731 moved 0 by 0
+
+H|62410 on|ea7fc2c4e80a7ef6
+
+M|C 62410 volcanic 800 km 1024 |on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8132 land 33752 moved 0 by 0
+
+H|62451 on|13d2fa5bd8f7656a
+
+K|C 62451 on|volcano 15 Cinder h 735 r 2.5|1 cells raised by up to 105 m, floor 1516 to 1621, middle of the rim 1733, the crater is 112 m deep
+
+M|C 62451 volcanic 1000 km 1024 |on: living 5 raised 1 most 105 m plugs 1 walls 1 steep 46 wet 0/0 top 7468 land 36944 moved 0 by 0
+
+H|62492 on|c1547db73b64e9e5
+
+M|C 62492 volcanic 1500 km 1024 |on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4947 land 35186 moved 0 by 0
+
+H|62533 on|c1156fc3ddaef493
+
+M|C 62533 volcanic 2500 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 8 wet 0/0 top 7188 land 35585 moved 0 by 0
+
+H|63000 on|4771c3f30ba9e81b
+
+M|C 63000 archipelago 500 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4503 land 105166 moved 0 by 0
+
+H|63043 on|411d6bedeecd5535
+
+M|C 63043 rift 800 km 1024 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 5819 land 269356 moved 0 by 0
+
+H|63086 on|658e95e5ca623348
+
+M|C 63086 earth 1400 km 1024 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8197 land 202940 moved 0 by 0
+
+H|63129 on|bddc00933e8fa246
+
+M|C 63129 supercontinent 500 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 17 wet 0/0 top 4639 land 404324 moved 0 by 0
+
+H|63172 on|78968861d64b185c
+
+M|C 63172 archipelago 800 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 13 wet 0/0 top 7088 land 103169 moved 0 by 0
+
+H|63215 on|df7d89c3eb0fb852
+
+M|C 63215 rift 1400 km 1024 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7976 land 270359 moved 0 by 0
+
+H|63258 on|9a4d15a1e36ddce6
+
+M|C 63258 earth 500 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 10 wet 0/0 top 4646 land 203504 moved 0 by 0
+
+H|63301 on|256efca3a9f58e20
+
+M|C 63301 supercontinent 800 km 1024 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8380 land 401305 moved 0 by 0
+
+H|63344 on|23d2b2fa3a6ed3b9
+
+M|C 63344 archipelago 1400 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4830 land 103780 moved 0 by 0
+
+H|63387 on|833b6031b7e85cca
+
+M|C 63387 rift 500 km 1024 |on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 49 wet 0/0 top 4346 land 268714 moved 0 by 0
+
+H|64000 on|0eb26ff35e680670
+
+M|C 64000 volcanic 40075 km 1024 planet|on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7321 land 26237 moved 0 by 0
+
+H|64047 on|97071eec50669c26
+
+M|C 64047 volcanic 20000 km 1024 planet|on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 8 wet 0/0 top 8527 land 26827 moved 0 by 0
+
+H|64094 on|81038a95214cfa6b
+
+M|C 64094 earth 10000 km 1024 planet|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8981 land 157451 moved 0 by 0
+
+H|64141 on|ec6d693466c7909f
+
+M|C 64141 earth 5000 km 1024 planet|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7830 land 157663 moved 0 by 0
+
+H|64188 on|fd302b3b2f225ab2
+
+M|C 64188 classic 40075 km 1024 planet|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8165 land 344218 moved 0 by 0
+
+H|64235 on|b52260c59e643d2b
+
+M|C 64235 classic 20000 km 1024 planet|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8606 land 200389 moved 0 by 0
+
+H|64282 on|346a36b5e4da9be2
+
+M|C 64282 archipelago 10000 km 1024 planet|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 8 wet 0/0 top 10416 land 79093 moved 0 by 0
+
+H|64329 on|1d271446c39ad59d
+
+M|C 64329 archipelago 5000 km 1024 planet|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8926 land 79014 moved 0 by 0
+
+H|65000 on|e2768c249fc66300
+
+K|C 65000 on|volcano 26 Cinder h 735 r 2.5|1 cells raised by up to 60 m, floor 296 to 356, middle of the rim 441, the crater is 85 m deep
+
+K|C 65000 on|volcano 44 Strato h 4900 r 157.3|12 cells raised by up to 150 m, floor 1121 to 1271, middle of the rim 1755, the crater is 484 m deep
+
+K|C 65000 on|volcano 56 Strato h 3442 r 53.2|4 cells raised by up to 77 m, floor 199 to 276, middle of the rim 470, the crater is 195 m deep
+
+M|C 65000 volcanic 800 km 2048 |on: living 6 raised 17 most 150 m plugs 3 walls 0 steep 409 wet 0/0 top 4800 land 137591 moved 0 by 0
+
+H|65053 on|0cf6006f60e34ba5
+
+M|C 65053 archipelago 800 km 2048 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6236 land 417742 moved 0 by 0
+
+H|65106 on|65891a3115c6aa4a
+
+M|C 65106 volcanic 800 km 2048 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 3922 land 138152 moved 0 by 0
+
+H|65159 on|9e27fcac01e29576
+
+M|C 65159 archipelago 800 km 2048 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 26 wet 0/0 top 5206 land 408251 moved 0 by 0
+
+H|5501 on|f7e3fb9d71a4e1ba
+
+M|M 5501 volcanic 400 km 1024 |on: living 7 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4618 land 35410 moved 0 by 0
+
+H|5502 on|3a5b742f2e55c91f
+
+M|M 5502 volcanic 800 km 1024 |on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 5 wet 0/0 top 4357 land 37117 moved 0 by 0
+
+H|5503 on|c3b25b5f11a699bf
+
+M|M 5503 volcanic 1200 km 1024 |on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8081 land 36271 moved 0 by 0
+
+H|5504 on|f51b114da025d764
+
+M|M 5504 volcanic 2000 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4607 land 34944 moved 0 by 0
+
+H|5505 on|ad01be84f4716094
+
+K|M 5505 on|volcano 11 Cinder h 735 r 2.5|1 cells raised by up to 25 m, floor 815 to 839, middle of the rim 996, the crater is 157 m deep
+
+K|M 5505 on|volcano 12 Cinder h 735 r 2.5|1 cells raised by up to 104 m, floor 735 to 839, middle of the rim 869, the crater is 30 m deep
+
+M|M 5505 archipelago 600 km 1024 |on: living 3 raised 2 most 104 m plugs 1 walls 1 steep 51 wet 0/0 top 6983 land 108072 moved 0 by 0
+
+H|5506 on|e7a0276283e68eb2
+
+M|M 5506 archipelago 1000 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4518 land 105514 moved 0 by 0
+
+H|5507 on|cd3804f538782913
+
+M|M 5507 rift 500 km 1024 |on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 257 wet 0/0 top 5327 land 273575 moved 0 by 0
+
+H|5508 on|8d94aa9d115de213
+
+M|M 5508 rift 900 km 1024 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8379 land 270822 moved 0 by 0
+
+H|5509 on|503a9d18d389b170
+
+M|M 5509 rift 1500 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4885 land 269560 moved 0 by 0
+
+H|5510 on|18801ebaf0d67a67
+
+M|M 5510 earth 350 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 8 wet 0/0 top 6479 land 205553 moved 0 by 0
+
+H|5511 on|0c86c09be69acb1b
+
+M|M 5511 earth 800 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 28 wet 0/0 top 7771 land 202760 moved 0 by 0
+
+H|5512 on|bb8edcd8b42d0fe0
+
+M|M 5512 earth 1600 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4370 land 202513 moved 0 by 0
+
+H|5513 on|f9a43210977f38d6
+
+M|M 5513 supercontinent 1200 km 1024 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6716 land 404263 moved 0 by 0
+
+H|5514 on|1daaccc01ae161a3
+
+M|M 5514 classic 800 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 22 wet 0/0 top 6679 land 416163 moved 0 by 0
+
+H|5515 on|85e4e60d57963e35
+
+M|M 5515 classic 800 km 1024 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 5452 land 367438 moved 0 by 0
+
+H|5516 on|d670008008058a15
+
+M|M 5516 classic 800 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 27 wet 0/0 top 5405 land 313677 moved 0 by 0
+
+H|5517 on|b9bd9c4f7fcf0819
+
+M|M 5517 classic 400 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 40 wet 0/0 top 5208 land 455425 moved 0 by 0
+
+H|5518 on|8ab288a366a828e6
+
+K|M 5518 on|volcano 10 Shield h 3455 r 14.4|6 cells raised by up to 256 m, floor 3544 to 3799, middle of the rim 3825, the crater is 26 m deep
+
+M|M 5518 classic 1600 km 1024 |on: living 1 raised 6 most 256 m plugs 4 walls 0 steep 39 wet 0/0 top 7831 land 497521 moved 0 by 0
+
+H|5519 on|2f96b777bee17458
+
+M|M 5519 classic 800 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 64 wet 0/0 top 7728 land 421949 moved 0 by 0
+
+H|5520 on|a6a891f62e5edc5a
+
+M|M 5520 volcanic 40075 km 1024 planet|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 5519 land 26282 moved 0 by 0
+
+H|5521 on|21fb6b37fafad265
+
+M|M 5521 archipelago 20000 km 1024 planet|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 10229 land 78743 moved 0 by 0
+
+H|5522 on|2f6bf43a8e75e877
+
+M|M 5522 earth 40075 km 1024 planet|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 16 wet 0/0 top 9492 land 157363 moved 0 by 0
+
+H|5523 on|f6331c07f62626cf
+
+M|M 5523 volcanic 6000 km 1024 planet|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7138 land 26652 moved 0 by 0
+
+H|5524 on|161a443ba33d48a4
+
+M|M 5524 rift 12000 km 1024 planet|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 10134 land 209909 moved 0 by 0
+
+H|5525 on|14b0b28bd800a881
+
+M|M 5525 volcanic 10000 km 1024 planet|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7654 land 26538 moved 0 by 0
+
+H|9601 on|27e086355b5b6f2d
+
+M|M 9601 volcanic 350 km 1024 |on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6042 land 34425 moved 0 by 0
+
+H|9604 on|245fb27641152fda
+
+K|M 9604 on|volcano 51 Strato h 4540 r 16.9|1 cells raised by up to 61 m, floor 823 to 884, middle of the rim 1007, the crater is 124 m deep
+
+M|M 9604 volcanic 1400 km 1024 |on: living 6 raised 1 most 61 m plugs 0 walls 0 steep 13 wet 0/0 top 7761 land 35442 moved 0 by 0
+
+H|9606 on|fc04101569587023
+
+M|M 9606 volcanic 2000 km 1024 |on: living 5 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6909 land 34501 moved 0 by 0
+
+H|9607 on|6629d3aa8c0fb393
+
+M|M 9607 volcanic 600 km 512 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8063 land 9511 moved 0 by 0
+
+H|9610 on|d36f33923cb6ddda
+
+M|M 9610 volcanic 12000 km 1024 planet|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 16 wet 0/0 top 10545 land 26345 moved 0 by 0
+
+H|9611 on|f0fedbcdbd774a7a
+
+M|M 9611 volcanic 3000 km 256 planet|on: living 6 raised 0 most 0 m plugs 0 walls 0 steep 16 wet 0/0 top 7993 land 1648 moved 0 by 0
+
+H|9103 on|534e271e5f41f8f0
+
+M|M 9103 volcanic 800 km 1024 |on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 23 wet 0/0 top 7931 land 35513 moved 0 by 0
+
+H|7106 on|96677d1b85a322d6
+
+M|M 7106 volcanic 800 km 1024 |on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7656 land 38478 moved 0 by 0
+
+H|9414 on|fe6ea037a7abdbce
+
+M|M 9414 volcanic 3000 km 256 planet|on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 24 wet 0/0 top 9248 land 1632 moved 0 by 0
+
+H|9419 on|bb58f082853c801b
+
+K|M 9419 on|volcano 3 Shield h 7177 r 6.8|1 cells raised by up to 31 m, floor 1916 to 1947, middle of the rim 2000, the crater is 53 m deep
+
+M|M 9419 volcanic 3000 km 256 planet|on: living 4 raised 1 most 31 m plugs 0 walls 0 steep 44 wet 0/0 top 8936 land 1808 moved 0 by 0
+
+H|9104 on|572769eb281828f6
+
+M|M 9104 volcanic 600 km 1024 |on: living 7 raised 0 most 0 m plugs 0 walls 0 steep 22 wet 0/0 top 4970 land 33917 moved 0 by 0
+
+H|9108 on|75e04e63662d27aa
+
+M|M 9108 volcanic 2400 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6900 land 35505 moved 0 by 0
+
+H|9201 on|bd12aa19a5e46a6e
+
+M|M 9201 volcanic 40075 km 1024 planet|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 9306 land 26255 moved 0 by 0
+
+H|9203 on|ab89f664aa2a5266
+
+M|M 9203 volcanic 4000 km 1024 planet|on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 26 wet 0/0 top 7383 land 26252 moved 0 by 0
+
+H|7205 on|44bee87a5e7bde6a
+
+M|M 7205 volcanic 20000 km 1024 planet|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 9467 land 26277 moved 0 by 0
+
+H|24601 on|42542bcee2b59c47
+
+K|M 24601 on|volcano 3 Cinder h 735 r 2.5|1 cells raised by up to 54 m, floor 1319 to 1373, middle of the rim 1342, the crater is -31 m deep
+
+M|M 24601 classic 800 km 1024 |on: living 1 raised 1 most 54 m plugs 0 walls 0 steep 18 wet 0/0 top 6686 land 575711 moved 0 by 0
+
+H|123456 on|31e54f20ff4562d2
+
+M|M 123456 classic 800 km 1024 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6014 land 455646 moved 0 by 0
+
+H|7101 on|7bd5bb97d2102020
+
+M|M 7101 earth 300 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 177 wet 0/0 top 4945 land 203699 moved 0 by 0
+
+H|7102 on|b0dcefcc9e979191
+
+M|M 7102 rift 500 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 23 wet 0/0 top 5556 land 271373 moved 0 by 0
+
+H|9110 on|d783a093d06cc4d3
+
+K|M 9110 on|volcano 13 Strato h 3399 r 64.2|1 cells raised by up to 35 m, floor 396 to 431, middle of the rim 1012, the crater is 581 m deep
+
+M|M 9110 rift 800 km 2048 |on: living 2 raised 1 most 35 m plugs 0 walls 0 steep 135 wet 0/0 top 6124 land 1082931 moved 0 by 0
+
+H|9301 on|6a81b281b95fac31
+
+M|M 9301 rift 800 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 17 wet 0/0 top 5205 land 268953 moved 0 by 0
+
+H|9602 on|2858da5b2bfb24b4
+
+M|M 9602 rift 700 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 28 wet 0/0 top 8627 land 268548 moved 0 by 0
+
+H|9608 on|3b03a67406bd6e87
+
+M|M 9608 archipelago 900 km 256 |on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 23 wet 0/0 top 5342 land 6549 moved 0 by 0
+
+H|9612 on|fd1f8e21b15dc441
+
+M|M 9612 archipelago 450 km 1024 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6436 land 104018 moved 0 by 0
+
+H|483920 on|a28790e75576ed46
+
+M|M 483920 classic 800 km 2048 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6572 land 1594092 moved 0 by 0
+
+H|-1 on|9eb1a7d195b1d074
+
+B|-1 on|lake of 675 cells, bed -62 to 541, lowest shore 545|["7.9 cells from a vent (rim 1.5)"]|its cells in calderas []
+
+K|M -1 on|volcano 11 Strato h 4629 r 40.0|2 cells raised by up to 100 m, floor 3423 to 3523, middle of the rim 3669, the crater is 146 m deep
+
+K|M -1 on|volcano 15 Strato h 3644 r 53.1|2 cells raised by up to 115 m, floor 2484 to 2599, middle of the rim 2771, the crater is 172 m deep
+
+M|M -1 test 800 km 2048 |on: living 3 raised 4 most 115 m plugs 2 walls 1 steep 172 wet 0/0 top 4325 land 381893 moved 0 by 0
+
+H|71000 on|f009b1fecea2d4bd
+
+K|N 71000 on|volcano 36 Strato h 3596 r 51.5|6 cells raised by up to 271 m, floor 1108 to 1379, middle of the rim 1465, the crater is 86 m deep
+
+M|N 71000 volcanic 250 km 1024 |on: living 5 raised 6 most 271 m plugs 3 walls 0 steep 153 wet 0/0 top 4987 land 37064 moved 0 by 0
+
+H|71061 on|24d0db2c2ba2d1b6
+
+K|N 71061 on|volcano 15 Cinder h 735 r 3.2|1 cells raised by up to 17 m, floor 646 to 663, middle of the rim 735, the crater is 72 m deep
+
+K|N 71061 on|volcano 51 Strato h 4074 r 52.6|7 cells raised by up to 173 m, floor 925 to 1099, middle of the rim 1172, the crater is 74 m deep
+
+M|N 71061 volcanic 300 km 1024 |on: living 2 raised 8 most 173 m plugs 3 walls 0 steep 79 wet 0/0 top 7939 land 35640 moved 0 by 0
+
+H|71122 on|1c1adfda63211f9d
+
+K|N 71122 on|volcano 18 Strato h 3464 r 44.3|5 cells raised by up to 111 m, floor 338 to 448, middle of the rim 484, the crater is 36 m deep
+
+K|N 71122 on|volcano 56 Strato h 4900 r 78.6|13 cells raised by up to 480 m, floor 663 to 1143, middle of the rim 1228, the crater is 85 m deep
+
+M|N 71122 volcanic 350 km 1024 |on: living 4 raised 18 most 480 m plugs 12 walls 0 steep 108 wet 0/0 top 6049 land 35246 moved 0 by 0
+
+H|71183 on|03386b75af476430
+
+K|N 71183 on|volcano 21 Strato h 4900 r 78.6|7 cells raised by up to 138 m, floor -91 to 46, middle of the rim 204, the crater is 157 m deep
+
+K|N 71183 on|volcano 40 Strato h 4525 r 43.6|2 cells raised by up to 68 m, floor 935 to 1003, middle of the rim 1266, the crater is 263 m deep
+
+M|N 71183 volcanic 400 km 1024 |on: living 5 raised 9 most 138 m plugs 6 walls 0 steep 148 wet 0/0 top 6894 land 35571 moved 0 by 0
+
+H|71244 on|740f3a208c65d507
+
+K|N 71244 on|volcano 41 Cinder h 735 r 2.5|1 cells raised by up to 37 m, floor 1389 to 1426, middle of the rim 1362, the crater is -64 m deep
+
+M|N 71244 volcanic 400 km 1024 |on: living 4 raised 1 most 37 m plugs 0 walls 1 steep 15 wet 0/0 top 4498 land 36450 moved 0 by 0
+
+H|71305 on|41a02f76fdc99c4e
+
+M|N 71305 volcanic 500 km 1024 |on: living 5 raised 0 most 0 m plugs 0 walls 0 steep 86 wet 0/0 top 6347 land 36028 moved 0 by 0
+
+H|71366 on|953b840d97195de7
+
+K|N 71366 on|volcano 47 Strato h 4482 r 34.6|1 cells raised by up to 8 m, floor 527 to 535, middle of the rim 688, the crater is 153 m deep
+
+M|N 71366 volcanic 600 km 1024 |on: living 3 raised 1 most 8 m plugs 0 walls 0 steep 32 wet 0/0 top 7625 land 38062 moved 0 by 0
+
+H|71427 on|ff04df9967a73e98
+
+K|N 71427 on|volcano 10 Strato h 3585 r 34.0|1 cells raised by up to 6 m, floor 1376 to 1382, middle of the rim 1583, the crater is 200 m deep
+
+K|N 71427 on|volcano 47 Strato h 4900 r 78.6|7 cells raised by up to 169 m, floor 1741 to 1911, middle of the rim 2185, the crater is 275 m deep
+
+M|N 71427 volcanic 800 km 1024 |on: living 7 raised 8 most 169 m plugs 4 walls 0 steep 163 wet 0/0 top 5908 land 33303 moved 0 by 0
+
+H|71488 on|d9dad4b672386be8
+
+M|N 71488 volcanic 250 km 1024 |on: living 6 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 5897 land 27404 moved 0 by 0
+
+H|71549 on|e4d1c59fe82a6cbd
+
+K|N 71549 on|volcano 0 Strato h 4444 r 39.5|4 cells raised by up to 242 m, floor 784 to 1027, middle of the rim 1134, the crater is 107 m deep
+
+K|N 71549 on|volcano 2 Strato h 4900 r 78.6|9 cells raised by up to 198 m, floor 4403 to 4601, middle of the rim 4762, the crater is 161 m deep
+
+K|N 71549 on|volcano 7 Strato h 4900 r 78.6|12 cells raised by up to 371 m, floor 656 to 1027, middle of the rim 1120, the crater is 93 m deep
+
+K|N 71549 on|volcano 51 Strato h 3042 r 48.8|1 cells raised by up to 17 m, floor 885 to 902, middle of the rim 1049, the crater is 147 m deep
+
+K|N 71549 on|volcano 53 Strato h 3303 r 57.7|1 cells raised by up to 69 m, floor 972 to 1041, middle of the rim 1053, the crater is 12 m deep
+
+M|N 71549 volcanic 300 km 1024 |on: living 7 raised 27 most 371 m plugs 22 walls 1 steep 278 wet 0/0 top 7203 land 37539 moved 0 by 0
+
+H|71610 on|925f59d6adf8cff8
+
+M|N 71610 volcanic 350 km 1024 |on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 138 wet 0/0 top 6166 land 34432 moved 0 by 0
+
+H|71671 on|a99ffd072a18be8e
+
+K|N 71671 on|volcano 21 Strato h 4521 r 72.3|6 cells raised by up to 146 m, floor 1580 to 1725, middle of the rim 1947, the crater is 221 m deep
+
+M|N 71671 volcanic 400 km 1024 |on: living 4 raised 6 most 146 m plugs 2 walls 0 steep 100 wet 0/0 top 4205 land 37027 moved 0 by 0
+
+H|71732 on|920153e6c92aaffe
+
+K|N 71732 on|volcano 4 Strato h 3625 r 61.5|4 cells raised by up to 127 m, floor -127 to 0, middle of the rim 72, the crater is 72 m deep
+
+K|N 71732 on|volcano 31 Strato h 1869 r 41.2|2 cells raised by up to 35 m, floor 187 to 223, middle of the rim 386, the crater is 163 m deep
+
+M|N 71732 volcanic 400 km 1024 |on: living 7 raised 6 most 127 m plugs 1 walls 0 steep 86 wet 0/0 top 5751 land 35750 moved 0 by 0
+
+H|71793 on|022fe4d3d5f8d994
+
+K|N 71793 on|volcano 42 Strato h 4900 r 78.6|4 cells raised by up to 70 m, floor 1791 to 1861, middle of the rim 2045, the crater is 185 m deep
+
+K|N 71793 on|volcano 45 Cinder h 735 r 2.5|1 cells raised by up to 1 m, floor 308 to 309, middle of the rim 377, the crater is 68 m deep
+
+M|N 71793 volcanic 500 km 1024 |on: living 7 raised 5 most 70 m plugs 0 walls 0 steep 121 wet 0/0 top 6040 land 38968 moved 0 by 0
+
+H|71854 on|31f01eadf574efca
+
+M|N 71854 volcanic 600 km 1024 |on: living 5 raised 0 most 0 m plugs 0 walls 0 steep 95 wet 0/0 top 3998 land 36979 moved 0 by 0
+
+H|71915 on|6a337ecfdebec165
+
+M|N 71915 volcanic 800 km 1024 |on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6386 land 38568 moved 0 by 0
+
+H|71976 on|0f405380c0a19925
+
+M|N 71976 volcanic 250 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 88 wet 0/0 top 4559 land 31014 moved 0 by 0
+
+H|72037 on|c8dc2a534bc4433b
+
+K|N 72037 on|volcano 6 Strato h 3674 r 78.6|10 cells raised by up to 198 m, floor 1100 to 1299, middle of the rim 1439, the crater is 140 m deep
+
+K|N 72037 on|volcano 7 Strato h 4170 r 47.7|8 cells raised by up to 199 m, floor 2467 to 2666, middle of the rim 2776, the crater is 110 m deep
+
+K|N 72037 on|volcano 18 Strato h 1968 r 63.5|11 cells raised by up to 334 m, floor 1671 to 2004, middle of the rim 2207, the crater is 203 m deep
+
+M|N 72037 volcanic 300 km 1024 |on: living 6 raised 29 most 334 m plugs 19 walls 0 steep 166 wet 0/0 top 3612 land 38062 moved 0 by 0
+
+H|72098 on|c96e57a9dc664488
+
+K|N 72098 on|volcano 15 Strato h 4900 r 78.6|8 cells raised by up to 174 m, floor 1197 to 1371, middle of the rim 1501, the crater is 130 m deep
+
+M|N 72098 volcanic 350 km 1024 |on: living 6 raised 8 most 174 m plugs 6 walls 0 steep 89 wet 0/0 top 6357 land 30895 moved 0 by 0
+
+H|72159 on|8628b25a4029f163
+
+M|N 72159 volcanic 400 km 1024 |on: living 5 raised 0 most 0 m plugs 0 walls 0 steep 10 wet 0/0 top 7516 land 33832 moved 0 by 0
+
+H|72220 on|ca9ebb361d4614fd
+
+M|N 72220 volcanic 400 km 1024 |on: living 6 raised 0 most 0 m plugs 0 walls 0 steep 23 wet 0/0 top 4966 land 44456 moved 0 by 0
+
+H|72281 on|2795b2fa7bd80a46
+
+K|N 72281 on|volcano 50 Strato h 4900 r 77.7|2 cells raised by up to 49 m, floor 997 to 1045, middle of the rim 1353, the crater is 308 m deep
+
+M|N 72281 volcanic 500 km 1024 |on: living 7 raised 2 most 49 m plugs 0 walls 0 steep 148 wet 0/0 top 2825 land 38235 moved 0 by 0
+
+H|72342 on|8b857e99eaf2558e
+
+M|N 72342 volcanic 600 km 1024 |on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 3918 land 33743 moved 0 by 0
+
+H|72403 on|ef12ad10d774f264
+
+K|N 72403 on|volcano 12 Cinder h 735 r 2.5|1 cells raised by up to 28 m, floor 641 to 670, middle of the rim 741, the crater is 72 m deep
+
+K|N 72403 on|volcano 55 Strato h 4900 r 72.8|7 cells raised by up to 239 m, floor 217 to 457, middle of the rim 598, the crater is 141 m deep
+
+M|N 72403 volcanic 800 km 1024 |on: living 6 raised 8 most 239 m plugs 6 walls 1 steep 107 wet 0/0 top 4045 land 36315 moved 0 by 0
+
+H|72464 on|f46557c90df88ff1
+
+K|N 72464 on|volcano 55 Strato h 3981 r 78.6|9 cells raised by up to 207 m, floor -207 to 0, middle of the rim 213, the crater is 213 m deep
+
+M|N 72464 volcanic 250 km 1024 |on: living 5 raised 9 most 207 m plugs 5 walls 0 steep 180 wet 0/0 top 6346 land 34717 moved 0 by 0
+
+H|72525 on|73442bf236c77c87
+
+K|N 72525 on|volcano 5 Strato h 3302 r 78.6|3 cells raised by up to 37 m, floor 628 to 665, middle of the rim 890, the crater is 226 m deep
+
+M|N 72525 volcanic 300 km 1024 |on: living 5 raised 3 most 37 m plugs 0 walls 0 steep 159 wet 0/0 top 6835 land 34461 moved 0 by 0
+
+H|72586 on|0b4781937fb37e0d
+
+K|N 72586 on|volcano 10 Strato h 3516 r 76.2|8 cells raised by up to 138 m, floor -45 to 93, middle of the rim 196, the crater is 103 m deep
+
+K|N 72586 on|volcano 46 Cinder h 735 r 2.7|1 cells raised by up to 5 m, floor 104 to 108, middle of the rim 97, the crater is -11 m deep
+
+M|N 72586 volcanic 350 km 1024 |on: living 5 raised 9 most 138 m plugs 4 walls 0 steep 58 wet 0/0 top 4465 land 32099 moved 0 by 0
+
+H|72647 on|d845b23d611c6aed
+
+M|N 72647 volcanic 400 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 8 wet 0/0 top 6825 land 44950 moved 0 by 0
+
+H|72708 on|26e0e5a3a88d6e89
+
+M|N 72708 volcanic 400 km 1024 |on: living 7 raised 0 most 0 m plugs 0 walls 0 steep 4 wet 0/0 top 7571 land 37592 moved 0 by 0
+
+H|72769 on|541b1659c02317e5
+
+M|N 72769 volcanic 500 km 1024 |on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6390 land 37684 moved 0 by 0
+
+H|72830 on|98f6b6603e04e8a9
+
+M|N 72830 volcanic 600 km 1024 |on: living 6 raised 0 most 0 m plugs 0 walls 0 steep 24 wet 0/0 top 6003 land 37690 moved 0 by 0
+
+H|72891 on|88ab0054358896ee
+
+M|N 72891 volcanic 800 km 1024 |on: living 6 raised 0 most 0 m plugs 0 walls 0 steep 80 wet 0/0 top 7101 land 35975 moved 0 by 0
+
+H|72952 on|7a6c78749647bf04
+
+K|N 72952 on|volcano 38 Cinder h 732 r 3.8|2 cells raised by up to 41 m, floor 1038 to 1010, middle of the rim 1035, the crater is 26 m deep
+
+M|N 72952 volcanic 250 km 1024 |on: living 4 raised 2 most 41 m plugs 0 walls 0 steep 241 wet 0/0 top 6820 land 34731 moved 0 by 0
+
+H|73013 on|4c835e43b1816e62
+
+K|N 73013 on|volcano 0 Strato h 4900 r 78.6|5 cells raised by up to 166 m, floor 904 to 1070, middle of the rim 1449, the crater is 379 m deep
+
+K|N 73013 on|volcano 6 Cinder h 676 r 2.9|1 cells raised by up to 42 m, floor 2223 to 2265, middle of the rim 2270, the crater is 5 m deep
+
+K|N 73013 on|volcano 40 Strato h 4900 r 78.6|4 cells raised by up to 163 m, floor 1879 to 2042, middle of the rim 2404, the crater is 362 m deep
+
+M|N 73013 volcanic 300 km 1024 |on: living 5 raised 10 most 166 m plugs 3 walls 0 steep 262 wet 0/0 top 6083 land 35402 moved 0 by 0
+
+H|73074 on|fc6cac00473e77be
+
+M|N 73074 volcanic 350 km 1024 |on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7849 land 32436 moved 0 by 0
+
+H|73135 on|e143914bbb2175f3
+
+B|73135 on|lake of 282 cells, bed -311 to -0, lowest shore 0|["10.1 cells from a vent (rim 1.7)"]|its cells in calderas ["6 Strato h 4829 126065 years: 282", "33 Strato h 2748 23656 years: 40"]
+
+K|N 73135 on|volcano 3 Strato h 2657 r 57.1|1 cells raised by up to 7 m, floor 602 to 609, middle of the rim 860, the crater is 251 m deep
+
+M|N 73135 volcanic 400 km 1024 |on: living 4 raised 1 most 7 m plugs 0 walls 0 steep 49 wet 0/0 top 2094 land 35076 moved 0 by 0
+
+H|73196 on|5c0e680186665edc
+
+K|N 73196 on|volcano 36 Strato h 4900 r 78.6|7 cells raised by up to 142 m, floor 757 to 900, middle of the rim 1097, the crater is 197 m deep
+
+M|N 73196 volcanic 400 km 1024 |on: living 5 raised 7 most 142 m plugs 2 walls 0 steep 219 wet 0/0 top 5461 land 33256 moved 0 by 0
+
+H|73257 on|f5261268224c9092
+
+K|N 73257 on|volcano 49 Strato h 4900 r 78.6|1 cells raised by up to 23 m, floor 546 to 569, middle of the rim 916, the crater is 347 m deep
+
+M|N 73257 volcanic 500 km 1024 |on: living 2 raised 1 most 23 m plugs 0 walls 0 steep 141 wet 0/0 top 3410 land 36086 moved 0 by 0
+
+H|73318 on|b62c94337c320993
+
+M|N 73318 volcanic 600 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7183 land 40218 moved 0 by 0
+
+H|73379 on|07e246d8af78dab9
+
+M|N 73379 volcanic 800 km 1024 |on: living 6 raised 0 most 0 m plugs 0 walls 0 steep 44 wet 0/0 top 7738 land 38029 moved 0 by 0
+
+H|74000 on|e0d3284922932545
+
+M|N 74000 archipelago 300 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 5 wet 0/0 top 4053 land 99427 moved 0 by 0
+
+H|74067 on|dc6148c215902ac1
+
+M|N 74067 archipelago 400 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7785 land 101840 moved 0 by 0
+
+H|74134 on|c4be4bad290e4cda
+
+K|N 74134 on|volcano 8 Cinder h 735 r 2.5|1 cells raised by up to 3 m, floor -3 to 0, middle of the rim 2, the crater is 2 m deep
+
+M|N 74134 archipelago 600 km 1024 |on: living 2 raised 1 most 3 m plugs 0 walls 0 steep 9 wet 0/0 top 4516 land 101975 moved 0 by 0
+
+H|74201 on|a994588fdafb1fa9
+
+M|N 74201 archipelago 300 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 41 wet 0/0 top 6016 land 102116 moved 0 by 0
+
+H|74268 on|f517fd05d30ce7fd
+
+M|N 74268 archipelago 400 km 1024 |on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7217 land 103232 moved 0 by 0
+
+H|74335 on|8f08e51cd152a8d4
+
+M|N 74335 archipelago 600 km 1024 |on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 12 wet 0/0 top 6856 land 104088 moved 0 by 0
+
+H|75000 on|2c36a158165bce2f
+
+K|N 75000 on|volcano 44 Strato h 3832 r 119.7|5 cells raised by up to 104 m, floor 1391 to 1494, middle of the rim 1523, the crater is 29 m deep
+
+K|N 75000 on|volcano 55 Cinder h 575 r 3.7|1 cells raised by up to 9 m, floor 766 to 775, middle of the rim 887, the crater is 112 m deep
+
+M|N 75000 volcanic 400 km 2048 |on: living 4 raised 6 most 104 m plugs 1 walls 0 steep 189 wet 0/0 top 7970 land 161710 moved 0 by 0
+
+H|75071 on|f589e1014a539a03
+
+K|N 75071 on|volcano 16 Cinder h 735 r 3.2|1 cells raised by up to 57 m, floor 1870 to 1927, middle of the rim 1887, the crater is -40 m deep
+
+K|N 75071 on|volcano 21 Strato h 3583 r 88.8|10 cells raised by up to 164 m, floor 1032 to 1196, middle of the rim 1315, the crater is 119 m deep
+
+M|N 75071 volcanic 600 km 2048 |on: living 6 raised 11 most 164 m plugs 6 walls 0 steep 131 wet 0/0 top 5396 land 135184 moved 0 by 0
+
+H|75142 on|80361ec892e44e67
+
+K|N 75142 on|volcano 43 Cinder h 735 r 4.7|6 cells raised by up to 213 m, floor 1105 to 1317, middle of the rim 1407, the crater is 90 m deep
+
+M|N 75142 volcanic 400 km 2048 |on: living 3 raised 6 most 213 m plugs 3 walls 0 steep 18 wet 0/0 top 6038 land 137696 moved 0 by 0
+
+H|75213 on|fdcfebde74cd5618
+
+B|75213 on|lake of 21 cells, bed 445 to 546, lowest shore 555|["3.9 cells from a vent (rim 2.9)"]|its cells in calderas ["32 Strato h 3880 503029 years: 21"]
+
+K|N 75213 on|volcano 2 Strato h 2149 r 95.6|12 cells raised by up to 80 m, floor 131 to 211, middle of the rim 286, the crater is 76 m deep
+
+K|N 75213 on|volcano 13 Strato h 4250 r 62.8|6 cells raised by up to 208 m, floor -89 to 118, middle of the rim 221, the crater is 103 m deep
+
+K|N 75213 on|volcano 49 Strato h 4372 r 95.3|16 cells raised by up to 239 m, floor 350 to 588, middle of the rim 687, the crater is 99 m deep
+
+M|N 75213 volcanic 600 km 2048 |on: living 6 raised 34 most 239 m plugs 15 walls 0 steep 155 wet 0/0 top 7304 land 157982 moved 0 by 0
+
+S|C on             lake cells|403812
+
+S|C on             lake cells in a living crater, by owner|0
+
+S|C on             living|111
+
+S|C on             raised|48
+
+S|C on             raised over 100 m|13
+
+S|C on             steep|1637
+
+S|C on             steps over 100 m the drying makes|3
+
+S|C on             the same by distance to the rim|0
+
+S|C on             worlds moved|0
+
+S|C on             worlds with one|0
+
+S|M on             lake cells|206351
+
+S|M on             lake cells in a living crater, by owner|0
+
+S|M on             living|102
+
+S|M on             raised|16
+
+S|M on             raised over 100 m|7
+
+S|M on             steep|1334
+
+S|M on             steps over 100 m the drying makes|2
+
+S|M on             the same by distance to the rim|0
+
+S|M on             worlds moved|0
+
+S|M on             worlds with one|0
+
+S|N on             lake cells|20586
+
+S|N on             lake cells in a living crater, by owner|0
+
+S|N on             living|217
+
+S|N on             raised|242
+
+S|N on             raised over 100 m|123
+
+S|N on             steep|4262
+
+S|N on             steps over 100 m the drying makes|3
+
+S|N on             the same by distance to the rim|0
+
+S|N on             worlds moved|0
+
+S|N on             worlds with one|0
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1747 filtered out; finished in 820.16s
+
