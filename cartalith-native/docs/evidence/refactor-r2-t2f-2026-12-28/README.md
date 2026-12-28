@@ -57,8 +57,8 @@ The step left `stage_graph.rs` unchanged (`git diff 0c5eb1691 644394b97` names n
 plain statements moved, four in, one out, one changed; the generated parts are byte-equal. **It caught a fault of mine before the commit:** the first form of the new test
 named `causal_tail`, and `the_tail_switch_is_read_once` went red.
 
-**On the merged tree** (`55afffc33`, with `claude/codebase-refactor` at `5c28fb418`; the merge brought no code): `names`, `layer`, `trace` (21 tests, the record's 20 and the check's), `lint`, `bench`
-and `world` equal the records, 6 of 6 (`gates.txt`, last part).
+**On the merged tree** (`74474537a`, with `claude/codebase-refactor` at `1b477f52b`, X1 included): `names`, `layer`, `trace` (21 tests, the record's 20 and the check's), `lint`, `bench`
+and `world` equal the records, 6 of 6; so they did on `55afffc33`, before X1 (`gates.txt`, last two parts). The merge after it (`3248af9ea`) brings no Rust.
 
 ## Peak memory, the flag off
 
