@@ -1,0 +1,24 @@
+90c832c8e161bd1ee6786374e8bcb34fc34fd0f7
+gate_check layer: OK  lines 2 (record 2), tests 15 (record 15); now compare the values
+GATE layer: OK
+gate_check save: OK  lines 79 (record 79), tests 4 (record 4); now compare the values
+GATE save: OK
+gate_check switch: OK  lines 720 (record 720), tests 1 (record 1); now compare the values
+GATE switch: OK
+GATE names: OK
+GATE lint: OK
+gate_check par: OK  lines 0 (record 0), tests 7712 (record 7712); now compare the values
+GATE par: OK
+rr_gates: 6 of 6 passed
+gate_check gold: OK  lines 0 (record 0), tests 7712 (record 7712); now compare the values
+WARNING: this log's age was judged by file time only; a log of another tree or commit passes if it is newer than these sources. `run` takes the log itself.
+GATE gold: OK (par's run, the same command)
+gate_check world: OK  lines 1960 (record 1960), tests 1 (record 1); now compare the values
+GATE world: OK
+gate_check bench: OK  lines 1 (record 1), tests 1 (record 1); now compare the values
+GATE bench: OK
+gate_check base: OK  lines 7246 (record 7246), tests 12 (record 12); now compare the values
+GATE base: OK
+gate_check coast: OK  lines 90 (record 90), tests 1 (record 1); now compare the values
+GATE coast: OK
+rr_gates: 4 of 4 passed

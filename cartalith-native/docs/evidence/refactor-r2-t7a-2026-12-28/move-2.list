@@ -1,0 +1,7 @@
+# T7-a, commit 2 (aad5a4db1): the journey planner of cartalith-civ/src/lib.rs to src/journey.rs.
+added moddoc cartalith-civ/src/journey.rs::moddoc    # the new file's comment
+added moddoc cartalith-civ/src/lib.rs::journey::moddoc  # the comment on its `mod` line
+glob cartalith-civ journey                          # `pub use journey::*`: the crate root gives the planner on under its old names
+glob cartalith-civ::journey - rayon::prelude        # the root's rayon glob no longer reaches the planner: it runs nothing in parallel (no `par_` in the file)
+name REACH_KM -> cartalith-civ/src/river_class.rs::REACH_KM  # written as `river_class::REACH_KM`, and `river_class` is the same module
+name slope_at -> cartalith-civ/src/lib.rs::slope_at  # the root's own, imported by name; not erosion's, climate's or render's
