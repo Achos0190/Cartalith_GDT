@@ -1037,16 +1037,6 @@ static func tilt_angles(items: Array, icon_set: String = "") -> Dictionary:
 	return out
 
 
-## The lift (px) of each pin that stands on an outer ring, `{id: px}`; ring 0 pins are absent.
-static func fan_lifts(items: Array, icon_set: String = "") -> Dictionary:
-	var out := {}
-	var lay := fan_layout(items, icon_set)
-	for id in lay:
-		if (lay[id] as Vector2).y > 0.0:
-			out[id] = (lay[id] as Vector2).y
-	return out
-
-
 ## Whether two UPRIGHT pins collide: their heads overlap by more than the `FAN_OVERLAP_KEEP` bar, or one head sits on the
 ## other's stem (within 0.9 radius of its tip-to-head axis, a tip on a head: both would be pickable from one point).
 ## An item may carry `kind`: with an `icon_set`, a textured pin collides by ITS OWN head (`shape()`), not the drawn pin's.

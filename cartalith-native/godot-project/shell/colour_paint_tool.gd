@@ -684,14 +684,8 @@ func _cancel_stroke() -> void:
 	if app != null and app.viewport != null and app.viewport.tool_overlay != null:
 		app.viewport.tool_overlay.set_path_preview(PackedVector2Array())
 
-## Ramer-Douglas-Peucker on km points; keeps the ends.
-static func _simplify(pts: Array, tol: float) -> Array:
-	var out := []
-	for i in _simplify_keep(pts, tol):
-		out.append(pts[i])
-	return out
-
-## The same simplification as the INDICES kept, ascending, so a caller can carry per-point data (pen pressure) along.
+## Ramer-Douglas-Peucker on km points; keeps the ends. Returns the INDICES kept, ascending, so a caller can carry
+## per-point data (pen pressure) along.
 static func _simplify_keep(pts: Array, tol: float) -> Array:
 	if pts.size() < 3:
 		return range(pts.size())

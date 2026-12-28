@@ -4126,8 +4126,8 @@ func _dead_slider(parent: Control, label_text: String, range_: Vector2, step: fl
 	s.editable = false
 	s.tooltip_text = why
 	## `text_ghost` is what every other disclosed-gap readout in this shell uses
-	## (`_set_clear_state`'s disabled button, `Workspace._not_built`'s note), so
-	## an inert value reads the same way here as it does there.
+	## (`_set_clear_state`'s disabled button), so an inert value reads the same way
+	## here as it does there.
 	(d["readout"] as Label).add_theme_color_override("font_color", DccTheme.c("text_ghost"))
 	_mark_inert(d["row"])
 	return d

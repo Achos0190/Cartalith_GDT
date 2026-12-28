@@ -2005,10 +2005,6 @@ func note_pop_out() -> void:
 		if vw.visible and vw.is_embedded():
 			PopoutHost.toggle(vw)
 
-## PC-5. Whether the Note tab's editor holds text not yet on disk. Read by the probes.
-func note_dirty() -> bool:
-	return app != null and app.vault_window != null and app.vault_window.is_docked() and app.vault_window.dock_dirty()
-
 ## PC-6. Redraws the Ask tab: the panel header (the subject, the pin, the tabs) and the conversation,
 ## which `LlmAssistantWindow.present_in()` moves here without rebuilding it. While the conversation is
 ## in its own window ("Open in a window") the tab says so: closing that window brings it back. No button

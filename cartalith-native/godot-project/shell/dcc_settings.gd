@@ -382,25 +382,6 @@ static func set_storage_root(key: String, path: String) -> void:
 	_cfg.set_value(_SEC_ROOTS, key, path)
 	_save()
 
-## Every root at once. **No code caller** (checked repo-wide 2026-09-01),
-## and kept rather than deleted for one reason: `GUI_GAP_REGISTER.md`
-## cites it by name as the evidence that the four storage roots are real.
-##
-## That citation is already one step off -- both surfaces that show the
-## roots (`app.gd`'s Storage locations modal and `menus.gd`'s File-menu
-## readout rows) walk `ROOT_KEYS` and call `storage_root(k)` per row,
-## because each needs the KEY as well as the path: one to label the row,
-## the other to hand `_browse_root()` something to write back. A Dictionary
-## of key->path would serve either of them no better, so this is surplus
-## rather than the missing link it is cited as. Deleting it is the right
-## call the moment that document is corrected; deleting it now would leave
-## the document pointing at nothing.
-static func all_roots() -> Dictionary:
-	var out := {}
-	for k in ROOT_KEYS:
-		out[k] = storage_root(k)
-	return out
-
 # -- Recent projects (§2.1: "last 10 projects", path as secondary text) --------
 
 ## The recent-projects list, newest first, as plain Strings (a missing key is
@@ -982,13 +963,6 @@ static func pressure_effect_text(kind: String, raw: float) -> String:
 	if m == "strength":
 		return "strength x %.3f" % p
 	return "size x %.3f" % (PAINT_SIZE_AT_ZERO + (1.0 - PAINT_SIZE_AT_ZERO) * p)
-
-## The effective mapping as one line, for Preferences and the stylus tester: the choice, the curve and the maximum.
-static func pressure_mapping_text(kind: String) -> String:
-	var m := pressure_control(kind)
-	if m == "off":
-		return "%s: pressure ignored" % kind
-	return "%s: pressure sets %s (%s curve, maximum %d %%)" % [kind, m, pen_pressure_curve(), int(round(pen_pressure_max() * 100.0))]
 
 ## SH-5: whether a pen's tilt reaches the paint engine. Default false. Today the engine reads no tilt (its brush maps
 ## only pressure, `paint_bridge.rs` `StrokeOptions`), so the switch changes nothing visible until the Rust
