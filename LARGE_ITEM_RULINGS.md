@@ -3611,6 +3611,9 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
    stay, T6 as approved, `WorldParams::defaults` stays. This ends the "Wait" of 2026-12-23.
 75. **Phone, CIVIL panel: the Journeys button scrolls along with the list** (owner, 2026-12-28); the panel keeps its height.
 76. **Asset-pack symbols are cut off at the map frame** (owner, 2026-12-28: *"Yes, cut them off"*).
+77. **The clean-up first, the speed-ups after** (owner, 2026-12-28: *"Good, refractor first speedups after"*). Measured on a quiet PC,
+    `world40k` takes 7.8 s against 6.6 s for the program of 2026-12-21 (+18 %), from the world changes of R1.5 and not from a code move.
+    That is over OG-7's 10 %; the moves go on, and R3 wins it back. OG-7 still stops a step that is itself slower than its parent.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 

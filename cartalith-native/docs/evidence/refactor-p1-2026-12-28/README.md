@@ -140,6 +140,8 @@ file cancels out). Each list line gives its reason after ` #`. All three had pas
 | `//` comments: a lost line wants its own list line, but a line rewritten under a list line is not read, and a comment that moved to the wrong item cancels out | reading |
 | The public surface of a crate as its users see it: a `use` made `pub use`, a glob that now passes on more, a re-export that went. Only the `use` and `glob` lines say so | `tools/rr_gates.py <run> surface --parent <commit>` |
 | What `surface` itself does not see: `#[func]`s (`cartalith-godot` has no public Rust item), items under a `cfg` off the host (Android), a type swapped for another of the same last name, a `pub(crate)` item, and docs | GT-func, GT-android, the compiler, reading |
+| A `use` widened below `pub` (`use` to `pub(crate) use`); `#[macro_use]` or another attribute put on a `mod` line (found by the check of `33b59214a`) | reading the diff; the compiler |
+| In `surface`'s list, a line covers everything under its path; `moved a => b` onto an item `b` that already looks the same hides the loss of `a` | reading the list against `surface.log`'s two dumps; `deleted` in `move_check` |
 | `file!`, `line!` and panic places inside `assert!` and `unwrap` change with every move | nothing depends on them |
 | Targets other than by cargo's folder rules, `cfg_attr(path)`, a `mod` in a function: refused | the refusal |
 | One `cfg` line in the list covers every item with that change; the items are printed | reading them |
