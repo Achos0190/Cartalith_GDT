@@ -27,6 +27,7 @@ use rayon::prelude::*;
 pub mod belief;
 pub mod belief_map;
 pub mod lake_balance;
+pub mod water;
 /// Name shaping for things the reference does not name -- a length bound, a
 /// per-map uniqueness set, and feature-kind templates. Confined to callers
 /// with no parity contract; see the module header for why nothing here

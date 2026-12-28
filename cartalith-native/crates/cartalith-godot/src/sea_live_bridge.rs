@@ -46,6 +46,7 @@
 //! sculpt stamps are baked into the height field too; only the *draft*
 //! follows the level (Ruling 17).
 use crate::{sculpt_bridge, WorldGen, WorldSource};
+pub(crate) use cartalith_civ::water::water_bodies_at;
 use cartalith_engine::staleness::PipelineStage;
 use cartalith_spatial::{PassBuffer, StageGraph};
 use cartalith_terrain::sculpt::SculptStamp;
@@ -60,35 +61,6 @@ pub(crate) const SEA_LIVE_REASON: &str = "sea_level";
 /// [`WorldGen::sea_level_live_note`], so the claim cannot drift from this
 /// module's own Stage-1 list above.
 pub(crate) const SEA_LIVE_NOTE: &str = "Moves the coastline, lakes, biomes, map colours and the civilisation's water readings at once, without regenerating. Erosion and the carved river valleys keep the coastline this world was generated with. Rainfall, river flow, settlements, roads and borders go stale until you recompute them.";
-
-/// `buildWaterBodies` at `sea` over `field`/`rainfall`, then Ruling CC's lake
-/// basin-area floor, with Ruling BO's forced lakes applied last (the
-/// reference's own order) -- [`crate::render::water_bodies_floored`], the
-/// body every map path shares.
-///
-/// The **one** body behind both the drawn map
-/// (`WorldGen::drawn_water_bodies`) and the civ layer
-/// (`compute_civilisation`), so a live sea move that copies the drawn
-/// classification into `CivData::water_bodies` holds exactly what a civ
-/// recompute at that level would build. A mask of the wrong length forces
-/// nothing (`render::apply_forced_lakes`). Pure; never mutates its inputs.
-///
-/// `keep` is the world's volcano table (owner Ruling DJ item 2): a maar's
-/// lake stands under the floor (`render::water_bodies_floored_keep`).
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn water_bodies_at(
-    field: &[f32],
-    rainfall: &[f32],
-    gw: usize,
-    gh: usize,
-    sea: f64,
-    world: bool,
-    forced: Option<&[u8]>,
-    keep: Option<&[cartalith_terrain::PlacedEdifice]>,
-    balance: Option<crate::render::LakeBalanceInputs>,
-) -> cartalith_civ::WaterBodies {
-    crate::render::water_bodies_floored_balanced(field, rainfall, gw, gh, sea, world, forced, keep, balance)
-}
 
 /// Ruling 17: every draft stamp re-stamped at `sea` through
 /// [`SculptStamp::with_sea_level`], undo/redo snapshots included
