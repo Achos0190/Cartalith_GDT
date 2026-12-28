@@ -40,7 +40,7 @@ ROOT = TOOLS.parent  # cartalith-native/
 sys.path.insert(0, str(TOOLS))  # `python -I` leaves the script's folder off the path
 import gate_check  # noqa: E402
 
-# RR-1's records; a later re-record (RR-4) points this at its own folder.
+# RR-1's records. RR-4 (2026-12-28) wrote `par.txt` and `gold.txt` here again, after its tests of one shape became tables.
 RECORDS = ROOT / "docs/evidence/refactor-rr-2026-12-28/records"
 EV = ROOT / "docs/evidence"
 GODOT = r"C:\Users\Vincent\Godot\4.8-stable\Godot_v4.8-stable_win64_console.exe"  # the pinned build, as run_probe.py

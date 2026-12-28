@@ -1440,17 +1440,17 @@ checked: an independent verifier, or a merged-tree check: `refactor-merge-verify
 | Duplicate audit (Ruling LC items 15, 16) | done, read-only: 85 rows, 24 true, 29 separate, 32 near | `8d651a2f`, `4d053a8b`; merge `0d2915b7` | `refactor-dup-audit-2026-12-21/` |
 | Fable review of the near-duplicates (OG-11) | done, read-only; answered by Ruling LC item 18. Fixes: the second table | `a2778ae9`, `8807923c`; merge `45a63329` | same, `FABLE_REVIEW.md` |
 
-**How many steps, 2026-12-28: 138 steps (the joint row of C-11, C-12 and C-13 is new), 106 merged, 0 finished on their branch, 32 open.** Basis: a step is a table row in `REFACTOR_PLAN.md` §3.1 to §3.7 that is
+**How many steps, 2026-12-28: 138 steps (the joint row of C-11, C-12 and C-13 is new), 106 merged, 1 finished on its branch, 31 open.** Basis: a step is a table row in `REFACTOR_PLAN.md` §3.1 to §3.7 that is
 neither an owner-gate row (OG-2, OG-3, "OG-3 answer") nor withdrawn (FX-05, T2-e, T3-e, T5-f), read from the file by script (144 rows less 7); merged means in the merge of `r2-frame-t1`.
 The tick boxes, the Religions layer, the New world repairs and the small items of the fourth go-live are not plan steps and are not counted.
 
 | | Steps | Which |
 |---|---|---|
 | **Merged** | **106** | R2-0 12 (G0-a to G0-j); T8 4 (T8-a, T8-b, T8-c, FR-1); block A 6; block B 16 (all); block C 23 (all but FX-15b'); block D 34 (all); RR 6 (P-1, P-2, P-3, RR-1 to RR-3); R2 5 (T7-a, S1-a1, T1 with T1-b, T9, T2-b) |
-| **Finished, not merged** | **0** | GT-frame is green for T7-a, T1, T9 and S1-a1 (40 of 40 cells, on the merged tree); it is owed for T2-b, with X1's run |
-| **Open** | **32** | R2-0 1 (G0-k, part done); block C 1 (FX-15b'); RR 2; R2 21; R3 3; R4 4 (R4-4: the builds are made in `C:/cw/c6b`, whose template is 4.8; the main checkout still reads 4.7.2) |
+| **Finished, not merged** | **1** | RR-4 (branch `rr4-records`). GT-frame is green for T7-a, T1, T9 and S1-a1 (40 of 40 cells, on the merged tree); it is owed for T2-b, with X1's run |
+| **Open** | **31** | R2-0 1 (G0-k, part done); block C 1 (FX-15b'); RR 1 (RR-5); R2 21; R3 3; R4 4 (R4-4: the builds are made in `C:/cw/c6b`, whose template is 4.8; the main checkout still reads 4.7.2) |
 
-106 + 0 + 32 = 138. The last world change (`r1.5-volcano-groups`) is merged (`ef3f0e3cb`), so RR and R2 may go on (Ruling LC item 50).
+106 + 1 + 31 = 138. The last world change (`r1.5-volcano-groups`) is merged (`ef3f0e3cb`), so RR and R2 may go on (Ruling LC item 50).
 RR and the first ten R2 steps were re-read at `0025ffd60` with a builder brief each: `refactor-rr-prep-2026-12-27/`.
 
 **Running at this cut** (`git log 391a68b49..<branch>` is newer than this table):
@@ -1494,6 +1494,16 @@ Checked with T1. That test finds the integrated card by its printed name; `multi
 **RR-3:** `evidence/refactor-rr-2026-12-28/README.md` is now the one page a builder copies every gate from, engine and screens, with what each does not see; RR-1's own account is `RR-1.md` beside it.
 **Check of `33b59214a`** (four mutants of its own on a copy of `move_check`, three probes of the `surface` comparison): a tuple or named field made wider is red. **Green, so not seen:** a `use` widened to `pub(crate) use`; `#[macro_use]` put on a `mod` line; a `//` comment that moved to another item (the last is documented). A `surface.list` line covers everything under its path, and `moved c::f => d::f` hides the loss of `c::f` when `d::f` already stood there with the same shape. Not mended.
 **Check of the mend `570e55720`** (one mutant): `the_tail_switch_is_read_once` cuts a line at its first `//`, also inside a string, so `let _u = "//"; let _x = p.causal_tail;` in a stage stays green (without the string it is red). Contrived; not mended.
+
+**RR-4, our own standard in place of the HTML's (2026-12-28, branch `rr4-records`; not merged; evidence `evidence/refactor-rr4-2026-12-28/`).**
+Tests and records only, no product code. The 621 golden tests are sorted by what the app does with their code (`sorting.tsv`): 571 keep their
+numbers as our own record, 45 test code the app runs with other settings, 5 go with RR-5 and are marked. Two records at `params::defaults` run in
+the ordinary suite: `stage_reference_app.txt` (nine worlds, every stage, every field) and `civ_record_app.txt` (the civilisation layer, three
+worlds). The civ goldens no longer generate any part of their world, so none reads a switch that RR-5 takes out. 310 tests of one shape are 81
+tables; the suite is 7,490 passed, 0 failed, 259 ignored (was 7,716). 33 mutants against the old tests and the
+new ones: 24 caught by both, 5 only by the new, none only by the old, 4 by neither (`mutants.tsv`; the README says why). With RR-5's switches on in the
+HTML's own settings, none of the 113 civ, render and record tests that stay goes red. Found on the way: two rules of the village seeding (a road's reach, the step onto the map's river)
+move no village on 64 small worlds; the row is in `OUTSTANDING_WORK.md`.
 
 **RR-1, the engine records of the clean-up: taken (2026-12-28, branch `rr1-records`; evidence `evidence/refactor-rr-2026-12-28/RR-1.md`; the builder's page is `README.md` beside it).** Every engine gate of `REFACTOR_PLAN.md` §2 ran twice with equal values (GT-base's two differences were a seconds figure and print order), and from here R2 is compared with `records/` there, by `tools/rr_gates.py <run folder> <gate>...` (new; it compares the values, which `gate_check.py` does not). Suite: 7,712 passed, 0 failed, 259 ignored, 61 binaries. `tools/clippy_list.tsv` written again (1,055 findings to 1,050, none new). No product code changed. **Found:** GT-coast's 90 digests did not move since 2026-12-23 because its harness holds C-4, C-7, the height limit, the lava's course and the sea depth off, so it does not see them; the planet's generation took 8.5 to 8.9 s against 6.36 s on 2026-12-21, on a PC where another lane ran windows at times, so it is not a proven-quiet record. **Not taken here:** GT-frame (RR-2).
 

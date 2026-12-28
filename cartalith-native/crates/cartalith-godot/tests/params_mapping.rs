@@ -668,10 +668,10 @@ fn a_save_without_a_switch_reloads_as_it_was_made() {
         // GF-7's clock: age one is a world made before it.
         ("geo.age", Num(1.0), Num(1.0)),
     ];
-    // Another value than `v`: the other state of a switch, another age of the clock.
+    // Another value than `v`: the other state of a switch, another age of the clock (a broken one, so a save that rounds shows).
     let other = |v: Value| match v {
         Bool(b) => Bool(!b),
-        Num(_) => Num(3.0),
+        Num(_) => Num(2.35),
     };
     let json = |v: Value| match v {
         Bool(b) => serde_json::json!(b),

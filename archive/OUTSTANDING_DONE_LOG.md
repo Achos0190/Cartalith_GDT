@@ -924,3 +924,8 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 
 - **RR-3:** one page to run every gate from (`cartalith-native/docs/evidence/refactor-rr-2026-12-28/README.md`). Finished on the branch.
 - **GT-frame owed by T7-a, T1 and T9** (and S1-a1's run): passed, 40 cells. The check of `33b59214a` and of the mend `570e55720`: in `STATUS.md`.
+
+## 2026-12-28 (refactor RR-4, branch `rr4-records`)
+
+- **RR-4:** our own standard instead of the HTML's. Every golden test sorted, two records at the app's settings, 310 tests of one shape in 81 tables,
+  a test of its own for the metropolis floor (`cartalith-native/docs/evidence/refactor-rr4-2026-12-28/README.md`). Finished on the branch.
