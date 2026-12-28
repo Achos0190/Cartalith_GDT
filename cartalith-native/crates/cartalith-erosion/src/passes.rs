@@ -60,9 +60,9 @@
 //! *"Every write is clamped — Invariant 2 (all-finite) holds"*), so the
 //! JS-propagates-NaN / Rust-absorbs-NaN split is unreachable here.
 
-use crate::{d8_table, MinHeap};
+use crate::d8_table;
 use rayon::prelude::*;
-use cartalith_jsmath::{js_hypot, js_log, js_pow, js_round};
+use cartalith_jsmath::{js_hypot, js_log, js_pow, js_round, JsMinHeap};
 use cartalith_noise::vnoise;
 use cartalith_terrain::slope_at;
 use std::cmp::Ordering;
@@ -809,9 +809,9 @@ fn glacial_core(fld: &mut [f32], temp: &[f32], w: usize, h: usize, p: &GlacialPa
     let mut dist = vec![0f32; n];
     let mut done = vec![false; n];
     let mut filled: Vec<f32> = fld.to_vec();
-    let mut heap = MinHeap::new(n);
+    let mut heap = JsMinHeap::with_capacity(n);
 
-    let seed_cell = |x: usize, y: usize, done: &mut Vec<bool>, filled: &[f32], heap: &mut MinHeap| {
+    let seed_cell = |x: usize, y: usize, done: &mut Vec<bool>, filled: &[f32], heap: &mut JsMinHeap<f32, i32>| {
         let i = y * w + x;
         if !done[i] {
             done[i] = true;

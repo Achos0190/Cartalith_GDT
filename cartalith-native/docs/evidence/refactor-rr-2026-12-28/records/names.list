@@ -7,3 +7,8 @@ testprogram multi_gpu => integrated_gpu_8192 1
 # New since the check of T1 and T9 (a new name needs no word here, the gate prints it as `new test`):
 #   the_integrated_card_prints_its_name (cartalith-gpu, multi_gpu), reference_grid_h_keeps_at_least_four_rows and
 #   with_call_args_refuses_a_width_below_zero (cartalith-godot, params_mapping). A step that renames one of them edits this note.
+# H1 (refactor-r2-h1-2026-12-28): the heap's three tests went with the heap, from the erosion crate's own program to the maths crate's.
+test minheap_tests::minheap_matches_the_previous_pop_for_pop => heap::minheap_tests::minheap_matches_the_previous_pop_for_pop
+test minheap_tests::minheap_matches_the_swap_form_pop_for_pop => heap::minheap_tests::minheap_matches_the_swap_form_pop_for_pop
+test minheap_tests::minheap_push_refuses_a_nan_priority => heap::minheap_tests::minheap_push_refuses_a_nan_priority
+testprogram cartalith_erosion => cartalith_jsmath 3

@@ -1,5 +1,7 @@
 //! JS-semantics math: the operations where Rust's standard library and V8
-//! disagree about what a floating-point expression means.
+//! disagree about what a floating-point expression means, and [`JsMinHeap`],
+//! the reference's own binary heap, whose order between equal priorities
+//! `std::collections::BinaryHeap` does not give.
 //!
 //! # Why this crate exists
 //!
@@ -52,8 +54,10 @@
 //!    `Math.max(+0, -0)` is `+0`, in **either** argument order. Every previous
 //!    copy got one order right and the other wrong; see [`js_min`].
 
+mod heap;
 mod libm;
 
+pub use heap::JsMinHeap;
 pub use libm::{js_acos, js_atan, js_atan2, js_cos, js_exp, js_log, js_log10, js_log2, js_pow, js_sin, js_tan, js_tanh};
 
 

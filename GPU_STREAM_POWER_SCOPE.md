@@ -116,7 +116,7 @@ surface as it was when the kernel started.
 **The fill order is a topological order, and the arithmetic does not depend on
 it.** This is the most important fact in this document. The reasoning:
 
-- `MinHeap` (the field-for-field port of the reference heap) only pushes a cell
+- `cartalith_jsmath::JsMinHeap` (the port of the reference heap) only pushes a cell
   at a priority **strictly above** the one just popped. A raised cell becomes
   `f32(parent + 1e-5)`, which is strictly greater than the parent for values in
   `[0, 1]`. An unraised cell was already greater.
@@ -144,8 +144,8 @@ cell first depends on the heap's tie-breaks. That neighbour decides `filled`'s Î
 pattern inside a depression, and through it the receivers and flow paths inside
 filled lakes. `PROVENANCE.md` says so for priority-flood: *"Equal-priority pop
 order decides the fill tie-break and therefore lake shape"*. Its row names
-`buildWaterBodies`, and `MinHeap`'s doc comment applies the same rule to this
-kernel. That is why `MinHeap` is ported rather than replaced with
+`buildWaterBodies`, and `JsMinHeap`'s doc comment applies the same rule to this
+kernel. That is why the heap is ported rather than replaced with
 `std::collections::BinaryHeap`.
 **The Îµ-free fill level is not order-bound.** It is the spill surface: for each
 cell, the lowest possible maximum height along any path to a seeded edge. Any

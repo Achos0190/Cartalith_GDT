@@ -34,7 +34,8 @@ cartalith-native/                 (workspace root, new repository)
 ├── crates/                       19 crates (2026-11-16; `ls` it for the live set);
 │                                 internal [dependencies] in brackets
 │   ├── cartalith-jsmath/         Math.hypot/exp/sin/cos/log/atan2/round/toFixed
-│   │                             with V8's semantics — no dependencies at all
+│   │                             with V8's semantics, and the reference's min-heap
+│   │                             (`JsMinHeap`) — no dependencies at all
 │   ├── cartalith-noise/          hash/vnoise/fbm/ridged — hand-ported, see below  []
 │   ├── cartalith-rng/            mulberry32, ported exactly (PARITY_TESTING.md)   []
 │   ├── cartalith-vault/          Markdown Vault: sections, links, fs provider      []
