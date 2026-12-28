@@ -812,6 +812,16 @@ fn the_tail_switch_is_read_once() {
     assert_eq!(found, [&own[..], &table[..]].concat());
 }
 
+/// Protects what the scan cannot see since T2-f: `generate_terrain`, which chooses the tail and is no driver, does nothing beside
+/// that. The tail goes in bare (work wrapped round it would be on nobody's list), and nothing is kept: the last `false` is
+/// `generate_terrain_inner`'s `keep`, which no world shows, only its memory. MUTATIONS, each red: `keep` handed `true`; the tail
+/// wrapped in a closure that writes a field after it.
+#[test]
+fn generate_terrain_only_picks_the_tail() {
+    let body = function(&source("lib.rs"), "generate_terrain").expect("the generator's entry").body;
+    assert_eq!(statements(&body[1..body.len() - 1]), [DISPATCH, "generate_terrain_inner(p, false, false, tail).0"]);
+}
+
 /// Protects the causal order against losing a process: every stage of the reference's tail runs in it too, unless
 /// [`REPLACED_IN_CAUSAL`] names the stage that took its work over, which must then run. MUTATION: drop `tidal_flats` from
 /// `tail_causal` and regenerate the graph file; red.

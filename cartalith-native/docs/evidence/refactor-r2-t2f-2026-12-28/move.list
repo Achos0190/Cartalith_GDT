@@ -1,0 +1,21 @@
+# T2-f (644394b97) against its parent 0c5eb1691. Nothing moved; the driver `generate_terrain_inner` differs at seven places and nowhere else.
+added fn cartalith-engine/src/stages/mod.rs::tests::at_the_door  # the test's: what S1 to S18 hand the tail, by name
+added fn cartalith-engine/src/stages/mod.rs::tests::the_head_alone_hands_down_what_the_world_was_made_from  # the test the row asks for
+added macro_rules cartalith-engine/src/stages/mod.rs::tests::named  # the test's
+added moddoc cartalith-engine/src/stages/mod.rs::tests::moddoc  # the test's
+added struct cartalith-engine/src/stages/mod.rs::HandDown  # what the head hands back
+mod + cartalith-engine::stages::tests Private  # the test's module
+edited cartalith-engine/src/lib.rs::generate_terrain 2 differences b00bcd91  # read: the line that picks the tail, word for word the driver's; the call with the flag off
+edited cartalith-engine/src/lib.rs::generate_terrain_inner 7 differences ed7e885f  # read: the signature; three statements that copy only under `keep`; the line that picks the tail went; two for the pair handed back
+edited cartalith-engine/src/lib.rs::tests::precarve_flow_skip_leaves_generation_bit_identical 2 differences 7b67c523  # read: both calls pass the reference tail, which the engine's defaults asked for before
+value cartalith-engine/src/lib.rs::generate_terrain_inner belt_env: (new) => kept_env  # a field of HandDown
+value cartalith-engine/src/lib.rs::generate_terrain_inner belt_weight: (new) => kept_weight  # a field of HandDown
+value cartalith-engine/src/lib.rs::generate_terrain_inner caldera_floors: (new) => caldera_floors . clone ( )  # a field of HandDown
+value cartalith-engine/src/lib.rs::generate_terrain_inner cover: (new) => cover . clone ( )  # a field of HandDown
+comment-gone 75d9e7c2  # `S19 to S24 ... in the tail driver's order`: written anew, the caller passes the driver
+doc cartalith-engine/src/lib.rs::BeltEnvelope  # said generation never keeps it
+doc cartalith-engine/src/lib.rs::WorldParams  # `causal_tail` is read by `generate_terrain` now
+doc cartalith-engine/src/lib.rs::generate_terrain_inner  # the new flag and argument
+doc cartalith-engine/src/stages/relief.rs::land_before_ceiling  # where the order is asked
+doc cartalith-engine/src/tails.rs::moddoc  # who picks the tail
+file cartalith-native/crates/cartalith-engine/tests/stage_graph.txt  # the hand-written list of plain statements: four in, one out, one changed; the generated parts are byte-equal
