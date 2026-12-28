@@ -28,9 +28,15 @@ const LANDSCAPE_RATIO := 1.3
 ## Clear space around the readout column, in units. The figure the column has stood at since the tester was written.
 const PAD := 16
 
-## The strip at the right the text column keeps clear on desktop and tablet: `_draw`'s pressure bar starts 56 units from the
-## edge, plus 8 of air (a judgement). The tilt dial is wider and sits behind the lower rows, as on the phone.
-const BAR_STRIP := 64
+## The tilt dial's radius on desktop and tablet (the size it has had since the tester was written), and on the phone, where
+## it sits beside the title and buttons and is sized to their height (a judgement) so the column grows by nothing.
+const DIAL_R := 48.0
+const PHONE_DIAL_R := 32.0
+
+## The strip at the right the text column keeps clear on desktop and tablet: the tilt dial (96) with 12 to the window's edge
+## and 4 of air, the pressure bar centred above it (judgements). It was 64, for the bar alone, and the dial, 168 from the
+## edge, lay under Reset and under the pen rows at 130 % and 150 % text.
+const BAR_STRIP := 112
 
 var _rows: Dictionary = {}
 var _values: Dictionary = {}          ## field -> its current text; what `snapshot()` returns
@@ -55,6 +61,9 @@ var _accent := Color.ORANGE
 var _panel := Color.BLACK
 ## The scroller around the readout column on desktop and tablet; null on the phone, whose column fits its screen.
 var _scroll: ScrollContainer = null
+## The phone's tilt dial, a control in the column's header so no readout lies on it; null on desktop and tablet, which
+## draw it in the strip at the right (`BAR_STRIP`).
+var _dial: Control = null
 
 ## Names the tester, makes it full-rect and focusable, reads its colours from the theme tokens and builds its UI.
 func _ready() -> void:
@@ -83,13 +92,29 @@ func _build_ui() -> void:
 	var title := Label.new()
 	title.text = "STYLUS TESTER"
 	title.add_theme_color_override("font_color", _accent)
-	root.add_child(title)
+	## The phone's header: title and buttons at the left, the tilt dial at the right.
+	var head: Container = root
+	if DccTheme.is_phone():
+		var row := HBoxContainer.new()
+		root.add_child(row)
+		head = VBoxContainer.new()
+		head.add_theme_constant_override("separation", 4)
+		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(head)
+		_dial = Control.new()
+		_dial.name = "TiltDial"
+		_dial.mouse_filter = Control.MOUSE_FILTER_IGNORE   ## a pen over it still reaches the tester
+		_dial.custom_minimum_size = Vector2.ONE * (PHONE_DIAL_R * 2.0 + 2.0)
+		_dial.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_dial.draw.connect(func() -> void: _draw_dial(_dial, _dial.size * 0.5, PHONE_DIAL_R))
+		row.add_child(_dial)
+	head.add_child(title)
 	## The phone's buttons sit under the title, not at the foot: the window is the screen, and in landscape
 	## (341 units tall) the 24 rows run past its bottom edge, which put Reset and Close out of reach.
 	var buttons: Container = HBoxContainer.new() if DccTheme.is_phone() else root
 	if buttons != root:
 		buttons.add_theme_constant_override("separation", 8)
-		root.add_child(buttons)
+		head.add_child(buttons)
 	var hint := Label.new()
 	hint.text = "Write and hover with the pen. A mouse reads a flat 1.0 held and no tilt; a finger is device -1."
 	hint.add_theme_color_override("font_color", _dim)
@@ -347,21 +372,46 @@ func _draw() -> void:
 	var r := size
 	if r.x <= 0.0 or r.y <= 0.0:
 		return
-	var bar := Rect2(r.x - 56.0, 80.0, 24.0, maxf(r.y - 160.0, 10.0))
+	## Desktop and tablet: the dial at the foot of the clear strip. The phone's dial is `_dial`.
+	var dial := dial_rect()
+	var bar := bar_rect()
 	draw_rect(bar, _panel)
 	draw_rect(bar, _dim, false, 1.0)
 	if _pressure >= 0.0:
 		var h := bar.size.y * clampf(_pressure, 0.0, 1.0)
 		draw_rect(Rect2(bar.position.x, bar.end.y - h, bar.size.x, h), _accent)
-	var origin := Vector2(r.x - 120.0, r.y - 120.0)
-	draw_circle(origin, 48.0, _panel)
-	draw_arc(origin, 48.0, 0.0, TAU, 48, _dim, 1.0)
-	if _tilt != Vector2.ZERO:
-		draw_line(origin, origin + _tilt * 48.0, _accent, 2.0)
+	if _dial == null:
+		_draw_dial(self, dial.get_center(), DIAL_R)
+	else:
+		_dial.queue_redraw()
 	if _has_pos:
 		draw_arc(_pos, 18.0, 0.0, TAU, 32, _ink, 1.5)
 		if _pressure > 0.0:
 			draw_arc(_pos, 18.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(_pressure, 0.0, 1.0), 24, _accent, 3.0)
+
+## Where the pressure bar is drawn, in the tester's own units: on desktop and tablet in the clear strip above the dial
+## (`BAR_STRIP`); on the phone inside the column's `PAD` margin at the right, 8 wide, where no readout reaches (it was
+## 56 to 32 units in, over the rows). Public, as `dial_rect()`.
+func bar_rect() -> Rect2:
+	if _dial != null:
+		return Rect2(size.x - 12.0, 80.0, 8.0, maxf(size.y - 160.0, 10.0))
+	var dial := dial_rect()
+	return Rect2(dial.get_center().x - 12.0, 80.0, 24.0, maxf(dial.position.y - 8.0 - 80.0, 10.0))
+
+## Where the tilt dial is drawn, in the tester's own units. Public so a probe can hold that no readout lies on it.
+func dial_rect() -> Rect2:
+	if _dial != null:
+		return get_global_transform().affine_inverse() * _dial.get_global_rect()
+	var r := Vector2.ONE * DIAL_R
+	return Rect2(size - r - Vector2(12.0, 16.0) - r, r * 2.0)
+
+## The tilt dial on `on` (the tester, or the phone's `_dial` control): a circle of `radius` about `at` and, when a tilt
+## is reported, a needle towards it. Must be called from `on`'s own draw.
+func _draw_dial(on: CanvasItem, at: Vector2, radius: float) -> void:
+	on.draw_circle(at, radius, _panel)
+	on.draw_arc(at, radius, 0.0, TAU, 48, _dim, 1.0)
+	if _tilt != Vector2.ZERO:
+		on.draw_line(at, at + _tilt * radius, _accent, 2.0)
 
 ## Opens the tester in its own window under `parent`. Used by `Preferences > Stylus > Stylus tester...`; the window
 ## frees itself on close. Returns the tester so a caller can read `snapshot()`.

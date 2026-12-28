@@ -89,8 +89,10 @@ func _until(cond: Callable, ms: int = 10000) -> bool:
 	return bool(cond.call())
 
 
+## The native OS windows. Godot 4.8 on Windows lists `INVALID_WINDOW_ID` (-1) beside the main window from boot, with no
+## scene of ours loaded, so only real ids are counted: a window of the shell's left native still has one and still counts.
 func _nwin() -> int:
-	return DisplayServer.get_window_list().size()
+	return Array(DisplayServer.get_window_list()).filter(func(id: int) -> bool: return id != DisplayServer.INVALID_WINDOW_ID).size()
 
 
 func _finish() -> void:
@@ -1040,10 +1042,18 @@ func _hashes() -> void:
 					await _settle(8)
 				_ok((mode == "native") == (not w.is_embedded()), "seed %d %s %s: window is %s" % [seed, spec["name"], mode, mode])
 				var pre := _state_hash()
+				## The rename outlives a regeneration on the same seed (`Generate` keeps the user's work), so the name is put
+				## back after each mode: without that the second mode typed the name already there and changed nothing.
+				var was := _first_line_edit(w).text if spec["key"] == "place_editor_window" else ""
 				await _edit_through(spec)
 				var post := _state_hash()
 				_ok(pre != post, "seed %d %s %s: control: the scripted edit changed the state (%s -> %s)" % [seed, spec["name"], mode, pre, post])
 				res[mode] = [post, _world_hash()]
+				if was != "":
+					var name_edit := _first_line_edit(w)
+					name_edit.text = was
+					name_edit.text_submitted.emit(was)
+					await _settle(3)
 				if mode == "native":
 					await PopoutHost.toggle(w)
 					await _settle(4)
@@ -1282,7 +1292,8 @@ func _assistant() -> void:
 	_configure({"enabled": false})
 	a._refresh()
 	await _type("Describe the port.")
-	_ok((_c("send") as Button).disabled and (_c("reason") as Label).text.begins_with("The assistant is off"), "feature off: Send is disabled with its reason in the native window ('%s')" % (_c("reason") as Label).text.left(50))
+	_ok((_c("send") as Button).text == "Turn on Assistant enabled" and (_c("reason") as Label).visible
+		and (_c("reason") as Label).text.begins_with("Turn on Assistant enabled first. Nothing is sent"), "feature off: Send offers to turn it on, with its reason, in the native window ('%s')" % (_c("reason") as Label).text.left(50))
 	var att0 := LlmWire.connect_attempts
 	a._on_send()
 	await _settle(10)

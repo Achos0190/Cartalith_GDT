@@ -135,10 +135,20 @@ func _pin_centre(rgba: PackedByteArray, w: int, h: int, reach: int) -> Vector2:
 			if rgba[i + 3] >= 250 and rgba[i] + rgba[i + 1] + rgba[i + 2] < 3 * 70:
 				found = float(t)
 				break
-		if found < 0.0:
+		## Dark at the very centre is a solid fill and not a ring: the walk would answer "the centre" for any tile.
+		if found < 3.0:
 			return Vector2(-1, -1)
 		hits.append(found)
 	return Vector2(cx + (hits[1] - hits[0]) * 0.5, cy + (hits[3] - hits[2]) * 0.5)
+
+## The map's own pixels out of an exported file. The file carries the plate frame `margin` px wide on every side, around
+## the map and covering none of it (Ruling LA (a)); the overlay tile is the map alone, so the two are compared map to map.
+func _map_of(path: String, margin: int, w: int, h: int) -> Image:
+	var im := Image.load_from_file(path)
+	if im == null or im.get_width() != w + 2 * margin or im.get_height() != h + 2 * margin:
+		return null
+	return im.get_region(Rect2i(margin, margin, w, h))
+
 
 ## `_segcull_probe.gd`'s measured antialiasing tolerance, referenced, not
 ## retyped (`_cull_probe.gd` does the same): Godot's antialiased line rasteriser
@@ -390,7 +400,18 @@ func _seams(app: Node, ov: Control, bridge: Node, W: int, H: int, first_px: Vect
 	_ok(eb.setup(ov, W, H, {"territory": true}, [tv]) == "", "a borders-only copy")
 	var bx := W / 3 + 7
 	var by := H / 3 + 5
+	## The wash alone: the copy above it draws the border and province lines (Ruling GO, Ruling HR), which are not the
+	## grid texture's texels. They are asked for separately below.
+	eb.overlay.visible = false
 	var bt: PackedByteArray = await eb.render_tile(bx, by, 512, 512)
+	eb.overlay.visible = true
+	var with_lines: PackedByteArray = await eb.render_tile(bx, by, 512, 512)
+	var inked := 0
+	if with_lines.size() == bt.size():
+		for p in bt.size() / 4:
+			if with_lines[p * 4 + 3] >= 200 and bt[p * 4 + 3] < 200:
+				inked += 1
+	_ok(inked > 500, "the border line is drawn over the wash (%d px)" % inked)
 	if timg != null and bt.size() == 512 * 512 * 4:
 		timg.convert(Image.FORMAT_RGBA8)
 		var td := timg.get_data()
@@ -597,14 +618,25 @@ func _ready() -> void:
 	add_child(reg)
 	var why: String = reg.setup(ov, W, H, {"settlements": true, "settlement_tier": "town"})
 	_ok(why == "", "setup at %d px: %s" % [W, why if why != "" else "ok"])
+	## The ring the walk looks for is the Circles marker style: a teardrop pin (the default since Ruling FF) has its place
+	## at its tip and no ring round it. A marker also stands off its cell, on the river bank (Ruling HG), by an offset
+	## stamped on the roster; that offset is part of where the dot belongs, and is added below.
+	var style_was := DccSettings.marker_style()
+	DccSettings.set_marker_style("circles")
 	var first_px := Vector2(-1, -1)
 	if big.size() >= 2 and why == "":
 		for s: Dictionary in [big[0], big[big.size() - 1]]:
-			var want: Vector2 = EXPORT_OVERLAY.texture_to_export(Vector2(int(s["x"]), int(s["y"])) + Vector2(0.5, 0.5), lay)
-			var naive := (Vector2(int(s["x"]), int(s["y"])) + Vector2(0.5, 0.5)) * float(W) / float(gw)
+			var cell := Vector2(int(s["x"]), int(s["y"])) + Vector2(0.5, 0.5)
+			var want: Vector2 = EXPORT_OVERLAY.texture_to_export(cell, lay)
 			var tx := int(round(want.x)) - 128
 			var ty := int(round(want.y)) - 128
 			var rgba: PackedByteArray = await reg.render_tile(tx, ty, 256, 256)
+			## The bank offset the copy asked for at its own density, known once it has drawn.
+			for c_s: Dictionary in reg.overlay.get("_settlements"):
+				if int(c_s["x"]) == int(s["x"]) and int(c_s["y"]) == int(s["y"]) and c_s.get("bank") is Vector2:
+					cell += c_s["bank"]
+			want = EXPORT_OVERLAY.texture_to_export(cell, lay)
+			var naive := cell * float(W) / float(gw)
 			_ok(rgba.size() == 256 * 256 * 4, "a 256x256 tile reads back")
 			if rgba.size() != 256 * 256 * 4:
 				continue
@@ -615,6 +647,7 @@ func _ready() -> void:
 				"...where the naive camera would be %.2f px off, it is %.2f px from that" % [want.distance_to(naive), c.distance_to(naive)])
 			if first_px.x < 0.0:
 				first_px = want
+	DccSettings.set_marker_style(style_was)
 	reg.queue_free()
 
 	print("\n== 4. uniform magnification ==")
@@ -667,8 +700,9 @@ func _ready() -> void:
 	_ok(bool(sub.get("ok", false)) and bool(sub.get("band_complete", false)), "the tile completes band 0: %s" % sub)
 	var fin: Dictionary = wg.export_session_finish()
 	_ok(bool(fin.get("ok", false)), "the session finishes: %s" % fin.get("error", "ok"))
-	var base := Image.load_from_file(base_path)
-	var comp := Image.load_from_file(comp_path)
+	var margin := int(rb.get("margin_px", 0))
+	var base := _map_of(base_path, margin, W2, H2)
+	var comp := _map_of(comp_path, margin, W2, H2)
 	if base != null and comp != null and tile.size() == W2 * H2 * 4:
 		base.convert(Image.FORMAT_RGB8)
 		comp.convert(Image.FORMAT_RGB8)
@@ -693,7 +727,7 @@ func _ready() -> void:
 		_ok(clear_bad == 0, "every pixel the overlay leaves clear is the terrain export's (%d differ)" % clear_bad)
 		_ok(solid_bad == 0, "every opaque overlay pixel is the overlay's colour (%d differ)" % solid_bad)
 	else:
-		_ok(false, "both exports load back")
+		_ok(false, "both exports load back, each the map plus its frame")
 	print("  composite: %s" % comp_path)
 
 	## ET-C3: the overlay stack (`shell/overlay_adjust.gd`, static) must reach the exported
@@ -729,7 +763,7 @@ func _ready() -> void:
 		var s1: Dictionary = wg.export_session_submit_tile(0, 0, 0, W2, H2, tile_on)
 		var s2: Dictionary = wg.export_session_finish()
 		_ok(bool(s0.get("ok", false)) and bool(s1.get("ok", false)) and bool(s2.get("ok", false)), "the stack-on session completes")
-		var cimg := Image.load_from_file(comp2)
+		var cimg := _map_of(comp2, int(s0.get("margin_px", 0)), W2, H2)
 		var bad2 := 0
 		if cimg != null:
 			cimg.convert(Image.FORMAT_RGB8)
@@ -760,15 +794,23 @@ func _ready() -> void:
 	ov.set_camera_zoom(1.0)
 	await _frames(4)
 	var vsize := Vector2i(int(ov.size.x), int(ov.size.y))
+	## The live overlay goes into its own viewport first and settles there: the move asks for the markers' river-bank
+	## offsets again, and a live map is answered later (Ruling HU), so a copy taken before that keeps the old offsets.
+	print("  live before: size %s rect %s visible %s" % [ov.size, ov.displayed_rect(), ov.is_visible_in_tree()])
+	var size_was := ov.size
+	var vp_live := _host(ov, vsize)
+	ov.size = size_was
+	ov.queue_redraw()
+	await _frames(30)
+	print("  live after: size %s rect %s visible %s" % [ov.size, ov.displayed_rect(), ov.is_visible_in_tree()])
 	var cp: Control = OVERLAY.new()
 	cp.copy_state_from(ov)
+	## The one thing the copy leaves behind on purpose that a plain redraw would show (`EXPORT_STATE_SKIP`): the live
+	## map is clipped to its plate (Ruling LA (a)), an export draws its own frame. Given back for this comparison.
+	cp.set_plate_margin_cells(int(ov.get("_plate_cells")))
 	var vp_cp := _host(cp, vsize)
 	cp.size = ov.size
-	print("  live before: size %s rect %s visible %s" % [ov.size, ov.displayed_rect(), ov.is_visible_in_tree()])
-	var vp_live := _host(ov, vsize)
-	ov.size = cp.size
 	await _frames(2)
-	print("  live after: size %s rect %s visible %s" % [ov.size, ov.displayed_rect(), ov.is_visible_in_tree()])
 	ov.queue_redraw()
 	cp.queue_redraw()
 	for _i in 3:

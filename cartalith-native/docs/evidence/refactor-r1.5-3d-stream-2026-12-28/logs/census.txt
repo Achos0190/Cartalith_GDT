@@ -1,0 +1,47 @@
+# columns: place, water-blue px in the 2D crop, then per 3D arm: missing (2D only), extra (3D only).
+# mode 0 = before the mend; mode 1 = own rivers only where 2D would lay the finer tile (not taken); mode 2 = the mend.
+s24601_p0_x16 3470 0 0 0 0 0 0
+s24601_p0_x4 12099 84 0 0 139 0 166
+s24601_p0_x64 2450 0 0 0 0 0 0
+s24601_p1_x16 28845 852 0 0 8 0 8
+s24601_p1_x4 147013 163 0 1 2 1 2
+s24601_p1_x64 20654 0 0 0 0 0 0
+s24601_p2_x16 130881 92 0 27 47 27 47
+s24601_p2_x4 95405 238 0 3 80 3 138
+s24601_p2_x64 30101 13 0 13 0 13 0
+s24601_p3_x16 3294 293 0 0 590 0 590
+s24601_p3_x4 2066 245 0 0 15 0 88
+s24601_p3_x64 3148 0 0 0 0 0 0
+s483920_p0_x16 17101 0 0 0 0 0 0
+s483920_p0_x4 11217 20 0 13 19 13 61
+s483920_p0_x64 29440 0 0 0 0 0 0
+s483920_p1_x16 54124 175 0 5 0 5 0
+s483920_p1_x4 144405 80 0 0 52 0 67
+s483920_p1_x64 36752 0 0 0 0 0 0
+s483920_p2_x16 6542 230 0 3 13 3 13
+s483920_p2_x4 55990 75 0 4 3 4 3
+s483920_p2_x64 5204 0 0 0 0 0 0
+s483920_p3_x16 16662 0 0 0 98 0 98
+s483920_p3_x4 82804 87 1 0 137 0 229
+s483920_p3_x64 11055 0 0 0 0 0 0
+s9701_p0_x16 2447 103 0 0 0 0 0
+s9701_p0_x4 3155 14 0 0 115 0 115
+s9701_p0_x64 12581 0 0 0 0 0 0
+s9701_p1_x16 46436 6 0 6 0 6 0
+s9701_p1_x4 132929 143 1 1 113 1 113
+s9701_p1_x64 19285 0 0 0 0 0 0
+s9701_p2_x16 42867 1 0 1 0 1 0
+s9701_p2_x4 150562 211 0 0 71 0 144
+s9701_p2_x64 10538 0 0 0 0 0 0
+s9701_p3_x16 21991 177 1 150 1 150 1
+s9701_p3_x4 117963 105 0 3 2 3 2
+s9701_p3_x64 2650 0 0 0 0 0 0
+mode 0 x4 missing 1465 extra 2 places_over_20 10 of 12
+mode 0 x16 missing 1929 extra 1 places_over_20 7 of 12
+mode 0 x64 missing 13 extra 0 places_over_20 0 of 12
+mode 1 x4 missing 25 extra 748 places_over_20 0 of 12
+mode 1 x16 missing 192 extra 757 places_over_20 2 of 12
+mode 1 x64 missing 13 extra 0 places_over_20 0 of 12
+mode 2 x4 missing 25 extra 1128 places_over_20 0 of 12
+mode 2 x16 missing 192 extra 757 places_over_20 2 of 12
+mode 2 x64 missing 13 extra 0 places_over_20 0 of 12

@@ -479,6 +479,9 @@ static func advanced(parent: Control, title: String = "advanced") -> VBoxContain
 ## example the faction roster's colour and religion rows) reuse it so their labels line up. No source
 ## found for the 132 at this line.
 const ROW_LABEL_W := 132
+## The least a slider's name keeps in a column (`slider()`), where it otherwise takes all the slack. The widest column
+## rows left 122 to 126 units for it (CARTO ▸ Icons and Colours, 2026-12-27); 96 is a judgement with room under that.
+const ROW_LABEL_MIN := 96
 ## Whether the tile bake and the controls round it are offered: WORLD ▸ Generate ▸ Finalize, and Preferences ▸ Tiles & LOD ▸
 ## Tile size · LOD levels and Atlas cache. Off (owner, Ruling LC item 42, 2026-12-22): the map does not read baked tiles, so
 ## a bake only locked the world. The code stays for the reader (OUTSTANDING R7). A world that IS finalized always keeps its
@@ -653,7 +656,17 @@ static func slider(parent: Control, label_text: String, minimum: float, maximum:
 		lbl.custom_minimum_size.x = 0.0
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else:
-		row.add_child(DccTheme.spacer())
+		var gap := DccTheme.spacer()
+		row.add_child(gap)
+		if parent is VBoxContainer:
+			## In a column the row is as wide as the column, so the name takes the slack itself and can give some of its
+			## 132 back: held at 132, a row in a nested section made the whole dock 2 to 14 units wider. A row in a bar
+			## is sized by its own minimum, so there the name keeps its width. The spacer stays where it is
+			## (`WorldWorkspace._wrap_slider_cell` takes it by index).
+			var named := row.get_child(0) as Control
+			named.custom_minimum_size.x = ROW_LABEL_MIN
+			named.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			gap.size_flags_horizontal = Control.SIZE_FILL
 	## Ruling IC item 5 (2026-11-28): a finger cannot land on one step of a 3 px
 	## track, so the phone gets `-` and `+` either side of it. One press = one
 	## `step`, through the slider's own `value` (so `on_change` and the clamp to
@@ -2066,9 +2079,9 @@ static func chip(parent: Control, text: String, on_press: Callable,
 ## `segment()` rather than `chip()` -- that this button *is* one of a lit set.
 ## `role_px("chip_min_h")` (`[0, 34]`) and `chip_pad_x`/`chip_pad_y`
 ## (`[9, 16]`/`[3, 9]`) are the pair §57 measured for exactly this control.
-static func segment(parent: Control, text: String, on_press: Callable) -> Button:
+static func segment(parent: Control, text: String, on_press: Callable, pad_x: int = -1) -> Button:
 	var seg_tablet := DccTheme.is_tablet()
-	var px := DccTheme.role_px("chip_pad_x") if seg_tablet else 8
+	var px := pad_x if pad_x >= 0 else (DccTheme.role_px("chip_pad_x") if seg_tablet else 8)
 	var py := DccTheme.role_px("chip_pad_y") if seg_tablet else 3
 	var b := chip(parent, text, on_press, false, px, py)
 	b.add_theme_font_size_override("font_size",
@@ -2088,10 +2101,10 @@ static func segment(parent: Control, text: String, on_press: Callable) -> Button
 ## calling this afterward (the normal pattern -- every real caller does) used
 ## to silently put the desktop padding back on a tablet chip, leaving the
 ## height floor `segment()` set the only surviving part of the fix.
-static func set_segment_on(b: Button, on: bool) -> void:
+static func set_segment_on(b: Button, on: bool, pad_x: int = -1) -> void:
 	var token := "accent" if on else "border"
 	var fg := DccTheme.c("accent") if on else DccTheme.c("text_dim")
-	var seg_px := DccTheme.role_px("chip_pad_x") if DccTheme.is_tablet() else 8
+	var seg_px := pad_x if pad_x >= 0 else (DccTheme.role_px("chip_pad_x") if DccTheme.is_tablet() else 8)
 	var seg_py := DccTheme.role_px("chip_pad_y") if DccTheme.is_tablet() else 3
 	## **A lit segment carries the accent wash behind its border.** `Cartalith
 	## Paint Toolbar.dc.html`'s `Sculpt raise 1920` draws the armed feature as
@@ -3835,9 +3848,8 @@ static func _paint_switch(cb: BaseButton) -> void:
 	## well and there is nothing to add for them.
 	##
 	## **Not a theme item, and that is not a style preference.** Two reasons,
-	## both measured. (1) Seven bare `CheckBox.new()` sites --
-	## `journey_planner_view.gd` 2444/2482/2487 and `travel_library_window.gd`
-	## 844/868/900/931 -- draw Godot's own check glyph and *need* the tint
+	## both measured. (1) The bare `CheckBox.new()` sites (the journey planner's
+	## among them) draw Godot's own check glyph and *need* the tint
 	## kept; one theme item cannot be both an identity and a tint. (2)
 	## `_cklight_probe`'s `[4]` block runs the shipping
 	## `DccShell._recolor_project_theme()` path over pure white and watches it
@@ -3848,6 +3860,9 @@ static func _paint_switch(cb: BaseButton) -> void:
 	cb.add_theme_color_override("checkbox_checked_color", Color(1, 1, 1))
 	cb.add_theme_color_override("checkbox_unchecked_color", Color(1, 1, 1))
 
+
+## Meta key: per icon slot of a bare switch, `[source, made]`: the icon `phone_switch()` scaled and the one it made of it.
+const SWITCH_SOURCE_META := "dcc_switch_source"
 
 ## Meta key: the phone unit a switch was last painted at (see `phone_switch()` and `_paint_switch()`).
 const SWITCH_UNIT_META := "dcc_switch_unit"
@@ -3866,8 +3881,7 @@ const PHONE_SWITCH_BOOST := 1.3
 ## 1.0 inside a phone window whose content scale does the scaling (nothing to do then, and nothing is done).
 ##
 ## A switch `toggle()` painted (it carries `PALETTE_META`) is repainted at `unit` by `_paint_switch()`, which also
-## keeps that size on a palette flip. A bare control (the seven `CheckBox.new()` sites `_paint_switch()`'s comment
-## lists, plus every `CheckButton`) keeps Godot's own glyph, because its tint is wanted there, but each of the four
+## keeps that size on a palette flip. A bare control (a `CheckBox.new()` nothing painted, or a `CheckButton`) keeps Godot's own glyph, because its tint is wanted there, but each of the four
 ## state icons is rescaled so it is at least `PHONE_BARE_GLYPH_UNITS` units tall (and never smaller than the stock
 ## icon times `unit`). Idempotent: the unit is stored and a second call at the same unit does nothing.
 static func phone_switch(cb: BaseButton, unit: float, in_window: bool = false) -> void:
@@ -3886,11 +3900,18 @@ static func phone_switch(cb: BaseButton, unit: float, in_window: bool = false) -
 		(cb.get_meta(PAINTER_META) as Callable).call()   ## `_paint_switch` or `_paint_tick`; both read the unit
 		return
 	unit = local
+	## Always scaled from the source, never from an icon made here: a new unit (a phone turned, a window entered) scaled
+	## the last result again, 76, 148, 388 px on the real shell in one round of `_ms1swap_probe --leg glyphs`, and out of
+	## memory when left to run (2026-12-27). An icon something else has set since is a new source.
+	var held: Dictionary = cb.get_meta(SWITCH_SOURCE_META, {})
 	for slot in ["checked", "unchecked", "checked_disabled", "unchecked_disabled",
 			"radio_checked", "radio_unchecked"]:
 		if not cb.has_theme_icon(slot):
 			continue
 		var tex: Texture2D = cb.get_theme_icon(slot)
+		var was: Array = held.get(slot, [])
+		if not was.is_empty() and was[1] == tex:
+			tex = was[0]
 		if tex == null or tex.get_height() <= 0:
 			continue
 		var scale: float = maxf(unit, float(PHONE_BARE_GLYPH_UNITS) * unit / float(tex.get_height()))
@@ -3900,7 +3921,10 @@ static func phone_switch(cb: BaseButton, unit: float, in_window: bool = false) -
 		img = img.duplicate()
 		img.resize(maxi(1, int(round(img.get_width() * scale))), maxi(1, int(round(img.get_height() * scale))),
 			Image.INTERPOLATE_LANCZOS)
-		cb.add_theme_icon_override(slot, ImageTexture.create_from_image(img))
+		var made := ImageTexture.create_from_image(img)
+		held[slot] = [tex, made]
+		cb.add_theme_icon_override(slot, made)
+	cb.set_meta(SWITCH_SOURCE_META, held)
 
 ## Colours a `SpinBox`'s four arrow states from palette tokens. The eight
 ## `*_icon_modulate` names are not in `DccShell._THEME_COLOR_OVERRIDES`, which is
@@ -4022,15 +4046,19 @@ static func _paint_tick(cb: CheckBox) -> void:
 	var px := roundi((22 if DccTheme.is_touch() else 17) * float(cb.get_meta(SWITCH_UNIT_META, 1.0)))
 	for on in [true, false]:
 		cb.add_theme_icon_override("checked" if on else "unchecked", _tick(px, on))
+		## A box that cannot be changed still says what it holds: the same box in quiet ink (Godot's own is 2 to 1).
+		cb.add_theme_icon_override("checked_disabled" if on else "unchecked_disabled", _tick(px, on, false))
 	cb.add_theme_color_override("checkbox_checked_color", Color(1, 1, 1))   # no tint: see `_paint_switch`
 	cb.add_theme_color_override("checkbox_unchecked_color", Color(1, 1, 1))
 
-## One tick box as a texture: an accent square with a mark, or a frame round the field ground.
-static func _tick(px: int, on: bool) -> ImageTexture:
+## One tick box as a texture: an accent square with a mark, or a frame round the field ground. `live` false (a
+## disabled box) has quiet ink where the accent is.
+static func _tick(px: int, on: bool, live: bool = true) -> ImageTexture:
 	var n := _raster_px(px)
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
-	var frame := DccTheme.c("accent") if on else DccTheme.quiet_ink("panel")
-	var ground := DccTheme.c("accent") if on else DccTheme.c("sunken")
+	var fill := DccTheme.c("accent") if live else DccTheme.quiet_ink("panel")
+	var frame := fill if on else DccTheme.quiet_ink("panel")
+	var ground := fill if on else DccTheme.c("sunken")
 	var edge := maxi(1, roundi(n * 0.09))
 	for y in n:
 		for x in n:

@@ -777,6 +777,17 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   > - **A note on a landmass or province that changed shape comes off, and does not come back** when the dial is put back; the waiting list says so. A full fix must remember what each number stood for, match by overlap, keep the old number waiting, and store that in the save (`refactor-r1.5-fx08b-fix-2026-12-22/README.md`, "F5"). When a landmass splits, **the largest part keeps the note**: the coordinator's default, to which the owner did not object, not a ruling. Which part of a split landmass keeps the note is an owner question (default: the largest part; `refactor-r1.5-fx08b-fix-2026-12-22/README.md`).
 - **`newworld_rules`, taken out of the row "Probes red on the tree before the shell batch and after it, not diagnosed"** (it stood there as "10 failing lines, then hangs"): two of the ten were a fault of the app (a click on the form's Lake water balance did not count over a project that has it off), the rest old expectations; it hung on the question about the unsaved world.
 
+## 2026-12-27 (refactor R1.5: small layout faults of the shell, branch `r1.5-gui-small`)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small-2026-12-27/`):
+  > - **Generation rules' Close button is cut off at 150 % text** on desktop and tablet: the window needs 1 047 units and has 980 (`generation_rules_window.gd`). It was so before FX-12p-e2. At its smallest size it is also 7 (desktop) or 19 (tablet) units too narrow.
+  > - **On the tablet at UI scale 125 % or 150 % with larger text, the stale readout widens the whole shell** (1 024 to 1 124 units at 125 %, 150 % text).
+  > - **The tilt dial of the Stylus tester overlaps** (the shell check's e1, PARTIAL: `refactor-r1.5-shell-verify-2026-12-22/README.md`). The fix of the same lane did not close it.
+  > - **The waiting list drifts by about two entries at the tablet's first change of form,** then stays put. `right_dock.gd::export_waiting`, `import_waiting`. Same README, section 3.
+  > - **The phone's sheet headers are 115 dp high instead of 44** at density 2.8, left and right: `_build_left_dock` and `_build_right_dock` scale them, then `phone_fit` again. With the waiting list open it is right. `refactor-r1.5-fx08c-verify-2026-12-23/README.md`, "The phone's sheet header".
+  > - **Some CARTO and CIVIL categories make their dock 2 to 41 px wider** (`_guitext_probe.gd`, `KNOWN_WIDE`; the same before the text pass): desktop CARTO ▸ Layers, Labels and Icons; tablet CIVIL ▸ Religion (313 to 354 px), CARTO ▸ Colours and one row of Labels.
+  > - **Other plain tick boxes are perhaps hard to see in the dark theme (unchecked).** Bare `CheckBox.new()` sites in `export_dialog.gd`, `travel_library_window.gd` and `label_manager_window.gd`; the Generate question's boxes were drawn by `DccWidgets.tick_box` for this reason.
+
 ## 2026-12-27 (refactor R1.5: small shell batch d and the world rename; joined on `r1.5-one-seed`)
 
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-small-d-2026-12-27/` and `-verify-`):
@@ -801,3 +812,14 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   > - **FX-08b's rules that no probe holds** (the app does all three right): a picked stop keeps its old row, a conflict is not tied to its world, a label lock is not told after an open. `refactor-r1.5-fx08b-fix-verify-2026-12-22/README.md`, "Other mutants".
   > - **Between a deleted settlement and the next recompute, a province names the wrong town as its seat**: `WorldGen::get_provinces` hands on `capital_settlement_index`, which still counts in the list from before the deletion (`regen_keep::PlaceRecord::seat_order` knows that list; the engine's own readers use it). Its number, its name and the notes on it are right. Read in the code and seen by `_os_notes_walk_probe.gd`, not looked at on screen. In the shell: `right_dock.gd`, `world_data_window.gd`, `faction_roster_window.gd`, `vault_window.gd`.
   > - **SW-2's rules that no test holds:** rivers and dry craters in the region's test, a dome in the owner's test, the volcano's far half through `LodSnapshot`. `refactor-r1.5-lc32-verify-2026-12-23/README.md` section 11.
+
+## 2026-12-28 (refactor R1.5, gui-small round 2: the phone's tick-box crash and the pressure bar)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small-2026-12-27/`, "Round 2"):
+    > - **A phone's plain tick boxes grow at every change of the phone unit, and can crash the app** (S): `DccWidgets.phone_switch` rescales the icon the box holds NOW, which is the one it scaled last time, so each new unit multiplies it. A probe that re-sizes a 1080 x 2340, density 2.8125 phone to 1280 x 800 and back ended in an out-of-memory crash there. Older than the gui-small lane; `refactor-r1.5-gui-small-2026-12-27/README.md`, "Left".
+    > - **On the phone the Stylus tester's pressure bar lies over the readout column** (S), 56 to 32 units in from the right, under any row long enough to reach it (`shell/stylus_tester.gd::_draw`; read in the code, older than the gui-small lane).
+
+## 2026-12-28 (refactor R1.5: a small stream missing in the 3D view, branch `r1.5-3d-stream`)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-3d-stream-2026-12-28/`):
+    > - **Part of a small stream is missing in the 3D view** at 4 times zoom (seed 483920, desktop, near the highest summit; found 2026-12-28 by `_view3d_quadtree_probe.gd` leg B, there before the bumps went off): the 2D map draws a thin blue line over about 130 pixels that the 3D frame of the same place has not, while other streams are in both. Not diagnosed; at 64 times the two views agree to 0.05 L*. `cartalith-native/docs/evidence/refactor-r1.5-soft-relief-bumps-off-2026-12-27/README.md`, section 2.

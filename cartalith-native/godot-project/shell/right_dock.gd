@@ -1161,7 +1161,7 @@ var _waiting_rows := []   ## Every drawn row's key, as it was drawn (`_row_keys_
 var _waiting_fill_due := false
 var _waiting_landscape := false   ## How the phone was held when the list took its sheet: turned, it takes it again.
 var _waiting_centre := Vector2.INF   ## `_map_centre()` as the last shown place left it.
-var _waiting_held := []   ## `_waiting_back_to`'s entry, the px it came to (-1 on the way there) and the number of entries then.
+var _waiting_held := []   ## `_waiting_back_to`'s or `_hold_waiting_top`'s entry, the px it stands at (-1 on the way there) and the number of entries then.
 var _waiting_coming := {}   ## `import_waiting`'s, until the list is open again: a form left at once passes it on.
 var _waiting_owed := false   ## The last place was shown in 3D: the 2D map has not been moved to it yet.
 var _waiting_moving := false   ## The list's own sheet is being shown afresh, which hides it first: not the list's end.
@@ -1649,7 +1649,6 @@ func open_waiting_list(front := true) -> void:
 		app.phone_show_list_sheet(minf(WAITING_SHEET_DP, app.get_viewport_rect().size.y / app.phone_scale() * WAITING_SHEET_SHARE))
 		_waiting_moving = false
 		_waiting_landscape = app.phone_is_landscape()
-		_size_sheet_head(true)
 	if not _waiting_on:
 		_waiting_on = true
 		_waiting_scroll.scroll_vertical = 0
@@ -1683,7 +1682,6 @@ func close_waiting_list() -> void:
 	elif _panel_chrome():
 		_rebuild()   # its tab leaves the strip
 	if DccTheme.is_phone():
-		_size_sheet_head(false)
 		app.phone_hide_right_sheet()
 
 ## FX-08c. What a list that is open takes along when the shell changes its form (`DccApp._capture_class_state`), `{}` when none
@@ -1796,19 +1794,21 @@ func _ensure_waiting_frame(scroll: Control) -> void:
 	var col := scroll.get_parent()
 	col.add_child(_waiting_frame)
 	col.move_child(_waiting_frame, scroll.get_index() + 1)
+	app.get_tree().root.size_changed.connect(_hold_waiting_top)
 
-## FX-08c, the phone: the sheet's header and ✕ at their 44 dp while the list is open, and as they were afterwards. The shell scales
-## them twice (`DccShell._sheet_close_button` in px, then `phone_fit`), 107 dp at density 2.8, which made the header a third of the
-## list's sheet. The header is every reading's, so its size elsewhere is not this step's to change.
-func _size_sheet_head(for_list: bool) -> void:
-	var head: Control = app.right_dock_title.get_parent()
-	for b in [head] + head.get_children():
-		if b == head or b is Button:
-			if not b.has_meta("size_before"):
-				b.set_meta("size_before", b.custom_minimum_size)
-			b.custom_minimum_size = Vector2.ONE * app.phone_tap(44) if for_list else b.get_meta("size_before")
-			if not for_list:
-				b.remove_meta("size_before")
+## The window is changing size: keeps the entry at the list's top as it was read BEFORE the old form is laid out in the new
+## size. The shell asks the old form only after that (a change of form waits for the size to settle), where the same scroll
+## in px is another entry: the list drifted by two entries at the tablet's first change of form. Godot lays containers out
+## later than this signal, so `_waiting_top()` still reads the old layout here. A scroll of the user's ends the hold.
+func _hold_waiting_top() -> void:
+	if not _waiting_on or _waiting_scroll == null:
+		return
+	var held := [_waiting_top(), -1, _waiting_col.get_child_count()]
+	_waiting_held = held
+	for i in 6:   # as `_waiting_back_to`: the new size takes that long to be laid out, and may clamp the scroll
+		await app.get_tree().process_frame
+	if is_same(_waiting_held, held) and held[1] == -1:
+		held[1] = _waiting_scroll.scroll_vertical
 
 ## The phone's px per dp, for the margins its fit pass does not scale; 1 elsewhere.
 func _waiting_k() -> float:

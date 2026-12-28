@@ -288,12 +288,9 @@ func setup(app: Node) -> void:
 	body.add_child(_heading("CONTENT"))
 	var srow := HBoxContainer.new()
 	srow.add_theme_constant_override("separation", 8)
-	_settle = CheckBox.new()
-	_settle.text = "Settlements"
-	_settle.button_pressed = true
+	_settle = _tick(srow, "Settlements", true)
 	_settle.tooltip_text = "Settlement pins and plans, down to the tier on the right (towns by default)."
 	_settle.toggled.connect(func(on: bool): _tier.disabled = not on or _running)
-	srow.add_child(_settle)
 	_tier = OptionButton.new()
 	_tier.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for t in TIERS:
@@ -306,14 +303,9 @@ func setup(app: Node) -> void:
 	grid.columns = 1 if _phone else 2
 	grid.add_theme_constant_override("h_separation", 16)
 	for l in LAYERS:
-		var cb := CheckBox.new()
-		cb.text = String(l[1])
-		cb.button_pressed = bool(l[2])
+		## Owner, 2026-12-08: the layer list is a touch checklist too; `tick_box` gives its rows 44 on a tablet or a phone.
+		var cb := _tick(grid, String(l[1]), bool(l[2]))
 		cb.tooltip_text = String(l[3])
-		## Owner, 2026-12-08: the layer list is a touch checklist too; 44 px rows on a tablet or a phone.
-		if DccTheme.is_touch():
-			cb.custom_minimum_size.y = 44
-		grid.add_child(cb)
 		_layer_boxes[String(l[0])] = cb
 	body.add_child(grid)
 	_preset_note = _note("")
@@ -377,6 +369,16 @@ func setup(app: Node) -> void:
 	visibility_changed.connect(func():
 		if not visible and _running and _runner != null:
 			_runner.cancel())
+
+## `DccWidgets.tick_box`'s drawn box (Godot's own unticked one is 1.8 to 1 on this window's ground, measured
+## 2026-12-27) with the theme's padding and focus ring and Tab reach, as the plain box it replaces: this list is not
+## tightened by the change.
+func _tick(parent: Control, text: String, on: bool) -> CheckBox:
+	var cb := DccWidgets.tick_box(parent, text, on)
+	cb.focus_mode = Control.FOCUS_ALL
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		cb.remove_theme_stylebox_override(state)
+	return cb
 
 ## A small tracked section heading, the shell's §-header style.
 func _heading(text: String) -> Label:

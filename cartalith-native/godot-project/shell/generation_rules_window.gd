@@ -83,7 +83,7 @@ var _active_preset := ""      ## "" once a slider/table diverges from every pres
 
 ## Containers refilled by the `_rebuild_*` functions: preset chips, the three
 ## read-only parameter tables (street / parcels / settlement).
-var _presets_row: Container   ## an `HBoxContainer`, or on the phone an `HFlowContainer` (see `_build`)
+var _presets_row: Container   ## an `HFlowContainer` (see `_build`)
 ## Container for the street-rules table, created in `_build_tables_pane` and refilled by
 ## `_rebuild_tables`.
 var _street_body: VBoxContainer
@@ -279,17 +279,12 @@ func _build() -> void:
 	DccWidgets.note(outer, "These rules shape the town plans of the whole world. A settlement can have its own rules in " +
 		"the City Viewer ▸ Town plan. Move a slider to see which settings follow it.")
 
-	## The phone wraps the preset chips and Reset: in one row they ran past the right edge of a 384-412 unit phone from
-	## Medina on (measured 2026-11-30, `tools/phscale_audit_drive.gd`); IA-3 put this
-	## window on the phone's MENU (Records ▸ Generation rules…), where it had been reachable only from the Place editor.
-	if _phone:
-		var flow := HFlowContainer.new()
-		flow.add_theme_constant_override("h_separation", 4)
-		flow.add_theme_constant_override("v_separation", 4)
-		_presets_row = flow
-	else:
-		_presets_row = HBoxContainer.new()
-		_presets_row.add_theme_constant_override("separation", 4)
+	## The preset chips and Reset wrap on every form: a single row is the widest thing in the window, 1 047 units at 150 %
+	## text in the 980 unit window (Close off the edge, 2026-12-22), and ran past a 384-412 unit phone from Medina on
+	## (measured 2026-11-30, `tools/phscale_audit_drive.gd`).
+	_presets_row = HFlowContainer.new()
+	_presets_row.add_theme_constant_override("h_separation", 4)
+	_presets_row.add_theme_constant_override("v_separation", 4)
 	var presets_pad := MarginContainer.new()
 	presets_pad.add_theme_constant_override("margin_left", 12)
 	presets_pad.add_theme_constant_override("margin_right", 12)
@@ -482,8 +477,10 @@ func _build_tables_pane() -> Control:
 	_parcels_body.add_theme_constant_override("separation", 2)
 	body.add_child(_parcels_body)
 
-	var settlement_head := HBoxContainer.new()
-	settlement_head.add_theme_constant_override("separation", 10)
+	## Wraps: side by side these two were the widest thing in the tables' column (408 units at 100 % text), which made
+	## the window 7 to 19 units too narrow at its minimum size.
+	var settlement_head := HFlowContainer.new()
+	settlement_head.add_theme_constant_override("h_separation", 10)
 	settlement_head.add_child(DccTheme.mono_label(
 		"SETTLEMENT · WALL GENERATIONS", "text_ghost", DccTheme.FS_TINY, 2))
 	settlement_head.add_child(DccTheme.mono_label("5 · READ BY GROW · NO EDITOR", "text_ghost", DccTheme.FS_TINY))
