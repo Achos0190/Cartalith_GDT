@@ -80,7 +80,7 @@ All 40 cells on `333c074c3` (dll `af5b50d6712f`), one window lock each: every pr
 **39 cells pass, one is red for the reason X1 names**: `func_shape desktop`, whose pinned table still has the eight lines of the four removed functions. That is its whole difference, and the run's table equals the renewed
 `records/func_shape.tsv`. So the frame gate's exit is 1, not 0, until that file is pinned again.
 
-In 15 cells the gate reports pixels and does not judge them (RR-2's list); their probes' checks passed. They show no change by X1, and they are no proof of its absence either.
+In 15 cells the gate reports pixels and does not judge them (RR-2's list); their probes' checks passed. Some differ outside the mask, up to 283,092 pixels a cell (`regenflow_shots phone`). RR-2's own runs of one build differ in the same cells; the differences were not traced one by one, so these cells prove nothing about X1.
 
 **The shared reference `C:/cw/rr_ref/gui` was overwritten during this run** (21:50, 16 cells, by another lane; recorded from `f057cf090`, `C:/cw/rr2/copy2`). It passed `gui_ref.py verify` at the start (533 files, 0 wrong) and has 242 wrong now.
 Against what lies there now, five cells are red: `func_shape` and also `factionhub tablet` and `llmpanel` on all three forms. Those four are the new recording's: the result above is against the original, put together again
