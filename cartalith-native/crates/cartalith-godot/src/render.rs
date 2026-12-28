@@ -4171,18 +4171,6 @@ pub(crate) fn smooth_sea_h(src: &[f32], gw: usize, gh: usize, world: bool) -> Ve
     a
 }
 
-/// Separable box blur at `rad`, one pass (`smooth_sea_h` does two at a
-/// fixed radius; AO wants a single pass at each of two radii instead).
-/// Panics on a field of another length than the grid, as that one does.
-fn blur_once(src: &[f32], gw: usize, gh: usize, rad: i64, world: bool) -> Vec<f32> {
-    assert_eq!(src.len(), gw * gh, "blur_once: the field is not the {gw} x {gh} grid");
-    let mut b = vec![0f32; src.len()];
-    let mut out = vec![0f32; src.len()];
-    cartalith_terrain::box_h(src, &mut b, gw, gh, rad, world);
-    cartalith_terrain::box_v(&b, &mut out, gw, gh, rad);
-    out
-}
-
 /// Box radius of each [`relief_lowpass`] pass, in cells. **A labelled
 /// judgement from a measurement** (`tests/render_it/hatch_shade_diag.rs`, seed 483920
 /// ROI luminance high-pass RMS, baseline 1.586e-2): radius 1 x 1 pass gave
@@ -4197,8 +4185,8 @@ pub(crate) const RELIEF_LOWPASS_PASSES: usize = 2;
 
 /// The lightly low-passed height that [`TerrainAppearance::relief_lowpass`]
 /// feeds to curvature and occlusion: [`RELIEF_LOWPASS_PASSES`] separable box
-/// passes of [`RELIEF_LOWPASS_RADIUS`] through [`blur_once`] (the helper AO
-/// already uses, so there is one box blur in this file). X wraps in world
+/// passes of [`RELIEF_LOWPASS_RADIUS`] through [`cartalith_terrain::blur_once`]
+/// (the helper AO already uses, so there is one box blur). X wraps in world
 /// mode, as everywhere else here.
 ///
 /// Must never reach anything that classifies water or reads the world's
@@ -4207,7 +4195,7 @@ pub(crate) const RELIEF_LOWPASS_PASSES: usize = 2;
 pub(crate) fn relief_lowpass(field: &[f32], gw: usize, gh: usize, world: bool) -> Vec<f32> {
     let mut f = field.to_vec();
     for _ in 0..RELIEF_LOWPASS_PASSES {
-        f = blur_once(&f, gw, gh, RELIEF_LOWPASS_RADIUS, world);
+        f = cartalith_terrain::blur_once(&f, gw, gh, RELIEF_LOWPASS_RADIUS, world);
     }
     f
 }
@@ -4248,8 +4236,8 @@ pub(crate) fn build_ao(field: &[f32], gw: usize, gh: usize, sea_level: f64, worl
     // speckle on flat ground — "random texture noise", on §30's anti-list.
     // Caught by a 3x zoom of the real A/B dump, not by reading the code.
     let r_fine = (r_broad / 3).max(2);
-    let b_broad = blur_once(field, gw, gh, r_broad, world);
-    let b_fine = blur_once(field, gw, gh, r_fine, world);
+    let b_broad = cartalith_terrain::blur_once(field, gw, gh, r_broad, world);
+    let b_fine = cartalith_terrain::blur_once(field, gw, gh, r_fine, world);
 
     // RMS of each scale's cavity signal, over land only — sea cells would
     // otherwise dominate the statistics with bathymetry that never gets
@@ -4522,7 +4510,7 @@ pub(crate) fn build_hydro_wetness(flow: Option<&[f32]>, gw: usize, gh: usize, wo
 
     let rad = ((gw as f64 * a.hydro_wet_radius_frac).round() as i64).max(1);
     let gain = (2 * rad + 1) as f32;
-    let mut out = blur_once(&gate, gw, gh, rad, world);
+    let mut out = cartalith_terrain::blur_once(&gate, gw, gh, rad, world);
     for v in out.iter_mut() {
         *v = (*v * gain).clamp(0.0, 1.0);
     }
@@ -10082,7 +10070,8 @@ pub fn local_contrast_rows<'a>(a: &'a TerrainAppearance, rgb: &[u8], gw: usize, 
     // remaining cost in the appearance pipeline once `cell_color` went
     // parallel (milestone 6's own cost table).
     let r_inner = (rad / 8).max(2);
-    let (fine, blurred) = rayon::join(|| blur_once(&luma, gw, rows, r_inner, world), || blur_once(&luma, gw, rows, rad, world));
+    let (fine, blurred) =
+        rayon::join(|| cartalith_terrain::blur_once(&luma, gw, rows, r_inner, world), || cartalith_terrain::blur_once(&luma, gw, rows, rad, world));
 
     let knee = a.local_contrast_knee.max(1e-3);
     Some(LocalContrast { a, fine, blurred, inv_knee2: 1.0 / (knee * knee) })
@@ -12884,7 +12873,7 @@ pub fn build_glacier_potential_rows(
         let km2 = flow[i] as f64 * cell_km2;
         *v = smoothstep(GLACIER_CIRQUE_KM2, GLACIER_TONGUE_KM2, km2) as f32;
     });
-    if GLACIER_BLUR_CELLS > 0 { blur_once(&p, gw, gh, GLACIER_BLUR_CELLS, world) } else { p }
+    if GLACIER_BLUR_CELLS > 0 { cartalith_terrain::blur_once(&p, gw, gh, GLACIER_BLUR_CELLS, world) } else { p }
 }
 
 /// LOD-D4 stage 2 — the **lapse relation** a tile needs to give its own
@@ -13347,7 +13336,10 @@ impl<'a> TileFields<'a> {
                 });
                 let rad = ((gw as f64 * a.local_contrast_radius_frac).round() as i64).max(3).min((gh as i64 / 4).max(3));
                 let r_inner = (rad / 8).max(2);
-                let (fine, blurred) = rayon::join(|| blur_once(&luma, gw, gh, r_inner, ctx.world), || blur_once(&luma, gw, gh, rad, ctx.world));
+                let (fine, blurred) = rayon::join(
+                    || cartalith_terrain::blur_once(&luma, gw, gh, r_inner, ctx.world),
+                    || cartalith_terrain::blur_once(&luma, gw, gh, rad, ctx.world),
+                );
                 let mut d = vec![0f32; n];
                 d.par_iter_mut().enumerate().for_each(|(i, v)| *v = (fine[i] as f64 - blurred[i] as f64) as f32);
                 d

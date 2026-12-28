@@ -5233,10 +5233,19 @@ pub fn build_orogeny_field(polylines: &[BoundaryPolyline], stress: &[f32], crust
 /// a small blur (radius proportional to `blur_r`) rounds them off.
 pub fn smooth_orogeny(u: &[f32], w: usize, h: usize, blur_r: f64, wrap: bool) -> Vec<f32> {
     let r = (js_round((if blur_r == 0.0 { 18.0 } else { blur_r }) * 0.16) as i64).max(1);
-    let mut tmp = vec![0f32; w * h];
-    let mut out = u.to_vec();
-    box_h(&out, &mut tmp, w, h, r, wrap);
-    box_v(&tmp, &mut out, w, h, r);
+    blur_once(u, w, h, r, wrap)
+}
+
+/// One pass of the separable box blur at radius `r`: [`box_h`], then [`box_v`], into a new field. [`smooth_orogeny`]'s
+/// whole body, and the map renderer's blur for occlusion, wetness, glaciers and local contrast.
+///
+/// Must never be given a field of another length than the grid: a longer one would be blurred in part, so it panics.
+pub fn blur_once(src: &[f32], w: usize, h: usize, r: i64, wrap: bool) -> Vec<f32> {
+    assert_eq!(src.len(), w * h, "blur_once: the field is not the {w} x {h} grid");
+    let mut b = vec![0f32; src.len()];
+    let mut out = vec![0f32; src.len()];
+    box_h(src, &mut b, w, h, r, wrap);
+    box_v(&b, &mut out, w, h, r);
     out
 }
 
@@ -6416,6 +6425,26 @@ mod blur_tests {
                     box_v(src, &mut a, w, h, r);
                     old_render_box_v(src, &mut b, w, h, r);
                     assert!(same(&a, &b), "box_v differs at {w}x{h} r {r}");
+                }
+            }
+        }
+    }
+
+    /// Protects: [`smooth_orogeny`] through [`blur_once`] gives the bits of its own two passes until step X1 of
+    /// `REFACTOR_PLAN.md` (they started from a copy of the field, not from zeros), wrapped and not, at the default
+    /// radius (`blur_r` 0), a radius of one cell and a wide one. 66 cases.
+    #[test]
+    fn the_one_pass_blur_is_the_orogeny_smoothing_it_replaced() {
+        for (si, &(w, h)) in SHAPES.iter().enumerate() {
+            let u = field(w, h, 0x0E0_6E00 + si as u64);
+            for blur_r in [0.0f64, 1.0, 60.0] {
+                for wrap in [false, true] {
+                    let r = (js_round((if blur_r == 0.0 { 18.0 } else { blur_r }) * 0.16) as i64).max(1);
+                    let mut tmp = vec![0f32; w * h];
+                    let mut out = u.to_vec();
+                    box_h(&out, &mut tmp, w, h, r, wrap);
+                    box_v(&tmp, &mut out, w, h, r);
+                    assert!(same_bits(&smooth_orogeny(&u, w, h, blur_r, wrap), &out), "smooth_orogeny differs at {w}x{h} r {blur_r} wrap {wrap}");
                 }
             }
         }
