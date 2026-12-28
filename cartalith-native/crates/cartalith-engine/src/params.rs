@@ -647,6 +647,38 @@ pub fn defaults() -> WorldParams {
     p
 }
 
+/// `p` with the four call-argument fields of a generation filled in -- the body
+/// `WorldGen::call_params` always had, lifted out so the New World preview
+/// ([`preview_world_params`]) fills them **the same way** without a `WorldGen`.
+/// `width_km <= 0` becomes 800 km, as it always has for `generate()`; changing
+/// that here changes it for both.
+pub fn with_call_args(mut p: WorldParams, seed: i32, width_km: f64, gw: usize, gh: usize) -> WorldParams {
+    p.gw = gw;
+    p.gh = gh;
+    p.tect.seed = seed;
+    p.map_width_km = if width_km > 0.0 { width_km } else { 800.0 };
+    p
+}
+
+/// `gridH(gw)` (reference HTML line 5049): the reference app's own grid
+/// height for a chosen working resolution — `round(gw * 0.5)` in world mode
+/// (2:1 equirectangular) and `round(gw * 0.64)` in region mode (a 1.5625:1
+/// frame). **The reference's maps are never square**; this port's square
+/// default came from `generate()`'s single `resolution` argument, not from
+/// anything the reference does.
+///
+/// Exposed so a setup dialog gets it from the engine side rather than
+/// hardcoding `0.64` a second time in GDScript (`ARCHITECTURE.md`: "Godot
+/// computes nothing beyond layout").
+///
+/// One deliberate deviation from the reference: floored at 4, matching
+/// `generate_sized`'s own minimum, so this can never hand back a grid the
+/// generator would then clamp behind the caller's back.
+pub fn reference_grid_h(gw: usize, world: bool) -> usize {
+    let k = if world { 0.5 } else { 0.64 };
+    ((gw as f64 * k).round() as usize).max(4)
+}
+
 /// **Internal switches: no user control anywhere** (owner, Ruling IB, 2026-11-28: "On should be the default and not
 /// have a visible switch"). Each keeps its [`PARAMS`] row, so a save records the key and an older save loads it off
 /// ([`LOADS_WHEN_ABSENT`], `DECISIONS.md` section 7p), but no surface offers it: `get_param_info` marks it

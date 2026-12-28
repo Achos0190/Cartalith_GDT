@@ -11,7 +11,7 @@
 //! on `gdext`."
 
 use cartalith_jsmath::js_hypot;
-use cartalith_engine::params;
+use cartalith_engine::params::{self, reference_grid_h, with_call_args};
 use cartalith_engine::staleness::{pipeline_stage_graph, recompute_stale, PipelineStage};
 use cartalith_engine::{generate_terrain, WorldParams, WorldStructureParams};
 use godot::classes::image::Format;
@@ -9628,41 +9628,9 @@ impl WorldGen {
     }
 }
 
-/// `gridH(gw)` (reference HTML line 5049): the reference app's own grid
-/// height for a chosen working resolution — `round(gw * 0.5)` in world mode
-/// (2:1 equirectangular) and `round(gw * 0.64)` in region mode (a 1.5625:1
-/// frame). **The reference's maps are never square**; this port's square
-/// default came from `generate()`'s single `resolution` argument, not from
-/// anything the reference does.
-///
-/// Exposed so a setup dialog gets it from the engine side rather than
-/// hardcoding `0.64` a second time in GDScript (`ARCHITECTURE.md`: "Godot
-/// computes nothing beyond layout").
-///
-/// One deliberate deviation from the reference: floored at 4, matching
-/// `generate_sized`'s own minimum, so this can never hand back a grid the
-/// generator would then clamp behind the caller's back.
-fn reference_grid_h(gw: usize, world: bool) -> usize {
-    let k = if world { 0.5 } else { 0.64 };
-    ((gw as f64 * k).round() as usize).max(4)
-}
-
 /// The volcano the Sample panel names at cell `(x, y)`: on a planet both halves of one over the date line (LC-32).
 fn volcano_under<'a>(table: &'a [cartalith_terrain::PlacedEdifice], marks: &[f32], world: bool, gw: usize, x: f64, y: f64) -> Option<cartalith_terrain::volcano_attr::VolcanoHit<'a>> {
     cartalith_terrain::volcano_attr::owner_of(table, x, y, world.then_some((marks, gw)))
-}
-
-/// `p` with the four call-argument fields of a generation filled in -- the body
-/// `WorldGen::call_params` always had, lifted out so the New World preview
-/// ([`preview_world_params`]) fills them **the same way** without a `WorldGen`.
-/// `width_km <= 0` becomes 800 km, as it always has for `generate()`; changing
-/// that here changes it for both.
-fn with_call_args(mut p: WorldParams, seed: i32, width_km: f64, gw: usize, gh: usize) -> WorldParams {
-    p.gw = gw;
-    p.gh = gh;
-    p.tect.seed = seed;
-    p.map_width_km = if width_km > 0.0 { width_km } else { 800.0 };
-    p
 }
 
 /// One value of `preview_land_mask`'s parameter `Dictionary`, as Godot typed

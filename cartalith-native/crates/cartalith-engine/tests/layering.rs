@@ -1107,7 +1107,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +54: R1.5 C-12 and C-13: the towns' rule at craters (`barred_sites`, `hamlet_ground` and their calls, 33), the volcano table the screen draws with as a
     // function a test can call (`WorldSource`, 14), its two test modules (4), and the currents and tides over a settled sea floor (`WorldState::sea_floor_settled`, 3).
     // + 2: R1.5 test holes (2026-12-27), the `mod seam_wiring_civ_tests` lines.
-    ("lib.rs", 8851),
+    // 8851 - 51: R2 T1 and T1-b, `mod params`, `with_call_args` and `reference_grid_h` to the engine.
+    ("lib.rs", 8800),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
