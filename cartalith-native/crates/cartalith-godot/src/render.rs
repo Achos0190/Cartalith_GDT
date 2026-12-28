@@ -4140,69 +4140,15 @@ fn ramp3(p: &[Rgb; 3], t: f64) -> Rgb {
     if t < 0.5 { mix(p[0], p[1], t / 0.5) } else { mix(p[1], p[2], (t - 0.5) / 0.5) }
 }
 
-// Milestone 6: row-parallel. Each row runs its own independent sliding-window
-// accumulator over its own `w` source values and writes its own `w`
-// destination values, so the split reassociates nothing -- this stays
-// bit-identical, which matters because `smooth_sea_h` (and therefore every
-// ocean pixel on the JS-parity path) goes through here.
-/// `boxH`/`boxV` (reference HTML lines 2511-2512) — separable box blur,
-/// sliding-window accumulator. `f32` storage throughout (`dst` writes),
-/// matching JS's `Float32Array` truncate-on-every-store semantics
-/// (`cartalith-rust-conventions`).
-/// One horizontal box-blur pass of radius `r`: each `dst` cell is the mean of the `2r + 1`
-/// `src` cells centred on it; `wrap` wraps the row (world mode), else the ends clamp.
-fn box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {
-    let norm = 1.0 / (2 * r + 1) as f64;
-    dst[..w * h].par_chunks_mut(w).enumerate().for_each(|(y, drow)| {
-        let row = y * w;
-        let mut acc = 0.0f64;
-        let idx = |k: i64| -> usize {
-            if wrap {
-                (((k % w as i64) + w as i64) % w as i64) as usize
-            } else {
-                k.clamp(0, w as i64 - 1) as usize
-            }
-        };
-        for k in -r..=r {
-            acc += src[row + idx(k)] as f64;
-        }
-        for (x, d) in drow.iter_mut().enumerate() {
-            *d = (acc * norm) as f32;
-            let o = idx(x as i64 - r);
-            let i = idx(x as i64 + r + 1);
-            acc += src[row + i] as f64 - src[row + o] as f64;
-        }
-    });
-}
-
-// Deliberately **not** parallelized, unlike `box_h`: this pass walks columns,
-// so each task would need `&mut` to a disjoint *stride* of every row, which
-// rayon cannot express over a flat buffer without `unsafe`. The honest trade
-// is that half of each separable blur is parallel and half is not; the
-// alternative (blur-transpose-blur-transpose) would double the memory traffic
-// and touch `smooth_sea_h`, which is on the JS-parity path. Revisit only if a
-// profile says the serial half still dominates.
-/// The vertical pass: same window as [`box_h`], rows clamp at the top and bottom (poles
-/// never wrap), serial -- see the note above.
-fn box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
-    let norm = 1.0 / (2 * r + 1) as f64;
-    let clamp_y = |k: i64| -> usize { k.clamp(0, h as i64 - 1) as usize };
-    for x in 0..w {
-        let mut acc = 0.0f64;
-        for k in -r..=r {
-            acc += src[clamp_y(k) * w + x] as f64;
-        }
-        for y in 0..h {
-            dst[y * w + x] = (acc * norm) as f32;
-            let o = clamp_y(y as i64 - r);
-            let i = clamp_y(y as i64 + r + 1);
-            acc += src[i * w + x] as f64 - src[o * w + x] as f64;
-        }
-    }
-}
-
 /// `smoothSeaH` (7966-7970) — two separable box passes, radius ∝
 /// resolution, flatten the bathymetry into broad shelf/deep/abyss zones.
+/// The passes are the reference's `boxH`/`boxV` (2511-2512), shared with the
+/// generation ([`cartalith_terrain::box_h`]): bit-identical however rayon
+/// splits them, which matters because every ocean pixel on the JS-parity
+/// path goes through here.
+///
+/// Must never be given a field of another length than the grid: a longer one
+/// would be blurred in part, so it panics.
 ///
 /// `pub(crate)` rather than private (`SCULPT_LIVE_SCOPE.md` milestone L0):
 /// the L0 timing harness (`tests/render_it/sculpt_live_l0_bench.rs`) needs to call
@@ -4214,23 +4160,26 @@ fn box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
 /// `pub(crate)` is already as narrow as `pub` would be to any real
 /// consumer), no behaviour differs, `golden_parity_render.rs` is untouched.
 pub(crate) fn smooth_sea_h(src: &[f32], gw: usize, gh: usize, world: bool) -> Vec<f32> {
+    assert_eq!(src.len(), gw * gh, "smooth_sea_h: the field is not the {gw} x {gh} grid");
     let rad = ((gw as f64 / 200.0).round() as i64).max(1);
     let mut a = src.to_vec();
     let mut b = vec![0f32; src.len()];
     for _ in 0..2 {
-        box_h(&a, &mut b, gw, gh, rad, world);
-        box_v(&b, &mut a, gw, gh, rad);
+        cartalith_terrain::box_h(&a, &mut b, gw, gh, rad, world);
+        cartalith_terrain::box_v(&b, &mut a, gw, gh, rad);
     }
     a
 }
 
 /// Separable box blur at `rad`, one pass (`smooth_sea_h` does two at a
 /// fixed radius; AO wants a single pass at each of two radii instead).
+/// Panics on a field of another length than the grid, as that one does.
 fn blur_once(src: &[f32], gw: usize, gh: usize, rad: i64, world: bool) -> Vec<f32> {
+    assert_eq!(src.len(), gw * gh, "blur_once: the field is not the {gw} x {gh} grid");
     let mut b = vec![0f32; src.len()];
     let mut out = vec![0f32; src.len()];
-    box_h(src, &mut b, gw, gh, rad, world);
-    box_v(&b, &mut out, gw, gh, rad);
+    cartalith_terrain::box_h(src, &mut b, gw, gh, rad, world);
+    cartalith_terrain::box_v(&b, &mut out, gw, gh, rad);
     out
 }
 
@@ -10128,8 +10077,8 @@ pub fn local_contrast_rows<'a>(a: &'a TerrainAppearance, rgb: &[u8], gw: usize, 
     // `build_ao`'s `r_fine` floor: coherent noise at a couple of cells is
     // indistinguishable from speckle, so no stage may key off it.
     // The two blurs read the same buffer and write their own, so they are
-    // independent whole passes -- worth a `join` on top of `box_h`'s own
-    // row-parallelism, since this stage measured as the largest single
+    // independent whole passes -- worth a `join` on top of the box passes'
+    // own parallelism, since this stage measured as the largest single
     // remaining cost in the appearance pipeline once `cell_color` went
     // parallel (milestone 6's own cost table).
     let r_inner = (rad / 8).max(2);

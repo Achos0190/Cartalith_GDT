@@ -711,7 +711,7 @@ pub fn assign_plates(
 }
 
 /// `boxH()` (reference HTML line 2511): horizontal sliding-window box
-/// blur. The running sum (`acc`) stays `f64` throughout — matching JS,
+/// blur, for this crate's stages and for the map renderer. The running sum (`acc`) stays `f64` throughout — matching JS,
 /// where `acc` is a plain number even though it sums `Float32Array`
 /// reads — and is only rounded to `f32` at the point of writing `dst`.
 ///
@@ -722,7 +722,7 @@ pub fn assign_plates(
 /// are untouched; `blur_tests::box_h_matches_the_division_form` holds it to
 /// the old expression. Must never change which cell is read, only how the
 /// index is computed.
-fn box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {
+pub fn box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {
     debug_assert_eq!(src.len(), w * h);
     debug_assert_eq!(dst.len(), w * h);
     let norm = 1.0 / (2.0 * r as f64 + 1.0);
@@ -798,7 +798,7 @@ fn box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {
 ///
 /// Must never mix lanes (a shared accumulator would reorder the additions),
 /// and must handle a last block narrower than [`BOX_V_BLOCK`] (`bw`).
-fn box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
+pub fn box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
     let norm = 1.0 / (2.0 * r as f64 + 1.0);
     let hi = h as i64;
     let nb = w.div_ceil(BOX_V_BLOCK);
@@ -6297,6 +6297,80 @@ mod blur_tests {
                     box_h(&src, &mut a, w, h, r, wrap);
                     box_h_reference(&src, &mut b, w, r, wrap);
                     assert!(same_bits(&a, &b), "box_h differs at {w}x{h} r {r} wrap {wrap}");
+                }
+            }
+        }
+    }
+
+    /// The map renderer's own `box_h` (`cartalith-godot`'s `render.rs`) until step X1 of `REFACTOR_PLAN.md`, kept
+    /// test-only as the oracle, its rows in turn instead of in parallel. It must never be changed to follow the
+    /// shared one.
+    fn old_render_box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {
+        let norm = 1.0 / (2 * r + 1) as f64;
+        dst[..w * h].chunks_mut(w).enumerate().for_each(|(y, drow)| {
+            let row = y * w;
+            let mut acc = 0.0f64;
+            let idx = |k: i64| -> usize {
+                if wrap {
+                    (((k % w as i64) + w as i64) % w as i64) as usize
+                } else {
+                    k.clamp(0, w as i64 - 1) as usize
+                }
+            };
+            for k in -r..=r {
+                acc += src[row + idx(k)] as f64;
+            }
+            for (x, d) in drow.iter_mut().enumerate() {
+                *d = (acc * norm) as f32;
+                let o = idx(x as i64 - r);
+                let i = idx(x as i64 + r + 1);
+                acc += src[row + i] as f64 - src[row + o] as f64;
+            }
+        });
+    }
+
+    /// The map renderer's own `box_v` until step X1, serial as it was; as [`old_render_box_h`].
+    fn old_render_box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
+        let norm = 1.0 / (2 * r + 1) as f64;
+        let clamp_y = |k: i64| -> usize { k.clamp(0, h as i64 - 1) as usize };
+        for x in 0..w {
+            let mut acc = 0.0f64;
+            for k in -r..=r {
+                acc += src[clamp_y(k) * w + x] as f64;
+            }
+            for y in 0..h {
+                dst[y * w + x] = (acc * norm) as f32;
+                let o = clamp_y(y as i64 - r);
+                let i = clamp_y(y as i64 + r + 1);
+                acc += src[i * w + x] as f64 - src[o * w + x] as f64;
+            }
+        }
+    }
+
+    /// Protects: [`box_h`] and [`box_v`] give the map renderer the bits of the two it had, on every shape, at radii
+    /// from one cell to wider than the grid, wrapped and not, on a field of numbers and on one that also holds `-0.0`,
+    /// NaN and both infinities (there "equal" is NaN in both). 55 shapes and radii.
+    #[test]
+    fn the_shared_box_passes_are_the_renderers() {
+        let same = |a: &[f32], b: &[f32]| a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits() || (x.is_nan() && y.is_nan()));
+        for (si, &(w, h)) in SHAPES.iter().enumerate() {
+            let plain = field(w, h, 0x5EA_0000 + si as u64);
+            let mut odd = plain.clone();
+            odd[w * h / 3] = f32::NAN;
+            odd[w * h / 2] = f32::INFINITY;
+            odd[w * h - 1] = f32::NEG_INFINITY;
+            odd[0] = -0.0;
+            for r in [1i64, 2, 8, 20, 70] {
+                for src in [&plain, &odd] {
+                    let (mut a, mut b) = (vec![7f32; w * h], vec![9f32; w * h]);
+                    for wrap in [false, true] {
+                        box_h(src, &mut a, w, h, r, wrap);
+                        old_render_box_h(src, &mut b, w, h, r, wrap);
+                        assert!(same(&a, &b), "box_h differs at {w}x{h} r {r} wrap {wrap}");
+                    }
+                    box_v(src, &mut a, w, h, r);
+                    old_render_box_v(src, &mut b, w, h, r);
+                    assert!(same(&a, &b), "box_v differs at {w}x{h} r {r}");
                 }
             }
         }

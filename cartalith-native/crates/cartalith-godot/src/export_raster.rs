@@ -153,7 +153,9 @@ const TILE_SIZE: usize = 1024;
 /// and `out` for `box_v`'s, both live until it returns — and
 /// `apply_local_contrast` runs two of them inside one `rayon::join`, which may
 /// execute them concurrently. So the true worst case is 3 (the RGB8 raster) +
-/// 4 (`luma`) + 16 (two blurs × two `f32` buffers) = 23.
+/// 4 (`luma`) + 16 (two blurs × two `f32` buffers) = 23. `box_v`'s own scratch
+/// is not in the sum: it is one band of rows, whatever the raster's height
+/// (`cartalith_terrain::box_v`; 2 MiB at 8192 wide).
 ///
 /// **Measured independently rather than asserted against itself.** Peak
 /// resident set, polled by the host across single-export runs of
