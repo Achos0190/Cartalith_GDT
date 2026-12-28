@@ -1,0 +1,31 @@
+LMGLYPH ok    S1 positive control: same kind is far closer than a different kind
+LMGLYPH ok    S2 waterfall vs cave (same class) draw DIFFERENT marks
+LMGLYPH ok    S3 shrine vs no-glyph kind (both local) differ
+LMGLYPH ok    S4 pictogram kinds put ink inside the pin head
+LMGLYPH ok    S5 a kind with no pictogram falls back to the round dot (unmapped, ink inside)  -- inner=26
+ERROR: Couldn't open directory at path "C:/cw/rr_scratch/lmglyph_desktop/appdata/Godot/app_userdata/Cartalith gate/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5833)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2998)
+LMGLYPH ok    L0 landmarks placed and handed to the overlay  -- bridge=455 overlay=455
+LMGLYPH ok    L1 found an uncontested landmark to click
+LMGLYPH ok    L2 landmark_selected carried index 0  -- [[{ "id": 1, "kind": "peak", "class": "regional", "x": 761, "y": 86, "elevation": 5812.87225780206, "score": 0.73032837539911, "importance": 0.57895641197683, "causal": ["a local summit — no ground within reach is higher", "prominence 8 359 m", "stands 4 347 m above its surroundings", "5 813 m above sea level", "overlooks settlements and roads within 40 km, at observer weight 1.0", "Peak"] }, 0]]
+LMGLYPH ok    L3 settlement_selected said null for the same click
+LMGLYPH ok    L4 right dock is in the Landmark context  -- context=landmark
+LMGLYPH ok    L5 dock shows every field of bridge.landmarks()[0] (11 strings)  -- missing=[]
+LMGLYPH ok    L5b causal chain non-empty in this real world  -- n=6
+LMGLYPH ok    L6 found a clickable settlement
+LMGLYPH ok    L7 settlement click selects that settlement
+LMGLYPH ok    L8 ... and no landmark
+LMGLYPH ok    L9 dock is in the Settlement context
+LMGLYPH ok    L10 empty-map click: settlement null, landmark null
+LMGLYPH ok    L11 dock left the Landmark/Settlement context (Sample or a river pick)  -- context=river
+LMGLYPH ok    L12 pointing at the settlement's centre picks the settlement
+LMGLYPH ok    L13 pointing at the landmark's centre picks the landmark
+LMGLYPH ---- PASS ----

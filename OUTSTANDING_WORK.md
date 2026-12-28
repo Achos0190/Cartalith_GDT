@@ -19,21 +19,17 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
    - **No world change is left:** the last ones are in (Ruling LC items 67 to 73).
    - **After it, and not before: RR and R2** (owner, Ruling LC item 50), beginning with the baselines (the proof tools P-1 to P-3 are in). The order is in the plan, §3.4 and §3.5; a builder brief for each of RR and the first ten R2 steps is in `cartalith-native/docs/evidence/refactor-rr-prep-2026-12-27/`.
    - **Builds for Windows and Android** (Ruling LC item 48), from the second go-live. `STATUS.md`'s Build line says what a build holds; nothing in this file does.
-   - **R2-0:** G0-k: the shell cells of GT-frame (closes with RR-2's reference set) and a quiet GT-time record.
+   - **R2-0:** G0-k: a quiet GT-time record.
    - **R1.5 C:** FX-15b' (the overlay adjustments through Rust; its row has three notes).
    - **R1.5 D:** nothing more. Should a world change come after all: each world-mover is shown to the owner first (**OG-10**); one with no switch waits on its own branch, unmerged, until then. A ruled bar that fails is **OG-5**; time over the limit is **OG-7**. A change in settlements is accepted once its cause is traced to the terrain (Ruling LC item 30).
-   - **RR:** the proof tools P-1 to P-3 are in. Every baseline once (RR-1 to RR-3), then **RR-4**, our own standard instead of the HTML's (needs T1), and **RR-5**, the HTML path goes, with 18 generation-only switches and `geology_model` (Rulings LE and LC item 50).
+   - **RR:** the proof tools P-1 to P-3 are in. Every baseline once (RR-1 and RR-3; RR-2's GUI records are made, branch `rr2-records`), then **RR-4**, our own standard instead of the HTML's (needs T1), and **RR-5**, the HTML path goes, with 18 generation-only switches and `geology_model` (Rulings LE and LC item 50).
    - **R2** (Fable review 2 at its midpoint; T5 the safe way, its full design last, T5-2), **R3**, **R4** (Fable review 3).
    - **Checks still owed**, each with the step that closes it:
-      - lane C's fix round (the `#[func]` shape list) had no second verifier: closes when G0-k reruns GT-func;
       - P-2 and P-3's last commit (GT-export and GT-lod gain delta fans, the grid raster, an acid lake and a planet; `run_probe.py` asks the library's tree) had no independent check: closes with RR-1's record runs;
       - **what GT-export and GT-lod still do not see:** an asset pack, painted cells, colour paint, forced lakes; their rivers are hand-built runs, not the traced network. A step that moves that wiring needs its own proof (T3-0's row names one for the export composition);
       - `gate_check.py` without `run` judges a log's age by file time and does not read the commit in its header (it says so);
-      - lane D's fix round (the frame gate and its INFO cells) had no second verifier: closes when G0-k reruns GT-frame;
-      - the FX-12 triage and its probe repairs had no independent check (the builder's two green passes and 22 mutants stand): closes with RR-2's records;
       - FX-04's exclusion list was never seen in an export: closes with a listing of the Windows `.pck`, at the first export after builds resume (owner's call; Ruling LC item 10).
       - P-1's last blind spots, none of which hits anything in the tree today (`refactor-p1-2026-12-28/README.md`): a moved test that returns early when a relative file is missing (compare the run's output, not its count); an outside trait that another item of the module names and that is not one of the twelve common ones; the order in which moved fields drop. Read for them in the brief of T3-f and T5;
-      - GT-frame's shell cells on the merged tree: closes with RR-2's reference set. GT-func and GT-has were last run on `f3581494b` (`merge13`);
       - GT-lod in three processes on today's reference (read in one process);
       - **one seed on two devices** (Ruling LE item 2): FX-10b, FX-10c's first half, FX-10d and FX-10e are in; generate the same seed on the PC and on an Android device and compare the digests; when devices are in use again;
       - FX-15d on Android arm64 (OG-9): run leg D of `godot-project/_fx15_probe.gd` on a device, when devices are in use again and **before T6 switches the paint tool** to `cartalith_spatial::stroke_simplify::simplify_keep`;

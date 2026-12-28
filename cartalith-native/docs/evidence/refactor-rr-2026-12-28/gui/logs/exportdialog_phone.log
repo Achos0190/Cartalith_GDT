@@ -1,0 +1,60 @@
+  ok    File ▸ Export carries 'Export map image…' (SM-3)
+  ok    before a world: disabled, reason 'No world yet. Generate or open one, then export it.'
+  ok    while generating: disabled, reason 'A generation is running. The export snapshots a finished world; wait for it to finish.'
+  ok    with a world: enabled
+  ok    the row's id opens the dialog
+  ok    dialog [P: (0.0, 0.0), S: (393.0, 832.0)] inside the viewport (393.0, 852.0)
+  ok    5 sizes listed: [2048, 4096, 8192, 16384, 32768]
+  ok    2048 is offered and enabled
+  ok    an unaffordable band is refused with its figures
+  ok    no reported memory refuses nothing
+  ok    settlements on, tier from the screen (every class shown -> hamlet): { "ways": true, "labels": true, "icons": true, "territory": false, "coast": false, "routes": false, "colour_paint": true, "settlements": true, "settlement_tier": "hamlet" }
+  ok    villages and hamlets hidden on the screen -> tier town: { "ways": true, "labels": true, "icons": true, "territory": false, "coast": false, "routes": false, "colour_paint": true, "settlements": true, "settlement_tier": "town" }
+  ok    colour space defaults to sRGB
+  ok    no Rivers switch, no rivers key sent: { "ways": true, "labels": true, "icons": true, "territory": false, "coast": false, "routes": false, "colour_paint": true, "settlements": true, "settlement_tier": "hamlet" }
+  ok    no destination: 'Choose where to save the image.'
+  ok    while generating: 'A generation is running. The export snapshots a finished world; wait for it to finish.'
+  ok    2048 with a destination: Export enabled
+  ok    every unticked box in view stands 3:1 off its ground: [5.77, 5.77, 5.77, 5.77, 5.77, 5.77, 5.77, 5.77], faint []
+  ok    export ok: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_phone/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_phone.png", "width": 2048, "height": 1536, "margin_px": 53, "format": "png", "color_space": "sRGB", "bytes": 3409613, "bands": 1, "ms": 531.7889 }
+  ok    the file is a PNG
+  ok    the PNG decodes as the 2048 px map with its 53 px margin on each side ((2154, 1642))
+  ok    the PNG is (2154, 1642) px, frame included ((2154, 1642))
+  ok    the progress bar reached the end (1.00)
+  ok    status: 'Wrote 2154 x 1642 px, 3.4 MB, in 0.5 s: C:/cw/rr_scratch/exportdialog_phone/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_phone.png'
+  ok    cancel reports cancelled: { "ok": false, "error": "cancelled", "cancelled": true }
+  ok    a cancelled export leaves no file
+  ok    an existing destination opens the replace prompt
+  ok    nothing runs while the prompt is open
+  ok    declined: the existing file is untouched
+  ok    declined: no export started
+  ok    asked again on a second Export
+  ok    confirmed: the file is replaced by the export
+  ok    picker: Current look + the engine's 4 looks, default Current look
+  ok    Current look sends no style key
+  ok    a named look sends style.look: { "look": "Quality tier" }
+  ok    export with a named look ok: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_phone/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_phone_look.png", "width": 2048, "height": 1536, "margin_px": 53, "format": "png", "color_space": "sRGB", "bytes": 3394399, "bands": 1, "ms": 453.2479 }
+  ok    the named look changed the exported pixels
+  ok    the live map's look is unchanged (Natural Vibrant)
+  ok    FORMAT: PNG (default), JPEG and Print sheet (PDF)
+  ok    PNG: quality hidden, sends format png and no quality: { "width": 2048, "color_space": "sRGB", "content": { "ways": true, "labels": true, "icons": true, "territory": false, "coast": false, "routes": false, "colour_paint": true, "settlements": true, "settlement_tier": "hamlet" }, "format": "png" }
+  ok    JPEG: quality row shown, sends format jpeg quality 90: jpeg / 90
+  ok    the destination became .jpg: C:/cw/rr_scratch/exportdialog_phone/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_phone_j.jpg
+  ok    2048 is priced as a JPEG: '2 154 x 1 642 px  ·  about 0.6 MB (estimate)'
+  ok    q90 export ok, reports jpeg q90: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_phone/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_phone_q90.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "sRGB", "bytes": 880954, "bands": 1, "ms": 497.5472, "quality": 90 }
+  ok    baseline JFIF: { "soi": true, "sof0": true, "sof2": false, "icc_segments": 0, "icc_acsp": false }
+  ok    sRGB JPEG carries no ICC profile
+  ok    the JPEG decodes (0)
+  ok    the JPEG decodes as the 2048 px map with its 53 px margin on each side ((2154, 1642))
+  ok    the JPEG is (2154, 1642) px, frame included ((2154, 1642))
+  ok    q40 export ok, reports jpeg q40: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_phone/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_phone_q40.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "sRGB", "bytes": 341597, "bands": 1, "ms": 498.1635, "quality": 40 }
+  ok    q95 export ok, reports jpeg q95: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_phone/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_phone_q95.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "sRGB", "bytes": 1265639, "bands": 1, "ms": 515.1191, "quality": 95 }
+  ok    file grows with quality: { 90: 880954, 40: 341597, 95: 1265639 }
+  ok    Display P3 is offered
+  ok    P3 JPEG export ok: { "ok": true, "path": "C:/cw/rr_scratch/exportdialog_phone/appdata/Godot/app_userdata/Cartalith gate/_exportdialog_probe/dlg_phone_p3.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "Display P3", "bytes": 854035, "bands": 1, "ms": 547.658, "quality": 90 }
+  ok    P3 JPEG embeds an ICC profile (APP2): { "soi": true, "sof0": true, "sof2": false, "icc_segments": 1, "icc_acsp": true }
+  ok    P3 JPEG decodes
+  ok    the P3 JPEG decodes as the 2048 px map with its 53 px margin on each side ((2154, 1642))
+  ok    the P3 JPEG is (2154, 1642) px, frame included ((2154, 1642))
+  ok    back to PNG: quality hidden and not sent
+RESULT: PASS (0 failed)
