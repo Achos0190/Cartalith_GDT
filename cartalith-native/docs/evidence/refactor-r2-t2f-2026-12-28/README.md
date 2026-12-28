@@ -19,7 +19,7 @@ driver, and passes it with `keep` false. **The head alone** is the same function
 | `land_curve` | K10 | the Classic one |
 | `caldera_floors` | the tail (borrowed) | all three |
 
-**Why the tail is an argument and there is no `fn head`.** `tests/stage_graph.rs` must stay as it is, and it reads S1 to S18 and the statement `tail(...)` in the function
+**Why the tail is an argument and there is no `fn head`.** The scan in `tests/stage_graph.rs` had to stay as it was, and it reads S1 to S18 and the statement `tail(...)` in the function
 named `generate_terrain_inner`. A function of its own for the head would leave that scan with no stages. This way the driver with the flag off is the parent's: `move_check` finds
 seven differences in it (`move.list`): the signature, three statements that copy only under `keep`, the line that picks the tail (gone to `generate_terrain`), and two for the pair handed back.
 
@@ -53,7 +53,7 @@ Against RR-1's records, on `644394b97` (`gates.txt`), `-j 3`:
 - **`trace`, `layer`, `lint`, `switch`, `world` (1,960 lines), `bench`** (processor), **`bench-gpu`, `bench-planet`, `coast` (90 digests), `base`, `save`, `lod`, `export`:** equal to the records.
 - **`surface`** against `0c5eb1691`: the libraries' public names are the parent's; everything here is private to the engine.
 
-`stage_graph.rs` is unchanged (`git diff 0c5eb1691 644394b97` names no such file) and its 14 tests, 15 under `stage-trace`, are green. In `stage_graph.txt` only the hand-written list of
+The step left `stage_graph.rs` unchanged (`git diff 0c5eb1691 644394b97` names no such file), and its 14 tests, 15 under `stage-trace`, were green. The check's findings added one test to it (below). In `stage_graph.txt` only the hand-written list of
 plain statements moved, four in, one out, one changed; the generated parts are byte-equal. **It caught a fault of mine before the commit:** the first form of the new test
 named `causal_tail`, and `the_tail_switch_is_read_once` went red.
 
@@ -108,4 +108,12 @@ compiler; it makes the recorded world (`terrain=4e8658818fc66499`).
 
 ## Not run
 
-A window (GT-frame, GT-func, the save gate's app route), a device, GT-android (no file with a `cfg` on the target was touched), GT-info, GT-deny, GT-has. No independent check.
+A window (GT-frame, GT-func, the save gate's app route), a device, GT-android (no file with a `cfg` on the target was touched), GT-info, GT-deny, GT-has.
+
+## The check, and its three findings
+
+`check.md` (not the builder): **PASS**, with three small findings, closed here:
+- **1 and 2, nothing guarded what `generate_terrain` itself does** (that it passes `keep` false; that the tail goes in bare). `stage_graph.rs::generate_terrain_only_picks_the_tail`
+  holds its body to two statements: the line that picks the tail, and the call. The check's two mutants (`keep` true; work wrapped round the tail) are red on that test alone, the control
+  green, 15 tests (`mutant.txt`, second part; `tools/mutants_guard.py`). The scan is untouched.
+- **3, what a tile also needs stood only on this page:** now in the world-scale block of `OUTSTANDING_WORK.md`, with what a head run does today beside making the ground.
