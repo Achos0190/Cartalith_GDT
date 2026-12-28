@@ -49,7 +49,7 @@ from concurrent.futures import ThreadPoolExecutor
 # means "short".  Source: evidence/test-pruning-2026-12-13/binaries_run1.tsv, labelled judgement for the cut-off.
 SEED_SECONDS = {
     "multi_gpu": 96.4, "lib:cartalith_godot": 96.0, "lib:cartalith_urban": 70.5, "lib:cartalith_civ": 66.6,
-    "render_it": 35.0, "lib:cartalith_engine": 35.0,
+    "volcano_appearance": 35.0, "lib:cartalith_engine": 35.0,
 }
 # A binary is "heavy" (gets --heavy-threads) when its last time was this long.  15 s is the prototype's
 # value, which gave the study's 279 s wall; below it the extra threads only compete with other binaries.

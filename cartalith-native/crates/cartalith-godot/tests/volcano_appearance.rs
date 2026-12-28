@@ -21,7 +21,7 @@
 //!   x1/x4/x16/x64 with per-frame measures inside the edifice disc.
 //!
 //! ```text
-//! VA_OUT=<dir> [VA_MORPH=0] [VA_BEFORE=<arm>] [VA_ONLY=<tag part>] [VA_FRAMES=0] cargo test --release -p cartalith-godot --test render_it volcano_appearance:: -- --ignored --nocapture --test-threads 1
+//! VA_OUT=<dir> [VA_MORPH=0] [VA_BEFORE=<arm>] [VA_ONLY=<tag part>] [VA_FRAMES=0] cargo test --release -p cartalith-godot --test volcano_appearance -- --ignored --nocapture --test-threads 1
 //! ```
 //!
 //! Without `VA_BEFORE`, "before" is the same world with the volcano colours
@@ -31,10 +31,15 @@
 //! morphometry) is compared world against world. Both sides draw the app's
 //! lakes (`water_bodies_floored`), so crater lakes show.
 
-use crate::render;
-use crate::params;
+#[path = "../src/render.rs"]
+#[allow(dead_code)]
+mod render;
+/// The product's parameter table, included by path so the harness generates the app's own default worlds without a crate dependency.
+#[path = "../src/params.rs"]
+#[allow(dead_code)]
+mod params;
 /// C-6b's crater measurements and frames: a child, so it draws through this file's own frame compositor.
-#[path = "../support/crater_age_frames.rs"]
+#[path = "support/crater_age_frames.rs"]
 mod crater_age_frames;
 
 use std::collections::HashMap;
@@ -44,8 +49,8 @@ use cartalith_spatial::pyramid::{pyramid_dims, pyramid_level_for_zoom, pyramid_t
 use cartalith_spatial::{tile_dims, Region};
 use cartalith_terrain::volcano_attr::{self, Activity, VolcanoIndex};
 use cartalith_terrain::{EdificeKind, PlacedEdifice, VolcanicSetting};
-use crate::render::volcano_look;
-use crate::render::{BakeFields, GridPrecompute, LithoSample, QualityTier, RenderCtx, TerrainAppearance, TileBounds, TileFields, LOOK_SATELLITE};
+use render::volcano_look;
+use render::{BakeFields, GridPrecompute, LithoSample, QualityTier, RenderCtx, TerrainAppearance, TileBounds, TileFields, LOOK_SATELLITE};
 
 // ===========================================================================
 // The synthetic world
@@ -1324,7 +1329,7 @@ fn c5_ring(field: &[f32], gw: usize, gh: usize, e: &PlacedEdifice, mpu: f64) -> 
 /// open depression and mid-flank relief in metres (a dash where the grid cannot say). `tools/pool.py` pools them.
 ///
 /// Protects: nothing by itself (a measurement); it asserts only that every world has a volcano table. The input of
-/// `docs/evidence/refactor-r1.5-c5-2026-12-22/`. Run: `cargo test --release -p cartalith-godot --test render_it volcano_appearance::
+/// `docs/evidence/refactor-r1.5-c5-2026-12-22/`. Run: `cargo test --release -p cartalith-godot --test volcano_appearance
 /// c5_age_census -- --ignored --nocapture` (`C5_WORLDS`: tag prefixes).
 #[test]
 #[ignore = "generates 40 worlds; run explicitly with --release"]
@@ -1404,8 +1409,8 @@ fn c5_arms() -> &'static [bool] {
 /// line per world and arm with the median and the range in seconds. `C5_ARM=on` or `off` runs one arm only, for a peak-memory
 /// reading of the process (`tools/peak.py`).
 ///
-/// Protects: nothing by itself (a measurement). Run: `C5_WORLDS=<tags> cargo test --release -p cartalith-godot --test render_it
-/// c5_time -- --ignored --nocapture`.
+/// Protects: nothing by itself (a measurement). Run: `C5_WORLDS=<tags> cargo test --release -p cartalith-godot --test
+/// volcano_appearance c5_time -- --ignored --nocapture`.
 #[test]
 #[ignore = "generates ten worlds a tag; run explicitly with --release, alone on the machine"]
 fn c5_time() {
@@ -1433,7 +1438,7 @@ fn c5_time() {
 /// within a cell of the seam or crosses it, and the volcanoes that could carry one there. One `C5S` line per world with
 /// such a volcano, and a total.
 ///
-/// Protects: nothing by itself (a measurement). Run: `cargo test --release -p cartalith-godot --test render_it volcano_appearance::
+/// Protects: nothing by itself (a measurement). Run: `cargo test --release -p cartalith-godot --test volcano_appearance
 /// c5_seam_scan -- --ignored --nocapture`.
 #[test]
 #[ignore = "generates 120 worlds; run explicitly with --release"]
@@ -1468,7 +1473,7 @@ fn c5_seam_scan() {
 /// `frames.tsv` naming each; `docs/evidence/refactor-r1.5-c5-2026-12-22/tools/sheets.py` lays them out.
 ///
 /// Protects: nothing by itself; `write_png` refuses an empty frame. Run: `C5_OUT=<dir> C5_WORLDS=<tags> cargo test
-/// --release -p cartalith-godot --test render_it c5_age_frames -- --ignored --nocapture`.
+/// --release -p cartalith-godot --test volcano_appearance c5_age_frames -- --ignored --nocapture`.
 #[test]
 #[ignore = "generates worlds and renders frames; run explicitly with --release"]
 fn c5_age_frames() {

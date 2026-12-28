@@ -45,7 +45,7 @@ use cartalith_terrain::volcano_attr;
 // The Archipelago archetype's five sliders `[continentality, fragmentation, tectonic energy, ocean depth, hotspot density]`, the same values as `mountain_relief_civ.rs`.
 const ARCHIPELAGO: [f64; 5] = [0.15, 0.90, 0.80, 0.30, 0.50];
 
-/// The VA-0 census worlds (`cartalith-godot/tests/render_it/volcano_appearance.rs`'
+/// The VA-0 census worlds (`cartalith-godot/tests/volcano_appearance.rs`'
 /// `WORLDS`): (tag, seed, archetype).
 const WORLDS: [(&str, i32, Option<[f64; 5]>); 6] = [
     ("s71077345_classic", 71077345, None),
