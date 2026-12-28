@@ -67,7 +67,7 @@
 //! fallback for a look that keeps the stroke or a grid over the field's texel
 //! budget): [`fans_drawn`] is false for such a look, so no path draws it a
 //! fan. Not a change to any existing river: the fans are SEPARATE runs, so
-//! with the switch off (`WorldGen::set_river_deltas`) the field, the colour
+//! with the switch off (`WorldGen::river_delta_off` set) the field, the colour
 //! texture, every tile and every export are byte-identical to the same render
 //! without this module, and the reference look (`js_reference`) draws none.
 //!
@@ -1317,8 +1317,8 @@ pub fn shape_of(fans: &RiverGeometry, wet: Wet) -> DeltaShape {
 /// (`WorldGen::export_river_fans`) share, so no zoom and no export can
 /// show a fan the screen does not, or drop one it does.
 ///
-/// True when the off switch is clear (`off` is `WorldGen::set_river_deltas`
-/// negated) and the look paints its rivers into the map -- `smooth_shores`
+/// True when the off switch is clear (`off` is `WorldGen::river_delta_off`)
+/// and the look paints its rivers into the map -- `smooth_shores`
 /// and `rivers_as_water`, the painted path's own condition -- on a grid whose
 /// river field fits its texel budget (`river_field::field_scale`): the
 /// painted-river gate itself, `river_field::painted`, which since RIM-7's
@@ -1888,7 +1888,7 @@ mod tests {
     }
 
     /// Protects: the off switch. With no fans the field is bit-identical to the
-    /// plain build (`WorldGen::set_river_deltas(false)` takes this path: the
+    /// plain build (`WorldGen::river_delta_off`, when set, takes this path: the
     /// fans are never derived), and so is a fan geometry with no runs; with
     /// fans it differs. And the colour field, likewise.
     #[test]

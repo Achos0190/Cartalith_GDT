@@ -218,9 +218,9 @@ pub struct LoadedPack {
     /// is the four families with no map path at all (`ASSET_PACK_TOOLS_PROPOSAL.md`
     /// §6). A manual feature icon keeps its glyph; AP-5 owns feature icons.
     pub markers: HashMap<String, Vec<DecodedImage>>,
-    /// ET-E2: one colour report per decoded pack image that carried any
-    /// colour chunk, keyed by its archive path, in decode order. Empty for an
-    /// untagged pack. Read by `WorldGen::asset_pack_colour`.
+    /// ET-E2: one colour report per decoded pack image that carried any colour
+    /// chunk, by its archive path, in decode order. Empty for an untagged pack.
+    #[allow(dead_code)] // read by the test in `colour_import_tests.rs` alone: nothing in the app shows it
     pub colour: Vec<(String, ColourReport)>,
 }
 

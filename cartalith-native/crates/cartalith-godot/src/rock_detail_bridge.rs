@@ -70,14 +70,6 @@ impl WorldGen {
         self.rock_lod_detail_off.set(!on);
     }
 
-    /// The switch [`Self::set_rock_lod_detail`] sets; `true` by default. Not
-    /// whether the current world is styled -- [`Self::rock_lod_detail_active`]
-    /// answers that.
-    #[func]
-    fn rock_lod_detail(&self) -> bool {
-        !self.rock_lod_detail_off.get()
-    }
-
     /// **For a probe**: what the styling would act on in the current world,
     /// and where to look at it. `{active}` alone (`false`) when
     /// [`Self::rock_lod_detail_active`] is false; otherwise also `land`
