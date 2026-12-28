@@ -1098,12 +1098,13 @@ a property of *these* grids, not of the parameters (which may since have
 moved).
 
 **`gen.causal_tail`, `crater.own_age`, `volc.age_weathering`, `gen.seam_fit`, `gen.largest_sea_open`, `gen.geology_cover`,
-`gen.rebound_lifts_beds`, `gen.collapse_below_sea`, `civ.rock_column`, `gen.relief_reads_rock`, `volc.young_after_ice`** (booleans in `params.json` → `cartalith`,
-refactor R1.5, 2026-12-23 and, the last two, 2026-12-26 and 2026-12-27). Generation fixes: the order of the last stages, how craters and volcanoes wear, a planet's land at its date line, which
+`gen.rebound_lifts_beds`, `gen.collapse_below_sea`, `civ.rock_column`, `gen.relief_reads_rock`, `volc.young_after_ice`,
+`volc.height_limit`, `volc.lava_course`, `civ.crater_keep_out`, `gen.sea_floor_earth`** (booleans in `params.json` → `cartalith`,
+refactor R1.5, 2026-12-23 and, the last six, 2026-12-26 and 2026-12-27). Generation fixes: the order of the last stages, how craters and volcanoes wear, a planet's land at its date line, which
 sea is open sea on a regional map, the sediments of the continents, the beds under a rebound, calderas below the sea, the rock a civilisation
-is placed on (its own record is `rock_column`, §9), the hills outside the mountain belts, which follow the rock, and the young volcanoes, which stand on what the ice left. **The exception to "an absent key means off":** they are on after
+is placed on (its own record is `rock_column`, §9), the hills outside the mountain belts, which follow the rock, the young volcanoes, which stand on what the ice left, how high a volcano is, which way lava runs, no new town at a living crater, and how deep the sea is. **The exception to "an absent key means off":** they are on after
 opening any project, also one that lacks them or says `false`, and the next save writes `true`. They apply at the next regenerate; opening a project
-never changes its stored land. A stored `true` therefore does not say how that land was made (`geology.volcanoes_aged`, §8.4, does, for the volcanoes; whether a volcano stands over a
+never changes its stored land (its lava is drawn, and so follows `volc.lava_course` at once). A stored `true` therefore does not say how that land was made (`geology.volcanoes_aged`, §8.4, does, for the volcanoes; `substrate.sea_floor_settled`, §8.3, for the sea floor; whether a volcano stands over a
 planet's date line is read from its marks in `volcanic_field`).
 
 **`lake_balance`** (a boolean in `params.json` → `cartalith`, owner Ruling ET,
@@ -1158,7 +1159,19 @@ routed (`WorldParams::basin_routing`, `cartalith_hydrology::FillTilt::Floor`), s
 reopened world rebuilds the same receiver tree, like `routing_roughness`. **Absent
 means breadth-first**, the fill every archive written before the ruling and every
 world generated with it off was routed over; such a world's manifest is
-byte-identical to before. A writer MUST omit it rather than write `false`. The five booleans record which optional grids the world had, because
+byte-identical to before. A writer MUST omit it rather than write `false`.
+
+**Optional `sea_floor_settled`** (a boolean, R1.5 C-13, 2026-12-27). Whether this world's
+sea floor was laid at Earth's depths when it was made (`WorldState::sea_floor_settled`).
+What draws and reads the sea needs it: the shades by depth, the height view, the currents
+and the tides take a depth for a share of the deepest sea there can be, and that is another
+depth over a settled floor. It says how the stored ground is, not how the next one is made
+(`WorldParams::sea_floor_earth` says that). **Absent means the floor of the reference**: every
+archive written before it, and every world made without it, whose manifest is byte-identical
+to before. A writer MUST omit it rather than write `false`, and MUST keep it as read until
+the ground is generated again.
+
+The five booleans record which optional grids the world had, because
 they are not always together: river carving off leaves all of them absent, a
 sculpt commit then creates the carve lock alone, and recentring the landmasses
 can drop the channel network alone. **An absent grid is recorded absent and

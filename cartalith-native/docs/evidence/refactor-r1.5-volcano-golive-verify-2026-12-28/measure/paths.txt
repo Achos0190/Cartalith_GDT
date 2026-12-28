@@ -1,0 +1,11 @@
+PATH a new WorldGen [true, true, true, true]
+PATH put off by hand [false, false, false, false]
+PATH after Reset [true, true, true, true]
+PATH made with the four off true
+PATH that project opened true [true, true, true, true]
+PATH and its civilisation again [true, true, true, true]
+PATH and generated again [true, true, true, true]
+PATH cut-out of a new world true  [true, true, true, true]
+PATH cut-out of an old project true  [true, true, true, true]
+PATH old project, every box left (0) true [true, true, true, true]
+PATH old project, every box ticked (0) true [true, true, true, true]

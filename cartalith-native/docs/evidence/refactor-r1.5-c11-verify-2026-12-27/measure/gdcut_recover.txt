@@ -1,0 +1,28 @@
+made 5511:800:0:earth:512 V_ON - true
+  recovery said { "ok": true, "rejected": [], "steps": 12, "end_year": 600, "died": 0, "migrated": 0, "unplaced": 0, "failed": 0, "grew": 540, "final_settlements": 46, "hamlets": 1 }
+REC 5511 hamlets founded with no crater 1
+made 5511:800:0:earth:512 V_ON - true
+  recovery said { "ok": true, "rejected": [], "steps": 12, "end_year": 600, "died": 0, "migrated": 0, "unplaced": 0, "failed": 0, "grew": 540, "final_settlements": 46, "hamlets": 1 }
+REC 5511 cones under those places, rule -: founded 1, in a zone 1
+made 5511:800:0:earth:512 V_ON c true
+  recovery said { "ok": true, "rejected": [], "steps": 12, "end_year": 600, "died": 0, "migrated": 0, "unplaced": 0, "failed": 0, "grew": 540, "final_settlements": 46, "hamlets": 1 }
+REC 5511 cones under those places, rule c: founded 1, in a zone 1
+made 5515:800:0:classic:512 V_ON - true
+  recovery said { "ok": true, "rejected": [], "steps": 12, "end_year": 600, "died": 0, "migrated": 0, "unplaced": 0, "failed": 0, "grew": 504, "final_settlements": 43, "hamlets": 1 }
+REC 5515 hamlets founded with no crater 1
+made 5515:800:0:classic:512 V_ON - true
+  recovery said { "ok": true, "rejected": [], "steps": 12, "end_year": 600, "died": 0, "migrated": 0, "unplaced": 0, "failed": 0, "grew": 504, "final_settlements": 43, "hamlets": 1 }
+REC 5515 cones under those places, rule -: founded 1, in a zone 1
+made 5515:800:0:classic:512 V_ON c true
+  recovery said { "ok": true, "rejected": [], "steps": 12, "end_year": 600, "died": 0, "migrated": 0, "unplaced": 0, "failed": 0, "grew": 504, "final_settlements": 43, "hamlets": 1 }
+REC 5515 cones under those places, rule c: founded 1, in a zone 1
+made 5518:1600:0:classic:512 V_ON - true
+  recovery said { "ok": true, "rejected": [], "steps": 12, "end_year": 600, "died": 0, "migrated": 0, "unplaced": 0, "failed": 0, "grew": 528, "final_settlements": 46, "hamlets": 2 }
+REC 5518 hamlets founded with no crater 2
+made 5518:1600:0:classic:512 V_ON - true
+  recovery said { "ok": true, "rejected": [], "steps": 12, "end_year": 600, "died": 0, "migrated": 0, "unplaced": 0, "failed": 0, "grew": 528, "final_settlements": 46, "hamlets": 2 }
+REC 5518 cones under those places, rule -: founded 2, in a zone 2
+made 5518:1600:0:classic:512 V_ON c true
+  recovery said { "ok": true, "rejected": [], "steps": 12, "end_year": 600, "died": 0, "migrated": 0, "unplaced": 0, "failed": 0, "grew": 528, "final_settlements": 46, "hamlets": 2 }
+REC 5518 cones under those places, rule c: founded 2, in a zone 2
+driver done

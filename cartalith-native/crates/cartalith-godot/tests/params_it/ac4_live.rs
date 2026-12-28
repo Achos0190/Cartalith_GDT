@@ -16,7 +16,7 @@
 //! in the card and no proposed id is outside the task's slots; a `none` task is correct only when nothing is
 //! proposed. It applies nothing and writes a markdown table plus each run's outcome to `AC4_LIVE_OUT`.
 //!
-//! The wire is plain HTTP/1.1 over `std::net` to a loopback address; it lives in this test file because
+//! The wire (`ac2_live::post`) is plain HTTP/1.1 over `std::net` to a loopback address; it lives in a test file because
 //! `cartalith-llm` must not be able to open a socket (`tests/llm_it/no_network.rs`).
 #![allow(dead_code)]
 
@@ -24,12 +24,12 @@
 use crate::params;
 // Ruling KH (test trim): `param_catalogue` is compiled once, in this binary's main.rs, from `param_catalogue.rs`.
 use crate::param_catalogue;
+// The wire and its decoder are `ac2_live`'s, tested there (`dechunk_rejects_garbled_bodies`).
+use super::ac2_live::post;
 
 use std::fs;
-use std::io::{Read, Write};
-use std::net::TcpStream;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use cartalith_llm::action_tools::{ActionVerdict, check_budget, estimate_prompt_tokens};
 use cartalith_llm::actions::{ActionCatalogue, ShellFacts, UndoFact};
@@ -90,43 +90,6 @@ fn view() -> ViewCatalogue {
         "withheld": {"set_landmark_filter": "This world carries no landmarks to filter."}
     }))
     .unwrap()
-}
-
-/// Decodes an HTTP/1.1 chunked body: each chunk is a hex length (an optional `;extension` is ignored), CRLF, that many bytes, CRLF, ending at a zero-length chunk.
-/// Never encodes "no value" as a plausible one: an unparsable length, a chunk cut short, a missing CRLF after the data, or a body that ends without its zero-length chunk is an `Err`, so a garbled or truncated reply fails the harness loudly instead of passing as a short complete one (the old reading took a bad length as 0 and ended the body there).
-fn dechunk(mut b: &[u8]) -> Result<Vec<u8>, String> {
-    let mut out = Vec::new();
-    loop {
-        let p = b.windows(2).position(|w| w == b"\r\n").ok_or("chunked body ended without its zero-length chunk")?;
-        let line = std::str::from_utf8(&b[..p]).map_err(|_| "chunk length line is not UTF-8".to_string())?;
-        let hex = line.split(';').next().unwrap_or("").trim();
-        let n = usize::from_str_radix(hex, 16).map_err(|e| format!("unparsable chunk length {hex:?}: {e}"))?;
-        if n == 0 {
-            return Ok(out);
-        }
-        let end = (p + 2).checked_add(n).ok_or("chunk length overflows")?;
-        if b.len() < end + 2 || &b[end..end + 2] != b"\r\n" {
-            return Err(format!("chunk of {n} bytes is cut short or lacks its closing CRLF"));
-        }
-        out.extend_from_slice(&b[p + 2..end]);
-        b = &b[end + 2..];
-    }
-}
-
-/// One POST; returns (status, body).
-fn post(addr: &str, path: &str, body: &[u8]) -> (u16, Vec<u8>) {
-    let mut s = TcpStream::connect(addr).expect("LM Studio is not listening; start it with `lms server start --port 1234`");
-    s.set_read_timeout(Some(Duration::from_secs(240))).unwrap();
-    let head = format!("POST {path} HTTP/1.1\r\nHost: {addr}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
-    s.write_all(head.as_bytes()).unwrap();
-    s.write_all(body).unwrap();
-    let mut raw = Vec::new();
-    s.read_to_end(&mut raw).ok();
-    let split = raw.windows(4).position(|w| w == b"\r\n\r\n").expect("no response head");
-    let head = String::from_utf8_lossy(&raw[..split]).to_lowercase();
-    let status: u16 = head.split_whitespace().nth(1).and_then(|x| x.parse().ok()).unwrap_or(0);
-    let body = &raw[split + 4..];
-    (status, if head.contains("transfer-encoding: chunked") { dechunk(body).expect("garbled chunked reply from LM Studio") } else { body.to_vec() })
 }
 
 /// One conversation's record: the request, a log of each step, the number of requests, the peak prompt tokens the server reported and the peak the app's own estimate gave, and the outcome in words.
@@ -312,13 +275,4 @@ fn live_score_on_ac0s_thirty_tasks() {
         fs::write(f, &out).unwrap();
     }
     println!("{out}");
-}
-
-/// Protects: the harness against a garbled reply passing as a short complete one: well-formed chunks decode (with a chunk extension), and an unparsable length, a truncated chunk and a body missing its zero-length chunk are each an error, never an empty or partial `Ok`.
-#[test]
-fn dechunk_rejects_garbled_bodies() {
-    assert_eq!(dechunk(b"5\r\nhello\r\n3;x=1\r\nabc\r\n0\r\n\r\n").unwrap(), b"helloabc");
-    assert!(dechunk(b"5\r\nhello\r\nZZ\r\nabc\r\n0\r\n\r\n").is_err(), "an unparsable length must not read as the end of the body");
-    assert!(dechunk(b"5\r\nhel").is_err(), "a truncated chunk must not read as complete");
-    assert!(dechunk(b"5\r\nhello\r\n").is_err(), "a body with no zero-length chunk must not read as complete");
 }

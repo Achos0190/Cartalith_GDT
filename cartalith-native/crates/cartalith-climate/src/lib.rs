@@ -730,6 +730,19 @@ pub struct OceanCurrentParams {
     pub iterations: i32,
     pub bend_k: f64,
     pub western: bool,
+    /// The depth, in units of height, from which the bottom no longer slows a current: [`SHELF`], or [`shelf_over`].
+    pub shelf: f64,
+}
+
+/// The reference's own figure for [`OceanCurrentParams::shelf`] (`_clamp(depth/0.12,0,1)`, reference HTML line 5401), in units of height: 1 840 m on an ordinary map under a peak of 8 900 m.
+pub const SHELF: f64 = 0.12;
+
+/// [`OceanCurrentParams::shelf`] on a world with the level `sea`: the reference's figure, and where the floor is `settled`
+/// ([`cartalith_terrain::sea_floor`]) as many metres as on an ordinary map. A settled sea at 0.84 is 0.065 units deep at the mean, so read by the
+/// reference's figure the whole ocean was a shelf and its currents ran at half their speed, with the coasts they warm and cool.
+#[must_use]
+pub fn shelf_over(sea: f64, settled: bool) -> f64 {
+    SHELF * cartalith_terrain::sea_floor::ordinary_unit(sea, settled)
 }
 
 /// A 2D ocean-current vector field (`u`/`v` zero on land) plus the ocean
@@ -815,7 +828,7 @@ pub fn compute_ocean_current(
             return;
         }
         let depth = sea - elev_c[i] as f64;
-        let shelf = (depth / 0.12).clamp(0.0, 1.0);
+        let shelf = (depth / p.shelf).clamp(0.0, 1.0);
         *u_i = (*u_i as f64 * shelf) as f32;
         *v_i = (*v_i as f64 * shelf) as f32;
     });
@@ -919,6 +932,7 @@ pub fn current_ocean_field(
     wind_manual: bool,
     wind_dir_deg: f64,
     press_k: f64,
+    shelf: f64,
 ) -> OceanCurrentResult {
     let lat_of = |y: usize| -> f64 {
         if world {
@@ -966,7 +980,7 @@ pub fn current_ocean_field(
         Some((&elev_c, sea)),
     );
 
-    let cur_params = OceanCurrentParams { gap_k: 0.4, iterations: 20, bend_k: 0.9, western: true };
+    let cur_params = OceanCurrentParams { gap_k: 0.4, iterations: 20, bend_k: 0.9, western: true, shelf };
     compute_ocean_current(&wx, &wy, &elev_c, ww, wh, wrap_x, sea, world, lat_n, lat_s, &cur_params)
 }
 
@@ -1001,6 +1015,7 @@ pub fn ocean_sst_anomaly(
     wind_dir_deg: f64,
     press_k: f64,
     current_k: f64,
+    shelf: f64,
 ) -> Vec<f32> {
     let lat_of = |y: usize| -> f64 {
         if world {
@@ -1039,6 +1054,7 @@ pub fn ocean_sst_anomaly(
         wind_manual,
         wind_dir_deg,
         press_k,
+        shelf,
     );
 
     let mut sst = vec![0f32; nc];
@@ -1088,6 +1104,7 @@ pub fn apply_ocean_currents(
     wind_dir_deg: f64,
     press_k: f64,
     current_k: f64,
+    shelf: f64,
 ) {
     let ww = gw.min(240);
     let wh = (js_round(ww as f64 * gh as f64 / gw as f64) as usize).max(2);
@@ -1114,6 +1131,7 @@ pub fn apply_ocean_currents(
         wind_dir_deg,
         press_k,
         current_k,
+        shelf,
     );
 
     let mut c_mask = vec![0f32; ww * wh];
@@ -1231,6 +1249,8 @@ pub struct WeatherParams {
     /// pins it `false` explicitly, by choice, not by any remaining default.
     pub currents: bool,
     pub current_k: f64,
+    /// [`OceanCurrentParams::shelf`] for these currents: [`shelf_over`] of this world.
+    pub shelf: f64,
 }
 
 /// `simulateWeather()` (reference HTML lines 5670-5719) — `MVP_SCOPE.md`
@@ -1478,6 +1498,7 @@ pub fn build_weather_grid(gw: usize, gh: usize, field: &[f32], decl: f64, p: &We
             p.wind_dir_deg,
             p.press_k,
             p.current_k,
+            p.shelf,
         );
         tc.par_iter_mut().zip(sst_evap.par_iter_mut()).enumerate().for_each(|(i, (tc_i, sst_i))| {
             if (eh[i] as f64) < sea {
@@ -1790,7 +1811,7 @@ mod tests {
             world: false, lat_n: 55.0, lat_s: 5.0, pole_temp: -25.0, equator_temp: 30.0, tilt_deg: 23.4, rotation_hours: 24.0,
             lapse_rate: 6.5, sea_level: 0.42, peak_m: 4000.0, wind_manual: false, wind_dir_deg: 0.0, press_k: 0.6,
             ocean_hum: 1.0, evap: 0.12, ocean: 1.0, rain_k: 1.0, rain_dep: 0.35, bulk_evap: true,
-            terrain_wind_deflection: true, currents: false, current_k: 1.0,
+            terrain_wind_deflection: true, currents: false, current_k: 1.0, shelf: SHELF,
         };
         let r0 = simulate_weather(gw, gh, &field, 5, 0.0, &p);
         let r1 = simulate_weather_with(gw, gh, &field, 5, 0.0, &p, CoarseUpsample::Bilinear);

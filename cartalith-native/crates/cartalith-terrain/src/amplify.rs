@@ -1374,38 +1374,21 @@ mod tests {
         assert_ne!(a, b);
     }
 
-    /// Protects: the seam property this module's header describes —
-    /// `refine_tile`'s one-coarse-column overlap gives two horizontally
-    /// adjacent tiles a byte-identical shared edge.
+    /// Protects: the seam property this module's header describes: `refine_tile`'s one-coarse-cell overlap gives two adjacent
+    /// tiles a byte-identical shared edge, side by side (the column overlap) and one above the other (the row overlap).
     #[test]
     fn adjacent_tiles_agree_exactly_on_their_shared_edge() {
         let src = synthetic_field(48, 32, 5);
         let reg = Region { x: 4, y: 4, w: 24, h: 16 }.to_float();
         let o = AmplifyOpts { seed: 4242, ..Default::default() };
         let (tw, th) = (16, 12);
-        let left = refine_tile(&src, 48, 32, &reg, 2, 2, 0, 0, tw, th, &o);
-        let right = refine_tile(&src, 48, 32, &reg, 2, 2, 1, 0, tw, th, &o);
+        let tile = |col, row| refine_tile(&src, 48, 32, &reg, 2, 2, col, row, tw, th, &o);
+        let (first, right, below) = (tile(0, 0), tile(1, 0), tile(0, 1));
         for y in 0..th {
-            assert_eq!(
-                left[y * tw + (tw - 1)].to_bits(),
-                right[y * tw].to_bits(),
-                "seam mismatch at row {y}"
-            );
+            assert_eq!(first[y * tw + (tw - 1)].to_bits(), right[y * tw].to_bits(), "seam mismatch at row {y}");
         }
-    }
-
-    /// Protects: the same seam property on the other axis — the row
-    /// overlap, not just the column one.
-    #[test]
-    fn vertically_adjacent_tiles_agree_too() {
-        let src = synthetic_field(48, 32, 5);
-        let reg = Region { x: 4, y: 4, w: 24, h: 16 }.to_float();
-        let o = AmplifyOpts { seed: 4242, ..Default::default() };
-        let (tw, th) = (16, 12);
-        let top = refine_tile(&src, 48, 32, &reg, 2, 2, 0, 0, tw, th, &o);
-        let bottom = refine_tile(&src, 48, 32, &reg, 2, 2, 0, 1, tw, th, &o);
         for x in 0..tw {
-            assert_eq!(top[(th - 1) * tw + x].to_bits(), bottom[x].to_bits(), "seam mismatch at col {x}");
+            assert_eq!(first[(th - 1) * tw + x].to_bits(), below[x].to_bits(), "seam mismatch at col {x}");
         }
     }
 

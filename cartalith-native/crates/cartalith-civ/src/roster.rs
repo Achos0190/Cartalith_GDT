@@ -795,15 +795,13 @@ mod tests {
         assert_eq!(civ_default_religion("nonsense", 1), civ_default_religion("common", 1));
     }
 
-    /// Protects: R2-1 is append-only. The reference's eight keep their index,
-    /// key and label (a save stores the key; `share` arrays index by
-    /// position), and the seven appended entries are the research document's
-    /// table (`RELIGION_GOVERNMENT_EXPANSION_RESEARCH.md`, "7 new entries"),
-    /// keys and labels verbatim and in its order -- literals, not a
-    /// re-reading of the table under test.
+    /// Protects: both lists are append-only (R2-1, G1-1). The reference's eight religions and nine forms of government keep
+    /// their index, key and label (a save stores the key; `share` arrays index by position), and the appended ones are the two
+    /// research tables, keys and labels verbatim and in their order (`RELIGION_GOVERNMENT_EXPANSION_RESEARCH.md`, "7 new
+    /// entries"; `GOVERNMENTS_SCOPE.md` §2): literals, not a re-reading of the list under test.
     #[test]
-    fn religions_are_appended_never_reordered() {
-        let reference = [
+    fn religions_and_governments_are_appended_never_reordered() {
+        let religions = [
             ("none", "None / secular"),
             ("sun_cult", "Sun Cult"),
             ("earth_mother", "Earth Mother"),
@@ -812,8 +810,7 @@ mod tests {
             ("ancestor_rites", "Ancestor Rites"),
             ("flame_creed", "Flame Creed"),
             ("old_gods", "Old Gods"),
-        ];
-        let appended = [
+            // Appended.
             ("one_god", "The One God"),
             ("revealed_law", "The Revealed Law"),
             ("covenant_folk", "The Covenant"),
@@ -822,8 +819,29 @@ mod tests {
             ("spirit_ways", "Spirit Ways"),
             ("god_king", "The Divine Throne"),
         ];
-        assert_eq!(CIV_RELIGIONS[..8], reference);
-        assert_eq!(CIV_RELIGIONS[8..], appended);
+        assert_eq!(CIV_RELIGIONS, religions);
+        let governments = [
+            ("none", "None / Unclaimed"),
+            ("chiefdom", "Chiefdom"),
+            ("tribal_confederacy", "Tribal Confederacy"),
+            ("monarchy", "Monarchy"),
+            ("oligarchy", "Oligarchy"),
+            ("republic", "Republic"),
+            ("theocracy", "Theocracy"),
+            ("empire", "Empire"),
+            ("city_state", "City-State"),
+            // Appended.
+            ("merchant_republic", "Merchant Republic"),
+            ("city_league", "City League"),
+            ("sacral_monarchy", "Sacral Monarchy"),
+            ("holy_order", "Holy Order"),
+            ("feudal_realm", "Feudal Realm"),
+            ("nomad_khanate", "Nomadic Khanate"),
+            // G1-2, the optional pair.
+            ("stratocracy", "Military Regime"),
+            ("tributary_hegemony", "Tributary Hegemony"),
+        ];
+        assert_eq!(CIV_GOVERNMENTS, governments);
     }
 
     /// Protects: Ruling CG item 3's line -- no culture, at any faction index,
@@ -858,38 +876,6 @@ mod tests {
         assert_eq!(civ_default_government(1), civ_default_government(9));
         // Deterministic.
         assert_eq!(civ_default_government(4), civ_default_government(4));
-    }
-
-    /// Protects: G1-1 is append-only. The reference's nine keep their index,
-    /// key and label (a save stores the key), and the appended forms are
-    /// `GOVERNMENTS_SCOPE.md` §2's table, keys and labels verbatim and in its
-    /// order -- literals, not a re-reading of the table under test.
-    #[test]
-    fn governments_are_appended_never_reordered() {
-        let reference = [
-            ("none", "None / Unclaimed"),
-            ("chiefdom", "Chiefdom"),
-            ("tribal_confederacy", "Tribal Confederacy"),
-            ("monarchy", "Monarchy"),
-            ("oligarchy", "Oligarchy"),
-            ("republic", "Republic"),
-            ("theocracy", "Theocracy"),
-            ("empire", "Empire"),
-            ("city_state", "City-State"),
-        ];
-        let appended = [
-            ("merchant_republic", "Merchant Republic"),
-            ("city_league", "City League"),
-            ("sacral_monarchy", "Sacral Monarchy"),
-            ("holy_order", "Holy Order"),
-            ("feudal_realm", "Feudal Realm"),
-            ("nomad_khanate", "Nomadic Khanate"),
-            // G1-2, the optional pair.
-            ("stratocracy", "Military Regime"),
-            ("tributary_hegemony", "Tributary Hegemony"),
-        ];
-        assert_eq!(CIV_GOVERNMENTS[..9], reference);
-        assert_eq!(CIV_GOVERNMENTS[9..], appended);
     }
 
     /// Protects: Ruling CJ's line and Ruling CZ Q6 -- no faction index ever

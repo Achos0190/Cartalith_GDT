@@ -608,6 +608,8 @@ corrected.
 | `volc.age_weathering` | CO-1, CO-3, CO-5 | yes |
 | `crater.own_age` | CO-4, and CO-10's protect mask | yes |
 | `volc.young_after_ice` | CO-2 | yes |
+| `gen.sea_floor_earth` (2026-12-27, no CO of its own) | the sea floor settled once, between stages 5 and 6, before the volcanoes stand on it (`stages::relief`, S6b) | no: with `volc.height_limit` (Ruling LC item 67) |
+| `volc.height_limit` (likewise) | the size of a volcano in stages 6 and 7, its young ones in the last stages, and the crater that S23d dries | no: with `gen.sea_floor_earth` |
 | `gen.relief_reads_rock` (the Q-9 lane's own) | the relief change of CO-9 (moving S7 up is an identity and needs none) | owned by that lane |
 
 ### 4.2 Target order with declared reads and writes

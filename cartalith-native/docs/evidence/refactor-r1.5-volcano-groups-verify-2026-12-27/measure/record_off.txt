@@ -1,0 +1,19 @@
+REC drawn again, the same world: 20 of 20 pictures the same, 0 not drawn in either []
+REC made: sea cells 39605, mean depth 26068 m, deepest 40938 m
+REC reopened, switches on: 20 of 20 pictures the same, 0 not drawn in either []
+REC reopened, switches off: 20 of 20 pictures the same, 0 not drawn in either []
+REC eroded true 167936 cells, , 0 of 20 pictures the same, 0 not drawn in either [0: 32.73 % by at most 86; 1: 54.74 % by at most 78; 2: 55.84 % by at most 82; 3: 32.83 % by at most 87; 4: 32.73 % by at most 86; 5: 32.74 % by at most 84; 6: 12.63 % by at most 92; 7: 32.73 % by at most 122; 8: 54.20 % by at most 80; 9: 54.29 % by at most 87; 10: 54.25 % by at most 85; 11: 55.18 % by at most 93; 12:
+REC undone: Erode (droplet), 1 of 20 pictures the same, 0 not drawn in either [0: 5.42 % by at most 29; 1: 13.51 % by at most 23; 2: 13.54 % by at most 23; 3: 5.41 % by at most 29; 4: 5.41 % by at most 30; 5: 5.06 % by at most 22; 6: 3.73 % by at most 47; 7: 5.70 % by at most 83; 8: 12.73 % by at most 12; 9: 9.38 % by at most 11; 10: 11.50 % by at most 11; 11: 12.83 % by at most 12; 12: 13.07 % by
+REC cut out of the settled world, V_ON lhcf: true  sea cells 9220, mean depth 20670 m, deepest 34243 m
+REC cut out of the settled world, V_ON -: true  sea cells 9220, mean depth 20670 m, deepest 34243 m
+REC cut out of the old project, V_ON -: true sea cells 10240, mean depth 9287 m, deepest 12283 m
+REC cut out of the old project, V_ON hf: true sea cells 10240, mean depth 9287 m, deepest 12283 m
+REC old project, opened off against on: 20 of 20 pictures the same, 0 not drawn in either []; its cut-out: 20 of 20 pictures the same, 0 not drawn in either []
+REC picture imported, V_ON -: true sea cells 3835, mean depth 1293 m, deepest 2896 m
+REC picture imported, V_ON hf: true sea cells 3835, mean depth 1293 m, deepest 2896 m
+REC imported picture off against on: 20 of 20 pictures the same, 0 not drawn in either []
+REC HTML save, V_ON -: true
+REC HTML save, V_ON hf: true
+REC HTML save off against on: 18 of 20 pictures the same, 2 not drawn in either []
+REC an HTML save after a settled world: 0 of 20 pictures the same, 2 not drawn in either [0: 83.12 % by at most 59; 1: 36.36 % by at most 8; 2: 51.95 % by at most 10; 3: 87.45 % by at most 58; 4: 82.25 % by at most 59; 5: 82.25 % by at most 59; 6: 19.05 % by at most 23; 7: 85.71 % by at most 58; 8: 19.91 % by at most 2; 9: 1.73 % by at most 1; 10: 5.19 % by at most 1; 11: 6.93 % by at most 1; 12: 
+REC the settled world after it: 20 of 20 pictures the same, 0 not drawn in either []

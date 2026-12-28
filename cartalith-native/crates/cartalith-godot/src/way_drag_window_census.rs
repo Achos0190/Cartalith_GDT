@@ -1,7 +1,7 @@
 //! ET-D4 commit cost (2026-11-29): the windowed, early-stopping router on the
 //! worlds the app makes.
 //!
-//! `cartalith-civ`'s `tests/route_leg_window.rs` is the gate on fixture terrain;
+//! `cartalith-civ`'s `tests/civ_it/route_leg_window.rs` is the gate on fixture terrain;
 //! this is the same claim on generated worlds: the three main worlds of
 //! [`crate::way_census`] (the owner's 2048-wide wrapped world at routing scale
 //! 0.5 and two 1024-wide ones), the router context `WorldGen::route_commit`

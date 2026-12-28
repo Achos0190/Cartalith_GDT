@@ -773,6 +773,7 @@ mod tests {
             gh: GH,
             world: false,
             sea_level: 0.5,
+            sea_floor: false,
             peak_m: 4000.0,
             map_width_km: 320.0, // 10 km per cell
             field: &w.field,
@@ -992,28 +993,20 @@ mod tests {
         assert_eq!(area_measure(&f, &[(1.0, 1.0), (2.0, 2.0)]).projected_km2, 0.0);
     }
 
-    /// Protects: a ring wholly over ocean cells reports all of its area as water and none as land.
+    /// Protects: a ring wholly over ocean cells is all water and no land, one wholly over
+    /// land is all land, no water, with a positive mean elevation.
     #[test]
-    fn an_area_over_the_sea_subtracts_all_of_it() {
+    fn an_area_splits_into_the_water_and_the_land_under_it() {
         let w = world();
         let f = refs(&w);
-        let ring = [(29.0, 1.0), (31.0, 1.0), (31.0, 6.0), (29.0, 6.0)];
-        let a = area_measure(&f, &ring);
-        assert!(a.water_from_civ);
-        assert!(a.land_km2.abs() < 1e-9, "land {}", a.land_km2);
-        assert!((a.water_km2 - a.projected_km2).abs() < 1e-9);
-    }
-
-    /// Protects: a ring wholly over land reports no water and a positive mean elevation.
-    #[test]
-    fn an_area_over_dry_land_subtracts_none_of_it() {
-        let w = world();
-        let f = refs(&w);
-        let ring = [(2.0, 1.0), (8.0, 1.0), (8.0, 6.0), (2.0, 6.0)];
-        let a = area_measure(&f, &ring);
-        assert_eq!(a.water_km2, 0.0);
-        assert!((a.land_km2 - a.projected_km2).abs() < 1e-9);
-        assert!(a.mean_elev_m > 0.0, "the ramp is above the waterline");
+        let sea = area_measure(&f, &[(29.0, 1.0), (31.0, 1.0), (31.0, 6.0), (29.0, 6.0)]);
+        assert!(sea.water_from_civ);
+        assert!(sea.land_km2.abs() < 1e-9, "land {}", sea.land_km2);
+        assert!((sea.water_km2 - sea.projected_km2).abs() < 1e-9);
+        let dry = area_measure(&f, &[(2.0, 1.0), (8.0, 1.0), (8.0, 6.0), (2.0, 6.0)]);
+        assert_eq!(dry.water_km2, 0.0);
+        assert!((dry.land_km2 - dry.projected_km2).abs() < 1e-9);
+        assert!(dry.mean_elev_m > 0.0, "the ramp is above the waterline");
     }
 
     /// Protects: true-surface area exceeds projected on sloped ground and equals it on flat ground.
@@ -1101,41 +1094,21 @@ mod tests {
         assert!(v.distance_3d_km > 0.0, "3D distance stays a magnitude");
     }
 
-    /// Protects: a collinear chain has sinuosity 1.
+    /// Protects: sinuosity is 1 for a collinear chain and above 1 for a bent one; a closed
+    /// loop (0/0) reads exactly 1 and no elevation change, not NaN, and an empty chain has no
+    /// relief at all.
     #[test]
-    fn a_straight_chain_has_sinuosity_one() {
+    fn a_chains_sinuosity_is_one_when_straight_and_above_when_bent() {
         let w = world();
         let f = refs(&w);
-        let r = chain_relief(&f, &[(2.0, 4.0), (8.0, 4.0), (14.0, 4.0)]);
-        assert!((r.sinuosity - 1.0).abs() < 1e-9, "{}", r.sinuosity);
-    }
-
-    /// Protects: a bent chain has sinuosity above 1.
-    #[test]
-    fn a_bent_chain_has_sinuosity_above_one() {
-        let w = world();
-        let f = refs(&w);
-        let r = chain_relief(&f, &[(2.0, 1.0), (8.0, 6.0), (14.0, 1.0)]);
-        assert!(r.sinuosity > 1.0, "{}", r.sinuosity);
-    }
-
-    /// Protects: a closed loop (0/0 ratio) reports sinuosity 1 and zero elevation delta, not NaN.
-    #[test]
-    fn a_chain_that_returns_to_its_start_reports_sinuosity_one_not_nan() {
-        let w = world();
-        let f = refs(&w);
-        let r = chain_relief(&f, &[(4.0, 4.0), (10.0, 4.0), (4.0, 4.0)]);
-        assert_eq!(r.sinuosity, 1.0);
-        assert_eq!(r.elevation_delta_m, 0.0);
-    }
-
-    /// Protects: an empty chain returns zero relief and sinuosity 1.
-    #[test]
-    fn a_chain_under_two_points_is_flat_and_unbent() {
-        let w = world();
-        let f = refs(&w);
-        let r = chain_relief(&f, &[]);
-        assert_eq!((r.elevation_delta_m, r.total_km_3d, r.sinuosity), (0.0, 0.0, 1.0));
+        let straight = chain_relief(&f, &[(2.0, 4.0), (8.0, 4.0), (14.0, 4.0)]);
+        assert!((straight.sinuosity - 1.0).abs() < 1e-9, "{}", straight.sinuosity);
+        let bent = chain_relief(&f, &[(2.0, 1.0), (8.0, 6.0), (14.0, 1.0)]);
+        assert!(bent.sinuosity > 1.0, "{}", bent.sinuosity);
+        let closed = chain_relief(&f, &[(4.0, 4.0), (10.0, 4.0), (4.0, 4.0)]);
+        assert_eq!((closed.sinuosity, closed.elevation_delta_m), (1.0, 0.0));
+        let empty = chain_relief(&f, &[]);
+        assert_eq!((empty.elevation_delta_m, empty.total_km_3d, empty.sinuosity), (0.0, 0.0, 1.0));
     }
 
     /// Protects: `elev_at` off-grid is `0.0` (not a clamped neighbour), while an on-grid cell is non-zero.

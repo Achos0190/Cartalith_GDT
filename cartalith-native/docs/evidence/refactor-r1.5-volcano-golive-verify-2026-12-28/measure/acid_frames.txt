@@ -1,0 +1,8 @@
+62041 before: lake cells 343, drawn acid 343 (0.0511 % of the map), acid colour [ 76. 147. 124.], plain lake -, colour distance 0
+62041 after : lake cells 190, drawn acid 190 (0.0283 % of the map), acid colour [ 62. 136. 135.], plain lake -, colour distance 0
+61259 before: lake cells 3631, drawn acid 945 (0.1409 % of the map), acid colour [ 70. 156. 144.], plain lake [ 14.  95. 115.], colour distance 88
+61259 after : lake cells 3656, drawn acid 962 (0.1434 % of the map), acid colour [ 72. 157. 145.], plain lake [ 14.  95. 115.], colour distance 90
+61074 before: lake cells 6150, drawn acid 1679 (0.2503 % of the map), acid colour [ 51. 115. 114.], plain lake [ 33. 109. 124.], colour distance 22
+61074 after : lake cells 6150, drawn acid 1679 (0.2503 % of the map), acid colour [ 51. 115. 114.], plain lake [ 33. 109. 124.], colour distance 22
+63086 before: lake cells 3502, drawn acid 225 (0.0335 % of the map), acid colour [ 51. 125. 145.], plain lake [  3.  87. 115.], colour distance 69
+63086 after : lake cells 3202, drawn acid 225 (0.0335 % of the map), acid colour [ 52. 127. 143.], plain lake [  1.  83. 113.], colour distance 73

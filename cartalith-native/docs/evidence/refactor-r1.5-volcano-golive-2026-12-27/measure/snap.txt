@@ -1,0 +1,288 @@
+built C:/cw/golive_run/diag/snap.exe
+
+running 1 test
+test snap::snap ... 
+== 62041 today true peak 8857 sea 0.817 volcanoes 51
+volcano 7 Some(Strato) 30 years r 60.40 h 5322 m age 0.025 crater Some((0.0135, 0.03)) zones (0.0135, 0.03) crater_t 0.0375 summit_t 0.4000 at 256.8,161.3
+   overlaps 0 Some(Cinder) 528757 years r 5.82 h 1266 m crater None at distance 9.4 (1.61 of its radius)
+   overlaps 1 Some(Strato) 139194 years r 64.55 h 11814 m crater None at distance 7.1 (0.11 of its radius)
+   overlaps 2 Some(Strato) 60 years r 66.46 h 8176 m crater Some((0.0135, 0.03)) at distance 12.8 (0.19 of its radius)
+   overlaps 3 Some(Cinder) 1784 years r 8.55 h 2734 m crater None at distance 8.5 (1.00 of its radius)
+   overlaps 4 Some(Cinder) 239 years r 7.29 h 2330 m crater None at distance 11.2 (1.53 of its radius)
+   overlaps 5 Some(Strato) 653614 years r 78.60 h 29685 m crater None at distance 10.4 (0.13 of its radius)
+   overlaps 6 Some(Cinder) 746 years r 6.78 h 2169 m crater None at distance 4.7 (0.70 of its radius)
+   overlaps 8 Some(Cinder) 557810 years r 8.03 h 1710 m crater None at distance 8.8 (1.09 of its radius)
+   overlaps 9 Some(Strato) 547764 years r 51.77 h 8402 m crater None at distance 9.8 (0.19 of its radius)
+   overlaps 10 Some(Cinder) 1140 years r 8.74 h 2795 m crater None at distance 1.6 (0.18 of its radius)
+   overlaps 50 Some(FloodBasalt) 3162278 years r 294.75 h 0 m crater None at distance 309.7 (1.05 of its radius)
+   plates           vent -16931  crater -17135 -15903  to 2 cells beyond -17506 -13975  0.4r -21763  -9026  foot 0.9-1.1r -32255 -10383
+   S8 stamped       vent  23454  crater  22200  27523  to 2 cells beyond  18354  33206  0.4r -11786  39936  foot 0.9-1.1r -32273  -5780
+   ceiling          vent  11430  crater  11397  11486  to 2 cells beyond  11193  11508  0.4r -11786  11513  foot 0.9-1.1r -32273  -5780
+   levelled         vent  11430  crater  11397  11486  to 2 cells beyond  11193  11508  0.4r -11786  11513  foot 0.9-1.1r -32273  -5780
+   old kinds        vent  -2413  crater  -5177    474  to 2 cells beyond  -8007   5197  0.4r -11436  11514  foot 0.9-1.1r -32278  -5769
+   tail in          vent  -2413  crater  -5177    474  to 2 cells beyond  -8007   5197  0.4r -11436  11514  foot 0.9-1.1r -32278  -5769
+   young off        vent  -6564  crater  -9537  -4151  to 2 cells beyond -11760    401  0.4r -13601  10237  foot 0.9-1.1r -32278  -5855
+   velocity         vent  -6467  crater  -9441  -4054  to 2 cells beyond -11664    498  0.4r -13514  10219  foot 0.9-1.1r -32263  -5897
+   ice              vent  -6466  crater  -9440  -4053  to 2 cells beyond -11663    498  0.4r -13514  10219  foot 0.9-1.1r -32263  -5897
+   coastal          vent  -6466  crater  -9440  -4053  to 2 cells beyond -11663    498  0.4r -13514  10219  foot 0.9-1.1r -32263  -5897
+   hillslope        vent  -6466  crater  -9440  -4053  to 2 cells beyond -11663    498  0.4r -13514  10219  foot 0.9-1.1r -32263  -5897
+   cycles           vent  -6466  crater  -9440  -4053  to 2 cells beyond -11663    498  0.4r -13514  10219  foot 0.9-1.1r -32263  -5897
+   sediment         vent  -6466  crater  -9440  -4053  to 2 cells beyond -11663    498  0.4r -13514  10219  foot 0.9-1.1r -32263  -5897
+   clamp            vent  -6466  crater  -9440  -4053  to 2 cells beyond -11663    498  0.4r -13514  10219  foot 0.9-1.1r -32263  -5897
+   young on         vent   4000  crater   2403   6906  to 2 cells beyond   1598   9007  0.4r -10996  11055  foot 0.9-1.1r -32263  -5811
+   pit fill         vent   4000  crater   2403   6906  to 2 cells beyond   1598   9007  0.4r -10996  11055  foot 0.9-1.1r -32263  -5811
+   breach           vent   4000  crater   2403   6906  to 2 cells beyond   1598   9007  0.4r -10996  11055  foot 0.9-1.1r -32263  -5811
+   late kinds       vent   4000  crater   2403   6906  to 2 cells beyond   1598   9007  0.4r -10996  11055  foot 0.9-1.1r -32263  -5811
+   dried            vent   8072  crater   8072   8072  to 2 cells beyond   8072   9007  0.4r -10996  11055  foot 0.9-1.1r -32263  -5811
+   benches          vent   8072  crater   8072   8072  to 2 cells beyond   8072   9007  0.4r -10996  11055  foot 0.9-1.1r -32263  -5811
+   coast hold       vent   8072  crater   8072   8072  to 2 cells beyond   8072   9007  0.4r -10996  11055  foot 0.9-1.1r -32263  -5811
+   finished         vent   8072  crater   8070   8072  to 2 cells beyond   8070   9007  0.4r -10996  11055  foot 0.9-1.1r -32263  -5811
+    8130   8239   8471   8386   8418   8483   8782   9109   9257   9563   9742   9946   9886   9870   9606   9411   9075   8124   7390 
+    8072   8186   8354   8404   8439   8426   8635   9024   9230   9601   9809   9873   9918  10022   9939  10011   9594   8819   8330 
+    8072   8072   8072   8072   8098   8072   8099   8619   9109   9475   9639   9691   9848   9975  10109  10274   9920   9572   9125 
+    8072   8072   8072   8072   8072   8072   8072   8175   8725   8950   9351   9452   9743   9885  10108  10265  10253  10028   9645 
+    8072   8072   8072   8072   8072   8072   8072   8072   8072   8249   8626   9007   9428   9657   9981  10201  10321  10235   9882 
+    8072   8072   8072   8072   8072   8072   8072   8072   8072   8072   8072   8451   8741   9334   9763  10109  10221  10206  10005 
+    8072   8072   8072   8072   8072   8072   8072   8072*  8072*  8072*  8072*  8072   8367   8909   9464   9751   9934  10172  10018 
+    8414   8072   8072   8072   8072   8072   8072   8072*  8072*  8072*  8071*  8072*  8072   8576   8988   9310   9753   9819   9996 
+    6146L   7940L   8072   8072   8072   8071   8071   8071*  8071*  8071*  8071*  8071   8072   8072   8297   8819   9127   9640   9867 
+    3152L   6001L   8072   8072   8070   8070   8070   8070   8070*  8070*  8070*  8071   8071   8072   8072   8385   8902   9514   9569 
+    1451L   2118L   7834L   1371L   7832L   8070   8071   8071   8071   8071   8071   8071   8072   8072   8072   8072   8384   8902   9286 
+     622L    553L    711L   1371L   4602L   8072   8072   8072   8072   8072   8072   8071   8072   8072   8072   8072   8072   8604   9098 
+     225L   -157L   -175L   -160L    887L   8072   8072   8072   8072   8072   8072   8071   8071   8072   8072   8072   8072   8395   9121 
+     103L   -172L   -195L   -189L   -160L    -83L   8072    -71L   8072   -124L   8072   8071   8071   8071   8072   8072   8072   8185   8772 
+     103L   -154L   -186L   -198L   -196L   -185L   -179L   -170L   -157L   8072   8072   8072   8072   8072   8072   8072   8072   8072   8210 
+
+== 62041 today false peak 8857 sea 0.817 volcanoes 51
+volcano 7 Some(Strato) 30 years r 60.40 h 1679 m age 0.025 crater Some((0.0135, 0.03)) zones (0.0135, 0.03) crater_t 0.0375 summit_t 0.4000 at 256.8,161.3
+   overlaps 0 Some(Cinder) 528757 years r 2.50 h 399 m crater None at distance 9.4 (3.75 of its radius)
+   overlaps 1 Some(Strato) 139194 years r 64.55 h 3727 m crater None at distance 7.1 (0.11 of its radius)
+   overlaps 2 Some(Strato) 60 years r 66.46 h 2579 m crater Some((0.0135, 0.03)) at distance 12.8 (0.19 of its radius)
+   overlaps 3 Some(Cinder) 1784 years r 2.50 h 735 m crater None at distance 8.5 (3.42 of its radius)
+   overlaps 4 Some(Cinder) 239 years r 2.50 h 735 m crater None at distance 11.2 (4.47 of its radius)
+   overlaps 5 Some(Strato) 653614 years r 78.60 h 4521 m crater None at distance 10.4 (0.13 of its radius)
+   overlaps 6 Some(Cinder) 746 years r 2.50 h 684 m crater None at distance 4.7 (1.89 of its radius)
+   overlaps 8 Some(Cinder) 557810 years r 2.50 h 490 m crater None at distance 8.8 (3.50 of its radius)
+   overlaps 9 Some(Strato) 547764 years r 51.77 h 2650 m crater None at distance 9.8 (0.19 of its radius)
+   overlaps 10 Some(Cinder) 1140 years r 2.50 h 735 m crater None at distance 1.6 (0.63 of its radius)
+   overlaps 50 Some(FloodBasalt) 3162278 years r 294.75 h 0 m crater None at distance 309.7 (1.05 of its radius)
+   plates           vent  -2804  crater  -2838  -2633  to 2 cells beyond  -2899  -2314  0.4r  -3604  -1495  foot 0.9-1.1r  -5341  -1719
+   S8 stamped       vent   1246  crater   1039   1539  to 2 cells beyond    924   1562  0.4r  -1553   2743  foot 0.9-1.1r  -5344  -1292
+   ceiling          vent   1246  crater   1039   1539  to 2 cells beyond    924   1562  0.4r  -1553   2743  foot 0.9-1.1r  -5344  -1292
+   levelled         vent   1246  crater   1039   1539  to 2 cells beyond    924   1562  0.4r  -1553   2743  foot 0.9-1.1r  -5344  -1292
+   old kinds        vent   -253  crater   -431    105  to 2 cells beyond   -382    391  0.4r  -1499   2069  foot 0.9-1.1r  -5345  -1298
+   tail in          vent   -253  crater   -431    105  to 2 cells beyond   -382    391  0.4r  -1499   2069  foot 0.9-1.1r  -5345  -1298
+   young off        vent   -953  crater  -1049   -663  to 2 cells beyond  -1028   -142  0.4r  -2012   1624  foot 0.9-1.1r  -5345  -1313
+   velocity         vent   -858  crater  -1017   -650  to 2 cells beyond  -1009   -129  0.4r  -2004   1622  foot 0.9-1.1r  -5342  -1321
+   ice              vent   -858  crater  -1017   -650  to 2 cells beyond  -1009   -129  0.4r  -2004   1622  foot 0.9-1.1r  -5342  -1321
+   coastal          vent   -858  crater  -1017   -650  to 2 cells beyond  -1009   -129  0.4r  -2004   1622  foot 0.9-1.1r  -5342  -1321
+   hillslope        vent   -858  crater  -1017   -650  to 2 cells beyond  -1009   -129  0.4r  -2004   1622  foot 0.9-1.1r  -5342  -1321
+   cycles           vent   -858  crater  -1017   -650  to 2 cells beyond  -1009   -129  0.4r  -2004   1622  foot 0.9-1.1r  -5342  -1321
+   sediment         vent   -858  crater  -1017   -650  to 2 cells beyond  -1009   -129  0.4r  -2004   1622  foot 0.9-1.1r  -5342  -1321
+   clamp            vent   -858  crater  -1017   -650  to 2 cells beyond  -1009   -129  0.4r  -2004   1622  foot 0.9-1.1r  -5342  -1321
+   young on         vent   -158  crater   -401    187  to 2 cells beyond   -368    404  0.4r  -1491   2070  foot 0.9-1.1r  -5342  -1305
+   pit fill         vent   -158  crater   -401    187  to 2 cells beyond   -368    404  0.4r  -1491   2070  foot 0.9-1.1r  -5342  -1305
+   breach           vent   -158  crater   -401    187  to 2 cells beyond   -368    404  0.4r  -1491   2070  foot 0.9-1.1r  -5342  -1305
+   late kinds       vent   -158  crater   -401    187  to 2 cells beyond   -368    404  0.4r  -1491   2070  foot 0.9-1.1r  -5342  -1305
+   dried            vent   -158  crater   -401    231  to 2 cells beyond   -368    404  0.4r  -1491   2070  foot 0.9-1.1r  -5342  -1305
+   benches          vent   -157  crater   -401    231  to 2 cells beyond   -368    404  0.4r  -1491   2070  foot 0.9-1.1r  -5342  -1305
+   coast hold       vent   -127  crater   -183    231  to 2 cells beyond   -178    404  0.4r  -1491   2070  foot 0.9-1.1r  -5342  -1305
+   finished         vent   -127  crater   -183    231  to 2 cells beyond   -178    404  0.4r  -1491   2070  foot 0.9-1.1r  -5342  -1305
+     106L    106L    126L    192     42L     31L    102L    200    322    468    585    771    869    966    999   1012    957    811    724 
+      13L     -8L     -4L     26L    108L    -43L    -23L     71L    198    353    523    638    782    911   1022   1125   1036    908    841 
+     -61L    -89L    -95L    -92L    -64L     10L    -98L    -34L     78L    239    383    524    658    829   1016   1153   1105   1023    952 
+    -109L   -122L   -128L   -131L   -130L   -116L    -57L    -92L      5L     97L    220    387    547    755    953   1122   1168   1112   1045 
+    -129L   -140L   -147L   -150L   -150L   -145L   -124L    -75L    -45L      5L     80L    251    458    629    883   1070   1152   1152   1101 
+    -140L   -149L   -155L   -161L   -164L   -160L   -130L      2L      3L   -108L    -25L    135L    345    566    786    979   1098   1153   1117 
+    -136L   -135L   -143L   -158L   -169L   -170L    -50L    231*   231*   -59L*  -120L*    32L    249    490    701    895   1041   1109   1113 
+     -35L    -61L    -94L   -131L   -159L   -168L    -29L   -101L*   -39L*  -127L*  -158L*   -82L*   140    404    632    819    958   1067   1083 
+      37L     37L      6L    -64L   -132L   -162L   -142L    -57L*  -130L*  -175L*  -168L*  -136L     27L    282    527    705    873    983   1030 
+      55L     51L     79L     21L    -94L   -152L   -178L   -174L   -179L*  -183L*  -170L*  -137L     12L    245    439    609    786    909    991 
+      87L    147    401    158    -44L   -125L   -159L   -169L   -174L   -154L   -125L   -111L      1L    120L    353    552    716    859    941 
+     119L    287    568    245     30L    -30L   -112L   -137L    -91L    106L    157      5L    -25L     87L    309    508    682    825    907 
+     242    329    433    232    159    118L     39L    -17L    156    191     39L     59L    -14L     57L    247    497    648    784    882 
+     251    300    363    410    396    298    227    169    267    362    163     54L     54L     55L    138    451    602    722    833 
+     307    335    516    665    642    581    481    375    350    306    231     64L     55L     64L    319    550    697    810    898 
+
+== 62328 today true peak 8937 sea 0.722 volcanoes 62
+volcano 20 Some(Cinder) 32 years r 6.16 h 1968 m age 0.027 crater None zones (0.16, 0.38) crater_t 0.4750 summit_t 0.4750 at 324.7,378.5
+   overlaps 24 Some(Strato) 534595 years r 78.60 h 15433 m crater None at distance 8.1 (0.10 of its radius)
+   overlaps 25 Some(Strato) 575430 years r 78.60 h 10165 m crater None at distance 9.4 (0.12 of its radius)
+   overlaps 26 Some(Cinder) 55 years r 9.91 h 3166 m crater None at distance 3.0 (0.30 of its radius)
+   overlaps 27 Some(Cinder) 44 years r 7.47 h 2385 m crater None at distance 6.8 (0.91 of its radius)
+   overlaps 38 Some(Strato) 25 years r 52.32 h 5176 m crater Some((0.0135, 0.03)) at distance 12.3 (0.23 of its radius)
+   overlaps 45 Some(Cinder) 58117 years r 3.42 h 1055 m crater None at distance 5.0 (1.46 of its radius)
+   overlaps 58 Some(Strato) 601103 years r 70.76 h 8667 m crater None at distance 47.1 (0.67 of its radius)
+   plates           vent -10503  crater -11691 -10094  to 2 cells beyond -12775  -9937  0.4r -13409  -9873  foot 0.9-1.1r -13915  -9724
+   S8 stamped       vent  14604  crater  12283  17795  to 2 cells beyond   9950  18643  0.4r   8255  18515  foot 0.9-1.1r   6796  18529
+   ceiling          vent  11065  crater  10468  11424  to 2 cells beyond   9348  11472  0.4r   8110  11465  foot 0.9-1.1r   6785  11466
+   levelled         vent  11065  crater  10468  11424  to 2 cells beyond   9348  11472  0.4r   8110  11465  foot 0.9-1.1r   6785  11466
+   old kinds        vent  -1686  crater  -3117   1150  to 2 cells beyond  -4063   3258  0.4r  -4248   3896  foot 0.9-1.1r  -4324   4766
+   tail in          vent  -1686  crater  -3117   1150  to 2 cells beyond  -4063   3258  0.4r  -4248   3896  foot 0.9-1.1r  -4324   4766
+   young off        vent  -3503  crater  -4332  -1998  to 2 cells beyond  -4886   -385  0.4r  -5198    682  foot 0.9-1.1r  -5731   1849
+   velocity         vent  -3455  crater  -4285  -1949  to 2 cells beyond  -4839   -385  0.4r  -5152    550  foot 0.9-1.1r  -5684   1748
+   ice              vent  -3455  crater  -4285  -1949  to 2 cells beyond  -4839   -385  0.4r  -5152    550  foot 0.9-1.1r  -5684   1748
+   coastal          vent  -3455  crater  -4285  -1949  to 2 cells beyond  -4839   -385  0.4r  -5152    550  foot 0.9-1.1r  -5684   1748
+   hillslope        vent  -3455  crater  -4285  -1949  to 2 cells beyond  -4839   -385  0.4r  -5152    550  foot 0.9-1.1r  -5684   1748
+   cycles           vent  -3455  crater  -4285  -1949  to 2 cells beyond  -4839   -385  0.4r  -5152    550  foot 0.9-1.1r  -5684   1748
+   sediment         vent  -3455  crater  -4285  -1949  to 2 cells beyond  -4839   -385  0.4r  -5152    550  foot 0.9-1.1r  -5684   1748
+   clamp            vent  -3455  crater  -4285  -1949  to 2 cells beyond  -4839   -385  0.4r  -5152    550  foot 0.9-1.1r  -5684   1748
+   young on         vent   1358  crater    802   3331  to 2 cells beyond   -222   3895  0.4r  -1126   4041  foot 0.9-1.1r  -2078   4686
+   pit fill         vent   1358  crater    802   3331  to 2 cells beyond   -222   3895  0.4r  -1126   4041  foot 0.9-1.1r  -2078   4686
+   breach           vent   1358  crater    802   3331  to 2 cells beyond   -222   3895  0.4r  -1126   4041  foot 0.9-1.1r  -2078   4686
+   late kinds       vent   1358  crater    802   3331  to 2 cells beyond   -222   3895  0.4r  -1126   4041  foot 0.9-1.1r  -2078   4686
+   dried            vent   1358  crater    802   3331  to 2 cells beyond   -222   3895  0.4r  -1126   4041  foot 0.9-1.1r  -2078   4686
+   benches          vent   1358  crater    802   3331  to 2 cells beyond   -222   3895  0.4r  -1126   4041  foot 0.9-1.1r  -2078   4686
+   coast hold       vent   1358  crater    802   3331  to 2 cells beyond   -136   3895  0.4r   -209   4041  foot 0.9-1.1r   -236   4686
+   finished         vent   1358  crater    802   3331  to 2 cells beyond   -136   3895  0.4r   -209   4041  foot 0.9-1.1r   -236   4686
+    1574    912    127   -176s   -218s   -227s   -227s   -233s   -236s   -235s   -227s   -215s   -204s   -197s   -202s   -216s   -233s   -245s   -251s 
+    1694   1148    393   -167s   -203s   -213s   -215s   -218s   -221s   -222s   -212s   -192s   -180s   -199s   -207s   -206s   -217s   -235s   -247s 
+    1757   1173    406   -166s   -199s   -200s   -211s   -209s   -200s   -197s   -182s   -143s   -186s   -201s   -209s   -213s   -207s   -226s   -243s 
+    1847   1144    299   -151s   -183s   -184s   -169s   -136s     13     50    144    368   -151s   -189s   -195s   -205s   -200s   -216s   -238s 
+    2134   1472    379    100   -104s      0     55    348    719   1080   1083   1070    595   -113s   -177s   -182s   -167s   -215s   -234s 
+    2260   1662    769    325    444    367    598   1244   1596*  1834*  1760*  1267   1297    849    395    198   -159s   -215s   -232s 
+    2641   1901   1200    799    966   1192   1425   1486*  1689*  1697*  1549*  1182*  1019    910    735    538   -145s   -215s   -230s 
+    2905   2308   1786   1395   1606   1813   1850*  1817*  1733*  1358*   913L*  1383*  1113    471    227    481   -148s   -216s   -228s 
+    3311   2788   2236   1982   2210   2258   2588*  2403*  1989*  1403*   802L*  1307*   999    418     55    251   -166s   -215s   -223s 
+    3750   3312   2701   2402   2690   2850   3063   3111*  2693*  2014*  1312*   958*   396     32    -10L     22   -183s   -212s   -216s 
+    4170   3834   3348   2851   3052   3234   3247   3474   3331*  2951*  1887*   572    255    -99L      5    -41s   -184s   -196s   -196s 
+    4497   4260   3854   3601   3407   3496   3614   3709   3490   3144   2506   1356    675    651    541    225    -51s   -125s   -136s 
+    4745   4634   4300   4020   3844   3763   3818   3895   3685   3241   2793   2035   1449   1312   1090    832    707    606    523 
+    4732   4775   4645   4435   4327   4239   4130   4041   3831   3452   3015   2627   2061   2096   1870   1688   1600   1505   1376 
+    4561   4845   4875   4824   4724   4686   4572   4406   4042   3708   3400   3274   3067   2879   2710   2580   2477   2324   2106 
+volcano 27 Some(Cinder) 44 years r 7.47 h 2385 m age 0.034 crater None zones (0.16, 0.38) crater_t 0.4750 summit_t 0.4750 at 329.7,373.8
+   overlaps 20 Some(Cinder) 32 years r 6.16 h 1968 m crater None at distance 6.8 (1.11 of its radius)
+   overlaps 24 Some(Strato) 534595 years r 78.60 h 15433 m crater None at distance 1.6 (0.02 of its radius)
+   overlaps 25 Some(Strato) 575430 years r 78.60 h 10165 m crater None at distance 4.1 (0.05 of its radius)
+   overlaps 26 Some(Cinder) 55 years r 9.91 h 3166 m crater None at distance 5.6 (0.56 of its radius)
+   overlaps 38 Some(Strato) 25 years r 52.32 h 5176 m crater Some((0.0135, 0.03)) at distance 14.8 (0.28 of its radius)
+   overlaps 45 Some(Cinder) 58117 years r 3.42 h 1055 m crater None at distance 4.4 (1.27 of its radius)
+   overlaps 58 Some(Strato) 601103 years r 70.76 h 8667 m crater None at distance 41.4 (0.59 of its radius)
+   plates           vent -11735  crater -13559 -10052  to 2 cells beyond -13997  -9473  0.4r -14064  -9378  foot 0.9-1.1r -14131  -9262
+   S8 stamped       vent  16630  crater  13916  18643  to 2 cells beyond  10932  18032  0.4r   9880  16757  foot 0.9-1.1r   7142  15808
+   ceiling          vent  11333  crater  10928  11472  to 2 cells beyond   9897  11439  0.4r   9304  11344  foot 0.9-1.1r   7115  11244
+   levelled         vent  11333  crater  10928  11472  to 2 cells beyond   9897  11439  0.4r   9304  11344  foot 0.9-1.1r   7115  11244
+   old kinds        vent  -4199  crater  -4355  -3038  to 2 cells beyond  -4576  -1792  0.4r  -4461  -1236  foot 0.9-1.1r  -4202   1150
+   tail in          vent  -4199  crater  -4355  -3038  to 2 cells beyond  -4576  -1792  0.4r  -4461  -1236  foot 0.9-1.1r  -4202   1150
+   young off        vent  -4985  crater  -5774  -4469  to 2 cells beyond  -6259  -3888  0.4r  -6316  -3392  foot 0.9-1.1r  -6165  -2129
+   velocity         vent  -4938  crater  -5727  -4420  to 2 cells beyond  -6047  -3840  0.4r  -5981  -3343  foot 0.9-1.1r  -5814  -2080
+   ice              vent  -4938  crater  -5727  -4420  to 2 cells beyond  -6047  -3840  0.4r  -5981  -3343  foot 0.9-1.1r  -5814  -2080
+   coastal          vent  -4938  crater  -5727  -4420  to 2 cells beyond  -6047  -3840  0.4r  -5981  -3343  foot 0.9-1.1r  -5814  -2080
+   hillslope        vent  -4938  crater  -5727  -4420  to 2 cells beyond  -6047  -3840  0.4r  -5981  -3343  foot 0.9-1.1r  -5814  -2080
+   cycles           vent  -4938  crater  -5727  -4420  to 2 cells beyond  -6047  -3840  0.4r  -5981  -3343  foot 0.9-1.1r  -5814  -2080
+   sediment         vent  -4938  crater  -5727  -4420  to 2 cells beyond  -6047  -3840  0.4r  -5981  -3343  foot 0.9-1.1r  -5814  -2080
+   clamp            vent  -4938  crater  -5727  -4420  to 2 cells beyond  -6047  -3840  0.4r  -5981  -3343  foot 0.9-1.1r  -5814  -2080
+   young on         vent   -823  crater  -1666   1297  to 2 cells beyond  -2919   1834  0.4r  -3234   1697  foot 0.9-1.1r  -3646   3331
+   pit fill         vent   -823  crater  -1666   1297  to 2 cells beyond  -2919   1834  0.4r  -3234   1697  foot 0.9-1.1r  -3646   3331
+   breach           vent   -823  crater  -1666   1297  to 2 cells beyond  -2919   1834  0.4r  -3234   1697  foot 0.9-1.1r  -3646   3331
+   late kinds       vent   -823  crater  -1666   1297  to 2 cells beyond  -2919   1834  0.4r  -3234   1697  foot 0.9-1.1r  -3646   3331
+   dried            vent   -823  crater  -1666   1297  to 2 cells beyond  -2919   1834  0.4r  -3234   1697  foot 0.9-1.1r  -3646   3331
+   benches          vent   -823  crater  -1666   1297  to 2 cells beyond  -2919   1834  0.4r  -3234   1697  foot 0.9-1.1r  -3646   3331
+   coast hold       vent   -195  crater   -226   1297  to 2 cells beyond   -252   1834  0.4r   -256   1697  foot 0.9-1.1r   -262   3331
+   finished         vent   -195  crater   -226   1297  to 2 cells beyond   -252   1834  0.4r   -256   1697  foot 0.9-1.1r   -262   3331
+    -197s   -219s   -230s   -232s   -238s   -245s   -243s   -244s   -244s   -248s   -247s   -246s   -247s   -242s   -244s   -247s   -253s   -253s   -251s 
+    -213s   -230s   -229s   -239s   -243s   -242s   -246s   -246s   -246s   -248s   -248s   -249s   -250s   -251s   -249s   -254s   -256s   -257s   -256s 
+    -218s   -224s   -232s   -243s   -244s   -243s   -241s   -240s   -240s   -241s   -243s   -248s   -251s   -252s   -251s   -256s   -258s   -259s   -260s 
+    -226s   -231s   -239s   -239s   -240s   -239s   -233s   -227s   -224s   -228s   -235s   -244s   -250s   -252s   -254s   -259s   -259s   -261s   -262s 
+    -227s   -227s   -233s   -236s   -235s   -227s   -215s   -204s*  -197s*  -202s*  -216s*  -233s   -245s   -251s   -255s   -256s   -260s   -262s   -262s 
+    -213s   -215s   -218s   -221s   -222s   -212s   -192s*  -180s*  -199s*  -207s*  -206s*  -217s*  -235s   -247s   -255s   -256s   -251s   -258s   -260s 
+    -200s   -211s   -209s   -200s   -197s   -182s   -143s*  -186s*  -201s*  -209s*  -213s*  -207s*  -226s*  -243s   -252s   -256s   -255s   -240s   -251s 
+    -184s   -169s   -136s     13     50    144    368*  -151s*  -189s*  -195s*  -205s*  -200s*  -216s*  -238s   -249s   -256s   -257s   -248s   -222s 
+       0     55    348    719   1080   1083   1070*   595*  -113s*  -177s*  -182s*  -167s*  -215s*  -234s   -245s   -253s   -258s   -252s   -236s 
+     367    598   1244   1596   1834   1760   1267*  1297*   849*   395*   198*  -159s*  -215s   -232s   -243s   -251s   -255s   -250s   -241s 
+    1192   1425   1486   1689   1697   1549   1182   1019    910*   735*   538*  -145s   -215s   -230s   -240s   -247s   -250s   -246s   -240s 
+    1813   1850   1817   1733   1358    913L   1383   1113    471    227    481   -148s   -216s   -228s   -236s   -241s   -242s   -239s   -233s 
+    2258   2588   2403   1989   1403    802L   1307    999    418     55    251   -166s   -215s   -223s   -230s   -231s   -232s   -229s   -220s 
+    2850   3063   3111   2693   2014   1312    958    396     32    -10L     22   -183s   -212s   -216s   -218s   -219s   -217s   -212s   -199s 
+    3234   3247   3474   3331   2951   1887    572    255    -99L      5    -41s   -184s   -196s   -196s   -198s   -196s   -190s   -178s   -151s 
+
+== 62328 today false peak 8937 sea 0.722 volcanoes 62
+volcano 20 Some(Cinder) 32 years r 2.50 h 735 m age 0.027 crater None zones (0.16, 0.38) crater_t 0.4750 summit_t 0.4750 at 324.7,378.5
+   overlaps 24 Some(Strato) 534595 years r 78.60 h 4589 m crater None at distance 8.1 (0.10 of its radius)
+   overlaps 25 Some(Strato) 575430 years r 78.60 h 4566 m crater None at distance 9.4 (0.12 of its radius)
+   overlaps 26 Some(Cinder) 55 years r 2.50 h 735 m crater None at distance 3.0 (1.20 of its radius)
+   overlaps 38 Some(Strato) 25 years r 52.32 h 2478 m crater Some((0.0135, 0.03)) at distance 12.3 (0.23 of its radius)
+   overlaps 58 Some(Strato) 601103 years r 70.76 h 4150 m crater None at distance 47.1 (0.67 of its radius)
+   plates           vent  -2542  crater  -2577  -2503  to 2 cells beyond  -2829  -2439  0.4r  -3017  -2415  foot 0.9-1.1r  -2960  -2430
+   S8 stamped       vent   2353  crater   2292   2524  to 2 cells beyond   1754   2427  0.4r   1544   2291  foot 0.9-1.1r   1658   2333
+   ceiling          vent   2353  crater   2292   2524  to 2 cells beyond   1754   2427  0.4r   1544   2291  foot 0.9-1.1r   1658   2333
+   levelled         vent   2353  crater   2292   2524  to 2 cells beyond   1754   2427  0.4r   1544   2291  foot 0.9-1.1r   1658   2333
+   old kinds        vent   -220  crater   -220     22  to 2 cells beyond   -485    -12  0.4r   -630    174  foot 0.9-1.1r   -563    109
+   tail in          vent   -220  crater   -220     22  to 2 cells beyond   -485    -12  0.4r   -630    174  foot 0.9-1.1r   -563    109
+   young off        vent   -788  crater   -788   -709  to 2 cells beyond  -1032   -348  0.4r  -1169   -177  foot 0.9-1.1r  -1169   -213
+   velocity         vent   -775  crater   -775   -696  to 2 cells beyond  -1020   -335  0.4r  -1157   -164  foot 0.9-1.1r  -1157   -199
+   ice              vent   -775  crater   -775   -696  to 2 cells beyond  -1020   -335  0.4r  -1157   -164  foot 0.9-1.1r  -1157   -199
+   coastal          vent   -775  crater   -775   -696  to 2 cells beyond  -1020   -335  0.4r  -1157   -164  foot 0.9-1.1r  -1157   -199
+   hillslope        vent   -775  crater   -775   -696  to 2 cells beyond  -1020   -335  0.4r  -1157   -164  foot 0.9-1.1r  -1157   -199
+   cycles           vent   -775  crater   -775   -696  to 2 cells beyond  -1020   -335  0.4r  -1157   -164  foot 0.9-1.1r  -1157   -199
+   sediment         vent   -775  crater   -775   -696  to 2 cells beyond  -1020   -335  0.4r  -1157   -164  foot 0.9-1.1r  -1157   -199
+   clamp            vent   -775  crater   -775   -696  to 2 cells beyond  -1020   -335  0.4r  -1157   -164  foot 0.9-1.1r  -1157   -199
+   young on         vent   -207  crater   -207     35  to 2 cells beyond   -473      1  0.4r   -618    188  foot 0.9-1.1r   -548    123
+   pit fill         vent   -207  crater   -207     35  to 2 cells beyond   -473      1  0.4r   -618    188  foot 0.9-1.1r   -548    123
+   breach           vent   -207  crater   -207     35  to 2 cells beyond   -473      1  0.4r   -618    188  foot 0.9-1.1r   -548    123
+   late kinds       vent   -207  crater   -207     35  to 2 cells beyond   -473      1  0.4r   -618    188  foot 0.9-1.1r   -548    123
+   dried            vent   -207  crater   -207     35  to 2 cells beyond   -473      1  0.4r   -618    188  foot 0.9-1.1r   -548    123
+   benches          vent   -207  crater   -207     35  to 2 cells beyond   -473      1  0.4r   -618    188  foot 0.9-1.1r   -548    123
+   coast hold       vent   -151  crater   -151     35  to 2 cells beyond   -209      1  0.4r   -228    188  foot 0.9-1.1r   -220    123
+   finished         vent   -151  crater   -151     35  to 2 cells beyond   -209      1  0.4r   -228    188  foot 0.9-1.1r   -220    123
+     247     49   -124L   -169L   -198L   -198L   -194L   -190L   -175L   -141L    -60L     26     52      1   -118L   -186L   -226L   -250L   -265L 
+     267     78   -112L   -183L   -198L   -200L   -197L   -194L   -186L   -164L   -119L    -48L     -6L     56    -46L   -189L   -233L   -254L   -268L 
+     285    108    -95L   -172L   -197L   -199L   -200L   -198L   -193L   -183L   -163L   -141L     -3L    202     86   -166L   -240L   -260L   -271L 
+     351    152    -78L   -164L   -192L   -199L   -202L   -200L   -198L   -195L   -189L   -183L   -111L    -43L   -176L   -185L   -247L   -265L   -275L 
+     409    197     -9L   -145L   -184L   -200L   -202L   -201L   -199L   -198L   -202L   -203L   -191L   -164L   -181L   -228L   -258L   -271L   -277L 
+     494    296     85   -106L   -167L   -193L   -202L   -201L   -199L   -200L   -206L   -215L   -224L   -228L   -238L   -257L   -266L   -275L   -278L 
+     630    368    199     -5L   -141L   -178L   -197L   -193L   -152L   -145L   -188L   -209L   -215L   -224L   -236L   -255L   -270L   -276L   -277L 
+     699    489    294    138    -60L   -149L   -180L   -153L     -2L*  -151L*  -137L   -163L   -180L   -218L   -247L   -250L   -270L   -275L   -274L 
+     829    628    431    268     98    -65L   -143L   -117L     35*  -143L*  -140L   -182L   -220L   -215L   -237L   -255L   -271L   -272L   -269L 
+     964    787    599    411    290    106    -35L   -115L    -92L   -127L   -180L   -177L   -193L   -230L   -252L   -262L   -267L   -266L   -261L 
+    1102    953    774    592    410    280    123      1   -135L   -179L   -208L   -216L   -228L   -249L   -256L   -259L   -260L   -256L   -250L 
+    1222   1097    932    762    591    428    322    188     12   -136L   -186L   -213L   -229L   -241L   -246L   -248L   -246L   -240L   -232L 
+    1311   1222   1085    938    783    638    496    381    222     25   -133L   -180L   -206L   -220L   -227L   -227L   -223L   -214L   -202L 
+    1346   1303   1217   1106    983    854    718    578    416    245     55    -95L   -157L   -182L   -192L   -191L   -182L   -166L   -143L 
+    1315   1343   1312   1248   1165   1057    930    793    608    446    283    142     19    -63L   -106L    -96L    -55L     -1L     51 
+volcano 27 Some(Cinder) 44 years r 2.50 h 735 m age 0.034 crater None zones (0.16, 0.38) crater_t 0.4750 summit_t 0.4750 at 329.7,373.8
+   overlaps 24 Some(Strato) 534595 years r 78.60 h 4589 m crater None at distance 1.6 (0.02 of its radius)
+   overlaps 25 Some(Strato) 575430 years r 78.60 h 4566 m crater None at distance 4.1 (0.05 of its radius)
+   overlaps 38 Some(Strato) 25 years r 52.32 h 2478 m crater Some((0.0135, 0.03)) at distance 14.8 (0.28 of its radius)
+   overlaps 58 Some(Strato) 601103 years r 70.76 h 4150 m crater None at distance 41.4 (0.59 of its radius)
+   plates           vent  -2840  crater  -2840  -2647  to 2 cells beyond  -3229  -2471  0.4r  -3317  -2392  foot 0.9-1.1r  -3281  -2433
+   S8 stamped       vent   2201  crater   2201   2591  to 2 cells beyond   1551   2452  0.4r   1431   2456  foot 0.9-1.1r   1498   2414
+   ceiling          vent   2201  crater   2201   2591  to 2 cells beyond   1551   2452  0.4r   1431   2456  foot 0.9-1.1r   1498   2414
+   levelled         vent   2201  crater   2201   2591  to 2 cells beyond   1551   2452  0.4r   1431   2456  foot 0.9-1.1r   1498   2414
+   old kinds        vent   -304  crater   -304    190  to 2 cells beyond  -1069     85  0.4r  -1203     62  foot 0.9-1.1r  -1137     61
+   tail in          vent   -304  crater   -304    190  to 2 cells beyond  -1069     85  0.4r  -1203     62  foot 0.9-1.1r  -1137     61
+   young off        vent   -776  crater   -776   -441  to 2 cells beyond  -1369   -181  0.4r  -1509   -130  foot 0.9-1.1r  -1420   -144
+   velocity         vent   -764  crater   -764   -429  to 2 cells beyond  -1357   -213  0.4r  -1497   -135  foot 0.9-1.1r  -1408   -153
+   ice              vent   -764  crater   -764   -429  to 2 cells beyond  -1357   -213  0.4r  -1497   -135  foot 0.9-1.1r  -1408   -153
+   coastal          vent   -764  crater   -764   -429  to 2 cells beyond  -1357   -213  0.4r  -1497   -135  foot 0.9-1.1r  -1408   -153
+   hillslope        vent   -764  crater   -764   -429  to 2 cells beyond  -1357   -213  0.4r  -1497   -135  foot 0.9-1.1r  -1408   -153
+   cycles           vent   -764  crater   -764   -429  to 2 cells beyond  -1357   -213  0.4r  -1497   -135  foot 0.9-1.1r  -1408   -153
+   sediment         vent   -764  crater   -764   -429  to 2 cells beyond  -1357   -213  0.4r  -1497   -135  foot 0.9-1.1r  -1408   -153
+   clamp            vent   -764  crater   -764   -429  to 2 cells beyond  -1357   -213  0.4r  -1497   -135  foot 0.9-1.1r  -1408   -153
+   young on         vent   -292  crater   -292    202  to 2 cells beyond  -1057     56  0.4r  -1191     57  foot 0.9-1.1r  -1125     52
+   pit fill         vent   -292  crater   -292    202  to 2 cells beyond  -1057     56  0.4r  -1191     57  foot 0.9-1.1r  -1125     52
+   breach           vent   -292  crater   -292    202  to 2 cells beyond  -1057     56  0.4r  -1191     57  foot 0.9-1.1r  -1125     52
+   late kinds       vent   -292  crater   -292    202  to 2 cells beyond  -1057     56  0.4r  -1191     57  foot 0.9-1.1r  -1125     52
+   dried            vent   -292  crater   -292    202  to 2 cells beyond  -1057     56  0.4r  -1191     57  foot 0.9-1.1r  -1125     52
+   benches          vent   -292  crater   -292    202  to 2 cells beyond  -1057     56  0.4r  -1191     57  foot 0.9-1.1r  -1125     52
+   coast hold       vent   -176  crater   -176    202  to 2 cells beyond   -266     56  0.4r   -275     57  foot 0.9-1.1r   -271     52
+   finished         vent   -176  crater   -176    202  to 2 cells beyond   -266     56  0.4r   -275     57  foot 0.9-1.1r   -271     52
+    -172L   -188L   -180L   -168L   -147L   -123L   -109L   -108L   -132L   -161L   -185L   -208L   -228L   -244L   -252L   -264L   -270L   -270L   -265L 
+    -188L   -191L   -181L   -166L   -137L    -84L    -43L    -41L   -101L   -151L   -189L   -216L   -236L   -250L   -259L   -268L   -273L   -274L   -271L 
+    -194L   -191L   -181L   -163L   -124L    -49L     13     17    -36L   -131L   -186L   -221L   -245L   -257L   -263L   -271L   -268L   -273L   -274L 
+    -196L   -190L   -183L   -165L   -126L    -36L     42     57      7   -112L   -182L   -222L   -248L   -262L   -268L   -274L   -272L   -257L   -268L 
+    -198L   -194L   -190L   -175L   -141L    -60L     26     52      1   -118L   -186L   -226L   -250L   -265L   -273L   -277L   -276L   -267L   -239L 
+    -200L   -197L   -194L   -186L   -164L   -119L    -48L     -6L     56    -46L   -189L   -233L   -254L   -268L   -276L   -279L   -278L   -273L   -256L 
+    -199L   -200L   -198L   -193L   -183L   -163L   -141L     -3L    202*    86*  -166L   -240L   -260L   -271L   -277L   -279L   -278L   -274L   -264L 
+    -199L   -202L   -200L   -198L   -195L   -189L   -183L   -111L    -43L*  -176L*  -185L   -247L   -265L   -275L   -278L   -279L   -278L   -274L   -265L 
+    -200L   -202L   -201L   -199L   -198L   -202L   -203L   -191L   -164L   -181L   -228L   -258L   -271L   -277L   -278L   -278L   -276L   -271L   -262L 
+    -193L   -202L   -201L   -199L   -200L   -206L   -215L   -224L   -228L   -238L   -257L   -266L   -275L   -278L   -278L   -276L   -273L   -266L   -256L 
+    -178L   -197L   -193L   -152L   -145L   -188L   -209L   -215L   -224L   -236L   -255L   -270L   -276L   -277L   -275L   -272L   -267L   -260L   -249L 
+    -149L   -180L   -153L     -2L   -151L   -137L   -163L   -180L   -218L   -247L   -250L   -270L   -275L   -274L   -271L   -267L   -260L   -252L   -239L 
+     -65L   -143L   -117L     35   -143L   -140L   -182L   -220L   -215L   -237L   -255L   -271L   -272L   -269L   -264L   -259L   -251L   -240L   -223L 
+     106    -35L   -115L    -92L   -127L   -180L   -177L   -193L   -230L   -252L   -262L   -267L   -266L   -261L   -255L   -248L   -237L   -223L   -201L 
+     280    123      1   -135L   -179L   -208L   -216L   -228L   -249L   -256L   -259L   -260L   -256L   -250L   -242L   -231L   -216L   -197L   -165L 
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1747 filtered out; finished in 18.07s
+

@@ -362,7 +362,7 @@ bars in section 7.2 stand. How far BR has got is `cartalith-native/docs/STATUS.m
 ## 9. Reproduce
 
 Commands, file by file, are in the evidence README. In short: `MRB_FIELDS=<dir>` on the ignored harness
-(`cargo test --release -p cartalith-godot --test mrb_belts -- --ignored --nocapture`, arms
+(`cargo test --release -p cartalith-godot --test render_it mrb_belts:: -- --ignored --nocapture`, arms
 `b1;b2;b2+nr;b2+nr+ns;b1+nr`) dumps the port's fields; `tools/fetch.py` and `tools/make_windows.py` fetch and
 resample the real relief; `tools/run_real.py`, `run_port.py`, `run_synth.py`, `oro_only.py`, `planet.py`,
 `x16_real.py` measure; `sheets.py` and `profiles.py` draw.
@@ -998,7 +998,7 @@ own. It is CB-2 read on planet worlds against B10 and B11.
 ### 11.5 Acceptance bars
 
 All bars are read on finished worlds unless a stage is named, five seeds (12345, 31337, 4242, 810621, 71077345) at
-800, 1 600 and 3 200 km and the planet. The harness is `cartalith-godot/tests/mrb_belts.rs`, which gains a
+800, 1 600 and 3 200 km and the planet. The harness is `cartalith-godot/tests/render_it/mrb_belts.rs`, which gains a
 `MRB_STAGES` dump of each stage's output. New scripts go in
 `cartalith-native/docs/evidence/mountain-belt-causal-2026-12-14/tools/`. Each bar gets a named literal mutant.
 

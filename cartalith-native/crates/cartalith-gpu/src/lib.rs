@@ -4187,97 +4187,46 @@ mod tests {
         );
     }
 
-    /// Protects: milestone 2's correctness gate for `gpu_warp.wgsl` -- GPU
-    /// and CPU domain-warp fields agree within WARP_TOLERANCE at a real
-    /// 512x512 size, and every output value is finite and in range.
+    /// Protects: milestone 2's correctness gate for `gpu_warp.wgsl`: GPU and CPU domain-warp
+    /// fields agree within [`WARP_TOLERANCE`] at a real 512-row size, finite and in range, on
+    /// a plain map and on a wrapped one (`OUTSTANDING_WORK.md` §2.6). The periodic branch runs
+    /// the same `gpu_pvnoise`/`gpu_pfbm` primitive on both sides, so it needs no tolerance of
+    /// its own. The wrapped field must also tile at the `p_x = 3` period `compute_warp`
+    /// hardcodes.
     #[test]
-    fn gpu_warp_matches_cpu_reference_at_real_field_size() {
+    fn gpu_warp_matches_cpu_reference_plain_and_wrapped() {
         let Some(ctx) = try_gpu_warp() else {
             eprintln!("no GPU available -- skipping (requires real hardware)");
             return;
         };
-        let (w, h) = (512u32, 512u32);
-        let seed = 24601;
-        let wf = 2.5 / w as f32;
-        let amp = 40.0f32;
-        let (gx, gy) = dispatch_gpu_warp(&ctx, w, h, seed, wf, amp, false);
-        let (cx, cy) = gpu_warp_grid_cpu(w, h, seed, wf, amp, false);
-        let mut max_abs_diff = 0.0f64;
-        let mut mismatches = 0usize;
-        for (g, c) in gx.iter().chain(gy.iter()).zip(cx.iter().chain(cy.iter())) {
-            let d = ((*g as f64) - (*c as f64)).abs();
-            if d > WARP_TOLERANCE {
-                mismatches += 1;
+        let (h, seed, amp) = (512u32, 24601, 40.0f32);
+        // The wrapped case is 8 columns wider than its period of 512 (`compute_warp`'s own
+        // `wf = 3.0/gw`), so the first 8 columns are there twice: at 512 columns the tiling
+        // check below had no second column to read and never ran.
+        for (world, w, wf) in [(false, 512u32, 2.5 / 512.0), (true, 520, 3.0 / 512.0)] {
+            let (gx, gy) = dispatch_gpu_warp(&ctx, w, h, seed, wf, amp, world);
+            let (cx, cy) = gpu_warp_grid_cpu(w, h, seed, wf, amp, world);
+            let mut max_abs_diff = 0.0f64;
+            let mut mismatches = 0usize;
+            for (g, c) in gx.iter().chain(gy.iter()).zip(cx.iter().chain(cy.iter())) {
+                let d = ((*g as f64) - (*c as f64)).abs();
+                if d > WARP_TOLERANCE {
+                    mismatches += 1;
+                }
+                max_abs_diff = max_abs_diff.max(d);
             }
-            if d > max_abs_diff {
-                max_abs_diff = d;
-            }
-        }
-        eprintln!(
-            "gpu_warp GPU vs CPU at {w}x{h}: {mismatches}/{} cells (both x,y) exceed tol={WARP_TOLERANCE}, max_abs_diff={max_abs_diff}",
-            (w * h * 2)
-        );
-        assert_eq!(mismatches, 0, "gpu_warp GPU/CPU diverged beyond {WARP_TOLERANCE} -- see max_abs_diff above");
-        assert_finite_and_bounded(&gx, -2.0 * amp, 2.0 * amp, "warp_x");
-        assert_finite_and_bounded(&gy, -2.0 * amp, 2.0 * amp, "warp_y");
-    }
-
-    /// Protects: `OUTSTANDING_WORK.md` §2.6 "World-wrap support for the milestone 1-5
-    /// kernels": same shape as
-    /// [`gpu_warp_matches_cpu_reference_at_real_field_size`], `world=true`.
-    /// Same [`WARP_TOLERANCE`] as the non-world case -- the periodic branch
-    /// runs the identical `gpu_pvnoise`/`gpu_pfbm` primitive on both sides
-    /// (Rust and WGSL), so it carries no new precision-gap class beyond the
-    /// two-nested-fbm-evaluations amplification the non-world case already
-    /// measured and priced into that tolerance.
-    #[test]
-    fn gpu_warp_matches_cpu_reference_world_wrap() {
-        // Protects: OUTSTANDING_WORK.md §2.6, world-wrap for gpu_warp -- GPU/
-        // CPU agree with `world=true`, and the field actually tiles at the
-        // p_x=3 period `compute_warp` hardcodes (not merely close in value).
-        let Some(ctx) = try_gpu_warp() else {
-            eprintln!("no GPU available -- skipping (requires real hardware)");
-            return;
-        };
-        let (w, h) = (512u32, 512u32);
-        let seed = 24601;
-        let wf = 3.0 / w as f32; // world=true's own wf, matching compute_warp's `3.0/gw`
-        let amp = 40.0f32;
-        let (gx, gy) = dispatch_gpu_warp(&ctx, w, h, seed, wf, amp, true);
-        let (cx, cy) = gpu_warp_grid_cpu(w, h, seed, wf, amp, true);
-        let mut max_abs_diff = 0.0f64;
-        let mut mismatches = 0usize;
-        for (g, c) in gx.iter().chain(gy.iter()).zip(cx.iter().chain(cy.iter())) {
-            let d = ((*g as f64) - (*c as f64)).abs();
-            if d > WARP_TOLERANCE {
-                mismatches += 1;
-            }
-            if d > max_abs_diff {
-                max_abs_diff = d;
-            }
-        }
-        eprintln!(
-            "gpu_warp (world=true) GPU vs CPU at {w}x{h}: {mismatches}/{} cells (both x,y) exceed tol={WARP_TOLERANCE}, max_abs_diff={max_abs_diff}",
-            (w * h * 2)
-        );
-        assert_eq!(mismatches, 0, "gpu_warp (world=true) GPU/CPU diverged beyond {WARP_TOLERANCE} -- see max_abs_diff above");
-        assert_finite_and_bounded(&gx, -2.0 * amp, 2.0 * amp, "warp_x (world)");
-        assert_finite_and_bounded(&gy, -2.0 * amp, 2.0 * amp, "warp_y (world)");
-
-        // The whole point of `world=true`: the field must actually tile on
-        // a cylinder at the fixed p_x=3 period `compute_warp` hardcodes.
-        // Sampled at x=0 vs x=3*(1/wf) grid-space, i.e. 3 full lattice
-        // periods away in the pre-`wf`-scaled coordinate `compute_warp`
-        // feeds pvnoise -- reproduced here via two independent GPU
-        // dispatches at x-offset columns 0 and `3 * round(1/wf)`.
-        let period_cols = (3.0 / wf).round() as u32;
-        if period_cols > 0 && period_cols < w {
-            let row = 10usize;
-            let i0 = row * w as usize;
-            let i1 = row * w as usize + period_cols as usize;
-            if i1 < gx.len() {
-                let d = (gx[i0] as f64 - gx[i1] as f64).abs();
-                assert!(d < 1e-2, "gpu_warp world=true did not tile at its own p_x=3 period: {} vs {} (diff {d})", gx[i0], gx[i1]);
+            eprintln!(
+                "gpu_warp (world={world}) GPU vs CPU at {w}x{h}: {mismatches}/{} cells (both x,y) exceed tol={WARP_TOLERANCE}, max_abs_diff={max_abs_diff}",
+                (w * h * 2)
+            );
+            assert_eq!(mismatches, 0, "gpu_warp (world={world}) GPU/CPU diverged beyond {WARP_TOLERANCE} -- see max_abs_diff above");
+            assert_finite_and_bounded(&gx, -2.0 * amp, 2.0 * amp, "warp_x");
+            assert_finite_and_bounded(&gy, -2.0 * amp, 2.0 * amp, "warp_y");
+            if world {
+                for x in 0..8 {
+                    let (a, b) = (gx[10 * w as usize + x], gx[10 * w as usize + x + 512]);
+                    assert!((a - b).abs() < 1e-2, "column {x} did not tile at the p_x=3 period: {a} vs {b}");
+                }
             }
         }
     }
@@ -4330,92 +4279,45 @@ mod tests {
         eprintln!("wrote GPU warp_x debug image to {} (range [{mn},{mx}]) -- open it to visually confirm no banding/lattice artifacts", path.display());
     }
 
-    /// Protects: milestone 2's correctness gate for `gpu_heterogeneity.
-    /// wgsl` -- GPU and CPU (both post-normalize_by_max_abs) agree within
-    /// tolerance at a real 512x512 size with a non-trivial age field.
+    /// Protects: milestone 2's correctness gate for `gpu_heterogeneity.wgsl`: GPU and CPU
+    /// (both after `normalize_by_max_abs`) agree within tolerance at a real 512x512 size with
+    /// a non-trivial age field, on a plain map and on a wrapped one (`OUTSTANDING_WORK.md`
+    /// §2.6), where `p_x` is `compute_heterogeneity`'s own `round(hf).max(2)`.
     #[test]
-    fn gpu_heterogeneity_matches_cpu_reference_at_real_field_size() {
+    fn gpu_heterogeneity_matches_cpu_reference_plain_and_wrapped() {
         let Some(ctx) = try_gpu_heterogeneity() else {
             eprintln!("no GPU available -- skipping (requires real hardware)");
             return;
         };
         let (w, h) = (512u32, 512u32);
         let n = (w * h) as usize;
-        let seed = 24601;
-        let hetero_seed = seed ^ 0x44bb;
-        let scale = 1.5 * 12.0 / w as f32; // representative hf/gw, hf ~ 1.5*terrain_detail_k
+        let hetero_seed = 24601 ^ 0x44bb;
+        let hf = 18.0f64; // 1.5 * 12, a representative `terrain_detail_k`
+        let scale = (hf / w as f64) as f32;
         // Real-shaped, deterministic synthetic age field (not all-zero/all-one,
         // which wouldn't exercise the `0.3 + 0.7*age` term meaningfully).
         let age: Vec<f32> = (0..n).map(|i| ((i * 2654435761u32 as usize) % 1000) as f32 / 1000.0).collect();
-        let warp_x = vec![0.0f32; n]; // no-warp case: zero-filled, matches Option::None on CPU
-        let warp_y = vec![0.0f32; n];
+        let no_warp = vec![0.0f32; n]; // zero-filled, matches Option::None on CPU
+        for (world, p_x) in [(false, 0), (true, (hf.round() as i32).max(2))] {
+            let mut gpu = dispatch_gpu_heterogeneity(&ctx, w, h, hetero_seed, scale, world, p_x, &age, &no_warp, &no_warp);
+            normalize_by_max_abs(&mut gpu);
+            let cpu = gpu_heterogeneity_grid_cpu(w, h, hetero_seed, scale, world, p_x, &age, &no_warp, &no_warp);
 
-        let mut gpu = dispatch_gpu_heterogeneity(&ctx, w, h, hetero_seed, scale, false, 0, &age, &warp_x, &warp_y);
-        normalize_by_max_abs(&mut gpu);
-        let cpu = gpu_heterogeneity_grid_cpu(w, h, hetero_seed, scale, false, 0, &age, &warp_x, &warp_y);
-
-        let mut max_abs_diff = 0.0f64;
-        let mut mismatches = 0usize;
-        for (g, c) in gpu.iter().zip(cpu.iter()) {
-            let d = ((*g as f64) - (*c as f64)).abs();
-            if d > GPU_SAFE_NOISE_TOLERANCE {
-                mismatches += 1;
+            let mut max_abs_diff = 0.0f64;
+            let mut mismatches = 0usize;
+            for (g, c) in gpu.iter().zip(cpu.iter()) {
+                let d = ((*g as f64) - (*c as f64)).abs();
+                if d > GPU_SAFE_NOISE_TOLERANCE {
+                    mismatches += 1;
+                }
+                max_abs_diff = max_abs_diff.max(d);
             }
-            if d > max_abs_diff {
-                max_abs_diff = d;
-            }
+            eprintln!(
+                "gpu_heterogeneity (world={world}, p_x={p_x}) GPU vs CPU at {w}x{h}: {mismatches}/{n} cells exceed tol={GPU_SAFE_NOISE_TOLERANCE}, max_abs_diff={max_abs_diff}"
+            );
+            assert_eq!(mismatches, 0, "gpu_heterogeneity (world={world}) GPU/CPU diverged beyond {GPU_SAFE_NOISE_TOLERANCE} -- see max_abs_diff above");
+            assert_finite_and_bounded(&gpu, -1.0, 1.0, "heterogeneity (post-normalize)");
         }
-        eprintln!(
-            "gpu_heterogeneity GPU vs CPU at {w}x{h}: {mismatches}/{n} cells exceed tol={GPU_SAFE_NOISE_TOLERANCE}, max_abs_diff={max_abs_diff}"
-        );
-        assert_eq!(mismatches, 0, "gpu_heterogeneity GPU/CPU diverged beyond {GPU_SAFE_NOISE_TOLERANCE} -- see max_abs_diff above");
-        assert_finite_and_bounded(&gpu, -1.0, 1.0, "heterogeneity (post-normalize)");
-    }
-
-    /// Protects: `OUTSTANDING_WORK.md` §2.6: same shape as
-    /// [`gpu_heterogeneity_matches_cpu_reference_at_real_field_size`],
-    /// `world=true` with `p_x` matching `compute_heterogeneity`'s own
-    /// `oct = round(hf).max(2)` for this test's `hf` (`1.5 * 12.0 = 18.0`).
-    #[test]
-    fn gpu_heterogeneity_matches_cpu_reference_world_wrap() {
-        // Protects: OUTSTANDING_WORK.md §2.6, world-wrap for gpu_heterogeneity
-        // -- GPU/CPU agree with `world=true` and `p_x` set to
-        // `compute_heterogeneity`'s own `oct` derivation.
-        let Some(ctx) = try_gpu_heterogeneity() else {
-            eprintln!("no GPU available -- skipping (requires real hardware)");
-            return;
-        };
-        let (w, h) = (512u32, 512u32);
-        let n = (w * h) as usize;
-        let seed = 24601;
-        let hetero_seed = seed ^ 0x44bb;
-        let hf = 18.0f64; // 1.5 * terrain_detail_k's representative value, matching the non-world test's `scale`
-        let scale = (hf / w as f64) as f32;
-        let p_x = (hf.round() as i32).max(2); // compute_heterogeneity's own `oct`
-        let age: Vec<f32> = (0..n).map(|i| ((i * 2654435761u32 as usize) % 1000) as f32 / 1000.0).collect();
-        let warp_x = vec![0.0f32; n];
-        let warp_y = vec![0.0f32; n];
-
-        let mut gpu = dispatch_gpu_heterogeneity(&ctx, w, h, hetero_seed, scale, true, p_x, &age, &warp_x, &warp_y);
-        normalize_by_max_abs(&mut gpu);
-        let cpu = gpu_heterogeneity_grid_cpu(w, h, hetero_seed, scale, true, p_x, &age, &warp_x, &warp_y);
-
-        let mut max_abs_diff = 0.0f64;
-        let mut mismatches = 0usize;
-        for (g, c) in gpu.iter().zip(cpu.iter()) {
-            let d = ((*g as f64) - (*c as f64)).abs();
-            if d > GPU_SAFE_NOISE_TOLERANCE {
-                mismatches += 1;
-            }
-            if d > max_abs_diff {
-                max_abs_diff = d;
-            }
-        }
-        eprintln!(
-            "gpu_heterogeneity (world=true, p_x={p_x}) GPU vs CPU at {w}x{h}: {mismatches}/{n} cells exceed tol={GPU_SAFE_NOISE_TOLERANCE}, max_abs_diff={max_abs_diff}"
-        );
-        assert_eq!(mismatches, 0, "gpu_heterogeneity (world=true) GPU/CPU diverged beyond {GPU_SAFE_NOISE_TOLERANCE} -- see max_abs_diff above");
-        assert_finite_and_bounded(&gpu, -1.0, 1.0, "heterogeneity world=true (post-normalize)");
     }
 
     /// Protects: same seed/size/params dispatched twice (each normalized
@@ -5833,6 +5735,7 @@ mod tests {
             terrain_wind_deflection: false,
             currents: false,
             current_k: 1.0,
+            shelf: cartalith_climate::SHELF,
         };
         (10, 8, field, p)
     }

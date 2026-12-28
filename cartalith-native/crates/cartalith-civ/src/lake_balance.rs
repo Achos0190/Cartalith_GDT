@@ -322,34 +322,21 @@ mod tests {
         assert_eq!(lake_evaporation(-5.0), 0.0);
     }
 
-    /// Protects: the spill case: inflow 10 covers 3 cells x 2.0, so the whole
-    /// bowl stays lake and its fill level is untouched.
+    /// Protects: the balance on a bowl of three cells that each evaporate 2.0 at 25 C. Inflow 10 covers all three, so the pool
+    /// spills and keeps its level. Inflow 5 pays for two: the cell with the highest bed dries, and the level falls to that
+    /// cell's height (0.54), so the drawn shore agrees. Inflow 4 is the tie: exactly two cells' evaporation holds two
+    /// (`acc + e > inflow` is strict, a `>=` would hold one). At 0 C nothing evaporates, so a pool without inflow spills too.
     #[test]
-    fn inflow_covering_evaporation_keeps_the_whole_lake() {
-        let (wb, rep, cells) = run(10.0, 25.0, 1.0);
-        assert_eq!(lakes(&wb, cells), [true, true, true]);
-        assert_eq!(rep, LakeBalanceReport { pools: 1, cells_dried: 0, cells_flooded: 0 });
-        assert!(wb.fill_level[cells[2]] > 0.59, "a spilling pool keeps its spill level");
-    }
-
-    /// Protects: the shrink case: inflow 5 pays for two cells (4.0), the
-    /// shallowest-bed third dries, and the pool's fill level drops to the
-    /// first dry cell's height so the drawn shore agrees (0.54).
-    #[test]
-    fn partial_inflow_shrinks_the_lake_and_lowers_its_level() {
-        let (wb, rep, cells) = run(5.0, 25.0, 1.0);
-        assert_eq!(lakes(&wb, cells), [true, true, false]);
-        assert_eq!(rep.cells_dried, 1);
-        assert_eq!(wb.fill_level[cells[0]], 0.54);
-        assert_eq!(wb.fill_level[cells[1]], 0.54);
-    }
-
-    /// Protects: the tie: inflow exactly equal to two cells' evaporation (4.0)
-    /// holds two cells (`acc + e > inflow` is strict). A `>=` would hold one.
-    #[test]
-    fn inflow_equal_to_evaporation_holds_the_cell() {
-        let (wb, _, cells) = run(4.0, 25.0, 1.0);
-        assert_eq!(lakes(&wb, cells), [true, true, false]);
+    fn a_lake_keeps_the_cells_its_inflow_pays_for() {
+        for (inflow, temp, want, dried) in [(10.0, 25.0, [true; 3], 0), (5.0, 25.0, [true, true, false], 1), (4.0, 25.0, [true, true, false], 1), (0.0, 0.0, [true; 3], 0)] {
+            let (wb, rep, cells) = run(inflow, temp, 1.0);
+            assert_eq!(lakes(&wb, cells), want, "inflow {inflow}");
+            assert_eq!(rep, LakeBalanceReport { pools: 1, cells_dried: dried, cells_flooded: 0 }, "inflow {inflow}");
+            for (c, _) in cells.iter().zip(want).filter(|(_, lake)| *lake) {
+                let level = wb.fill_level[*c];
+                assert!(if dried > 0 { level == 0.54 } else { level > 0.59 }, "inflow {inflow}: the level is {level}");
+            }
+        }
     }
 
     /// Protects: the playa: inflow 1 cannot pay for even one cell (2.0), so the
@@ -373,14 +360,6 @@ mod tests {
         let (wb, rep, cells) = run(10.0, 25.0, 0.0);
         assert_eq!(lakes(&wb, cells), [true, true, true]);
         assert_eq!(rep.cells_flooded, 3);
-    }
-
-    /// Protects: the do-nothing control: at 0 C nothing evaporates, so even a
-    /// pool with no inflow spills.
-    #[test]
-    fn no_evaporation_means_every_pool_spills() {
-        let (wb, _, cells) = run(0.0, 0.0, 1.0);
-        assert_eq!(lakes(&wb, cells), [true, true, true]);
     }
 
     /// Protects: "no value is not a plausible value": a flow field of the

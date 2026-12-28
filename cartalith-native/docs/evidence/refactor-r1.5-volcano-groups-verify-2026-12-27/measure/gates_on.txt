@@ -1,0 +1,9 @@
+lod [1 passed, 0 failed]: digest-of-digests 470bbac77a258b43
+export [1 passed, 0 failed]: digest-of-digests 5b3b227ee250afb5 over 12 artifacts
+info [1 passed, 0 failed]: digest-of-digests 6744e633f182a2f8 over 96 tiles (levels [3, 5, 7])
+bench CPU [1 passed, 0 failed]: DIGEST terrain=102dda51bd4380fd civ=28d9be07a7fea673 settlements=45 ways=64 gpu_stages_used=[]
+bench planet [1 passed, 0 failed]: DIGEST terrain=94f1d385f5e84499 civ=d2e3de4f7ce48f94 settlements=49 ways=73 gpu_stages_used=[]
+g1: 3 passed, 2 failed
+fh_r2: 6 passed, 1 failed
+bench GPU [1 passed, 0 failed]: DIGEST terrain=12775145ef6d79e4 civ=3a8688dffe0884e1 settlements=46 ways=59 gpu_stages_used=["plate_assignment", "base_field_blur"]
+world [1 passed, 0 failed]: 1960 lines, 477 differ from C-7 on

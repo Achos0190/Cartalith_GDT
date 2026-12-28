@@ -367,6 +367,7 @@ mod tests {
             geology: crate::Geology::Absent(crate::GeologyAbsent::ModelOff),
             volcanoes: None,
             volcanoes_aged: false,
+            sea_floor_settled: false,
         }
     }
 

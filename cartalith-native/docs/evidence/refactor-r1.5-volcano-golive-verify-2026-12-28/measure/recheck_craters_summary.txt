@@ -1,0 +1,12 @@
+('C', 'new') {'worlds': 50.0, 'living': 111.0, 'line': 0.0, 'inold': 134.0, 'table': 0.0, 'ground': 0.0, 'vent': 0.0, 'sea': 54.0, 'steps': 76739.0, 'needles': 51.0, 'pits': 0.0, 'steepest': 7340, 'raised': 48.0, 'over100': 13.0, 'lift': 177, 'walls': 3.0, 'overlimit': -0.0, 'land': 10789545.0}
+   wet: []
+('C', 'old') {'worlds': 50.0, 'living': 111.0, 'line': 0.0, 'inold': 134.0, 'table': 14.0, 'ground': 8.0, 'vent': 3.0, 'sea': 57.0, 'steps': 77404.0, 'needles': 52.0, 'pits': 0.0, 'steepest': 7340, 'raised': 47.0, 'over100': 12.0, 'lift': 177, 'walls': 3.0, 'overlimit': -0.0, 'land': 10787053.0}
+   wet: ['62041:9/6/1', '62328:5/2/2']
+('K', 'new') {'worlds': 50.0, 'living': 229.0, 'line': 0.0, 'inold': 395.0, 'table': 0.0, 'ground': 0.0, 'vent': 0.0, 'sea': 121.0, 'steps': 145684.0, 'needles': 107.0, 'pits': 2.0, 'steepest': 5948, 'raised': 132.0, 'over100': 70.0, 'lift': 240, 'walls': 0.0, 'overlimit': -0.0, 'land': 3057855.0}
+   wet: []
+('K', 'old') {'worlds': 50.0, 'living': 229.0, 'line': 0.0, 'inold': 395.0, 'table': 43.0, 'ground': 66.0, 'vent': 8.0, 'sea': 128.0, 'steps': 148625.0, 'needles': 105.0, 'pits': 2.0, 'steepest': 5948, 'raised': 110.0, 'over100': 57.0, 'lift': 296, 'walls': 10.0, 'overlimit': -0.0, 'land': 3048589.0}
+   wet: ['81059:3/1/1', '81118:10/6/1', '81767:1/0/1', '82121:1/0/1', '83122:4/3/1', '83244:21/54/2', '84201:3/2/1']
+('D', 'new') {'worlds': 48.0, 'living': 113.0, 'line': 6.0, 'inold': 21.0, 'table': 0.0, 'ground': 0.0, 'vent': 0.0, 'sea': 53.0, 'steps': 215225.0, 'needles': 355.0, 'pits': 14.0, 'steepest': 7899, 'raised': 22.0, 'over100': 11.0, 'lift': 1001, 'walls': 16.0, 'overlimit': -67.6, 'land': 632408.0}
+   wet: []
+('D', 'old') {'worlds': 48.0, 'living': 113.0, 'line': 6.0, 'inold': 21.0, 'table': 0.0, 'ground': 0.0, 'vent': 0.0, 'sea': 54.0, 'steps': 215481.0, 'needles': 355.0, 'pits': 16.0, 'steepest': 7898, 'raised': 23.0, 'over100': 11.0, 'lift': 1001, 'walls': 16.0, 'overlimit': -67.6, 'land': 632340.0}
+   wet: []

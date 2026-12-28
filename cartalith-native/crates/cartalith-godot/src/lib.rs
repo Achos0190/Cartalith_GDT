@@ -109,6 +109,10 @@ mod seam_wiring_tests;
 #[cfg(test)]
 mod rock_column_tests;
 #[cfg(test)]
+mod crater_keep_out_tests;
+#[cfg(test)]
+mod volcano_wire_tests;
+#[cfg(test)]
 mod seam_wiring_civ_tests;
 mod campaign_bridge;
 mod civ_military_bridge;
@@ -463,6 +467,20 @@ impl WalkingSkeleton {
 enum WorldSource {
     Generated(Box<cartalith_engine::WorldState>),
     Loaded(Box<cartalith_io::SaveData>),
+}
+
+impl WorldSource {
+    /// [`WorldGen::volcano_index`] on the world's shape, which its caller owns: its own function so that a test can ask it without Godot
+    /// (`volcano_wire_tests`).
+    #[allow(clippy::too_many_arguments)] // the world's shape, as `render::volcano_index_for` takes it
+    fn volcano_index(&self, appearance: &TerrainAppearance, field: &[f32], gw: usize, gh: usize, sea_level: f64, map_width_km: f64, world: bool) -> Option<cartalith_terrain::volcano_attr::VolcanoIndex> {
+        match self {
+            WorldSource::Generated(ws) if appearance.reads_volcanoes() => {
+                ws.volcanoes.as_ref().map(|v| render::volcano_index_for(v, field, gw, gh, sea_level, Some(map_width_km), appearance, world.then_some(ws.volcanic_field.as_slice())))
+            }
+            _ => None,
+        }
+    }
 }
 
 /// Phase 2's civilisation layer (`cartalith-civ`, `PHASE2_SCOPE.md`
@@ -2646,7 +2664,7 @@ mod forced_lake_tests {
         p.use_gpu = false;
         let ws = cartalith_engine::generate_terrain(&p);
         let run = |forced: Option<&[u8]>| {
-            let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
+            let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
             compute_civilisation(&ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), forced, p.lake_balance, p.lake_inflow_fill)
         };
         let plain = run(None);
@@ -2735,7 +2753,7 @@ mod civ_pipeline_tests {
 
     /// [`civ`] over a world of the test's own.
     fn civ_on(ws: &cartalith_engine::WorldState, p: &cartalith_engine::WorldParams, cultures: &[&str]) -> CivData {
-        let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
+        let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
         compute_civilisation(
             ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, cultures, None, (&o, &w),
             None, p.lake_balance, p.lake_inflow_fill,
@@ -2961,7 +2979,7 @@ mod civ_pipeline_tests {
     /// [`recompute`] with F24's `seed_villages` flag: the keep path with the village pass run over `settlements`.
     fn recompute_seeding(p: &cartalith_engine::WorldParams, from: &CivData, settlements: Vec<NamedSettlement>, seed_villages: bool) -> CivData {
         let ws = &world().0;
-        let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
+        let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
         let keep = super::KeptCiv {
             rock_column: from.rock_column,
             seed_villages,
@@ -3545,7 +3563,7 @@ mod civ_pipeline_tests {
         base: &cartalith_engine::WorldParams,
     ) -> Vec<(i32, usize, f64, f64)> {
         let run = |p: &cartalith_engine::WorldParams| {
-            let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
+            let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
             compute_civilisation(
                 ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w),
                 None, p.lake_balance, p.lake_inflow_fill,
@@ -4479,44 +4497,25 @@ mod civ_timeline_tests {
         );
     }
 
-    /// Protects: removing the active year moves the cursor to the earliest remaining year, not the
-    /// next one, as the reference does.
+    /// Protects: removing the active year moves the cursor to the earliest remaining year (not
+    /// the next one) and to year 0 when none is left, as the reference's `next?next.year:0`
+    /// does; removing a year that was never recorded changes neither timeline nor cursor.
     #[test]
-    fn remove_year_falls_back_to_the_earliest_remaining_year() {
-        let mut civ = empty_civ(vec![mk_settlement(1, 5, "Alpha")], vec![0, 0, 0]);
-        civ.civ_add_year(0);
-        civ.civ_add_year(100);
-        civ.civ_add_year(200);
-        assert_eq!(civ.year, 200);
-        civ.civ_remove_year(200); // removing the ACTIVE year
-        assert_eq!(
-            civ.year, 0,
-            "must fall back to the earliest remaining year, not the next one"
-        );
-        assert_eq!(civ.timeline.len(), 2);
-    }
-
-    /// Protects: removing the only recorded year leaves an empty timeline and a cursor at year 0
-    /// (the reference's `next?next.year:0`).
-    #[test]
-    fn remove_year_falls_back_to_zero_when_none_remain() {
-        let mut civ = empty_civ(vec![mk_settlement(1, 5, "Alpha")], vec![0, 0, 0]);
-        civ.civ_add_year(50);
-        civ.civ_remove_year(50);
-        assert_eq!(civ.year, 0, "reference: `next?next.year:0`");
-        assert!(civ.timeline.is_empty());
-    }
-
-    /// Protects: `civ_remove_year` on a year that was never recorded changes neither the timeline
-    /// nor the cursor.
-    #[test]
-    fn remove_year_on_an_unrecorded_year_is_a_no_op() {
-        let mut civ = empty_civ(vec![mk_settlement(1, 5, "Alpha")], vec![0, 0, 0]);
-        civ.civ_add_year(50);
-        let cursor_before = civ.year;
-        civ.civ_remove_year(9999);
-        assert_eq!(civ.year, cursor_before);
-        assert_eq!(civ.timeline.len(), 1);
+    fn removing_the_active_year_moves_the_cursor_to_the_earliest_left() {
+        // (recorded years, the last one active; the year removed; the cursor after; years left)
+        for (years, removed, cursor, left) in [
+            (&[0, 100, 200][..], 200, 0, 2),
+            (&[50], 50, 0, 0),
+            (&[50], 9999, 50, 1),
+        ] {
+            let mut civ = empty_civ(vec![mk_settlement(1, 5, "Alpha")], vec![0, 0, 0]);
+            for &y in years {
+                civ.civ_add_year(y);
+            }
+            assert_eq!(Some(&civ.year), years.last());
+            civ.civ_remove_year(removed);
+            assert_eq!((civ.year, civ.timeline.len()), (cursor, left), "{removed} out of {years:?}");
+        }
     }
 
     // ---- RELIGION_DIFFUSION_SCOPE.md milestone 1, boundary half ----
@@ -5237,13 +5236,15 @@ fn remap_after_recovery(
 /// `self.params`, which is not yet the generation this civ layer is being
 /// computed for at either call site — `absorb`'s own comment right above
 /// makes the same point about `sea_level`, which is why that is a separate
-/// explicit parameter here too rather than `p.sea_level`.
+/// explicit parameter here too rather than `p.sea_level`. So is `settled`, the
+/// world's own `sea_floor_settled` and never `p.sea_floor_earth`.
 fn coarse_ocean_wind_fields(
     field: &[f32],
     gw: usize,
     gh: usize,
     world: bool,
     sea_level: f64,
+    settled: bool,
     p: &WorldParams,
 ) -> (cartalith_civ::JpCoarseField, cartalith_civ::JpCoarseField) {
     let ww = gw.min(240);
@@ -5268,6 +5269,7 @@ fn coarse_ocean_wind_fields(
         p.climate.wind_manual,
         p.climate.wind_dir_deg,
         p.climate.press_k,
+        cartalith_climate::shelf_over(sea_level, settled),
     );
     // `currentOceanField()`'s own `maxSpeed` (reference line 5577): the max
     // current SPEED over ocean cells ONLY (`if(!cur.ocean[i]){...continue;}`
@@ -5627,6 +5629,30 @@ pub(crate) fn harbour_badge(
     radius_badge && cartalith_civ::urban_adapter::um_box_has_sea(field, water_bodies, gw, gh, sea_level, map_width_km, x as f64, y as f64)
 }
 
+/// `class`, the world's water classes, with the cells barred that the craters of its volcanoes close to a new settlement
+/// (`cartalith_civ::crater_zone`, `civ.crater_keep_out`); `None` without a volcano table. For generation and the timeline, so that both ask one rule.
+fn barred_sites(class: &[u8], ws: &cartalith_engine::WorldState, soil: &[f32], gw: usize, gh: usize, map_width_km: f64, world: bool) -> Option<Vec<u8>> {
+    let volcanoes = ws.volcanoes.as_deref()?;
+    let mut class = class.to_vec();
+    cartalith_civ::crater_zone::bar_craters(&mut class, volcanoes, soil, &ws.field, ws.sea_level, gw, gh, map_width_km / gw as f64, world);
+    Some(class)
+}
+
+/// Where a recovery run may found a hamlet, cell by cell: on land and, with `civ.crater_keep_out` (C-12), off the craters by generation's own rule
+/// ([`barred_sites`]), on soil read the way the civilisation was placed on it ([`CivData::lithology`]).
+///
+/// Its own function so that a test can ask it without Godot: `civ_simulate_timeline` and `junction_timeline_tests` found on the same ground.
+#[allow(clippy::too_many_arguments)] // the world's shape, as `barred_sites` takes it
+fn hamlet_ground(ws: &cartalith_engine::WorldState, civ: &CivData, opts: &cartalith_engine::CivParams, sea: f64, peak_m: f64, gw: usize, gh: usize, map_width_km: f64, world: bool) -> Vec<bool> {
+    let barred = opts.crater_keep_out.then(|| {
+        let slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
+        let soil = cartalith_civ::build_soil_fertility(&civ.lithology(ws, sea, peak_m), &ws.temperature, &ws.rainfall, &slope, &ws.age_field);
+        barred_sites(&civ.water_bodies, ws, &soil, gw, gh, map_width_km, world)
+    });
+    let barred = barred.flatten();
+    ws.field.iter().enumerate().map(|(i, &h)| f64::from(h) >= sea && barred.as_ref().is_none_or(|b| b[i] != cartalith_civ::crater_zone::SITE_BARRED)).collect()
+}
+
 /// The civilisation pass over a finished world: biome, soil, water access, carrying capacity, resource potentials,
 /// settlement suitability, placement, roads, provinces and naming, in the order the body below runs them, returned as one [`CivData`].
 ///
@@ -5878,6 +5904,15 @@ fn compute_civilisation(
     let mut suit = cartalith_civ::build_settlement_suitability(
         &soil, &water_access, &carrying_cap, &ws.field, &soil_slope, gw, gh, sea_level, Some(&ctx),
     );
+    // C-12 (`civ.crater_keep_out`): the water classes as the passes that place a settlement read them, with the cells beside a living
+    // crater barred, and no suitability there for a seed to stand on. Off: the world's own classes, by control flow.
+    let barred = opts.crater_keep_out.then(|| barred_sites(&wb.classification, ws, &soil, gw, gh, map_width_km, world)).flatten();
+    if let Some(b) = &barred {
+        for (s, _) in suit.iter_mut().zip(b).filter(|(_, c)| **c == cartalith_civ::crater_zone::SITE_BARRED) {
+            *s = 0.0;
+        }
+    }
+    let site_class: &[u8] = barred.as_deref().unwrap_or(&wb.classification);
     // SG-02: which kept settlements are road-network nodes, as indices back
     // into the kept list. Villages are excluded (see `CivData::village_tids`),
     // so this is not the identity map and `topology`'s edge endpoints have to
@@ -5920,7 +5955,7 @@ fn compute_civilisation(
             // `river_constraint` is `None` with `civ.river_front` off: the
             // reference's placement by control flow.
             let mut placed = cartalith_civ::place_settlements_on_rivers(
-                &seeds, &suit, &ws.field, &wb.classification, &wb.fill_level, gw, gh, sea_level, world, opts.factions.max(0),
+                &seeds, &suit, &ws.field, site_class, &wb.fill_level, gw, gh, sea_level, world, opts.factions.max(0),
                 &flood, &ws.flow_discharge, flow_thresh, map_width_km, want, river_constraint,
                 // Ruling FI items 1 and 3: port candidates nudged to the shore.
                 opts.port_shore,
@@ -6147,7 +6182,7 @@ fn compute_civilisation(
     // Off: control flow skips it.
     if opts.junction_settlements && !keeping {
         let ways0 = consolidate(&topology, &settlements, &ws.field, &wb.classification, gw, gh, map_width_km);
-        let (field, class, flow) = (&ws.field, &wb.classification, &ws.flow_discharge);
+        let (field, class, flow) = (&ws.field, site_class, &ws.flow_discharge);
         let dry = |x: usize, y: usize| field[y * gw + x] as f64 >= sea_level && class[y * gw + x] == 0;
         let river = |x: usize, y: usize| flow[y * gw + x] as f64 >= flow_thresh;
         let jw = cartalith_civ::junction::JunctionWorld { gw, gh, map_width_km, dry: &dry, river: &river, cultures: faction_cultures };
@@ -6179,7 +6214,7 @@ fn compute_civilisation(
             &mut rng,
             &suit,
             &ws.field,
-            &wb.classification,
+            site_class,
             &wb.fill_level,
             gw,
             gh,
@@ -9024,7 +9059,10 @@ impl WorldGen {
     /// `world` is then pinned to the value `absorb()` snapshotted rather than
     /// read from `self.params`: it decides whether the grid wraps in
     /// longitude, so a dial moved after generation must not make a recompute
-    /// describe a different world's *geometry*. The climate dials are
+    /// describe a different world's *geometry*. So is `sea_floor_earth`, to the
+    /// world's own record ([`Self::sea_floor_settled`]): the climate reads the
+    /// depth of the shelf by it, and a region cut out keeps the floor it was cut
+    /// from. The climate dials are
     /// deliberately **not** pinned — re-running climate with the current
     /// rainfall/temperature settings is the point of asking for a recompute.
     fn recompute_params(&self) -> WorldParams {
@@ -9035,7 +9073,14 @@ impl WorldGen {
             self.gh.max(0) as usize,
         );
         p.world = self.world;
+        p.sea_floor_earth = self.sea_floor_settled();
         p
+    }
+
+    /// The standing world's own record that its sea floor lies at Earth's depths (`WorldState::sea_floor_settled`, C-13): `false` for a loaded or a legacy world, which keeps none, and
+    /// for no world. Never `params.sea_floor_earth`, which says how the next world is made.
+    fn sea_floor_settled(&self) -> bool {
+        matches!(&self.source, Some(WorldSource::Generated(ws)) if ws.sea_floor_settled)
     }
 
     /// Marks `stage` changed at `tiles`, then re-runs whatever that
@@ -9358,7 +9403,7 @@ impl WorldGen {
         self.lat_s = p.climate.lat_s;
         self.gpu_stages_used = ws.gpu_stages_used.clone();
         gen_watch::mark("absorb: ocean and wind fields");
-        let (ocean_f, wind_f) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
+        let (ocean_f, wind_f) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
         // `&[]`: a generation seeds a fresh roster (`CivData::faction_roster`),
         // so every faction is at its default culture -- unless the world has a default name style (Ruling FZ),
         // which every faction then speaks (the roster's culture column is set to it just below).
@@ -9996,7 +10041,9 @@ impl WorldGen {
     ///   exposed it (see `GENERATION_PARAMETERS.md` — such a parameter is a
     ///   deliberate superset, not a parity claim),
     /// - `offered` (bool) — `false` for an internal switch no surface may
-    ///   offer (`params::NOT_OFFERED`, Ruling IB).
+    ///   offer (`params::NOT_OFFERED`, Ruling IB),
+    /// - `fix` (bool) — `true` for a switch that opening a save puts on
+    ///   (`params::R15_FIXES`). For the probes, which turn them off by it.
     ///
     /// `min`/`max`/`step` for every parameter the reference *does* expose are
     /// that control's real reachable range, converted through its own mapping
@@ -10019,6 +10066,7 @@ impl WorldGen {
                 "reference_control" => s.reference_control,
                 // Ruling IB: an internal switch has no user control (`params::NOT_OFFERED`).
                 "offered" => !params::NOT_OFFERED.contains(&s.key),
+                "fix" => params::R15_FIXES.contains(&s.key),
             };
             out.set(s.key, &d);
         }
@@ -11756,7 +11804,7 @@ impl WorldGen {
             // phase applied, all from the current suitability field.
             CivRebuild::Replace => None,
         };
-        let (ocean_f, wind_f) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
+        let (ocean_f, wind_f) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
         // Every mode keeps the live roster (`civ_merge`), so its cultures are
         // the ones the result will be read under -- and `Replace` names with
         // them, as the reference's Auto-populate names from the edited
@@ -13001,7 +13049,7 @@ impl WorldGen {
 
     /// The world's volcano table, indexed for the renderer (Ruling CW,
     /// VA-1), or `None` -- the volcano colours off -- unless `appearance`
-    /// draws them (`volcano_look > 0`, Satellite relief) and the world has a
+    /// draws them (`TerrainAppearance::reads_volcanoes`) and the world has a
     /// table (a generated world with the geology model on, or a save from
     /// 2026-10-24 on). The screen and the direct export call this; the tiles
     /// and the export session build the same index from
@@ -13011,13 +13059,7 @@ impl WorldGen {
     /// lava flows are traced over it when the look draws them
     /// (`render::volcano_index_for`, the constructor every consumer shares).
     pub(crate) fn volcano_index(&self, appearance: &TerrainAppearance, field: &[f32]) -> Option<cartalith_terrain::volcano_attr::VolcanoIndex> {
-        if appearance.volcano_look <= 0.0 {
-            return None;
-        }
-        match self.source.as_ref()? {
-            WorldSource::Generated(ws) => ws.volcanoes.as_ref().map(|v| render::volcano_index_for(v, field, self.gw.max(0) as usize, self.gh.max(0) as usize, self.sea_level, Some(self.map_width_km), appearance, self.world.then_some(ws.volcanic_field.as_slice()))),
-            WorldSource::Loaded(_) => None,
-        }
+        self.source.as_ref()?.volcano_index(appearance, field, self.gw.max(0) as usize, self.gh.max(0) as usize, self.sea_level, self.map_width_km, self.world)
     }
 
     /// AP-7's *Harmonise to Look* target (Ruling CQ Q4): the material
@@ -13059,6 +13101,8 @@ impl WorldGen {
     pub(crate) fn appearance_rebased(&self, look: Option<&str>, preset: Option<&TerrainAppearance>) -> TerrainAppearance {
         let mut npr = self.npr.clone();
         npr.peak_m = self.params.peak_m;
+        npr.lava_course = self.params.volc.lava_course;
+        npr.sea_floor = self.sea_floor_settled();
         // Three layers, cheapest authority first: the quality tier, then a
         // loaded preset if there is one (CA-08), then the user's own edits
         // (CA-01) and their ramp (CA-02). Each layer only ever writes what it
@@ -24217,7 +24261,7 @@ impl WorldGen {
         // `journey_bridge.rs`'s own former "honestly absent" bullet) --
         // computed fresh here exactly as the Wind/Ocean-currents debug views
         // compute theirs, per `coarse_ocean_wind_fields`'s own doc comment.
-        let (ocean_f, wind_f) = coarse_ocean_wind_fields(&ws.field, gw, gh, self.world, self.sea_level, &self.params);
+        let (ocean_f, wind_f) = coarse_ocean_wind_fields(&ws.field, gw, gh, self.world, self.sea_level, ws.sea_floor_settled, &self.params);
         let world = cartalith_civ::JpWorld {
             gw,
             gh,
@@ -26095,6 +26139,7 @@ impl WorldGen {
             gh,
             world: self.world,
             sea_level: self.sea_level,
+            sea_floor: ws.sea_floor_settled,
             peak_m: self.world_peak_m(),
             map_width_km: self.map_width_km,
             field: &ws.field,
@@ -26482,6 +26527,7 @@ impl WorldGen {
         let sea_level = self.sea_level;
         let world_wrap = self.world;
         let map_width_km = self.map_width_km;
+        let peak_m = self.world_peak_m();
 
         let (pairs, mut rejected_vec) = sim_dict_to_pairs(&request);
         let (req, more_rejected) = timeline_bridge::collapse_sim_request_from_pairs(&pairs);
@@ -26513,8 +26559,10 @@ impl WorldGen {
         let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
         let mut next_tid = civ.next_tid;
         let step_scale = (req.step_years.max(1) as f64 / 100.0).min(1.0);
-        let (field, flow) = (&ws.field, &ws.flow_discharge);
-        let dry = |x: usize, y: usize| field[y * gw + x] as f64 >= sea_level;
+        let flow = &ws.flow_discharge;
+        let ground = if found_on { hamlet_ground(ws, civ, &self.params.civ, sea_level, peak_m, gw, gh, map_width_km, world_wrap) } else { Vec::new() };
+        // Asked only by the founding hook, which is not run without `found_on`.
+        let dry = |x: usize, y: usize| ground[y * gw + x];
         let river = |x: usize, y: usize| flow[y * gw + x] as f64 >= flow_thresh;
         // The roster's cultures name each hamlet as generation does (the founder is the nearest larger place's faction).
         let cultures = civ.faction_roster.cultures();

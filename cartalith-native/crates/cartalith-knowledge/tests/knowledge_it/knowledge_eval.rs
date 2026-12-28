@@ -171,26 +171,17 @@ fn baseline_and_bm25_tables_are_measured() {
     }
 }
 
-/// RK-3 bar: recall@10 on exact-name questions is at least 0.90 on every world.
-/// Protects: the RK-3 exact-name bar (0.90, a literal in the assertion, not a constant of the crate) on all three worlds.
+/// The two RK-3 bars, from one scoring of each world. The overall one is over the whole set, paraphrase misses included, as
+/// the bar is written.
+/// Protects: recall@10 of at least 0.90 on exact-name questions and of at least 0.75 overall, on all three worlds; both are
+/// literals here, not constants of the crate.
 #[test]
-fn bar_exact_name_recall_at_10_is_at_least_0_90() {
+fn bar_recall_at_10_is_0_90_on_exact_names_and_0_75_overall() {
     for seed in SEEDS {
         let c = ctx(seed);
         let r = score(&bm25(&c), &c.fx.questions);
-        let v = r.by_category["exact_name"].recall10;
-        assert!(v >= 0.90, "seed {seed}: exact-name recall@10 {v:.3} < 0.90");
-    }
-}
-
-/// RK-3 bar: overall recall@10 is at least 0.75 on every world (paraphrase misses included, as the
-/// bar is written over the whole set).
-/// Protects: the RK-3 overall bar (0.75, a literal in the assertion) on all three worlds.
-#[test]
-fn bar_overall_recall_at_10_is_at_least_0_75() {
-    for seed in SEEDS {
-        let c = ctx(seed);
-        let r = score(&bm25(&c), &c.fx.questions);
+        let exact = r.by_category["exact_name"].recall10;
+        assert!(exact >= 0.90, "seed {seed}: exact-name recall@10 {exact:.3} < 0.90");
         assert!(r.overall_recall10 >= 0.75, "seed {seed}: overall recall@10 {:.3} < 0.75 (MRR {:.3})", r.overall_recall10, r.overall_mrr);
     }
 }

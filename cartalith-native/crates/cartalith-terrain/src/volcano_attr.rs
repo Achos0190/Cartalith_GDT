@@ -265,12 +265,13 @@ pub fn zones(e: &PlacedEdifice) -> Option<(f64, f64)> {
 
 /// The summit zone of an edifice, as a fraction of its radius: the region
 /// owner Ruling CO's flank-pit fill leaves alone (`edifice_pits::SUMMIT_T`)
-/// or the crater rim with a quarter's margin, whichever is wider. The crater
-/// region owner Ruling CX reads: item 6's dry active craters
-/// (`edifice_pits::dry_active_craters`) and item 5's crater-lake colour.
-/// `None` without a morphology. The margin is a judgement: a crater lake's
-/// shore sits on the inner wall, just outside the rim radius the stamp's
-/// shape table names.
+/// or the crater rim with a quarter's margin, whichever is wider. Read by
+/// `edifice_pits::dry_active_craters` in a world without the height limit, and by
+/// the domes, which stay clear of it (`volcano_kinds`).
+/// **It is not the crater** ([`crater_t`]): on a stratocone or a shield most
+/// of it is slope. `None` without a morphology. The margin is a judgement: a
+/// crater lake's shore sits on the inner wall, just outside the rim radius
+/// the stamp's shape table names.
 pub fn summit_zone_t(e: &PlacedEdifice) -> Option<f64> {
     // Ruling DJ: a flood basalt is a plateau with no summit or crater, so
     // it has no summit zone (else `SUMMIT_T` of a province's radius, tens of
@@ -279,6 +280,18 @@ pub fn summit_zone_t(e: &PlacedEdifice) -> Option<f64> {
         return None;
     }
     zones(e).map(|(_, rim)| (rim * 1.25).max(crate::edifice_pits::SUMMIT_T))
+}
+
+/// The crater of an edifice, as a fraction of its radius: its rim with
+/// [`summit_zone_t`]'s quarter of margin, and never less than the cell the
+/// vent is in (a cell's centre lies at most half its diagonal from the vent),
+/// so a crater smaller than a cell still has one. `None` without a morphology,
+/// and for a flood basalt, which has no summit.
+pub fn crater_t(e: &PlacedEdifice) -> Option<f64> {
+    if e.kind == Some(EdificeKind::FloodBasalt) {
+        return None;
+    }
+    zones(e).map(|(_, rim)| (rim * 1.25).max(std::f64::consts::FRAC_1_SQRT_2 / e.r))
 }
 
 /// Whether an edifice's lava is basaltic (low-silica, dark): every shield and

@@ -1,0 +1,31 @@
+
+running 1 test
+
+X|5511|cell 1.56 km, 48 settlements of them 8 villages, middle soil 0.0096
+X|5511|living, 20 years: 48 craters; settlements in the crater or its zone without the rule 52, with it 0 (on good soil 0); settlements in all [(48, 50), (48, 52), (48, 47), (48, 43)]; kept places moved or villages sown there 0
+test v11::fixtures has been running for over 60 seconds
+X|5511|living, 499 999 years: 48 craters; settlements in the crater or its zone without the rule 52, with it 0 (on good soil 0); settlements in all [(48, 50), (48, 52), (48, 47), (48, 43)]; kept places moved or villages sown there 0
+X|5511|dead, 500 001 years, good soil: 37 craters; settlements in the crater or its zone without the rule 37, with it 37 (on good soil 37); settlements in all [(48, 48), (48, 48), (48, 48), (48, 48)]; kept places moved or villages sown there 1
+X|5511|dead, poor soil: 11 craters; settlements in the crater or its zone without the rule 11, with it 5 (on good soil 5); settlements in all [(48, 45), (48, 45), (48, 45), (48, 45)]; kept places moved or villages sown there 0
+X|5511|living caldera on a lake: 3 craters; settlements in the crater or its zone without the rule 3, with it 0 (on good soil 0); settlements in all [(48, 46), (48, 50), (48, 45)]; kept places moved or villages sown there 0
+X|5511|living, over the date line: no place to try
+
+X|5504|cell 3.91 km, 19 settlements of them 2 villages, middle soil 0.0772
+X|5504|living, 20 years: 19 craters; settlements in the crater or its zone without the rule 19, with it 0 (on good soil 0); settlements in all [(19, 18), (19, 17), (19, 16), (19, 21)]; kept places moved or villages sown there 0
+X|5504|living, 499 999 years: 19 craters; settlements in the crater or its zone without the rule 19, with it 0 (on good soil 0); settlements in all [(19, 18), (19, 17), (19, 16), (19, 21)]; kept places moved or villages sown there 0
+X|5504|dead, 500 001 years, good soil: 12 craters; settlements in the crater or its zone without the rule 12, with it 11 (on good soil 11); settlements in all [(19, 19), (19, 19), (19, 19), (19, 18)]; kept places moved or villages sown there 15
+X|5504|dead, poor soil: 7 craters; settlements in the crater or its zone without the rule 7, with it 4 (on good soil 4); settlements in all [(19, 18), (19, 19), (19, 18), (19, 18)]; kept places moved or villages sown there 2
+X|5504|living caldera on a lake: 2 craters; settlements in the crater or its zone without the rule 2, with it 0 (on good soil 0); settlements in all [(19, 22), (19, 19)]; kept places moved or villages sown there 0
+X|5504|living, over the date line: no place to try
+
+X|5523|cell 11.72 km, 10 settlements of them 0 villages, middle soil 0.0033
+X|5523|living, 20 years: 10 craters; settlements in the crater or its zone without the rule 10, with it 0 (on good soil 0); settlements in all [(10, 13), (10, 16), (10, 15), (10, 14)]; kept places moved or villages sown there 0
+X|5523|living, 499 999 years: 10 craters; settlements in the crater or its zone without the rule 10, with it 0 (on good soil 0); settlements in all [(10, 13), (10, 16), (10, 15), (10, 14)]; kept places moved or villages sown there 0
+X|5523|dead, 500 001 years, good soil: 9 craters; settlements in the crater or its zone without the rule 9, with it 9 (on good soil 9); settlements in all [(10, 10), (10, 10), (10, 10), (10, 10)]; kept places moved or villages sown there 13
+X|5523|dead, poor soil: 1 craters; settlements in the crater or its zone without the rule 1, with it 0 (on good soil 0); settlements in all [(10, 11)]; kept places moved or villages sown there 1
+X|5523|living caldera on a lake: no place to try
+X|5523|living, over the date line: no place to try
+test v11::fixtures ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1726 filtered out; finished in 247.99s
+

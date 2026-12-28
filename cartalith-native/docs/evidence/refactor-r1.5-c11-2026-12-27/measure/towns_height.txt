@@ -1,0 +1,51 @@
+7101: living zone 0>0 | in a dead crater 0>0 | settlements 40>40 villages 0>0 people 74217>96757
+7102: living zone 0>0 | in a dead crater 0>0 | settlements 44>41 villages 4>1 people 129602>159816
+7103: living zone 0>0 | in a dead crater 0>0 | settlements 40>39 villages 2>2 people 84510>106865
+7105: living zone 0>0 | in a dead crater 0>0 | settlements 45>45 villages 5>5 people 152647>152646
+7106: living zone 0>0 | in a dead crater 0>0 | settlements 32>28 villages 5>2 people 85587>93786
+7107: living zone 0>0 | in a dead crater 0>0 | settlements 47>47 villages 7>7 people 115729>115381
+7108: living zone 0>0 | in a dead crater 0>0 | settlements 45>44 villages 5>4 people 138366>185362
+7113: living zone 0>0 | in a dead crater 0>0 | settlements 43>43 villages 3>3 people 162455>156962
+7205: living zone 0>0 | in a dead crater 0>0 | settlements 22>22 villages 3>3 people 55424>55582
+7206: living zone 0>0 | in a dead crater 0>0 | settlements 43>43 villages 3>3 people 122014>122015
+9101: living zone 0>0 | in a dead crater 0>0 | settlements 41>42 villages 1>2 people 127085>133489
+9102: living zone 0>0 | in a dead crater 0>0 | settlements 45>43 villages 5>3 people 154197>150661
+9103: living zone 0>0 | in a dead crater 0>0 | settlements 25>23 villages 0>0 people 107775>45689
+9104: living zone 0>1 | in a dead crater 0>0 | settlements 25>22 villages 3>2 people 62899>63054
+   on  T|9104|(479,653) Hamlet people 143 village false|35|Strato|55073 yr|Dormant|vent 2.10 km|rim 3.73 km|over the rim -1.63 km|r 15.54 km|height 2116 m|soil 0.114
+9105: living zone 0>0 | in a dead crater 0>0 | settlements 46>46 villages 6>6 people 83512>79666
+9106: living zone 0>0 | in a dead crater 0>0 | settlements 45>45 villages 5>5 people 138459>157258
+9107: living zone 0>0 | in a dead crater 0>0 | settlements 43>43 villages 3>3 people 138343>138344
+9108: living zone 0>0 | in a dead crater 0>0 | settlements 19>20 villages 1>2 people 85670>85620
+9109: living zone 0>0 | in a dead crater 0>0 | settlements 42>43 villages 2>3 people 139687>103482
+9110: living zone 0>0 | in a dead crater 0>0 | settlements 44>46 villages 4>6 people 203795>170902
+9201: living zone 0>0 | in a dead crater 0>0 | settlements 35>35 villages 3>3 people 94201>94202
+9202: living zone 0>0 | in a dead crater 0>0 | settlements 45>45 villages 5>5 people 85635>85636
+9203: living zone 0>0 | in a dead crater 0>0 | settlements 35>38 villages 0>2 people 97267>116255
+9301: living zone 0>0 | in a dead crater 0>0 | settlements 47>47 villages 7>7 people 115351>115014
+9302: living zone 0>0 | in a dead crater 0>0 | settlements 41>40 villages 1>0 people 195496>192469
+9414: living zone 0>0 | in a dead crater 0>0 | settlements 15>15 villages 5>5 people 79397>79263
+9419: living zone 0>0 | in a dead crater 0>0 | settlements 12>10 villages 2>0 people 91962>69629
+9601: living zone 0>1 | in a dead crater 1>1 | settlements 17>17 villages 0>0 people 108559>115028
+   off T|9601|(129,330) Town people 1585 village false|32|Strato|645094 yr|Extinct|vent 5.91 km|rim 6.45 km|over the rim -0.53 km|r 26.87 km|height 475 m|soil 0.003
+   on  T|9601|(443,239) Hamlet people 129 village false|50|Strato|1606 yr|Dormant|vent 4.05 km|rim 0.81 km|over the rim 3.24 km|r 26.87 km|height 18 m|soil 0.000
+   on  T|9601|(443,239) Hamlet people 129 village false|47|Strato|556241 yr|Extinct|vent 4.45 km|rim 4.61 km|over the rim -0.16 km|r 19.20 km|height 18 m|soil 0.000
+9602: living zone 0>0 | in a dead crater 0>0 | settlements 44>42 villages 4>2 people 138205>160353
+9603: living zone 0>1 | in a dead crater 2>0 | settlements 45>45 villages 5>5 people 154608>163524
+   off T|9603|(340,289) Hamlet people 144 village false|28|Strato|571658 yr|Extinct|vent 6.09 km|rim 18.34 km|over the rim -12.25 km|r 76.42 km|height 84 m|soil 0.000
+   off T|9603|(327,294) Hamlet people 0 village true|28|Strato|571658 yr|Extinct|vent 15.63 km|rim 18.34 km|over the rim -2.71 km|r 76.42 km|height 8172 m|soil 0.000
+   on  T|9603|(587,600) Hamlet people 128 village false|11|Strato|128285 yr|Dormant|vent 4.94 km|rim 7.05 km|over the rim -2.11 km|r 29.38 km|height 1 m|soil 0.000
+9604: living zone 0>0 | in a dead crater 0>0 | settlements 22>21 villages 2>2 people 103386>102242
+9605: living zone 0>0 | in a dead crater 0>0 | settlements 41>41 villages 1>1 people 78581>126222
+9606: living zone 0>0 | in a dead crater 0>0 | settlements 22>18 villages 5>1 people 116288>134170
+9607: living zone 0>0 | in a dead crater 0>0 | settlements 18>21 villages 1>3 people 60244>55961
+9608: living zone 0>0 | in a dead crater 0>0 | settlements 19>17 villages 7>5 people 126603>142501
+9609: living zone 0>0 | in a dead crater 0>0 | settlements 47>46 villages 7>6 people 58564>83323
+9610: living zone 0>0 | in a dead crater 0>0 | settlements 22>22 villages 2>2 people 67020>68546
+9611: living zone 0>0 | in a dead crater 0>0 | settlements 14>13 villages 4>3 people 121889>97977
+9612: living zone 0>0 | in a dead crater 0>0 | settlements 40>41 villages 1>2 people 164012>161728
+24601: living zone 0>0 | in a dead crater 0>0 | settlements 44>42 villages 4>2 people 131625>147608
+123456: living zone 0>0 | in a dead crater 0>0 | settlements 46>47 villages 6>7 people 115548>114471
+483920: living zone 0>0 | in a dead crater 0>0 | settlements 42>42 villages 2>2 people 159950>161237
+totals: living zone, dead crater, settlements, people (off, on) [0, 3, 3, 1, 1724, 1705, 5602545, 5736877]
+worlds whose places are unchanged 5

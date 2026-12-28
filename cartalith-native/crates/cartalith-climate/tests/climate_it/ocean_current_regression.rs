@@ -28,12 +28,12 @@
 //! what is and is not separately extracted remains accurate. Deliberately
 //! not edited from here -- that file is not this test's to rewrite.
 
-use cartalith_climate::{compute_ocean_current, ocean_sst_anomaly, OceanCurrentParams};
+use cartalith_climate::{compute_ocean_current, ocean_sst_anomaly, shelf_over, OceanCurrentParams, SHELF};
 
 /// JS's own `computeOceanCurrent` defaults (an empty `{}` opts bag), matching
 /// `ocean_sst_anomaly`'s one real call site.
 fn ocean_current_default_params() -> OceanCurrentParams {
-    OceanCurrentParams { gap_k: 0.4, iterations: 20, bend_k: 0.9, western: true }
+    OceanCurrentParams { gap_k: 0.4, iterations: 20, bend_k: 0.9, western: true, shelf: cartalith_climate::SHELF }
 }
 
 /// Protects: `compute_ocean_current`'s determinism, land cells staying
@@ -95,7 +95,7 @@ fn ocean_sst_anomaly_is_deterministic_and_zero_on_land() {
 
     let run = || {
         ocean_sst_anomaly(
-            gw, gh, &field, ww, wh, false, 3.0, 0.5, false, 55.0, 5.0, 30.0, -25.0, 23.4, 24.0, false, 0.0, 0.6, 1.0,
+            gw, gh, &field, ww, wh, false, 3.0, 0.5, false, 55.0, 5.0, 30.0, -25.0, 23.4, 24.0, false, 0.0, 0.6, 1.0, cartalith_climate::SHELF,
         )
     };
     let a = run();
@@ -103,4 +103,25 @@ fn ocean_sst_anomaly_is_deterministic_and_zero_on_land() {
     assert_eq!(a, b, "same input must reproduce the same SST anomaly field");
     assert_eq!(a.len(), ww * wh);
     assert!(a.iter().all(|&v| (-8.0..=8.0).contains(&v)), "SST anomaly must stay within the [-8,8] clamp");
+}
+
+/// Protects the currents over a settled floor (R1.5 C-13, `shelf_over`): the same sea in metres, on a map with the level 0.42 and on an island world with 0.84, runs at the same speed. Read by the
+/// reference's 0.12 units the second one is a shelf everywhere and its currents are slower, which cooled and warmed coasts the floor should not touch.
+/// MUTATIONS: `shelf_over` as `SHELF`; `compute_ocean_current` dividing by `SHELF`; red.
+#[test]
+fn a_settled_sea_has_the_currents_of_an_ordinary_one() {
+    let (ww, wh) = (40usize, 30usize);
+    // Land on the west edge, then a sea that falls from 0 to 6 000 m; a unit of height is 8 900 m over the land's share.
+    let speed = |sea: f64, shelf: f64| {
+        let unit = 8900.0 / (1.0 - sea);
+        let e: Vec<f32> = (0..ww * wh).map(|i| if i % ww < 4 { sea + 0.05 } else { sea - (i % ww - 3) as f64 * 170.0 / unit } as f32).collect();
+        let p = OceanCurrentParams { shelf, ..ocean_current_default_params() };
+        let c = compute_ocean_current(&vec![1.0; ww * wh], &vec![0.2; ww * wh], &e, ww, wh, false, sea, false, 55.0, 5.0, &p);
+        c.u.iter().zip(&c.v).map(|(u, v)| f64::from(*u).hypot(f64::from(*v))).collect::<Vec<_>>()
+    };
+    let (ordinary, island) = (speed(0.42, shelf_over(0.42, true)), speed(0.84, shelf_over(0.84, true)));
+    assert!(ordinary.iter().zip(&island).all(|(a, b)| (a - b).abs() < 1e-3), "the same sea, another current");
+    let (sum, slow) = (ordinary.iter().sum::<f64>(), speed(0.84, SHELF).iter().sum::<f64>());
+    assert!(slow < 0.8 * sum, "premise: read by the reference's figure it runs slower, {slow} of {sum}");
+    assert_eq!((shelf_over(0.84, false).to_bits(), shelf_over(0.42, true).to_bits()), (0.12f64.to_bits(), 0.12f64.to_bits()), "the reference's own figure elsewhere");
 }

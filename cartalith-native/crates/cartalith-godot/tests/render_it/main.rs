@@ -8,9 +8,9 @@
 //! that was run as `--test <file> -- --ignored` is now `--test render_it <file>:: -- --ignored` (without the module filter
 //! `--ignored` would run every harness in this binary).
 //!
-//! What stays out, on purpose: `mrb_belts.rs`, `params_mapping.rs`, `mountain_relief.rs`, `coast_detail.rs` and
-//! `volcano_appearance.rs` (the mountain-belt and volcano lanes edit them), `planner_audit_*` (the river-current lane),
-//! and the files that include nothing (`godot_it`) or no render (`params_it`).
+//! What stays out, on purpose: `params_mapping.rs` (a guard of the HTML path: `REFACTOR_PLAN.md` RR-4 decides it),
+//! the gates that are called by their own name (`coast_detail`, `resave_gate`, `switch_dump`, `regen_keep_gate`),
+//! `planner_audit_*`, and the files that include nothing (`godot_it`) or no render (`params_it`).
 //!
 //! Must never: set a process-wide value (environment variable, working directory) in one module; the modules share
 //! this process and run on parallel threads. None does today (checked with grep for `set_var` and `set_current_dir`).
@@ -109,3 +109,8 @@ mod tile_shade_exag;
 mod village_bands;
 mod zoom_detail_ladder;
 mod zr0_refine;
+
+// Files of their own until 2026-12-28 (the test consolidation; other lanes were editing them when the rest moved in).
+mod ki_frames;
+mod mrb_belts;
+mod volcano_appearance;

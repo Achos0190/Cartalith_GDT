@@ -190,7 +190,7 @@ pub mod geo_clock;
 /// bake and the differential re-erosion of the painted window. **No
 /// production caller yet**: the shell's Rock paint target (GF-8's second
 /// slice) is to call [`rock_paint::commit`] from `WorldGen::paint_commit`;
-/// today only `tests/gf8_rock_paint.rs` does. Nothing in `generate_terrain`
+/// today only `tests/engine_it/gf8_rock_paint.rs` does. Nothing in `generate_terrain`
 /// calls it, so it cannot move a generated world.
 pub mod rock_paint;
 
@@ -737,6 +737,25 @@ pub struct VolcanismParams {
     /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (owner Ruling LC item 60), saved ones included at their
     /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
     pub young_after_ice: bool,
+    /// **A volcano's height has a realistic limit** (`REFACTOR_PLAN.md` C-11; owner Ruling LC item 61): a drawn metre stands for no more metres
+    /// than it does at the reference's sea level, however high the sea, and no scoria cone, stratocone or shield stands over the highest of
+    /// its kind on Earth (`cartalith_terrain::height_limit_m`). It only lowers. Craters, calderas and a scoria cone's width follow the height;
+    /// the other radii and every draw stay. **Groups too** (owner, 2026-12-27): volcanoes that overlap are joined and not added up, so together they stay under
+    /// the highest of their kind over the land they stand on (`cartalith_terrain::volcano_piles`). Acts with `edifice_model` and `morphometry`; inert without them.
+    /// It also holds [`Self::dry_active_craters`] to the crater (`edifice_pits::dry_active_craters`' `crater_only`): lower cones stand in lakes,
+    /// and that step made a terrace of a foot a lake lapped on. And it has the step dry a crater whose floor the lower cone leaves under the sea.
+    ///
+    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (Ruling LC items 67 and 71), saved ones included at their
+    /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
+    pub height_limit: bool,
+    /// **A lava flow keeps to the ground** (the owner's lava check of 2026-12-27; `cartalith_terrain::lava_flows::TraceInput::course`): where its
+    /// way leads up it looks all round for the way down and turns there at once, and it is no longer than its length on a planet's coarse grid. Read
+    /// by [`Self::lava_bench`]'s trace and, through the look (`Npr::lava_course`), by every drawing of the flows, so the bench stays where the
+    /// drawn flow meets the sea.
+    ///
+    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (Ruling LC item 69): the flows of a stored world are drawn so at
+    /// once, its benches at its next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
+    pub lava_course: bool,
 }
 
 /// `state.crater` (reference HTML line 2267).
@@ -1270,6 +1289,14 @@ pub struct CivParams {
     /// **Off here** (D-2), **on in every world of the app since SW-2** (2026-12-23), saved ones included when they are populated again
     /// (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`).
     pub rock_column: bool,
+    /// **No new settlement in or right beside the crater of a living volcano; a dead one's crater may hold one where its soil is good**
+    /// (`REFACTOR_PLAN.md` C-12; owner Ruling LC item 62, `cartalith_civ::crater_zone`). Read by every pass that places a settlement: the first
+    /// placement, the junction hamlets, the villages, and the hamlets a recovery run founds. Never moves or removes a settlement that stands, and
+    /// never asks one the user puts down. Needs the volcano table.
+    ///
+    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (Ruling LC item 68), saved ones included at their
+    /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
+    pub crater_keep_out: bool,
     /// Owner Ruling FK item 2 (2026-11-16, `LARGE_ITEM_RULINGS.md`): a town is
     /// a port candidate (`civ_is_coastal`'s badge, which the shore nudge and
     /// `harbour_box` then read) only with the ocean within about 4 km
@@ -1574,6 +1601,19 @@ pub struct WorldParams {
     /// **`false` here**, `true` in `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never
     /// move a world generated with it off. `DECISIONS.md` §7p.
     pub hypsometry_kq: bool,
+    /// **The sea floor lies as deep as Earth's** (`REFACTOR_PLAN.md` C-13; the owner, 2026-12-27: "Yes, and fix the sea depth too"). One unit of
+    /// height is `peak_m / (1 - sea)` metres, so under an archetype with little land and a high sea level the floor lay 20 to 77 km deep. On, S6b
+    /// brings the floor's mean depth to Earth's 3 682 m and its deepest place to 10 935 m, before the volcanoes are stamped on it
+    /// ([`cartalith_terrain::sea_floor`]). No coast and no land cell moves by it, and a map whose floor is inside those two, every map at the
+    /// ordinary sea level among them, keeps every bit. The "Ocean depth" slider ([`WorldStructureParams::ocean_depth`]) deepens or shoals those two
+    /// numbers in proportion, Earth's at its default ([`cartalith_terrain::sea_floor::earths_depths`]). What reads a depth in units of height and
+    /// not in metres reads it as on an ordinary map with it ([`cartalith_terrain::sea_floor::ordinary_depth`]).
+    ///
+    /// It says how the next world is made. How a world at hand was made is [`WorldState::sea_floor_settled`], and whatever reads a sea reads that.
+    ///
+    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (Ruling LC item 67), saved ones included at their
+    /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
+    pub sea_floor_earth: bool,
     pub map_width_km: f64,
     pub carve_rivers: bool,
     pub river_density: f64,
@@ -2077,7 +2117,7 @@ pub struct WorldParams {
     /// alone moves no other array (GF-1, asserted by
     /// `geology_stage_leaves_every_other_array_bit_identical`). The processes
     /// read it only with [`Self::geology_processes`] on as well
-    /// (`tests/geology_gf2.rs`). It
+    /// (`tests/engine_it/geology_gf2.rs`). It
     /// gets no GUI control (§6.1) and no `PARAMS` row: GF-9 removes it.
     pub geology_model: bool,
     /// GF-2's landform processes read the column (`GEOLOGY_FIRST_SCOPE.md`
@@ -2340,6 +2380,8 @@ impl WorldParams {
             hypsometry_il: false,
             hypsometry_ki: false,
             hypsometry_kq: false,
+            // C-13: off on the parity path (see the field).
+            sea_floor_earth: false,
             map_width_km: 800.0,
             carve_rivers: true,
             river_density: 1.0,
@@ -2528,6 +2570,10 @@ impl WorldParams {
                 age_weathering: false,
                 // C-7: off on the parity path (see the field).
                 young_after_ice: false,
+                // C-11: off on the parity path (see the field).
+                height_limit: false,
+                // The lava course: off on the parity path (see the field).
+                lava_course: false,
             },
             // `physical_model: false` HERE and `true` in the shipped app, on
             // purpose. `WorldParams::defaults` is what ~28 golden suites mean
@@ -2627,6 +2673,8 @@ impl WorldParams {
                 map_crossings: false,
                 // C-8: the reference has no rock column.
                 rock_column: false,
+                // C-12: off on the parity path (see the field).
+                crater_keep_out: false,
                 // Ruling FK item 2: the reference badges ports within its own radius.
                 port_reach: false,
                 // F33: the reference names a merged stage for the survivor's biome.
@@ -2852,6 +2900,12 @@ pub struct WorldState {
     /// puts the parameter on (its next regenerate ages the volcanoes) while its stored ground stays as it was made.
     /// `false` where there is no table, which nothing then reads.
     pub volcanoes_aged: bool,
+
+    /// Whether the sea floor in [`Self::field`] was brought to Earth's depths when the world was made ([`WorldParams::sea_floor_earth`], C-13). A record of the ground, as
+    /// [`Self::volcanoes_aged`] is, for whatever reads the sea by a share of its height and not in metres (`cartalith_terrain::sea_floor::darkest_depth`, `cartalith_climate::shelf_over`).
+    /// **Never replaced by the live parameter:** an old project opens with the parameter on, over the deep floor it was saved with. Read as settled, that floor is drawn
+    /// in other colours; what puts it right is the project's next generation. `false` for an imported or legacy world, whose floor nobody settled.
+    pub sea_floor_settled: bool,
 }
 
 /// Why a world has no geology column. Each is a reason a reader shows; none
@@ -4529,22 +4583,23 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // S5, S7, S6: the sea solver, the rock's resistance, then the relief on the belts (`CAUSAL_ORDER_DESIGN.md` CO-9: rock
     // before the relief cut into it). S6 reads the belt's stage 6 column where it reads rock at all (CB-8, C-4), not `resistance_field`, which
     // knows a plate's crust and its age but no bed.
-    let sea = relief::arc_islands_sea(p, belt_env.as_ref(), &field);
+    let mut sea = relief::arc_islands_sea(p, belt_env.as_ref(), &field);
     let resistance_field = relief::resistance(p, window, &base_raw, &age_field, &plate_id, &plates);
     let OrogenRelief { orogen_belt, belt_weight, cb7_rock, uplift_env } =
         relief::orogen_relief(p, oro, &stress, belt_rock.as_ref(), belt_env, &mut field);
+    let held_curve = relief::frame_as_drawn(p, volc_count, &stress, &plate_id, &plates, belt_weight.as_deref(), belt_rock.is_some(), &mut sea, &mut field);
 
     // S8 to S13: volcanoes and craters, then the settled top, sea level and land heights (reference HTML lines 3365-3369).
     crate::progress::advance(crate::progress::VOLCANISM);
     let mut volcanic_field = vec![0f32; p.gw * p.gh];
     let mut impact_field = vec![0f32; p.gw * p.gh];
-    let mut volcano_trace = relief::volcanism(p, volc_count, &stress, &plate_id, &plates, &mut field, &mut volcanic_field);
+    let mut volcano_trace = relief::volcanism(p, &sea, volc_count, &stress, &plate_id, &plates, &mut field, &mut volcanic_field);
     let crater_relief = relief::craters(p, &sea, belt_weight.as_deref(), &mut field, &mut impact_field);
     let raw_land = relief::land_before_ceiling(p, &sea, volcano_trace.as_ref(), belt_weight.as_deref(), crater_relief.as_deref(), &field);
     let (world_top, early_sea) = relief::ceiling(p, &sea, &mut field);
     let sea_level = relief::settle_sea_level(p, &sea, early_sea, &field);
     let (mut land_at_remap, land_curve) =
-        relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, belt_rock.is_some(), &volcanic_field, crater_relief, &mut field);
+        relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, belt_rock.is_some(), &volcanic_field, crater_relief, held_curve, &mut field);
     let (super_site, caldera_floors) = relief::old_volcano_kinds(
         p,
         sea_level,
@@ -4660,6 +4715,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         geology,
         volcanoes,
         volcanoes_aged: p.volc.age_weathering,
+        sea_floor_settled: p.sea_floor_earth,
     }
 }
 
@@ -4755,6 +4811,7 @@ pub fn weather_params_for(p: &WorldParams, sea_level: f64) -> WeatherParams {
         terrain_wind_deflection: p.climate.terrain_wind_deflection,
         currents: p.climate.currents,
         current_k: p.climate.current_k,
+        shelf: cartalith_climate::shelf_over(sea_level, p.sea_floor_earth),
     }
 }
 
@@ -4919,6 +4976,7 @@ pub(crate) fn refresh_climate_routed(
             p.climate.wind_dir_deg,
             p.climate.press_k,
             p.climate.current_k,
+            weather_params.shelf,
         );
     }
 }

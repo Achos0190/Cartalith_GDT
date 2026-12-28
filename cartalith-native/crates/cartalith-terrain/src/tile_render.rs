@@ -317,14 +317,14 @@ mod tests {
         t
     }
 
-    /// Protects: hypso's boundary conditions -- v==sea lands exactly on
-    /// LAND[0] rather than one segment either side, and v==0/v==1 hit
-    /// the palette's own extreme stops.
+    /// Protects: the colours of `hypso()` at its limits. A height of exactly the sea level is the first land colour, not a
+    /// segment to either side; 0 and 1 are the palette's own ends. A sea level at 0 or at 1 divides by nothing and gives no NaN
+    /// colour: under a sea level of 0 a negative height reads the shallowest sea, and at 1 all land reads the first land colour.
     #[test]
-    fn hypso_hits_its_palette_endpoints_exactly() {
-        assert_eq!(hypso(0.0, 0.42), SEA[0]);
-        assert_eq!(hypso(0.42, 0.42), LAND[0].1);
-        assert_eq!(hypso(1.0, 0.42), LAND[5].1);
+    fn hypso_hits_its_palette_stops_at_any_sea_level() {
+        for (v, sea, want) in [(0.0, 0.42, SEA[0]), (0.42, 0.42, LAND[0].1), (1.0, 0.42, LAND[5].1), (-0.1, 0.0, SEA[2]), (1.0, 1.0, LAND[0].1)] {
+            assert_eq!(hypso(v, sea), want, "{v} at sea level {sea}");
+        }
     }
 
     /// Protects: the depth ramp's own lack of clamping -- a v deep enough
@@ -338,16 +338,6 @@ mod tests {
         assert!(c[1] < 0.0 && c[2] < 0.0, "expected negative channels, got {c:?}");
         // ...and the clamped store is what makes it harmless.
         assert_eq!(u8_clamped(c[1]), 0);
-    }
-
-    /// Protects: the `sea <= 0` / `1 - sea <= 0` guards -- a degenerate
-    /// sea level must not divide by zero or produce a NaN colour.
-    /// sea <= 0: nothing is below it except a negative v, which reads the
-    /// shallowest sea colour. 1 - sea <= 0: all land reads LAND[0].
-    #[test]
-    fn hypso_survives_a_degenerate_sea_level_at_either_end() {
-        assert_eq!(hypso(-0.1, 0.0), SEA[2]);
-        assert_eq!(hypso(1.0, 1.0), LAND[0].1);
     }
 
     /// Protects: RGBA8 row-major output shape and the always-255 alpha

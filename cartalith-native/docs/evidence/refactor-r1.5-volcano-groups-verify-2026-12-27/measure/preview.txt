@@ -1,0 +1,8 @@
+PREVIEW 7106 - ocean depth 0.0 65600 sea cells 39650, mean depth 20278 m, deepest 32851 m
+PREVIEW 7106 - ocean depth 0.6 65600 sea cells 39614, mean depth 24664 m, deepest 38988 m
+PREVIEW 7106 - ocean depth 1.0 65600 sea cells 39595, mean depth 27513 m, deepest 43108 m
+PREVIEW 7106 lhcf ocean depth 0.0 65600 sea cells 39251, mean depth 2285 m, deepest 3695 m
+PREVIEW 7106 lhcf ocean depth 0.6 65600 sea cells 39575, mean depth 3637 m, deepest 5771 m
+PREVIEW 7106 lhcf ocean depth 1.0 65600 sea cells 39574, mean depth 4555 m, deepest 7151 m
+PREVIEW 24601 - ocean depth 0.6 65600 sea cells 6817, mean depth 817 m, deepest 3519 m
+PREVIEW 24601 lhcf ocean depth 0.6 65600 sea cells 6817, mean depth 817 m, deepest 3519 m

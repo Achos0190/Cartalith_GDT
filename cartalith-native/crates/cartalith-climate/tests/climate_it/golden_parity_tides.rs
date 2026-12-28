@@ -73,6 +73,7 @@ fn compute_tide_field_matches_the_reference_on_a_real_world() {
     let field = f32s(&v["field"]);
     assert_eq!(field.len(), gw * gh, "the fixture must be a whole grid");
     let p = TideParams {
+        unit: 1.0,
         g: v["plain"]["g"].as_f64().unwrap(),
         k2: v["plain"]["k2"].as_f64().unwrap(),
         moons: moons(&v["plain"]["moons"]),
@@ -100,6 +101,7 @@ fn compute_tide_field_matches_the_reference_with_gravity_love_number_and_two_moo
     let (gw, gh) = (v["gw"].as_u64().unwrap() as usize, v["gh"].as_u64().unwrap() as usize);
     let c = &v["custom"];
     let p = TideParams {
+        unit: 1.0,
         g: c["g"].as_f64().unwrap(),
         k2: c["k2"].as_f64().unwrap(),
         moons: moons(&c["moons"]),

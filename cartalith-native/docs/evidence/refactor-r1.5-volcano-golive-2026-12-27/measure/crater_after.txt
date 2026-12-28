@@ -1,0 +1,1070 @@
+
+running 1 test
+test crater::crater ... 
+H|61000 today|2ff1ee25909f44af
+
+H|61000 on|ed0aa5a5a2568c7e
+
+M|C 61000 classic 300 km 1024 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4905 land 294614 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4905 land 294614 moved 0 by 0
+
+H|61037 today|d38037bfd66ce6dd
+
+H|61037 on|64801a565db66f7f
+
+M|C 61037 classic 500 km 1024 |today: living 3 raised 1 most 75 m plugs 0 walls 0 steep 86 wet 0/0 top 5547 land 446623 moved 0 by 0|on: living 3 raised 1 most 45 m plugs 0 walls 0 steep 66 wet 0/0 top 5478 land 446623 moved 0 by 0
+
+H|61074 today|f84dabb8def001cb
+
+H|61074 on|8ec63e5490197ac0
+
+M|C 61074 classic 800 km 1024 |today: living 7 raised 5 most 213 m plugs 2 walls 2 steep 121 wet 0/0 top 5820 land 411380 moved 0 by 0|on: living 7 raised 4 most 39 m plugs 0 walls 1 steep 111 wet 0/0 top 5820 land 411376 moved 0 by 0
+
+H|61111 today|7ef961e7bea15f6c
+
+H|61111 on|8f53d51fbb5ab9c6
+
+M|C 61111 classic 800 km 1024 |today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 29 wet 0/0 top 6398 land 359243 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 29 wet 0/0 top 6398 land 359243 moved 0 by 0
+
+H|61148 today|0c17e4b8eec9fd7d
+
+H|61148 on|6d4a8bc6bd2dee35
+
+M|C 61148 classic 1200 km 1024 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 41 wet 0/0 top 6732 land 481831 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 38 wet 0/0 top 5987 land 481464 moved 0 by 0
+
+H|61185 today|7bcaaaf36c061f5c
+
+H|61185 on|0c47ed7d9cbf5027
+
+M|C 61185 classic 2000 km 1024 |today: living 2 raised 1 most 174 m plugs 1 walls 2 steep 51 wet 0/0 top 8002 land 396677 moved 0 by 0|on: living 2 raised 1 most 63 m plugs 0 walls 0 steep 47 wet 0/0 top 8002 land 396677 moved 0 by 0
+
+H|61222 today|165aa922c127a87d
+
+H|61222 on|165aa922c127a87d
+
+M|C 61222 classic 3000 km 1024 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8711 land 494456 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8711 land 494456 moved 0 by 0
+
+H|61259 today|74cef97a8a85c0c0
+
+H|61259 on|19fcc68b703edc81
+
+M|C 61259 classic 300 km 1024 |today: living 1 raised 10 most 59 m plugs 0 walls 0 steep 8 wet 0/0 top 4984 land 430715 moved 0 by 0|on: living 1 raised 4 most 91 m plugs 0 walls 0 steep 40 wet 0/0 top 4941 land 430324 moved 0 by 0
+
+H|61296 today|31bc95f10b2898d4
+
+H|61296 on|1ccccec84b1a7e94
+
+M|C 61296 classic 500 km 1024 |today: living 4 raised 28 most 1308 m plugs 9 walls 8 steep 93 wet 0/0 top 5765 land 411554 moved 0 by 0|on: living 4 raised 5 most 131 m plugs 1 walls 1 steep 93 wet 0/0 top 5765 land 411543 moved 0 by 0
+
+H|61333 today|70d1444caaab68c1
+
+H|61333 on|3240c66c6c56ee29
+
+M|C 61333 classic 800 km 1024 |today: living 1 raised 157 most 3575 m plugs 150 walls 57 steep 0 wet 0/0 top 7839 land 565184 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 14 wet 0/0 top 7825 land 565184 moved 0 by 0
+
+H|61370 today|97963ea9f45ad787
+
+H|61370 on|9abc299f2c95c895
+
+M|C 61370 classic 800 km 1024 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6122 land 225222 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6122 land 225215 moved 0 by 0
+
+H|61407 today|49dcb07173451282
+
+H|61407 on|6df06017ebb5c532
+
+M|C 61407 classic 1200 km 1024 |today: living 1 raised 2 most 460 m plugs 2 walls 6 steep 10 wet 0/0 top 8267 land 310764 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 12 wet 0/0 top 7716 land 310441 moved 0 by 0
+
+H|61444 today|56add388bc38cd44
+
+H|61444 on|57dc59dc9ace51eb
+
+M|C 61444 classic 2000 km 1024 |today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 14 wet 0/0 top 8183 land 466235 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 14 wet 0/0 top 7843 land 466111 moved 0 by 0
+
+H|61481 today|9fc014ff1395a1a4
+
+H|61481 on|f01ec0d8aacb26be
+
+M|C 61481 classic 3000 km 1024 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7963 land 479213 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7696 land 479213 moved 0 by 0
+
+H|62000 today|338b5d689de700ec
+
+H|62000 on|b9b3920b30d2cb6e
+
+M|C 62000 volcanic 250 km 1024 |today: living 5 raised 21 most 390 m plugs 17 walls 0 steep 649 wet 0/0 top 6338 land 34558 moved 0 by 0|on: living 5 raised 9 most 177 m plugs 7 walls 0 steep 146 wet 0/0 top 3853 land 34605 moved 0 by 0
+
+H|62041 today|720a8a599bafe88b
+
+H|62041 on|7f0b171012ddff06
+
+M|C 62041 volcanic 400 km 1024 |today: living 4 raised 177 most 8053 m plugs 167 walls 11 steep 2 wet 0/0 top 11064 land 33555 moved 0 by 0|on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 98 wet 0/0 top 7736 land 41377 moved 0 by 0
+
+H|62082 today|4f263c3f6a81989f
+
+H|62082 on|24c03e2dea0590f4
+
+M|C 62082 volcanic 600 km 1024 |today: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 11267 land 36800 moved 0 by 0|on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7852 land 38679 moved 0 by 0
+
+H|62123 today|ad28fadcddced253
+
+H|62123 on|2aaa2998ee5b4d59
+
+M|C 62123 volcanic 800 km 1024 |today: living 8 raised 3 most 476 m plugs 2 walls 0 steep 237 wet 0/0 top 11567 land 38158 moved 0 by 0|on: living 8 raised 2 most 12 m plugs 0 walls 0 steep 49 wet 0/0 top 6256 land 38834 moved 0 by 0
+
+H|62164 today|82d9809ce266b63c
+
+H|62164 on|5dad1e87c9b088d6
+
+M|C 62164 volcanic 1000 km 1024 |today: living 5 raised 0 most 0 m plugs 0 walls 0 steep 218 wet 0/0 top 7482 land 36041 moved 0 by 0|on: living 5 raised 0 most 0 m plugs 0 walls 0 steep 23 wet 0/0 top 6066 land 36474 moved 0 by 0
+
+H|62205 today|d177e8b5201a2b67
+
+H|62205 on|c8000622b772d9af
+
+M|C 62205 volcanic 1500 km 1024 |today: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 9712 land 35361 moved 0 by 0|on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 7 wet 0/0 top 7080 land 35905 moved 0 by 0
+
+H|62246 today|5fd269bdf63326c9
+
+H|62246 on|ae09a8cbf7114a2b
+
+M|C 62246 volcanic 2500 km 1024 |today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 11280 land 35643 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 5742 land 35589 moved 0 by 0
+
+H|62287 today|d96e7d77860c3583
+
+H|62287 on|764688de21b260cd
+
+M|C 62287 volcanic 250 km 1024 |today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 11404 land 33323 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6342 land 33411 moved 0 by 0
+
+H|62328 today|e215b203d005117c
+
+H|62328 on|e44e1c3fbe0b505b
+
+M|C 62328 volcanic 400 km 1024 |today: living 10 raised 23 most 406 m plugs 15 walls 0 steep 287 wet 0/2 top 10160 land 33576 moved 0 by 0|on: living 10 raised 2 most 120 m plugs 1 walls 0 steep 169 wet 0/0 top 4452 land 36738 moved 0 by 0
+
+H|62369 today|c2a52bfdb775d4c8
+
+H|62369 on|104466afe43bc8a2
+
+M|C 62369 volcanic 600 km 1024 |today: living 5 raised 1 most 44 m plugs 0 walls 0 steep 760 wet 0/0 top 11405 land 37996 moved 0 by 0|on: living 5 raised 2 most 79 m plugs 0 walls 0 steep 87 wet 0/0 top 4875 land 38731 moved 0 by 0
+
+H|62410 today|68dc263e3c2c6d67
+
+H|62410 on|ea7fc2c4e80a7ef6
+
+M|C 62410 volcanic 800 km 1024 |today: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8132 land 33475 moved 0 by 0|on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8132 land 33752 moved 0 by 0
+
+H|62451 today|24d6c141536c34b4
+
+H|62451 on|13d2fa5bd8f7656a
+
+M|C 62451 volcanic 1000 km 1024 |today: living 5 raised 3 most 613 m plugs 2 walls 1 steep 100 wet 0/0 top 11255 land 36633 moved 0 by 0|on: living 5 raised 1 most 105 m plugs 1 walls 1 steep 46 wet 0/0 top 7468 land 36944 moved 0 by 0
+
+H|62492 today|c5667bdce49ff49a
+
+H|62492 on|c1547db73b64e9e5
+
+M|C 62492 volcanic 1500 km 1024 |today: living 4 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 11404 land 35236 moved 0 by 0|on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4947 land 35186 moved 0 by 0
+
+H|62533 today|bbe09cbedd1922a0
+
+H|62533 on|c1156fc3ddaef493
+
+M|C 62533 volcanic 2500 km 1024 |today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8133 land 35189 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 8 wet 0/0 top 7188 land 35585 moved 0 by 0
+
+H|63000 today|243bd03efec0a388
+
+H|63000 on|4771c3f30ba9e81b
+
+M|C 63000 archipelago 500 km 1024 |today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4509 land 103803 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4503 land 105166 moved 0 by 0
+
+H|63043 today|d6d03adc781ac6b5
+
+H|63043 on|411d6bedeecd5535
+
+M|C 63043 rift 800 km 1024 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 5819 land 269089 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 5819 land 269356 moved 0 by 0
+
+H|63086 today|245aa7e23eed549f
+
+H|63086 on|658e95e5ca623348
+
+M|C 63086 earth 1400 km 1024 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 10902 land 202454 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8197 land 202940 moved 0 by 0
+
+H|63129 today|0eb1c35f1b998936
+
+H|63129 on|bddc00933e8fa246
+
+M|C 63129 supercontinent 500 km 1024 |today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 26 wet 0/0 top 5845 land 404009 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 17 wet 0/0 top 4639 land 404324 moved 0 by 0
+
+H|63172 today|2d9950c0b30a88e7
+
+H|63172 on|78968861d64b185c
+
+M|C 63172 archipelago 800 km 1024 |today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 14 wet 0/0 top 10487 land 103278 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 13 wet 0/0 top 7088 land 103169 moved 0 by 0
+
+H|63215 today|cec96a09321721fe
+
+H|63215 on|df7d89c3eb0fb852
+
+M|C 63215 rift 1400 km 1024 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 11406 land 269746 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7976 land 270359 moved 0 by 0
+
+H|63258 today|4c6d96720c238927
+
+H|63258 on|9a4d15a1e36ddce6
+
+M|C 63258 earth 500 km 1024 |today: living 2 raised 1 most 7 m plugs 0 walls 0 steep 21 wet 0/0 top 4646 land 203209 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 10 wet 0/0 top 4646 land 203504 moved 0 by 0
+
+H|63301 today|36b49e5b2d543a2d
+
+H|63301 on|256efca3a9f58e20
+
+M|C 63301 supercontinent 800 km 1024 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 9863 land 401346 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8380 land 401305 moved 0 by 0
+
+H|63344 today|acec0ac07e413da8
+
+H|63344 on|23d2b2fa3a6ed3b9
+
+M|C 63344 archipelago 1400 km 1024 |today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 5531 land 102796 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4830 land 103780 moved 0 by 0
+
+H|63387 today|f8c718937f466e36
+
+H|63387 on|833b6031b7e85cca
+
+M|C 63387 rift 500 km 1024 |today: living 4 raised 2 most 87 m plugs 0 walls 1 steep 94 wet 0/0 top 9244 land 268414 moved 0 by 0|on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 49 wet 0/0 top 4346 land 268714 moved 0 by 0
+
+H|64000 today|3083de57ad68fc82
+
+H|64000 on|0eb26ff35e680670
+
+M|C 64000 volcanic 40075 km 1024 planet|today: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7326 land 26236 moved 0 by 0|on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7321 land 26237 moved 0 by 0
+
+H|64047 today|801694a127bea5ab
+
+H|64047 on|97071eec50669c26
+
+M|C 64047 volcanic 20000 km 1024 planet|today: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 10462 land 26514 moved 0 by 0|on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 8 wet 0/0 top 8527 land 26827 moved 0 by 0
+
+H|64094 today|867f77daab6ab1ac
+
+H|64094 on|81038a95214cfa6b
+
+M|C 64094 earth 10000 km 1024 planet|today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8981 land 157475 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8981 land 157451 moved 0 by 0
+
+H|64141 today|36cb085a9f0fd6b5
+
+H|64141 on|ec6d693466c7909f
+
+M|C 64141 earth 5000 km 1024 planet|today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7833 land 157538 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7830 land 157663 moved 0 by 0
+
+H|64188 today|fd302b3b2f225ab2
+
+H|64188 on|fd302b3b2f225ab2
+
+M|C 64188 classic 40075 km 1024 planet|today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8165 land 344218 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8165 land 344218 moved 0 by 0
+
+H|64235 today|5bc666f7e3d221e8
+
+H|64235 on|b52260c59e643d2b
+
+M|C 64235 classic 20000 km 1024 planet|today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8606 land 200389 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8606 land 200389 moved 0 by 0
+
+H|64282 today|6b4f4ee550390525
+
+H|64282 on|346a36b5e4da9be2
+
+M|C 64282 archipelago 10000 km 1024 planet|today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 8 wet 0/0 top 10416 land 78997 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 8 wet 0/0 top 10416 land 79093 moved 0 by 0
+
+H|64329 today|ce7b8db98c0bb36a
+
+H|64329 on|1d271446c39ad59d
+
+M|C 64329 archipelago 5000 km 1024 planet|today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 9334 land 79016 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8926 land 79014 moved 0 by 0
+
+H|65000 today|33ebdd21b2a8eac9
+
+H|65000 on|e2768c249fc66300
+
+M|C 65000 volcanic 800 km 2048 |today: living 6 raised 5 most 386 m plugs 3 walls 2 steep 407 wet 0/0 top 11035 land 138952 moved 0 by 0|on: living 6 raised 17 most 150 m plugs 3 walls 0 steep 409 wet 0/0 top 4800 land 137591 moved 0 by 0
+
+H|65053 today|3dfd09237b81f42d
+
+H|65053 on|0cf6006f60e34ba5
+
+M|C 65053 archipelago 800 km 2048 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 9348 land 416195 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6236 land 417742 moved 0 by 0
+
+H|65106 today|f6675a8c3cdd6197
+
+H|65106 on|65891a3115c6aa4a
+
+M|C 65106 volcanic 800 km 2048 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7909 land 137854 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 3922 land 138152 moved 0 by 0
+
+H|65159 today|55f806f02b79a9a0
+
+H|65159 on|9e27fcac01e29576
+
+M|C 65159 archipelago 800 km 2048 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 28 wet 0/0 top 6850 land 404306 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 26 wet 0/0 top 5206 land 408251 moved 0 by 0
+
+H|5501 today|0c55b1514ad2492f
+
+H|5501 on|f7e3fb9d71a4e1ba
+
+M|M 5501 volcanic 400 km 1024 |today: living 7 raised 0 most 0 m plugs 0 walls 0 steep 35 wet 0/0 top 11397 land 36751 moved 0 by 0|on: living 7 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4618 land 35410 moved 0 by 0
+
+H|5502 today|aeb366a03eebc70c
+
+H|5502 on|3a5b742f2e55c91f
+
+M|M 5502 volcanic 800 km 1024 |today: living 3 raised 0 most 0 m plugs 0 walls 0 steep 23 wet 0/0 top 9144 land 37437 moved 0 by 0|on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 5 wet 0/0 top 4357 land 37117 moved 0 by 0
+
+H|5503 today|9cc6be2ec2eb6c89
+
+H|5503 on|c3b25b5f11a699bf
+
+M|M 5503 volcanic 1200 km 1024 |today: living 4 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 9446 land 36108 moved 0 by 0|on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8081 land 36271 moved 0 by 0
+
+H|5504 today|689cd154d5ada3db
+
+H|5504 on|f51b114da025d764
+
+M|M 5504 volcanic 2000 km 1024 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 11086 land 34541 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4607 land 34944 moved 0 by 0
+
+H|5505 today|e67e3949c0794cd0
+
+H|5505 on|ad01be84f4716094
+
+M|M 5505 archipelago 600 km 1024 |today: living 3 raised 2 most 315 m plugs 1 walls 0 steep 160 wet 0/0 top 11458 land 104328 moved 0 by 0|on: living 3 raised 2 most 104 m plugs 1 walls 1 steep 51 wet 0/0 top 6983 land 108072 moved 0 by 0
+
+H|5506 today|6c2db27d926afa76
+
+H|5506 on|e7a0276283e68eb2
+
+M|M 5506 archipelago 1000 km 1024 |today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4526 land 103539 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4518 land 105514 moved 0 by 0
+
+H|5507 today|8db9175d22c9b3ce
+
+H|5507 on|cd3804f538782913
+
+M|M 5507 rift 500 km 1024 |today: living 3 raised 3 most 158 m plugs 2 walls 0 steep 330 wet 0/0 top 8882 land 273177 moved 0 by 0|on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 257 wet 0/0 top 5327 land 273575 moved 0 by 0
+
+H|5508 today|0660d2809ec057a9
+
+H|5508 on|8d94aa9d115de213
+
+M|M 5508 rift 900 km 1024 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 11030 land 269902 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8379 land 270822 moved 0 by 0
+
+H|5509 today|bf0d2e29a5aa7865
+
+H|5509 on|503a9d18d389b170
+
+M|M 5509 rift 1500 km 1024 |today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6755 land 268991 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4885 land 269560 moved 0 by 0
+
+H|5510 today|19677cf595633247
+
+H|5510 on|18801ebaf0d67a67
+
+M|M 5510 earth 350 km 1024 |today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 21 wet 0/0 top 10989 land 206149 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 8 wet 0/0 top 6479 land 205553 moved 0 by 0
+
+H|5511 today|97acd61e8f89c9be
+
+H|5511 on|0c86c09be69acb1b
+
+M|M 5511 earth 800 km 1024 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 22 wet 0/0 top 9952 land 202010 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 28 wet 0/0 top 7771 land 202760 moved 0 by 0
+
+H|5512 today|1236f207333d95ac
+
+H|5512 on|bb8edcd8b42d0fe0
+
+M|M 5512 earth 1600 km 1024 |today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 5423 land 202125 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4370 land 202513 moved 0 by 0
+
+H|5513 today|4a3d0c000fc7e734
+
+H|5513 on|f9a43210977f38d6
+
+M|M 5513 supercontinent 1200 km 1024 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 10152 land 403164 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6716 land 404263 moved 0 by 0
+
+H|5514 today|801dc0c286806593
+
+H|5514 on|1daaccc01ae161a3
+
+M|M 5514 classic 800 km 1024 |today: living 1 raised 1 most 67 m plugs 0 walls 0 steep 23 wet 0/0 top 6751 land 416174 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 22 wet 0/0 top 6679 land 416163 moved 0 by 0
+
+H|5515 today|656b411bd2af5b9b
+
+H|5515 on|85e4e60d57963e35
+
+M|M 5515 classic 800 km 1024 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 5452 land 367439 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 5452 land 367438 moved 0 by 0
+
+H|5516 today|62733f2d27d6f21b
+
+H|5516 on|d670008008058a15
+
+M|M 5516 classic 800 km 1024 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 28 wet 0/0 top 5405 land 314024 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 27 wet 0/0 top 5405 land 313677 moved 0 by 0
+
+H|5517 today|7b4d48af44de8372
+
+H|5517 on|b9bd9c4f7fcf0819
+
+M|M 5517 classic 400 km 1024 |today: living 2 raised 4 most 288 m plugs 4 walls 0 steep 108 wet 0/0 top 5208 land 455428 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 40 wet 0/0 top 5208 land 455425 moved 0 by 0
+
+H|5518 today|a4368d4434a9fef9
+
+H|5518 on|8ab288a366a828e6
+
+M|M 5518 classic 1600 km 1024 |today: living 1 raised 6 most 256 m plugs 4 walls 0 steep 39 wet 0/0 top 8112 land 497592 moved 0 by 0|on: living 1 raised 6 most 256 m plugs 4 walls 0 steep 39 wet 0/0 top 7831 land 497521 moved 0 by 0
+
+H|5519 today|30140b2875687649
+
+H|5519 on|2f96b777bee17458
+
+M|M 5519 classic 800 km 1024 |today: living 1 raised 2 most 25 m plugs 0 walls 2 steep 117 wet 0/0 top 7920 land 422089 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 64 wet 0/0 top 7728 land 421949 moved 0 by 0
+
+H|5520 today|ea75a75ce4b5ae63
+
+H|5520 on|a6a891f62e5edc5a
+
+M|M 5520 volcanic 40075 km 1024 planet|today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 9211 land 26249 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 5519 land 26282 moved 0 by 0
+
+H|5521 today|44bed5462e14bd30
+
+H|5521 on|21fb6b37fafad265
+
+M|M 5521 archipelago 20000 km 1024 planet|today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 10229 land 78746 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 10229 land 78743 moved 0 by 0
+
+H|5522 today|d0195ff296b8cd1e
+
+H|5522 on|2f6bf43a8e75e877
+
+M|M 5522 earth 40075 km 1024 planet|today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 16 wet 0/0 top 10863 land 157362 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 16 wet 0/0 top 9492 land 157363 moved 0 by 0
+
+H|5523 today|13d0c4fb13fcb05d
+
+H|5523 on|f6331c07f62626cf
+
+M|M 5523 volcanic 6000 km 1024 planet|today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 11370 land 26524 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7138 land 26652 moved 0 by 0
+
+H|5524 today|239fbc3e43826a65
+
+H|5524 on|161a443ba33d48a4
+
+M|M 5524 rift 12000 km 1024 planet|today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 10134 land 209844 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 10134 land 209909 moved 0 by 0
+
+H|5525 today|48a877beaafe4c2e
+
+H|5525 on|14b0b28bd800a881
+
+M|M 5525 volcanic 10000 km 1024 planet|today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 10795 land 26471 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7654 land 26538 moved 0 by 0
+
+H|9601 today|973b35079aef2f9d
+
+H|9601 on|27e086355b5b6f2d
+
+M|M 9601 volcanic 350 km 1024 |today: living 3 raised 0 most 0 m plugs 0 walls 0 steep 12 wet 0/0 top 10956 land 33790 moved 0 by 0|on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6042 land 34425 moved 0 by 0
+
+H|9604 today|6a792711cd8929bd
+
+H|9604 on|245fb27641152fda
+
+M|M 9604 volcanic 1400 km 1024 |today: living 6 raised 0 most 0 m plugs 0 walls 0 steep 23 wet 0/0 top 7763 land 34888 moved 0 by 0|on: living 6 raised 1 most 61 m plugs 0 walls 0 steep 13 wet 0/0 top 7761 land 35442 moved 0 by 0
+
+H|9606 today|69e25508161b68d3
+
+H|9606 on|fc04101569587023
+
+M|M 9606 volcanic 2000 km 1024 |today: living 5 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8228 land 34432 moved 0 by 0|on: living 5 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6909 land 34501 moved 0 by 0
+
+H|9607 today|278069f5c8d22d47
+
+H|9607 on|6629d3aa8c0fb393
+
+M|M 9607 volcanic 600 km 512 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 10502 land 8687 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 8063 land 9511 moved 0 by 0
+
+H|9610 today|dc7aae8fc59c71ab
+
+H|9610 on|d36f33923cb6ddda
+
+M|M 9610 volcanic 12000 km 1024 planet|today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 16 wet 0/0 top 10545 land 26381 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 16 wet 0/0 top 10545 land 26345 moved 0 by 0
+
+H|9611 today|987c7319a22d8c28
+
+H|9611 on|f0fedbcdbd774a7a
+
+M|M 9611 volcanic 3000 km 256 planet|today: living 6 raised 0 most 0 m plugs 0 walls 0 steep 16 wet 0/0 top 8004 land 1648 moved 0 by 0|on: living 6 raised 0 most 0 m plugs 0 walls 0 steep 16 wet 0/0 top 7993 land 1648 moved 0 by 0
+
+H|9103 today|4fa6d5ed45c38b7c
+
+H|9103 on|534e271e5f41f8f0
+
+M|M 9103 volcanic 800 km 1024 |today: living 4 raised 0 most 0 m plugs 0 walls 0 steep 24 wet 0/0 top 11634 land 36203 moved 0 by 0|on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 23 wet 0/0 top 7931 land 35513 moved 0 by 0
+
+H|7106 today|668fae7920bd15f4
+
+H|7106 on|96677d1b85a322d6
+
+M|M 7106 volcanic 800 km 1024 |today: living 4 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 11270 land 37545 moved 0 by 0|on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7656 land 38478 moved 0 by 0
+
+H|9414 today|862a75d386de30e1
+
+H|9414 on|fe6ea037a7abdbce
+
+M|M 9414 volcanic 3000 km 256 planet|today: living 3 raised 0 most 0 m plugs 0 walls 0 steep 24 wet 0/0 top 10194 land 1622 moved 0 by 0|on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 24 wet 0/0 top 9248 land 1632 moved 0 by 0
+
+H|9419 today|6b5dfccec6d17b53
+
+H|9419 on|bb58f082853c801b
+
+M|M 9419 volcanic 3000 km 256 planet|today: living 4 raised 0 most 0 m plugs 0 walls 0 steep 16 wet 0/0 top 11616 land 1667 moved 0 by 0|on: living 4 raised 1 most 31 m plugs 0 walls 0 steep 44 wet 0/0 top 8936 land 1808 moved 0 by 0
+
+H|9104 today|2f4a26f82db5c310
+
+H|9104 on|572769eb281828f6
+
+M|M 9104 volcanic 600 km 1024 |today: living 7 raised 0 most 0 m plugs 0 walls 0 steep 28 wet 0/0 top 11030 land 33642 moved 0 by 0|on: living 7 raised 0 most 0 m plugs 0 walls 0 steep 22 wet 0/0 top 4970 land 33917 moved 0 by 0
+
+H|9108 today|70e0b4bc514408ae
+
+H|9108 on|75e04e63662d27aa
+
+M|M 9108 volcanic 2400 km 1024 |today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 10947 land 35226 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6900 land 35505 moved 0 by 0
+
+H|9201 today|4d8ca4bebbd31868
+
+H|9201 on|bd12aa19a5e46a6e
+
+M|M 9201 volcanic 40075 km 1024 planet|today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 9306 land 26264 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 9306 land 26255 moved 0 by 0
+
+H|9203 today|8cae789db5500217
+
+H|9203 on|ab89f664aa2a5266
+
+M|M 9203 volcanic 4000 km 1024 planet|today: living 4 raised 0 most 0 m plugs 0 walls 0 steep 60 wet 0/0 top 9287 land 26515 moved 0 by 0|on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 26 wet 0/0 top 7383 land 26252 moved 0 by 0
+
+H|7205 today|b3ef55d7b0cbc6cd
+
+H|7205 on|44bee87a5e7bde6a
+
+M|M 7205 volcanic 20000 km 1024 planet|today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 9467 land 26285 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 9467 land 26277 moved 0 by 0
+
+H|24601 today|8a9d0074eff6602c
+
+H|24601 on|42542bcee2b59c47
+
+M|M 24601 classic 800 km 1024 |today: living 1 raised 1 most 137 m plugs 1 walls 2 steep 25 wet 0/0 top 6851 land 575713 moved 0 by 0|on: living 1 raised 1 most 54 m plugs 0 walls 0 steep 18 wet 0/0 top 6686 land 575711 moved 0 by 0
+
+H|123456 today|ea111f3d3e8fe46f
+
+H|123456 on|31e54f20ff4562d2
+
+M|M 123456 classic 800 km 1024 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6561 land 456215 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6014 land 455646 moved 0 by 0
+
+H|7101 today|798870b9f7f28a8d
+
+H|7101 on|7bd5bb97d2102020
+
+M|M 7101 earth 300 km 1024 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 313 wet 0/0 top 8444 land 202814 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 177 wet 0/0 top 4945 land 203699 moved 0 by 0
+
+H|7102 today|c9054619360b9232
+
+H|7102 on|b0dcefcc9e979191
+
+M|M 7102 rift 500 km 1024 |today: living 1 raised 4 most 287 m plugs 3 walls 0 steep 64 wet 0/0 top 11614 land 271382 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 23 wet 0/0 top 5556 land 271373 moved 0 by 0
+
+H|9110 today|e9542ae1f0348c88
+
+H|9110 on|d783a093d06cc4d3
+
+M|M 9110 rift 800 km 2048 |today: living 2 raised 42 most 295 m plugs 25 walls 6 steep 194 wet 0/0 top 6145 land 1080994 moved 0 by 0|on: living 2 raised 1 most 35 m plugs 0 walls 0 steep 135 wet 0/0 top 6124 land 1082931 moved 0 by 0
+
+H|9301 today|d74cd1fa24fce5a1
+
+H|9301 on|6a81b281b95fac31
+
+M|M 9301 rift 800 km 1024 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 20 wet 0/0 top 6096 land 268738 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 17 wet 0/0 top 5205 land 268953 moved 0 by 0
+
+H|9602 today|dbee236bc666c389
+
+H|9602 on|2858da5b2bfb24b4
+
+M|M 9602 rift 700 km 1024 |today: living 2 raised 6 most 665 m plugs 4 walls 8 steep 63 wet 0/0 top 11148 land 268451 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 28 wet 0/0 top 8627 land 268548 moved 0 by 0
+
+H|9608 today|46ac6166282a9ff5
+
+H|9608 on|3b03a67406bd6e87
+
+M|M 9608 archipelago 900 km 256 |today: living 3 raised 0 most 0 m plugs 0 walls 0 steep 23 wet 0/0 top 10313 land 6421 moved 0 by 0|on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 23 wet 0/0 top 5342 land 6549 moved 0 by 0
+
+H|9612 today|8774a41d22dd9f1c
+
+H|9612 on|fd1f8e21b15dc441
+
+M|M 9612 archipelago 450 km 1024 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 10199 land 101396 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6436 land 104018 moved 0 by 0
+
+H|483920 today|1d622af64c9d925a
+
+H|483920 on|a28790e75576ed46
+
+M|M 483920 classic 800 km 2048 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6835 land 1594131 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6572 land 1594092 moved 0 by 0
+
+H|-1 today|c799de287cce3f1c
+
+H|-1 on|9eb1a7d195b1d074
+
+M|M -1 test 800 km 2048 |today: living 3 raised 7 most 67 m plugs 0 walls 0 steep 8 wet 0/0 top 5171 land 405043 moved 0 by 0|on: living 3 raised 4 most 115 m plugs 2 walls 1 steep 172 wet 0/0 top 4325 land 381893 moved 0 by 0
+
+H|71000 today|dcbe5376986e6b44
+
+H|71000 on|f009b1fecea2d4bd
+
+M|N 71000 volcanic 250 km 1024 |today: living 5 raised 15 most 594 m plugs 14 walls 3 steep 283 wet 0/0 top 7865 land 34993 moved 0 by 0|on: living 5 raised 6 most 271 m plugs 3 walls 0 steep 153 wet 0/0 top 4987 land 37064 moved 0 by 0
+
+H|71061 today|07e81cdcc05da67d
+
+H|71061 on|24d0db2c2ba2d1b6
+
+M|N 71061 volcanic 300 km 1024 |today: living 2 raised 6 most 403 m plugs 5 walls 0 steep 154 wet 0/0 top 11196 land 34163 moved 0 by 0|on: living 2 raised 8 most 173 m plugs 3 walls 0 steep 79 wet 0/0 top 7939 land 35640 moved 0 by 0
+
+H|71122 today|defef866bc6d8325
+
+H|71122 on|1c1adfda63211f9d
+
+M|N 71122 volcanic 350 km 1024 |today: living 4 raised 8 most 354 m plugs 7 walls 0 steep 201 wet 0/0 top 11443 land 34019 moved 0 by 0|on: living 4 raised 18 most 480 m plugs 12 walls 0 steep 108 wet 0/0 top 6049 land 35246 moved 0 by 0
+
+H|71183 today|88e9f77a8ecb1f58
+
+H|71183 on|03386b75af476430
+
+M|N 71183 volcanic 400 km 1024 |today: living 5 raised 0 most 0 m plugs 0 walls 0 steep 16 wet 0/0 top 7014 land 33688 moved 0 by 0|on: living 5 raised 9 most 138 m plugs 6 walls 0 steep 148 wet 0/0 top 6894 land 35571 moved 0 by 0
+
+H|71244 today|2a03abbbad6527f1
+
+H|71244 on|740f3a208c65d507
+
+M|N 71244 volcanic 400 km 1024 |today: living 4 raised 2 most 98 m plugs 0 walls 0 steep 210 wet 0/0 top 10329 land 37942 moved 0 by 0|on: living 4 raised 1 most 37 m plugs 0 walls 1 steep 15 wet 0/0 top 4498 land 36450 moved 0 by 0
+
+H|71305 today|3c5e49b4c87b933c
+
+H|71305 on|41a02f76fdc99c4e
+
+M|N 71305 volcanic 500 km 1024 |today: living 5 raised 0 most 0 m plugs 0 walls 0 steep 273 wet 0/0 top 8784 land 33146 moved 0 by 0|on: living 5 raised 0 most 0 m plugs 0 walls 0 steep 86 wet 0/0 top 6347 land 36028 moved 0 by 0
+
+H|71366 today|4ea39a2e6ac9cc5c
+
+H|71366 on|953b840d97195de7
+
+M|N 71366 volcanic 600 km 1024 |today: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 9032 land 37580 moved 0 by 0|on: living 3 raised 1 most 8 m plugs 0 walls 0 steep 32 wet 0/0 top 7625 land 38062 moved 0 by 0
+
+H|71427 today|d777806cca9b4020
+
+H|71427 on|ff04df9967a73e98
+
+M|N 71427 volcanic 800 km 1024 |today: living 7 raised 11 most 450 m plugs 9 walls 1 steep 208 wet 0/0 top 10298 land 33644 moved 0 by 0|on: living 7 raised 8 most 169 m plugs 4 walls 0 steep 163 wet 0/0 top 5908 land 33303 moved 0 by 0
+
+H|71488 today|b120e87fba0db6ca
+
+H|71488 on|d9dad4b672386be8
+
+M|N 71488 volcanic 250 km 1024 |today: living 6 raised 0 most 0 m plugs 0 walls 0 steep 384 wet 0/0 top 11597 land 32411 moved 0 by 0|on: living 6 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 5897 land 27404 moved 0 by 0
+
+H|71549 today|f82ab7108969e65c
+
+H|71549 on|e4d1c59fe82a6cbd
+
+M|N 71549 volcanic 300 km 1024 |today: living 7 raised 9 most 253 m plugs 7 walls 3 steep 234 wet 0/0 top 11288 land 35609 moved 0 by 0|on: living 7 raised 27 most 371 m plugs 22 walls 1 steep 278 wet 0/0 top 7203 land 37539 moved 0 by 0
+
+H|71610 today|a5883af492e984c6
+
+H|71610 on|925f59d6adf8cff8
+
+M|N 71610 volcanic 350 km 1024 |today: living 4 raised 125 most 2147 m plugs 118 walls 9 steep 156 wet 0/0 top 11219 land 34469 moved 0 by 0|on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 138 wet 0/0 top 6166 land 34432 moved 0 by 0
+
+H|71671 today|217b09d520c3e2c7
+
+H|71671 on|a99ffd072a18be8e
+
+M|N 71671 volcanic 400 km 1024 |today: living 4 raised 3 most 150 m plugs 2 walls 0 steep 166 wet 0/0 top 11605 land 33353 moved 0 by 0|on: living 4 raised 6 most 146 m plugs 2 walls 0 steep 100 wet 0/0 top 4205 land 37027 moved 0 by 0
+
+H|71732 today|098dcfa3014510c4
+
+H|71732 on|920153e6c92aaffe
+
+M|N 71732 volcanic 400 km 1024 |today: living 7 raised 0 most 0 m plugs 0 walls 0 steep 140 wet 0/0 top 11621 land 36266 moved 0 by 0|on: living 7 raised 6 most 127 m plugs 1 walls 0 steep 86 wet 0/0 top 5751 land 35750 moved 0 by 0
+
+H|71793 today|bf807557ad86c7c2
+
+H|71793 on|022fe4d3d5f8d994
+
+M|N 71793 volcanic 500 km 1024 |today: living 7 raised 8 most 439 m plugs 8 walls 0 steep 187 wet 0/0 top 10736 land 38915 moved 0 by 0|on: living 7 raised 5 most 70 m plugs 0 walls 0 steep 121 wet 0/0 top 6040 land 38968 moved 0 by 0
+
+H|71854 today|c6dbb1921cb0669e
+
+H|71854 on|31f01eadf574efca
+
+M|N 71854 volcanic 600 km 1024 |today: living 5 raised 1 most 4 m plugs 0 walls 0 steep 109 wet 0/0 top 9755 land 33527 moved 0 by 0|on: living 5 raised 0 most 0 m plugs 0 walls 0 steep 95 wet 0/0 top 3998 land 36979 moved 0 by 0
+
+H|71915 today|6c0e7bbcadd2747e
+
+H|71915 on|6a337ecfdebec165
+
+M|N 71915 volcanic 800 km 1024 |today: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 10696 land 38184 moved 0 by 0|on: living 0 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6386 land 38568 moved 0 by 0
+
+H|71976 today|dcf7f85272ac4ee5
+
+H|71976 on|0f405380c0a19925
+
+M|N 71976 volcanic 250 km 1024 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 152 wet 0/0 top 11621 land 33764 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 88 wet 0/0 top 4559 land 31014 moved 0 by 0
+
+H|72037 today|94943f45b4f3edeb
+
+H|72037 on|c8dc2a534bc4433b
+
+M|N 72037 volcanic 300 km 1024 |today: living 6 raised 7 most 357 m plugs 2 walls 0 steep 446 wet 0/0 top 10802 land 35474 moved 0 by 0|on: living 6 raised 29 most 334 m plugs 19 walls 0 steep 166 wet 0/0 top 3612 land 38062 moved 0 by 0
+
+H|72098 today|41a4d6ba33d95d9e
+
+H|72098 on|c96e57a9dc664488
+
+M|N 72098 volcanic 350 km 1024 |today: living 6 raised 1 most 13 m plugs 0 walls 0 steep 82 wet 0/0 top 11601 land 33239 moved 0 by 0|on: living 6 raised 8 most 174 m plugs 6 walls 0 steep 89 wet 0/0 top 6357 land 30895 moved 0 by 0
+
+H|72159 today|ea563df5ef059865
+
+H|72159 on|8628b25a4029f163
+
+M|N 72159 volcanic 400 km 1024 |today: living 5 raised 0 most 0 m plugs 0 walls 0 steep 15 wet 0/0 top 11534 land 33634 moved 0 by 0|on: living 5 raised 0 most 0 m plugs 0 walls 0 steep 10 wet 0/0 top 7516 land 33832 moved 0 by 0
+
+H|72220 today|1c7b6506bf9c427a
+
+H|72220 on|ca9ebb361d4614fd
+
+M|N 72220 volcanic 400 km 1024 |today: living 6 raised 0 most 0 m plugs 0 walls 0 steep 418 wet 0/0 top 11602 land 48830 moved 0 by 0|on: living 6 raised 0 most 0 m plugs 0 walls 0 steep 23 wet 0/0 top 4966 land 44456 moved 0 by 0
+
+H|72281 today|12dd547225af0632
+
+H|72281 on|2795b2fa7bd80a46
+
+M|N 72281 volcanic 500 km 1024 |today: living 7 raised 49 most 1209 m plugs 44 walls 0 steep 139 wet 0/0 top 11554 land 37245 moved 0 by 0|on: living 7 raised 2 most 49 m plugs 0 walls 0 steep 148 wet 0/0 top 2825 land 38235 moved 0 by 0
+
+H|72342 today|4d19b8039e400c36
+
+H|72342 on|8b857e99eaf2558e
+
+M|N 72342 volcanic 600 km 1024 |today: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7019 land 33091 moved 0 by 0|on: living 1 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 3918 land 33743 moved 0 by 0
+
+H|72403 today|89779daf953f8480
+
+L|72403 today|volcano 42 Cinder 28 years h 2645 r 4.2 rim 1.59 at 712,3|4 wet cells, ground -344 to -252, before the step -344 to -252|crater -344 to 420 ring to 2 cells -1220 to -110|in the calderas of []
+
+W|72403 today|volcano 42: its lake 4 cells, 4 in the crater, ground -344 to -252
+W|
+W|
+W|
+W|
+W|
+W| -1337~ -1336~ -1334~ -1333~ -1332~ -1106~  -772~  -573~  -574~  -781~ -1118~ -1323~ -1322~ -1321~ -1320~
+W| -1336~ -1335~ -1334~ -1333~ -1208~  -720~  -257~    44*    42*  -273~  -733~ -1220~ -1322~ -1321~ -1320~
+W| -1336~ -1334~ -1333~ -1332~ -1027~  -446~   169*  -344L*  -252L*   212*  -462~ -1040~ -1322~ -1321~ -1320~
+W| -1335~ -1334~ -1333~ -1331~  -987~  -381~   260*  -327L*  -312L*   420*  -352~ -1000~ -1322~ -1321~ -1320~
+W| -1334~ -1333~ -1332~ -1331~ -1098~  -556~    62*   290*   341*   162*  -526~ -1114~ -1322~ -1322~ -1321~
+W| -1333~ -1332~ -1331~ -1330~ -1312~  -898~  -492~  -131~  -110~  -434~  -910~ -1323~ -1322~ -1322~ -1321~
+W| -1332~ -1331~ -1330~ -1330~ -1329~ -1287~ -1022~  -859~  -861~ -1028~ -1297~ -1323~ -1323~ -1322~     1
+W| -1331~ -1330~ -1330~ -1329~ -1328~ -1327~ -1327~ -1326~ -1325~ -1325~ -1324~ -1323~     1     1     1
+W| -1330~ -1330~ -1329~ -1328~ -1328~ -1327~ -1326~ -1326~ -1325~ -1325~ -1185~     1    10   314   445
+W| -1330~ -1329~ -1328~ -1328~ -1327~ -1327~ -1326~ -1326~ -1325~     1     1    19   406   567   733
+
+H|72403 on|ef12ad10d774f264
+
+M|N 72403 volcanic 800 km 1024 |today: living 6 raised 8 most 541 m plugs 6 walls 1 steep 300 wet 4/4 top 11658 land 35534 moved 0 by 0|on: living 6 raised 8 most 239 m plugs 6 walls 1 steep 107 wet 0/0 top 4045 land 36315 moved 0 by 0
+
+H|72464 today|93b056ff6d97952e
+
+H|72464 on|f46557c90df88ff1
+
+M|N 72464 volcanic 250 km 1024 |today: living 5 raised 0 most 0 m plugs 0 walls 0 steep 1784 wet 0/0 top 11593 land 33881 moved 0 by 0|on: living 5 raised 9 most 207 m plugs 5 walls 0 steep 180 wet 0/0 top 6346 land 34717 moved 0 by 0
+
+H|72525 today|20743405b4e9512d
+
+H|72525 on|73442bf236c77c87
+
+M|N 72525 volcanic 300 km 1024 |today: living 5 raised 2 most 47 m plugs 0 walls 2 steep 294 wet 0/2 top 6862 land 33144 moved 0 by 0|on: living 5 raised 3 most 37 m plugs 0 walls 0 steep 159 wet 0/0 top 6835 land 34461 moved 0 by 0
+
+H|72586 today|669b831a684e164c
+
+L|72586 today|volcano 46 Cinder 22 years h 1811 r 6.6 rim 2.51 at 102,431|7 wet cells, ground -247 to -203, before the step -2733 to -1020|crater -254 to -163 ring to 2 cells -261 to -187|in the calderas of ["48 Strato h 4678 r 34", "53 Strato h 19356 r 79"]
+
+W|72586 today|volcano 46: its lake 627 cells, 7 in the crater, ground -261 to 514
+W|  -236L  -241L  -245L  -245L  -247L  -251L  -251L  -250L  -250L  -252L  -251L  -249L  -245L  -240L  -239L
+W|  -234L  -238L  -241L  -246L  -247L  -250L  -250L  -250L  -249L  -251L  -251L  -248L  -241L  -243L  -241L
+W|  -231L  -236L  -239L  -245L  -249L  -247L  -245L  -243L  -241L  -243L  -243L  -242L  -241L  -244L  -244L
+W|  -230L  -233L  -238L  -243L  -244L  -241L  -236L  -231L  -224L  -228L  -233L  -235L  -236L  -240L  -236L
+W|  -232L  -235L  -240L  -241L  -241L  -237L  -226L  -206L  -187L  -198L  -221L  -229L  -233L  -234L  -234L
+W|  -231L  -238L  -243L  -242L  -241L  -235L  -220L  -183L  -166L  -163L  -207L  -225L  -232L  -235L  -235L
+W|  -233L  -243L  -245L  -247L  -245L  -238L  -226L  -213L  -203L*  -201L  -204L  -222L  -231L  -235L  -236L
+W|  -238L  -244L  -249L  -252L  -251L  -245L  -240L  -234L*  -224L*  -222L*  -215L  -220L  -227L  -232L  -232L
+W|  -239L  -247L  -252L  -256L  -258L  -253L  -248L  -247L*  -241L*  -233L*  -217L  -221L  -228L  -227L  -225L
+W|  -240L  -249L  -255L  -259L  -260L  -258L  -254L  -251L  -244L  -232L  -222L  -224L  -223L  -223L  -219L
+W|  -238L  -250L  -256L  -260L  -259L  -261L  -259L  -254L  -246L  -238L  -228L  -221L  -219L  -213L  -221L
+W|  -235L  -244L  -254L  -254L  -258L  -260L  -257L  -255L  -249L  -240L  -228L  -216L  -208L  -213L  -215L
+W|  -214L  -239L  -245L  -248L  -254L  -256L  -256L  -252L  -246L  -239L  -226L  -215L  -214L  -212L  -213L
+W|  -197L  -219L  -235L  -245L  -250L  -252L  -255L  -250L  -243L  -237L  -224L  -217L  -210L  -211L  -210L
+W|    75L  -174L  -216L  -234L  -239L  -241L  -247L  -247L  -240L  -228L  -216L  -209L  -202L  -202L  -195L
+
+H|72586 on|0b4781937fb37e0d
+
+M|N 72586 volcanic 350 km 1024 |today: living 5 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 7/21 top 5109 land 31489 moved 0 by 0|on: living 5 raised 9 most 138 m plugs 4 walls 0 steep 58 wet 0/0 top 4465 land 32099 moved 0 by 0
+
+H|72647 today|4b9e2157ded08f06
+
+H|72647 on|d845b23d611c6aed
+
+M|N 72647 volcanic 400 km 1024 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 54 wet 0/0 top 11694 land 45341 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 8 wet 0/0 top 6825 land 44950 moved 0 by 0
+
+H|72708 today|9e09190b2902958c
+
+H|72708 on|26e0e5a3a88d6e89
+
+M|N 72708 volcanic 400 km 1024 |today: living 7 raised 0 most 0 m plugs 0 walls 0 steep 123 wet 0/0 top 8579 land 36762 moved 0 by 0|on: living 7 raised 0 most 0 m plugs 0 walls 0 steep 4 wet 0/0 top 7571 land 37592 moved 0 by 0
+
+H|72769 today|9ddafecc81a5e106
+
+H|72769 on|541b1659c02317e5
+
+M|N 72769 volcanic 500 km 1024 |today: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 9889 land 33850 moved 0 by 0|on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 6390 land 37684 moved 0 by 0
+
+H|72830 today|c6fe96c6acf64d0b
+
+H|72830 on|98f6b6603e04e8a9
+
+M|N 72830 volcanic 600 km 1024 |today: living 6 raised 0 most 0 m plugs 0 walls 0 steep 8 wet 0/0 top 11674 land 35310 moved 0 by 0|on: living 6 raised 0 most 0 m plugs 0 walls 0 steep 24 wet 0/0 top 6003 land 37690 moved 0 by 0
+
+H|72891 today|99868360c1791713
+
+H|72891 on|88ab0054358896ee
+
+M|N 72891 volcanic 800 km 1024 |today: living 6 raised 0 most 0 m plugs 0 walls 0 steep 97 wet 0/0 top 9932 land 36147 moved 0 by 0|on: living 6 raised 0 most 0 m plugs 0 walls 0 steep 80 wet 0/0 top 7101 land 35975 moved 0 by 0
+
+H|72952 today|7b1c5eddf6c1ba6f
+
+H|72952 on|7a6c78749647bf04
+
+M|N 72952 volcanic 250 km 1024 |today: living 4 raised 0 most 0 m plugs 0 walls 0 steep 380 wet 0/0 top 11446 land 33075 moved 0 by 0|on: living 4 raised 2 most 41 m plugs 0 walls 0 steep 241 wet 0/0 top 6820 land 34731 moved 0 by 0
+
+H|73013 today|2ab0bdce9cee6622
+
+H|73013 on|4c835e43b1816e62
+
+M|N 73013 volcanic 300 km 1024 |today: living 5 raised 6 most 204 m plugs 2 walls 0 steep 98 wet 0/0 top 11658 land 34210 moved 0 by 0|on: living 5 raised 10 most 166 m plugs 3 walls 0 steep 262 wet 0/0 top 6083 land 35402 moved 0 by 0
+
+H|73074 today|8606b89a769ed43e
+
+H|73074 on|fc6cac00473e77be
+
+M|N 73074 volcanic 350 km 1024 |today: living 4 raised 18 most 785 m plugs 14 walls 7 steep 1097 wet 0/2 top 11671 land 42150 moved 0 by 0|on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7849 land 32436 moved 0 by 0
+
+H|73135 today|268264188e9faac5
+
+H|73135 on|e143914bbb2175f3
+
+M|N 73135 volcanic 400 km 1024 |today: living 4 raised 161 most 2653 m plugs 152 walls 29 steep 101 wet 0/0 top 9310 land 34709 moved 0 by 0|on: living 4 raised 1 most 7 m plugs 0 walls 0 steep 49 wet 0/0 top 2094 land 35076 moved 0 by 0
+
+H|73196 today|891f5a812c442d90
+
+H|73196 on|5c0e680186665edc
+
+M|N 73196 volcanic 400 km 1024 |today: living 5 raised 27 most 397 m plugs 10 walls 8 steep 166 wet 0/0 top 11685 land 35217 moved 0 by 0|on: living 5 raised 7 most 142 m plugs 2 walls 0 steep 219 wet 0/0 top 5461 land 33256 moved 0 by 0
+
+H|73257 today|ab9acec526172de5
+
+H|73257 on|f5261268224c9092
+
+M|N 73257 volcanic 500 km 1024 |today: living 2 raised 6 most 591 m plugs 4 walls 0 steep 463 wet 0/0 top 8692 land 36559 moved 0 by 0|on: living 2 raised 1 most 23 m plugs 0 walls 0 steep 141 wet 0/0 top 3410 land 36086 moved 0 by 0
+
+H|73318 today|c633f86cfaf71d66
+
+H|73318 on|b62c94337c320993
+
+M|N 73318 volcanic 600 km 1024 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7220 land 39773 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7183 land 40218 moved 0 by 0
+
+H|73379 today|e3605de70af13144
+
+H|73379 on|07e246d8af78dab9
+
+M|N 73379 volcanic 800 km 1024 |today: living 6 raised 6 most 842 m plugs 5 walls 2 steep 290 wet 0/0 top 11308 land 36919 moved 0 by 0|on: living 6 raised 0 most 0 m plugs 0 walls 0 steep 44 wet 0/0 top 7738 land 38029 moved 0 by 0
+
+H|74000 today|1155e0e1d85520c6
+
+H|74000 on|e0d3284922932545
+
+M|N 74000 archipelago 300 km 1024 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 318 wet 0/0 top 11295 land 100290 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 5 wet 0/0 top 4053 land 99427 moved 0 by 0
+
+H|74067 today|8ab44c1601764ee0
+
+H|74067 on|dc6148c215902ac1
+
+M|N 74067 archipelago 400 km 1024 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7829 land 100895 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7785 land 101840 moved 0 by 0
+
+H|74134 today|887a968bfb7ec4d6
+
+H|74134 on|c4be4bad290e4cda
+
+M|N 74134 archipelago 600 km 1024 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 4525 land 100867 moved 0 by 0|on: living 2 raised 1 most 3 m plugs 0 walls 0 steep 9 wet 0/0 top 4516 land 101975 moved 0 by 0
+
+H|74201 today|a0869d18f66e8e0b
+
+H|74201 on|a994588fdafb1fa9
+
+M|N 74201 archipelago 300 km 1024 |today: living 2 raised 13 most 331 m plugs 7 walls 0 steep 340 wet 0/0 top 10491 land 100755 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 41 wet 0/0 top 6016 land 102116 moved 0 by 0
+
+H|74268 today|fc897080a7120742
+
+H|74268 on|f517fd05d30ce7fd
+
+M|N 74268 archipelago 400 km 1024 |today: living 3 raised 0 most 0 m plugs 0 walls 0 steep 6 wet 0/0 top 10686 land 101675 moved 0 by 0|on: living 3 raised 0 most 0 m plugs 0 walls 0 steep 0 wet 0/0 top 7217 land 103232 moved 0 by 0
+
+H|74335 today|511aaca357c45f5b
+
+H|74335 on|8f08e51cd152a8d4
+
+M|N 74335 archipelago 600 km 1024 |today: living 2 raised 0 most 0 m plugs 0 walls 0 steep 48 wet 0/0 top 10933 land 104177 moved 0 by 0|on: living 2 raised 0 most 0 m plugs 0 walls 0 steep 12 wet 0/0 top 6856 land 104088 moved 0 by 0
+
+H|75000 today|ce3fcd7771c47cdf
+
+H|75000 on|2c36a158165bce2f
+
+M|N 75000 volcanic 400 km 2048 |today: living 4 raised 1 most 43 m plugs 0 walls 0 steep 380 wet 0/0 top 10900 land 159776 moved 0 by 0|on: living 4 raised 6 most 104 m plugs 1 walls 0 steep 189 wet 0/0 top 7970 land 161710 moved 0 by 0
+
+H|75071 today|897ee8bc7ccf0898
+
+H|75071 on|f589e1014a539a03
+
+M|N 75071 volcanic 600 km 2048 |today: living 6 raised 11 most 213 m plugs 4 walls 0 steep 514 wet 0/0 top 10316 land 139369 moved 0 by 0|on: living 6 raised 11 most 164 m plugs 6 walls 0 steep 131 wet 0/0 top 5396 land 135184 moved 0 by 0
+
+H|75142 today|9dc9630f655a8ceb
+
+H|75142 on|80361ec892e44e67
+
+M|N 75142 volcanic 400 km 2048 |today: living 3 raised 13 most 597 m plugs 10 walls 3 steep 117 wet 0/0 top 11423 land 134763 moved 0 by 0|on: living 3 raised 6 most 213 m plugs 3 walls 0 steep 18 wet 0/0 top 6038 land 137696 moved 0 by 0
+
+H|75213 today|a1ec5036a17689aa
+
+H|75213 on|fdcfebde74cd5618
+
+M|N 75213 volcanic 600 km 2048 |today: living 6 raised 3 most 45 m plugs 0 walls 0 steep 226 wet 0/0 top 11314 land 163924 moved 0 by 0|on: living 6 raised 34 most 239 m plugs 15 walls 0 steep 155 wet 0/0 top 7304 land 157982 moved 0 by 0
+
+S|C on             lake cells|403812
+
+S|C on             lake cells in a living crater, by owner|0
+
+S|C on             living|111
+
+S|C on             raised|48
+
+S|C on             raised over 100 m|13
+
+S|C on             steep|1637
+
+S|C on             steps over 100 m the drying makes|3
+
+S|C on             the same by distance to the rim|0
+
+S|C on             worlds moved|0
+
+S|C on             worlds with one|0
+
+S|C today          lake cells|407406
+
+S|C today          lake cells in a living crater, by owner|0
+
+S|C today          living|111
+
+S|C today          raised|440
+
+S|C today          raised over 100 m|370
+
+S|C today          steep|3304
+
+S|C today          steps over 100 m the drying makes|90
+
+S|C today          the same by distance to the rim|2
+
+S|C today          worlds moved|0
+
+S|C today          worlds with one|1
+
+S|M on             lake cells|206351
+
+S|M on             lake cells in a living crater, by owner|0
+
+S|M on             living|102
+
+S|M on             raised|16
+
+S|M on             raised over 100 m|7
+
+S|M on             steep|1334
+
+S|M on             steps over 100 m the drying makes|2
+
+S|M on             the same by distance to the rim|0
+
+S|M on             worlds moved|0
+
+S|M on             worlds with one|0
+
+S|M today          lake cells|215104
+
+S|M today          lake cells in a living crater, by owner|0
+
+S|M today          living|102
+
+S|M today          raised|78
+
+S|M today          raised over 100 m|44
+
+S|M today          steep|1851
+
+S|M today          steps over 100 m the drying makes|18
+
+S|M today          the same by distance to the rim|0
+
+S|M today          worlds moved|0
+
+S|M today          worlds with one|0
+
+S|N on             lake cells|20586
+
+S|N on             lake cells in a living crater, by owner|0
+
+S|N on             living|217
+
+S|N on             raised|242
+
+S|N on             raised over 100 m|123
+
+S|N on             steep|4262
+
+S|N on             steps over 100 m the drying makes|3
+
+S|N on             the same by distance to the rim|0
+
+S|N on             worlds moved|0
+
+S|N on             worlds with one|0
+
+S|N today          lake cells|26770
+
+S|N today          lake cells in a living crater, by owner|11
+
+S|N today          living|217
+
+S|N today          raised|520
+
+S|N today          raised over 100 m|430
+
+S|N today          steep|11177
+
+S|N today          steps over 100 m the drying makes|68
+
+S|N today          the same by distance to the rim|29
+
+S|N today          worlds moved|0
+
+S|N today          worlds with one|4
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1747 filtered out; finished in 1459.19s
+

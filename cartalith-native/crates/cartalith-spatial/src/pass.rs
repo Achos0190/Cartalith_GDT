@@ -759,18 +759,25 @@ mod tests {
         assert_eq!(a[0], 3.0);
     }
 
-    /// Protects: a hidden entry contributing nothing to preview_into's
-    /// composite even though it stays on the stack.
+    /// Protects: a hidden stamp adds nothing to the preview or to the committed field, is counted as skipped, and is dropped
+    /// with the rest of the draft.
     #[test]
-    fn preview_skips_hidden_stamps() {
+    fn a_hidden_stamp_shows_nowhere_and_goes_with_the_draft() {
         let mut buf = buffer();
         buf.push(stamp(0, 0, 2, 2, 1.0));
-        let i = buf.push(stamp(0, 0, 2, 2, 4.0));
+        let i = buf.push(stamp(0, 0, 2, 2, 9.0));
         buf.set_hidden(i, true);
-        let base = vec![0.0f32; 64];
+
+        let mut field = vec![0.0f32; 64];
         let mut scratch = vec![0.0f32; 64];
-        buf.preview_into(&base, &mut scratch);
-        assert_eq!(scratch[0], 1.0);
+        buf.preview_into(&field, &mut scratch);
+        assert_eq!(scratch[0], 1.0, "the preview");
+
+        let mut tracker = DirtyTracker::new(buf.tile_count());
+        let summary = buf.commit(&mut field, &mut tracker, "height_edited");
+        assert_eq!((summary.stamps_applied, summary.stamps_skipped), (1, 1));
+        assert_eq!(field[0], 1.0, "the committed field");
+        assert!(buf.is_empty());
     }
 
     // ---- commit ----
@@ -816,24 +823,6 @@ mod tests {
         buf.commit(&mut field, &mut tracker, "height_edited");
 
         assert_eq!(field, preview);
-    }
-
-    /// Protects: commit() not baking a hidden stamp into the field, while
-    /// still counting and discarding it as part of the draft.
-    #[test]
-    fn commit_skips_hidden_stamps_but_still_drops_them() {
-        let mut buf = buffer();
-        buf.push(stamp(0, 0, 2, 2, 1.0));
-        let i = buf.push(stamp(0, 0, 2, 2, 9.0));
-        buf.set_hidden(i, true);
-
-        let mut field = vec![0.0f32; 64];
-        let mut tracker = DirtyTracker::new(buf.tile_count());
-        let summary = buf.commit(&mut field, &mut tracker, "height_edited");
-        assert_eq!(summary.stamps_applied, 1);
-        assert_eq!(summary.stamps_skipped, 1);
-        assert_eq!(field[0], 1.0);
-        assert!(buf.is_empty());
     }
 
     /// Protects: commit() marking exactly the tiles the visible stamps

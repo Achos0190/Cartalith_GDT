@@ -204,12 +204,14 @@ pub const SEA_BYTE: u8 = 128;
 
 /// One preview cell's byte, from its normalised height `h` and the sea level: **land** (`h >= sea_level`, [`is_land`]) is
 /// `128 + round(127 * (h - sea) / (1 - sea))`, `128` (the shore) to `255` (the highest ground); **ocean** is
-/// `round(127 * h / sea)`, clamped to `0..=127`, `0` (the deepest) to `127` (just under the shore). Each side is stretched to
+/// `round(127 * h / sea)`, clamped to `0..=127`, `0` (the deepest) to `127` (just under the shore): the share of `darkest`, the depth in units of
+/// height that is drawn at `0`, which is `sea_level` itself, all the height there is under it, unless the floor is settled
+/// ([`cartalith_terrain::sea_floor::darkest_depth`]). Each side is stretched to
 /// its own half of the byte range so the one byte keeps the coast exact AND shows relief on both sides, and so the shell needs
 /// no second channel for the sea level. A NaN height is ocean at `0`, like [`is_land`] (`NaN >= sea` is false); a degenerate sea
 /// level (`<= 0` leaves no ocean to scale, `>= 1` no land) divides by nothing because the branch that would use it is empty.
 #[must_use]
-fn height_byte(h: f32, sea_level: f64) -> u8 {
+fn height_byte(h: f32, sea_level: f64, darkest: f64) -> u8 {
     if h.is_nan() {
         return 0;
     }
@@ -221,16 +223,17 @@ fn height_byte(h: f32, sea_level: f64) -> u8 {
         let t = if span > 0.0 { ((h - sea_level) / span).clamp(0.0, 1.0) } else { 0.0 };
         SEA_BYTE + (127.0 * t).round() as u8
     } else {
-        // `h < sea_level` so `sea_level > 0` here; the clamp covers a negative `h`.
-        let t = (h / sea_level).clamp(0.0, 1.0);
+        // `h < sea_level` so `sea_level > 0` here, and `darkest` with it; the clamp covers a negative `h`. With `darkest` the sea level
+        // this is `h / sea_level` to the bit.
+        let t = ((h - (sea_level - darkest)) / darkest).clamp(0.0, 1.0);
         ((127.0 * t).round() as u8).min(SEA_BYTE - 1)
     }
 }
 
 /// [`height_byte`] over a field: the pure half of [`height_bytes`], separate so a test can feed it a literal field.
 #[must_use]
-pub fn encode_heights(field: &[f32], sea_level: f64) -> Vec<u8> {
-    field.iter().map(|&h| height_byte(h, sea_level)).collect()
+pub fn encode_heights(field: &[f32], sea_level: f64, darkest: f64) -> Vec<u8> {
+    field.iter().map(|&h| height_byte(h, sea_level, darkest)).collect()
 }
 
 /// **The New World preview as a heightmap** (owner, 2026-11-13: *"the preview, instead of grey on blue a rudimentary heightmap
@@ -239,11 +242,20 @@ pub fn encode_heights(field: &[f32], sea_level: f64) -> Vec<u8> {
 /// read it from [`preview_field`]. `byte >= SEA_BYTE` is **exactly** `land_mask`'s `1` (a test holds the two together over a real
 /// field), so every consumer of the mask keeps its meaning.
 ///
+/// The sea is drawn as the made world draws it: with [`WorldParams::sea_floor_earth`] its floor is settled here as S6b settles it
+/// (`stages::relief::frame_as_drawn`), and read by the same rule. No cell changes sides by that, so the mask stays exact.
+///
 /// Empty exactly when [`preview_height`] is `None`, never a plausible field.
 #[must_use]
 pub fn height_bytes(p: &WorldParams, preview_w: usize) -> Vec<u8> {
     match preview_field(p, preview_w) {
-        Some((field, sea_level)) => encode_heights(&field, sea_level),
+        Some((mut field, sea_level)) => {
+            use cartalith_terrain::sea_floor::{darkest_depth, settle_sea_floor};
+            if p.sea_floor_earth {
+                settle_sea_floor(&mut field, sea_level, p.peak_m / (1.0 - sea_level).max(1e-6), crate::stages::relief::ocean_depths(p));
+            }
+            encode_heights(&field, sea_level, darkest_depth(sea_level, p.sea_floor_earth))
+        }
         None => Vec::new(),
     }
 }
@@ -259,14 +271,16 @@ mod tests {
     /// and keep the land/ocean verdict of [`is_land`] (sea 0 = all land, sea 1 = all ocean except a cell at exactly 1).
     #[test]
     fn the_height_encoding_has_literal_values_and_keeps_the_coast_exact() {
-        assert_eq!(encode_heights(&[0.0, 0.25, 0.5, 0.75, 1.0], 0.5), vec![0, 64, 128, 192, 255]);
-        assert_eq!(encode_heights(&[0.4999, 0.5], 0.5), vec![127, 128], "the coast is the byte boundary");
-        assert_eq!(encode_heights(&[f32::NAN], 0.5), vec![0]);
-        assert_eq!(encode_heights(&[0.0, 0.3, 1.0], 0.0), vec![128, 128 + 38, 255], "sea 0: all land, no division by the sea level");
-        assert_eq!(encode_heights(&[0.0, 0.5, 0.999], 1.0), vec![0, 64, 127], "sea 1: all ocean");
-        assert_eq!(encode_heights(&[1.0], 1.0), vec![128], "a cell at exactly the sea level is land (is_land's >=), even at 1");
+        assert_eq!(encode_heights(&[0.0, 0.25, 0.5, 0.75, 1.0], 0.5, 0.5), vec![0, 64, 128, 192, 255]);
+        assert_eq!(encode_heights(&[0.4999, 0.5], 0.5, 0.5), vec![127, 128], "the coast is the byte boundary");
+        assert_eq!(encode_heights(&[f32::NAN], 0.5, 0.5), vec![0]);
+        assert_eq!(encode_heights(&[0.0, 0.3, 1.0], 0.0, 0.0), vec![128, 128 + 38, 255], "sea 0: all land, no division by the sea level");
+        assert_eq!(encode_heights(&[0.0, 0.5, 0.999], 1.0, 1.0), vec![0, 64, 127], "sea 1: all ocean");
+        assert_eq!(encode_heights(&[1.0], 1.0, 1.0), vec![128], "a cell at exactly the sea level is land (is_land's >=), even at 1");
         // Out-of-range input is clamped, never wrapped into the wrong half.
-        assert_eq!(encode_heights(&[-3.0, 9.0], 0.5), vec![0, 255]);
+        assert_eq!(encode_heights(&[-3.0, 9.0], 0.5, 0.5), vec![0, 255]);
+        // A settled floor: a quarter of the height under a sea of 0.8 is the darkest there is, and what is deeper stays there.
+        assert_eq!(encode_heights(&[0.4, 0.6, 0.75, 0.8], 0.8, 0.2), vec![0, 0, 95, 128]);
     }
 
     /// Protects: the heightmap and the land mask are one verdict -- over a real 6-plate world, `byte >= SEA_BYTE` equals
@@ -287,6 +301,23 @@ mod tests {
         }
         assert!(seen.iter().filter(|&&v| v).count() > 40, "a heightmap spans many levels, saw {}", seen.iter().filter(|&&v| v).count());
         assert!(bytes.iter().any(|&b| b >= 200) && bytes.iter().any(|&b| b <= 60), "both ends of the range occur");
+    }
+
+    /// Protects the preview of a world with a settled floor (`WorldParams::sea_floor_earth`): the coast is the same cell for cell, and the sea of an island world, whose level lies
+    /// high, is no paler than an ordinary map's (127 is the shore, 0 the deepest). MUTATION: `darkest_depth(sea_level, false)`; red, the sea is all shallows.
+    #[test]
+    fn a_settled_floor_keeps_the_coast_and_the_shades() {
+        let mut p = region(7, 1024, 655);
+        (p.map_width_km, p.peak_m) = (4000.0, 8000.0);
+        p.world_structure = crate::WorldStructureParams { enabled: true, continentality: 0.05, fragmentation: 1.0, tectonic_energy: 0.9, ocean_depth: 0.8, hotspot_density: 1.0 };
+        let mean = |b: &[u8]| { let s: Vec<f64> = b.iter().filter(|b| **b < SEA_BYTE).map(|b| f64::from(*b)).collect(); s.iter().sum::<f64>() / s.len() as f64 };
+        let before = height_bytes(&p, 128);
+        p.sea_floor_earth = true;
+        let after = height_bytes(&p, 128);
+        assert!(before.iter().zip(&after).all(|(b, a)| (*b >= SEA_BYTE) == (*a >= SEA_BYTE)), "a cell changed sides");
+        let ordinary = mean(&height_bytes(&region(7, 1024, 655), 128));
+        assert!(before != after && (20.0..100.0).contains(&ordinary), "premise: an ordinary sea, {ordinary}");
+        assert!(mean(&after) < ordinary, "the sea is {} light, an ordinary one {ordinary}", mean(&after));
     }
 
     /// Protects: an invalid grid is an empty heightmap, never a plausible one.

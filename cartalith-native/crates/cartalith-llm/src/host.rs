@@ -308,46 +308,36 @@ mod tests {
         classify_host(s).unwrap_or_else(|e| panic!("{s:?}: {e}")).class
     }
 
-    /// Protects: the exact table in the LLM-2 bar (same machine).
+    /// Protects: the exact host table of the LLM-2 bar; what leaves this PC rests on it. The rows to watch: `172.15` and
+    /// `172.32` sit either side of 172.16/12 and stay remote (MUTATION: widen that arm to `(172, _)` and 172.15.0.1 turns
+    /// `LocalNetwork`, red here); an IPv4 address inside IPv6 follows the IPv4 one, both ways; `fec0::/10` is deprecated and not
+    /// link-local; a name is never resolved, so a private-looking one is `Unknown`, and a public name that only ends in a
+    /// private word is still remote.
     #[test]
-    fn same_machine_table() {
-        for s in ["localhost", "127.0.0.1", "127.5.5.5", "::1", "[::1]:8080", "::ffff:127.0.0.1"] {
-            assert_eq!(class(s), HostClass::SameMachine, "{s}");
+    fn every_host_is_in_exactly_the_class_its_address_says() {
+        let table: [(HostClass, &[&str]); 4] = [
+            (HostClass::SameMachine, &["localhost", "127.0.0.1", "127.5.5.5", "::1", "[::1]:8080", "::ffff:127.0.0.1", "[::ffff:127.9.9.9]:1"]),
+            (
+                HostClass::LocalNetwork,
+                &["10.0.0.5", "172.16.0.1", "172.31.255.255", "192.168.1.9", "169.254.1.1", "fe80::1", "febf::1", "fd12:3456::1", "::ffff:10.1.2.3"],
+            ),
+            (
+                HostClass::Remote,
+                &[
+                    "172.15.0.1", "172.32.0.1", "8.8.8.8", "11.0.0.1", "192.169.0.1", "169.255.0.1", "::ffff:8.8.8.8", "[2001:db8::1]", "2606:4700::1111",
+                    "fec0::1", "api.openai.com", "evil-local.com", "notlocalhost.com",
+                ],
+            ),
+            (
+                HostClass::Unknown,
+                &["host.docker.internal", "myhost.local", "myserver", "0.0.0.0", "::", "box.home.arpa", "nas.lan", "x.localhost"],
+            ),
+        ];
+        for (want, hosts) in table {
+            for host in hosts {
+                assert_eq!(class(host), want, "{host}");
+            }
         }
-    }
-
-    /// Protects: the LAN table, including both ends of 172.16/12 (the
-    /// `172.31.255.255` row is the one a widened range would still pass, so
-    /// the remote table below carries the mutation catcher).
-    #[test]
-    fn local_network_table() {
-        for s in ["10.0.0.5", "172.16.0.1", "172.31.255.255", "192.168.1.9", "169.254.1.1", "fe80::1"] {
-            assert_eq!(class(s), HostClass::LocalNetwork, "{s}");
-        }
-    }
-
-    /// Protects: `172.15` and `172.32` sit on either side of 172.16/12 and must
-    /// stay remote. MUTATION: widen the arm to `(172, _)` and `172.15.0.1`
-    /// turns `LocalNetwork`: this test goes red.
-    #[test]
-    fn remote_table_and_172_boundaries() {
-        for s in ["172.15.0.1", "172.32.0.1", "8.8.8.8", "api.openai.com", "11.0.0.1", "192.169.0.1", "169.255.0.1"] {
-            assert_eq!(class(s), HostClass::Remote, "{s}");
-        }
-        assert_eq!(class("[2001:db8::1]"), HostClass::Remote);
-        assert_eq!(class("2606:4700::1111"), HostClass::Remote);
-    }
-
-    /// Protects: names are never resolved, so these are Unknown.
-    #[test]
-    fn unknown_names_are_never_resolved() {
-        for s in ["host.docker.internal", "myhost.local", "myserver", "0.0.0.0", "::", "box.home.arpa", "nas.lan"] {
-            assert_eq!(class(s), HostClass::Unknown, "{s}");
-        }
-        // A name that merely ends in a private word is still a public name.
-        assert_eq!(class("evil-local.com"), HostClass::Remote);
-        assert_eq!(class("notlocalhost.com"), HostClass::Remote);
-        assert_eq!(class("x.localhost"), HostClass::Unknown);
     }
 
     /// Protects: ports and brackets parse, and an absent port stays absent.
@@ -422,18 +412,6 @@ mod tests {
         }
         // A real name that starts with a digit is still a name.
         assert_eq!(class("3dprint.example.com"), HostClass::Remote);
-    }
-
-    /// Protects: IPv4-mapped IPv6 follows the IPv4 it carries, in both
-    /// directions (a mapped LAN address is LAN, a mapped public one remote).
-    #[test]
-    fn ipv4_mapped_follows_the_embedded_address() {
-        assert_eq!(class("::ffff:10.1.2.3"), HostClass::LocalNetwork);
-        assert_eq!(class("::ffff:8.8.8.8"), HostClass::Remote);
-        assert_eq!(class("[::ffff:127.9.9.9]:1"), HostClass::SameMachine);
-        assert_eq!(class("fd12:3456::1"), HostClass::LocalNetwork);
-        assert_eq!(class("febf::1"), HostClass::LocalNetwork);
-        assert_eq!(class("fec0::1"), HostClass::Remote, "site-local fec0::/10 is deprecated, not link-local");
     }
 
     /// Protects: the classes' words, which the UI shows verbatim.

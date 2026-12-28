@@ -243,47 +243,29 @@ mod tests {
         assert!(mean_y < 20.5, "line at y {mean_y}, crest at 18.5, middle at 22.5");
     }
 
-    /// Protects: [`RANGE_MIN_M`]: ground just under 1 500 m is not a range, ground just over is. Peak 4 000 m, sea 0.0:
-    /// 1 500 m is 0.375. MUTATION: `RANGE_MIN_M` 1500 -> 1000 names the lower chain.
+    /// Protects: the four floors of a major range, each by one bar of high ground just under it and one just over, on a 100 x 40
+    /// map with a peak of 4 000 m. MUTATIONS, each red here: `RANGE_MIN_M` 1500 -> 1000 names the low chain;
+    /// `RANGE_MIN_LEN_KM` 150 -> 100 the short one; `RANGE_MIN_ELONGATION` 2.0 -> 1.5 the massif; `RANGE_MIN_LEN_MAP_FRAC`
+    /// 0.15 -> 0.5 names nothing on the small map.
     #[test]
-    fn a_chain_under_the_height_floor_is_hill_country() {
-        let low = field_with(100, 40, &bar(30, 18, 40, 4), 0.37);
-        assert!(range_features(&low, 100, 40, 0.0, 4000.0, 1000.0, false).is_empty(), "1 480 m is not a range");
-        let high = field_with(100, 40, &bar(30, 18, 40, 4), 0.38);
-        assert_eq!(range_features(&high, 100, 40, 0.0, 4000.0, 1000.0, false).len(), 1, "1 520 m is");
-    }
-
-    /// Protects: [`RANGE_MIN_LEN_KM`]: a 14-cell chain at 10 km a cell (140 km) is not major, a 16-cell one (160 km) is.
-    /// MUTATION: `RANGE_MIN_LEN_KM` 150 -> 100 names the shorter one.
-    #[test]
-    fn a_short_chain_is_not_a_major_range() {
-        let short = field_with(100, 40, &bar(30, 18, 14, 2), 0.75);
-        assert!(range_features(&short, 100, 40, 0.0, 4000.0, 1000.0, false).is_empty());
-        let long = field_with(100, 40, &bar(30, 18, 16, 2), 0.75);
-        assert_eq!(range_features(&long, 100, 40, 0.0, 4000.0, 1000.0, false).len(), 1);
-    }
-
-    /// Protects: [`RANGE_MIN_LEN_MAP_FRAC`]: on a 400 km map (4 km a cell) the floor is 60 km, so a 16-cell chain
-    /// (64 km) is a range there and a 14-cell one (56 km) is not; a world map keeps the 150 km floor.
-    /// MUTATION: `RANGE_MIN_LEN_MAP_FRAC` 0.15 -> 0.5 names nothing on the small map.
-    #[test]
-    fn on_a_regional_map_the_floor_is_a_share_of_its_width() {
-        assert_eq!(range_min_len_km(40_075.0), 150.0);
-        assert!((range_min_len_km(400.0) - 60.0).abs() < 1e-9);
-        let f = field_with(100, 40, &bar(30, 18, 16, 2), 0.75);
-        assert_eq!(range_features(&f, 100, 40, 0.0, 4000.0, 400.0, false).len(), 1, "64 km on a 400 km map");
-        let f = field_with(100, 40, &bar(30, 18, 14, 2), 0.75);
-        assert!(range_features(&f, 100, 40, 0.0, 4000.0, 400.0, false).is_empty(), "56 km is under 60");
-    }
-
-    /// Protects: [`RANGE_MIN_ELONGATION`]: a 20 x 12 block (about 1.7:1) is a massif, a 30 x 6 bar a range.
-    /// MUTATION: `RANGE_MIN_ELONGATION` 2.0 -> 1.5 names the block.
-    #[test]
-    fn a_compact_massif_is_not_a_range() {
-        let block = field_with(100, 40, &bar(30, 10, 20, 12), 0.75);
-        assert!(range_features(&block, 100, 40, 0.0, 4000.0, 1000.0, false).is_empty());
-        let chain = field_with(100, 40, &bar(30, 10, 30, 6), 0.75);
-        assert_eq!(range_features(&chain, 100, 40, 0.0, 4000.0, 1000.0, false).len(), 1);
+    fn high_ground_is_a_range_only_past_every_floor() {
+        assert_eq!(range_min_len_km(40_075.0), 150.0, "a world map keeps the 150 km floor");
+        assert!((range_min_len_km(400.0) - 60.0).abs() < 1e-9, "a 400 km map has a floor of 60 km");
+        let cases = [
+            // (what, bar, height above the sea, map width in km, ranges)
+            ("1 480 m", bar(30, 18, 40, 4), 0.37, 1000.0, 0),
+            ("1 520 m", bar(30, 18, 40, 4), 0.38, 1000.0, 1),
+            ("140 km long", bar(30, 18, 14, 2), 0.75, 1000.0, 0),
+            ("160 km long", bar(30, 18, 16, 2), 0.75, 1000.0, 1),
+            ("a massif of 20 x 12", bar(30, 10, 20, 12), 0.75, 1000.0, 0),
+            ("a chain of 30 x 6", bar(30, 10, 30, 6), 0.75, 1000.0, 1),
+            ("56 km on a 400 km map", bar(30, 18, 14, 2), 0.75, 400.0, 0),
+            ("64 km on a 400 km map", bar(30, 18, 16, 2), 0.75, 400.0, 1),
+        ];
+        for (what, raised, h, map_km, n) in cases {
+            let f = field_with(100, 40, &raised, h);
+            assert_eq!(range_features(&f, 100, 40, 0.0, 4000.0, map_km, false).len(), n, "{what}");
+        }
     }
 
     /// Protects: diagonal neighbours join one range (8-connected): a chain stepping one cell down every four along is one

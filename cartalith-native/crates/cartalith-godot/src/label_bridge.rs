@@ -1638,44 +1638,27 @@ mod tests {
         assert!(!b.delete(0));
     }
 
-    /// Protects: deleting the selected label removes it and ends the session.
+    /// Protects: a delete at or before the selected label ends the session, rather than
+    /// leave its revert snapshot on a shifted index; a delete after it changes nothing there.
     #[test]
-    fn delete_the_selected_label_clears_the_session() {
-        let mut b = LabelBridge::new();
-        b.create(0.0, 0.0, "A");
-        assert!(b.delete(0));
-        assert!(b.labels.is_empty());
-        assert_eq!(b.session.selected(), None);
-    }
-
-    /// Protects: a delete at or before the selection clears it instead of re-pointing the revert snapshot at a shifted index.
-    #[test]
-    fn delete_before_the_selection_also_clears_it_rather_than_mis_point() {
-        let mut b = LabelBridge::new();
-        b.create(0.0, 0.0, "A"); // index 0
-        b.create(1.0, 1.0, "B"); // index 1, now selected
-        assert_eq!(b.session.selected(), Some(1));
-        assert!(b.delete(0));
-        assert_eq!(b.labels.len(), 1);
-        assert_eq!(b.labels[0].name, "B");
-        // Conservative: cleared, not silently re-pointed at the shifted index.
-        assert_eq!(b.session.selected(), None);
-    }
-
-    /// Protects: a delete after the selected index leaves the selection intact.
-    #[test]
-    fn delete_after_the_selection_leaves_it_untouched() {
-        let mut b = LabelBridge::new();
-        b.create(0.0, 0.0, "A"); // index 0
-        b.create(1.0, 1.0, "B"); // index 1, `create` selects it too
-        // Re-select A: `delete` at/before the selection always clears it
-        // (see `LabelBridge::delete`'s own doc comment), so this test needs
-        // A selected, not whichever label was created last.
-        b.select(0, SelectMode::Replace);
-        assert_eq!(b.session.selected(), Some(0));
-        assert!(b.delete(1));
-        assert_eq!(b.session.selected(), Some(0));
-        assert_eq!(b.labels[0].name, "A");
+    fn a_delete_at_or_before_the_selection_clears_it_and_one_after_keeps_it() {
+        // (labels, the selected one, the deleted one, the labels left, the selection left)
+        for (names, selected, deleted, left, still) in [
+            (&["A"][..], 0, 0, &[][..], None),
+            (&["A", "B"], 1, 0, &["B"], None),
+            (&["A", "B"], 0, 1, &["A"], Some(0)),
+        ] {
+            let mut b = LabelBridge::new();
+            for (i, name) in names.iter().enumerate() {
+                b.create(i as f64, i as f64, *name);
+            }
+            b.select(selected, SelectMode::Replace);
+            assert_eq!(b.session.selected(), Some(selected));
+            assert!(b.delete(deleted));
+            let now: Vec<&str> = b.labels.iter().map(|l| l.name.as_str()).collect();
+            assert_eq!(now, left, "{deleted} deleted, {selected} selected");
+            assert_eq!(b.session.selected(), still, "{deleted} deleted, {selected} selected");
+        }
     }
 
     /// Protects: `clear_all` empties the list and ends the session.
@@ -2531,7 +2514,7 @@ mod cull_vs_drawn_tests {
         p.use_gpu = false;
         p.civ.villages = true;
         let ws = cartalith_engine::generate_terrain(&p);
-        let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
+        let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
         let civ = crate::compute_civilisation(
             &ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
         );

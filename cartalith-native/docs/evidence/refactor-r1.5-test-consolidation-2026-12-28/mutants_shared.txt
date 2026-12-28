@@ -1,0 +1,28 @@
+cartalith-urban/src/riverbank.rs: EMBANKMENT_CLEAR: f64 = 1.0 -> EMBANKMENT_CLEAR: f64 = 3.0
+  before: 58 ran; red: riverbank::tests::a_river_town_builds_to_its_bank_and_never_into_the_channel, riverbank::tests::a_town_standing_back_gets_a_waterfront_back_street, riverbank::tests::a_town_with_a_grain_takes_the_far_bank_where_the_switch_off_town_does, riverbank::tests::an_existing_riverside_street_is_the_back_line, riverbank::tests::the_bank_site_rules_reach_the_layout, riverbank::tests::the_embankment_never_crosses_to_the_other_bank, riverbank::tests::the_riverside_mixes_quays_and_houses_on_the_water
+  now:    58 ran; red: riverbank::tests::a_river_town_builds_to_its_bank_and_never_into_the_channel, riverbank::tests::a_town_standing_back_gets_a_waterfront_back_street, riverbank::tests::a_town_with_a_grain_takes_the_far_bank_where_the_switch_off_town_does, riverbank::tests::an_existing_riverside_street_is_the_back_line, riverbank::tests::the_bank_site_rules_reach_the_layout, riverbank::tests::the_embankment_never_crosses_to_the_other_bank, riverbank::tests::the_riverside_mixes_quays_and_houses_on_the_water
+  same: True
+cartalith-urban/src/wallhug.rs: CLEARANCE_M: f64 = 8.0 -> CLEARANCE_M: f64 = 20.0
+  before: 55 ran; red: wallhug::tests::a_jagged_refit_of_a_town_with_a_grain_is_refused_and_the_grown_circuit_kept, wallhug::tests::a_loose_run_end_beside_a_vertex_is_closed_up, wallhug::tests::a_lot_under_the_street_following_wall_does_not_refuse_it, wallhug::tests::a_refitted_wall_stands_a_few_metres_from_the_first_buildings, wallhug::tests::a_settled_wall_never_swallows_a_street_outside_it, wallhug::tests::a_shore_wall_runs_in_front_of_a_riverbank_house_line, wallhug::tests::a_street_following_line_that_turns_more_than_the_old_run_is_not_kept, wallhug::tests::streets_cross_the_wall_only_at_gates_on_primaries, wallhug::tests::the_town_and_its_population_are_kept
+  now:    55 ran; red: wallhug::tests::a_jagged_refit_of_a_town_with_a_grain_is_refused_and_the_grown_circuit_kept, wallhug::tests::a_loose_run_end_beside_a_vertex_is_closed_up, wallhug::tests::a_lot_under_the_street_following_wall_does_not_refuse_it, wallhug::tests::a_refitted_wall_stands_a_few_metres_from_the_first_buildings, wallhug::tests::a_settled_wall_never_swallows_a_street_outside_it, wallhug::tests::a_shore_wall_runs_in_front_of_a_riverbank_house_line, wallhug::tests::a_street_following_line_that_turns_more_than_the_old_run_is_not_kept, wallhug::tests::streets_cross_the_wall_only_at_gates_on_primaries, wallhug::tests::the_town_and_its_population_are_kept
+  same: True
+cartalith-civ/src/town_freeze.rs: fn q(v: f64) -> i64 {
+
+    (v * Q_PER_M).round() -> fn q(v: f64) -> i64 {
+
+    (v * Q_PER_M).floor()
+  before: 25 ran; red: town_freeze::tests::a_sea_quay_survives_the_freeze, town_freeze::tests::decode_of_encode_re_encodes_identically_and_within_half_a_quantum, town_freeze::tests::the_rules_version_and_fixture_hashes_are_pinned
+  now:    25 ran; red: town_freeze::tests::a_sea_quay_survives_the_freeze, town_freeze::tests::decode_of_encode_re_encodes_identically_and_within_half_a_quantum, town_freeze::tests::the_rules_version_and_fixture_hashes_are_pinned
+  same: True
+cartalith-engine/src/stages/carve.rs: rock.karst(p.geology_karst, -> rock.karst(false,
+  before: 27 ran; red: geology_gf5::dissolution_lowers_limestone_and_permeable_rock_loses_channels
+  now:    27 ran; red: geology_gf5::dissolution_lowers_limestone_and_permeable_rock_loses_channels
+  same: True
+cartalith-terrain/src/hypsometry.rs: EARTH_MEDIAN_LAND_M: f64 = 420.5 -> EARTH_MEDIAN_LAND_M: f64 = 900.0
+  before: 5 ran; red: hypsometry_climate::lowlands_keep_their_warmth_and_height_still_cools, hypsometry_ih::remap_lowers_the_median_and_keeps_the_coast_and_the_crest, hypsometry_ii::basins_kept_skirt_softened_plateaus_held
+  now:    5 ran; red: hypsometry_climate::lowlands_keep_their_warmth_and_height_still_cools, hypsometry_ih::remap_lowers_the_median_and_keeps_the_coast_and_the_crest, hypsometry_ii::basins_kept_skirt_softened_plateaus_held
+  same: True
+cartalith-terrain/src/hypsometry.rs: KI_LIFT_CAP_M: f64 = 575.0 -> KI_LIFT_CAP_M: f64 = 57500.0
+  before: 5 ran; red: hypsometry_ki::bounded_lift_lowers_the_uplands_between_ii_and_il
+  now:    5 ran; red: hypsometry_ki::bounded_lift_lowers_the_uplands_between_ii_and_il
+  same: True

@@ -62,6 +62,9 @@ pub struct TideParams {
     /// distance runs across the seam (RX-07). Not the reference's: `computeTideField` has the seam, so the golden
     /// tests and [`TideParams::default`] leave it off.
     pub wrap: bool,
+    /// [`cartalith_terrain::sea_floor::ordinary_unit`] of the world: 1 for the reference, whose tides and depths are in units of height. Less than 1 on a world whose floor
+    /// was settled, so that the tide is as many metres as on an ordinary map: at a sea level of 0.84 the reference's figures make it kilometres, more than the settled sea is deep.
+    pub unit: f64,
 }
 
 impl Default for TideParams {
@@ -75,6 +78,7 @@ impl Default for TideParams {
             k2: 1.0,
             moons: vec![Moon::DEFAULT],
             wrap: false,
+            unit: 1.0,
         }
     }
 }
@@ -115,12 +119,12 @@ pub fn compute_tide_field(gw: usize, gh: usize, field: &[f32], geoid: Option<&[f
         if h >= sea {
             continue; // land = 0 (intertidal is flagged separately by the overlay)
         }
-        let depth = sea - h;
+        let depth = (sea - h) / p.unit;
         // Green's law: shallow water amplifies tides, capped at 3x.
         let green = js_min(3.0, js_pow(depth.max(0.02) / 0.4, -0.25));
         // Funnelling/resonance near coasts (Bay-of-Fundy proxy).
         let coast = 1.0 + 1.8 * js_exp(-(cd[i] as f64) / cscale);
-        out[i] = (a0 * green * coast) as f32;
+        out[i] = (a0 * green * coast * p.unit) as f32;
     }
     out
 }
@@ -186,6 +190,21 @@ pub fn current_tide_field(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Protects the tides over a settled floor (R1.5 C-13): as many metres as over the same sea of an ordinary map. MUTATIONS: `unit` left out of the depth, or of the tide; red.
+    #[test]
+    fn a_settled_sea_has_the_tides_of_an_ordinary_one() {
+        let tide = |sea: f64| {
+            let metres = 8900.0 / (1.0 - sea);
+            // Land on the west edge, then 0 to 6 000 m of water.
+            let field: Vec<f32> = (0..1200).map(|i| if i % 40 < 4 { sea + 0.05 } else { sea - (i % 40 - 3) as f64 * 170.0 / metres } as f32).collect();
+            let p = TideParams { unit: cartalith_terrain::sea_floor::ordinary_unit(sea, true), ..TideParams::default() };
+            compute_tide_field(40, 30, &field, None, sea, &p).iter().map(|t| f64::from(*t) * metres).collect::<Vec<_>>()
+        };
+        let (ordinary, island) = (tide(0.42), tide(0.84));
+        assert!(ordinary[20] > 100.0 && ordinary[5] > ordinary[39], "premise: a tide, higher by the shore");
+        assert!(ordinary.iter().zip(&island).all(|(a, b)| (a - b).abs() < 0.001 * a.max(1.0)), "{} and {} m", ordinary[20], island[20]);
+    }
 
     /// Protects: `tidal_forcing`'s inverse-cube law, its additivity across
     /// moons, and the `0.05` distance floor (a moon closer than that reads as

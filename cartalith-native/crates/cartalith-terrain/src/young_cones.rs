@@ -17,12 +17,12 @@
 //!
 //! Not from the planned surface: the soft ceiling squeezes everything high to nearly one height, and the levelling moves a cone and its ground by
 //! different shares, so neither can be undone (a first build tried: lumps of 11 km and holes of 2.7 km under the highest cones, `docs/evidence/refactor-r1.5-c7-verify-2026-12-27/`). The
-//! stamps are sums until the ceiling comes, so there [`take_off`] takes the cones back out exactly, and the engine leads what is left through the
+//! stamps are sums until the ceiling comes (with the height limit, of all the volcanoes on a cell joined: [`crate::volcano_piles`]), so there [`take_off`] takes the cones back out exactly, and the engine leads what is left through the
 //! same ceiling, levelling and old kinds as the planned surface (`stages::relief::ground_under_young`), with [`marks_without`] for the levelling.
 //!
 //! # How a cone meets rough ground
 //!
-//! **Every place under a cone rises by the cone's thickness there, and by nothing more**, as under S8's own stamp. Fallen ash and cinders lie over high and low ground alike, about equally thick
+//! **Every place under a cone rises by the cone's thickness there, and by nothing more**, as under S8's own stamp; its thickness is what it adds to the older volcanoes there. Fallen ash and cinders lie over high and low ground alike, about equally thick
 //! (mantle bedding; Wright, Smith and Self 1980, *J. Volcanol. Geotherm. Res.* 8, 315-336). Three things follow. A cone on a peak or an island stands as high over it as it was planned, never
 //! lower. At its foot, where it thins to nothing, it is the ground itself. And it makes no cliff: it moves two neighbouring cells apart by no more than its thickness differs between them.
 //!
@@ -33,15 +33,16 @@
 //! # What it must never do
 //!
 //! - Draw a random number, or move a row of the table or a mark (`volcanic_field`); or lay a cone on a cell outside its disc.
-//! - Lower the ground when it lays a cone down, or lift it over the world's top.
+//! - Lower the ground when it lays a cone down, or lift it over the world's top. One exception, with the height limit: a crater may cut into the older volcano under its cone.
 //! - Lift off a cone the supervolcano's collapse has reached: what the collapse took is gone, and a fresh cone inside it would read as an
 //!   active vent (Ruling DJ item 3).
 
 use crate::geology::{Rock, NO_LAYER, V_TH};
 use crate::orogen::{soft_ceiling_to, soft_ceiling_undone};
-use crate::volcano_age::{Weathering, FRESH_YEARS};
-use crate::volcano_kinds::{column, stamped_shape, SuperSite, CALDERA_MIN_YEARS};
-use crate::{cinder_floor_culled, stamped_edifice, EdificeKind, EdificeModel, PlacedEdifice};
+use crate::volcano_age::FRESH_YEARS;
+use crate::volcano_kinds::{column, SuperSite, CALDERA_MIN_YEARS};
+use crate::volcano_piles::{change, Cone, Room};
+use crate::{cinder_floor_culled, EdificeKind, EdificeModel, PlacedEdifice};
 use cartalith_jsmath::{js_atan2, js_hypot};
 
 // A caldera's resurgent dome is in no row, so a cone that has one could not be lifted off whole. None that waits may have a caldera.
@@ -76,15 +77,24 @@ impl Stamped {
         e.kind != Some(EdificeKind::Cinder) || !(law && cull && cinder_floor_culled(self.cell_km))
     }
 
+    /// The volcano of the row `e` as S8 stamped it; `None` for a row without a kind (the reference's cone).
+    fn cone(&self, e: &PlacedEdifice) -> Option<Cone> {
+        let (_, by_kind, _, aged) = self.laws();
+        Cone::of(e, aged, by_kind.then_some(self.cell_km))
+    }
+
     /// Calls `f` with every cell of `e`'s disc on the map, its distance from the centre as a share of the radius, and what S8 added there: a little
     /// under nothing where the stamp's roughness dips at the foot. The stamp's own profile and arithmetic (`stamp_one_volcano`), rebuilt from
-    /// the row, which must be one under [`FRESH_YEARS`]. Nothing for a row without a kind (the reference's cone).
+    /// the row. Nothing for a row without a kind.
     fn disc(&self, e: &PlacedEdifice, mut f: impl FnMut(usize, f64, f64)) {
-        let (Some(shape), Some(kind)) = (stamped_shape(e), e.kind) else { return };
-        let (_, by_kind, _, aged) = self.laws();
-        // Whoever waits is under `FRESH_YEARS`, so no time has worn it.
-        let profile = stamped_edifice(shape, kind, aged.then_some(Weathering::FRESH), by_kind.then_some(self.cell_km), e.h, e.r, e.cx, e.cy, e.age);
-        self.cells(e, |i, t, (x, y)| f(i, t, profile.add_at(t, js_atan2(y - e.cy, x - e.cx), x, y)));
+        let Some(c) = self.cone(e) else { return };
+        self.cells(e, |i, t, (x, y)| f(i, t, c.profile.add_at(t, js_atan2(y - e.cy, x - e.cx), x, y)));
+    }
+
+    /// What the cones `which` add to the land among all of `rows`, where S8 joined them in a `room`: calls `f` as [`change`] does, once a cell.
+    fn joined(&self, room: Room, rows: &[PlacedEdifice], which: &[usize], f: impl FnMut(usize, f64, bool)) {
+        let cones = |young: bool| (0..rows.len()).filter(|k| which.contains(k) == young && self.stamps(&rows[*k])).filter_map(|k| self.cone(&rows[k])).collect::<Vec<_>>();
+        change(self.gw, self.gh, self.wrap, room, &cones(false), &[], &cones(true), f);
     }
 
     /// Calls `f` with every cell of the disc of any row `e` on the map: the cell, its distance from the centre as a share of the radius, and its place as the disc sees
@@ -128,6 +138,9 @@ pub fn held_back(rows: &[PlacedEdifice], site: Option<&SuperSite>, s: &Stamped) 
 /// comes off, and what is left is that land as if they had never been stamped, to the rounding of an `f32`. `rows` as S8 wrote them, not with the craters S13 gives them.
 /// Must never be given the land from S10 on: the module says why nothing after it can be undone.
 pub fn take_off(raw: &mut [f32], rows: &[PlacedEdifice], which: &[usize], s: &Stamped) {
+    if let Some(room) = Room::of(s.model) {
+        return s.joined(room, rows, which, |i, add, _| raw[i] = (f64::from(raw[i]) - add) as f32);
+    }
     for &k in which {
         s.disc(&rows[k], |i, _, add| raw[i] = (f64::from(raw[i]) - add) as f32);
     }
@@ -149,14 +162,23 @@ pub fn marks_without(rows: &[PlacedEdifice], which: &[usize], s: &Stamped) -> Ve
 }
 
 /// **Lays the cones `which` on `field`**, in their order: every cell of a cone's disc rises by the cone's thickness there, and by nothing more (the module says why).
-/// The world's top squeezes the new height as it squeezed the planned one. Must never lower a cell.
+/// The world's top squeezes the new height as it squeezed the planned one. Must never lower a cell, but where a crater cuts deeper into an older volcano than its own cone is thick there
+/// ([`crate::volcano_piles`]): filled up to the old flank it would be a crater no longer.
 ///
 /// A cone gets the height it was planned with, a scoria cone too: its radius was sized to 45 % of that ([`crate::CINDER_KEPT_SHARE`], measured in October
 /// 2026), but today's erosion takes next to nothing off an older one (C-7's README), and a young cone lower than an old one would be wrong.
 pub fn lay_down(field: &mut [f32], rows: &[PlacedEdifice], which: &[usize], s: &Stamped) {
+    // Ground the top has squeezed is read at the height it was squeezed from.
+    let raised = |ground: f32, add: f64| soft_ceiling_to(soft_ceiling_undone(f64::from(ground), s.top) + add, s.top) as f32;
+    if let Some(room) = Room::of(s.model) {
+        return s.joined(room, rows, which, |i, add, crater| {
+            let to = raised(field[i], add);
+            field[i] = if crater && add < 0.0 { to.max(0.0) } else { field[i].max(to) };
+        });
+    }
     for &k in which {
-        // Where the foot's roughness dips under nothing the ground stays. Ground the top has squeezed is read at the height it was squeezed from.
-        s.disc(&rows[k], |i, _, add| field[i] = field[i].max(soft_ceiling_to(soft_ceiling_undone(f64::from(field[i]), s.top) + add, s.top) as f32));
+        // Where the foot's roughness dips under nothing the ground stays.
+        s.disc(&rows[k], |i, _, add| field[i] = field[i].max(raised(field[i], add)));
     }
 }
 
@@ -184,7 +206,7 @@ pub fn caps(rows: &[PlacedEdifice], which: &[usize], marks: &[f32], top: &[u8], 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{stamp_one_volcano, VolcanicSetting, VolcanoTrace};
+    use crate::{stamp_one_volcano, stamp_planned, PlannedVolcano, VolcanicSetting, VolcanoTrace};
 
     const GW: usize = 160;
     const GH: usize = 120;
@@ -193,7 +215,7 @@ mod tests {
 
     /// The app's model; `gully_by_kind` and `age_weathering` as given.
     fn model(gully_by_kind: bool, age_weathering: bool) -> EdificeModel {
-        EdificeModel::Morphometric { m_per_unit: 10_000.0, cinder_grid_law: true, gully_by_kind, cinder_floor_cull: true, age_weathering }
+        EdificeModel::Morphometric { m_per_unit: 10_000.0, cinder_grid_law: true, gully_by_kind, cinder_floor_cull: true, age_weathering, height_limit: false }
     }
 
     fn map(wrap: bool, model: EdificeModel) -> Stamped {
@@ -249,7 +271,7 @@ mod tests {
             let stamped = |cones: &[(f64, f64, f64, f64, f64, EdificeKind, Option<(f64, f64, f64)>)]| {
                 let (mut f, mut marks, mut t) = (ground.clone(), vec![0f32; GW * GH], VolcanoTrace::new(GW * GH));
                 for &(cx, cy, r, h, age, kind, crater) in cones {
-                    stamp_one_volcano(GW, GH, &mut f, &mut marks, 10_000.0, cx, cy, r, h, age, Some(kind), crater, VolcanicSetting::Arc, Some(&mut t), true, by_kind.then_some(1.0), false, aged, wrap);
+                    stamp_one_volcano(GW, GH, Some(&mut f), &mut marks, 10_000.0, cx, cy, r, h, age, Some(kind), crater, VolcanicSetting::Arc, Some(&mut t), true, by_kind.then_some(1.0), false, aged, wrap);
                 }
                 (f, marks, t.edifices)
             };
@@ -266,6 +288,46 @@ mod tests {
         // On a grid too coarse for a scoria cone its row marks nothing.
         let coarse = Stamped { cell_km: 3.0, ..map(false, model(false, true)) };
         assert!(marks_without(&[row(EdificeKind::Cinder, 60.0, 60.0, 4.0, 0.1, 5e5)], &[], &coarse).iter().all(|m| *m == 0.0));
+    }
+
+    /// Protects the two halves where the volcanoes are joined and not added up (`crate::volcano_piles`): lifted off, the land is that of the old ones alone, to a millionth; laid down again on it, the land is what was
+    /// stamped, craters that cut into an old cone and all. Over a planet's date line, on ground under what the world's top squeezes. And the marks and the rows are those of the sums.
+    /// MUTATIONS: `take_off` or `lay_down` cone by cone as without the rule; the older volcanoes left out of `joined`; the crater held up at the old flank in `lay_down`; `is_old(years)` as
+    /// `is_old(0.0)` in `stamp_one_volcano`; red.
+    #[test]
+    #[allow(clippy::type_complexity)] // a row a cone, as in the test above
+    fn joined_cones_come_off_and_go_on_whole() {
+        let joined = EdificeModel::Morphometric { m_per_unit: 10_000.0, cinder_grid_law: true, gully_by_kind: false, cinder_floor_cull: true, age_weathering: true, height_limit: true };
+        let (s, room) = (map(true, joined), Room::of(joined));
+        let plan = |(cx, cy, rad_cells, height_m, age, kind, crater): (f64, f64, f64, f64, f64, EdificeKind, Option<(f64, f64, f64)>)| PlannedVolcano { cx, cy, rad_cells, height_m, age, kind: Some(kind), crater, setting: VolcanicSetting::Arc, gully_cell_km: None, bare: false, aged: true };
+        // The last young one is a scoria cone in the crater of an older one: its own crater cuts into that.
+        let old = [(85.0, 60.0, 28.0, 5000.0, 0.7, EdificeKind::Strato, None), (88.0, 58.0, 22.0, 4000.0, 0.65, EdificeKind::Strato, None), (100.0, 55.0, 20.0, 4000.0, 0.9, EdificeKind::Shield, None), (3.0, 40.0, 24.0, 5000.0, 0.6, EdificeKind::Strato, None), (130.0, 30.0, 9.0, 800.0, 0.2, EdificeKind::Cinder, None)];
+        let young = [(80.0, 55.0, 24.5, 5400.0, 0.01, EdificeKind::Strato, Some((0.03, 0.07, crate::STRATO_CRATER_DEPTH))), (155.0, 47.5, 15.0, 2500.0, 0.05, EdificeKind::Strato, None), (131.0, 31.0, 8.0, 800.0, 0.03, EdificeKind::Cinder, None)];
+        let ground = vec![0.2f32; GW * GH];
+        let stamped = |cones: &[(f64, f64, f64, f64, f64, EdificeKind, Option<(f64, f64, f64)>)], room| {
+            let (mut f, mut marks, mut t) = (ground.clone(), vec![0f32; GW * GH], VolcanoTrace::new(GW * GH));
+            stamp_planned(GW, GH, &mut f, &mut marks, 10_000.0, &cones.iter().copied().map(plan).collect::<Vec<_>>(), Some(&mut t), true, true, room);
+            (f, marks, t)
+        };
+        let all = [&old[..], &young[..]].concat();
+        let ((whole, marks, t), (without, ..), (sums, sum_marks, sum_t)) = (stamped(&all, room), stamped(&old, room), stamped(&all, None));
+        assert!(marks == sum_marks && t.winner == sum_t.winner && t.edifices == sum_t.edifices);
+        let lower = (0..GW * GH).filter(|&i| whole[i] < sums[i] - 0.02).count();
+        assert!(lower > 300, "premise: {lower} cells where the pile is 200 m lower than the sum");
+        let waiting = held_back(&t.edifices, None, &s);
+        assert_eq!(waiting.len(), 3, "premise: young");
+        let mut f = whole.clone();
+        take_off(&mut f, &t.edifices, &waiting, &s);
+        let off = |a: &[f32], b: &[f32]| a.iter().zip(b).map(|(a, b)| (a - b).abs()).fold(0.0, f32::max);
+        assert!(off(&f, &without) < 1e-6, "{} left", off(&f, &without));
+        assert!(whole.iter().zip(&without).filter(|(w, o)| **w < **o - 1e-3).count() > 3, "premise: a crater cuts into an older cone");
+        // All of them off, two old calderas in one another too: the bare ground, so the rows say what the stamp knew.
+        let mut bare = whole.clone();
+        take_off(&mut bare, &t.edifices, &(0..all.len()).collect::<Vec<_>>(), &s);
+        assert!(off(&bare, &ground) < 1e-6, "{} left of all of them", off(&bare, &ground));
+        // A rough foot that dips under the ground stays off it: at most a cone's lumps.
+        lay_down(&mut f, &t.edifices, &waiting, &s);
+        assert!(off(&f, &whole) < 0.003, "{} off what was stamped", off(&f, &whole));
     }
 
     /// Protects: on ground the world's top has squeezed flat a cone ends at the top, not at an infinity, and where its foot's roughness dips under nothing the ground stays, at the bottom of the scale too.
@@ -405,7 +467,7 @@ mod tests {
         let (mut f, mut marks, mut t) = (vec![0.5f32; GW * GH], vec![0f32; GW * GH], VolcanoTrace::new(GW * GH));
         // The first two are twins, so every cell is claimed by both; the third is another cone's, laid over their flank, and is not asked about.
         for (cx, age) in [(60.0, 0.05), (60.0, 0.05), (80.0, 0.02)] {
-            stamp_one_volcano(GW, GH, &mut f, &mut marks, 10_000.0, cx, 60.0, 20.0, 2000.0, age, Some(EdificeKind::Shield), None, VolcanicSetting::Hotspot, Some(&mut t), true, None, false, true, false);
+            stamp_one_volcano(GW, GH, Some(&mut f), &mut marks, 10_000.0, cx, 60.0, 20.0, 2000.0, age, Some(EdificeKind::Shield), None, VolcanicSetting::Hotspot, Some(&mut t), true, None, false, true, false);
         }
         let (mut top, mut sub) = (vec![Rock::PlateauBasalt as u8; GW * GH], vec![Rock::Granite as u8; GW * GH]);
         let (crust, foreign) = (60 * GW + 60, 60 * GW + 58);

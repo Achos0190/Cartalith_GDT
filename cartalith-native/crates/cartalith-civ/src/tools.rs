@@ -885,7 +885,7 @@ pub struct DijkstraPath {
 /// commit-cost change (2026-11-29) `civ_join_dijkstra_segs` builds it once per
 /// join instead: the grid (terrain, way discounts, settlement gravity) depends
 /// on `ctx` and `mode` only, so every leg's rebuild was the same array, and the
-/// result is unchanged to the bit (pinned by `tests/route_leg_window.rs`).
+/// result is unchanged to the bit (pinned by `tests/civ_it/route_leg_window.rs`).
 pub fn civ_dijkstra_path(ctx: &RouteContext, sx: f64, sy: f64, ex: f64, ey: f64, mode: RouteMode) -> DijkstraPath {
     civ_dijkstra_path_guided(ctx, sx, sy, ex, ey, mode, None)
 }
@@ -1042,7 +1042,7 @@ pub fn civ_dijkstra_path_guided(
 /// **oracle** for the windowed, early-stopping search: the whole-map cost grid
 /// (guide applied to every cell), a whole-map `road_dijkstra` run to exhaustion,
 /// and the trace. Not for the app (it costs about 24 ms a leg at 2048 x 1312);
-/// the census tests (`tests/route_leg_window.rs` and `cartalith-godot`'s
+/// the census tests (`tests/civ_it/route_leg_window.rs` and `cartalith-godot`'s
 /// `way_drag_window_census`) compare every leg against it. Must never be changed
 /// to share [`civ_route_leg`]'s shortcuts, or it stops being an oracle.
 #[doc(hidden)]
@@ -1301,7 +1301,7 @@ fn civ_route_trace_at(
     // between them, so the pen lifts instead of drawing a line straight across
     // the whole map while the km above measures the short way round. A port
     // divergence (Ruling CF item 4, DECISIONS.md 7p; the reference returns
-    // `brks: []`). Found 2026-10-12 by `tests/route_km_on_map.rs`: on a 2048 x
+    // `brks: []`). Found 2026-10-12 by `tests/civ_it/route_km_on_map.rs`: on a 2048 x
     // 24 wrapped map, (0, 23) -> (2047, 23) drew 2047 cells for 12 km.
     let brks = if ctx.world && adx > ctx.gw as f64 / 2.0 { vec![1] } else { Vec::new() };
     DijkstraPath { pts: vec![fp[0], fp[1]], brks, km, reachable }
@@ -1777,27 +1777,19 @@ mod tests {
         assert_eq!(civ_place_pick_weight(SettlementKind::Capital), 8.0);
     }
 
-    /// Protects: v1.88's whole point: prominence weighting, not nearest-pixel.
+    /// Protects: v1.88's rule: a click picks by prominence, not by the nearest pixel, and prominence never stretches the reach.
+    /// A hamlet weighs 4 and a capital 8, both squared against the distance: 2 cells from the hamlet (4 / 16 = 0.25) and 6 from
+    /// the capital (36 / 64 = 0.5625) is the hamlet's; 4 and 2 cells (1.0 against 0.0625) is the capital's; so is 3.5 and 4.5
+    /// (0.766 against 0.316), where the hamlet is nearer (added in the merge: the old cases never let the farther place win).
     #[test]
-    fn a_bigger_settlement_outcompetes_a_closer_small_one() {
-        // Protects: v1.88 prominence weighting: a capital 6 cells away beats a hamlet 2
-        // cells away, and the order reverses when the click moves close to the capital.
-        let places = vec![settlement(12, 10, SettlementKind::Hamlet), settlement(4, 10, SettlementKind::Capital)];
-        // Hamlet is 2 away (d2=4, w=4 -> 0.25); capital is 6 away
-        // (d2=36, w=8 -> 0.5625). Nearest-pixel would pick the hamlet.
-        assert_eq!(civ_pick_place_at(&places, 10.0, 10.0, 20.0), Some(0));
-        // Move in a little: hamlet 4 away (16/16 = 1.0), capital 2 away
-        // (4/64 = 0.0625).
-        assert_eq!(civ_pick_place_at(&places, 6.0, 10.0, 20.0), Some(1));
-    }
-
-    /// Protects: prominence weights the ranking only; a settlement outside the absolute
-    /// pick radius never wins however large it is.
-    #[test]
-    fn the_absolute_pick_radius_is_not_weighted() {
-        let places = vec![settlement(30, 10, SettlementKind::Capital)];
-        assert_eq!(civ_pick_place_at(&places, 10.0, 10.0, 5.0), None, "a prominent settlement outside the radius still does not win");
-        assert_eq!(civ_pick_place_at(&places, 10.0, 10.0, 25.0), Some(0));
+    fn a_click_picks_the_more_prominent_place_within_its_reach() {
+        let two = [settlement(12, 10, SettlementKind::Hamlet), settlement(4, 10, SettlementKind::Capital)];
+        let far = [settlement(30, 10, SettlementKind::Capital)];
+        assert_eq!(civ_pick_place_at(&two, 10.0, 10.0, 20.0), Some(0));
+        assert_eq!(civ_pick_place_at(&two, 6.0, 10.0, 20.0), Some(1));
+        assert_eq!(civ_pick_place_at(&two, 8.5, 10.0, 20.0), Some(1));
+        assert_eq!(civ_pick_place_at(&far, 10.0, 10.0, 5.0), None, "a capital outside the radius does not win");
+        assert_eq!(civ_pick_place_at(&far, 10.0, 10.0, 25.0), Some(0));
     }
 
     /// Protects: the pick/snap radius formulas (20 cells at 1000/1400 px, the max(5, ..)

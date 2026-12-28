@@ -69,6 +69,7 @@
 use crate::{edifice_shape, Edifice, EdificeKind, PlacedEdifice, VolcanicSetting};
 use crate::volcano_age;
 use crate::volcano_attr::{activity, years, Activity};
+use crate::volcano_piles::{change, is_old, Cone, Room};
 use cartalith_jsmath::{js_atan2, js_cos, js_hypot, js_log, js_sin};
 
 // ===========================================================================
@@ -156,13 +157,22 @@ fn crater_of(r_cells: f64, cell_km: f64) -> (f64, f64) {
 /// `wrap` (LC-32, `WorldParams::seam_fit`): the disc goes on across a planet's date line. Like `aged`, it must be what the
 /// stamp was given.
 ///
+/// `room`: what the stamps joined the volcanoes in ([`crate::volcano_piles`]). The difference is then that of all the volcanoes on the cell, so a caldera
+/// takes from a pile what it would have taken had it been stamped with it. A sum of single differences would dig through it: each cone's whole summit, out of a pile that never held them all.
+///
 /// Must never: touch an edifice that is not a stratocone, or a cell outside
 /// a re-profiled edifice's disc; raise a cell above `top` or below 0.
 #[allow(clippy::too_many_arguments)] // the stamp's own scalars and grids, as `stamp_supervolcano`
-pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mut [PlacedEdifice], cell_km: f64, top: f32, aged: bool, wrap: bool) -> CalderaReport {
+pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mut [PlacedEdifice], cell_km: f64, top: f32, aged: bool, wrap: bool, room: Option<Room>) -> CalderaReport {
     let mut rep = CalderaReport::default();
+    // With `room`: the volcanoes that keep their summit, those that change it as stamped and as they are now, and the resurgent domes by cell.
+    let (mut stay, mut before, mut after, mut domes) = (Vec::new(), Vec::new(), Vec::new(), std::collections::HashMap::new());
     for e in edifices.iter_mut() {
         if e.kind != Some(EdificeKind::Strato) {
+            // A scoria cone lies on the others in full, whatever they do under it.
+            if room.is_some() && e.kind == Some(EdificeKind::Shield) {
+                stay.extend(Cone::of(e, aged, None));
+            }
             continue;
         }
         let Some(old_s) = stamped_shape(e) else { continue };
@@ -180,6 +190,9 @@ pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mu
         match (e.crater.is_none(), caldera) {
             (false, false) => {
                 rep.unchanged += 1;
+                if room.is_some() {
+                    stay.extend(Cone::of(e, aged, None));
+                }
                 continue;
             }
             (true, false) => rep.to_crater += 1,
@@ -200,7 +213,22 @@ pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mu
         let dome_r = new_s.floor * RESURGENT_RADIUS_OF_FLOOR;
         // Buried with the floor it stands on as an aged caldera fills (`open`).
         let dome_h = if caldera { RESURGENT_HEIGHT_OF_DEPTH * new_s.depth * new.h * open } else { 0.0 };
+        let dome = |t: f64| {
+            let u = t / dome_r;
+            dome_h * (1.0 - u * u).powi(2)
+        };
         let r = e.r;
+        if room.is_some() {
+            let cone = |profile| Cone { kind: EdificeKind::Strato, cx: e.cx, cy: e.cy, r, profile, old: is_old(years(e)) };
+            let new = cone(new);
+            for (y, (x, _, t)) in (0..gh).flat_map(|y| new.row(y, gw, wrap).map(move |c| (y, c))).filter(|(_, c)| dome_h > 0.0 && c.2 < dome_r) {
+                *domes.entry(y * gw + x).or_insert(0.0) += dome(t);
+            }
+            before.push(cone(old));
+            after.push(new);
+            e.crater = new_crater;
+            continue;
+        }
         let y0 = (((e.cy - r) as i64).max(0)) as usize;
         let y1 = (((e.cy + r) as i64).min(gh as i64 - 1)).max(0) as usize;
         for y in y0..=y1 {
@@ -215,14 +243,19 @@ pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mu
                 let th = js_atan2(dy, dx);
                 let mut delta = new.add_at(t, th, at as f64, y as f64) - old.add_at(t, th, at as f64, y as f64);
                 if dome_h > 0.0 && t < dome_r {
-                    let u = t / dome_r;
-                    delta += dome_h * (1.0 - u * u).powi(2);
+                    delta += dome(t);
                 }
                 let i = y * gw + x;
                 field[i] = ((field[i] as f64 + delta) as f32).clamp(0.0, top);
             }
         }
         e.crater = new_crater;
+    }
+    if let Some(room) = room {
+        change(gw, gh, wrap, room, &stay, &before, &after, |i, rise, _| {
+            let rise = rise + domes.get(&i).copied().unwrap_or(0.0);
+            field[i] = ((f64::from(field[i]) + rise) as f32).clamp(0.0, top);
+        });
     }
     rep
 }
@@ -270,7 +303,7 @@ pub const CALDERA_KEPT_DEPTH_M: f64 = 100.0;
 /// place, and none sinks.
 ///
 /// **Why.** The collapse takes the drop of the cone as it was stamped, but by then the ground has been pressed under the world's ceiling
-/// and levelled (S10, S12), and cones stand on each other, so each takes its drop from the same ground: floors lay 5 km under the sea
+/// and levelled (S10, S12), and cones stand on each other, so each takes its drop from the same ground (not with the height limit: [`crate::volcano_piles`]): floors lay 5 km under the sea
 /// in the median and nearly 8 km at most (archipelago 24601). While the coast hold lifted them, nobody saw it.
 /// Why not a flat limit: nearly every floor would lie at it, and be flat.
 ///
@@ -1399,6 +1432,51 @@ mod tests {
         assert!(!is_caldera_cone(&ed(EdificeKind::Cinder, VolcanicSetting::Arc, 1.0e6, 0.0, 0.0, 30.0)));
     }
 
+    /// Protects the calderas of a pile (`crate::volcano_piles`): three old stratocones on one place, a young one, a shield and a scoria cone, stamped joined and re-profiled, are the pile that joins them with their
+    /// calderas in it, and the domes on top; and the pile holds: no caldera reaches the ground under it, where the sum of the three single changes would dig 2 km under. MUTATIONS: `stay` without the shield or the
+    /// unchanged cone; the domes left out; each cone's own difference added; red.
+    #[test]
+    fn calderas_cut_a_pile_as_if_stamped_with_it() {
+        let room = Room::of(crate::EdificeModel::Morphometric { m_per_unit: 10_000.0, cinder_grid_law: true, gully_by_kind: false, cinder_floor_cull: false, age_weathering: true, height_limit: true });
+        let row = |kind, x: f64, y: f64, r: f64, h: f64, years: f64| {
+            let mut e = PlacedEdifice { h, ..ed(kind, VolcanicSetting::Arc, years, x, y, r) };
+            e.crater = (kind == EdificeKind::Strato).then(|| crater_of(r, KPC));
+            e
+        };
+        let mut rows = vec![
+            row(EdificeKind::Strato, 48.0, 48.0, 30.0, 0.44, 20_000.0),
+            row(EdificeKind::Strato, 50.0, 47.0, 28.0, 0.46, 30_000.0),
+            row(EdificeKind::Strato, 47.0, 50.0, 27.0, 0.42, 40_000.0),
+            row(EdificeKind::Strato, 60.0, 48.0, 20.0, 0.3, 500.0),
+            row(EdificeKind::Shield, 40.0, 40.0, 30.0, 0.2, 90_000.0),
+            row(EdificeKind::Cinder, 52.0, 52.0, 5.0, 0.05, 900.0),
+        ];
+        let stamp = |rows: &[PlacedEdifice]| {
+            let mut f = vec![0.3f32; GW * GH];
+            let cones: Vec<_> = rows.iter().map(|e| Cone::of(e, true, None).unwrap()).collect();
+            change(GW, GH, false, room.unwrap(), &[], &[], &cones, |i, rise, _| f[i] = (f64::from(f[i]) + rise) as f32);
+            f
+        };
+        let mut field = stamp(&rows);
+        let rep = reprofile_calderas(GW, GH, &mut field, &mut rows, KPC, 2.0, true, false, room);
+        assert_eq!((rep.calderas, rep.unchanged), (3, 1));
+        let want = stamp(&rows);
+        let (mut domed, mut low) = (0, f32::MAX);
+        for i in 0..GW * GH {
+            let dome: f64 = rows[..3].iter().map(|e| {
+                // 0.11: the caldera's floor; 0.6, 0.3 and 0.35: the dome's share of it, of the depth, and the depth's of the height.
+                let t = ((i % GW) as f64 - e.cx).hypot((i / GW) as f64 - e.cy) / e.r / (0.11 * 0.6);
+                let w = volcano_age::weathering(EdificeKind::Strato, true, e.years.unwrap());
+                if t < 1.0 { 0.3 * 0.35 * e.h / w.height * w.crater * (1.0 - t * t).powi(2) } else { 0.0 }
+            }).sum();
+            assert!((f64::from(field[i]) - f64::from(want[i]) - dome).abs() < 1e-6, "cell {i}: {} for {} and a dome of {dome}", field[i], want[i]);
+            domed += usize::from(dome > 0.01);
+            if ((i % GW) as f64 - 48.0).hypot((i / GW) as f64 - 48.0) < 8.0 { low = low.min(field[i]); }
+        }
+        assert!(domed > 10, "premise: {domed} cells of domes");
+        assert!(low > 0.35, "the calderas dug to {low}, the ground at 0.3");
+    }
+
     /// Protects: `reprofile_calderas`' arithmetic: a stratocone stamped with
     /// VA-5's crater, re-profiled when old, equals the caldera stamp plus the
     /// resurgent dome cell for cell; the row records no crater; nothing
@@ -1426,7 +1504,7 @@ mod tests {
         let mut field = stamp(&old);
         let want = stamp(&new);
         let mut rows = vec![e];
-        let rep = reprofile_calderas(GW, GH, &mut field, &mut rows, KPC, 2.0, false, false);
+        let rep = reprofile_calderas(GW, GH, &mut field, &mut rows, KPC, 2.0, false, false, None);
         assert_eq!(rep.calderas, 1);
         assert_eq!(rows[0].crater, None, "the row names the shape now in the field");
         let floor = edifice_shape(EdificeKind::Strato).floor;
@@ -1448,7 +1526,7 @@ mod tests {
         young.crater = Some((f, rim));
         let mut fy = vec![0.3f32; GW * GH];
         let mut ry = vec![young];
-        assert_eq!(reprofile_calderas(GW, GH, &mut fy, &mut ry, KPC, 2.0, false, false).unchanged, 1);
+        assert_eq!(reprofile_calderas(GW, GH, &mut fy, &mut ry, KPC, 2.0, false, false, None).unchanged, 1);
         assert!(fy.iter().all(|&v| v == 0.3) && ry[0].crater == Some((f, rim)));
     }
 
@@ -1765,7 +1843,7 @@ mod tests {
             let (was, want) = (build(stamped_shape(&row).unwrap(), false), build(edifice_shape(EdificeKind::Strato), true));
             let mut field: Vec<f32> = (0..GW * GH).map(|i| (0.3 + at(&was, i % GW, i / GW)) as f32).collect();
             let mut rows = vec![row];
-            assert_eq!(reprofile_calderas(GW, GH, &mut field, &mut rows, KPC, 2.0, true, false).calderas, 1);
+            assert_eq!(reprofile_calderas(GW, GH, &mut field, &mut rows, KPC, 2.0, true, false, None).calderas, 1);
             for (i, &h) in field.iter().enumerate() {
                 let (x, y) = (i % GW, i / GW);
                 // Off the resurgent dome (0.6 of the floor's 0.11): the aged caldera exactly.
@@ -1799,11 +1877,11 @@ mod tests {
         }
         let maar = PlacedEdifice { crater: Some((0.3 / MAAR_OUTER, 1.0 / MAAR_OUTER)), ..ed(EdificeKind::Maar, VolcanicSetting::Rift, 20.0, 48.0, 48.0, 6.0) };
         let mut fm = f.clone();
-        let r = crate::edifice_pits::dry_active_craters(GW, GH, false, false, &mut fm, SEA, None, &[maar]);
+        let r = crate::edifice_pits::dry_active_craters(GW, GH, false, false, &mut fm, SEA, None, false, &[maar]);
         assert_eq!((r.craters, fm == f), (0, true), "an active maar is not dried");
         let cone = ed(EdificeKind::Cinder, VolcanicSetting::Rift, 20.0, 48.0, 48.0, 6.0);
         let mut fc = f.clone();
-        crate::edifice_pits::dry_active_craters(GW, GH, false, false, &mut fc, SEA, None, &[cone]);
+        crate::edifice_pits::dry_active_craters(GW, GH, false, false, &mut fc, SEA, None, false, &[cone]);
         assert_ne!(fc, f, "control: an active cone's pit is dried");
     }
 

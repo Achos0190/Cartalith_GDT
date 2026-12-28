@@ -1,0 +1,5 @@
+test tests::gpu_warp_matches_cpu_reference_plain_and_wrapped ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.85s
+gpu_warp (world=false) GPU vs CPU at 512x512: 0/524288 cells (both x,y) exceed tol=0.0002, max_abs_diff=0.00011682510375976563
+gpu_warp (world=true) GPU vs CPU at 520x512: 0/532480 cells (both x,y) exceed tol=0.0002, max_abs_diff=0.00011444091796875
+column 0 did not tile at the p_x=3 period: 10.263715 vs 2.0540762

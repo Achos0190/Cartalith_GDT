@@ -366,37 +366,36 @@ mod tests {
         assert_eq!(back.fields, fields);
     }
 
-    /// The flat writer's half of `SaveParams::origin` (`SAVEFILE_COMPAT.md`
-    /// §15's `params.json`), and the case that matters most: **absent means
-    /// absent.** A `None` written as `"gen"` would be a world claiming a
-    /// provenance its file never carried, which is the defect the member
-    /// exists to close rather than to relocate.
+    /// The flat writer's half of `SaveParams::origin` and `SaveParams::name` (`SAVEFILE_COMPAT.md` §15's `params.json`), and the
+    /// case that matters most: **absent means absent.** A `None` written as `"gen"`, or as an empty name, would be a claim the
+    /// file never carried.
     ///
-    /// Protects: an absent `SaveParams::origin` stays absent from both
-    /// `params.json`'s top level and `state`, never fabricated as `"gen"`.
+    /// Protects: both keys stay absent from the top level of `params.json` and from `state`, where a reference build's
+    /// `Object.assign` would merge them into its own live state.
     #[test]
-    fn an_unknown_origin_is_an_absent_key_not_a_written_gen() {
+    fn an_unknown_origin_or_name_is_an_absent_key_not_a_fabricated_one() {
         let (params, _) = sample(4, 4);
-        assert_eq!(params.origin, None, "the sample is the pre-provenance shape");
+        assert_eq!((&params.origin, &params.name), (&None, &None), "the sample is the shape before both members");
         let json = params_json(&params, &serde_json::json!({}));
-        assert!(json.get("origin").is_none(), "wrote an origin for a caller that had none: {json}");
-        // ...and not smuggled into `state` either, where a reference build's
-        // `Object.assign` would merge it into its own live state.
-        assert!(json["state"].get("origin").is_none());
+        for key in ["origin", "name"] {
+            assert!(json.get(key).is_none(), "wrote {key} for a caller that had none: {json}");
+            assert!(json["state"].get(key).is_none(), "{key} is in state");
+        }
     }
 
-    /// Protects: a known origin lands at `params.json`'s top level, not
-    /// inside `state` where `loadZip()`'s `Object.assign` would merge it
-    /// into the reference app's own live state -- and the four keys
-    /// this writer owns (`v`, `GW`, `GH`, `state.seaLevel`) are untouched
-    /// by adding it.
+    /// Protects: a known origin and a known name land at the top level of `params.json`, not inside `state`, where `loadZip()`'s
+    /// `Object.assign` would merge them into the reference app's own live state; and the four keys this writer owns (`v`, `GW`,
+    /// `GH`, `state.seaLevel`) are untouched by them.
     #[test]
-    fn a_known_origin_is_written_beside_the_grid_not_inside_state() {
+    fn a_known_origin_and_name_are_written_beside_the_grid_not_inside_state() {
         let (mut params, _) = sample(4, 4);
         params.origin = Some("import".to_string());
+        params.name = Some("The Vharen Reach".to_string());
         let json = params_json(&params, &serde_json::json!({}));
         assert_eq!(json["origin"], "import");
+        assert_eq!(json["name"], "The Vharen Reach");
         assert!(json["state"].get("origin").is_none());
+        assert!(json["state"].get("name").is_none());
         // The four members §15 fixes are untouched by the addition.
         assert_eq!(json["v"], SAVE_VERSION);
         assert_eq!(json["GW"], 4);
@@ -426,32 +425,6 @@ mod tests {
             let back = crate::load_save(Cursor::new(&buf)).expect("read back");
             assert_eq!(back.params.origin.as_deref(), origin, "origin did not survive");
         }
-    }
-
-    /// The flat writer's half of `SaveParams::name` — same MAY, absent-means-
-    /// absent shape as `origin` above, for `OUTSTANDING_WORK.md`'s Recent-
-    /// worlds "name" gap.
-    ///
-    /// Protects: an absent `SaveParams::name` stays absent, never written as
-    /// an empty or placeholder string a Recent-worlds list would then show.
-    #[test]
-    fn an_unknown_name_is_an_absent_key_not_a_fabricated_one() {
-        let (params, _) = sample(4, 4);
-        assert_eq!(params.name, None, "the sample is the pre-name shape");
-        let json = params_json(&params, &serde_json::json!({}));
-        assert!(json.get("name").is_none(), "wrote a name for a caller that had none: {json}");
-        assert!(json["state"].get("name").is_none());
-    }
-
-    /// Protects: a known world name lands at `params.json`'s top level,
-    /// not inside `state`, mirroring the origin case above.
-    #[test]
-    fn a_known_name_is_written_beside_the_grid_not_inside_state() {
-        let (mut params, _) = sample(4, 4);
-        params.name = Some("The Vharen Reach".to_string());
-        let json = params_json(&params, &serde_json::json!({}));
-        assert_eq!(json["name"], "The Vharen Reach");
-        assert!(json["state"].get("name").is_none());
     }
 
     /// Round-trips through a real flat archive: a named world, and absence.

@@ -648,24 +648,15 @@ fn zero_pots(n: usize) -> ResourcePotentials {
 
 // --------------------------------------------------------- _umHarbourScale --
 
-/// Protects: `um_harbour_scale` returns exactly 1.0 for the "landlocked" site kind and
-/// more than 1 for coast, bay, river and riverthrough at 50 000 souls.
+/// Protects: `um_harbour_scale` is exactly 1.0 for the "landlocked" site alone (the reference's own "unused" return: no
+/// harbour is built there), over 1 for each water site at 50 000 souls, and exactly 1.0 at its anchor of 3 000 souls, the
+/// 120 to 150 m quay `buildHarbour` draws unscaled. A changed divisor moves the anchor off 1.
 #[test]
-fn harbour_scale_is_one_when_landlocked() {
-    // The reference's own "unused" return: no harbour is built there at all.
+fn the_harbour_scale_is_one_inland_and_at_three_thousand_souls() {
     assert_eq!(um_harbour_scale(50_000.0, "landlocked"), 1.0);
-    // ...and only for that exact site kind -- every water kind scales.
-    assert!(um_harbour_scale(50_000.0, "coast") > 1.0);
-    assert!(um_harbour_scale(50_000.0, "bay") > 1.0);
-    assert!(um_harbour_scale(50_000.0, "river") > 1.0);
-    assert!(um_harbour_scale(50_000.0, "riverthrough") > 1.0);
-}
-
-/// Protects: 3 000 souls gives exactly 1.0, the divisor anchor.
-#[test]
-fn harbour_scale_reference_port_is_exactly_one() {
-    // 3000 souls is the anchor: `(3000/3000)^0.4 == 1`, the ~120-150 m base
-    // quay `buildHarbour` draws unscaled. A mutated divisor moves this off 1.
+    for site in ["coast", "bay", "river", "riverthrough"] {
+        assert!(um_harbour_scale(50_000.0, site) > 1.0, "{site}");
+    }
     assert_eq!(um_harbour_scale(3_000.0, "coast"), 1.0);
 }
 

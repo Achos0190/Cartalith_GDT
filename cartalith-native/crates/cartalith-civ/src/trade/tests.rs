@@ -169,28 +169,16 @@ fn connectivity_is_local_radius_then_water_then_road() {
     assert!(connected(&mut rc, 0, 1, 200.0, TradeMode::Land));
 }
 
-/// Protects: transitivity, which is the reason this is a union-find and not a lookup:
-/// A-B and B-C means A can be supplied from C.
+/// Protects: road components are transitive, which is why this is a union-find and not a lookup (A-B and B-C mean A can be
+/// supplied from C), and a separate stretch stays separate. A way that ends where it starts, or at a place that does not
+/// exist, joins nothing and does not panic: `civ_consolidate_and_smooth_ways` is not required to rule either out.
 #[test]
-fn road_components_are_transitive() {
-    // Protects: road components are transitive: A-B and B-C connect A to C, and a
-    // separate component stays separate.
-    let ways = vec![way(0, 1, 10.0), way(1, 2, 10.0), way(3, 4, 10.0)];
-    let mut rc = RoadComponents::build(5, &ways);
+fn roads_join_places_through_others_and_a_broken_way_joins_none() {
+    let mut rc = RoadComponents::build(5, &[way(0, 1, 10.0), way(1, 2, 10.0), way(3, 4, 10.0)]);
     assert!(rc.connected(0, 2));
     assert!(!rc.connected(0, 3));
     assert!(rc.connected(3, 4));
-}
-
-/// Protects: A way whose endpoints are the same settlement, or out of range, must not
-/// merge anything or panic -- `civ_consolidate_and_smooth_ways` is not
-/// required to guarantee either.
-#[test]
-fn road_components_ignore_degenerate_ways() {
-    // Protects: a way with equal or out-of-range endpoints merges nothing and does not
-    // panic.
-    let ways = vec![way(1, 1, 5.0), way(0, 99, 5.0)];
-    let mut rc = RoadComponents::build(3, &ways);
+    let mut rc = RoadComponents::build(3, &[way(1, 1, 5.0), way(0, 99, 5.0)]);
     assert!(!rc.connected(0, 1));
     assert!(!rc.connected(1, 2));
 }
@@ -1205,83 +1193,37 @@ fn archetype_empty_mean_returns_none_before_any_branch_runs() {
     assert_eq!(civ_place_archetype(&mean, &world_mean, 0.9, 0.9, Some("pastoral")), None);
 }
 
-/// Protects: bog iron needs both iron richness (1.8 times the world mean) and wet
-/// conditions.
+/// Protects: the branches of `civ_place_archetype`. Bog iron needs iron at 1.8 times the world mean **and** wet ground; arid
+/// salt needs salt at 1.6 times **and** dry ground; where two match, the one the reference lists first wins; without a world
+/// mean the bar is the absolute 0.25; and a pastoral specialisation counts only when every earlier branch misses, while the
+/// specialisation "none" is not one (the reference's own filter).
 #[test]
-fn archetype_bog_iron_needs_both_iron_richness_and_wet() {
-    let mean = wm(&[("iron", 0.19)]);
-    let world_mean = wm(&[("iron", 0.10)]); // threshold = 0.10*1.8 = 0.18
-    assert_eq!(
-        civ_place_archetype(&mean, &world_mean, 0.56, 0.9, None),
-        Some("bog_iron"),
-        "rich and wet must match"
-    );
-    assert_eq!(
-        civ_place_archetype(&mean, &world_mean, 0.54, 0.9, None),
-        None,
-        "rich but not wet must fall through every branch"
-    );
-}
-
-/// Protects: when two archetypes both match, the earlier one in the reference's order
-/// wins.
-#[test]
-fn archetype_priority_order_is_most_specific_first() {
-    // bog_iron and bronze_hub are both satisfiable at once; bog_iron is
-    // listed first and must win.
-    let mean = wm(&[("iron", 1.0), ("tin", 1.0), ("copper", 1.0)]);
-    let world_mean = wm(&[("iron", 0.1), ("tin", 0.1), ("copper", 0.1)]);
-    assert_eq!(civ_place_archetype(&mean, &world_mean, 0.9, 0.9, None), Some("bog_iron"));
-}
-
-/// Protects: with no world mean the richness threshold falls back to the absolute 0.25
-/// floor.
-#[test]
-fn archetype_without_a_world_mean_falls_back_to_the_absolute_quarter() {
-    let world_mean = HashMap::new();
-    assert_eq!(
-        civ_place_archetype(&wm(&[("obsidian", 0.30)]), &world_mean, 0.0, 0.9, None),
-        Some("obsidian"),
-        "0.30 clears the reference's absolute 0.25 floor"
-    );
-    assert_eq!(
-        civ_place_archetype(&wm(&[("obsidian", 0.20)]), &world_mean, 0.0, 0.9, None),
-        None,
-        "0.20 does not"
-    );
-}
-
-/// Protects: a pastoral specialisation yields the pastoral archetype only after the
-/// earlier branches miss, and the specialisation `none` is not one.
-#[test]
-fn archetype_pastoral_specialisation_only_fires_with_no_richer_match_ahead_of_it() {
-    // Non-empty but irrelevant to every earlier branch, so only the
-    // specialisation check can fire.
-    let mean = wm(&[("dummy", 0.0)]);
-    let world_mean = HashMap::new();
-    assert_eq!(
-        civ_place_archetype(&mean, &world_mean, 0.0, 0.9, Some("pastoral")),
-        Some("pastoral")
-    );
-    assert_eq!(
-        civ_place_archetype(&mean, &world_mean, 0.0, 0.9, Some("none")),
-        None,
-        "'none' is not a real specialisation, matching the reference's own filter"
-    );
-}
-
-/// Protects: arid salt needs both salt richness (1.6 times the world mean) and
-/// aridity.
-#[test]
-fn archetype_arid_salt_needs_both_salt_richness_and_aridity() {
-    let mean = wm(&[("salt", 1.0)]);
-    let world_mean = wm(&[("salt", 0.1)]); // threshold = 0.1*1.6 = 0.16
-    assert_eq!(civ_place_archetype(&mean, &world_mean, 0.0, 0.20, None), Some("arid_salt"));
-    assert_eq!(
-        civ_place_archetype(&mean, &world_mean, 0.0, 0.50, None),
-        None,
-        "rich in salt but not arid must not match"
-    );
+fn an_archetype_needs_its_whole_condition() {
+    type Goods = &'static [(&'static str, f64)];
+    let cases: [(&str, Goods, Goods, f64, f64, Option<&str>, Option<&str>); 9] = [
+        // (what, the place, the world, wetness, aridity, specialisation, archetype)
+        ("iron over 0.18 and wet", &[("iron", 0.19)], &[("iron", 0.10)], 0.56, 0.9, None, Some("bog_iron")),
+        ("iron over 0.18, not wet", &[("iron", 0.19)], &[("iron", 0.10)], 0.54, 0.9, None, None),
+        (
+            "bog iron and bronze both match",
+            &[("iron", 1.0), ("tin", 1.0), ("copper", 1.0)],
+            &[("iron", 0.1), ("tin", 0.1), ("copper", 0.1)],
+            0.9,
+            0.9,
+            None,
+            Some("bog_iron"),
+        ),
+        ("salt over 0.16 and dry", &[("salt", 1.0)], &[("salt", 0.1)], 0.0, 0.20, None, Some("arid_salt")),
+        ("salt over 0.16, not dry", &[("salt", 1.0)], &[("salt", 0.1)], 0.0, 0.50, None, None),
+        ("obsidian over a quarter, no world mean", &[("obsidian", 0.30)], &[], 0.0, 0.9, None, Some("obsidian")),
+        ("obsidian under a quarter, no world mean", &[("obsidian", 0.20)], &[], 0.0, 0.9, None, None),
+        // A good no earlier branch reads, so only the specialisation can answer.
+        ("a pastoral place", &[("dummy", 0.0)], &[], 0.0, 0.9, Some("pastoral"), Some("pastoral")),
+        ("a place without a specialisation", &[("dummy", 0.0)], &[], 0.0, 0.9, Some("none"), None),
+    ];
+    for (what, place, world, wet, arid, spec, want) in cases {
+        assert_eq!(civ_place_archetype(&wm(place), &wm(world), wet, arid, spec), want, "{what}");
+    }
 }
 
 /// A 3x3 all-land world at the default 800 km map width, Village tier --

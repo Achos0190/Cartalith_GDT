@@ -1,0 +1,14 @@
+base\314159.txt rows 20 18 Counter({'Maar': 2}) Counter()
+base\9102.txt rows 23 20 Counter({'Maar': 3}) Counter()
+base\9105.txt rows 29 30 Counter() Counter({'Maar': 1})
+base\9109.txt rows 31 30 Counter({'Dome': 1}) Counter()
+base\9201.txt rows 61 60 Counter({'Dome': 1}) Counter()
+base\9203.txt rows 64 62 Counter({'Dome': 2}) Counter()
+base\9301.txt rows 21 22 Counter() Counter({'Maar': 1})
+base\9603.txt rows 34 32 Counter({'Maar': 2}) Counter()
+Cinder 835 median height 1466>556 max 8155>738 m; radius moved on 261, median 5.86>4.88 km; crater share the same on 835; kind, place and years the same on 835
+Strato 352 median height 6592>3307 max 51404>4914 m; radius moved on 0, median 23.44>23.44 km; crater share the same on 352; kind, place and years the same on 352
+Shield 129 median height 3731>1660 max 55384>10201 m; radius moved on 0, median 23.44>23.44 km; crater share the same on 129; kind, place and years the same on 129
+Supervolcano 2 median height 150>150 max 150>150 m; radius moved on 0, median 64.14>64.14 km; crater share the same on 2; kind, place and years the same on 2
+Dome 46 median height 300>300 max 300>300 m; radius moved on 0, median 1.17>1.17 km; crater share the same on 46; kind, place and years the same on 45
+Maar 10 median height 18>16 max 35>35 m; radius moved on 1, median 2.16>2.16 km; crater share the same on 10; kind, place and years the same on 5

@@ -555,7 +555,7 @@ fn every_tunable_is_load_bearing() {
     // `volcano_look` (Ruling CW, 2026-10-24) is the twenty-seventh: it draws
     // only on a world's volcano table and with the map width known, neither
     // of which this fixture's context carries, so it is off by control flow
-    // here. Its replacement proofs are in `tests/volcano_appearance.rs`:
+    // here. Its replacement proofs are in `tests/render_it/volcano_appearance.rs`:
     // `every_other_look_is_byte_identical_with_the_table_attached` (its
     // positive control moves Satellite relief) and
     // `a_young_cone_is_bare_and_an_old_one_green_on_the_same_slope`.

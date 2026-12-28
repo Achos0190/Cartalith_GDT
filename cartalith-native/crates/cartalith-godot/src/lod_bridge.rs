@@ -1405,25 +1405,22 @@ mod tests {
 
     // -- addressing -------------------------------------------------------
 
-    /// Protects: `tile_bounds` returns `None` for a world that has not generated
-    /// (grids under 2x2), the guard that stops a zero or negative sample step.
+    /// Protects: `tile_bounds` returns `None` for a world that has not generated (grids under 2x2), the guard that stops a zero
+    /// or negative sample step; and it rejects an index past the level's own `2^z` grid and a level outside `0..=MAX_LEVEL`,
+    /// rather than clipping the way the retired fixed-cell grid did.
     #[test]
-    fn tile_bounds_none_before_any_world() {
-        assert_eq!(tile_bounds(0, 0, 0, 0, 0), None);
-        assert_eq!(tile_bounds(1, 1, 0, 0, 0), None);
-    }
-
-    /// Protects: `tile_bounds` rejects an index past the level's own `2^z` grid and
-    /// a level outside `0..=MAX_LEVEL`, rather than clipping the way the retired
-    /// fixed-cell grid did.
-    #[test]
-    fn tile_bounds_none_outside_the_level_grid() {
-        // Level 2 is a 4x4 grid, so index 4 does not exist at all -- unlike
-        // the old fixed-cell grid, whose last tile was merely clipped.
-        assert_eq!(tile_bounds(256, 256, 2, 4, 0), None);
-        assert_eq!(tile_bounds(256, 256, 2, 0, 4), None);
-        assert_eq!(tile_bounds(256, 256, -1, 0, 0), None);
-        assert_eq!(tile_bounds(256, 256, MAX_LEVEL + 1, 0, 0), None);
+    fn tile_bounds_none_without_a_world_or_outside_the_level_grid() {
+        for (gw, gh, z, col, row, why) in [
+            (0, 0, 0, 0, 0, "no world"),
+            (1, 1, 0, 0, 0, "a one-cell grid"),
+            // Level 2 is a 4x4 grid, so index 4 does not exist at all.
+            (256, 256, 2, 4, 0, "column 4 of level 2"),
+            (256, 256, 2, 0, 4, "row 4 of level 2"),
+            (256, 256, -1, 0, 0, "level -1"),
+            (256, 256, MAX_LEVEL + 1, 0, 0, "a level past the last"),
+        ] {
+            assert_eq!(tile_bounds(gw, gh, z, col, row), None, "{why}");
+        }
     }
 
     /// Protects: the pyramid addressing convention -- `[0, gw-1]` split `2^z` ways,

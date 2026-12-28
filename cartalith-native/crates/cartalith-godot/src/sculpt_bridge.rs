@@ -877,22 +877,15 @@ mod tests {
         }
     }
 
-    /// Protects: clamping to the `GLOBAL_RANGES` bounds (brush_size 200 max,
-    /// hardness 0 min) and the `Clamped` report, so a shell is told its value moved.
+    /// Protects: a value outside `GLOBAL_RANGES` is clamped to its bound (brush size 200 at most, hardness 0 at least), a value
+    /// of a `ROUNDED_KEYS` key is rounded (3.9 octaves are 4), and each time the answer is `Clamped`, so the shell can show it.
     #[test]
-    fn set_global_clamps_out_of_range_and_reports_it() {
+    fn set_global_reports_every_value_it_had_to_change() {
         let mut g = SculptGlobals::default();
         assert_eq!(set_global(&mut g, "brush_size", 9999.0), Outcome::Clamped);
         assert_eq!(g.brush_size, 200.0);
         assert_eq!(set_global(&mut g, "hardness", -5.0), Outcome::Clamped);
         assert_eq!(g.hardness, 0.0);
-    }
-
-    /// Protects: the whole-number rule for `ROUNDED_KEYS` -- 3.9 rounds to 4 before
-    /// clamping, and is reported `Clamped` because the stored value differs.
-    #[test]
-    fn set_global_rounds_octaves() {
-        let mut g = SculptGlobals::default();
         assert_eq!(set_global(&mut g, "octaves", 3.9), Outcome::Clamped);
         assert_eq!(g.octaves, 4);
     }
@@ -1078,39 +1071,18 @@ mod tests {
         e
     }
 
-    /// Protects: deleting the selected stamp leaves no selection (the rule
-    /// `sculpt_delete_stamp` always had).
+    /// Protects: deleting the selected stamp leaves no selection; deleting one before it moves the selection down with its
+    /// stamp (`PassBuffer::remove` renumbers, so a selection left at 2 would name the stamp that was at 3); deleting one after
+    /// it changes nothing.
     #[test]
-    fn delete_stamp_clears_a_selection_on_the_removed_stamp() {
-        // The rule `sculpt_delete_stamp` always had, unchanged.
-        let mut e = editor_with_stamps(3);
-        e.selection.replace(1);
-        assert!(e.delete_stamp(1));
-        assert_eq!(e.selected(), None);
-        assert_eq!(e.draft.len(), 2);
-    }
-
-    /// Protects: a selection above the deleted index following its stamp down one
-    /// slot, instead of silently naming the stamp that was renumbered into its place.
-    #[test]
-    fn delete_stamp_shifts_a_later_selection_down_instead_of_renaming_it() {
-        // The hole the equal-case-only guard left: `PassBuffer::remove`
-        // renumbers, so a selection at 2 with stamp 0 deleted used to keep
-        // reporting 2 -- which by then was the stamp that had been at 3.
-        let mut e = editor_with_stamps(4);
-        e.selection.replace(2);
-        assert!(e.delete_stamp(0));
-        assert_eq!(e.selected(), Some(1), "the same logical stamp, one index down");
-        assert_eq!(e.draft.len(), 3);
-    }
-
-    /// Protects: a selection below the deleted index staying put.
-    #[test]
-    fn delete_stamp_leaves_an_earlier_selection_alone() {
-        let mut e = editor_with_stamps(4);
-        e.selection.replace(1);
-        assert!(e.delete_stamp(3));
-        assert_eq!(e.selected(), Some(1));
+    fn a_selection_follows_its_stamp_when_another_is_deleted() {
+        for (stamps, selected, deleted, want) in [(3, 1, 1, None), (4, 2, 0, Some(1)), (4, 1, 3, Some(1))] {
+            let mut e = editor_with_stamps(stamps);
+            e.selection.replace(selected);
+            assert!(e.delete_stamp(deleted));
+            assert_eq!(e.selected(), want, "stamp {deleted} deleted, {selected} selected");
+            assert_eq!(e.draft.len(), stamps - 1);
+        }
     }
 
     /// Protects: an out-of-range delete returning `false` and leaving both the

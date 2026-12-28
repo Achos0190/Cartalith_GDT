@@ -3757,18 +3757,20 @@ mod adjust_census_tests {
     /// path is byte-identical. Old rows: default `[0xcbdb4315ea27cedd, 0x4e71285ece7af4b0, 0x91f4d19d17ceeecc, 0xfb2052ac27f27bf8, 0x882b4dc4cf2ee332, 0x882b4dc4cf2ee332, 0xe91b9d7cfaa54ae2, 0x94095e7ed0f65479]`; graded `[0xf43d141c2abd323b, 0x7b9627006a618b94, 0x6e5d16a5bb8e5028, 0xa33c600323061e38, 0x30b84e11ee89a119, 0x30b84e11ee89a119, 0x5ecbe78ce8f865f8, 0xe9851207cb1a7d2b]`; antique `[0xf10ebd9ab138f768, 0x018fcb695a98f3a7, 0xad7f24a87f768e57, 0xcde162940ecd1a96, 0x713bc93d2d17de7b, 0x713bc93d2d17de7b, 0xd9df9403bd1c04b8, 0x65f34e581cecc440]`.
     /// **RE-BASELINED 2026-12-23 under Ruling LC item 47** (calm plains: the look key `zoom_detail_floor_km` is gone, so no look serializes it): the FINGERPRINT column of every row only; no pixel column moved. Old -> new: default fingerprint `57af872be1a119c7` -> `c6a83ebc8f7067f4`; graded fingerprint `7f399783d2778b97` -> `3adcb1fef68f0284`; antique fingerprint `2b296252cbfbddb0` -> `d9c687599389c62b`; js_reference fingerprint `c95a72760f4a02dd` -> `5f5fe52052ec96e2`; satellite fingerprint `2a02ab7c768193ac` -> `fecef9911ec6e77d`.
     /// **RE-BASELINED 2026-12-23** (`across_date_line`, serialized only where it is off, which is the reference): the FINGERPRINT of `js_reference` only; no pixel column moved. Old -> new: js_reference fingerprint `5f5fe52052ec96e2` -> `b633e5fdb630d192`.
+    /// **RE-BASELINED 2026-12-27 under Ruling LC item 70** (the lava of every style, `lava_style` 1.0 in every look but `js_reference()`; serialized when not 0): the FINGERPRINT column of the four
+    /// app looks only. Every pixel column is unmoved (this fixture attaches no volcano table, so no lava is drawn) and so is `js_reference`. Old -> new: default `c6a83ebc8f7067f4` -> `cb8135253a799713`, graded `3adcb1fef68f0284` -> `d4e46020b9eb7153`, antique `d9c687599389c62b` -> `00fe73193659c144`, satellite `8d43ebc44485dc90` -> `4d43133bbb6c248d`.
     const HEAD: [(&str, [u64; 9]); 5] = [
         (
             "default",
-            [0x6cee6105f3c9fe42, 0xbb194fb67d7f23dc, 0x0cea7dde8e400683, 0x5ab755a4e107c841, 0xd26a1bd79f2efbad, 0xd26a1bd79f2efbad, 0x188d4f8d9b17618c, 0x6ad9ea444bf92817, 0xc6a83ebc8f7067f4],
+            [0x6cee6105f3c9fe42, 0xbb194fb67d7f23dc, 0x0cea7dde8e400683, 0x5ab755a4e107c841, 0xd26a1bd79f2efbad, 0xd26a1bd79f2efbad, 0x188d4f8d9b17618c, 0x6ad9ea444bf92817, 0xcb8135253a799713],
         ),
         (
             "graded",
-            [0xeeba9e224c363ecb, 0x9a5a1c314e82448c, 0x7bc7c4088916f090, 0x18cd644a6c0daa76, 0x5ffe92d1ffc7e196, 0x5ffe92d1ffc7e196, 0xb6d40aa7247bd650, 0xd4a8b20493b39b6c, 0x3adcb1fef68f0284],
+            [0xeeba9e224c363ecb, 0x9a5a1c314e82448c, 0x7bc7c4088916f090, 0x18cd644a6c0daa76, 0x5ffe92d1ffc7e196, 0x5ffe92d1ffc7e196, 0xb6d40aa7247bd650, 0xd4a8b20493b39b6c, 0xd4e46020b9eb7153],
         ),
         (
             "antique",
-            [0x88c60d5c3f5d50f5, 0xd53cfc42500d53e2, 0x663aa68f578bd273, 0x88801ebde291f902, 0x34d43fb4471ac3c3, 0x34d43fb4471ac3c3, 0xe122feb545e3e5d7, 0xa9f72c9d32ea1106, 0xd9c687599389c62b],
+            [0x88c60d5c3f5d50f5, 0xd53cfc42500d53e2, 0x663aa68f578bd273, 0x88801ebde291f902, 0x34d43fb4471ac3c3, 0x34d43fb4471ac3c3, 0xe122feb545e3e5d7, 0xa9f72c9d32ea1106, 0x00fe73193659c144],
         ),
         (
             "js_reference",
@@ -3810,7 +3812,7 @@ mod adjust_census_tests {
             // RE-BASELINED 2026-12-27, the same ruling, steep snow mended (`snow_form` 1): the FINGERPRINT column only,
             // 9842395221ac1793 -> 8d43ebc44485dc90 (the new field serializes at 1.0). Every pixel column is unmoved: this look sheds
             // its steep snow. The four rows above did not move at all.
-            [0x449d4b7f2a5e897f, 0x54bbf6f474058f9d, 0xd7c12e91e252a3ae, 0x3e3756d3c0fb9e12, 0xa71ebf565c40b82c, 0xa71ebf565c40b82c, 0x1343cfd150799f3f, 0x79b7726735c29b2d, 0x8d43ebc44485dc90],
+            [0x449d4b7f2a5e897f, 0x54bbf6f474058f9d, 0xd7c12e91e252a3ae, 0x3e3756d3c0fb9e12, 0xa71ebf565c40b82c, 0xa71ebf565c40b82c, 0x1343cfd150799f3f, 0x79b7726735c29b2d, 0x4d43133bbb6c248d],
         ),
     ];
 
@@ -4476,31 +4478,19 @@ mod band_identity_tests {
         a.chunks_exact(3).zip(b.chunks_exact(3)).filter(|(p, q)| p != q).count()
     }
 
-    /// Protects: the shipped look's painted river is placed at the WHOLE
-    /// image's pixel positions in every band, so a 16K/32K banded export is
-    /// the monolithic picture exactly (`_exportoptions_probe.gd` check 4).
+    /// Protects: the river is placed at the WHOLE image's pixel positions in every band, so a 16K/32K banded export is the
+    /// monolithic picture exactly (`_exportoptions_probe.gd` check 4): for the shipped look's painted river, and for a look
+    /// that strokes its rivers (`river_stroke::rasterize_with`), whose mesh and fill must be built at those positions too.
     #[test]
-    fn a_painted_river_bands_identically() {
-        let a = TerrainAppearance { smooth_shores: true, rivers_as_water: true, ..TerrainAppearance::default() };
-        let (mono, banded, no_river) = renders(&a, true);
-        assert!(differing_px(&mono, &no_river) > 1_000, "silent-empty guard: the painted river must reach the raster");
-        for (rows, b) in BAND_ROWS.iter().zip(&banded) {
-            assert_eq!(b.len(), mono.len());
-            assert_eq!(differing_px(&mono, b), 0, "{rows}-row bands differ from the monolithic export");
-        }
-    }
-
-    /// Protects: the same for a look that strokes its rivers
-    /// (`river_stroke::rasterize_with`), whose mesh and fill must also be
-    /// built at the whole image's pixel positions.
-    #[test]
-    fn a_stroked_river_bands_identically() {
-        let a = TerrainAppearance { smooth_shores: true, rivers_as_water: false, ..TerrainAppearance::default() };
-        let (mono, banded, no_river) = renders(&a, false);
-        assert!(differing_px(&mono, &no_river) > 1_000, "silent-empty guard: the stroked river must reach the raster");
-        for (rows, b) in BAND_ROWS.iter().zip(&banded) {
-            assert_eq!(b.len(), mono.len());
-            assert_eq!(differing_px(&mono, b), 0, "{rows}-row bands differ from the monolithic export");
+    fn a_painted_and_a_stroked_river_band_identically() {
+        for (name, rivers_as_water) in [("painted", true), ("stroked", false)] {
+            let a = TerrainAppearance { smooth_shores: true, rivers_as_water, ..TerrainAppearance::default() };
+            let (mono, banded, no_river) = renders(&a, rivers_as_water);
+            assert!(differing_px(&mono, &no_river) > 1_000, "silent-empty guard: the {name} river must reach the raster");
+            for (rows, b) in BAND_ROWS.iter().zip(&banded) {
+                assert_eq!(b.len(), mono.len(), "{name}");
+                assert_eq!(differing_px(&mono, b), 0, "{name}: {rows}-row bands differ from the monolithic export");
+            }
         }
     }
 

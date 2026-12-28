@@ -75,7 +75,7 @@ fn replay(seed: i32, villages: bool) {
     p.map_width_km = WIDTH_KM;
     p.use_gpu = false;
     let ws = cartalith_engine::generate_terrain(&p);
-    let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, GW, GH, p.world, ws.sea_level, &p);
+    let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, GW, GH, p.world, ws.sea_level, ws.sea_floor_settled, &p);
     let civ = crate::compute_civilisation(
         &ws, GW, GH, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
     );

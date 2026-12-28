@@ -1,0 +1,36 @@
+arms: C:/cw/pile_run/piles2 > C:/cw/pile_run/final47
+worlds 47 volcanoes [1091, 1091]
+Cinder of 534 > 534
+  summit over the bar above the ring round its own foot (the check's measure) 30 > 29
+     the most, m                                                              2257 > 2257
+Strato of 401 > 401
+  summit over the bar above the ring round its own foot (the check's measure) 50 > 48
+     the most, m                                                              8834 > 9185
+     of these, less than the bar without the old ground's own step            50 > 48
+  all the volcanoes on the summit add more than the bar                       0 > 0
+     the most they add, m                                                     4849 > 4847
+Shield of 156 > 156
+  summit over the bar above the ring round its own foot (the check's measure) 0 > 0
+     the most, m                                                              9851 > 10178
+     of these, less than the bar without the old ground's own step            0 > 0
+  all the volcanoes on the summit add more than the bar                       0 > 0
+     the most they add, m                                                     9555 > 9617
+Groups (summits of stratocones and shields, a summit once): over the bar of the group, above the ring round the group's foot
+  stratocone groups                                                           245 > 245
+     stand over the bar                                                       60 > 60
+     the most, m                                                              9051 > 9427
+     of these the pile itself is over the bar                                 0 > 0
+     of these the ground under the summit was the rest above the ring already 60 > 60
+  groups with a shield                                                        74 > 74
+     stand over the bar                                                       0 > 0
+     the most, m                                                              9851 > 10178
+     of these the pile itself is over the bar                                 0 > 0
+     of these the ground under the summit was the rest above the ring already 0 > 0
+  two and more on one summit                                                  143 > 143
+     stand over the bar                                                       44 > 45
+     the most, m                                                              9051 > 9427
+     of these the pile itself is over the bar                                 0 > 0
+     of these the ground under the summit was the rest above the ring already 44 > 45
+Scoria cones over the bar above their ring: on a stratocone or shield, on open ground
+                                                                              22 + 8 > 23 + 6
+Pairs of the arms: how much lower the highest summits became, m, median of the groups of two and more: 224 p90 420 n 354; 

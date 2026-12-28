@@ -7,6 +7,7 @@
 use crate::generate::{GenOpts, generate, hash_model};
 use crate::geom::Vec2;
 use crate::site::{SiteOpts, WaterCtx, build_site};
+use std::sync::OnceLock;
 
 /// The water raster's cell edge, metres: the host's 22 m raster (`cartalith_civ`'s `finish_water_ctx`), so the fixture reads as the app's towns do.
 const CELL: f64 = 22.0;
@@ -82,7 +83,7 @@ fn built_to_bank(t: &crate::generate::Town) -> f64 {
 /// reference's byte for byte (the same `hashModel`) and reports no riverbank.
 #[test]
 fn riverbank_changes_nothing_off_without_open_water_or_on_a_synthetic_site() {
-    let reference = generate(4242, &opts(false, true));
+    let reference = gap_town();
     assert!(!reference.riverbank && reference.embankment.is_none());
     let no_open = generate(4242, &opts(true, false));
     assert!(!no_open.riverbank, "no open-water raster: nothing is guessed from the stamped mask");
@@ -146,6 +147,20 @@ fn riverbank_refuses_a_site_without_a_river_or_with_a_misfit_raster() {
     assert!(!site.riverbank());
 }
 
+/// The river town of 6 000 (`opts(true, true)`) of one of the twelve seeds 4240-4251, laid out once per test run and
+/// shared, since several tests read the same towns. Never for a test of determinism, which must lay a town out twice.
+fn bank_town(seed: u32) -> &'static crate::generate::Town {
+    static TOWNS: [OnceLock<crate::generate::Town>; 12] = [const { OnceLock::new() }; 12];
+    TOWNS[(seed - 4240) as usize].get_or_init(|| generate(seed, &opts(true, true)))
+}
+
+/// [`bank_town`]'s seed-4242 town with the switch off (`opts(false, true)`): the reference's, which stands back from its
+/// river. Laid out once per test run.
+fn gap_town() -> &'static crate::generate::Town {
+    static TOWN: OnceLock<crate::generate::Town> = OnceLock::new();
+    TOWN.get_or_init(|| generate(4242, &opts(false, true)))
+}
+
 /// Protects: the defect's fix end to end on the fixture: off, the town stands
 /// back from its river further than its widest street (the reference's gap);
 /// on, a house stands within a street's width of the bank, an embankment runs
@@ -154,8 +169,8 @@ fn riverbank_refuses_a_site_without_a_river_or_with_a_misfit_raster() {
 /// channel.
 #[test]
 fn a_river_town_builds_to_its_bank_and_never_into_the_channel() {
-    let off = generate(4242, &opts(false, true));
-    let on = generate(4242, &opts(true, true));
+    let off = gap_town();
+    let on = bank_town(4242);
     let widest = |t: &crate::generate::Town| {
         t.graph.edges.iter().filter(|e| e.cls == "street").map(|e| e.w).fold(f64::NAN, f64::max)
     };
@@ -169,7 +184,7 @@ fn a_river_town_builds_to_its_bank_and_never_into_the_channel() {
     // rest 4.9-6.4 m), not this one seed (6.2 m).
     let within = (4240..4252u32)
         .filter(|&s| {
-            let t = generate(s, &opts(true, true));
+            let t = bank_town(s);
             built_to_bank(&t) <= widest(&t)
         })
         .count();
@@ -424,7 +439,7 @@ fn minority_share(t: &crate::generate::Town) -> f64 {
 #[test]
 fn a_big_river_town_bridges_its_river_and_builds_on_both_banks() {
     assert!(generate(4242, &GenOpts { pop: Some(1500.0), ..opts(true, true) }).both_banks);
-    let big = generate(4242, &opts(true, true));
+    let big = bank_town(4242);
     assert!(matches!(big.riverbank_pass, Some(super::RiverbankPass::FarBank { .. })), "{:?}", big.riverbank_pass);
     assert!(matches!(big.town_bridge, Some(super::TownBridge::Laid) | Some(super::TownBridge::Existing)), "{:?}", big.town_bridge);
     let crosses = big.graph.edges.iter().any(|e| {
@@ -436,7 +451,7 @@ fn a_big_river_town_bridges_its_river_and_builds_on_both_banks() {
     let village = generate(4242, &GenOpts { pop: Some(1499.0), ..opts(true, true) });
     assert!(!village.both_banks);
     assert_eq!(village.town_bridge, None);
-    let off = generate(4242, &GenOpts { pop: Some(6000.0), ..opts(false, true) });
+    let off = gap_town();
     assert_eq!(off.town_bridge, None);
 }
 
@@ -446,8 +461,8 @@ fn a_big_river_town_bridges_its_river_and_builds_on_both_banks() {
 /// bridge, and the town houses at least as many (literal bar: 10 %).
 #[test]
 fn the_far_bank_grows_past_the_bridgehead() {
-    let on = generate(4242, &opts(true, true));
-    let off = generate(4242, &opts(false, true));
+    let on = bank_town(4242);
+    let off = gap_town();
     assert!(minority_share(&on) >= 0.10, "on: {:.3}", minority_share(&on));
     assert!(minority_share(&on) > minority_share(&off), "on {:.3} off {:.3}", minority_share(&on), minority_share(&off));
 }
@@ -555,7 +570,7 @@ fn the_riverside_mixes_quays_and_houses_on_the_water() {
     // End to end (seed 4243, four bank stretches, measured 1.9 m): a big
     // town's houses on a bank edge stand within a street width of the
     // channel's edge.
-    let t = generate(4243, &opts(true, true));
+    let t = bank_town(4243);
     assert!(t.embankment.as_ref().is_some_and(|e| !e.banks.is_empty()), "the fixture town has a bank stretch");
     assert!(built_to_bank(&t) <= 5.4, "nearest house {} m", built_to_bank(&t));
 }
@@ -843,7 +858,7 @@ fn second_pass_asks_for_the_shortfall_and_the_village_refit() {
 fn growing_the_far_bank_does_not_shrink_the_market_bank() {
     use super::RiverbankPass;
     let first = crate::generate::generate_pass(4242, &opts(true, true), RiverbankPass::First, false);
-    let both = generate(4242, &opts(true, true));
+    let both = bank_town(4242);
     assert!(matches!(both.riverbank_pass, Some(RiverbankPass::FarBank { .. })), "{:?}", both.riverbank_pass);
     let market_north = north(first.anchors.market);
     let on_market_bank = |t: &crate::generate::Town| {
@@ -1008,7 +1023,7 @@ fn the_far_bridge_end_is_across_the_river_from_the_market() {
 /// a primary that crosses the river from the south, it finds no room.
 #[test]
 fn the_market_square_stands_back_from_the_water_on_its_bank() {
-    let t = generate(4242, &opts(true, true));
+    let t = bank_town(4242);
     let z = t.plaza.as_ref().expect("a square");
     let north_market = north(t.anchors.market);
     for c in &z.poly {
@@ -1330,16 +1345,17 @@ fn a_short_reach_or_a_primary_alone_makes_no_waterfront() {
 /// area, or one of the shrunk tries' squares.
 #[test]
 fn a_chartered_river_town_gets_its_waterfront_and_a_scaled_square() {
-    let lanes = |pop: f64, s: u32| generate(s, &GenOpts { pop: Some(pop), ..opts(true, true) }).embankment.map_or(0, |e| e.water_lanes);
-    assert!((4240..4252u32).any(|s| lanes(6000.0, s) > 0), "no town laid a waterfront");
-    assert!((4240..4252u32).all(|s| lanes(400.0, s) == 0), "a village laid a waterfront");
+    let lanes = |t: &crate::generate::Town| t.embankment.as_ref().map_or(0, |e| e.water_lanes);
+    let village = |s: u32| generate(s, &GenOpts { pop: Some(400.0), ..opts(true, true) });
+    assert!((4240..4252u32).any(|s| lanes(bank_town(s)) > 0), "no town laid a waterfront");
+    assert!((4240..4252u32).all(|s| lanes(&village(s)) == 0), "a village laid a waterfront");
     let area = |p: &crate::plaza::Plaza| crate::geom::poly_area(&p.poly).abs();
     let k = crate::plaza::square_scale(6000.0);
     let tries: Vec<f64> = std::iter::successors(Some(k), |&s| (s > 1.0).then(|| (s * 0.85).max(1.0))).collect();
     let mut checked = 0;
     let mut grown = 0;
     for s in 4240..4252u32 {
-        let off = generate(s, &GenOpts { pop: Some(6000.0), ..opts(true, true) });
+        let off = bank_town(s);
         let on = generate(s, &GenOpts { pop: Some(6000.0), market_scale: true, ..opts(true, true) });
         let (Some(a), Some(b)) = (off.plaza.as_ref(), on.plaza.as_ref()) else { continue };
         let ratio = area(b) / area(a);

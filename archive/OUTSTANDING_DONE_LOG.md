@@ -2,6 +2,20 @@
 
 Owner, 2026-12-06: done items go to the archive. Each entry is the row as it stood when its built part was moved; the open remainder stays in `OUTSTANDING_WORK.md`, and `cartalith-native/docs/STATUS.md` stays the source of truth for status.
 
+## 2026-12-28 (refactor: C-11, C-12, C-13, the lava course and the lava of every style on; branch `r1.5-volcano-groups`)
+
+- **Closed by the switch-on** (what is built: `STATUS.md` "Codebase refactor"; Ruling LC items 67 to 72; evidence `cartalith-native/docs/evidence/refactor-r1.5-volcano-golive-2026-12-27/`). The rows as they stood:
+  - the last world changes ("Next, in order", item 4):
+    > - **The two world changes left** (states: `STATUS.md` "Codebase refactor"), each behind a switch that stays off until the owner has seen its pictures (**OG-10**): **C-11**, a realistic limit on a volcano's height (Ruling LC item 61), and **C-12**, no new town in or right beside a living volcano's crater, while a dead volcano's fertile crater may hold one (item 62).
+  - the planets' sea floor ("Small finds"; C-13 settles it on planets too):
+    > - **A planet's sea floor is not calibrated in metres:** 18, 18 and 57 km at the deepest on three planets, a median of 20 km on one (Earth: 11 and 3.7). `cartalith_terrain::crust_base` and `compute_height` against the metres of `world_summary::to_metres`. With the sea coloured by metres (LC-46) such a sea is one dark blue. `world-look-study-2026-12-23/README.md` sections 2.5 and 3.5.
+  - two owner questions, answered by items 61 and 62:
+    > - **Volcanoes of 30 km and more on maps with a very high sea level** (there before C-7): 34 km on seed 7106 (sea level 0.84), 39 km on 9108, 32 km on 9103, because a drawn metre becomes 0.9 / (1 - sea level) metres on the map; on 7106 its foot is at -32.9 km and 11.6 km of it show. Cap the height law there? Same README, 5b.
+    > - **Should towns keep a minimum distance from a crater?** There is no rule against towns on volcanoes, with C-7 off or on. `refactor-r1.5-c7-2026-12-26/README.md` (section on towns), on `r1.5-c7`.
+
+- **Closed by the second crater mend** (evidence `cartalith-native/docs/evidence/refactor-r1.5-volcano-golive-2026-12-27/README.md`, section 7): `volcano_look::crater_lake` asks `crater_t`.
+    > - **A lake on the slope or at the foot of a living or dormant volcano is drawn acid-green** (Satellite relief; 2026-12-27). `volcano_look::crater_lake` asks for the summit zone (`volcano_attr::summit_zone_t`, 0.4 of the radius on a stratocone or a shield) where it means the crater (`volcano_attr::crater_t`). It moves pictures of today's worlds, so it waits for a look. `refactor-r1.5-volcano-golive-2026-12-27/README.md` section 1.
+
 ## 2026-12-21
 
 - **`d6bcc1c4` verifier notes (a), (b), (c) closed** (STATUS "Pick what's drawn on top: the verifier's three notes closed"): `map_overlay.gd` `_drawn_under("s")` is false for a town in `_urban_revealed` and tests the hovered pin's larger size; `_fanring_probe.gd` leg T2 (T6-T10) covers landmark over POI order, the settlement pad, the revealed town, the icon clause and the hover size, so the landmark-clause-first, 1000 px settlement pad and icon-radius-0 mutants now go red on desktop, tablet and phone (and the two new ones). Left open as the verifier's last edge case, not scheduled: a press inside one mark's shape that is pad-nearer to another mark of the same kind falls back to the nearest-anchor rule.
@@ -841,3 +855,8 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small3-2026-12-28/`):
     > - **"Invalid polygon data, triangulation failed"** is printed on every form by `_existonly_probe.gd`; it comes from the settlement pins (`shell/pin_marker.gd::draw`). Which pin shape gives the bad polygon is not known, nor whether a pin is drawn wrong.
     > - Four probes red on the old code too, not triaged by the first pass: `_zoomhud`, `_stylepresets`, `_plateframe`, `_ap5` (all stale checks, mended; `_ap5`'s phone fit diff has its own row). `_lookreset` and `_view3d_terrain`, not run by the first pass, ran.
+
+## 2026-12-28 (refactor R1.5: the test consolidation, branch `r1.5-test-consolidation`)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-test-consolidation-2026-12-28/`). What waits for the file split and RR-4 stands in their rows of `REFACTOR_PLAN.md` (T3-f, RR-4). The row read:
+    > - **Test consolidation, second round, once `r1.5-volcano-groups` has landed:** `volcano_appearance.rs` into `render_it` (61 second runs, about 33 s of compiling), `rules_it` into `engine_it`, and at most 63 near twins in the files that branch changes (`cartalith-civ/src/lib.rs` 33); perhaps a third of those are one rule. What is left after that waits for T1, T3 to T5 and RR-4. `refactor-r1.5-test-consolidation-2026-12-28/README.md`, section 6.

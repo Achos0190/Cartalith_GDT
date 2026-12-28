@@ -2623,28 +2623,23 @@ mod tests {
         assert_eq!(back.save.state["cartalith"]["tect.seed"], 4242);
     }
 
-    /// Backward compatibility for `preview_png: None` (`ProjectWrite::new`'s
-    /// default, and what every call site got before the Godot bridge learned
-    /// to populate it): the archive must carry no `preview.png` entry at
-    /// all, not an empty one -- SAVEFILE_COMPAT.md's damage ladder treats a
-    /// present-but-empty thumbnail differently from an absent one.
+    /// `ProjectWrite::new` carries neither a thumbnail nor map tiles. The archive must then hold no such entry at all, not an
+    /// empty one: `SAVEFILE_COMPAT.md`'s damage ladder treats a present but empty thumbnail differently from an absent one.
     ///
-    /// Protects: `preview_png: None` writes no `preview.png` entry at all
-    /// (not an empty one), and reads back as `None` with no warnings.
+    /// Protects: `preview_png: None` and `lod_tiles: None` write no `preview.png` and no `cartography/tiles/*` entry, and read
+    /// back as `None` without a warning.
     #[test]
-    fn no_preview_is_the_default_and_writes_no_entry() {
+    fn no_preview_and_no_pyramid_are_the_default_and_write_no_entry() {
         let (params, fields) = sample(4, 4);
         let buf = write_to_vec(&ProjectWrite::new(&params, &fields));
         let mut r = zip::ZipArchive::new(Cursor::new(&buf)).unwrap();
         let names: Vec<String> = (0..r.len())
             .map(|i| r.by_index_raw(i).unwrap().name().unwrap().into_owned())
             .collect();
-        assert!(
-            !names.iter().any(|n| n == "preview.png"),
-            "no preview_png must write no entry: {names:?}"
-        );
+        assert!(!names.is_empty() && !names.iter().any(|n| n == "preview.png" || n.starts_with(LOD_TILE_PREFIX)), "an optional entry was written: {names:?}");
         let back = read_project(Cursor::new(&buf)).expect("the archive reads");
         assert!(back.preview_png.is_none());
+        assert!(back.lod_tiles.is_none());
         assert!(back.warnings.is_empty(), "{:?}", back.warnings);
     }
 
@@ -3230,28 +3225,6 @@ mod tests {
         assert!(back.warnings.is_empty(), "{:?}", back.warnings);
         // And the tiles are the writer's, not the foreign carrier's.
         assert!(back.foreign.is_empty(), "{:?}", back.foreign.keys().collect::<Vec<_>>());
-    }
-
-    /// No pyramid is the default and is not a warning: [`ProjectWrite::new`]
-    /// writes none, and an archive without one opens silently.
-    ///
-    /// Protects: `lod_tiles: None` writes no `cartography/tiles/*` entries
-    /// and reads back as `None` with no warnings.
-    #[test]
-    fn no_pyramid_is_the_default_and_writes_no_entries() {
-        let (params, fields) = sample(4, 4);
-        let buf = write_to_vec(&ProjectWrite::new(&params, &fields));
-        let mut r = zip::ZipArchive::new(Cursor::new(&buf)).unwrap();
-        let names: Vec<String> = (0..r.len())
-            .map(|i| r.by_index_raw(i).unwrap().name().unwrap().into_owned())
-            .collect();
-        assert!(
-            !names.iter().any(|n| n.starts_with(LOD_TILE_PREFIX)),
-            "an off-by-default slot must write nothing: {names:?}"
-        );
-        let back = read_project(Cursor::new(&buf)).expect("the archive reads");
-        assert!(back.lod_tiles.is_none());
-        assert!(back.warnings.is_empty(), "{:?}", back.warnings);
     }
 
     /// Ruling 28's actual requirement: *"silently drawing a stale tile over a
@@ -4185,19 +4158,17 @@ mod tests {
         assert_eq!(store.links[0].entity_id, 42);
     }
 
-    /// `world.origin` (`SAVEFILE_COMPAT.md` §7) is the tree's half of
-    /// `SaveParams::origin`, and this pins the case an existing `.zip` on a
-    /// user's disk is in: **no member at all**, distinguishable from a
-    /// recorded `"gen"`.
+    /// `world.origin` and `world.name` (`SAVEFILE_COMPAT.md` §7) are MAY members, and this pins the case of every save written
+    /// before they existed: **no member at all**, distinguishable from a recorded `"gen"` or a recorded name.
     ///
-    /// Protects: `params.origin: None` writes no `world.origin` member at
-    /// all, while the six MUST members are unaffected.
+    /// Protects: `params.origin: None` and `params.name: None` write no such member, while the six MUST members are unaffected.
     #[test]
-    fn an_unknown_origin_writes_no_member_to_project_json() {
+    fn an_unknown_origin_or_name_writes_no_member_to_project_json() {
         let (params, fields) = sample(4, 4);
-        assert_eq!(params.origin, None, "the sample is the pre-provenance shape");
+        assert_eq!((&params.origin, &params.name), (&None, &None), "the sample is the shape before both members");
         let m = manifest_json(&ProjectWrite::new(&params, &fields));
         assert!(m["world"].get("origin").is_none(), "wrote an origin for a world that had none: {m}");
+        assert!(m["world"].get("name").is_none(), "wrote a name for a world that had none: {m}");
         // The six MUST members are unaffected by the addition.
         assert_eq!(m["world"]["grid_width"], 4);
         assert_eq!(m["world"]["grid_height"], 4);
@@ -4207,13 +4178,16 @@ mod tests {
         assert_eq!(m["world"]["map_width_km"], 1234.5);
     }
 
-    /// Protects: a set `params.origin` writes as `world.origin` verbatim.
+    /// Protects: a set `params.origin` and `params.name` are written as `world.origin` and `world.name`, as given, each in its
+    /// own member.
     #[test]
-    fn a_known_origin_is_a_member_of_the_world_object() {
+    fn a_known_origin_and_name_are_members_of_the_world_object() {
         let (mut params, fields) = sample(4, 4);
         params.origin = Some("region".to_string());
+        params.name = Some("The Vharen Reach".to_string());
         let m = manifest_json(&ProjectWrite::new(&params, &fields));
         assert_eq!(m["world"]["origin"], "region");
+        assert_eq!(m["world"]["name"], "The Vharen Reach");
     }
 
     /// Round-trips through a real archive for each origin this port writes,
@@ -4233,38 +4207,6 @@ mod tests {
             let back = read_project(Cursor::new(&buf)).expect("read back");
             assert_eq!(back.save.params.origin.as_deref(), origin, "origin did not survive");
         }
-    }
-
-    /// `world.name` (`SAVEFILE_COMPAT.md` §7) — the same MAY shape as
-    /// `world.origin` above, added for `OUTSTANDING_WORK.md`'s "Recent
-    /// worlds leaves show a filename where the canvas shows the world" row.
-    /// Pins the case every native save written before this member existed
-    /// is in: no member at all, distinguishable from a recorded name.
-    ///
-    /// Protects: `params.name: None` writes no `world.name` member at all,
-    /// while the six MUST members are unaffected.
-    #[test]
-    fn an_unknown_name_writes_no_member_to_project_json() {
-        let (params, fields) = sample(4, 4);
-        assert_eq!(params.name, None, "the sample is the pre-name shape");
-        let m = manifest_json(&ProjectWrite::new(&params, &fields));
-        assert!(m["world"].get("name").is_none(), "wrote a name for a world that had none: {m}");
-        // The six MUST members are unaffected by the addition.
-        assert_eq!(m["world"]["grid_width"], 4);
-        assert_eq!(m["world"]["grid_height"], 4);
-        assert_eq!(m["world"]["wrap_x"], true);
-        assert_eq!(m["world"]["seed"], 4242);
-        assert_eq!(m["world"]["sea_level"], 0.37);
-        assert_eq!(m["world"]["map_width_km"], 1234.5);
-    }
-
-    /// Protects: a set `params.name` writes as `world.name` verbatim.
-    #[test]
-    fn a_known_name_is_a_member_of_the_world_object() {
-        let (mut params, fields) = sample(4, 4);
-        params.name = Some("The Vharen Reach".to_string());
-        let m = manifest_json(&ProjectWrite::new(&params, &fields));
-        assert_eq!(m["world"]["name"], "The Vharen Reach");
     }
 
     /// Round-trips through a real archive: a named world, and absence — the

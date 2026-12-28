@@ -571,6 +571,7 @@ fn coarse_fields(fx: &Fx, p: &WorldParams) -> (JpCoarseField, JpCoarseField) {
         p.climate.lat_n, p.climate.lat_s, p.climate.equator_temp, p.climate.pole_temp,
         p.planet.axial_tilt_deg, p.planet.rotation_hours,
         p.climate.wind_manual, p.climate.wind_dir_deg, p.climate.press_k,
+        cartalith_climate::shelf_over(sea, fx.ws.sea_floor_settled),
     );
     let max_speed = cur
         .u

@@ -1,0 +1,76 @@
+# temperature of the land off the volcanoes, today against all switches: per world (42 worlds, C). Columns: world, temperature p50 and p95, share of rain p50 and p95
+42 worlds; over 0.26: 9
+9419 0.7165 10.4938 0.0118 0.1697
+9604 0.147 0.5755 0.0055 0.0907
+9414 0.1292 0.5482 0.0077 0.0718
+9108 0.0823 0.5186 0.007 0.0564
+5525 0.1148 0.4311 0.0039 0.0436
+9103 0.1165 0.4235 0.0071 0.1221
+7106 0.0093 0.3861 0.0065 0.0676
+5523 0.0145 0.3416 0.0065 0.058
+9203 0.0857 0.287 0.004 0.0888
+5501 0.0135 0.2541 0.0088 0.0683
+9611 0.0818 0.2502 0.0047 0.039
+5502 0.0684 0.2227 0.0038 0.0671
+9104 0.031 0.2167 0.0066 0.1149
+5504 0.0418 0.2061 0.0082 0.1049
+5520 0.0213 0.1954 0.0015 0.0889
+9607 0.0557 0.1952 0.0098 0.0936
+9201 0.0286 0.1734 0.0012 0.0123
+9601 0.0239 0.1654 0.0031 0.056
+9610 0.0068 0.1607 0.0002 0.0078
+5505 0.0061 0.1437 0.0128 0.1075
+5511 0.0022 0.1304 0.0025 0.0502
+5503 0.0141 0.1186 0.0056 0.069
+9606 0.02 0.1072 0.0042 0.0614
+5509 0.0002 0.1034 0.001 0.0292
+5521 0.002 0.0974 0.0002 0.0055
+5506 0.0027 0.0971 0.0171 0.0561
+5508 0.0009 0.0623 0.0061 0.0481
+5512 0.0004 0.0586 0.0068 0.0339
+5510 0.0003 0.0527 0.0063 0.0283
+5524 0.0002 0.0524 0.0038 0.0517
+5507 0.0012 0.0325 0.0131 0.04
+7205 0.0015 0.0306 0.0 0.0017
+5513 0.0004 0.0272 0.0071 0.038
+5522 0.0 0.0228 0.0 0.0009
+123456 0.0 0.0005 0.0003 0.0045
+5519 0.0 0.0004 0.0003 0.0057
+24601 0.0 0.0001 0.0 0.0004
+5514 0.0 0.0001 0.0 0.0038
+5515 0.0 0.0001 0.0 0.0001
+5516 0.0 0.0001 0.0 0.0014
+5518 0.0 0.0001 0.0 0.0001
+5517 0.0 0.0 0.0 0.0
+
+# where it comes from (v14.rs why_temp): |change| p50 p95 in C; the height's change in metres
+Y2|24601|classic|562294 land cells|all 0.000 0.000|height 0.000 0.000|height's change m 0.001 0.009|currents 0.000 0.000|of the coast and islands 0.000 0.000|of the depth 0.000 0.000|of the depth, the shelf a share 0.000 0.000|the rest 0.000 0.000
+Y2|5501|volcanic|32738 land cells|all 0.013 0.254|height 0.017 0.251|height's change m 2.579 38.598|currents 0.000 0.021|of the coast and islands 0.000 0.004|of the depth 0.001 0.021|of the depth, the shelf a share 0.003 0.109|the rest 0.000 0.000
+Y2|5505|archipelago|84892 land cells|all 0.006 0.144|height 0.007 0.147|height's change m 1.144 22.574|currents 0.002 0.023|of the coast and islands 0.000 0.004|of the depth 0.002 0.022|of the depth, the shelf a share 0.004 0.037|the rest 0.000 0.000
+Y2|5523|volcanic|26486 land cells|all 0.014 0.342|height 0.015 0.343|height's change m 2.350 52.782|currents 0.000 0.009|of the coast and islands 0.000 0.001|of the depth 0.000 0.008|of the depth, the shelf a share 0.007 0.202|the rest 0.000 0.000
+Y2|5525|volcanic|26301 land cells|all 0.115 0.430|height 0.035 0.170|height's change m 5.330 26.093|currents 0.077 0.356|of the coast and islands 0.000 0.009|of the depth 0.077 0.352|of the depth, the shelf a share 0.047 0.410|the rest 0.000 0.000
+Y2|7106|volcanic|34890 land cells|all 0.009 0.386|height 0.010 0.386|height's change m 1.485 59.314|currents 0.000 0.008|of the coast and islands 0.000 0.001|of the depth 0.000 0.008|of the depth, the shelf a share 0.001 0.025|the rest 0.000 0.000
+Y2|9103|volcanic|33816 land cells|all 0.116 0.423|height 0.117 0.429|height's change m 18.023 65.947|currents 0.000 0.009|of the coast and islands 0.000 0.003|of the depth 0.000 0.009|of the depth, the shelf a share 0.001 0.044|the rest 0.000 0.000
+Y2|9108|volcanic|35178 land cells|all 0.082 0.518|height 0.091 0.554|height's change m 13.973 85.244|currents 0.016 0.128|of the coast and islands 0.001 0.006|of the depth 0.017 0.129|of the depth, the shelf a share 0.088 0.389|the rest 0.000 0.000
+Y2|9203|volcanic|25726 land cells|all 0.086 0.287|height 0.039 0.097|height's change m 6.027 14.968|currents 0.039 0.214|of the coast and islands 0.000 0.012|of the depth 0.037 0.212|of the depth, the shelf a share 0.030 0.240|the rest 0.000 0.000
+Y2|9414|volcanic|1532 land cells|all 0.129 0.548|height 0.136 0.542|height's change m 20.943 83.411|currents 0.009 0.045|of the coast and islands 0.001 0.007|of the depth 0.009 0.039|of the depth, the shelf a share 0.024 0.217|the rest 0.000 0.000
+Y2|9419|volcanic|1544 land cells|all 0.717 10.494|height 0.769 10.405|height's change m 118.267 1600.725|currents 0.010 0.284|of the coast and islands 0.002 0.038|of the depth 0.009 0.255|of the depth, the shelf a share 0.026 0.689|the rest 0.000 0.000
+Y2|9601|volcanic|23165 land cells|all 0.024 0.165|height 0.008 0.135|height's change m 1.251 20.843|currents 0.004 0.200|of the coast and islands 0.000 0.151|of the depth 0.004 0.080|of the depth, the shelf a share 0.006 0.194|the rest 0.000 0.000
+Y2|9604|volcanic|34764 land cells|all 0.147 0.575|height 0.163 0.609|height's change m 25.148 93.619|currents 0.012 0.069|of the coast and islands 0.004 0.036|of the depth 0.011 0.067|of the depth, the shelf a share 0.089 0.343|the rest 0.000 0.000
+Y2|9611|volcanic|1561 land cells|all 0.082 0.250|height 0.087 0.243|height's change m 13.457 37.460|currents 0.003 0.039|of the coast and islands 0.000 0.010|of the depth 0.002 0.032|of the depth, the shelf a share 0.018 0.229|the rest 0.000 0.000
+
+# the height's change with its sign, by distance from today's sea, cells
+Y3|24601|classic|within 3 cells of the sea: 8569 cells, higher 0.27, p5 -0 p50 0 p95 0|4 to 10: 18389 cells, higher 0.29, p5 -0 p50 0 p95 0|farther: 535336 cells, higher 0.38, p5 -0 p50 0 p95 0
+Y3|5501|volcanic|within 3 cells of the sea: 5512 cells, higher 0.50, p5 -38 p50 0 p95 46|4 to 10: 7824 cells, higher 0.02, p5 -43 p50 -4 p95 -1|farther: 19402 cells, higher 0.14, p5 -23 p50 -1 p95 0
+Y3|5505|archipelago|within 3 cells of the sea: 11579 cells, higher 0.44, p5 -23 p50 -0 p95 23|4 to 10: 21281 cells, higher 0.03, p5 -27 p50 -2 p95 -0|farther: 52032 cells, higher 0.14, p5 -14 p50 -0 p95 0
+Y3|5523|volcanic|within 3 cells of the sea: 2415 cells, higher 0.26, p5 -66 p50 -13 p95 202|4 to 10: 4858 cells, higher 0.01, p5 -66 p50 -24 p95 -1|farther: 19213 cells, higher 0.14, p5 -27 p50 -0 p95 0
+Y3|5525|volcanic|within 3 cells of the sea: 9073 cells, higher 0.31, p5 -21 p50 -3 p95 32|4 to 10: 10572 cells, higher 0.00, p5 -25 p50 -7 p95 -1|farther: 6656 cells, higher 0.04, p5 -7 p50 -1 p95 -0
+Y3|7106|volcanic|within 3 cells of the sea: 5838 cells, higher 0.40, p5 -59 p50 -1 p95 87|4 to 10: 8036 cells, higher 0.00, p5 -74 p50 -5 p95 -0|farther: 21016 cells, higher 0.30, p5 -31 p50 -0 p95 0
+Y3|9103|volcanic|within 3 cells of the sea: 5000 cells, higher 0.23, p5 -67 p50 -20 p95 97|4 to 10: 8731 cells, higher 0.00, p5 -75 p50 -40 p95 -7|farther: 20085 cells, higher 0.13, p5 -39 p50 -7 p95 0
+Y3|9108|volcanic|within 3 cells of the sea: 6597 cells, higher 0.26, p5 -98 p50 -15 p95 133|4 to 10: 9146 cells, higher 0.01, p5 -92 p50 -42 p95 -1|farther: 19435 cells, higher 0.06, p5 -48 p50 -5 p95 0
+Y3|9203|volcanic|within 3 cells of the sea: 9477 cells, higher 0.21, p5 -14 p50 -4 p95 13|4 to 10: 11886 cells, higher 0.00, p5 -14 p50 -7 p95 -1|farther: 4363 cells, higher 0.01, p5 -9 p50 -0 p95 -0
+Y3|9414|volcanic|within 3 cells of the sea: 751 cells, higher 0.33, p5 -28 p50 -8 p95 127|4 to 10: 721 cells, higher 0.01, p5 -28 p50 -21 p95 -17|farther: 60 cells, higher 0.00, p5 -24 p50 -20 p95 -19
+Y3|9419|volcanic|within 3 cells of the sea: 649 cells, higher 0.52, p5 -185 p50 16 p95 2184|4 to 10: 515 cells, higher 0.04, p5 -169 p50 -121 p95 -49|farther: 380 cells, higher 0.01, p5 -122 p50 -70 p95 -36
+Y3|9601|volcanic|within 3 cells of the sea: 3242 cells, higher 0.15, p5 -24 p50 -8 p95 3|4 to 10: 6312 cells, higher 0.02, p5 -24 p50 -11 p95 -0|farther: 13611 cells, higher 0.09, p5 -15 p50 -0 p95 0
+Y3|9604|volcanic|within 3 cells of the sea: 5226 cells, higher 0.31, p5 -82 p50 -15 p95 223|4 to 10: 8465 cells, higher 0.01, p5 -103 p50 -58 p95 -4|farther: 21073 cells, higher 0.06, p5 -62 p50 -12 p95 0
+Y3|9611|volcanic|within 3 cells of the sea: 529 cells, higher 0.37, p5 -16 p50 -7 p95 81|4 to 10: 874 cells, higher 0.00, p5 -16 p50 -14 p95 -10|farther: 158 cells, higher 0.01, p5 -15 p50 -12 p95 -10

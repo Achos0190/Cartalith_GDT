@@ -195,33 +195,19 @@ mod tests {
         assert!(is_coast(&f, 10, 5, SEA, hit.0, hit.1));
     }
 
-    /// Protects: the same snap from the water side lands on the same coast
-    /// cell as from the land side -- the search is symmetric across a shore.
+    /// Protects: `snap_to_coast()` on a straight north-south shore. A mark out at sea comes to the same coast cell as one on
+    /// land would; a mark already on a coast cell does not move (the placement pass may run twice over one world); and `max_r`
+    /// is a hard limit: a shore one cell past it is not found, the same shore just inside it is.
     #[test]
-    fn snapping_pulls_an_offshore_mark_back_in() {
-        let f = vertical_shore(10, 5, 4);
-        // Out at sea: the same column, from the other side.
-        let hit = snap_to_coast(&f, 10, 5, SEA, 9, 2, 10).expect("a shore exists");
-        assert_eq!(hit, (4, 2));
-    }
-
-    /// Protects: the snap is idempotent -- a mark already on a coast cell
-    /// (r = 0 checked first) does not move, which matters because the
-    /// placement pass may run twice over the same world.
-    #[test]
-    fn a_mark_already_on_the_coast_does_not_move() {
-        let f = vertical_shore(10, 5, 4);
-        assert_eq!(snap_to_coast(&f, 10, 5, SEA, 4, 3, 10), Some((4, 3)));
-    }
-
-    /// Protects: `max_r` is a hard cutoff -- a shore one cell beyond it is
-    /// never found, and the same shore just inside it is.
-    #[test]
-    fn the_radius_is_a_real_limit_not_a_hint() {
-        let f = vertical_shore(20, 3, 10);
-        // The shore is at x=10; from x=0 that is 10 cells away.
-        assert_eq!(snap_to_coast(&f, 20, 3, SEA, 0, 1, 9), None);
-        assert_eq!(snap_to_coast(&f, 20, 3, SEA, 0, 1, 10), Some((10, 1)));
+    fn a_mark_snaps_to_a_straight_shore_within_its_radius() {
+        for (what, (w, h, land), (x, y), max_r, want) in [
+            ("from the sea", (10, 5, 4), (9, 2), 10, Some((4, 2))),
+            ("already on the coast", (10, 5, 4), (4, 3), 10, Some((4, 3))),
+            ("ten cells off, radius nine", (20, 3, 10), (0, 1), 9, None),
+            ("ten cells off, radius ten", (20, 3, 10), (0, 1), 10, Some((10, 1))),
+        ] {
+            assert_eq!(snap_to_coast(&vertical_shore(w, h, land), w, h, SEA, x, y, max_r), want, "{what}");
+        }
     }
 
     /// Protects: within one Chebyshev ring, the true-nearest coast cell wins

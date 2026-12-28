@@ -1404,7 +1404,6 @@ pub fn region_tile_estimate(region: &Region) -> Vec<(&'static str, usize, usize,
 mod tests {
     use super::*;
     use cartalith_civ::tools::WayRef;
-    use cartalith_civ::{NamedSettlement, SettlementKind, SettlementPlacement};
 
     // ---------- string parsing ----------
 
@@ -1790,24 +1789,6 @@ mod tests {
         assert!(t.region.is_none());
         assert!(!t.way_append_point(1.0, 1.0), "no way draft armed yet");
         assert!(!t.route_append_stop(1.0, 1.0), "no route draft armed yet");
-    }
-
-    // ---------- snap sanity (reused engine primitive, not re-tested here) ----------
-
-    /// Protects: only that the `NamedSettlement` imports still compile and construct; it has no assertions, so it guards nothing else.
-    #[test]
-    fn a_named_settlement_constructs_for_context_tests() {
-        // Just exercises the import path this module's own doc references
-        // (`civ_find_snap_target`/`civ_snap_point` live in `lib.rs`'s
-        // `snap_point` helper, not here -- this module never builds
-        // `NamedSettlement` itself, so this only guards against the type
-        // import silently rotting).
-        let _s = NamedSettlement {
-            tid: 0,
-            placement: SettlementPlacement { x: 0, y: 0, suit: 0.0, faction: 0, capital: false, kind: SettlementKind::Hamlet, coastal: false },
-            name: String::new(),
-            pop: 0,
-        };
     }
 
     // ---------- measure ----------

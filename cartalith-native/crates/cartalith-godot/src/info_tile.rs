@@ -152,6 +152,8 @@ pub struct InfoSource<'a> {
     pub gw: usize,
     pub gh: usize,
     pub sea: f64,
+    /// `WorldState::sea_floor_settled` ([`sb::hypso`]).
+    pub sea_floor: bool,
     pub seed: i32,
     pub peak_m: f64,
     pub map_width_km: f64,
@@ -262,10 +264,10 @@ pub fn synthesize_info_tile(src: &InfoSource, view: InfoView, z: i32, col: i32, 
     for py in 0..h {
         for px in 0..w {
             let c: Rgb = match view {
-                InfoView::Elevation => sb::hypso(hgt(px, py), src.sea),
+                InfoView::Elevation => sb::hypso(hgt(px, py), src.sea, src.sea_floor),
                 InfoView::Temp => sb::temp_color(bil(src.temperature, px, py)),
                 InfoView::Rain => sb::rain_px(hgt(px, py) < src.sea, bil(src.rainfall, px, py)),
-                InfoView::Flow => sb::flow_px(hgt(px, py), bil(src.flow?, px, py), src.flow_log_max, src.sea),
+                InfoView::Flow => sb::flow_px(hgt(px, py), bil(src.flow?, px, py), src.flow_log_max, src.sea, src.sea_floor),
                 InfoView::Slope => {
                     let (dx, dy) = grad(px, py);
                     sb::slope_px(dx.hypot(dy), k)
@@ -329,6 +331,7 @@ mod tests {
             gw: w.gw,
             gh: w.gh,
             sea: 0.42,
+            sea_floor: false,
             seed: 24601,
             peak_m: 4000.0,
             map_width_km: 800.0,
@@ -429,7 +432,7 @@ mod tests {
                 let (fx, fy) = (tb.x + x as f64 * cx, tb.y + y as f64 * cy);
                 let smooth_h = sb::bil_c(&w.field, fx, fy, 64, 64, false);
                 let smooth_t = sb::bil_c(&w.temp, fx, fy, 64, 64, false);
-                elev_diff += usize::from(px(&elev, x, y) != rgb(sb::hypso(smooth_h, 0.42)));
+                elev_diff += usize::from(px(&elev, x, y) != rgb(sb::hypso(smooth_h, 0.42, false)));
                 temp_diff += usize::from(px(&temp, x, y) != rgb(sb::temp_color(smooth_t)));
             }
         }

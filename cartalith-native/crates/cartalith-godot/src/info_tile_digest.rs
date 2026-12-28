@@ -39,6 +39,7 @@ fn info_tile_digest() {
         gw,
         gh,
         sea: ws.sea_level,
+        sea_floor: w.ws.sea_floor_settled,
         seed: w.p.tect.seed as i32,
         peak_m: w.p.peak_m,
         map_width_km: GATE_KM,

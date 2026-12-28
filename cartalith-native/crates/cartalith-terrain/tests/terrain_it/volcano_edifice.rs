@@ -191,7 +191,7 @@ fn provinces_traced(model: EdificeModel) -> (Vec<f32>, cartalith_terrain::Volcan
 fn morphometric_resizes_cinders_and_splits_strato_craters_without_moving_the_stream() {
     let m_per_unit = 4000.0 / (1.0 - 0.42);
     let (f_morph, t_morph) = provinces_traced(EdificeModel::Morphological);
-    let (f_va5, t_va5) = provinces_traced(EdificeModel::Morphometric { m_per_unit, cinder_grid_law: false, gully_by_kind: false, cinder_floor_cull: false, age_weathering: false });
+    let (f_va5, t_va5) = provinces_traced(EdificeModel::Morphometric { m_per_unit, cinder_grid_law: false, gully_by_kind: false, cinder_floor_cull: false, age_weathering: false, height_limit: false });
     assert_eq!(t_morph.edifices.len(), t_va5.edifices.len());
     assert!(t_va5.edifices.len() >= 10, "the fixture places too few edifices");
     let cell_km = 800.0 / GW as f64;
@@ -232,37 +232,40 @@ fn morphometric_resizes_cinders_and_splits_strato_craters_without_moving_the_str
 /// clamp has exactly its standing height over twice the cited fresh H/W of
 /// 0.179 (a literal, so re-pointing the constant fails here), with the
 /// stamp's own `0.9 * m_per_unit / peak_m` normalisation undone through the
-/// recorded `h`.
+/// recorded `h`. The same with C-11's height limit on: the width follows the lowered
+/// height. MUTATION: `stand_m = limit_m;` dropped in `place_sized_volcano`.
 #[test]
 fn morphometric_cinder_radius_is_the_cited_aspect_ratio() {
     let (gw, gh) = (200usize, 160usize);
     let n = gw * gh;
     let boundary_mask: Vec<u8> = (0..n).map(|i| u8::from(i % 7 == 0)).collect();
     let m_per_unit = 4000.0 / (1.0 - 0.42);
-    let mut field = vec![0.3f32; n];
-    let mut volcanic_field = vec![0.0f32; n];
-    let mut trace = cartalith_terrain::VolcanoTrace::new(n);
-    cartalith_terrain::stamp_volcanoes_simple_traced(
-        gw, gh, 4242, 40.0, 4000.0, &boundary_mask, 40, 0.4, &mut field, &mut volcanic_field,
-        EdificeModel::Morphometric { m_per_unit, cinder_grid_law: false, gully_by_kind: false, cinder_floor_cull: false, age_weathering: false }, Some(&mut trace), false,
-        false,
-    );
-    let cell_km = 40.0 / gw as f64;
-    let mut exact = 0;
-    for e in &trace.edifices {
-        if e.kind != Some(cartalith_terrain::EdificeKind::Cinder) {
-            continue;
+    for height_limit in [false, true] {
+        let mut field = vec![0.3f32; n];
+        let mut volcanic_field = vec![0.0f32; n];
+        let mut trace = cartalith_terrain::VolcanoTrace::new(n);
+        cartalith_terrain::stamp_volcanoes_simple_traced(
+            gw, gh, 4242, 40.0, 4000.0, &boundary_mask, 40, 0.4, &mut field, &mut volcanic_field,
+            EdificeModel::Morphometric { m_per_unit, cinder_grid_law: false, gully_by_kind: false, cinder_floor_cull: false, age_weathering: false, height_limit }, Some(&mut trace), false,
+            false,
+        );
+        let cell_km = 40.0 / gw as f64;
+        let mut exact = 0;
+        for e in &trace.edifices {
+            if e.kind != Some(cartalith_terrain::EdificeKind::Cinder) {
+                continue;
+            }
+            // `h = h_m / peak * 0.9 * (1 - age/2)`, so the standing metres are
+            // `h / (1 - age/2) * m_per_unit`.
+            let stand_m = e.h / (1.0 - e.age * 0.5) * m_per_unit;
+            let want = stand_m / 1000.0 / (2.0 * 0.179) / cell_km;
+            if want > 2.0 && want < 19.2 {
+                assert!((e.r - want).abs() < 1e-6, "cinder radius {} cells, want {want}", e.r);
+                exact += 1;
+            }
         }
-        // `h = h_m / peak * 0.9 * (1 - age/2)`, so the standing metres are
-        // `h / (1 - age/2) * m_per_unit`.
-        let stand_m = e.h / (1.0 - e.age * 0.5) * m_per_unit;
-        let want = stand_m / 1000.0 / (2.0 * 0.179) / cell_km;
-        if want > 2.0 && want < 19.2 {
-            assert!((e.r - want).abs() < 1e-6, "cinder radius {} cells, want {want}", e.r);
-            exact += 1;
-        }
+        assert!(exact >= 5, "only {exact} cinder cones inside the law's range; the test reaches too little");
     }
-    assert!(exact >= 5, "only {exact} cinder cones inside the law's range; the test reaches too little");
 }
 
 /// Protects: owner Ruling CX item 4's grid-aware cinder law on the same
@@ -284,7 +287,7 @@ fn the_grid_aware_cinder_law_sizes_to_the_kept_height_with_a_floor() {
         let mut trace = cartalith_terrain::VolcanoTrace::new(n);
         cartalith_terrain::stamp_volcanoes_simple_traced(
             gw, gh, 4242, 40.0, 4000.0, &boundary_mask, 40, 0.4, &mut field, &mut volcanic_field,
-            EdificeModel::Morphometric { m_per_unit, cinder_grid_law: law, gully_by_kind: false, cinder_floor_cull: false, age_weathering: false }, Some(&mut trace), false,
+            EdificeModel::Morphometric { m_per_unit, cinder_grid_law: law, gully_by_kind: false, cinder_floor_cull: false, age_weathering: false, height_limit: false }, Some(&mut trace), false,
             false,
         );
         trace.edifices
@@ -312,4 +315,42 @@ fn the_grid_aware_cinder_law_sizes_to_the_kept_height_with_a_floor() {
         }
     }
     assert!(sized >= 3 && floored >= 1, "the fixture reaches the law {sized} times and the floor {floored} times");
+}
+
+/// Protects: C-11 (owner Ruling LC item 61, `height_limit_m`): no draw moves; under the sea level the heights were drawn for (0.42) only a
+/// volcano over its kind's highest is lowered; under a sea of 0.84 none stands over what the same draw comes to at 0.42, nor over the
+/// highest of its kind (literals: 4 900 m, 10 200 m, and for a scoria cone 424 m at its rim, 735 m at the tip that its crater takes away). A
+/// scoria cone's width follows: `morphometric_cinder_radius_is_the_cited_aspect_ratio`.
+/// MUTATIONS: `h_m *= limit_m / stand_m` dropped; the per-kind `.min(highest)` dropped;
+/// `drawn_m * DRAWN_METRE_STANDS` as `f64::INFINITY`.
+#[test]
+fn a_volcano_stands_no_higher_than_its_kind_can() {
+    use cartalith_terrain::EdificeKind::{Cinder, Shield, Strato};
+    let run = |sea: f64, height_limit: bool| {
+        let m = EdificeModel::Morphometric { m_per_unit: 4000.0 / (1.0 - sea), cinder_grid_law: false, gully_by_kind: false, cinder_floor_cull: false, age_weathering: false, height_limit };
+        provinces_traced(m).1.edifices
+    };
+    let stands = |e: &cartalith_terrain::PlacedEdifice, sea: f64| e.h / (1.0 - e.age * 0.5) * 4000.0 / (1.0 - sea);
+    let highest = |k| match k { Some(Cinder) => 735.0, Some(Strato) => 4900.0, Some(Shield) => 10_200.0, _ => f64::INFINITY };
+    let (ordinary, limited, high, high_limited) = (run(0.42, false), run(0.42, true), run(0.84, false), run(0.84, true));
+    let (mut kept, mut capped, mut converted) = (0, 0, 0);
+    for (((a, b), c), d) in ordinary.iter().zip(&limited).zip(&high).zip(&high_limited) {
+        for o in [b, c, d] {
+            assert_eq!((a.cx, a.cy, a.age, a.setting, a.kind), (o.cx, o.cy, o.age, o.setting, o.kind), "a draw moved");
+        }
+        let (sa, sb, sc, sd) = (stands(a, 0.42), stands(b, 0.42), stands(c, 0.84), stands(d, 0.84));
+        let top = highest(a.kind);
+        if sa <= top - 1.0 {
+            assert_eq!(a, b, "a volcano of an ordinary size moved");
+            kept += 1;
+        } else {
+            assert!((sb - top).abs() < 1.0, "{:?} of {sa:.0} m stands {sb:.0} m", a.kind);
+            capped += 1;
+        }
+        assert!((sd - sb).abs() < 1.0, "{:?} stands {sb:.0} m under one sea and {sd:.0} m under another", a.kind);
+        converted += usize::from(sc > 3.0 * sd);
+    }
+    assert_eq!(ordinary.len(), high_limited.len());
+    assert!(kept >= 5 && capped >= 3 && converted >= 10, "the fixture reaches {kept} kept, {capped} capped, {converted} converted");
+    assert!((cartalith_terrain::height_limit_m(Shield, 6900.0) - 10_200.0).abs() < 1.0, "a shield over Mauna Kea");
 }
