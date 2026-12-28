@@ -867,3 +867,8 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
     > - **Pack feature sprites at the map's edge draw over the plate frame** (S; an owner look call): `map_overlay.gd::_rebuild_feature_icons` draws each quad whole, so a mountain on the top row reaches onto the frame, where the baked path (switch off) stops at the raster. Clip that layer to the map's rect, or leave it (`cartalith-native/docs/evidence/refactor-r1.5-gui-small3-2026-12-28/README.md`).
     > - **The phone's CIVIL sheet at half height leaves its categories 108 dp** (S, owner picks a layout): on an 832 dp screen the half sheet is 325 dp, and above the categories stand the tool palette (104 dp, two rows; `app.gd::_sync_phone_tool_palette`, Ruling FL) and the Journeys door (52 dp; `dcc_shell.gd::_ensure_dom_rows`). `_ms3_probe` phone, 1080 x 2340 at 2.8125, stays red on its 120 dp floor. Options: (a) the Journeys door scrolls with the categories: their scroller 108 to 160 dp, sheet unchanged; (b) CIVIL's palette is one side-scrolling row (55 dp, as CARTO's): 157 dp, some tools off screen until swiped; (c) CIVIL's half sheet is 13 dp taller (325 to 338 dp): 121 dp, the map 13 dp smaller. `refactor-r1.5-gui-small2-2026-12-28/README.md`.
     > - From the 6T row and the probe row: `_ms3_probe`'s 120 dp floor, red on CIVIL at densities 2.625 and 2.8125 (now 171 and 160 dp).
+
+## 2026-12-28 (refactor, RR-2 dry run, branch `rr2-dry`)
+
+- **Closed** (no row had been filed; evidence `cartalith-native/docs/evidence/refactor-rr2-dry-2026-12-28/`):
+    > - **GT-func's list was one `#[func]` short:** `b67cbadeb` added `choose_new_world_rule` without its row in `_func_shape_list.txt`, so `run_probe.py func_shape` was red. Row added; the run without it is the mutant.

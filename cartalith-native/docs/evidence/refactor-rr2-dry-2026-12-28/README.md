@@ -1,0 +1,87 @@
+# RR-2, dry run of the GUI recording, 2026-12-28
+
+Branch `rr2-dry` from `a27f910a5`, worktree `C:/cw/emb`. Debug library built `-j 3`, sha256
+`897a98e319ec94070308dad2eb365441877fe37714143a6168ac93a6fec9b152`; project copy `C:/cw/rr2/copy` (own `config/name`,
+125 untracked `*.import` files, two imports); Godot 4.8-stable; this PC, other lanes running. All through the branch's own
+`tools/run_probe.py`, `frame_gate.py` unedited. **This is not the reference**: frames and logs stay in
+`C:/cw/rr2/{runA,runB}`, out of git. No frame was opened; everything below is from scripts over logs and pixels.
+
+## Result
+
+- **36 cells** (`cells.md`). Pass A ran all of them: **63 minutes of window time**, lock waits not counted. Pass B re-ran the
+  26 cells with frames or timed waits (about 54 minutes).
+- 33 cells green on pass A. Three printed a `FAIL`-class line: `func_shape` (stale list, mended), `regenflow_shots phone`
+  (below), `civilcensus` (not a fault: the gate reads `ok no SCRIPT ERROR ...` as a FAIL, both forms).
+- Check lines were the same in A and B for every cell run twice (`newworld_sync` compared line by line, the rest by the gate).
+- **As the tools stand the real recording cannot pass**: see "Must change first".
+
+## Where the time goes
+
+| probe | cells | seconds each | note |
+|---|---|---|---|
+| `regenflow` | 3 | 440 to 505 | too long: one run holds the window lock 8 minutes |
+| `regenflow_shots` | 2 | 425 to 660 | too long; the desktop cell repeats `regenflow desktop`'s form and legs, pressed by signal |
+| `viewerframe` | 1 | 120 | byte gate, equal in A and B |
+| `fgui2_walk` | 3 | 100 | saves a frame only when a window fails: none now |
+| every other | 27 | 1 to 80 | `newworld_sync` now takes 32 to 51 s (it was about 600 s on 2026-12-21) |
+
+Fixtures a cell needs, all committed and all reached by `run_probe.py` itself: `func_shape`
+(`resave_gate/populated_2026-12-21.ctl`), `ctxphone` (`reference_pack.zip`, laid beside the copy), `regenflow` and
+`regenflow_shots` (`--fixtures crates`). No new fixture is needed.
+
+## Red lines
+
+| cell | line | cause | done |
+|---|---|---|---|
+| `func_shape` | `unclassified #[func]: WorldGen.choose_new_world_rule` | **stale list**: `b67cbadeb` added the function, not its row | row added to `_func_shape_list.txt` (`exclude`: `&mut self`, 2 arguments). Green, 542 shape lines. Mutant: without the row (pass A) it is red |
+| `regenflow_shots phone` | `no row is pressable: the 3D view's card leaves no map beside the list` | **real fault**, row in `OUTSTANDING_WORK.md` | not mended. A scratch subclass printed `can_show=true`, 0 rows, then 134 after a second `_refresh_waiting` |
+| same | `a click puts a town down, and the list stays` | **this set-up** (2.8 scale): a candidate point lies on the map's floating button, which opens the LAYERS popup, and the popup takes every later tap. A first tap on a fresh map places a town at both scales | not mended |
+| same | `premise: another form` (twice) | **this set-up**: at density 2.8125, 1280 x 800 is 455 x 284 dp, still a phone | not mended |
+| same | `(320, 568) ... every place on the free map` (twice) | **this set-up**: 320 x 568 px is 114 x 202 dp there; the free map has a negative height | not mended |
+
+The same legs are green on `regenflow phone` (393 x 852). The six lines were identical in A and B. The known reds with rows
+(`_ap5`, `_plateframe`, the quadtree probe's legs H and K) are in probes that `PROBES` does not run.
+
+## Masks and INFO cells
+
+**Old masks: rebuild all of them.** With lane D's masks, A against B:
+- **fail** (gated cells): `exportdialog desktop` (422 px at x116..295 y580..826), `exportdialog tablet` (77 px at
+  y774..775), `factionhub phone` (165,582 px in `dock_faction_card`: two 129-row blocks differ, cause not found);
+- **cover nothing**: the three `fgui2_walk` masks (no frames now);
+- **missing**: `regenflow` and `regenflow_shots`, five cells that did not exist;
+- **far too wide**, so they gate little: `lmglyph` 73 and 96 % of the frame (from these two runs: 7 and 0 %),
+  `declutter phone` 16 % (1 %), `ctxphone` 15 % (1 %), `factionhub desktop` 14 % (1.5 %) and tablet 9 % (1.75 %).
+
+Trial masks from A and B (`masks_from_runs.py`) pass A against B on every frame; that is in-sample and proves only that
+the chain runs. **INFO cells cannot be decided from two runs** (`INFO_CELLS` needs 4 held-out runs). Expected from the
+sizes of the A-B differences: `regenflow_shots` both forms (25 and 15 % of the frame masked), `factionhub phone`,
+`llmpanel desktop` and `tablet`, `regenflow phone` likely INFO; `declutter phone` and `tablet`, `exportdialog phone`,
+`lmglyph`, `factionhub desktop`, `ctxphone` worth re-measuring for promotion.
+
+## Must change first
+
+Items 1 to 4 are in files the gate-repair lane holds (`frame_gate.py`, `run_probe.py`); nothing there was edited.
+
+1. **`frame_gate.py` compares `regenflow`'s saved projects byte for byte.** The probe writes ten `.ctl` files into
+   `--out`; they differ in every run, so all five `regenflow` cells fail. Compare only PNG, `.tsv`, `.txt` and `cards.json`
+   (equal in A and B), or compare a `.ctl` member by member.
+2. **`newworld_sync` would still gate nothing.** Take it out of `GATES_NOTHING`, and let `_VERDICT` accept a `[tag]`
+   prefix: its 133 `[newworld_sync]   OK` lines per form are not counted (only the RESULT line is).
+3. **`run_probe.py`, `regenflow_shots`:** pass `--legs ask,waiting,beside,center,fail,old,other,threed` (the legs that
+   take frames; this drops the four set-up lines of `form` and `small`), and drop its `desktop` form (saves 7 minutes a
+   pass). Splitting `regenflow` into leg groups would end the 8-minute hold of the lock.
+4. Small, same file: `classify` should read a line that begins `ok` as OK even when it names `SCRIPT ERROR`.
+5. Decide whether the 3D-row fault is mended before the recording; if not, its line is part of the reference.
+
+## For the real recording
+
+`commands.md` (order of commands), `record.sh` (one pass, every cell, a scratch folder per pass: `run_probe.py` empties
+`<scratch>/<cell>` before it takes the lock, so two passes must not share one), `masks_from_runs.py`. The gate-repair
+lane's `run_probe.py` also records the library's hash and refuses a library older than a source file, so build after the
+last checkout. About 65 minutes a pass; three full passes and a fourth for the leaking cells is about four hours of window
+time.
+
+## Not run
+
+No device; no Rust test (no Rust changed); `.gd`: only a probe's list changed. The trial masks were not judged on a third
+run. Whether `regenflow_shots phone` was ever green before was not looked up.
