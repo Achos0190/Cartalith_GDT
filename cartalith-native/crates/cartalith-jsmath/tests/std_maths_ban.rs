@@ -79,7 +79,7 @@ const ALLOWED: &[(&str, &[&str], &str)] = &[
     ("cartalith-godot/src/colour_import.rs", &["srgb_oetf"], "draw only: the colours of an imported picture"),
     ("cartalith-godot/src/print_gamut.rs", &["linear_rgb", "srgb_eotf", "linear_srgb_to_lab", "ciede2000"], "draw only: which colours a printer can reach"),
     ("cartalith-godot/src/print_sheet.rs", &["nice_floor", "ratio_text"], "draw only: the scale bar and the scale text of a printed sheet"),
-    ("cartalith-godot/src/export_raster.rs", &["file_model_scale", "jpeg_quality_factor"], "talk only: the expected size of an export file"),
+    ("cartalith-godot/src/export_raster_core.rs", &["file_model_scale", "jpeg_quality_factor"], "talk only: the expected size of an export file"),
     ("cartalith-godot/src/info_tile.rs", &["synthesize_info_tile"], "draw only: the slope colours of an information layer"),
     ("cartalith-godot/src/label_bridge.rs", &["handle_circles_scaled"], "draw only: where a selected label's handles are"),
     ("cartalith-godot/src/lod_sweep.rs", &["linearize", "lstar_lut"], "measurement only: the lightness of drawn tiles"),

@@ -941,7 +941,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("asset_store.rs", 515),
     ("asset_store_tests.rs", 327),
     // 664 + 243: R1.5 AK-1, the land digest (`field_digest`) and its tests: the atlas key follows the heights.
-    ("bake_bridge.rs", 907),
+    // 907 - 28: R2 T3-0, `human_bytes` to `export_raster_core.rs`, with its test.
+    ("bake_bridge.rs", 879),
     // 1900 + 1: FX-10d, the import of the maths helpers.
     ("bank_site.rs", 1901),
     // +7: R1.5 SW-1, a test asks for a seat on its own land and takes another seed, with the reasons.
@@ -982,7 +983,12 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 2603 + 4: R1.5, the softer relief (Ruling LC item 65), test-only: the note at a re-recorded row of the census.
     // 2607 + 4: R1.5, the softer relief mended, test-only: the note at the same row, whose look has steep snow's setting now.
     // +2: R1.5, the volcano and sea switch-on (2026-12-27): the note of the look census.
-    ("export_raster.rs", 2613),
+    // 2613 - 2313: R2 T3-0 (REFACTOR_PLAN.md), what needs no Godot stands in a file of its own, in place. Left: `AtlasFields` (its water call was T2-a's to
+    // change) with its test, and the test that reads this file's source.
+    ("export_raster.rs", 300),
+    // R2 T3-0: 423 more than fell there and in `bake_bridge.rs` (28): the tests of an export's own look, which the old count took for Godot's because one of
+    // them names `godot_api` in a string (that one stayed), and a module doc.
+    ("export_raster_core.rs", 2764),
     // + 16: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the export session.
     // 2128 + 1: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): its tests.
     ("export_session.rs", 2129),
@@ -1067,8 +1073,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 2: R1.5 test holes (2026-12-27), the `mod seam_wiring_civ_tests` lines.
     // 8851 - 51: R2 T1 and T1-b, `mod params`, `with_call_args` and `reference_grid_h` to the engine.
     // 8800 + 30: R2 T2-b, `compute_civilisation` as the wrapper that hands the pass its log hook. The pass goes to civ at T2-d; the wrapper stays (D-7).
-    // 8830 + 1: R2 T3-0, the `mod` line of `river_stroke_core.rs`.
-    ("lib.rs", 8831),
+    // 8830 + 2: R2 T3-0, the `mod` lines of `river_stroke_core.rs` and `export_raster_core.rs`.
+    ("lib.rs", 8832),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),

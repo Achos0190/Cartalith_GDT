@@ -131,6 +131,7 @@ mod rock_detail_bridge;
 mod erode_bridge;
 mod export_options;
 mod export_raster;
+mod export_raster_core;
 mod export_session;
 mod export_stream;
 /// The print sheet PDF (Ruling JV): page layout around the export's JPEG.

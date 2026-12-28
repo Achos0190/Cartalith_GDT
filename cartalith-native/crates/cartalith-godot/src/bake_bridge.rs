@@ -63,6 +63,8 @@ use std::path::PathBuf;
 use cartalith_engine::bake::{FinalizeLock, Mutation};
 use cartalith_io::AtlasStore;
 
+pub use crate::export_raster_core::human_bytes;
+
 /// The reference's `_lodTile` default (reference line 10656).
 pub const DEFAULT_TILE_SIZE: usize = 1024;
 
@@ -307,25 +309,6 @@ pub fn atlas_status(state: &BakeState, world_key: &str) -> AtlasStatus {
         )
     };
     AtlasStatus { chunks: n, bytes, deepest_level: deepest, text }
-}
-
-/// Byte count for a status line — binary units, one decimal above KiB, which
-/// is what `dcc_shell.gd`'s other size readouts already use.
-pub fn human_bytes(b: u64) -> String {
-    // 1024: binary units (1 KiB = 2^10 bytes), matching `dcc_shell.gd`'s size readouts.
-    const K: f64 = 1024.0;
-    let b = b as f64;
-    if b < K {
-        return format!("{} B", b as u64);
-    }
-    for (i, unit) in ["KiB", "MiB", "GiB", "TiB"].iter().enumerate() {
-        let scale = K.powi(i as i32 + 1);
-        // `i == 3` is TiB, the last unit: anything larger still prints in TiB.
-        if b < scale * K || i == 3 {
-            return format!("{:.1} {unit}", b / scale);
-        }
-    }
-    unreachable!("the TiB arm returns")
 }
 
 /// What a bake would cost, shown *before* the user commits.
@@ -650,17 +633,6 @@ mod tests {
         // being folded into one of the three this build knows.
         assert_ne!(key(Some("sculpt")), key(Some(ORIGIN_GENERATED)));
         assert_eq!(origin_for_key(Some("sculpt")), "sculpt");
-    }
-
-    /// Protects: `human_bytes` unit boundaries (B, KiB, MiB, GiB) and its one-
-    /// decimal format.
-    #[test]
-    fn human_bytes_reads_like_a_status_line() {
-        assert_eq!(human_bytes(0), "0 B");
-        assert_eq!(human_bytes(999), "999 B");
-        assert_eq!(human_bytes(1024), "1.0 KiB");
-        assert_eq!(human_bytes(1024 * 1024), "1.0 MiB");
-        assert_eq!(human_bytes(3 * 1024 * 1024 * 1024), "3.0 GiB");
     }
 
     /// Protects: `bake_estimate` tile counts matching the reference (85, 341,

@@ -1,0 +1,2764 @@
+//! The half of the export raster that names no Godot type: the widths and the memory and file-size figures an export is
+//! judged by, the rivers an export draws ([`export_river_inputs`], [`with_export_rivers`]), one finished crop
+//! ([`bake_crop`]), and the files themselves ([`encode_picture_png`], [`write_tiles`]).
+//!
+//! Cut out of `export_raster.rs` by R2 T3-0 (`REFACTOR_PLAN.md`) so that T3-d can move this file whole to
+//! `cartalith-render`. The `#[func]`s, what they read from the session and the refusals they answer with stay there;
+//! the band export itself is `export_stream.rs` and `render::bake_export_band`. The colour space of every file is
+//! told in `export_raster.rs`'s module doc.
+//!
+//! **Must never** read the session: every look, every river and every figure comes in as an argument.
+
+use std::path::Path;
+
+use cartalith_io::{TileManifestOpts, build_tile_manifest, manifest_json};
+
+use crate::export_stream;
+use crate::render::{self, BakeFields, ExportRivers, RasterRect, RenderCtx, TerrainAppearance};
+use crate::river_stroke;
+
+/// `bakeRes`' own three options in its own order, plus the two
+/// `LARGE_ITEM_RULINGS.md` ruling 15 un-shelved. Anything else is refused
+/// rather than silently rounded — a 3000 px export is not a resolution this
+/// system offers, and quietly giving the user 2048 is worse than saying no.
+///
+/// # 16 384 and 32 768 are real, measured, and gated
+///
+/// Added 2026-09-06 under ruling 15 (un-shelve) and ruling 26 (PNG, RGB, one
+/// flat raster). Both run to completion on the monolithic path — this is a
+/// measurement, not an expectation. Three worlds each, `2048 × 1311` grid,
+/// `_exportbig_probe.gd`, peak resident measured by the host rather than by
+/// the process:
+///
+/// | width | file, median of 3 | wall | peak resident |
+/// |---|---|---|---|
+/// | 8 192 | 28.1 MB | 3.9 s | 1 377 MB |
+/// | 16 384 | 80.4 MB | 15.7 s | 4 041 – 4 169 MB |
+/// | 32 768 | 213.9 MB | 69.2 s | 15 187 – 15 349 MB |
+///
+/// **32 768 therefore needs roughly 15 GB free and 16 384 roughly 3.5 GB**,
+/// over and above the ~765 MB the process already holds for a world at that
+/// grid. That is why every export below goes through [`refuse_unaffordable`]
+/// first: `Vec` allocation failure **aborts** the process rather than
+/// returning an error, so a size the device cannot hold has to be refused
+/// before it is attempted. That is this function's monolithic path;
+/// [`WorldGen::export_image`] renders the same widths through E1's band plan
+/// and E2's streaming writer (`EXPORT_SCOPE.md` §7), whose peak is one band's
+/// and is capped at what an [`UNGATED_MAX_WIDTH`] export holds.
+///
+/// Both new widths reach [`WorldGen::export_heightmap_png`] too, which is the
+/// other consumer of this array; it is gated on its own, much smaller,
+/// [`HEIGHTMAP_PEAK_BYTES_PER_PIXEL`].
+pub(crate) const BAKE_WIDTHS: [i64; 5] = [2048, 4096, 8192, 16384, 32768];
+
+/// The largest width that shipped before ruling 15, and the last one this file
+/// will run on a platform that reports **no** memory budget at all (Godot's
+/// `OS.get_memory_info()` returns `-1` for entries a platform will not give —
+/// `menus.gd::_refresh_working_set_row` carries the same caveat for
+/// `physical`).
+///
+/// **Read the name narrowly: this bounds the no-budget arm ONLY.** When the
+/// platform *does* report `available`, [`refuse_unaffordable`] gates **every**
+/// width, the three that shipped before ruling 15 included. **That is a
+/// behaviour change to a previously unconditional path and it is deliberate** —
+/// an 8192 export on a device with 2 GB free aborts the process today, taking
+/// the editor and any unsaved world with it, and a refusal the user can act on
+/// is strictly better than that. It matters most on Android, where `available`
+/// is small and real.
+///
+/// **The gate errs toward refusing**, because [`PEAK_BYTES_PER_PIXEL`] is a
+/// documented upper bound (23) above the measured slope (21.7 B/px), so a
+/// budget is over-stated by roughly 6%. On a device close to its limit that can
+/// refuse an export which would in fact have fitted. **That is the direction to
+/// err in** — the alternative failure is a process abort — but it is a real
+/// cost and not a rounding detail.
+pub(crate) const UNGATED_MAX_WIDTH: i64 = 8192;
+
+/// `bakeTiled`'s `TS` (reference line 11982).
+pub(crate) const TILE_SIZE: usize = 1024;
+
+/// Bytes per output pixel the colour-raster export holds at its peak.
+///
+/// **Corrected 2026-09-06 from `3 + 12` (15), which was too low by half.** The
+/// old figure counted [`render::apply_local_contrast`]'s luma plus *one* buffer
+/// per blur; `cartalith_terrain::blur_once` allocates **two** — `b` for `box_h`'s output
+/// and `out` for `box_v`'s, both live until it returns — and
+/// `apply_local_contrast` runs two of them inside one `rayon::join`, which may
+/// execute them concurrently. So the true worst case is 3 (the RGB8 raster) +
+/// 4 (`luma`) + 16 (two blurs × two `f32` buffers) = 23. `box_v`'s own scratch
+/// is not in the sum: it is one band of rows, whatever the raster's height
+/// (`cartalith_terrain::box_v`; 2 MiB at 8192 wide).
+///
+/// **Measured independently rather than asserted against itself.** Peak
+/// resident set, polled by the host across single-export runs of
+/// `_exportbig_probe.gd` on a `2048 × 1311` world, gives an incremental slope
+/// of **21.7 B/px** over both large intervals — `(4169 − 1377) MB ÷ 128.9 MP =
+/// 21.66` for 8K→16K and `(15349 − 4169) MB ÷ 515.5 MP = 21.69` for 16K→32K.
+/// Below 23 because a working set undercounts freed-but-unfaulted pages and
+/// because `rayon::join` need not overlap the two blurs; 23 is the bound the
+/// gate has to budget against, and an estimate that can be exceeded is worse
+/// than none.
+///
+/// **Re-measured 2026-10-12, after ET-C2's 1 B/px water weight**, same method
+/// (`_exportbig_probe.gd`, now with `--water-stack`; release DLL; the Godot
+/// child process's `PeakWorkingSet64`): 8K 1 625-1 626 MiB and 16K 4 411 MiB
+/// with the water stack, 1 625-1 626 and 4 411-4 453 MiB without, so the
+/// weight adds nothing measurable (it is built after local contrast's blurs
+/// return, `render::bake_and_finish`). The 8K->16K slope came out 22.7-23.0
+/// B/px that day: at this bound, not over it. 32K was not re-run.
+///
+/// The PNG encode is **not** an additional peak: `image` 0.25.10's PNG encoder
+/// passes an `Rgb8` buffer through untouched (`codecs/png.rs`'s `L8 | La8 |
+/// Rgb8 | Rgba8 => self.encode_inner(buf, …)` arm), so at encode time the
+/// process holds the raster plus the output — at most ~4.2 B/px, well under 23.
+pub(crate) const PEAK_BYTES_PER_PIXEL: u64 = 3 + 4 + 16;
+
+/// The same figure for [`WorldGen::export_heightmap_png`], which is a
+/// completely different shape: no local-contrast pass, one `u16` buffer.
+///
+/// 2 for `gray`, plus 2 for the copy `image` makes of it. The copy is not an
+/// assumption — the 16-bit arm of the same `codecs/png.rs` match says so in
+/// its own comment (*"create a temporary buffer for big endian reordering"*)
+/// and builds a full-length `reordered` `Vec<u8>` on any little-endian target.
+///
+/// Measured slope, same harness: `(3019 − 690) MB ÷ 644.4 MP` = **3.6 B/px**
+/// between the 8K and 32K heightmap runs, against this bound of 4.
+pub(crate) const HEIGHTMAP_PEAK_BYTES_PER_PIXEL: u64 = 2 + 2;
+
+/// Ruling 26's *"we should just inform the user of the expected file size"*,
+/// as a three-constant power law fitted to **measured exports of this renderer**
+/// rather than to a textbook PNG figure -- which the ruling explicitly warns
+/// against.
+///
+/// bytes per written pixel = [`FILE_BYTES_PER_PX`] x `(w / 2048)^-`[`FILE_BYTES_WIDTH_DECAY`]
+/// x `(gw / 2048)^`[`FILE_BYTES_GRID_EXPONENT`], where `w` is the written file's width
+/// (map plus plate frame) and `gw` the grid's.
+///
+/// # What was measured, and what the first model missed
+///
+/// The first model (2026-09-06, a power law in `w / gw`, "the information in the picture is bounded
+/// by the grid, interpolation compresses for free") was fitted at one grid width, 2048, on an
+/// earlier renderer. Re-measured 2026-12-20 on this one
+/// (`_exportestimate_probe.gd`, written file against `export_image_estimate`, three worlds, seeds
+/// 20260906 / 7 / 991733, grids 384 x 288, 1024 x 656 and 2048 x 1311, default look with the plate
+/// frame; table and logs in `evidence/export-estimate-2026-12-20/README.md`): the written size
+/// barely depends on the grid. A 2048 px export is 3.0 - 3.5 MB on a 384-cell grid and 3.1 - 3.5 MB
+/// on a 2048-cell one; at 4096 px 11.1 - 13.6 MB against 10.9 - 12.6 MB. What the picture holds
+/// at the export's own pixel scale (the renderer's per-pixel terrain detail, hillshade and
+/// grain) is the larger part of the bytes, not what the grid holds, so the old
+/// `w / gw` variable made a 384-cell grid's 2048 px file 2x too small, and it had also drifted at
+/// 2048 cells (the old table's 8192 px file was 28.1 MB; today's is 39 - 48 MB). **Which part of the
+/// renderer carries the detail was not isolated by ablation**: the claim is the measured
+/// independence, not the mechanism.
+///
+/// Per pixel the cost still falls with width (a wider export spends more of its pixels
+/// on smooth interpolation between the same detail) and, a little, with a smaller grid (0.89
+/// B/px at 384 cells against 1.11 at 2048 for the seed 20260906 world at 2048 px). Least
+/// squares on `ln` of every written file (29 PNGs, 6 more with the frame off) gives 1.1374,
+/// 0.1620 and 0.1055, rounded here to 1.137, 0.162 and 0.11. Residuals (model over file):
+/// **-17.8 % .. +10.7 %** over the 29 framed PNGs, **-4.0 % .. +6.2 %** over the six unframed,
+/// inside the world-to-world spread (seed 7 is 10 - 20 % above the other two), which is the honest
+/// bar for a number labelled an estimate. `estimate_file_bytes_tracks_the_measured_exports` re-checks
+/// every row against the table in the test module.
+///
+/// **Not re-measured**: widths past 16 384 (one world, grids 384 and 2048) and grids past 2048;
+/// the model extrapolates there.
+const FILE_BYTES_PER_PX: f64 = 1.137;
+
+/// The exponent of [`FILE_BYTES_PER_PX`]'s width term -- see its doc for the measurements.
+const FILE_BYTES_WIDTH_DECAY: f64 = 0.162;
+
+/// The exponent of [`FILE_BYTES_PER_PX`]'s grid term: a coarser grid writes a little less per pixel.
+const FILE_BYTES_GRID_EXPONENT: f64 = 0.11;
+
+/// The width and grid width every term of the two file-size models is relative to (the app's own
+/// default grid, and the first rung of the export ladder).
+const FILE_MODEL_REF: f64 = 2048.0;
+
+/// `(w / 2048)^-decay x (gw / 2048)^grid_exp`, the width and grid terms both file-size models share.
+fn file_model_scale(w: usize, gw: usize, decay: f64, grid_exp: f64) -> f64 {
+    (w as f64 / FILE_MODEL_REF).powf(-decay) * (gw as f64 / FILE_MODEL_REF).powf(grid_exp)
+}
+
+/// The estimated size on disk of the finished PNG, from the model
+/// [`FILE_BYTES_PER_PX`] documents. `w x h` is the written file (map plus frame), `gw` the grid's width.
+///
+/// `0` for a degenerate input rather than a plausible-looking number, since
+/// the caller has already returned an empty `Dictionary` in that case.
+pub(crate) fn estimate_file_bytes(w: usize, h: usize, gw: usize) -> u64 {
+    if w == 0 || h == 0 || gw == 0 {
+        return 0;
+    }
+    ((w as f64) * (h as f64) * FILE_BYTES_PER_PX * file_model_scale(w, gw, FILE_BYTES_WIDTH_DECAY, FILE_BYTES_GRID_EXPONENT)) as u64
+}
+
+/// **The JPEG file-size model (E5)**, quality 90, in the same form as the PNG model
+/// ([`FILE_BYTES_PER_PX`]): bytes/px = this x `(w / 2048)^-`[`JPEG_Q90_WIDTH_DECAY`] x
+/// `(gw / 2048)^`[`JPEG_Q90_GRID_EXPONENT`] x [`jpeg_quality_factor`].
+///
+/// Refitted 2026-12-20 on the same 29 exports as the PNG model (same harness, written JPEG q90
+/// against the estimate; `evidence/export-estimate-2026-12-20/README.md`): 0.2006, 0.1187, 0.1003,
+/// rounded to 0.201, 0.119, 0.10. Residuals (model over file): **-20.5 % .. +16.7 %** over the 29
+/// framed files, **-2.1 % .. +17.7 %** over the six unframed. The model it replaces (a power law in
+/// `w / gw`, 0.224 and -0.521, fitted 2026-10-18 at 2048 cells) had noted a 2.5x miss on a 384 x 288
+/// grid and had drifted +/-45 % at 2048 cells with the renderer. **32K was not measured**: there the
+/// model extrapolates, and the estimate says so ([`jpeg_estimate_is_extrapolated`]).
+const JPEG_Q90_BYTES_PER_PX: f64 = 0.201;
+
+/// The exponent of [`JPEG_Q90_BYTES_PER_PX`]'s width term.
+const JPEG_Q90_WIDTH_DECAY: f64 = 0.119;
+
+/// The exponent of [`JPEG_Q90_BYTES_PER_PX`]'s grid term.
+const JPEG_Q90_GRID_EXPONENT: f64 = 0.10;
+
+/// **How a JPEG's size moves with quality**, relative to quality 90:
+/// `(quality, factor at 1× upsample, factor at 4× upsample)`, each the
+/// measured file at that quality over the measured file at 90 for seed
+/// 20260906 at 2048 px (1×) and 8192 px (4×), 2026-10-18,
+/// `_exportjpeg_probe.gd -- --widths 2048,8192 --qualities 10,30,...,100`.
+///
+/// The factor depends on the upsample, most at low quality (q10: 0.18 at 1×,
+/// 0.31 at 4×): an upsampled picture is smooth, so coarse quantisation saves
+/// less of it. So [`jpeg_quality_factor`] interpolates between the two
+/// columns in `log2(upsample)`, geometrically, and continues the line beyond
+/// 4×; between rows it interpolates geometrically in quality. Held-out check
+/// (measured the same day, not used to build the table): qualities 30 / 75 /
+/// 95 at 4096 and 16384 px land at **+2.8 / +3.1 / +2.7 %** and **−2.5 / −2.7
+/// / −3.1 %** of the measured files. Below quality 10 nothing was measured and
+/// the q10 factor is used, which **over**-estimates (a lower quality is never
+/// a larger file on this measurement).
+const JPEG_QUALITY_FACTORS: [(u8, f64, f64); 10] = [
+    (10, 0.18355, 0.30529),
+    (30, 0.30352, 0.39907),
+    (50, 0.39839, 0.47411),
+    (60, 0.45004, 0.51221),
+    (70, 0.53000, 0.57400),
+    (80, 0.66793, 0.68716),
+    (85, 0.78918, 0.79646),
+    (90, 1.0, 1.0),
+    (95, 1.50277, 1.53545),
+    (100, 4.00517, 4.65370),
+];
+
+/// The width range (over 2048) the JPEG model was measured over: 2048 to 16384 px.
+/// Outside it the estimate is an extrapolation.
+const JPEG_MEASURED_UPSAMPLE: std::ops::RangeInclusive<f64> = 1.0..=8.0;
+
+/// [`JPEG_QUALITY_FACTORS`] at `quality` and `upsample` (see its doc for the
+/// interpolation). Never panics: a quality past either end of the table takes
+/// that end's row, and an upsample below 1× takes the 1× column.
+fn jpeg_quality_factor(quality: u8, upsample: f64) -> f64 {
+    let t = upsample.max(1.0).log2() / 2.0;
+    let col = |r: &(u8, f64, f64)| ((1.0 - t) * r.1.ln() + t * r.2.ln()).exp();
+    let rows = &JPEG_QUALITY_FACTORS;
+    if quality <= rows[0].0 {
+        return col(&rows[0]);
+    }
+    for pair in rows.windows(2) {
+        let (a, b) = (&pair[0], &pair[1]);
+        if quality <= b.0 {
+            let s = (quality - a.0) as f64 / (b.0 - a.0) as f64;
+            return ((1.0 - s) * col(a).ln() + s * col(b).ln()).exp();
+        }
+    }
+    col(&rows[rows.len() - 1])
+}
+
+/// The estimated size on disk of a JPEG export at `quality`, from
+/// [`JPEG_Q90_BYTES_PER_PX`]'s power law times [`jpeg_quality_factor`] (whose
+/// "upsample" column variable is the width over 2048, the width it was
+/// measured at). `0` for a degenerate input, as [`estimate_file_bytes`] does.
+pub(crate) fn estimate_jpeg_file_bytes(w: usize, h: usize, gw: usize, quality: u8) -> u64 {
+    if w == 0 || h == 0 || gw == 0 {
+        return 0;
+    }
+    let per_px = JPEG_Q90_BYTES_PER_PX * file_model_scale(w, gw, JPEG_Q90_WIDTH_DECAY, JPEG_Q90_GRID_EXPONENT) * jpeg_quality_factor(quality, w as f64 / FILE_MODEL_REF);
+    ((w as f64) * (h as f64) * per_px) as u64
+}
+
+/// Whether a JPEG estimate at map width `w` lies outside the widths it was
+/// measured at ([`JPEG_MEASURED_UPSAMPLE`], 2048 to 16384 px) -- 32K, or
+/// below 2048 -- so the dialog can say "extrapolated" rather than present it
+/// like the measured rungs. The grid is no part of it: the size does not
+/// depend on the grid enough to matter (see [`FILE_BYTES_PER_PX`]).
+pub(crate) fn jpeg_estimate_is_extrapolated(w: usize) -> bool {
+    !JPEG_MEASURED_UPSAMPLE.contains(&(w as f64 / FILE_MODEL_REF))
+}
+
+/// What a world supplies for an export's rivers, one method per input and the
+/// look as an argument, so [`export_river_inputs`] -- the decision -- can run
+/// against a fake world in a unit test: `WorldGen` is a `GodotClass` and
+/// cannot be built outside Godot. `WorldGen`'s impl below is one delegation
+/// per method and decides nothing.
+pub(crate) trait ExportRiverSource {
+    /// The vector network an export draws ([`WorldGen::export_river_geometry`]).
+    fn network(&self) -> Option<std::sync::Arc<river_stroke::RiverGeometry>>;
+    /// RIM-4's fans under look `a` ([`WorldGen::export_river_fans`]).
+    fn fans_under(&self, a: &TerrainAppearance) -> Option<std::sync::Arc<river_stroke::RiverGeometry>>;
+    /// RIM-7's paint source under look `a` ([`WorldGen::river_paint_source`]).
+    fn paint_under(&self, a: &TerrainAppearance) -> Option<std::sync::Arc<crate::river_field::PaintSource>>;
+}
+
+/// The three river inputs of one export, as [`export_river_inputs`] decides
+/// them: `geom` is what `with_export_rivers` strokes or paints, `fans` the
+/// delta fans stroked before it, `paint` the painted-river source that
+/// replaces the stroke. All `None` is the export with no vector river.
+pub(crate) struct ExportRiverInputs {
+    pub geom: Option<std::sync::Arc<river_stroke::RiverGeometry>>,
+    pub fans: Option<std::sync::Arc<river_stroke::RiverGeometry>>,
+    pub paint: Option<std::sync::Arc<crate::river_field::PaintSource>>,
+}
+
+/// **The one decision every export makes about its rivers** (RIM-7, 2026-10-05;
+/// extracted so a test can pin it). The network is asked for only when the
+/// export draws rivers (`rivers`, its `content.rivers` option); the fans and
+/// the painted-river source are asked for only when there is a network (fans
+/// with no network are never drawn, a source is built from the network) and
+/// **always under `own`: the look the export renders with** (its style
+/// override, composed by `export_appearance`), **never the session's**. The
+/// gates behind both (`river_delta::fans_drawn`, `river_field::painted`) are a
+/// function of the look, so an export of a stroke look from a session that
+/// paints must stroke and the reverse; asking under the session's look moved
+/// no pixel of an export whose look equals the session's, which is why only a
+/// test with two different looks can see it.
+///
+/// Used by `export_render_with` (the whole and banded exports) and
+/// `export_snapshot_inputs` (the overlay session). It takes no session look, by
+/// construction: there is nothing here to mistake for `own`. Must never read
+/// the session's look, must never ask for fans or paint without a network.
+pub(crate) fn export_river_inputs(src: &impl ExportRiverSource, own: &TerrainAppearance, rivers: bool) -> ExportRiverInputs {
+    let geom = if rivers { src.network() } else { None };
+    let fans = if geom.is_some() { src.fans_under(own) } else { None };
+    let paint = if geom.is_some() { src.paint_under(own) } else { None };
+    ExportRiverInputs { geom, fans, paint }
+}
+
+/// **One `w x h` window of a virtual `out_w x out_h` export, finished** --
+/// what `WorldGen::export_snapshot_png` renders (extracted from its closure so
+/// a test can pin it): `bake_rect` over the window, the vector river painted
+/// in (`render::paint_vector_rivers_weighted`), the colour grade and ET-C2's
+/// adjustment stacks (one `render::finish_rgb` pass), and **last the
+/// painted river's floodplain tint and bank line** (`render::RiverPost::apply`,
+/// RIM-7), over the graded pixels as the screen draws them. A stroke look has
+/// no post stage (`paint_vector_rivers` returns none) and is untouched by it.
+///
+/// `size` is `(out_w, out_h)`, `at` the window's `(x0, y0)` and `window` its
+/// `(w, h)`, all in export pixels. No local contrast here: a crop has no
+/// whole-raster neighbourhood to measure it on (`export_snapshot_png`'s doc).
+/// `appearance` is the look the grade reads; it is the one `ctx` was built
+/// with. Must never skip the post stage for a source that has one (a bank
+/// line would silently vanish from every region snapshot) and must never
+/// apply it before the grade (the screen draws it after).
+pub(crate) fn bake_crop(ctx: &RenderCtx<'_>, bf: &BakeFields, rivers: ExportRivers<'_>, appearance: &TerrainAppearance, size: (usize, usize), at: (usize, usize), window: (usize, usize)) -> Vec<u8> {
+    let ((out_w, out_h), (x0, y0), (w, h)) = (size, at, window);
+    let mut px = render::bake_rect(ctx, bf, rivers.save_flag, out_w, out_h, x0, y0, w, h);
+    // ET-C2: this window's water weight -- the bake's own water decision and
+    // the painted river's coverage, as `render::bake_and_finish` builds it --
+    // so a crop adjusts exactly the pixels the whole export does.
+    let mut water = render::bake_water_weight(appearance, ctx, bf, out_w, out_h, x0, y0, w, h);
+    let post = rivers.vector.map(|v| render::paint_vector_rivers_weighted(ctx, bf, v, &mut px, out_w, out_h, x0, y0, w, h, &mut water));
+    // The grade's field influence, taken per **grid cell** and then
+    // sampled over this crop's window. `build_grade_influence(ctx, w,
+    // h)` would spread the whole world across the crop -- it resamples
+    // as though `w × h` covered the map -- so the per-cell map is
+    // asked for at `(gw, gh)`, where that function returns it
+    // untouched, and the window arithmetic is done here where the
+    // window is known.
+    let cell = render::build_grade_influence(ctx, ctx.gw, ctx.gh);
+    let inf = if cell.is_empty() {
+        cell
+    } else {
+        let (sx, sy) = ((ctx.gw - 1) as f64 / (out_w.max(2) - 1) as f64, (ctx.gh - 1) as f64 / (out_h.max(2) - 1) as f64);
+        let mut out = vec![1f32; w * h];
+        for row in 0..h {
+            let gy = (((y0 + row) as f64 * sy).round() as usize).min(ctx.gh - 1);
+            for col in 0..w {
+                let gx = (((x0 + col) as f64 * sx).round() as usize).min(ctx.gw - 1);
+                out[row * w + col] = cell[gy * ctx.gw + gx];
+            }
+        }
+        out
+    };
+    // `apply_color_grade` exactly (no local contrast, the working space)
+    // plus ET-C2's adjustment stacks, which that single-stage helper does not
+    // carry; with no stack `adjust_layers` is `None` and this is the same call.
+    render::finish_rgb(&mut px, None::<fn(usize) -> f64>, Some((appearance, &inf)), render::adjust_layers(appearance, &water), render::ColorSpace::Srgb);
+    // RIM-7: the painted river's floodplain and bank line, over the
+    // graded crop as the screen draws them (nothing for a stroke).
+    if let Some(p) = post {
+        p.apply(ctx, bf, &mut px);
+    }
+    px
+}
+
+/// **RV-5: hand `run` the [`ExportRivers`] for a world** -- `geom` rasterized
+/// per export rectangle by `river_stroke::rasterize` (the deep-zoom tiles'
+/// own rasterizer; since 2026-10-18 placed by the WHOLE export image's
+/// `RasterMap::tile(0, 0, ..)` and the rectangle's integer pixel origin --
+/// `river_stroke::rasterize_with_at` -- so a band or a crop draws exactly the
+/// river pixels the whole image draws there), and `save_flag` as it is. A closure rather
+/// than a returned value because [`render::VectorRivers`] borrows the
+/// rasterizing closure, which has to live somewhere for the call.
+///
+/// Used by every export here and by the overlay session's snapshot
+/// (`export_session.rs`), so there is one way an export gets its rivers.
+///
+/// **RIM-7**: `fans` are RIM-4's delta fans for the export's look
+/// ([`WorldGen::export_river_fans`]), stroked before the network
+/// (`river_stroke::rasterize_with`); `None` is the pre-RIM-7 export exactly,
+/// and fans with no network are never drawn.
+///
+/// **RIM-7, the painted river** (2026-10-05): with `paint` (a look that paints
+/// its rivers, [`WorldGen::river_paint_source`] -- built from this `geom` and
+/// these `fans` under the export's own look) every rectangle PAINTS the river
+/// by the screen's law instead (`river_field::PaintSource::raster_at` at the
+/// export's resolution, placed exactly as the stroke is), and the floodplain tint and bank line it carries are drawn
+/// over the finished rectangle (`render::RiverPost::apply`). So an export
+/// matches the deep-zoom tile at the same scale, which paints with the same
+/// source. `paint` is ignored without a network.
+pub(crate) fn with_export_rivers<T>(
+    geom: Option<&river_stroke::RiverGeometry>,
+    fans: Option<&river_stroke::RiverGeometry>,
+    paint: Option<&crate::river_field::PaintSource>,
+    save_flag: Option<&[u8]>,
+    run: impl FnOnce(ExportRivers<'_>) -> T,
+) -> T {
+    match geom {
+        Some(g) => {
+            let raster = move |a: &TerrainAppearance, r: RasterRect| {
+                // The WHOLE image's map (origin 0, as the monolithic export
+                // places it) plus the rectangle's integer pixel origin, never
+                // a rectangle-relative map: a band placed by its own `f32`
+                // offset rounds every river position differently from the
+                // whole image, which put 9 341 river-edge pixels of the 16K
+                // banded export one level off the monolithic one
+                // (2026-10-18, `_exportoptions_probe.gd` check 4;
+                // `band_identity_tests` below). `bake_steps` built `bx` as
+                // `x0 * cx`, so the division recovers the integer `x0` to
+                // well under half a pixel at any export width.
+                let map = river_stroke::RasterMap::tile(0.0, 0.0, r.cx, r.cy);
+                let origin = |b: f64, c: f64| if c > 0.0 && b > 0.0 { (b / c).round() as usize } else { 0 };
+                let at = (origin(r.bx, r.cx), origin(r.by, r.cy));
+                // Ruling EQ item 4: "An export uses its own size as its window." The whole image is the map at
+                // 1 / cx pixels a cell, so its own contain fit is that density: an export of the whole map is its own
+                // opening view (the target share), whatever its resolution, and never reads the screen's window.
+                let law = Some(((1.0 / r.cx.max(r.cy)) as f32, river_stroke::scale().1));
+                match paint {
+                    Some(p) => p.raster_at_law(map, at, r.w, r.h, law),
+                    None => {
+                        let _law = river_stroke::ScaleGuard::hold(law);
+                        river_stroke::rasterize_with_at(g, fans, a, r.w, r.h, map, at)
+                    }
+                }
+            };
+            run(ExportRivers { vector: Some(&raster), save_flag })
+        }
+        None => run(ExportRivers { vector: None, save_flag }),
+    }
+}
+
+/// Write one file, creating its parent directory. `FileAccess` is not used
+/// deliberately: these paths are real OS paths outside the project tree
+/// (`DccSettings.storage_root`), the bytes are already in Rust, and routing
+/// 214 MB back through a `PackedByteArray` to hand to GDScript would double
+/// the peak for nothing. (214 MB is the measured 32K PNG; it was 129 MB when
+/// this was written and 8192 was the ceiling.)
+pub(crate) fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    if let Some(dir) = path.parent()
+        && !dir.as_os_str().is_empty()
+    {
+        std::fs::create_dir_all(dir).map_err(|e| format!("could not create {}: {e}", dir.display()))?;
+    }
+    cartalith_io::write_atomic(path, bytes).map_err(|e| format!("could not write {}: {e}", path.display()))
+}
+
+/// **Every picture PNG this module writes goes through here** (ET-E1,
+/// `LARGE_ITEM_RULINGS.md` Ruling CB item 1): `rgb` (`w x h` RGB8, already
+/// encoded in `space`) as a PNG labelled for `space` --
+/// one `sRGB` chunk for [`render::ColorSpace::Srgb`], an embedded Display P3
+/// profile for [`render::ColorSpace::DisplayP3`]
+/// (`export_stream::png_colour`, the same mapping the streaming writer's
+/// label follows). Used by `export_raster_png` (single file and tiles),
+/// `export_snapshot_png` and `export_layer_previews`. The heightmap and the
+/// channel atlas do not come here: they are data and stay untagged. Must
+/// never label pixels with a space they were not encoded in.
+pub(crate) fn encode_picture_png(w: usize, h: usize, rgb: Vec<u8>, space: render::ColorSpace) -> Result<Vec<u8>, String> {
+    let colour = export_stream::png_colour(space)?;
+    cartalith_assets::raster::encode_png_rgb8(w as u32, h as u32, rgb, colour).map_err(|e| format!("PNG encode failed: {e}"))
+}
+
+/// Slice one finished raster into `TILE_SIZE` tiles and write them, plus the
+/// manifest. Takes the raster by `&mut` and drops it before encoding starts
+/// is *not* possible (tiles are cut from it), so peak is the raster plus one
+/// tile's PNG — still far below the single-file path's raster-plus-full-PNG.
+///
+/// `space` is the colour space `rgb` is encoded in; every tile carries its
+/// label ([`encode_picture_png`], ET-E1), the same as the single-file
+/// layout's, so a tiled export's tiles agree with each other and with the
+/// untiled file.
+pub(crate) fn write_tiles(dir: &Path, rgb: &mut [u8], w: usize, h: usize, seed: i32, world: bool, space: render::ColorSpace) -> Result<(Vec<String>, u64), String> {
+    let cols = w.div_ceil(TILE_SIZE);
+    let rows = h.div_ceil(TILE_SIZE);
+    let mut names = Vec::with_capacity(cols * rows + 1);
+    let mut written = 0u64;
+    for r in 0..rows {
+        for c in 0..cols {
+            let tw = TILE_SIZE.min(w - c * TILE_SIZE);
+            let th = TILE_SIZE.min(h - r * TILE_SIZE);
+            let mut tile = vec![0u8; tw * th * 3];
+            for ty in 0..th {
+                let src = ((r * TILE_SIZE + ty) * w + c * TILE_SIZE) * 3;
+                tile[ty * tw * 3..(ty + 1) * tw * 3].copy_from_slice(&rgb[src..src + tw * 3]);
+            }
+            let png = encode_picture_png(tw, th, tile, space).map_err(|e| format!("tile {r}_{c}: {e}"))?;
+            let p = dir.join(format!("tile_{r}_{c}.png"));
+            write_file(&p, &png)?;
+            written += png.len() as u64;
+            names.push(p.display().to_string());
+        }
+    }
+    // The reference's own `buildTileManifest({cols,rows,tileSize,width,
+    // height,seed,world})`, through the same port the region export uses --
+    // `tile_{row}_{col}.png` without the `tiles/` prefix, since here the
+    // directory the caller named *is* the tile directory.
+    let opts = TileManifestOpts {
+        cols,
+        rows,
+        tile_size: TILE_SIZE,
+        tile_w: TILE_SIZE.min(w),
+        tile_h: TILE_SIZE.min(h),
+        width: w,
+        height: h,
+        seed,
+        world,
+        bounds: None,
+        height_encoding: String::new(),
+        compression: String::new(),
+        version: cartalith_engine::APP_VERSION.to_string(),
+    };
+    let m = build_tile_manifest(&opts, Some(&|r: usize, c: usize| format!("tile_{r}_{c}.png")));
+    let json = manifest_json(&m, Some(2));
+    let p = dir.join("index.json");
+    write_file(&p, json.as_bytes())?;
+    written += json.len() as u64;
+    names.push(p.display().to_string());
+    Ok((names, written))
+}
+
+/// Byte count for a status line — binary units, one decimal above KiB, which
+/// is what `dcc_shell.gd`'s other size readouts already use.
+pub fn human_bytes(b: u64) -> String {
+    // 1024: binary units (1 KiB = 2^10 bytes), matching `dcc_shell.gd`'s size readouts.
+    const K: f64 = 1024.0;
+    let b = b as f64;
+    if b < K {
+        return format!("{} B", b as u64);
+    }
+    for (i, unit) in ["KiB", "MiB", "GiB", "TiB"].iter().enumerate() {
+        let scale = K.powi(i as i32 + 1);
+        // `i == 3` is TiB, the last unit: anything larger still prints in TiB.
+        if b < scale * K || i == 3 {
+            return format!("{:.1} {unit}", b / scale);
+        }
+    }
+    unreachable!("the TiB arm returns")
+}
+
+/// Unit tests for the file-size model and the memory budgets, which are
+/// calibrated against measured exports rather than against themselves.
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The written files [`FILE_BYTES_PER_PX`]'s doc fits: `(gw, seed, written width, written height, PNG bytes,
+    /// JPEG q90 bytes)`, one row per world, default look with the plate frame, `_exportestimate_probe.gd` on
+    /// 2026-12-20 (grids 384 x 288, 1024 x 656, 2048 x 1311, world 1200 km; the width and height are the file's,
+    /// map plus frame). The 16 384 px rows are one world each, and the 32 768 px row (PNG only, grid 384) was
+    /// **not** in the fit: it is the held-out check. `None`: not measured (never a 0).
+    ///
+    /// **These are measurements, not model outputs** (`evidence/export-estimate-2026-12-20/README.md` has the
+    /// logs), which is what makes the tests below an independent check rather than the constants asserted against
+    /// themselves.
+    #[allow(clippy::type_complexity)]
+    const MEASURED: [(usize, u64, usize, usize, u64, Option<u64>); 30] = [
+        (384, 7, 2154, 1642, 3449146, Some(632504)),
+        (384, 991733, 2154, 1642, 2997977, Some(516214)),
+        (384, 20260906, 2154, 1642, 3138921, Some(563295)),
+        (384, 7, 4310, 3286, 13648134, Some(2475551)),
+        (384, 991733, 4310, 3286, 11070419, Some(1980185)),
+        (384, 20260906, 4310, 3286, 11618221, Some(2139696)),
+        (384, 7, 8620, 6572, 50586176, Some(9700749)),
+        (384, 991733, 8620, 6572, 39146619, Some(7905110)),
+        (384, 20260906, 8620, 6572, 41272152, Some(8343712)),
+        (384, 20260906, 17240, 13144, 146821458, Some(31412977)),
+        (384, 20260906, 34480, 26288, 532129603, None),
+        (1024, 7, 2106, 1370, 3415042, Some(678134)),
+        (1024, 991733, 2106, 1370, 2966244, Some(548346)),
+        (1024, 20260906, 2106, 1370, 3067370, Some(588603)),
+        (1024, 7, 4210, 2738, 12193919, Some(2111591)),
+        (1024, 991733, 4210, 2738, 10278337, Some(1737659)),
+        (1024, 20260906, 4210, 2738, 10387580, Some(1813219)),
+        (1024, 7, 8422, 5478, 47012903, Some(8612076)),
+        (1024, 991733, 8422, 5478, 37556286, Some(7215703)),
+        (1024, 20260906, 8422, 5478, 37317819, Some(7139759)),
+        (2048, 7, 2106, 1369, 3541044, Some(713771)),
+        (2048, 991733, 2106, 1369, 3122152, Some(577702)),
+        (2048, 20260906, 2106, 1369, 3210792, Some(618990)),
+        (2048, 7, 4210, 2736, 12558661, Some(2186455)),
+        (2048, 991733, 4210, 2736, 10867941, Some(1820164)),
+        (2048, 20260906, 4210, 2736, 10860855, Some(1883960)),
+        (2048, 7, 8422, 5474, 48468615, Some(8820165)),
+        (2048, 991733, 8422, 5474, 39931844, Some(7449522)),
+        (2048, 20260906, 8422, 5474, 39160987, Some(7323091)),
+        (2048, 20260906, 16842, 10946, 138430842, Some(28064706)),
+    ];
+
+    /// The same measurement with the plate frame off (`border_width_frac` 0): `(gw, width, height, PNG bytes, JPEG
+    /// q90 bytes)`, seed 20260906. The written file is the map alone, the case "framed and unframed alike" asks for.
+    const MEASURED_UNFRAMED: [(usize, usize, usize, u64, u64); 6] = [
+        (384, 2048, 1536, 2937835, 472119),
+        (384, 4096, 3072, 11078964, 1873654),
+        (1024, 2048, 1312, 2915451, 514921),
+        (1024, 4096, 2624, 9938316, 1639616),
+        (2048, 2048, 1311, 3020823, 542568),
+        (2048, 4096, 2622, 10276275, 1689172),
+    ];
+
+    /// Held-out JPEG qualities, never fitted: `(gw, written width, written height, quality, bytes)`, seed 20260906,
+    /// 2026-12-20, framed. (The quality table was built in 2026-10 at a 2048-cell grid; these check it still holds
+    /// on this renderer and on a small grid.)
+    const MEASURED_JPEG_HELD_OUT: [(usize, usize, usize, u8, u64); 8] = [
+        (384, 2154, 1642, 50, 250_676),
+        (384, 4310, 3286, 50, 888_876),
+        (2048, 2106, 1369, 50, 251_953),
+        (2048, 4210, 2736, 50, 750_754),
+        (384, 2154, 1642, 95, 830_745),
+        (384, 4310, 3286, 95, 3_218_146),
+        (2048, 2106, 1369, 95, 921_133),
+        (2048, 4210, 2736, 95, 2_863_980),
+    ];
+
+    /// The bar the owner set for the estimate (brief of 2026-12-20): within +-25 % of the written file on grids
+    /// 384, 1024 and 2048 at export widths 2048 and 4096, PNG and JPEG. Applied here to every written file.
+    const ESTIMATE_BAR: f64 = 0.25;
+
+    /// Protects: the PNG and JPEG q90 models against every measured file (`MEASURED`, `MEASURED_UNFRAMED`): each
+    /// within [`ESTIMATE_BAR`] (the fit's residuals are -20.5 % .. +17.7 %), on all three grids, framed and
+    /// unframed; the 32 768 px PNG, which the fit never saw, within 5 % (+2.0 %).
+    #[test]
+    fn the_estimates_track_every_measured_file() {
+        let mut worst: f64 = 0.0;
+        let mut check = |what: String, got: u64, measured: u64| {
+            let r = got as f64 / measured as f64 - 1.0;
+            worst = worst.max(r.abs());
+            assert!(r.abs() < ESTIMATE_BAR, "{what}: model {got} B vs written {measured} B, {:+.1} %", r * 100.0);
+        };
+        for (gw, seed, w, h, png, jpeg) in MEASURED {
+            if w == 34480 {
+                let r = estimate_file_bytes(w, h, gw) as f64 / png as f64 - 1.0;
+                assert!(r.abs() < 0.05, "held-out 32K PNG: {:+.1} %", r * 100.0);
+                continue;
+            }
+            check(format!("PNG grid {gw} seed {seed} {w}x{h}"), estimate_file_bytes(w, h, gw), png);
+            if let Some(j) = jpeg {
+                check(format!("JPEG grid {gw} seed {seed} {w}x{h}"), estimate_jpeg_file_bytes(w, h, gw, 90), j);
+            }
+        }
+        for (gw, w, h, png, jpeg) in MEASURED_UNFRAMED {
+            check(format!("unframed PNG grid {gw} {w}x{h}"), estimate_file_bytes(w, h, gw), png);
+            check(format!("unframed JPEG grid {gw} {w}x{h}"), estimate_jpeg_file_bytes(w, h, gw, 90), jpeg);
+        }
+        // Not vacuous: the table does carry files the model is several percent away from.
+        assert!(worst > 0.10, "the worst residual {worst:.3} is suspiciously small: is the table the model's own output?");
+    }
+
+    /// Protects: the JPEG quality table against files it was not built from -- q50 and q95, at 384 and 2048 cells,
+    /// at 2048 and 4096 px (`MEASURED_JPEG_HELD_OUT`), each within [`ESTIMATE_BAR`] (residuals -8.4 % .. +23.4 %).
+    #[test]
+    fn jpeg_quality_holds_on_held_out_files() {
+        for (gw, w, h, q, measured) in MEASURED_JPEG_HELD_OUT {
+            let r = estimate_jpeg_file_bytes(w, h, gw, q) as f64 / measured as f64 - 1.0;
+            assert!(r.abs() < ESTIMATE_BAR, "q{q} grid {gw} {w}x{h}: {:+.1} %", r * 100.0);
+        }
+    }
+
+    /// Protects: the JPEG model's shape -- size rises strictly with quality at
+    /// every measured width; below the table's lowest quality the estimate
+    /// is held at q10's (it over-estimates rather than inventing a smaller
+    /// number); the measured widths are not flagged as extrapolated and 32K and
+    /// 1K are; degenerate inputs give 0.
+    #[test]
+    fn the_jpeg_model_is_monotone_and_flags_what_it_did_not_measure() {
+        for w in [2048usize, 8192, 16384, 32768] {
+            let h = w * 1311 / 2048;
+            let mut prev = 0u64;
+            for q in (10u8..=100).step_by(5) {
+                let b = estimate_jpeg_file_bytes(w, h, 2048, q);
+                assert!(b > prev, "{w} px: q{q} is {b} bytes, not above the previous {prev}");
+                prev = b;
+            }
+            assert_eq!(estimate_jpeg_file_bytes(w, h, 2048, 1), estimate_jpeg_file_bytes(w, h, 2048, 10));
+        }
+        for w in [2048usize, 4096, 8192, 16384] {
+            assert!(!jpeg_estimate_is_extrapolated(w), "{w} was measured");
+        }
+        assert!(jpeg_estimate_is_extrapolated(32768), "32K JPEG was not measured");
+        assert!(jpeg_estimate_is_extrapolated(1024), "below 2048 was not measured");
+        assert_eq!(estimate_jpeg_file_bytes(0, 5244, 2048, 90), 0);
+        assert_eq!(estimate_jpeg_file_bytes(8192, 5244, 0, 90), 0);
+    }
+
+    /// The change detector the loose bar above cannot be: it pins the models' own output, so moving a constant by
+    /// 1 % turns this red. Both tests are needed -- this one alone would happily pass on a model that has drifted
+    /// away from reality together with its literals, and the one above alone survives a 1 % mutation.
+    /// Protects: the six model constants themselves, by pinning bytes-per-pixel at five (width, grid) points to
+    /// literals (tolerance 5e-4), PNG and JPEG q90.
+    #[test]
+    fn the_model_constants_are_pinned() {
+        let png = |w: usize, gw: usize| estimate_file_bytes(w, 1000, gw) as f64 / (w as f64 * 1000.0);
+        let jpg = |w: usize, gw: usize| estimate_jpeg_file_bytes(w, 1000, gw, 90) as f64 / (w as f64 * 1000.0);
+        for (w, gw, want_png, want_jpg) in [
+            (2048usize, 2048usize, 1.137_0f64, 0.201_0f64),
+            (4096, 2048, 1.016_2, 0.185_1),
+            (8192, 1024, 0.841_6, 0.159_0),
+            (16384, 384, 0.675_3, 0.132_7),
+            (32768, 2048, 0.725_6, 0.144_5),
+        ] {
+            assert!((png(w, gw) - want_png).abs() < 5e-4, "PNG {w} px on {gw} cells: {:.6} B/px, expected {want_png}", png(w, gw));
+            assert!((jpg(w, gw) - want_jpg).abs() < 5e-4, "JPEG {w} px on {gw} cells: {:.6} B/px, expected {want_jpg}", jpg(w, gw));
+        }
+    }
+
+    /// The grid term is the small one the measurement found (a coarser grid writes a little less per pixel), not
+    /// the old `w / gw` dependence that made a 384-cell export 2x too small.
+    /// Protects: that a 384-cell grid's file is within 20 % of a 2048-cell grid's at the same width (the measured
+    /// files differ by 5 - 15 %), and not larger.
+    #[test]
+    fn the_grid_barely_moves_the_estimate() {
+        for w in [2048usize, 4096, 8192] {
+            let small = estimate_file_bytes(w, 1000, 384) as f64;
+            let big = estimate_file_bytes(w, 1000, 2048) as f64;
+            assert!(small <= big && small > 0.8 * big, "{w} px: 384 cells {small}, 2048 cells {big}");
+        }
+    }
+
+    /// Protects: that a zero width, height or grid width gives an estimate of
+    /// zero, never a plausible-looking number.
+    #[test]
+    fn a_degenerate_estimate_is_zero_rather_than_a_plausible_number() {
+        assert_eq!(estimate_file_bytes(0, 5244, 2048), 0);
+        assert_eq!(estimate_file_bytes(8192, 0, 2048), 0);
+        assert_eq!(estimate_file_bytes(8192, 5244, 0), 0);
+    }
+
+    /// The peak constants against the **independently measured** marginal cost
+    /// -- `_exportbig_probe.gd`'s peak-resident slopes, which are 21.7 B/px for
+    /// the colour raster over both large intervals and 3.6 B/px for the
+    /// heightmap. A budget below the measurement would let an export be
+    /// attempted that cannot be served; a budget far above it would refuse
+    /// exports that fit.
+    /// Protects: that `PEAK_BYTES_PER_PIXEL` and `HEIGHTMAP_PEAK_BYTES_PER_PIXEL`
+    /// are at least the measured 21.7 and 3.6 B/px (so no unservable export is
+    /// attempted) without being far above them, and that the heightmap budget is
+    /// under a quarter of the colour one.
+    #[test]
+    fn the_peak_budgets_bracket_what_was_measured() {
+        assert!(
+            (21.7..=25.0).contains(&(PEAK_BYTES_PER_PIXEL as f64)),
+            "{PEAK_BYTES_PER_PIXEL} B/px must cover the measured 21.7 without wildly exceeding it"
+        );
+        assert!(
+            (3.6..=6.0).contains(&(HEIGHTMAP_PEAK_BYTES_PER_PIXEL as f64)),
+            "{HEIGHTMAP_PEAK_BYTES_PER_PIXEL} B/px must cover the measured 3.6"
+        );
+        // And the shapes really are different: a heightmap is one u16 buffer
+        // and no local-contrast pass, so budgeting them alike would refuse
+        // heightmap exports that fit comfortably.
+        assert!(HEIGHTMAP_PEAK_BYTES_PER_PIXEL * 4 < PEAK_BYTES_PER_PIXEL);
+    }
+
+    /// Every rung the shell will offer, and the two ruling 15 added. Asserted
+    /// as literals rather than against the array, so replacing the array with
+    /// anything else turns this red.
+    /// Protects: the five-rung `BAKE_WIDTHS` ladder and the `UNGATED_MAX_WIDTH`
+    /// ceiling, as literals, including that the ceiling is itself a rung.
+    #[test]
+    fn the_ladder_is_the_five_ruled_widths() {
+        assert_eq!(BAKE_WIDTHS, [2048, 4096, 8192, 16384, 32768]);
+        assert_eq!(UNGATED_MAX_WIDTH, 8192);
+        // The un-gated ceiling has to BE a rung, or the two branches of
+        // `refuse_unaffordable` disagree about where the shipped ladder ends.
+        assert!(BAKE_WIDTHS.contains(&UNGATED_MAX_WIDTH));
+        assert!(BAKE_WIDTHS.iter().filter(|&&w| w > UNGATED_MAX_WIDTH).count() == 2);
+    }
+
+    /// Protects: `human_bytes` unit boundaries (B, KiB, MiB, GiB) and its one-
+    /// decimal format.
+    #[test]
+    fn human_bytes_reads_like_a_status_line() {
+        assert_eq!(human_bytes(0), "0 B");
+        assert_eq!(human_bytes(999), "999 B");
+        assert_eq!(human_bytes(1024), "1.0 KiB");
+        assert_eq!(human_bytes(1024 * 1024), "1.0 MiB");
+        assert_eq!(human_bytes(3 * 1024 * 1024 * 1024), "3.0 GiB");
+    }
+}
+
+/// **RV-5: export pixels against screen pixels, at matched scale.**
+///
+/// The screen's base view (below the deep-zoom switch at x2.2) is two shaders
+/// over grid-resolution rasters, so it cannot be run here; its rule is
+/// transcribed instead, from the shader sources, into `screen`:
+///
+/// - the map: `map_shore.gdshader` over the `cell_color` texture -- a pixel
+///   whose four surrounding cell centres agree shows the nearest texel, one
+///   between the classes mixes the nearest land and nearest water texel by
+///   `shore_cover` (`0.5 + s / fwidth(s)`) of the bilinear shore field;
+/// - the rivers: RV-2's stroke at the screen's pixels per cell (coverage from
+///   the same mesh, through `river_px_width`), coloured by the river colour
+///   texture (`rasterize_colour_field` through `cell_color_river`), sampled
+///   linearly (`map_overlay.gd`'s material), its alpha times one minus the
+///   water's coverage (`river_under_water.gdshader`).
+///
+/// The export is `bake_rect` + `paint_vector_rivers` at the same pixels per
+/// cell. Both stop before the whole-raster finishing (local contrast, grade),
+/// which the two apply per pixel alike and which would only blur the
+/// comparison. A hand-built world: a sea with a wavy coast, a plateau, a
+/// closed wet bowl that pools an above-sea lake, and one river from the
+/// plateau into the sea.
+#[cfg(test)]
+mod rv5_parity_tests {
+    use crate::render::{self, BakeFields, RenderCtx, TerrainAppearance};
+    use crate::river_stroke::{self, DrawnRun, RasterMap, RiverGeometry};
+
+    pub(super) const GW: usize = 64;
+    pub(super) const GH: usize = 48;
+    pub(super) const SEA: f64 = 0.42;
+    pub(super) const KM: f64 = 600.0;
+    /// Pixels per cell: 2 is inside the base view's range (below the x2.2
+    /// deep-zoom switch), where the screen really is the two shaders
+    /// transcribed here.
+    pub(super) const K: usize = 2;
+
+    pub(super) struct World {
+        pub(super) field: Vec<f32>,
+        pub(super) temp: Vec<f32>,
+        pub(super) rain: Vec<f32>,
+        pub(super) flow: Vec<f32>,
+    }
+
+    pub(super) fn world() -> World {
+        let n = GW * GH;
+        let mut field = vec![0f32; n];
+        for y in 0..GH {
+            let coast = 14.0 + 4.0 * (y as f64 / 5.0).sin();
+            for x in 0..GW {
+                let (xf, yf) = (x as f64, y as f64);
+                let mut h = SEA + (0.02 * (xf - coast)).min(0.3);
+                let d = ((xf - 44.0).powi(2) + (yf - 16.0).powi(2)).sqrt() / 6.0;
+                if d < 1.0 {
+                    h -= 0.12 * (1.0 - d * d);
+                }
+                field[y * GW + x] = h as f32;
+            }
+        }
+        World { field, temp: vec![14.0; n], rain: vec![1.0; n], flow: vec![2.0; n] }
+    }
+
+    /// One river from the plateau into the sea, well clear of the lake.
+    pub(super) fn river() -> RiverGeometry {
+        let n = 61;
+        let pts: Vec<(f32, f32)> = (0..n)
+            .map(|k| {
+                let t = k as f32 / (n - 1) as f32;
+                (60.5 - 54.0 * t, 38.5 - 6.0 * t + 2.0 * (t * 9.0).sin())
+            })
+            .collect();
+        RiverGeometry {
+            runs: vec![DrawnRun {
+                pts,
+                widths: vec![1.4; n],
+                colors: vec![[0.22, 0.42, 0.86, 1.0]; n],
+                orders: vec![3; n],
+                discharge: vec![12.0; n],
+                pieces: vec![(0, n)],
+                reach: Vec::new(),
+                ranks: Vec::new(),
+                own_order: 3,
+                turbidity: Vec::new(),
+                detail: Vec::new(),
+            }],
+        }
+    }
+
+    /// One screen-side render of the RV-5 fixture: `px` is the per-pixel RGB
+    /// (0..=255) and `stroke` / `water` the selector inputs (screen stroke alpha
+    /// before the water hides it, and the water's coverage) read from the SCREEN
+    /// side, never from the compared values.
+    struct Out {
+        px: Vec<[f64; 3]>,
+        /// Screen stroke alpha before the water hides it, and the water's
+        /// coverage -- the selectors, taken from the screen side (the INPUTS
+        /// to what is compared, never the compared values).
+        stroke: Vec<f64>,
+        water: Vec<f64>,
+    }
+
+    pub(super) fn dims() -> (usize, usize) {
+        ((GW - 1) * K + 1, (GH - 1) * K + 1)
+    }
+
+    pub(super) fn setup<'a>(w: &'a World, a: &TerrainAppearance, lakes: &'a [u8]) -> RenderCtx<'a> {
+        RenderCtx::with_appearance(&w.field, &w.temp, &w.rain, Some(&w.flow), GW, GH, SEA, false, 55.0, 5.0, a.clone()).with_lakes(lakes).with_map_scale(KM)
+    }
+
+    /// The export at `K` pixels per cell: terrain, then the vector rivers.
+    /// `shore` false is the pre-RV-5 cell rule (the control).
+    fn export(w: &World, a: &TerrainAppearance, geom: Option<&RiverGeometry>, shore: bool) -> Vec<[f64; 3]> {
+        export_with_fans(w, a, geom, None, shore)
+    }
+
+    /// [`export`] with RIM-4's delta fans handed to `with_export_rivers` (RIM-7).
+    fn export_with_fans(w: &World, a: &TerrainAppearance, geom: Option<&RiverGeometry>, fans: Option<&RiverGeometry>, shore: bool) -> Vec<[f64; 3]> {
+        let wb = cartalith_civ::build_water_bodies(&w.field, GW, GH, SEA, false, Some(&w.rain));
+        let ctx = setup(w, a, &wb.classification);
+        let sf = if shore { render::shore_field_forced(&w.field, &wb.classification, &wb.fill_level, &w.rain, None, GW, GH, SEA, false) } else { Vec::new() };
+        let bf = BakeFields::new(&ctx).with_shore_field(&ctx, sf);
+        assert_eq!(bf.has_shore_field(), shore, "the shore field must attach exactly when asked, or the control is not a control");
+        let (ow, oh) = dims();
+        let px = super::with_export_rivers(geom, fans, None, None, |r| {
+            let mut px = render::bake_rect(&ctx, &bf, r.save_flag, ow, oh, 0, 0, ow, oh);
+            if let Some(v) = r.vector {
+                render::paint_vector_rivers(&ctx, &bf, v, &mut px, ow, oh, 0, 0, ow, oh);
+            }
+            px
+        });
+        px.chunks_exact(3).map(|c| [c[0] as f64, c[1] as f64, c[2] as f64]).collect()
+    }
+
+    /// The screen's base view at `K` pixels per cell (see the module doc).
+    fn screen(w: &World, a: &TerrainAppearance, geom: &RiverGeometry) -> Out {
+        let wb = cartalith_civ::build_water_bodies(&w.field, GW, GH, SEA, false, Some(&w.rain));
+        let ctx = setup(w, a, &wb.classification);
+        let sf = render::shore_field_forced(&w.field, &wb.classification, &wb.fill_level, &w.rain, None, GW, GH, SEA, false);
+        let q = |c: (f64, f64, f64)| [(c.0.clamp(0.0, 1.0) * 255.0).trunc(), (c.1.clamp(0.0, 1.0) * 255.0).trunc(), (c.2.clamp(0.0, 1.0) * 255.0).trunc()];
+        let tex: Vec<[f64; 3]> = (0..GW * GH).map(|i| q(render::cell_color(&ctx, i % GW, i / GW))).collect();
+        let field = river_stroke::rasterize_colour_field(geom, a, GW, GH);
+        let rtex: Vec<[f64; 3]> = (0..GW * GH).map(|i| q(render::cell_color_river(&ctx, i % GW, i / GW, field.at(i % GW, i / GW)))).collect();
+        // Coverage only: the preset's width seam, a white opaque ink.
+        let white = TerrainAppearance { river_ink: 1.0, river_ink_r: 255.0, river_ink_g: 255.0, river_ink_b: 255.0, river_opacity: 1.0, ..a.clone() };
+        let (ow, oh) = dims();
+        let s = 1.0 / K as f64;
+        let cover = river_stroke::rasterize(geom, &white, ow, oh, RasterMap::tile(0.0, 0.0, s, s));
+        let mut out = Out { px: Vec::with_capacity(ow * oh), stroke: Vec::new(), water: Vec::new() };
+        for py in 0..oh {
+            for pxx in 0..ow {
+                let (gx, gy) = (pxx as f64 * s, py as f64 * s);
+                let (x0, y0) = ((gx as usize).min(GW - 1), (gy as usize).min(GH - 1));
+                let (x1, y1) = ((x0 + 1).min(GW - 1), (y0 + 1).min(GH - 1));
+                let (tx, ty) = (gx - x0 as f64, gy - y0 as f64);
+                let c = [(x0, y0), (x1, y0), (x0, y1), (x1, y1)];
+                let v: Vec<f64> = c.iter().map(|&(x, y)| sf[y * GW + x] as f64).collect();
+                let wet: Vec<bool> = v.iter().map(|&x| x > 0.0).collect();
+                let d = [tx * tx + ty * ty, (tx - 1.0).powi(2) + ty * ty, tx * tx + (ty - 1.0).powi(2), (tx - 1.0).powi(2) + (ty - 1.0).powi(2)];
+                let nearest = |want: bool| -> Option<usize> {
+                    let mut b: Option<(f64, usize)> = None;
+                    for k in 0..4 {
+                        if wet[k] == want && b.is_none_or(|(bd, _)| d[k] <= bd) {
+                            b = Some((d[k], k));
+                        }
+                    }
+                    b.map(|(_, k)| k)
+                };
+                let ti = |k: usize| tex[c[k].1 * GW + c[k].0];
+                let (base, cov) = match (nearest(true), nearest(false)) {
+                    (Some(wk), Some(lk)) => {
+                        let sv = (v[0] * (1.0 - tx) + v[1] * tx) * (1.0 - ty) + (v[2] * (1.0 - tx) + v[3] * tx) * ty;
+                        let dx = ((1.0 - ty) * (v[1] - v[0]) + ty * (v[3] - v[2])) * s;
+                        let dy = ((1.0 - tx) * (v[2] - v[0]) + tx * (v[3] - v[1])) * s;
+                        let cov = (0.5 + sv / (dx.abs() + dy.abs()).max(1e-12)).clamp(0.0, 1.0);
+                        let (wc, lc) = (ti(wk), ti(lk));
+                        ([0, 1, 2].map(|j| lc[j] + (wc[j] - lc[j]) * cov), cov)
+                    }
+                    // One class: the nearest texel, whichever it is.
+                    _ => {
+                        let t = tex[(gy.round() as usize).min(GH - 1) * GW + (gx.round() as usize).min(GW - 1)];
+                        (t, if wet[0] { 1.0 } else { 0.0 })
+                    }
+                };
+                let al = cover.at(pxx, py).map_or(0.0, |p| p[3] as f64);
+                let rc: [f64; 3] = [0, 1, 2].map(|j| {
+                    let r = |x: usize, y: usize| rtex[y * GW + x][j];
+                    (r(x0, y0) * (1.0 - tx) + r(x1, y0) * tx) * (1.0 - ty) + (r(x0, y1) * (1.0 - tx) + r(x1, y1) * tx) * ty
+                });
+                let ea = al * (1.0 - cov);
+                out.px.push([0, 1, 2].map(|j| base[j] * (1.0 - ea) + rc[j] * ea));
+                out.stroke.push(al);
+                out.water.push(cov);
+            }
+        }
+        out
+    }
+
+    /// Mean absolute channel difference over the selected pixels.
+    fn mad(a: &[[f64; 3]], b: &[[f64; 3]], sel: &[usize]) -> f64 {
+        let s: f64 = sel.iter().map(|&i| (0..3).map(|j| (a[i][j] - b[i][j]).abs()).sum::<f64>() / 3.0).sum();
+        s / sel.len().max(1) as f64
+    }
+
+    /// The two presets: the shipped default look, and Antique Parchment with a
+    /// preset river treatment (ink, opacity, width) so the treatment itself is
+    /// in the comparison.
+    fn presets() -> Vec<(&'static str, TerrainAppearance)> {
+        let mut antique = TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE);
+        antique.river_ink = 0.6;
+        antique.river_ink_r = 70.0;
+        antique.river_ink_g = 60.0;
+        antique.river_ink_b = 40.0;
+        antique.river_opacity = 0.85;
+        antique.river_width = 1.5;
+        vec![("default", TerrainAppearance::ramp_off()), ("antique+ink", antique)]
+    }
+
+    /// The export's water coverage at every pixel of the `K` raster
+    /// (`BakeFields::water_cover`): where it puts each shoreline, whatever
+    /// colour it paints either side. `shore` false is the pre-RV-5 cell rule.
+    fn export_cover(w: &World, a: &TerrainAppearance, shore: bool) -> Vec<f64> {
+        let wb = cartalith_civ::build_water_bodies(&w.field, GW, GH, SEA, false, Some(&w.rain));
+        let ctx = setup(w, a, &wb.classification);
+        let sf = if shore { render::shore_field_forced(&w.field, &wb.classification, &wb.fill_level, &w.rain, None, GW, GH, SEA, false) } else { Vec::new() };
+        let bf = BakeFields::new(&ctx).with_shore_field(&ctx, sf);
+        let (ow, oh) = dims();
+        let s = 1.0 / K as f64;
+        (0..ow * oh).map(|i| bf.water_cover(&ctx, (i % ow) as f64 * s, (i / ow) as f64 * s, (s, s))).collect()
+    }
+
+    /// Protects: Ruling AZ at matched scale (`K` pixels per cell, the base
+    /// view's regime), on two presets:
+    ///
+    /// 1. **River centreline** -- the export's colour is the screen's, within
+    ///    [`CENTRE_BOUND`]; the pre-RV-5 export (no vector river at all, the
+    ///    control) must sit above twice that bound.
+    /// 2. **Shoreline position** -- on every pixel the screen draws between
+    ///    water and land, the export's water coverage is the screen's within
+    ///    [`COVER_BOUND`]; the pre-RV-5 cell rule must be further off.
+    /// 3. **Lake shore colour** -- the colour on the lake's shoreline band is
+    ///    the screen's within [`LAKE_SHORE_BOUND`], and the cell-rule control
+    ///    is further off. The SEA shore's colour is printed and not bounded:
+    ///    near a coast both the shallow-water and the beach colours change
+    ///    within a cell, the screen shows the nearest cell centre's colour
+    ///    where the export evaluates the material at the pixel itself (as a
+    ///    deep-zoom tile does), and that residual was the same before RV-5
+    ///    (measured below: RV-5 moves the coast's position, not its palette).
+    ///
+    /// Pixels on the plate frame are excluded (its neatlines are sharp edges
+    /// of their own, not this test's subject). Selection is by the SCREEN's
+    /// inputs (stroke coverage, water coverage), never by the compared values
+    /// (`MISTAKES.md`, "Measure an effect inside a subset of pixels").
+    #[test]
+    fn export_matches_the_screen_on_river_centrelines_and_shorelines() {
+        let w = world();
+        let wb = cartalith_civ::build_water_bodies(&w.field, GW, GH, SEA, false, Some(&w.rain));
+        let lake_cells = (0..GW * GH).filter(|&i| wb.classification[i] == 2 && f64::from(w.field[i]) > SEA).count();
+        assert!(lake_cells >= 20, "the fixture must pool an above-sea lake ({lake_cells} cells), or the lake shore is untested");
+        let g = river();
+        let (ow, _) = dims();
+        for (name, a) in presets() {
+            assert!(a.smooth_shores, "{name}: the look must draw smooth shores, or the shoreline comparison is the cell rule's");
+            let scr = screen(&w, &a, &g);
+            let exp = export(&w, &a, Some(&g), true);
+            let old = export(&w, &a, None, false);
+            let n = scr.px.len();
+            // Every pixel is map since the plate frame moved outside it (Ruling LA (a)).
+            let on_plate = |_: usize| true;
+            // The lake sits east of x = 30 cells, the sea coast west of it.
+            let east = |i: usize| (i % ow) as f64 / K as f64 > 30.0;
+            let centre: Vec<usize> = (0..n).filter(|&i| on_plate(i) && scr.stroke[i] >= 0.99 && scr.water[i] == 0.0).collect();
+            let shore: Vec<usize> = (0..n).filter(|&i| on_plate(i) && scr.water[i] > 0.0 && scr.water[i] < 1.0 && scr.stroke[i] == 0.0).collect();
+            let lake: Vec<usize> = shore.iter().copied().filter(|&i| east(i)).collect();
+            let sea: Vec<usize> = shore.iter().copied().filter(|&i| !east(i)).collect();
+            assert!(centre.len() >= 60 && lake.len() >= 30 && sea.len() >= 30, "{name}: too few pixels selected ({} / {} / {})", centre.len(), lake.len(), sea.len());
+
+            let (c_new, c_old) = (mad(&exp, &scr.px, &centre), mad(&old, &scr.px, &centre));
+            let (cov_new, cov_old) = (export_cover(&w, &a, true), export_cover(&w, &a, false));
+            let cov_err = |c: &[f64]| shore.iter().map(|&i| (c[i] - scr.water[i]).abs()).sum::<f64>() / shore.len() as f64;
+            let (k_new, k_old) = (cov_err(&cov_new), cov_err(&cov_old));
+            let (l_new, l_old) = (mad(&exp, &scr.px, &lake), mad(&old, &scr.px, &lake));
+            let (s_new, s_old) = (mad(&exp, &scr.px, &sea), mad(&old, &scr.px, &sea));
+            // Open water: every pixel whose four surrounding centres are water.
+            let open: Vec<usize> = (0..n).filter(|&i| on_plate(i) && scr.water[i] == 1.0 && scr.stroke[i] == 0.0).collect();
+            let o_new = mad(&exp, &scr.px, &open);
+            eprintln!(
+                "{name}: centreline {} px {c_new:.2} (pre-RV-5 {c_old:.2}) | shore coverage {} px {k_new:.3} (pre-RV-5 {k_old:.3}) | lake-shore colour {} px {l_new:.2} (pre-RV-5 {l_old:.2}) | sea-shore colour {} px {s_new:.2} (pre-RV-5 {s_old:.2}) | open water {} px {o_new:.2}",
+                centre.len(), shore.len(), lake.len(), sea.len(), open.len()
+            );
+            assert!(c_new <= CENTRE_BOUND, "{name}: river centreline differs from the screen by {c_new:.2} levels");
+            assert!(c_old > 2.0 * CENTRE_BOUND, "{name}: the no-river control ({c_old:.2}) does not separate from the bound");
+            assert!(k_new <= COVER_BOUND, "{name}: the export's shoreline is {k_new:.3} coverage off the screen's");
+            assert!(k_old > 2.0 * k_new, "{name}: the cell-rule control ({k_old:.3}) is not clearly further off than the export ({k_new:.3})");
+            assert!(l_new <= LAKE_SHORE_BOUND, "{name}: the lake shoreline's colour differs from the screen by {l_new:.2} levels");
+            assert!(open.len() >= 200 && o_new <= OPEN_WATER_BOUND, "{name}: open water ({} px) differs from the screen by {o_new:.2} levels", open.len());
+            assert!(l_old > 2.0 * l_new, "{name}: the cell-rule lake shore ({l_old:.2}) is not clearly further off than the export ({l_new:.2})");
+        }
+    }
+
+    /// Mean absolute difference, in 0-255 levels, allowed between export and
+    /// screen on the river centreline. Measured by this test's `eprintln!`
+    /// (2026-09-28): 0.18 (default) and 0.65 (antique+ink), against 55.13 and
+    /// 23.92 for the pre-RV-5 export with no vector river. The residual is
+    /// the screen's river colour being a grid texture sampled bilinearly
+    /// where the export evaluates it per pixel. `2.0` is a labelled judgement
+    /// -- three times the worst measured, a tenth of the weaker control.
+    const CENTRE_BOUND: f64 = 2.0;
+    /// Mean absolute difference in water coverage (`0..=1`) on the screen's
+    /// shoreline band. Measured 0.000 on both presets (the export evaluates
+    /// the shader's own rule) against 0.328 / 0.331 for the pre-RV-5 cell
+    /// rule. `0.02` is a labelled judgement: a fiftieth of a pixel's
+    /// coverage, loose enough for float order, tight enough that any change
+    /// to the rule (a different field, a different `fwidth`) fails.
+    const COVER_BOUND: f64 = 0.02;
+    /// Mean absolute colour difference, 0-255 levels, on the LAKE's shoreline
+    /// band. Measured 3.68 / 4.19 against the pre-RV-5 cell rule's 14.68 /
+    /// 13.44; the residual is the screen mixing the nearest land and water
+    /// texels where the export mixes its own pixel's two colours. `6.0` is a
+    /// labelled judgement, about 1.5x the worst measured.
+    const LAKE_SHORE_BOUND: f64 = 6.0;
+    /// Mean absolute colour difference on open water (all four surrounding
+    /// cell centres water). Measured 3.85 / 3.88 (2026-09-28): the screen
+    /// shows the nearest cell's texel where the export evaluates the sea's
+    /// depth tint and grain at the pixel. `6.0` is a labelled judgement,
+    /// about 1.5x the worst measured; added after a scratch-copy mutant that
+    /// drew every all-water pixel as land survived the three legs above.
+    const OPEN_WATER_BOUND: f64 = 6.0;
+
+    /// Protects: **RIM-7 in the export** -- an export handed the network and
+    /// its delta fans (what `WorldGen::export_river_fans` supplies) paints the
+    /// fans through
+    /// `with_export_rivers` and `paint_vector_rivers`, the path every export
+    /// takes: pixels move, on land only (water is decided first, so a fan's
+    /// tip on the sea moves nothing), and only within the fans' own box; an
+    /// empty fan geometry exports the network's bytes exactly; and fans with
+    /// no network (`content.rivers` off) export nothing. Before RIM-7 an
+    /// export drew no fan at all; a path that drops them fails the count.
+    #[test]
+    fn the_export_paints_the_delta_fans_on_land_only() {
+        let w = world();
+        let a = TerrainAppearance::default();
+        // `river()` reaches the sea at its west end; marked as a mouth so the
+        // fan rule sees it (an order-3 run, discharge 12 cells >> 2e-4 of 3072).
+        let mut net = river();
+        net.runs[0].reach = vec![(None, Some(river_stroke::ShoreReach::default()))];
+        let wb = cartalith_civ::build_water_bodies(&w.field, GW, GH, SEA, false, Some(&w.rain));
+        let cls = wb.classification.clone();
+        let wet = move |x: i64, y: i64| x >= 0 && y >= 0 && (x as usize) < GW && (y as usize) < GH && cls[y as usize * GW + x as usize] != 0;
+        let (fans, st) = crate::river_delta::delta_fans(&net, GW, GH, a.river_width as f32, crate::river_stroke::start_share(40_075.0), &wet);
+        assert!(st.branches >= 1, "positive control: the mouth fans: {st:?}");
+        let plain = export(&w, &a, Some(&net), true);
+        let with = export_with_fans(&w, &a, Some(&net), Some(&fans), true);
+        let empty = export_with_fans(&w, &a, Some(&net), Some(&RiverGeometry { runs: Vec::new() }), true);
+        assert_eq!(empty, plain, "an empty fan geometry: the network's export, byte for byte");
+        assert_eq!(export_with_fans(&w, &a, None, Some(&fans), true), export(&w, &a, None, true), "fans without the network export nothing");
+        let (mut lo, mut hi) = ((f32::MAX, f32::MAX), (f32::MIN, f32::MIN));
+        for p in fans.runs.iter().flat_map(|r| r.pts.iter()) {
+            lo = (lo.0.min(p.0), lo.1.min(p.1));
+            hi = (hi.0.max(p.0), hi.1.max(p.1));
+        }
+        let (ow, _) = dims();
+        let mut moved = 0usize;
+        for (i, (p, q)) in with.iter().zip(&plain).enumerate() {
+            if p == q {
+                continue;
+            }
+            moved += 1;
+            // Export pixel x sits on grid coordinate x / K (`bake_steps`), river space + 0.5.
+            let (gx, gy) = ((i % ow) as f64 / K as f64, (i / ow) as f64 / K as f64);
+            // On land: the pixel's own cell, or one of the cells its bilinear footprint
+            // touches -- the smooth shore puts the land/water edge between cell centres,
+            // so a fan tip ending at a shore corner (the redesigned fan's, 2026-11-11, at
+            // (14.5, 32.5) beside land cell (15, 32)) antialiases there. A fan pixel out
+            // on open water, a cell or more from any land, still fails.
+            let land = |x: f64, y: f64| (w.field[(y as usize).min(GH - 1) * GW + (x as usize).min(GW - 1)] as f64) >= SEA;
+            let (fx, fy) = (gx.floor().max(0.0), gy.floor().max(0.0));
+            let near_land = land(gx.round(), gy.round()) || land(fx, fy) || land(fx + 1.0, fy) || land(fx, fy + 1.0) || land(fx + 1.0, fy + 1.0);
+            assert!(near_land, "a fan moved a pixel on the water at ({gx}, {gy})");
+            let (rx, ry) = (gx as f32 + 0.5, gy as f32 + 0.5);
+            assert!(rx >= lo.0 - 2.0 && rx <= hi.0 + 2.0 && ry >= lo.1 - 2.0 && ry <= hi.1 + 2.0, "a change outside the fans' box at ({rx}, {ry})");
+        }
+        assert!(moved > 20, "the fans moved only {moved} export pixels");
+    }
+}
+
+/// **An export draws its rivers from its OWN look, never the session's**
+/// (RIM-7 remainder, 2026-10-05; the gap `export_river_inputs` was extracted
+/// to close). An export's look is its style override (`export_appearance`);
+/// the session's is whatever the Layers and Looks panels hold. The gates
+/// behind the fans and the painted river are a function of the look, and the
+/// two looks are the same in every export a unit test or a probe is likely to
+/// run, so asking the world under the session's look moved no pixel of any of
+/// them. These tests are the only thing that can see the swap: `WorldGen` is
+/// a `GodotClass` and cannot be built here, so the decision is exercised on a
+/// fake world that panics if asked under the session's look, and the crop's
+/// post stage on a hand-built one.
+#[cfg(test)]
+mod own_look_tests {
+    use super::rv5_parity_tests::{dims, river, setup, world, GH, GW, K, SEA};
+    use super::*;
+    use crate::render::{self, BakeFields};
+    use crate::river_stroke::RiverGeometry;
+    use std::cell::{Cell, RefCell};
+    use std::sync::Arc;
+
+    /// The `river_bank` value each fixture look carries as its identity. A
+    /// look is not comparable, and these values change no gate under test
+    /// (`painted` and `fans_drawn` read `smooth_shores` and `rivers_as_water`
+    /// only), so a look is recognised by its marker. **Labelled judgement:**
+    /// four distinct arbitrary values in `0..=1`, the field's own range.
+    const OWN_PAINT: f64 = 0.37;
+    /// Fixture marker for the stroking own look; arbitrary, see above.
+    const OWN_STROKE: f64 = 0.23;
+    /// Fixture marker for the session's painting look; arbitrary, see above.
+    const SESSION_PAINT: f64 = 0.58;
+    /// Fixture marker for the session's stroking look; arbitrary, see above.
+    const SESSION_STROKE: f64 = 0.11;
+
+    /// A look that paints its rivers (`river_field::painted`) or strokes
+    /// them, carrying `marker` as its identity.
+    fn look(paints: bool, marker: f64) -> TerrainAppearance {
+        TerrainAppearance { smooth_shores: true, rivers_as_water: paints, river_bank: marker, ..TerrainAppearance::default() }
+    }
+
+    /// A world that answers as the live one does -- the real gates
+    /// (`river_delta::fans_drawn`, `river_field::painted`), a real
+    /// `PaintSource` -- and records what it was asked. Asked under
+    /// `session_marker` it panics: nothing an export asks may carry the
+    /// session's look.
+    struct FakeWorld {
+        net: Option<Arc<RiverGeometry>>,
+        session_marker: f64,
+        asked: RefCell<Vec<(&'static str, f64)>>,
+        network_asks: Cell<usize>,
+    }
+
+    impl FakeWorld {
+        /// A `FakeWorld` holding `net` as the live network and `session_marker` as
+        /// the look it must never be asked under.
+        fn new(net: Option<Arc<RiverGeometry>>, session_marker: f64) -> Self {
+            FakeWorld { net, session_marker, asked: RefCell::new(Vec::new()), network_asks: Cell::new(0) }
+        }
+        /// Records one ask under look `a`, panicking if it carries the session's
+        /// marker -- the assertion that makes the own-look tests able to fail.
+        fn note(&self, what: &'static str, a: &TerrainAppearance) {
+            assert!(a.river_bank != self.session_marker, "{what} was asked under the SESSION's look");
+            self.asked.borrow_mut().push((what, a.river_bank));
+        }
+    }
+
+    impl ExportRiverSource for FakeWorld {
+        /// The export network; counts the ask so a test can see how many times it
+        /// was read.
+        fn network(&self) -> Option<Arc<RiverGeometry>> {
+            self.network_asks.set(self.network_asks.get() + 1);
+            self.net.clone()
+        }
+        /// Fans under `a`, through the real `fans_drawn` gate, after recording the ask.
+        fn fans_under(&self, a: &TerrainAppearance) -> Option<Arc<RiverGeometry>> {
+            self.note("fans", a);
+            crate::river_delta::fans_drawn(a, false, GW, GH).then(|| Arc::new(river()))
+        }
+        /// Paint source under `a`, built for real from the network, after recording
+        /// the ask; `None` with no network.
+        fn paint_under(&self, a: &TerrainAppearance) -> Option<Arc<crate::river_field::PaintSource>> {
+            self.note("paint", a);
+            let g = self.net.as_ref()?;
+            let colour = Arc::new(river_stroke::rasterize_colour_field_with(g, None, a, GW, GH));
+            crate::river_field::PaintSource::new(g, None, GW, GH, a, colour).map(Arc::new)
+        }
+    }
+
+    /// Protects: **an export asks the world for its fans and its painted
+    /// river under its OWN look**, in both directions -- a painting look
+    /// exported from a session that strokes still paints and fans, and a
+    /// stroke look exported from a session that paints still strokes (no
+    /// source, no fans). The fake panics if asked under the session's look and
+    /// the asks are compared with the own look's literal marker, so an export
+    /// that asked under any other look (the session's, a default) goes red;
+    /// the two cases have opposite answers, so neither can pass by returning a
+    /// constant.
+    #[test]
+    fn an_export_asks_for_fans_and_paint_under_its_own_look() {
+        let net = Arc::new(river());
+        // Premise: the two fixture looks really disagree about painting, or
+        // the cases below would hold for any look.
+        assert!(crate::river_field::painted(&look(true, OWN_PAINT), GW, GH));
+        assert!(!crate::river_field::painted(&look(false, OWN_STROKE), GW, GH));
+
+        let w = FakeWorld::new(Some(net.clone()), SESSION_STROKE);
+        let r = export_river_inputs(&w, &look(true, OWN_PAINT), true);
+        assert!(r.geom.is_some() && r.fans.is_some() && r.paint.is_some(), "a painting look exports its network, fans and paint source");
+        assert_eq!(*w.asked.borrow(), vec![("fans", 0.37), ("paint", 0.37)], "asked under the export's look, once each, fans first");
+
+        let w = FakeWorld::new(Some(net), SESSION_PAINT);
+        let r = export_river_inputs(&w, &look(false, OWN_STROKE), true);
+        assert!(r.geom.is_some(), "a stroke look still draws the network");
+        assert!(r.fans.is_none() && r.paint.is_none(), "a stroke look has no fans and no paint source");
+        assert_eq!(*w.asked.borrow(), vec![("fans", 0.23), ("paint", 0.23)]);
+    }
+
+    /// Protects: **fans and the paint source are asked for only with a
+    /// network** -- with the export's `content.rivers` off, or a world with no
+    /// network (a loaded save), the world is asked for no fans and no paint
+    /// (a source is built from the network, fans with none are never drawn),
+    /// and every input is `None`. A positive control: with rivers on and a
+    /// network the same fake is asked, so "asked nothing" is not the fake's
+    /// silence.
+    #[test]
+    fn an_export_with_no_rivers_or_no_network_asks_for_no_fans_or_paint() {
+        let own = look(true, OWN_PAINT);
+        let w = FakeWorld::new(Some(Arc::new(river())), SESSION_STROKE);
+        let r = export_river_inputs(&w, &own, false);
+        assert!(r.geom.is_none() && r.fans.is_none() && r.paint.is_none());
+        assert_eq!(w.network_asks.get(), 0, "rivers off must not even ask for the network");
+        assert!(w.asked.borrow().is_empty(), "rivers off asked for fans or paint: {:?}", w.asked.borrow());
+
+        let w = FakeWorld::new(None, SESSION_STROKE);
+        let r = export_river_inputs(&w, &own, true);
+        assert!(r.geom.is_none() && r.fans.is_none() && r.paint.is_none());
+        assert_eq!(w.network_asks.get(), 1, "rivers on asks for the network");
+        assert!(w.asked.borrow().is_empty(), "no network asked for fans or paint: {:?}", w.asked.borrow());
+
+        let w = FakeWorld::new(Some(Arc::new(river())), SESSION_STROKE);
+        let _ = export_river_inputs(&w, &own, true);
+        assert_eq!(w.asked.borrow().len(), 2, "control: with a network and rivers on, the world is asked");
+    }
+
+    /// Protects: **the region snapshot's crop runs RIM-7's post stage (the
+    /// floodplain tint and the bank line) after the colour grade**. `bake_crop`
+    /// is compared with an oracle assembled here from the render calls
+    /// (`bake_rect`, `paint_vector_rivers`, `apply_color_grade`, then
+    /// `RiverPost::apply`), and the same oracle WITHOUT the post stage is
+    /// asserted to differ -- the positive control, so "equals the oracle"
+    /// cannot hold for a crop that never applied it. The window is a true
+    /// sub-window of the virtual image; a stroke look must come out as the
+    /// oracle with no post stage at all.
+    #[test]
+    fn a_snapshot_crop_applies_the_river_post_stage() {
+        let w = world();
+        let g = Arc::new(river());
+        let (ow, oh) = dims();
+        let (at, win) = ((30usize, 30usize), (70usize, 65usize));
+        assert!(at.0 + win.0 <= ow && at.1 + win.1 <= oh && win != (ow, oh), "premise: a true sub-window");
+        let wb = cartalith_civ::build_water_bodies(&w.field, GW, GH, SEA, false, Some(&w.rain));
+        // Returns (the crop, the oracle without the post stage, the oracle
+        // with it, how many pixels the post stage touched).
+        let crop = |a: &TerrainAppearance, paint: Option<&crate::river_field::PaintSource>| -> (Vec<u8>, Vec<u8>, Vec<u8>, usize) {
+            let ctx = setup(&w, a, &wb.classification);
+            let sf = render::shore_field_forced(&w.field, &wb.classification, &wb.fill_level, &w.rain, None, GW, GH, SEA, false);
+            let bf = BakeFields::new(&ctx).with_shore_field(&ctx, sf);
+            let cell = render::build_grade_influence(&ctx, ctx.gw, ctx.gh);
+            assert!(cell.is_empty(), "premise: this look has no grade field, so the crop's grade is the plain one the oracle applies");
+            with_export_rivers(Some(&g), None, paint, None, |r| {
+                let got = bake_crop(&ctx, &bf, r, a, (ow, oh), at, win);
+                let mut px = render::bake_rect(&ctx, &bf, r.save_flag, ow, oh, at.0, at.1, win.0, win.1);
+                let post = r.vector.map(|v| render::paint_vector_rivers(&ctx, &bf, v, &mut px, ow, oh, at.0, at.1, win.0, win.1));
+                render::apply_color_grade(a, &mut px, &cell);
+                let without = px.clone();
+                let touched = post.map_or(0, |p| p.apply(&ctx, &bf, &mut px));
+                (got, without, px, touched)
+            })
+        };
+
+        let a = look(true, 0.6);
+        let colour = Arc::new(river_stroke::rasterize_colour_field_with(&g, None, &a, GW, GH));
+        let paint = crate::river_field::PaintSource::new(&g, None, GW, GH, &a, colour).expect("a painting look builds a source");
+        let (got, without, with, touched) = crop(&a, Some(&paint));
+        assert_eq!(got.len(), win.0 * win.1 * 3);
+        let moved = without.iter().zip(&with).filter(|(u, v)| u != v).count();
+        assert!(touched > 0 && moved > 0, "positive control: the post stage must move pixels of this crop (touched {touched}, bytes {moved})");
+        assert_eq!(got, with, "the crop must equal the oracle with the post stage applied");
+        assert_ne!(got, without, "the crop must not equal the oracle without it");
+
+        let stroke = look(false, 0.6);
+        let (got, without, with, touched) = crop(&stroke, None);
+        assert_eq!(touched, 0, "a stroke look has no post stage");
+        assert_eq!(got, without, "a stroke look's crop is the oracle untouched");
+        assert_eq!(without, with);
+    }
+
+    /// Protects: **the export style's edit layer carries a look's river gates
+    /// through to the appearance an export renders with** -- the pure half of
+    /// `WorldGen::export_appearance` (`style.apply_edits(appearance_rebased(..))`;
+    /// the `WorldGen` half reads session fields and is a `GodotClass`, so it is
+    /// covered by `_riverzoom_probe.gd --vx` (since deleted), not here). A painting base
+    /// (the shipped look) stays painted and a stroking base (the reference
+    /// look a preset file would carry) stays stroked after `apply_edits`, with
+    /// an empty style and with a `river_bank` tunable alike; the tunable
+    /// arrives as the literal 0.4, so an edit layer that dropped the tunables,
+    /// or flipped `rivers_as_water` / `smooth_shores`, goes red. The two bases
+    /// have opposite answers, so neither passes by returning a constant.
+    #[test]
+    fn an_export_style_carries_the_look_river_gates_through_its_edits() {
+        use crate::export_options::ExportStyle;
+        // Painted base: the quality tier under the shipped look, as
+        // `appearance_rebased(Some(look), None)` builds it.
+        let painting = TerrainAppearance::for_tier(render::QualityTier::Quality).with_look(render::LOOK_VIBRANT);
+        // Stroking base: the reference look, the way a saved preset can carry it.
+        let stroking = TerrainAppearance::js_reference();
+        assert!(crate::river_field::painted(&painting, GW, GH), "premise: the shipped look paints its rivers");
+        assert!(!crate::river_field::painted(&stroking, GW, GH), "premise: the reference look strokes its rivers");
+        assert_eq!(painting.river_bank, 0.0, "premise: the base carries no bank, so 0.4 below can only come from the edit");
+
+        let empty = ExportStyle::default();
+        let banked = ExportStyle { tunables: vec![("river_bank", 0.4)], ..ExportStyle::default() };
+        for (name, base, paints) in [("painting", &painting, true), ("stroking", &stroking, false)] {
+            let untouched = empty.apply_edits(base.clone());
+            assert_eq!(untouched.rivers_as_water, paints, "{name}: an empty style changed rivers_as_water");
+            assert_eq!(untouched.smooth_shores, base.smooth_shores, "{name}: an empty style changed smooth_shores");
+            assert_eq!(untouched.river_bank, base.river_bank, "{name}: an empty style changed river_bank");
+            let edited = banked.apply_edits(base.clone());
+            assert_eq!(edited.river_bank, 0.4, "{name}: the river_bank tunable did not arrive");
+            assert_eq!(edited.rivers_as_water, paints, "{name}: a river_bank edit flipped rivers_as_water");
+            assert_eq!(edited.smooth_shores, base.smooth_shores, "{name}: a river_bank edit flipped smooth_shores");
+            assert_eq!(crate::river_field::painted(&edited, GW, GH), paints, "{name}: the edited look's painted/stroke answer moved");
+        }
+    }
+
+    /// A look with a non-identity colour grade, over `look`: exposure and
+    /// contrast up, so `grade_is_identity` is false and every pixel it
+    /// touches moves. **Labelled judgement:** 0.5 and 0.4 are arbitrary
+    /// mid-range values of the `-1..=1` axes; only "clearly not at rest"
+    /// matters, and the tests assert it by measurement.
+    fn graded(mut a: TerrainAppearance) -> TerrainAppearance {
+        a.grade_exposure = 0.5;
+        a.grade_contrast = 0.4;
+        a
+    }
+
+    /// Protects: **`bake_crop` applies the colour grade BEFORE the painted
+    /// river's post stage** (floodplain tint and bank line, which the screen
+    /// draws over the graded pixels), and **the grade reads the `appearance`
+    /// argument** `export_snapshot_png` passes. Under a non-identity grade
+    /// the crop equals the oracle grade-then-post and equals neither the
+    /// swapped order (post-then-grade) nor the ungraded crop; the swapped
+    /// oracle is asserted to differ from the right one, so the fixture can
+    /// see an order swap (the earlier `a_snapshot_crop_applies_the_river_post_stage`
+    /// uses an identity grade and cannot). Handing `bake_crop` an identity
+    /// appearance while the context carries the graded one must give the
+    /// ungraded crop, so a grade read from anywhere but the argument goes red.
+    #[test]
+    fn a_snapshot_crop_grades_before_the_river_post_stage() {
+        let w = world();
+        let g = Arc::new(river());
+        let (ow, oh) = dims();
+        let (at, win) = ((30usize, 30usize), (70usize, 65usize));
+        let wb = cartalith_civ::build_water_bodies(&w.field, GW, GH, SEA, false, Some(&w.rain));
+        let a = graded(look(true, 0.6));
+        assert!(!a.grade_is_identity() && a.grade_influence_is_flat(), "premise: a flat, non-identity grade");
+        let ctx = setup(&w, &a, &wb.classification);
+        let sf = render::shore_field_forced(&w.field, &wb.classification, &wb.fill_level, &w.rain, None, GW, GH, SEA, false);
+        let bf = BakeFields::new(&ctx).with_shore_field(&ctx, sf);
+        let cell = render::build_grade_influence(&ctx, ctx.gw, ctx.gh);
+        assert!(cell.is_empty(), "premise: a flat grade has no field, so the plain grade is what the oracle applies");
+        let colour = Arc::new(river_stroke::rasterize_colour_field_with(&g, None, &a, GW, GH));
+        let paint = crate::river_field::PaintSource::new(&g, None, GW, GH, &a, colour).expect("a painting look builds a source");
+        let identity = look(true, 0.6);
+        assert!(identity.grade_is_identity(), "premise: the control appearance grades nothing");
+
+        let (got, graded_then_post, post_then_graded, ungraded, wrong_arg) = with_export_rivers(Some(&g), None, Some(&paint), None, |r| {
+            let got = bake_crop(&ctx, &bf, r, &a, (ow, oh), at, win);
+            let wrong_arg = bake_crop(&ctx, &bf, r, &identity, (ow, oh), at, win);
+            let base = render::bake_rect(&ctx, &bf, r.save_flag, ow, oh, at.0, at.1, win.0, win.1);
+            // Right order: paint, grade, then post.
+            let (mut right, mut painted) = (base.clone(), base.clone());
+            let post = render::paint_vector_rivers(&ctx, &bf, r.vector.expect("a vector source"), &mut right, ow, oh, at.0, at.1, win.0, win.1);
+            render::apply_color_grade(&a, &mut right, &cell);
+            let ungraded = {
+                let mut u = base.clone();
+                let post = render::paint_vector_rivers(&ctx, &bf, r.vector.expect("a vector source"), &mut u, ow, oh, at.0, at.1, win.0, win.1);
+                post.apply(&ctx, &bf, &mut u);
+                u
+            };
+            let touched_right = post.apply(&ctx, &bf, &mut right);
+            // Swapped order: paint, post, then grade.
+            let post2 = render::paint_vector_rivers(&ctx, &bf, r.vector.expect("a vector source"), &mut painted, ow, oh, at.0, at.1, win.0, win.1);
+            let touched_swapped = post2.apply(&ctx, &bf, &mut painted);
+            render::apply_color_grade(&a, &mut painted, &cell);
+            assert!(touched_right > 0 && touched_swapped > 0, "positive control: the post stage must touch pixels ({touched_right}, {touched_swapped})");
+            (got, right, painted, ungraded, wrong_arg)
+        });
+        assert_eq!(got.len(), win.0 * win.1 * 3);
+        assert!(got.iter().any(|&b| b != 0), "silent-empty guard: the crop is all zero");
+        assert_ne!(graded_then_post, post_then_graded, "positive control: the fixture must see an order swap");
+        assert_ne!(graded_then_post, ungraded, "positive control: the grade must move pixels of this crop");
+        assert_eq!(got, graded_then_post, "the crop must grade first and apply the river post stage over the graded pixels");
+        assert_ne!(got, post_then_graded, "the crop must not post-then-grade");
+        assert_eq!(wrong_arg, ungraded, "the grade must read the appearance ARGUMENT: an identity argument gives the ungraded crop");
+    }
+
+    /// Protects: **`bake_crop`'s grade influence is sampled over the crop's own
+    /// window** -- the per-cell field map lifted at `(x0 + col, y0 + row)` of
+    /// the virtual image, not spread across the crop as if it covered the map.
+    /// A sub-window crop under a field-weighted grade must equal the same
+    /// rectangle cut out of a whole-image crop, byte for byte, and the weight
+    /// must really matter (the weighted crop differs from the flat-grade one,
+    /// and the field varies inside the window), so a window that dropped its
+    /// offset, or `build_grade_influence(ctx, w, h)` in place of the per-cell
+    /// map, goes red. Stroke look, no vector river: the post stage is not the
+    /// subject here.
+    #[test]
+    fn a_snapshot_crop_samples_the_grade_field_over_its_own_window() {
+        let w = world();
+        let (ow, oh) = dims();
+        let (at, win) = ((30usize, 20usize), (70usize, 65usize));
+        let wb = cartalith_civ::build_water_bodies(&w.field, GW, GH, SEA, false, Some(&w.rain));
+        let mut a = graded(look(false, 0.6));
+        a.grade_field_elevation = 0.9;
+        assert!(!a.grade_influence_is_flat(), "premise: the grade follows a field");
+        let run = |a: &TerrainAppearance, at: (usize, usize), win: (usize, usize)| -> Vec<u8> {
+            let ctx = setup(&w, a, &wb.classification);
+            let sf = render::shore_field_forced(&w.field, &wb.classification, &wb.fill_level, &w.rain, None, GW, GH, SEA, false);
+            let bf = BakeFields::new(&ctx).with_shore_field(&ctx, sf);
+            with_export_rivers(None, None, None, None, |r| bake_crop(&ctx, &bf, r, a, (ow, oh), at, win))
+        };
+        // The field really varies across the window (else any window passes).
+        let ctx = setup(&w, &a, &wb.classification);
+        let cell = render::build_grade_influence(&ctx, ctx.gw, ctx.gh);
+        assert_eq!(cell.len(), GW * GH, "premise: the weighted grade builds a per-cell field");
+        let (lo, hi) = cell.iter().fold((f32::MAX, f32::MIN), |(l, h), &v| (l.min(v), h.max(v)));
+        assert!(hi - lo > 0.05, "premise: the influence varies across the world ({lo}..{hi})");
+
+        let whole = run(&a, (0, 0), (ow, oh));
+        let sub = run(&a, at, win);
+        assert_eq!(sub.len(), win.0 * win.1 * 3);
+        assert!(sub.iter().any(|&b| b != 0), "silent-empty guard: the sub-window is all zero");
+        let mut cut = Vec::with_capacity(sub.len());
+        for row in 0..win.1 {
+            let o = ((at.1 + row) * ow + at.0) * 3;
+            cut.extend_from_slice(&whole[o..o + win.0 * 3]);
+        }
+        assert_eq!(sub, cut, "a sub-window crop must equal the same rectangle of the whole-image crop");
+        let mut flat = a.clone();
+        flat.grade_field_elevation = 0.0;
+        assert_ne!(run(&flat, at, win), sub, "positive control: the field weight must change the crop");
+    }
+
+    /// Protects: **the painted-versus-stroke choice reaches the crop** -- the
+    /// observable of `export_snapshot_png` handing `bake_crop` the painted
+    /// source (`export_render_with` -> `with_export_rivers`). The same world,
+    /// the same geometry and the same crop window, once with a painting look
+    /// and its `PaintSource`, once with a stroking look and none, must
+    /// differ, and they must differ only where the river is: inside the
+    /// export-pixel box of the geometry grown by a margin, never in the far
+    /// terrain. (`export_snapshot_png` itself is a `WorldGen` method, a
+    /// `GodotClass`; its call-site argument is pinned by
+    /// `_riverzoom_probe.gd --vx` (since deleted)'s S1/S2 legs.)
+    #[test]
+    fn a_painted_crop_differs_from_a_stroke_crop_only_along_the_river() {
+        let w = world();
+        let g = Arc::new(river());
+        let (ow, oh) = dims();
+        let (at, win) = ((0usize, 0usize), (ow, oh));
+        let wb = cartalith_civ::build_water_bodies(&w.field, GW, GH, SEA, false, Some(&w.rain));
+        let crop = |a: &TerrainAppearance, with_paint: bool| -> Vec<u8> {
+            let ctx = setup(&w, a, &wb.classification);
+            let sf = render::shore_field_forced(&w.field, &wb.classification, &wb.fill_level, &w.rain, None, GW, GH, SEA, false);
+            let bf = BakeFields::new(&ctx).with_shore_field(&ctx, sf);
+            let colour = Arc::new(river_stroke::rasterize_colour_field_with(&g, None, a, GW, GH));
+            let paint = crate::river_field::PaintSource::new(&g, None, GW, GH, a, colour);
+            assert_eq!(paint.is_some(), with_paint, "premise: the look decides whether a paint source exists");
+            with_export_rivers(Some(&g), None, paint.as_ref(), None, |r| bake_crop(&ctx, &bf, r, a, (ow, oh), at, win))
+        };
+        let painted = crop(&look(true, 0.6), true);
+        let stroked = crop(&look(false, 0.6), false);
+        assert_eq!(painted.len(), ow * oh * 3);
+        assert!(painted.iter().any(|&b| b != 0) && stroked.iter().any(|&b| b != 0), "silent-empty guard");
+        // The river's export-pixel box (grid coordinate x maps to pixel x * K,
+        // river space is the cell centre + 0.5), grown by the widest reach
+        // this fixture's 1.4-cell river can have plus the floodplain.
+        let (mut lo, mut hi) = ((f32::MAX, f32::MAX), (f32::MIN, f32::MIN));
+        for p in g.runs.iter().flat_map(|r| r.pts.iter()) {
+            lo = (lo.0.min(p.0), lo.1.min(p.1));
+            hi = (hi.0.max(p.0), hi.1.max(p.1));
+        }
+        let margin = 8.0f32; // labelled judgement: ~4 cells, 2 px per cell
+        let (mut moved, mut outside) = (0usize, 0usize);
+        for (i, (p, q)) in painted.chunks_exact(3).zip(stroked.chunks_exact(3)).enumerate() {
+            if p == q {
+                continue;
+            }
+            moved += 1;
+            let (px, py) = ((i % ow) as f32, (i / ow) as f32);
+            let (rx, ry) = (px / K as f32, py / K as f32);
+            if rx < lo.0 - margin / K as f32 || rx > hi.0 + margin / K as f32 || ry < lo.1 - margin / K as f32 || ry > hi.1 + margin / K as f32 {
+                outside += 1;
+            }
+        }
+        assert!(moved > 50, "painted and stroked crops barely differ ({moved} px): the paint source is not reaching the crop");
+        assert_eq!(outside, 0, "{outside} of {moved} differing pixels lie away from the river");
+    }
+}
+
+/// **ET-C2's byte census** (`EDITING_TOOLS_SCOPE.md` ET-C2 acceptance, risk 1):
+/// every consumer of `render::finish_rgb` that the product finishes a picture
+/// through -- the screen texture (`render::finish_screen_texture`, which
+/// `WorldGen::build_color_texture` calls), the river colour texture, the whole
+/// export (`render::bake_and_finish`), the banded export
+/// (`render::bake_export_band`), the snapshot crop (`bake_crop`) and the
+/// deep-zoom tile (`render::render_biome_tile_rgba_rivers`) -- on the RV-5
+/// fixture world (a sea with a wavy coast, a plateau, an above-sea lake and one
+/// river), checked two ways:
+///
+/// 1. **With no stack, byte-identical to HEAD.** Each consumer's bytes are
+///    hashed (FNV-1a 64) and compared with a literal produced by the same
+///    renders at commit `373f9f8b`, run from a scratch copy of that commit
+///    (`git archive`) with the pre-ET-C2 `finish_rgb` signature -- never by the
+///    code under test. Four looks: the shipped default, a graded one (grade on,
+///    field-weighted), Antique Parchment and `js_reference()`; sRGB and
+///    Display P3 for the screen.
+/// 2. **With a stack, only the expected pixels move.** A water-only stack moves
+///    no pixel of deep land and some of deep water, and some of the land a
+///    river is painted over; a terrain-only stack the reverse. Pixels are
+///    selected by the world's INPUTS (the height, the lake classification, the
+///    river colour field's footprint), never by the bytes compared
+///    (`MISTAKES.md`, "Measure an effect inside a subset of pixels"). A
+///    consumer that moves nothing in water is the `with_lakes` defect again.
+#[cfg(test)]
+mod adjust_census_tests {
+    use super::rv5_parity_tests::{dims, river, setup, world, World, GH, GW, K, SEA};
+    use crate::render::adjust::{AdjustKind, AdjustStack, Adjustment};
+    use crate::render::{self, BakeFields, ColorSpace, ExportBandPlan, TerrainAppearance, TileBounds, TileFields};
+    use crate::river_stroke::{self, RasterMap, RiverGeometry};
+
+    /// FNV-1a 64 (the standard published offset basis and prime), as
+    /// `lod_bridge::appearance_fingerprint` uses it; a change detector only.
+    fn fnv(b: &[u8]) -> u64 {
+        assert!(!b.is_empty(), "an empty render hashes to the basis and would match any other empty render");
+        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+        for x in b {
+            h ^= *x as u64;
+            h = h.wrapping_mul(0x0000_0100_0000_01b3);
+        }
+        h
+    }
+
+    /// The crop window the HEAD census used (export pixels): origin, size.
+    const CROP_AT: (usize, usize) = (10, 7);
+    /// See [`CROP_AT`].
+    const CROP_WIN: (usize, usize) = (60, 40);
+    /// A second crop for the movement legs, chosen to hold sea, land and the
+    /// river (cells x 10..45, y 25..45); the HEAD one holds no river.
+    const CROP2_AT: (usize, usize) = (20, 50);
+    /// See [`CROP2_AT`].
+    const CROP2_WIN: (usize, usize) = (70, 40);
+    /// Rows per band for the banded export: small enough for several bands on
+    /// the fixture (a labelled judgement; any value below `oh` would do).
+    const BAND_ROWS: usize = 17;
+
+    /// Every consumer's bytes under one look.
+    struct Census {
+        screen: Vec<u8>,
+        river: Vec<u8>,
+        screen_p3: Vec<u8>,
+        river_p3: Vec<u8>,
+        export: Vec<u8>,
+        banded: Vec<u8>,
+        crop: Vec<u8>,
+        crop2: Vec<u8>,
+        tile: Vec<u8>,
+    }
+
+    /// Render every consumer on the fixture under look `a`, through the
+    /// functions the product calls.
+    fn render_all(w: &World, g: &RiverGeometry, a: &TerrainAppearance) -> Census {
+        let wb = cartalith_civ::build_water_bodies(&w.field, GW, GH, SEA, false, Some(&w.rain));
+        let ctx = setup(w, a, &wb.classification);
+        let q = |v: f64| (v.clamp(0.0, 1.0) * 255.0) as u8;
+        // `build_color_texture`'s two buffers: the terrain, and the river
+        // colour texture laid from the colour field.
+        let mut bytes = vec![0u8; GW * GH * 3];
+        for i in 0..GW * GH {
+            let c = render::cell_color(&ctx, i % GW, i / GW);
+            bytes[i * 3..i * 3 + 3].copy_from_slice(&[q(c.0), q(c.1), q(c.2)]);
+        }
+        let layer = river_stroke::rasterize_colour_field_with(g, None, a, GW, GH);
+        let mut rb = bytes.clone();
+        for i in 0..GW * GH {
+            if let Some(p) = layer.at(i % GW, i / GW) {
+                let c = render::cell_color_river(&ctx, i % GW, i / GW, Some(p));
+                rb[i * 3..i * 3 + 3].copy_from_slice(&[q(c.0), q(c.1), q(c.2)]);
+            }
+        }
+        let inf = render::build_grade_influence(&ctx, GW, GH);
+        let finish = |space: ColorSpace| {
+            let (mut b, mut r) = (bytes.clone(), rb.clone());
+            render::finish_screen_texture(&ctx, &mut b, Some((&mut r, &layer)), GW, GH, false, &inf, space);
+            (b, r)
+        };
+        let (screen, river) = finish(ColorSpace::Srgb);
+        let (screen_p3, river_p3) = finish(ColorSpace::DisplayP3);
+        let sf = render::shore_field_forced(&w.field, &wb.classification, &wb.fill_level, &w.rain, None, GW, GH, SEA, false);
+        let bf = BakeFields::new(&ctx).with_shore_field(&ctx, sf);
+        let (ow, oh) = dims();
+        let infx = render::build_grade_influence(&ctx, ow, oh);
+        let export = super::with_export_rivers(Some(g), None, None, None, |r| render::bake_and_finish(&ctx, &bf, r, ow, oh, &infx, ColorSpace::Srgb));
+        let plan = ExportBandPlan::with_rows(a, ow, oh, BAND_ROWS);
+        assert!(plan.band_count() > 1, "the banded leg must cut more than one band");
+        let cells = render::build_grade_influence_cells(&ctx);
+        let banded: Vec<u8> = super::with_export_rivers(Some(g), None, None, None, |r| plan.bands().flat_map(|b| render::bake_export_band(&ctx, &bf, r, &plan, b, &cells, ColorSpace::Srgb)).collect());
+        let crop = super::with_export_rivers(Some(g), None, None, None, |r| super::bake_crop(&ctx, &bf, r, a, (ow, oh), CROP_AT, CROP_WIN));
+        let crop2 = super::with_export_rivers(Some(g), None, None, None, |r| super::bake_crop(&ctx, &bf, r, a, (ow, oh), CROP2_AT, CROP2_WIN));
+        let tf = TileFields::new(&ctx, Some(&bytes));
+        let tl = river_stroke::rasterize(g, a, GW, GH, RasterMap::tile(0.0, 0.0, 1.0, 1.0));
+        let tile = render::render_biome_tile_rgba_rivers(&ctx, &w.field, GW, GH, 0, TileBounds { x: 0.0, y: 0.0, w: (GW - 1) as f64, h: (GH - 1) as f64 }, &tf, Some(&tl));
+        let c = Census { screen, river, screen_p3, river_p3, export, banded, crop, crop2, tile };
+        for (n, v) in [("screen", &c.screen), ("river", &c.river), ("export", &c.export), ("banded", &c.banded), ("crop", &c.crop), ("crop2", &c.crop2), ("tile", &c.tile)] {
+            assert!(!v.is_empty(), "{n}: an empty render proves nothing");
+        }
+        c
+    }
+
+    /// The census looks: the shipped default, a graded look (grade on and
+    /// field-weighted, so the weighted grade path runs beside the stacks),
+    /// Antique Parchment, the reference look, and (since 2026-10-18) Ruling
+    /// CI's Satellite relief.
+    fn looks() -> Vec<(&'static str, TerrainAppearance)> {
+        let graded = TerrainAppearance { grade_exposure: 0.3, grade_saturation: 0.4, grade_field_biome: 0.5, ..TerrainAppearance::ramp_off() };
+        vec![
+            ("default", TerrainAppearance::ramp_off()),
+            ("graded", graded),
+            ("antique", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE)),
+            ("js_reference", TerrainAppearance::js_reference()),
+            ("satellite", satellite()),
+        ]
+    }
+
+    /// Ruling CI item 2's "Satellite relief" look as the app hands it over:
+    /// the world's peak altitude filled in (`WorldGen::appearance_rebased`
+    /// does it from the world's parameters), which its two slope stages need
+    /// -- `Npr::default()`'s `0` would leave them off and the row would pin
+    /// less than the look draws.
+    fn satellite() -> TerrainAppearance {
+        let mut a = TerrainAppearance::ramp_off().with_look(render::LOOK_SATELLITE);
+        a.npr.peak_m = 4000.0;
+        a
+    }
+
+    /// HEAD (`373f9f8b`) hashes, per look in [`looks`] order: screen sRGB,
+    /// river sRGB, screen P3, river P3, export, banded, crop, tile, and the
+    /// look's serde fingerprint. Produced by the scratch-copy run described in
+    /// the module doc (its `CENSUS` lines), pasted here as literals.
+    ///
+    /// RE-BASELINED 2026-10-17 under Ruling CI: the **fingerprint column
+    /// only** (the ninth value of each row), because `TerrainAppearance`
+    /// gained the serialized field `zoom_detail_km` and the fingerprint is an
+    /// FNV of the serde form. Old -> new: default `ea8691108a897fa0` ->
+    /// `3ae68caf0cc64d0e`, graded `cfc5d3f4dc66e810` -> `5c4b177db1ce9572`,
+    /// antique `1d6fa0edc379f9d7` -> `155dcc21713e6655`, js_reference
+    /// `fb1b2e64b074ba0f` -> `8c59eab2f6ee4305`. Every pixel hash (32 of
+    /// them) is unchanged: this census's tile carries no map width, so it
+    /// runs the reference zoom schedule under every look.
+    ///
+    /// **A fifth row, ADDED 2026-10-18 (Ruling CI item 2): "satellite", the
+    /// Satellite relief look.** Not a HEAD measurement -- the look did not
+    /// exist at `373f9f8b` -- but this tree's own output, pasted as a change
+    /// detector for the new look (screen, river, export, banded, crop and tile
+    /// all carry its coast shelf and slope stages: the fixture has a map
+    /// width and the row a peak altitude). The four rows above did NOT move,
+    /// pixels or fingerprint: the look's five new fields are left out of the
+    /// serialized appearance at `0.0` (`render.rs`'s `is_zero_f64`).
+    ///
+    /// **RE-BASELINED 2026-10-18 under Ruling CI's square-mottle fix and
+    /// canopy texture** (`land_grain_warp`, `1.0` in `default()` and so in
+    /// every look built on it; `canopy_texture`, `1.0` in Satellite relief
+    /// only): every column of "default", "graded", "antique" and "satellite"
+    /// moved (land pixels, and the fingerprint, since `land_grain_warp` is
+    /// always serialized). "js_reference" pins `land_grain_warp` at `0.0`:
+    /// its eight pixel hashes did NOT move; only its fingerprint did, by the
+    /// new serialized key (`0x8c59eab2f6ee4305` -> `0x0d17851d99e571dd`). The
+    /// old rows, in [`looks`] order, were: default `[a3d12df5e0e726cd,
+    /// e1c6867c1f35d71f, 4f3245d15687bd75, eefe6a4e9d5f1c4f, e909cb087849684d,
+    /// e909cb087849684d, d9e0a589f252b630, 1529424941caaa58, 3ae68caf0cc64d0e]`;
+    /// graded `[8ea4fd42575c918c, 370b8d5ca0dd36ae, 30e6a46775a72de5,
+    /// 82e42e1defe70a94, da8203896589efdd, da8203896589efdd, 5c125e1f51dd61ce,
+    /// 3ec6dd185af837d1, 5c4b177db1ce9572]`; antique `[6e52ce623837583d,
+    /// 2886ed234fd1e12a, 08bb3a954427c2da, 8e8b2ff792ee83a3, 1fe1e88c276a680b,
+    /// 1fe1e88c276a680b, 329fe2a3c648b742, f6dccf528d383567, 155dcc21713e6655]`;
+    /// satellite `[da3ea89f54988cc1, d1e7a930f10c389f, 5b5c5bd2a75a4bd3,
+    /// ebb6d8bf236558e9, 38078d6a1356b23b, 38078d6a1356b23b, 516eee72efd7b603,
+    /// 1ac1cf3a765d9392, f27d5b7b9a8f07be]`. The new values are this tree's
+    /// own output, pasted as change detectors.
+    ///
+    /// **RE-BASELINED 2026-10-18 under Ruling CO** (item 3, the tile-time
+    /// volcano furrows, `TerrainAppearance::edifice_furrows`): the
+    /// fingerprint column only, on all five looks, by the new serialized key
+    /// (`1.0` in the four app looks, `0.0` in js_reference). No pixel column
+    /// moved: this fixture's context carries no edifice frame, so its tile
+    /// draws no furrows. Old -> new: default `5b8c1ce3d960ca3d` ->
+    /// `13e236a0defa978c`; graded `7c2129f09b378261` -> `f25c565258bdab0c`;
+    /// antique `d79526c5a1f53164` -> `efc2f081641c45fb`; js_reference
+    /// `0d17851d99e571dd` -> `afd3940a0c5c8b27`; satellite
+    /// `bb1eb7034b49ee1c` -> `630662dc06e64fff`.
+    ///
+    /// **RE-BASELINED 2026-10-19 under Ruling CU** (the Satellite relief land
+    /// tone pass: re-pitched land ramps, `bio_blend`/`biome_sat`/
+    /// `relief_chroma`/`curve_shade`/`ao_strength`/`crest_strength` in that
+    /// look, and the new `land_relief_contrast`/`land_tone_contrast`): the
+    /// "satellite" row ONLY, every column (land pixels in all eight consumers,
+    /// and the fingerprint by the changed values and the two new serialized
+    /// keys). Old -> new: screen `6b743b6ac80447b0` -> `0862453395b97097`,
+    /// river `c885eac8a218db59` -> `d1a487bd7674da88`, screen P3
+    /// `1e5d1a45e62445f6` -> `2977617aac5ae9a7`, river P3 `3fcc3fa81e55d853`
+    /// -> `61ab6093e1949ca4`, export and banded `bbfabdaf9d88b06d` ->
+    /// `9318d34fcc88c63d`, crop `f70c9b0fb003febd` -> `819485702a7d9b0f`, tile
+    /// `2c6f6528b28e02b0` -> `7d8be8d479de3d7f`, fingerprint
+    /// `630662dc06e64fff` -> `f0ff580117356871`. The four other rows did NOT
+    /// move, pixels or fingerprint (the new fields serialize only when
+    /// non-zero). This tree's own output, pasted as change detectors.
+    ///
+    /// **RE-BASELINED 2026-10-24 (Ruling CW's order: the forest texture for
+    /// flat lowland; `canopy_texture` 0.8 and `canopy_coarse_km` 1.0 in
+    /// Natural Vibrant and Antique Parchment):** the "antique" FINGERPRINT
+    /// only, by the two newly serialized values, old -> new
+    /// `efc2f081641c45fb` -> `bd140f419bad50fb`. Its eight pixel hashes did
+    /// NOT move: this fixture is 600 km over 64 cells (9.4 km per cell), so
+    /// no consumer here -- screen, export or the one-pixel-per-cell tile --
+    /// has a footprint fine enough to draw an octave of 1 km or less (each
+    /// needs `2.5` output pixels per wavelength). The row is a change
+    /// detector for the serialized look, not evidence about the texture;
+    /// that is `tests/render_it/canopy_and_mottle.rs`'s
+    /// `the_coarse_cut_leaves_the_fit_raster_and_moves_a_deep_tile`, on a
+    /// 0.39 km-per-cell fixture. "default" is the Quality tier look (canopy off) and did not
+    /// move; nor did "graded", "js_reference" or "satellite" (Satellite relief
+    /// keeps every octave and its `canopy_coarse_km` is not serialized).
+    ///
+    /// **RR-2 (Ruling ES, 2026-11-12)** moved the fingerprint column of all five
+    /// rows and nothing else, by the three newly serialized look keys
+    /// (`river_turbidity`, `river_translucency`, `river_floodplain_arid`), old
+    /// -> new: default `13e236a0defa978c` -> `1b1444cbb487ee94`, graded
+    /// `f25c565258bdab0c` -> `c9ee8102da43fb74`, antique `bd140f419bad50fb` ->
+    /// `b493880673e7177d`, js_reference `afd3940a0c5c8b27` -> `5151dd4f13223808`,
+    /// satellite `8265f450c3d141a5` -> `75b58543b7d58dc5`. Every pixel hash held:
+    /// this fixture's hand-built river carries no turbidity, detail or rank, so
+    /// every RR term reads its identity.
+    ///
+    /// **RE-BASELINED 2026-11-12 under Ruling ES/ET's follow-ups** (the lake tone
+    /// by depth, RR-5; the playa tint; the wet bank): the **fingerprint** column of
+    /// all five rows (three more serialized look keys, `river_wet_bank`,
+    /// `playa_tint`, `lake_depth_tone`), old -> new: default `1b1444cbb487ee94` ->
+    /// `6f9734dec5cce1ee`, graded `c9ee8102da43fb74` -> `895fa0ef90c68152`, antique
+    /// `b493880673e7177d` -> `b7eacdb1e21f4123`, js_reference `5151dd4f13223808` ->
+    /// `fbf5e15d04a0fe8f`, satellite `75b58543b7d58dc5` -> `b599bc24f6ac0d2b`; and the
+    /// **tile** column of the four app looks (the tile draws a lake at its depth
+    /// tone, `TileFields` carrying the fill levels), old -> new: default
+    /// `94663e743ac3f04c` -> `f912045abc2c5996`, graded `9b63a7861b495a61` ->
+    /// `00b42099db05d215`, antique `89c558943260c2f3` -> `ed22828fcecb7aad`, satellite
+    /// `2712bfffda80aa3b` -> `d0c1514e882bca47`. **js_reference's tile column did NOT
+    /// move** (the lake tone is 0 there: the identity by control flow), and no screen,
+    /// river, p3, export, banded or crop column moved (this fixture attaches no fill
+    /// levels to those contexts).
+    ///
+    /// **RE-BASELINED 2026-11-16 under Ruling FG** (owner, 2026-11-15; F1 and F3
+    /// of `WORLD_EMBOSS_FINDINGS_2026-11-15.md`, `DECISIONS.md` §7p): this
+    /// fixture carries a map width over a small grid, so the land jitter's
+    /// longest lattice is past 20 km of ground and is capped and faded (F3:
+    /// every pixel column), and its tile is a kilometre-law tile whose amplitude
+    /// now follows the coarse relief and the biome (F1: tile). The four app
+    /// looks' eight pixel columns moved; **js_reference's row did not move**
+    /// (`land_grain_warp` 0 and `zoom_detail_km` 0: identity by control flow),
+    /// and no fingerprint moved (no look key was added). Old -> new:
+    /// default (screen `6539289555cc6772` -> `009bb5c7847620b7`, river `5b68a5da9c9a5197` -> `9ff7704f8c2792a5`, screen_p3 `d2435a8ed4f86473` -> `bbfaaaeaa7624b60`, river_p3 `f289cb09e3701094` -> `2068415b341540cc`, export `68179f43ddf6ba6d` -> `a2653d8cea5a66df`, banded `68179f43ddf6ba6d` -> `a2653d8cea5a66df`, crop `6b4a5a3302a7b19d` -> `bbdb95cce9d6e045`, tile `f912045abc2c5996` -> `9b391be2e04c9805`);
+    /// graded (screen `c8ccbd392357704a` -> `b8f16f53779f81cf`, river `b2bdfa51afcd5cb2` -> `ae19e7cae54b4d07`, screen_p3 `6063a4ae6bc1ad40` -> `55bcaa2455414613`, river_p3 `e22ce901929f7983` -> `9a7b45075c2d5160`, export `59cd9b20ff25d48c` -> `4b62fefbf1b712d3`, banded `59cd9b20ff25d48c` -> `4b62fefbf1b712d3`, crop `cba3ab40ad832616` -> `3a6eac645774a3ee`, tile `00b42099db05d215` -> `2b8f957ac4e1e427`);
+    /// antique (screen `7fca3a251c65239d` -> `5f05026b3901c83e`, river `521f9e9e2b7749cb` -> `2e9f436d82a51911`, screen_p3 `acc666ffd7ad0ec9` -> `3aac1679f075bb1f`, river_p3 `35822b95fd82a56b` -> `6dd863d89db62f09`, export `947882011c732c44` -> `6ff983fa2c1b7731`, banded `947882011c732c44` -> `6ff983fa2c1b7731`, crop `4d041437e630f9e9` -> `e78105cb326592f2`, tile `ed22828fcecb7aad` -> `8e06da50b9acb6da`);
+    /// satellite (screen `bd01eee2a9e52276` -> `9a73323870452c50`, river `895026335de0b58b` -> `a33b0831066d545f`, screen_p3 `28baa9926c723d4a` -> `463f5a0be5f900d4`, river_p3 `2d525003219a9d96` -> `4c7f851cc4fdab98`, export `00c4f0c7e6da05e5` -> `afe6542a22946667`, banded `00c4f0c7e6da05e5` -> `afe6542a22946667`, crop `9e3896ad1f796180` -> `2a5aa83cf3590b90`, tile `d0c1514e882bca47` -> `7ff7ed3107406428`).
+    ///
+    /// **RE-BASELINED AGAIN 2026-11-16 under Ruling FG's F3 leftover** (the
+    /// low-relief fade, `render::grain_relief_keep`, `DECISIONS.md` 7p): this
+    /// fixture's flat, far-zoom export pixels now draw a capped lattice at a
+    /// quarter strength, so the **export, banded and crop** columns of the four
+    /// app looks moved; the screen, river, screen_p3, river_p3, tile and
+    /// fingerprint columns and every `js_reference` column did not (the screen
+    /// raster is exempt by `GrainScale::relief_fade`; no look key was added).
+    /// Old -> new, export = banded: default `a2653d8cea5a66df` ->
+    /// `4def868d09349a96`, crop `bbdb95cce9d6e045` -> `30b34efdb56d3e74`;
+    /// graded `4b62fefbf1b712d3` -> `3ded135755f23af3`, crop
+    /// `3a6eac645774a3ee` -> `f851537558febba1`; antique `6ff983fa2c1b7731` ->
+    /// `85c78c158b762a2c`, crop `e78105cb326592f2` -> `fa99eb2662562443`;
+    /// satellite `afe6542a22946667` -> `dd5a82ba9953187e`, crop
+    /// `2a5aa83cf3590b90` -> `2e17edcacce82036`.
+    /// **RE-BASELINED 2026-11-21 under the owner's F22 ("remove Animate water entirely"):** the **fingerprint**
+    /// column of all five rows only. The fingerprint hashes the serialized look, and `Npr::animate_water` (never read by
+    /// any renderer) no longer serializes; the eight pixel columns of every row are unmoved. Old -> new: default
+    /// `6f9734dec5cce1ee` -> `c5590351215fe296`, graded `895fa0ef90c68152` -> `fba8a8db18c5affa`, antique
+    /// `b7eacdb1e21f4123` -> `fe7083b9d6bc3e13`, js_reference `fbf5e15d04a0fe8f` -> `138e164241a2280f`, satellite
+    /// `b599bc24f6ac0d2b` -> `3ee37200d307e9eb`.
+    /// RE-BASELINED 2026-11-22 (F23, `tests/render_it/river_solid_tile.rs`): the TILE column of four rows moved, nothing else. The
+    /// deep-zoom tile now takes the crest stroke and the local-contrast delta by one minus the river's coverage on river
+    /// pixels, so a river is solid water and not the ground's relief showing through it; this census's tile carries a river
+    /// layer, so the pixels under it changed. Old -> new: default `9b391be2e04c9805` -> `1d96c060a1724a0c`, graded
+    /// `2b8f957ac4e1e427` -> `e4989a4f1c058e48`, antique `8e06da50b9acb6da` -> `c242464118818f14`, satellite
+    /// `7ff7ed3107406428` -> `56e748849326a7d0`. `js_reference` (no crest, no local contrast) did not move, and the screen,
+    /// river, screen_p3, river_p3, export, banded and crop columns of every row did not move.
+    /// **RE-BASELINED 2026-11-29 under Ruling IJ's climate ecotones** (`TerrainAppearance::climate_ecotone_c`, `8.0` in
+    /// `default()` and so in every shipped look; `0.0` in `js_reference()`): the grass, forest and sand ramps hand over
+    /// across their climate thresholds instead of switching, so every pixel column of default, graded, antique and
+    /// satellite moved, and their fingerprint (the field serializes when non-zero). `js_reference` did not move in any
+    /// column. Old rows: default `[0x009bb5c7847620b7, 0x9ff7704f8c2792a5, 0xbbfaaaeaa7624b60, 0x2068415b341540cc, 0x4def868d09349a96, 0x4def868d09349a96, 0x30b34efdb56d3e74, 0x1d96c060a1724a0c, 0xc5590351215fe296]`; graded `[0xb8f16f53779f81cf, 0xae19e7cae54b4d07, 0x55bcaa2455414613, 0x9a7b45075c2d5160, 0x3ded135755f23af3, 0x3ded135755f23af3, 0xf851537558febba1, 0xe4989a4f1c058e48, 0xfba8a8db18c5affa]`; antique `[0x5f05026b3901c83e, 0x2e9f436d82a51911, 0x3aac1679f075bb1f, 0x6dd863d89db62f09, 0x85c78c158b762a2c, 0x85c78c158b762a2c, 0xfa99eb2662562443, 0xc242464118818f14, 0xfe7083b9d6bc3e13]`; satellite `[0x9a73323870452c50, 0xa33b0831066d545f, 0x463f5a0be5f900d4, 0x4c7f851cc4fdab98, 0xdd5a82ba9953187e, 0xdd5a82ba9953187e, 0x2e17edcacce82036, 0x56e748849326a7d0, 0x3ee37200d307e9eb]`.
+    /// **RE-BASELINED 2026-12-01 under the planet look** (`land_grain_km`, `zoom_detail_floor_km`, `snow_cell_spread`,
+    /// `land_data_tint` and Ruling IQ's `ramp_relief_only`, all serialized): the FINGERPRINT column of all five rows only. The
+    /// eight pixel columns are unmoved (this fixture's cells are no coarser than the stages' anchor, so every stage is off by
+    /// control flow). Old -> new: default `d061e2f8a33f17b9` -> `57af872be1a119c7`, graded `90d7cbf7c03c1a2d` -> `7f399783d2778b97`, antique `fcc093db985c202a` -> `2b296252cbfbddb0`, js_reference `138e164241a2280f` -> `c95a72760f4a02dd`, satellite `4f2e8dd5f9044bba` -> `2a02ab7c768193ac`.
+    /// **RE-BASELINED 2026-12-20 under Ruling LA (a)** (the plate frame drawn outside the world, `render::plate_frame_rect`):
+    /// the eight PIXEL columns of default, graded and antique moved -- the frame no longer paints paper over the fixture's
+    /// outer cells, so those cells now show terrain, as a border-0 render always did. The fingerprint column did not move
+    /// (no look key changed), and `js_reference` and satellite (both border 0) did not move in any column: the border-0
+    /// path is byte-identical. Old rows: default `[0xcbdb4315ea27cedd, 0x4e71285ece7af4b0, 0x91f4d19d17ceeecc, 0xfb2052ac27f27bf8, 0x882b4dc4cf2ee332, 0x882b4dc4cf2ee332, 0xe91b9d7cfaa54ae2, 0x94095e7ed0f65479]`; graded `[0xf43d141c2abd323b, 0x7b9627006a618b94, 0x6e5d16a5bb8e5028, 0xa33c600323061e38, 0x30b84e11ee89a119, 0x30b84e11ee89a119, 0x5ecbe78ce8f865f8, 0xe9851207cb1a7d2b]`; antique `[0xf10ebd9ab138f768, 0x018fcb695a98f3a7, 0xad7f24a87f768e57, 0xcde162940ecd1a96, 0x713bc93d2d17de7b, 0x713bc93d2d17de7b, 0xd9df9403bd1c04b8, 0x65f34e581cecc440]`.
+    /// **RE-BASELINED 2026-12-23 under Ruling LC item 47** (calm plains: the look key `zoom_detail_floor_km` is gone, so no look serializes it): the FINGERPRINT column of every row only; no pixel column moved. Old -> new: default fingerprint `57af872be1a119c7` -> `c6a83ebc8f7067f4`; graded fingerprint `7f399783d2778b97` -> `3adcb1fef68f0284`; antique fingerprint `2b296252cbfbddb0` -> `d9c687599389c62b`; js_reference fingerprint `c95a72760f4a02dd` -> `5f5fe52052ec96e2`; satellite fingerprint `2a02ab7c768193ac` -> `fecef9911ec6e77d`.
+    /// **RE-BASELINED 2026-12-23** (`across_date_line`, serialized only where it is off, which is the reference): the FINGERPRINT of `js_reference` only; no pixel column moved. Old -> new: js_reference fingerprint `5f5fe52052ec96e2` -> `b633e5fdb630d192`.
+    /// **RE-BASELINED 2026-12-27 under Ruling LC item 70** (the lava of every style, `lava_style` 1.0 in every look but `js_reference()`; serialized when not 0): the FINGERPRINT column of the four
+    /// app looks only. Every pixel column is unmoved (this fixture attaches no volcano table, so no lava is drawn) and so is `js_reference`. Old -> new: default `c6a83ebc8f7067f4` -> `cb8135253a799713`, graded `3adcb1fef68f0284` -> `d4e46020b9eb7153`, antique `d9c687599389c62b` -> `00fe73193659c144`, satellite `8d43ebc44485dc90` -> `4d43133bbb6c248d`.
+    const HEAD: [(&str, [u64; 9]); 5] = [
+        (
+            "default",
+            [0x6cee6105f3c9fe42, 0xbb194fb67d7f23dc, 0x0cea7dde8e400683, 0x5ab755a4e107c841, 0xd26a1bd79f2efbad, 0xd26a1bd79f2efbad, 0x188d4f8d9b17618c, 0x6ad9ea444bf92817, 0xcb8135253a799713],
+        ),
+        (
+            "graded",
+            [0xeeba9e224c363ecb, 0x9a5a1c314e82448c, 0x7bc7c4088916f090, 0x18cd644a6c0daa76, 0x5ffe92d1ffc7e196, 0x5ffe92d1ffc7e196, 0xb6d40aa7247bd650, 0xd4a8b20493b39b6c, 0xd4e46020b9eb7153],
+        ),
+        (
+            "antique",
+            [0x88c60d5c3f5d50f5, 0xd53cfc42500d53e2, 0x663aa68f578bd273, 0x88801ebde291f902, 0x34d43fb4471ac3c3, 0x34d43fb4471ac3c3, 0xe122feb545e3e5d7, 0xa9f72c9d32ea1106, 0x00fe73193659c144],
+        ),
+        (
+            "js_reference",
+            [0xbe78b292ee1c914e, 0x434e89a3c34878f8, 0x3378a07304dc895d, 0xad519d7cdd82285c, 0x3640905f92e03300, 0x3640905f92e03300, 0x640d38b111d38781, 0xd86f0117aa492764, 0xb633e5fdb630d192],
+        ),
+        (
+            "satellite",
+            // RE-BASELINED 2026-10-19 (the orogen follow-up's held slope-rock
+            // knee, `rock_slope_warm_deg` 40 in Satellite relief only): every
+            // column of this row moved, old -> new: screen 0862453395b97097
+            // -> bd01eee2a9e52276, river d1a487bd7674da88 -> 895026335de0b58b,
+            // screen_p3 2977617aac5ae9a7 -> 28baa9926c723d4a, river_p3
+            // 61ab6093e1949ca4 -> 2d525003219a9d96, export and banded
+            // 9318d34fcc88c63d -> 00c4f0c7e6da05e5, crop 819485702a7d9b0f ->
+            // 9e3896ad1f796180, tile 7d8be8d479de3d7f -> 2712bfffda80aa3b,
+            // fingerprint f0ff580117356871 -> 76ab9dda8607e9eb (the new field
+            // serializes at 40). The four rows above did NOT move, pixels or
+            // fingerprint (the field is `0.0` there and not serialized).
+            //
+            // RE-BASELINED 2026-10-24 under Ruling CW (VA-2..VA-4, the volcano
+            // colours, `volcano_look` 1.0 in Satellite relief only): the
+            // FINGERPRINT column only, 76ab9dda8607e9eb -> c7d6ce92cfc9401c
+            // (the new field serializes at 1.0). Every pixel column is
+            // unmoved -- this fixture attaches no volcano table, so the stage
+            // is off by control flow -- and the four rows above did not move
+            // at all (the field is `0.0` there and not serialized).
+            //
+            // RE-BASELINED 2026-10-25 under Ruling DA step 1 (the lava flows,
+            // `lava_flows` 1.0 in Satellite relief only): the FINGERPRINT
+            // column only, c7d6ce92cfc9401c -> 8265f450c3d141a5 (the new
+            // field serializes at 1.0). Every pixel column is unmoved -- this
+            // fixture attaches no volcano table, so no flow is traced -- and
+            // the four rows above did not move at all.
+            //
+            // RE-BASELINED 2026-12-27 under Ruling LC item 65 (the softer relief, the owner's "D: softest": `exag` 2.4,
+            // `tile_meso_match` 1, `zoom_detail_hold` 2 and `land_tone_contrast` 0.25 in this look): every column of this row
+            // moved; the four rows above did NOT, pixels or fingerprint. Old row: `[0x87e81bb4c553298c, 0x42953586547819bb, 0x35a7ae22146b6c03, 0x57dbf98253e2b66f, 0x5a59d63ca7f0cc31, 0x5a59d63ca7f0cc31, 0x0f084c7c6a70a619, 0x8d3dd0cbaace51b6, 0xfecef9911ec6e77d]`.
+            //
+            // RE-BASELINED 2026-12-27, the same ruling, steep snow mended (`snow_form` 1): the FINGERPRINT column only,
+            // 9842395221ac1793 -> 8d43ebc44485dc90 (the new field serializes at 1.0). Every pixel column is unmoved: this look sheds
+            // its steep snow. The four rows above did not move at all.
+            [0x449d4b7f2a5e897f, 0x54bbf6f474058f9d, 0xd7c12e91e252a3ae, 0x3e3756d3c0fb9e12, 0xa71ebf565c40b82c, 0xa71ebf565c40b82c, 0x1343cfd150799f3f, 0x79b7726735c29b2d, 0x4d43133bbb6c248d],
+        ),
+    ];
+
+    /// Protects: with no adjustment stack, every consumer's bytes -- and the
+    /// look's fingerprint, which keys the tile cache and the river colour
+    /// field -- are HEAD's exactly (Ruling AN, DECISIONS 7p: ET-C2 moves no
+    /// default pixel), on four looks and both colour spaces.
+    #[test]
+    fn empty_stacks_render_every_consumer_byte_identical_to_head() {
+        let w = world();
+        let g = river();
+        let mut rows = Vec::new();
+        for ((name, a), (hname, want)) in looks().into_iter().zip(HEAD) {
+            assert_eq!(name, hname);
+            assert!(a.terrain_adjust.is_empty() && a.water_adjust.is_empty(), "{name}: a census look must carry no stack");
+            let c = render_all(&w, &g, &a);
+            let got = [
+                fnv(&c.screen),
+                fnv(&c.river),
+                fnv(&c.screen_p3),
+                fnv(&c.river_p3),
+                fnv(&c.export),
+                fnv(&c.banded),
+                fnv(&c.crop),
+                fnv(&c.tile),
+                crate::lod_bridge::appearance_fingerprint(&a),
+            ];
+            // Every row before the first mismatch stops the test, so a
+            // re-baseline can quote every column old -> new (2026-10-24).
+            println!("CENSUS {name} {got:016x?}");
+            rows.push((name, got, want));
+        }
+        let labels = ["screen", "river", "screen_p3", "river_p3", "export", "banded", "crop", "tile", "fingerprint"];
+        for (name, got, want) in rows {
+            for k in 0..9 {
+                assert_eq!(got[k], want[k], "{name} {}: {:016x} is not HEAD's {:016x}", labels[k], got[k], want[k]);
+            }
+        }
+    }
+
+    /// One stack of `kinds`, each enabled at full opacity, validated.
+    fn stack(kinds: Vec<AdjustKind>) -> AdjustStack {
+        let s = AdjustStack { entries: kinds.into_iter().map(Adjustment::new).collect() };
+        s.validate().expect("a census stack must be valid");
+        s
+    }
+
+    /// A strong water-side adjustment: a hue rotation and a tonal squeeze.
+    fn water_stack() -> AdjustStack {
+        stack(vec![
+            AdjustKind::Hsl { hue_deg: 120.0, saturation: 0.3, lightness: 0.0 },
+            AdjustKind::Levels { in_black: 0.0, in_white: 255.0, gamma: 1.0, out_black: 40.0, out_white: 210.0 },
+        ])
+    }
+
+    /// A strong terrain-side adjustment: a midtone lift and a hue rotation.
+    fn terrain_stack() -> AdjustStack {
+        stack(vec![
+            AdjustKind::Levels { in_black: 0.0, in_white: 255.0, gamma: 1.8, out_black: 0.0, out_white: 255.0 },
+            AdjustKind::Hsl { hue_deg: -90.0, saturation: 0.0, lightness: 0.0 },
+        ])
+    }
+
+    /// The world's per-cell classes, from INPUTS only: `wet` is the screen's
+    /// own water test (`render::cell_color`'s branch: height below sea level,
+    /// or an above-sea lake in the classification), and `river` the river
+    /// colour field's footprint (a band wider than any stroke, so a
+    /// conservative exclusion).
+    struct Classes {
+        wet: Vec<bool>,
+        river: Vec<bool>,
+    }
+
+    /// [`Classes`] for the fixture world under look `a`.
+    fn classes(w: &World, g: &RiverGeometry, a: &TerrainAppearance) -> Classes {
+        let wb = cartalith_civ::build_water_bodies(&w.field, GW, GH, SEA, false, Some(&w.rain));
+        let wet = (0..GW * GH).map(|i| (w.field[i] as f64) < SEA || wb.classification[i] == 2).collect();
+        let layer = river_stroke::rasterize_colour_field_with(g, None, a, GW, GH);
+        let river = (0..GW * GH).map(|i| layer.at(i % GW, i / GW).is_some()).collect();
+        Classes { wet, river }
+    }
+
+    /// What a pixel at grid position `(gx, gy)` is, for the census: `Some(true)`
+    /// deep water, `Some(false)` deep land (every cell within two of it the
+    /// same class and none under the river band), `None` anything else (the
+    /// shore band, or near a river). The second value is "river land": the
+    /// pixel's own cell under the river band with no water within two cells.
+    fn deep(c: &Classes, gx: f64, gy: f64) -> (Option<bool>, bool) {
+        let (cx, cy) = (gx.floor() as i64, gy.floor() as i64);
+        let mut any_wet = false;
+        let mut all_wet = true;
+        let mut near_river = false;
+        for y in cy - 2..=cy + 3 {
+            for x in cx - 2..=cx + 3 {
+                let (xx, yy) = (x.clamp(0, GW as i64 - 1) as usize, y.clamp(0, GH as i64 - 1) as usize);
+                let i = yy * GW + xx;
+                any_wet |= c.wet[i];
+                all_wet &= c.wet[i];
+                near_river |= c.river[i];
+            }
+        }
+        let class = if all_wet {
+            Some(true)
+        } else if !any_wet && !near_river {
+            Some(false)
+        } else {
+            None
+        };
+        let i = (cy.clamp(0, GH as i64 - 1) as usize) * GW + cx.clamp(0, GW as i64 - 1) as usize;
+        (class, !any_wet && c.river[i])
+    }
+
+    /// Moved pixels of a `ch`-channel buffer `w` pixels wide, split by class:
+    /// `[deep land, deep water, river land]`, each `(moved, total)`. `at` maps
+    /// a pixel to its grid position.
+    fn moved(base: &[u8], adj: &[u8], ch: usize, w: usize, c: &Classes, at: impl Fn(usize, usize) -> (f64, f64)) -> [(usize, usize); 3] {
+        assert_eq!(base.len(), adj.len());
+        let mut out = [(0, 0); 3];
+        for p in 0..base.len() / ch {
+            let (gx, gy) = at(p % w, p / w);
+            let m = base[p * ch..p * ch + ch] != adj[p * ch..p * ch + ch];
+            let (class, river_land) = deep(c, gx, gy);
+            let k = match class {
+                Some(false) => Some(0),
+                Some(true) => Some(1),
+                None if river_land => Some(2),
+                None => None,
+            };
+            if let Some(k) = k {
+                out[k].1 += 1;
+                out[k].0 += m as usize;
+            }
+        }
+        out
+    }
+
+    /// Every consumer's moved-pixel split for `adj` against `base`.
+    fn census_moves(base: &Census, adj: &Census, c: &Classes) -> Vec<(&'static str, [(usize, usize); 3])> {
+        let grid = |x: usize, y: usize| (x as f64, y as f64);
+        let k = 1.0 / K as f64;
+        let (ow, _) = dims();
+        let px = move |x: usize, y: usize| (x as f64 * k, y as f64 * k);
+        vec![
+            ("screen", moved(&base.screen, &adj.screen, 3, GW, c, grid)),
+            ("river texture", moved(&base.river, &adj.river, 3, GW, c, grid)),
+            ("screen p3", moved(&base.screen_p3, &adj.screen_p3, 3, GW, c, grid)),
+            ("river texture p3", moved(&base.river_p3, &adj.river_p3, 3, GW, c, grid)),
+            ("export", moved(&base.export, &adj.export, 3, ow, c, px)),
+            ("banded", moved(&base.banded, &adj.banded, 3, ow, c, px)),
+            ("crop", moved(&base.crop2, &adj.crop2, 3, CROP2_WIN.0, c, move |x, y| ((x + CROP2_AT.0) as f64 * k, (y + CROP2_AT.1) as f64 * k))),
+            ("tile", moved(&base.tile, &adj.tile, 4, GW, c, grid)),
+        ]
+    }
+
+    /// Protects: a **water-only** stack moves no deep-land pixel and the deep
+    /// water on every consumer, and moves the land a river is painted over on
+    /// every consumer that paints rivers into its own pixels (the river colour
+    /// texture, the exports, the crop, the tile -- not the screen's terrain
+    /// texture, which holds no river); and the banded export still equals the
+    /// whole one under a stack.
+    #[test]
+    fn a_water_only_stack_moves_only_water_and_river_pixels_on_every_consumer() {
+        let w = world();
+        let g = river();
+        let base_look = TerrainAppearance::default();
+        let look = TerrainAppearance { water_adjust: water_stack(), ..base_look.clone() };
+        assert!(render::adjust_needs_water_weight(&look));
+        let (base, adj) = (render_all(&w, &g, &base_look), render_all(&w, &g, &look));
+        assert_eq!(adj.banded, adj.export, "a banded export must equal the whole one under a stack");
+        let c = classes(&w, &g, &look);
+        for (name, [land, water, river_land]) in census_moves(&base, &adj, &c) {
+            eprintln!("water-only {name}: deep land {}/{} moved, deep water {}/{}, river land {}/{}", land.0, land.1, water.0, water.1, river_land.0, river_land.1);
+            assert!(land.1 > 100 && water.1 > 100, "{name}: the fixture must hold deep land and deep water ({} / {})", land.1, water.1);
+            assert_eq!(land.0, 0, "{name}: a water-only stack moved {} deep-land pixels", land.0);
+            assert!(water.0 * 10 >= water.1 * 9, "{name}: a water-only stack moved only {}/{} deep-water pixels", water.0, water.1);
+            if name.starts_with("screen") {
+                assert_eq!(river_land.0, 0, "{name}: the terrain texture holds no river, so its river land is land");
+            } else {
+                assert!(river_land.1 > 0 && river_land.0 > 0, "{name}: no river-land pixel moved ({}/{})", river_land.0, river_land.1);
+            }
+        }
+    }
+
+    /// Protects: a **terrain-only** stack moves no deep-water pixel and the
+    /// deep land on every consumer -- the weight's other side.
+    #[test]
+    fn a_terrain_only_stack_moves_only_land_pixels_on_every_consumer() {
+        let w = world();
+        let g = river();
+        let base_look = TerrainAppearance::default();
+        let look = TerrainAppearance { terrain_adjust: terrain_stack(), ..base_look.clone() };
+        let (base, adj) = (render_all(&w, &g, &base_look), render_all(&w, &g, &look));
+        assert_eq!(adj.banded, adj.export);
+        let c = classes(&w, &g, &look);
+        for (name, [land, water, _]) in census_moves(&base, &adj, &c) {
+            eprintln!("terrain-only {name}: deep land {}/{} moved, deep water {}/{}", land.0, land.1, water.0, water.1);
+            assert_eq!(water.0, 0, "{name}: a terrain-only stack moved {} deep-water pixels", water.0);
+            assert!(land.0 * 10 >= land.1 * 9, "{name}: a terrain-only stack moved only {}/{} deep-land pixels", land.0, land.1);
+        }
+    }
+
+    /// Protects: two **equal** stacks need no weight and adjust land and water
+    /// alike on every consumer -- the uniform path.
+    #[test]
+    fn equal_stacks_adjust_land_and_water_alike() {
+        let w = world();
+        let g = river();
+        let base_look = TerrainAppearance::default();
+        let look = TerrainAppearance { terrain_adjust: water_stack(), water_adjust: water_stack(), ..base_look.clone() };
+        assert!(!render::adjust_needs_water_weight(&look), "equal stacks must not ask for a weight");
+        let (base, adj) = (render_all(&w, &g, &base_look), render_all(&w, &g, &look));
+        let c = classes(&w, &g, &look);
+        for (name, [land, water, _]) in census_moves(&base, &adj, &c) {
+            assert!(land.0 * 10 >= land.1 * 9 && water.0 * 10 >= water.1 * 9, "{name}: equal stacks moved {}/{} land and {}/{} water", land.0, land.1, water.0, water.1);
+        }
+    }
+
+    /// Protects: a stack changes the look's fingerprint, so `lod_cache_key`
+    /// and `river_paint_key` (both built on it) drop a stale tile or colour
+    /// field after a stack edit; an empty stack does not, so a look with none
+    /// keys as before. A stack of only disabled entries changes it too: it is
+    /// saved user data, even though it moves no pixel.
+    #[test]
+    fn the_fingerprint_moves_with_a_stack_and_only_then() {
+        let fp = crate::lod_bridge::appearance_fingerprint;
+        let base = TerrainAppearance::default();
+        let empty = TerrainAppearance { terrain_adjust: AdjustStack::default(), water_adjust: AdjustStack::default(), ..base.clone() };
+        assert_eq!(fp(&base), fp(&empty));
+        let t = TerrainAppearance { terrain_adjust: terrain_stack(), ..base.clone() };
+        let wt = TerrainAppearance { water_adjust: terrain_stack(), ..base.clone() };
+        assert_ne!(fp(&base), fp(&t));
+        assert_ne!(fp(&t), fp(&wt), "the same stack on the other layer is a different look");
+        let mut off = terrain_stack();
+        off.entries.iter_mut().for_each(|e| e.enabled = false);
+        assert!(off.is_identity());
+        assert_ne!(fp(&base), fp(&TerrainAppearance { water_adjust: off, ..base.clone() }));
+    }
+
+    /// Protects: the saved look omits empty stacks (an untouched look
+    /// serialises as before ET-C2), the reference look has none, a stack
+    /// round-trips through the preset reader, and the reader refuses a preset
+    /// whose stack is out of range rather than loading it.
+    #[test]
+    fn presets_omit_empty_stacks_and_refuse_bad_ones() {
+        let v = serde_json::to_value(TerrainAppearance::default()).unwrap();
+        assert!(v.get("terrain_adjust").is_none() && v.get("water_adjust").is_none(), "an empty stack must not be written");
+        let r = TerrainAppearance::js_reference();
+        assert!(r.terrain_adjust.is_empty() && r.water_adjust.is_empty(), "the reference look carries no stack");
+        let a = TerrainAppearance { water_adjust: water_stack(), ..TerrainAppearance::default() };
+        let doc = serde_json::json!({ "format": "cartalith-appearance", "v": 1, "name": "t", "appearance": a });
+        let back = crate::export_options::parse_appearance_preset(&doc.to_string()).expect("a valid stack loads");
+        assert_eq!(back.water_adjust, water_stack());
+        assert!(back.terrain_adjust.is_empty());
+        let mut bad = doc.clone();
+        bad["appearance"]["water_adjust"]["entries"][0]["kind"]["hsl"]["hue_deg"] = serde_json::json!(999.0);
+        let e = crate::export_options::parse_appearance_preset(&bad.to_string()).err().expect("an out-of-range stack must be refused");
+        assert!(e.contains("water_adjust") && e.contains("hue_deg"), "{e}");
+    }
+
+    /// Protects: `finish_rgb`'s per-pixel mix -- weight `0` runs the terrain
+    /// stack alone, `255` the water stack alone (an identity side leaves the
+    /// colour), anything between is `mix(terrain(c), water(c), w / 255)`, then
+    /// the one truncating quantiser. Literal bytes from an independent Python
+    /// transcription of the Levels formula and the mix (2026-10-11).
+    #[test]
+    fn finish_rgb_mixes_the_two_stacks_by_the_weight() {
+        let lv = |ob: f64, ow: f64| AdjustKind::Levels { in_black: 0.0, in_white: 255.0, gamma: 1.0, out_black: ob, out_white: ow };
+        let invert = stack(vec![lv(255.0, 0.0)]);
+        let half = stack(vec![lv(0.0, 128.0)]);
+        let px: Vec<u8> = vec![10, 20, 30, 10, 20, 30, 10, 20, 30, 200, 100, 0];
+        let weight = [0u8, 255, 128, 64];
+        let run = |t: &AdjustStack, w: &AdjustStack| {
+            let mut b = px.clone();
+            render::finish_rgb(&mut b, None::<fn(usize) -> f64>, None, Some((t, w, &weight[..])), ColorSpace::Srgb);
+            b
+        };
+        assert_eq!(run(&invert, &AdjustStack::default()), vec![245, 235, 225, 10, 20, 30, 127, 127, 127, 91, 141, 191]);
+        assert_eq!(run(&invert, &half), vec![245, 235, 225, 5, 10, 15, 124, 122, 119, 66, 128, 191]);
+        // A weight of the wrong length switches the stage off rather than
+        // guessing a split; equal stacks need no weight at all.
+        let mut b = px.clone();
+        render::finish_rgb(&mut b, None::<fn(usize) -> f64>, None, Some((&invert, &half, &weight[..3])), ColorSpace::Srgb);
+        assert_eq!(b, px);
+        let mut b = px.clone();
+        render::finish_rgb(&mut b, None::<fn(usize) -> f64>, None, Some((&invert, &invert, &[][..])), ColorSpace::Srgb);
+        assert_eq!(b, vec![245, 235, 225, 245, 235, 225, 245, 235, 225, 55, 155, 255]);
+    }
+
+    /// Protects: Ruling CF item 1 (2026-10-12) through the real quantiser --
+    /// every byte grey 0..=255 leaves `finish_rgb` as three equal bytes under a
+    /// pinned Look `hsl` entry (ET-F1's index-0 entry), unchanged when the Look
+    /// has no lightness; and a coloured pixel at saturation -1 leaves as three
+    /// equal bytes (the `_etf1_probe` chroma bar's failure was (139,139,140)).
+    /// Also through the weighted two-stack mix, whose per-channel arithmetic
+    /// keeps equal channels equal.
+    #[test]
+    fn finish_rgb_keeps_greys_exactly_neutral_under_the_look() {
+        let look = |h: f64, s: f64, l: f64| stack(vec![AdjustKind::Hsl { hue_deg: h, saturation: s, lightness: l }]);
+        let greys: Vec<u8> = (0..=255u8).flat_map(|v| [v, v, v]).collect();
+        let colours: Vec<u8> = vec![130, 100, 70, 10, 200, 90, 255, 0, 128, 139, 141, 138, 1, 2, 250, 77, 160, 33];
+        for (h, s, l) in [(0.0, -1.0, 0.0), (90.0, 0.0, 0.0), (0.0, 0.6, 0.0), (-33.0, -1.0, 0.2), (0.0, 0.0, -0.3), (200.0, 0.4, 0.5)] {
+            let st = look(h, s, l);
+            let mut b = greys.clone();
+            render::finish_rgb(&mut b, None::<fn(usize) -> f64>, None, Some((&st, &st, &[][..])), ColorSpace::Srgb);
+            for (v, px) in b.chunks(3).enumerate() {
+                assert!(px[0] == px[1] && px[1] == px[2], "grey {v} hsl({h},{s},{l}) -> {px:?}");
+                if l == 0.0 {
+                    assert_eq!(px[0] as usize, v, "grey {v} hsl({h},{s},0) moved");
+                }
+            }
+            if s == -1.0 {
+                let mut b = colours.clone();
+                render::finish_rgb(&mut b, None::<fn(usize) -> f64>, None, Some((&st, &st, &[][..])), ColorSpace::Srgb);
+                for px in b.chunks(3) {
+                    assert!(px[0] == px[1] && px[1] == px[2], "hsl({h},-1,{l}) left a tint {px:?}");
+                }
+            }
+        }
+        // Weighted mix: a terrain Look and a water stack of the same Look plus
+        // a Levels pass, every weight 0..=255 over the greys.
+        let t = look(30.0, -1.0, 0.0);
+        let mut w = look(30.0, -1.0, 0.0);
+        w.entries.push(crate::render::adjust::Adjustment::new(AdjustKind::Levels { in_black: 10.0, in_white: 240.0, gamma: 1.3, out_black: 0.0, out_white: 255.0 }));
+        let weight: Vec<u8> = (0..=255u8).collect();
+        let mut b = greys.clone();
+        render::finish_rgb(&mut b, None::<fn(usize) -> f64>, None, Some((&t, &w, &weight[..])), ColorSpace::Srgb);
+        assert!(b.chunks(3).all(|px| px[0] == px[1] && px[1] == px[2]));
+    }
+
+    /// Protects: [`render::adjust_needs_water_weight`]'s rule -- a weight is
+    /// asked for only when the stacks differ and one is live.
+    #[test]
+    fn a_weight_is_needed_only_for_two_different_live_stacks() {
+        let base = TerrainAppearance::default();
+        let mut off = water_stack();
+        off.entries[0].enabled = false;
+        off.entries[1].opacity = 0.0;
+        let with = |t: AdjustStack, w: AdjustStack| render::adjust_needs_water_weight(&TerrainAppearance { terrain_adjust: t, water_adjust: w, ..base.clone() });
+        assert!(!with(AdjustStack::default(), AdjustStack::default()));
+        assert!(!with(off.clone(), AdjustStack::default()), "two identity stacks run nothing");
+        assert!(!with(water_stack(), water_stack()));
+        assert!(with(water_stack(), AdjustStack::default()));
+        assert!(with(AdjustStack::default(), water_stack()));
+        assert!(with(water_stack(), terrain_stack()));
+        assert!(render::adjust_layers(&base, &[]).is_none(), "no stack: finish_rgb's pre-ET-C2 path");
+    }
+
+    /// Protects: a river's coverage becomes a weight byte by **rounding**
+    /// (`render::cover_byte`, the tile alpha's own conversion) and is the
+    /// maximum with the cell's water: a half-covered pixel weighs 128 (127.5
+    /// rounded half away from zero; a truncation would give 127), a water cell
+    /// stays 255, and a base of the wrong size yields no weight at all.
+    #[test]
+    fn river_coverage_is_a_rounded_weight_maximised_with_water() {
+        let mut layer = render::RiverLayer::new(4, 4);
+        // Two triangles over the whole 4 x 4 layer at straight alpha 0.5, so
+        // every pixel's premultiplied alpha is exactly 0.5.
+        layer.fill_triangles(&[(-1.0, -1.0), (5.0, -1.0), (5.0, 5.0), (-1.0, 5.0)], &[[0.2, 0.4, 0.8, 0.5]; 4], &[0, 1, 2, 0, 2, 3]);
+        assert_eq!((0..16).filter(|&i| layer.at(i % 4, i / 4).map(|p| p[3]) == Some(0.5)).count(), 16, "the fixture must cover every pixel at exactly 0.5");
+        let mut base = vec![0u8; 16];
+        base[5] = 255;
+        let w = render::river_texture_water_weight(&base, &layer, 4, 4);
+        let mut want = vec![128u8; 16];
+        want[5] = 255;
+        assert_eq!(w, want);
+        assert!(render::river_texture_water_weight(&base[..15], &layer, 4, 4).is_empty());
+        assert!(render::river_texture_water_weight(&[], &layer, 4, 4).is_empty(), "no stack, no weight");
+    }
+
+    /// Protects: the adjustment stage **clamps to 0..=255 before the display
+    /// matrix** (`finish_px`), like every other stage: an OkLCh saturation
+    /// boost drives a saturated red out of gamut, and the Display P3 encode
+    /// must see the clamped colour. Checked against `finish_pixel_continuous`
+    /// (the shipped matrix stage alone) fed the stack's output clamped by
+    /// hand, with a guard that the unclamped colour would encode differently,
+    /// so the comparison can see a missing clamp.
+    #[test]
+    fn the_stack_output_is_clamped_before_the_display_matrix() {
+        let boost = stack(vec![AdjustKind::Hsl { hue_deg: 0.0, saturation: 1.0, lightness: 0.0 }]);
+        let c = (250.0, 10.0, 10.0);
+        let raw = boost.apply(c);
+        assert!(raw.0 > 255.0 || raw.1 < 0.0 || raw.2 < 0.0, "the fixture must leave the gamut: {raw:?}");
+        let clamp = |v: f64| v.clamp(0.0, 255.0);
+        let q = |x: (f64, f64, f64)| [x.0, x.1, x.2].map(|v| v.round().clamp(0.0, 255.0) as u8);
+        let want = q(render::finish_pixel_continuous((clamp(raw.0), clamp(raw.1), clamp(raw.2)), 0.0, None, ColorSpace::DisplayP3));
+        let unclamped = q(render::finish_pixel_continuous(raw, 0.0, None, ColorSpace::DisplayP3));
+        assert_ne!(want, unclamped, "the guard: an unclamped colour must encode differently here");
+        let mut px = vec![250u8, 10, 10];
+        render::finish_rgb(&mut px, None::<fn(usize) -> f64>, None, Some((&boost, &boost, &[][..])), ColorSpace::DisplayP3);
+        assert_eq!(px, want.to_vec());
+    }
+
+    /// Protects: not a test: the ET-C2 cost measurement (scope risk "Cost: measure the
+    /// stack pass at 2048² against `finish_rgb` at rest"). `finish_rgb` over a
+    /// 2048 x 1311 buffer (the app's grid) with a local-contrast correction on
+    /// (so the at-rest pass is the real per-pixel loop, not the early return),
+    /// the grade at rest, sRGB: no stack; a four-adjustment water stack
+    /// (Levels, five-point Curves, OkLCh HSL, gradient map) over a half-water
+    /// weight; and the same stack on both layers (every pixel adjusted). Since
+    /// 2026-10-12 also a Curves entry alone (5 and 16 points) and Levels alone on
+    /// every pixel, the measurement the "Curves look-up table" row asked for: a
+    /// LUT could save at most the Curves-alone figure minus the at-rest pass.
+    /// Five runs each, median and min..max printed. Run alone, in release:
+    /// `cargo test -p cartalith-godot --release --lib bench_finish_rgb_stack_cost -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn bench_finish_rgb_stack_cost() {
+        let (w, h) = (2048usize, 1311usize);
+        let n = w * h;
+        let src: Vec<u8> = (0..n * 3).map(|i| ((i as u64).wrapping_mul(2_654_435_761) >> 13) as u8).collect();
+        let weight: Vec<u8> = (0..n).map(|i| if (i % w) < w / 2 { 255 } else { 0 }).collect();
+        let a = TerrainAppearance::default();
+        assert!(a.grade_is_identity());
+        let four = stack(vec![
+            AdjustKind::Levels { in_black: 8.0, in_white: 240.0, gamma: 1.3, out_black: 4.0, out_white: 250.0 },
+            AdjustKind::Curves { points: vec![(0.0, 0.0), (64.0, 50.0), (128.0, 140.0), (192.0, 205.0), (255.0, 255.0)] },
+            AdjustKind::Hsl { hue_deg: 25.0, saturation: 0.2, lightness: -0.1 },
+            AdjustKind::GradientMap { ramp: render::ElevationRamp::normalized([(0.0, (20.0, 30.0, 90.0), 0.5), (1.0, (240.0, 230.0, 200.0), 0.5)].map(|(at, col, a)| render::RampStop { at, col, a })) },
+        ]);
+        let empty = AdjustStack::default();
+        let curve5 = stack(vec![AdjustKind::Curves { points: vec![(0.0, 0.0), (64.0, 50.0), (128.0, 140.0), (192.0, 205.0), (255.0, 255.0)] }]);
+        let curve16 = stack(vec![AdjustKind::Curves { points: (0..16).map(|k| (k as f64 * 17.0, (k as f64 * 17.0 * 0.9 + 10.0).min(255.0))).collect() }]);
+        let levels = stack(vec![AdjustKind::Levels { in_black: 8.0, in_white: 240.0, gamma: 1.3, out_black: 4.0, out_white: 250.0 }]);
+        let delta = |i: usize| ((i % 7) as f64 - 3.0) * 0.5;
+        let time = |layers: render::AdjustLayers<'_>| {
+            let mut ms: Vec<f64> = (0..5)
+                .map(|_| {
+                    let mut b = src.clone();
+                    let t0 = std::time::Instant::now();
+                    render::finish_rgb(&mut b, Some(delta), Some((&a, &[][..])), layers, ColorSpace::Srgb);
+                    let e = t0.elapsed().as_secs_f64() * 1e3;
+                    std::hint::black_box(&b);
+                    e
+                })
+                .collect();
+            ms.sort_by(|x, y| x.total_cmp(y));
+            (ms[2], ms[0], ms[4])
+        };
+        for (name, layers) in [
+            ("no stack", None),
+            ("4-entry water stack, half-water weight", Some((&empty, &four, &weight[..]))),
+            ("4-entry stack on both layers (uniform)", Some((&four, &four, &[][..]))),
+            ("Curves alone, 5 points (uniform)", Some((&curve5, &curve5, &[][..]))),
+            ("Curves alone, 16 points (uniform)", Some((&curve16, &curve16, &[][..]))),
+            ("Levels alone (uniform)", Some((&levels, &levels, &[][..]))),
+        ] {
+            let (med, lo, hi) = time(layers);
+            eprintln!("BENCH finish_rgb 2048x1311 {name}: median {med:.1} ms ({lo:.1}..{hi:.1})");
+        }
+    }
+
+    /// Protects: ET-C2's **screen equals export with a stack** (`OUTSTANDING_WORK.md`'s
+    /// ET-C2 row, closed 2026-10-13): at the grid's own resolution (export `GW x GH`,
+    /// every pixel on a whole cell), the screen texture (`render::finish_screen_texture`)
+    /// and the whole export (`render::bake_and_finish`) agree on every deep-land and
+    /// deep-water pixel ([`deep`]: selected by the world's inputs, the shore and river
+    /// bands excluded, as `_exportraster_probe.gd` section 13 excludes them) under no
+    /// stack, a water-only, a terrain-only and a two-layer stack. The two paths weight
+    /// the stacks by different water decisions (`grid_water_weight`'s whole cells on the
+    /// screen, `bake_water_weight`'s smooth-shore coverage in the export) and both run
+    /// local contrast, grade, stacks and colour space in one `finish_rgb` pass in that
+    /// order; this pins that, away from the shore, the decisions and the order agree.
+    ///
+    /// Two legs per stack. **Local contrast off: byte-identical** -- the stage order and
+    /// the weights are the only things left to differ. **The shipped look (local contrast
+    /// on): at most one level** -- measured 2026-10-13 on this fixture, 13 / 19 / 23 / 29
+    /// deep pixels off by exactly 1 (none, water, terrain, both), every one with its own
+    /// input bytes equal on both paths: local contrast's blur carries the shore band's
+    /// by-design difference (RV-5's smooth shore, export only) a cell or two into the
+    /// deep pixels, and a stack's gain turns a few more sub-level deltas into a level.
+    /// That is the same residue `AA_MARGIN_CELLS` covers in the probe, not a stack defect.
+    #[test]
+    fn screen_equals_export_at_grid_resolution_under_every_stack() {
+        let w = world();
+        let g = river();
+        let wb = cartalith_civ::build_water_bodies(&w.field, GW, GH, SEA, false, Some(&w.rain));
+        assert!(TerrainAppearance::default().local_contrast > 0.0, "fixture: the shipped look runs local contrast");
+        for (contrast, bound) in [(false, 0u8), (true, 1u8)] {
+            let base_look = if contrast { TerrainAppearance::default() } else { TerrainAppearance { local_contrast: 0.0, ..TerrainAppearance::default() } };
+            for (name, look) in [
+                ("no stack", base_look.clone()),
+                ("water stack", TerrainAppearance { water_adjust: water_stack(), ..base_look.clone() }),
+                ("terrain stack", TerrainAppearance { terrain_adjust: terrain_stack(), ..base_look.clone() }),
+                ("both stacks", TerrainAppearance { terrain_adjust: terrain_stack(), water_adjust: water_stack(), ..base_look.clone() }),
+            ] {
+                let ctx = setup(&w, &look, &wb.classification);
+                let q = |v: f64| (v.clamp(0.0, 1.0) * 255.0) as u8;
+                // `build_color_texture`'s terrain bytes, finished as the product finishes them.
+                let mut screen = vec![0u8; GW * GH * 3];
+                for i in 0..GW * GH {
+                    let c = render::cell_color(&ctx, i % GW, i / GW);
+                    screen[i * 3..i * 3 + 3].copy_from_slice(&[q(c.0), q(c.1), q(c.2)]);
+                }
+                let inf = render::build_grade_influence(&ctx, GW, GH);
+                render::finish_screen_texture(&ctx, &mut screen, None, GW, GH, false, &inf, ColorSpace::Srgb);
+                let sf = render::shore_field_forced(&w.field, &wb.classification, &wb.fill_level, &w.rain, None, GW, GH, SEA, false);
+                let bf = BakeFields::new(&ctx).with_shore_field(&ctx, sf);
+                let export = super::with_export_rivers(Some(&g), None, None, None, |r| render::bake_and_finish(&ctx, &bf, r, GW, GH, &inf, ColorSpace::Srgb));
+                assert_eq!(export.len(), screen.len(), "{name}: the grid-resolution export is GW x GH");
+                let c = classes(&w, &g, &look);
+                let (mut seen, mut differ, mut worst) = ([0usize; 2], [0usize; 2], 0u8);
+                for p in 0..GW * GH {
+                    let Some(wet) = deep(&c, (p % GW) as f64, (p / GW) as f64).0 else { continue };
+                    seen[wet as usize] += 1;
+                    let d = (0..3).map(|k| screen[p * 3 + k].abs_diff(export[p * 3 + k])).max().unwrap();
+                    if d > 0 {
+                        differ[wet as usize] += 1;
+                        worst = worst.max(d);
+                    }
+                }
+                eprintln!("local contrast {contrast}, {name}: deep land {}/{} differ, deep water {}/{} differ, worst {worst}", differ[0], seen[0], differ[1], seen[1]);
+                assert!(seen[0] > 100 && seen[1] > 100, "{name}: the fixture must hold deep land and deep water ({seen:?})");
+                assert!(worst <= bound, "local contrast {contrast}, {name}: screen and export differ by {worst} levels on {differ:?} deep land/water pixels (bound {bound})");
+            }
+        }
+    }
+}
+
+/// ET-E1 (`EDITING_TOOLS_SCOPE.md` section 6, `LARGE_ITEM_RULINGS.md` Ruling CB
+/// item 1): every picture PNG this module writes is labelled -- `sRGB` by
+/// default, an embedded Display P3 profile in P3, never both -- through
+/// [`encode_picture_png`], which `export_raster_png` (single file and tiles),
+/// `export_snapshot_png` and `export_layer_previews` all call. The `#[func]`s
+/// themselves need a `WorldGen` and are not constructible here; what they hand
+/// the encoder is pinned by these tests on the same functions.
+#[cfg(test)]
+mod ete1_label_tests {
+    use super::{bake_crop, encode_picture_png, with_export_rivers, write_tiles};
+    use super::rv5_parity_tests::{dims, setup, world};
+    use crate::export_stream::png_chunks::{assert_display_p3_profile, iccp_profile, labels};
+    use crate::render::{BakeFields, ColorSpace, TerrainAppearance};
+
+    /// Protects: the single-file and preview encode -- one `sRGB` and no
+    /// `iCCP` for sRGB, one `iCCP` holding the Display P3 profile and no `sRGB`
+    /// for P3, and the pixels decode unchanged in both.
+    #[test]
+    fn the_picture_encoder_labels_each_space_with_exactly_one_chunk() {
+        let (w, h) = (19usize, 11usize);
+        let px: Vec<u8> = (0..w * h * 3).map(|i| (i * 37 % 256) as u8).collect();
+        let s = encode_picture_png(w, h, px.clone(), ColorSpace::Srgb).unwrap();
+        assert_eq!(labels(&s), (1, 0));
+        let p = encode_picture_png(w, h, px.clone(), ColorSpace::DisplayP3).unwrap();
+        assert_eq!(labels(&p), (0, 1));
+        assert_display_p3_profile(&iccp_profile(&p).unwrap());
+        for f in [&s, &p] {
+            let d = cartalith_assets::raster::decode_png(f).unwrap();
+            assert_eq!(d.rgba.chunks_exact(4).flat_map(|q| [q[0], q[1], q[2]]).collect::<Vec<_>>(), px);
+        }
+    }
+
+    /// Protects: the tiled layout -- every tile carries the same label as the
+    /// single file, in both spaces (a tile written untagged, or with the other
+    /// space's label, would disagree with its neighbours).
+    #[test]
+    fn every_tile_of_a_tiled_export_carries_the_export_s_label() {
+        let (w, h) = (super::TILE_SIZE + 37, 61usize);
+        for (space, want) in [(ColorSpace::Srgb, (1, 0)), (ColorSpace::DisplayP3, (0, 1))] {
+            let dir = std::env::temp_dir().join(format!("cartalith_ete1_tiles_{}_{space:?}", std::process::id()));
+            let mut rgb: Vec<u8> = (0..w * h * 3).map(|i| (i % 253) as u8).collect();
+            let (files, _) = write_tiles(&dir, &mut rgb, w, h, 7, false, space).expect("tiles");
+            let pngs: Vec<_> = files.iter().filter(|f| f.ends_with(".png")).collect();
+            assert_eq!(pngs.len(), 2, "premise: two tiles across");
+            for f in pngs {
+                assert_eq!(labels(&std::fs::read(f).unwrap()), want, "{space:?}: {f}");
+            }
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
+
+    /// Protects: the region snapshot's path -- `bake_crop`'s pixels, encoded as
+    /// `export_snapshot_png` encodes them, carry one `sRGB` chunk and decode
+    /// to exactly the crop.
+    #[test]
+    fn a_snapshot_crop_is_srgb_labelled_and_unmoved() {
+        let w = world();
+        let a = TerrainAppearance::default();
+        let wb = cartalith_civ::build_water_bodies(&w.field, super::rv5_parity_tests::GW, super::rv5_parity_tests::GH, super::rv5_parity_tests::SEA, false, Some(&w.rain));
+        let ctx = setup(&w, &a, &wb.classification);
+        let bf = BakeFields::new(&ctx);
+        let (ow, oh) = dims();
+        let crop = with_export_rivers(None, None, None, None, |r| bake_crop(&ctx, &bf, r, &a, (ow, oh), (10, 7), (60, 40)));
+        assert_eq!(crop.len(), 60 * 40 * 3);
+        let png = encode_picture_png(60, 40, crop.clone(), ColorSpace::Srgb).unwrap();
+        assert_eq!(labels(&png), (1, 0));
+        let d = cartalith_assets::raster::decode_png(&png).unwrap();
+        assert_eq!(d.rgba.chunks_exact(4).flat_map(|q| [q[0], q[1], q[2]]).collect::<Vec<_>>(), crop);
+    }
+}
+
+/// **A banded export equals the monolithic one pixel for pixel, rivers and
+/// all** (`EXPORT_SCOPE.md` §4.2's bar, measured through the shipped
+/// functions). `tests/render_it/export_bands.rs` proves the identity for the terrain
+/// stages with a stand-in river closure; this module drives the REAL river
+/// rasterizers -- `river_field::PaintSource::raster` for a look that paints
+/// its rivers (the shipped default) and `river_stroke::rasterize_with` for
+/// one that strokes them -- through [`with_export_rivers`], the closure every
+/// export uses, into `render::bake_and_finish` (what `export_raster_png`
+/// runs) and `render::bake_export_band` (what `export_image` runs at 16K/32K).
+///
+/// Found 2026-10-18 by `_exportoptions_probe.gd` check 4: the 16K banded
+/// export differed from the monolithic one in 9 341 pixels (9 896 bytes, by
+/// one level; five by two), every one on a painted river's antialiased edge,
+/// in bands 1 and 3 only -- because each band placed its river raster with a
+/// band-relative `f32` offset (`RasterMap::tile(bx, by, ..)`), so a pixel's
+/// cell position was rounded differently from the whole image's. Red since
+/// RV-5 (`a185dca0`, 2026-09-28, the stroked river, 8 858 pixels then; the
+/// commit before it passes the probe), and through RIM-7's painted river
+/// (`32285b26`); the probe printed the FAIL but exited 0 until `28d60e28`.
+#[cfg(test)]
+mod band_identity_tests {
+    use super::rv5_parity_tests::{river, setup, world, GH, GW, SEA};
+    use super::with_export_rivers;
+    use crate::render::{self, BakeFields, ColorSpace, ExportBandPlan, TerrainAppearance};
+    use crate::river_stroke;
+    use std::sync::Arc;
+
+    /// Export width. Judgement: wide enough that pixel rows run past 1 000,
+    /// where a band-relative `f32` origin and the image's own round a cell
+    /// position differently (the defect this module pins went red here), and
+    /// small enough for the debug suite.
+    const OUT_W: usize = 2048;
+
+    /// Band heights. Judgement: three unrelated row counts, none a multiple of
+    /// the river layer's 32-px block or of each other, so band origins land at
+    /// many offsets across the river (which runs at rows ~1 040-1 340 here).
+    const BAND_ROWS: [usize; 3] = [300, 517, 641];
+
+    /// The monolithic and every banded export of the fixture world under `a`,
+    /// and the monolithic one with no rivers (the silent-empty control), as
+    /// `(mono, [banded per BAND_ROWS], dry)`; asserts the paint source exists
+    /// exactly when `paints`.
+    fn renders(a: &TerrainAppearance, paints: bool) -> (Vec<u8>, Vec<Vec<u8>>, Vec<u8>) {
+        let w = world();
+        let g = Arc::new(river());
+        let wb = cartalith_civ::build_water_bodies(&w.field, GW, GH, SEA, false, Some(&w.rain));
+        let ctx = setup(&w, a, &wb.classification);
+        let sf = render::shore_field_forced(&w.field, &wb.classification, &wb.fill_level, &w.rain, None, GW, GH, SEA, false);
+        let bf = BakeFields::new(&ctx).with_shore_field(&ctx, sf);
+        let colour = Arc::new(river_stroke::rasterize_colour_field_with(&g, None, a, GW, GH));
+        let paint = crate::river_field::PaintSource::new(&g, None, GW, GH, a, colour);
+        assert_eq!(paint.is_some(), paints, "premise: the look decides whether the river is painted");
+        let (ow, oh) = render::bake_dims(OUT_W, GW, GH);
+        let inf = render::build_grade_influence(&ctx, ow, oh);
+        let dry = with_export_rivers(None, None, None, None, |r| render::bake_and_finish(&ctx, &bf, r, ow, oh, &inf, ColorSpace::Srgb));
+        let (mono, banded) = with_export_rivers(Some(&g), None, paint.as_ref(), None, |r| {
+            let mono = render::bake_and_finish(&ctx, &bf, r, ow, oh, &inf, ColorSpace::Srgb);
+            let cells = render::build_grade_influence_cells(&ctx);
+            let banded = BAND_ROWS
+                .iter()
+                .map(|&rows| {
+                    let plan = ExportBandPlan::with_rows(a, ow, oh, rows);
+                    assert!(plan.band_count() > 1 && plan.apron > 0, "premise: a real banded plan, apron and all");
+                    plan.bands().flat_map(|b| render::bake_export_band(&ctx, &bf, r, &plan, b, &cells, ColorSpace::Srgb)).collect()
+                })
+                .collect();
+            (mono, banded)
+        });
+        (mono, banded, dry)
+    }
+
+    /// Pixels of `b` differing from `a` (RGB8 rasters of the same size).
+    fn differing_px(a: &[u8], b: &[u8]) -> usize {
+        a.chunks_exact(3).zip(b.chunks_exact(3)).filter(|(p, q)| p != q).count()
+    }
+
+    /// Protects: the river is placed at the WHOLE image's pixel positions in every band, so a 16K/32K banded export is the
+    /// monolithic picture exactly (`_exportoptions_probe.gd` check 4): for the shipped look's painted river, and for a look
+    /// that strokes its rivers (`river_stroke::rasterize_with`), whose mesh and fill must be built at those positions too.
+    #[test]
+    fn a_painted_and_a_stroked_river_band_identically() {
+        for (name, rivers_as_water) in [("painted", true), ("stroked", false)] {
+            let a = TerrainAppearance { smooth_shores: true, rivers_as_water, ..TerrainAppearance::default() };
+            let (mono, banded, no_river) = renders(&a, rivers_as_water);
+            assert!(differing_px(&mono, &no_river) > 1_000, "silent-empty guard: the {name} river must reach the raster");
+            for (rows, b) in BAND_ROWS.iter().zip(&banded) {
+                assert_eq!(b.len(), mono.len(), "{name}");
+                assert_eq!(differing_px(&mono, b), 0, "{name}: {rows}-row bands differ from the monolithic export");
+            }
+        }
+    }
+
+    /// The app's own grid (2048 x 1311), where the 16K export puts ~8 pixels
+    /// on a cell -- the density the defect was measured at.
+    const BIG_GRID: (usize, usize) = (2048, 1311);
+
+    /// A long river meandering down the whole `gw x gh` map, so the layer
+    /// check sees river texels in every 16K band.
+    fn long_river(gw: usize, gh: usize) -> river_stroke::RiverGeometry {
+        let n = 4001;
+        let pts: Vec<(f32, f32)> = (0..n)
+            .map(|k| {
+                let t = k as f32 / (n - 1) as f32;
+                (gw as f32 * (0.1 + 0.8 * t) + 40.0 * (t * 37.0).sin(), gh as f32 * (0.03 + 0.94 * t) + 25.0 * (t * 23.0).cos())
+            })
+            .collect();
+        river_stroke::RiverGeometry {
+            runs: vec![river_stroke::DrawnRun {
+                pts,
+                widths: vec![1.4; n],
+                colors: vec![[0.22, 0.42, 0.86, 1.0]; n],
+                orders: vec![3; n],
+                discharge: vec![12.0; n],
+                pieces: vec![(0, n)],
+                reach: Vec::new(),
+                ranks: Vec::new(),
+                own_order: 3,
+                turbidity: Vec::new(),
+                detail: Vec::new(),
+            }],
+        }
+    }
+
+    /// Layer-level check width. Judgement: the 16K export's own width, where
+    /// the defect was found; only the sparse river layers are built at it
+    /// (16 KB per 32-px block a river touches), so it stays cheap.
+    const LAYER_W: usize = 16384;
+
+    /// Band height and apron for the layer-level check: the 16K plan's own
+    /// figures as `_exportoptions_probe.gd` check 3 pins them (2 294 rows,
+    /// 164-row apron), so the windows start where a real 16K band's do.
+    const LAYER_BAND: (usize, usize) = (2294, 164);
+
+    /// Every window of a 16K-plan banding of the `w x h` river layer that
+    /// `raster(origin, rows)` draws, compared texel for texel -- the colour
+    /// plane and the post plane, as bit patterns -- with the whole layer.
+    /// Returns `(texels compared that hold river, texels that differ)`.
+    fn layer_mismatch(w: usize, h: usize, raster: impl Fn((usize, usize), usize) -> render::RiverLayer) -> (usize, usize) {
+        let whole = raster((0, 0), h);
+        let bits = |v: Option<[f32; 4]>| v.map(|c| c.map(f32::to_bits));
+        let post = |v: Option<[f32; 3]>| v.map(|c| c.map(f32::to_bits));
+        let (rows, apron) = LAYER_BAND;
+        let (mut river, mut differ) = (0usize, 0usize);
+        let mut y0 = 0usize;
+        while y0 < h {
+            let top = apron.min(y0);
+            let oy = y0 - top;
+            let n = (rows + top + apron).min(h - oy);
+            let band = raster((0, oy), n);
+            for y in 0..n {
+                for x in 0..w {
+                    let (a, b) = ((bits(whole.at(x, oy + y)), post(whole.post_at(x, oy + y))), (bits(band.at(x, y)), post(band.post_at(x, y))));
+                    if a.0.is_some() || a.1.is_some() {
+                        river += 1;
+                    }
+                    if a != b {
+                        differ += 1;
+                    }
+                }
+            }
+            y0 += rows;
+        }
+        (river, differ)
+    }
+
+    /// Protects: the painted river's own layer (`PaintSource::raster_at`) is
+    /// bit-identical in every 16K band window to the whole image's -- the
+    /// per-texel `f32` coverage, colour, floodplain and bank, which are far
+    /// more sensitive than the bytes the byte-level tests above compare (at
+    /// 2048 px a band-relative placement flips no byte of the small fixture;
+    /// at 16K it is the measured 9 341 pixels). Measured when written: the
+    /// pre-fix band-relative placement (`RasterMap::tile` at each band's own
+    /// origin) differs in 66 214 of this fixture's 748 019 river texels; the
+    /// fix in none.
+    #[test]
+    fn a_painted_river_layer_is_bit_identical_in_every_16k_band() {
+        let a = TerrainAppearance { smooth_shores: true, rivers_as_water: true, ..TerrainAppearance::default() };
+        let (gw, gh) = BIG_GRID;
+        let g = Arc::new(long_river(gw, gh));
+        let colour = Arc::new(river_stroke::rasterize_colour_field_with(&g, None, &a, gw, gh));
+        let paint = crate::river_field::PaintSource::new(&g, None, gw, gh, &a, colour).expect("premise: the look paints");
+        let (w, h) = render::bake_dims(LAYER_W, gw, gh);
+        let (cx, cy) = ((gw - 1) as f64 / (w - 1) as f64, (gh - 1) as f64 / (h - 1) as f64);
+        let map = river_stroke::RasterMap::tile(0.0, 0.0, cx, cy);
+        let (river, differ) = layer_mismatch(w, h, |o, n| paint.raster_at(map, o, w, n));
+        assert!(river > 10_000, "silent-empty guard: only {river} river texels at 16K");
+        assert_eq!(differ, 0, "{differ} of {river} painted-river texels differ between a band and the whole image");
+    }
+
+    /// Protects: the same for the stroked river's layer
+    /// (`river_stroke::rasterize_with_at`).
+    #[test]
+    fn a_stroked_river_layer_is_bit_identical_in_every_16k_band() {
+        let a = TerrainAppearance { smooth_shores: true, rivers_as_water: false, ..TerrainAppearance::default() };
+        let (gw, gh) = BIG_GRID;
+        let g = long_river(gw, gh);
+        let (w, h) = render::bake_dims(LAYER_W, gw, gh);
+        let (cx, cy) = ((gw - 1) as f64 / (w - 1) as f64, (gh - 1) as f64 / (h - 1) as f64);
+        let map = river_stroke::RasterMap::tile(0.0, 0.0, cx, cy);
+        let (river, differ) = layer_mismatch(w, h, |o, n| river_stroke::rasterize_with_at(&g, None, &a, w, n, map, o));
+        assert!(river > 10_000, "silent-empty guard: only {river} river texels at 16K");
+        assert_eq!(differ, 0, "{differ} of {river} stroked-river texels differ between a band and the whole image");
+    }
+}
