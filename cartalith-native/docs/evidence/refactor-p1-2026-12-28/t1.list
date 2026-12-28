@@ -1,0 +1,23 @@
+# Rehearsal T1: params.rs to the engine. Written from the tool's output; each line read.
+map cartalith_engine => crate                       # params.rs now stands in that crate
+deleted moddoc cartalith-civ/tests/civ_it/main.rs::params::moddoc            # the doc of an include that is gone
+deleted moddoc cartalith-civ/tests/no_platform_maths.rs::params::moddoc      # the same
+deleted moddoc cartalith-civ/examples/_memlane_peak.rs::params::moddoc       # the same
+deleted moddoc cartalith-godot/examples/ws_tile_timing.rs::params::moddoc    # the same
+deleted moddoc cartalith-godot/tests/coast_detail.rs::params::moddoc         # the same
+deleted moddoc cartalith-godot/tests/params_it/main.rs::params::moddoc       # the same
+deleted moddoc cartalith-godot/tests/params_mapping.rs::params::moddoc       # the same
+deleted moddoc cartalith-godot/tests/render_it/main.rs::params::moddoc       # the same
+doc cartalith-engine/src/params.rs::invalidates                              # its doc links name the crate
+doc cartalith-engine/src/params.rs::moddoc                                   # the same
+doc cartalith-engine/src/params.rs::world_key_state                          # the same
+edited cartalith-godot/tests/gui_text_words.rs::no_rust_text_for_the_screen_holds_a_developer_word 1 difference   # include_str!'s path; read by hand
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-civ/examples/_memlane_peak.rs   # its include is gone
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-civ/tests/civ_it/main.rs   # its include is gone
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-civ/tests/no_platform_maths.rs   # its include is gone
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/examples/ws_tile_timing.rs   # its include is gone
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/coast_detail.rs   # its include is gone
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/params_it/main.rs   # its include is gone
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/params_mapping.rs   # its include is gone
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs   # its include is gone
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/switch_dump.rs   # its include is gone

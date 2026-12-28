@@ -875,3 +875,8 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - **Closed with it**, the `_ap5_probe` reds (all five were check faults; the pin clip in the second row is real and has its own open row). The rows read:
     > - **`_ap5_probe` phone form: the painted fit diff is red** (S, probe; 0.86 % against 0.1 %, 2.42 % when AP-5 landed): the phone's fit magnifies the baked raster 2.86 times, so the baked side of the comparison is blurred; no sprite is on one side only. The bar needs a phone form of its own. Same README.
     > - **`_ap5_probe` edge widths and `_plateframe_probe`'s first-row pin are red off the desktop** (S, probes, not triaged; identical on `db34aa796`): tablet 1280 x 800 painted x16 2.41 px (bar 2), painted x64 5.41 (bar 5.1), line art x64 1.18 (bar 1.0); phone 1080 x 2340 painted x16 3.38 (bar 2); `_plateframe` tablet 1280 x 800, the first-row pin's head strip has 64 of 76 px of ink (`cartalith-native/docs/evidence/refactor-r1.5-gui-small4-2026-12-28/README.md`).
+
+## 2026-12-28 (refactor RR: P-1, the move checker, branch `rr-p1-move-check`)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-p1-2026-12-28/`). Its part of the row read:
+    > - **RR:** P-1 to P-3 (the move checker, L-08 with the clippy warnings, the gate repairs), then every baseline once

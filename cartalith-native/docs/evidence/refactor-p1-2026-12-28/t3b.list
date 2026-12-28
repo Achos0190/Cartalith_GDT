@@ -1,0 +1,27 @@
+added moddoc cartalith-godot/src/river_stroke.rs::moddoc
+glob cartalith-godot::river_stroke cartalith_render::river_stroke
+glob cartalith-render::river_delta::tests super
+glob cartalith-render::river_field rayon::prelude
+glob cartalith-render::river_field::tests super
+glob cartalith-render::river_meander::tests super
+glob cartalith-render::river_stroke - godot::prelude
+glob cartalith-render::river_stroke::tests - godot::prelude
+glob cartalith-render::river_stroke::tests super
+glob cartalith-render::valley_shade::tests super
+meaning Item godot::prelude::* => nothing-of-ours
+name build -> cartalith-render/src/river_field.rs::build
+name coverage -> cartalith-render/src/river_field.rs::coverage
+name exposure -> cartalith-civ/src/setback.rs::exposure
+name gate -> cartalith-render/src/river_realism.rs::gate
+name painted -> cartalith-render/src/river_field.rs::painted
+name scale -> cartalith-render/src/river_stroke.rs::scale
+place cartalith-render/src/river_field.rs::PaintSource::texels cfg(test)
+place cartalith-render/src/river_field.rs::f16_to_f32 cfg(test)
+place cartalith-render/src/river_field.rs::implRiverField cfg(test)
+place cartalith-render/src/river_field.rs::tests::the_shader_mirrors_the_bank_outline_constants include_str!(../../../godot-project/shell/map_shore.gdshader)
+place cartalith-render/src/river_field.rs::tests::the_shader_mirrors_the_floodplain_tint include_str!(../../../godot-project/shell/map_shore.gdshader)
+place cartalith-render/src/river_field.rs::tests::the_shader_mirrors_the_visibility_law include_str!(../../../godot-project/shell/map_shore.gdshader)
+place cartalith-render/src/river_field.rs::tests::the_shader_mirrors_the_wet_bank include_str!(../../../godot-project/shell/map_shore.gdshader)
+static cartalith-render/src/river_stroke.rs::FIT_PPC_BITS
+static cartalith-render/src/river_stroke.rs::START_BITS
+static cartalith-render/src/river_stroke.rs::thread_local!

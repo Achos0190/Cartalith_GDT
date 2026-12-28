@@ -1,0 +1,21 @@
+mutant	result	what was hidden	first lines that say so
+t3-20	GREEN	the new crate runs no tests (its manifest is a listed file)	
+t3-21	GREEN	the new crate feature-gates a dependency through its own `[features]`	
+t3b-01	RED	render_it includes river_stroke.rs by #[path] as well: its scale state exists twice	NOT LISTED  home cartalith-native/crates/cartalith-render/src/river_realism.rs + cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+t3b-02	RED	two laws of one signature swapped by `as` in the tests' import	NOT LISTED  edited cartalith-render/src/river_delta.rs::fan_seen 1 difference || NOT LISTED  meaning headwater_deemphasis() cartalith-render/src/river_stroke.rs::headwater_deemphasis => cartalith-render/src/river_stroke.rs::headwater_weight || NOT LISTED  mean
+t3b-03	RED	the glue has its own `view_mesh`, which wins over the glob	NOT LISTED  added fn cartalith-godot/src/river_stroke.rs::view_mesh || NOT LISTED  meaning view_mesh() cartalith-render/src/river_stroke.rs::view_mesh => cartalith-godot/src/river_stroke.rs::view_mesh
+t3b-04	RED	a moved test module behind a cfg that is never on, by an inner attribute	NOT LISTED  cfg cfg(test) => cfg(any())&cfg(test)
+t3b-05	RED	`set_scale` in the glue writes a state of its own	NOT LISTED  added fn cartalith-godot/src/river_stroke.rs::set_scale || NOT LISTED  added static cartalith-godot/src/river_stroke.rs::FIT || NOT LISTED  meaning river_stroke::set_scale() cartalith-render/src/river_stroke.rs::set_scale => cartalith-godot/src/riv
+t3b-06	RED	the new crate runs no tests	NOT LISTED  file cartalith-native/crates/cartalith-render/Cargo.toml
+t3b-07	RED	`MIN_STROKE_PX` imported under the name of another f32 constant (FIELD_VIEW_PX)	NOT LISTED  meaning FIELD_VIEW_PX cartalith-render/src/river_stroke.rs::FIELD_VIEW_PX => cartalith-render/src/river_stroke.rs::MIN_STROKE_PX
+t5-01	GREEN	a start value changes while its field goes into the session (`poi_next_id` 1 to 0)	
+t5-02	GREEN	the same with a switch (`markers_async`)	
+t5-03	RED	the field `pois` stays in WorldGen as well, and all of poi_bridge.rs still reads that one	only stale list lines; with the list written from its own tree: GREEN
+t5-04	RED	two session cells exchanged in one reader	NOT LISTED  edited cartalith-godot/src/lib.rs::WorldGen::river_network_key_str 1 difference
+t5-05	RED	an edit inside a moved method that is listed as `edited 1 difference`	NOT LISTED  edited cartalith-app/src/lib.rs::WorldSession::reset_forced_lakes 2 differences || STALE LIST ENTRY  edited cartalith-app/src/lib.rs::WorldSession::reset_forced_lakes 1 difference
+t5-06	RED	a moved method reads another session field of the same type	NOT LISTED  edited cartalith-app/src/lib.rs::WorldSession::colour_paint_key_term 2 differences || STALE LIST ENTRY  edited cartalith-app/src/lib.rs::WorldSession::colour_paint_key_term 1 difference
+t5-07	GREEN	the new crate runs no tests (`[lib] test = false` in its listed manifest)	
+t5-08	RED	WorldGen gets a trait with a method of a moved name; one caller keeps `self.` and lands there	NOT LISTED  added impl cartalith-godot/src/lib.rs::impl<LivePois_for_WorldGen> || NOT LISTED  added member cartalith-app/src/lib.rs::WorldSession::town_live_pois || NOT LISTED  added member cartalith-godot/src/lib.rs::<LivePois_for_WorldGen>::town_live_pois ||
+t7-20	RED	an outside trait imported into the new file for nothing	NOT LISTED  trait cartalith-civ std::io::Write || NOT LISTED  trait cartalith-civ::join_cut_end_tests std::io::Write || NOT LISTED  trait cartalith-civ::journey std::io::Write || NOT LISTED  trait cartalith-civ::pin_node_onto_trunk_tests std::io::Write || NOT 
+t7-21	RED	an outside glob in the new file that holds `E`, `PI`, `TAU`	NOT LISTED  glob cartalith-civ::journey std::f64::consts || NOT LISTED  meaning ac() rayon::prelude::* => std::f64::consts::* || NOT LISTED  meaning af() rayon::prelude::* => std::f64::consts::* || NOT LISTED  meaning at() rayon::prelude::* => std::f64::consts
+t7-22	RED	two constants that stand alone in arms, exchanged by `as`	NOT LISTED  meaning BIOME_DESERT cartalith-civ/src/lib.rs::BIOME_DESERT => cartalith-civ/src/lib.rs::BIOME_SHRUB x2 || NOT LISTED  meaning BIOME_SHRUB cartalith-civ/src/lib.rs::BIOME_SHRUB => cartalith-civ/src/lib.rs::BIOME_DESERT
