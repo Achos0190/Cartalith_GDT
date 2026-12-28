@@ -919,3 +919,8 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
     > - lane D's fix round (the frame gate and its INFO cells) had no second verifier: closes when G0-k reruns GT-frame;
     > - the FX-12 triage and its probe repairs had no independent check (the builder's two green passes and 22 mutants stand): closes with RR-2's records;
     > - GT-frame's shell cells on the merged tree: closes with RR-2's reference set.
+
+## 2026-12-28 (refactor RR-3, and the screen gate of T7-a, S1-a1, T1 and T9, branch `r2-frame-t1`)
+
+- **RR-3:** one page to run every gate from (`cartalith-native/docs/evidence/refactor-rr-2026-12-28/README.md`). Finished on the branch.
+- **GT-frame owed by T7-a, T1 and T9** (and S1-a1's run): passed, 40 cells. The check of `33b59214a` and of the mend `570e55720`: in `STATUS.md`.
