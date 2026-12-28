@@ -31,10 +31,7 @@
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::sync::OnceLock;
 
-/// `params.rs`, the app's own settings (`params::defaults`), compiled in as `civ_it` does.
-#[path = "../../cartalith-godot/src/params.rs"]
-#[allow(dead_code)]
-mod params;
+use cartalith_engine::params;
 
 unsafe extern "system" {
     fn LoadLibraryA(name: *const u8) -> isize;

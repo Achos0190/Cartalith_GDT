@@ -10,10 +10,8 @@
 //! Left separate: `params_mapping.rs` (a guard of the HTML path: `REFACTOR_PLAN.md` RR-4 decides it) and `coast_detail.rs` (a gate
 //! called by its own name).
 
-/// `params.rs`, compiled once here and shared by the modules below (they `use crate::params;`).
-#[path = "../../src/params.rs"]
-#[allow(dead_code)]
-mod params;
+// The modules below say `use crate::params;`.
+use cartalith_engine::params;
 
 /// `param_catalogue.rs`, compiled once here and shared by the modules below (they `use crate::param_catalogue;`).
 #[path = "../../src/param_catalogue.rs"]

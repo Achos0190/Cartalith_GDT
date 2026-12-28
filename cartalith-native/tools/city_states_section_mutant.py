@@ -10,7 +10,7 @@ M = {
            'int(x.get("population", 0)) > int(y.get("population", 0))', 'int(x.get("population", 0)) < int(y.get("population", 0))'),
     "hxpop": (R / "godot-project/shell/workspaces/civilization_workspace.gd",
               'if pop > 0 else "pop --"', 'if pop >= 0 else "pop --"'),
-    "hy": (R / "crates/cartalith-godot/src/params.rs",
+    "hy": (R / "crates/cartalith-engine/src/params.rs",
            'NUMERIC_RULES: &[&str] = &["civ.border_friction"]', 'NUMERIC_RULES: &[&str] = &[]'),
 }
 k = sys.argv[1]

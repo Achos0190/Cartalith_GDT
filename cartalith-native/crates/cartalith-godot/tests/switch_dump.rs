@@ -14,8 +14,7 @@
 //! defaults, N = not-offered, K = the table). In R1.5's block D only the step's own new switch key may differ.
 #![allow(dead_code)]
 
-#[path = "../src/params.rs"]
-mod params;
+use cartalith_engine::params;
 
 /// Debug of a struct with `{:#?}` is multi-line; flatten it to `path=value` lines by tracking nesting, so a diff names the field.
 fn flatten(tag: &str, dbg: &str) {

@@ -6,10 +6,8 @@
 //!
 //! Must never: set a process-wide value (environment variable, working directory, the global rayon pool) in one module; the modules share this process and run on parallel threads. None does (checked with grep for `set_var`, `set_current_dir`, `build_global`).
 
-/// `params.rs`, compiled once here and shared by the modules below (they `use crate::params;`).
-#[path = "../../../cartalith-godot/src/params.rs"]
-#[allow(dead_code)]
-mod params;
+// The modules below say `use crate::params;`.
+use cartalith_engine::params;
 
 /// `pre_rv1_world.rs`, compiled once here and shared by the modules below (they `use crate::pre_rv1_world;`).
 #[path = "../../../cartalith-engine/tests/fixtures/pre_rv1_world.rs"]

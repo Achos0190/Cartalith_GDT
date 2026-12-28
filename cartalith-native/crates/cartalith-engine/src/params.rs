@@ -1,5 +1,5 @@
 //! The generation-parameter table: one flat, dotted-key namespace over
-//! `cartalith_engine::WorldParams` and its eight sub-structs.
+//! `crate::WorldParams` and its eight sub-structs.
 //!
 //! Deliberately **free of any `godot` dependency** so it can be unit-tested
 //! the same way `render.rs` is (`tests/params_mapping.rs` pulls it in via
@@ -32,8 +32,8 @@
 //! user control — its range is this port's own judgement, flagged as such
 //! rather than presented as parity.
 
-use cartalith_engine::staleness::PipelineStage;
-use cartalith_engine::WorldParams;
+use crate::staleness::PipelineStage;
+use crate::WorldParams;
 
 /// What a parameter's value *is*, for the GUI's control-type choice and for
 /// this module's own type checking.
@@ -170,7 +170,7 @@ pub fn defaults() -> WorldParams {
     // `WorldParams::defaults`, which the goldens compare against a reference
     // that has no fill.
     p.integrate_drainage = true;
-    // Owner Ruling GL / F29 (2026-11-22): peak altitude from tectonics (`cartalith_engine::derived_peak_m`),
+    // Owner Ruling GL / F29 (2026-11-22): peak altitude from tectonics (`crate::derived_peak_m`),
     // `peak_m` becoming an optional override. Off in `WorldParams::defaults`; off when a save lacks the key.
     p.peak_auto = true;
     // Owner Ruling IE (2026-11-29): the derived peak at Earth-summit heights and the cones capped near 1.3x it
@@ -187,7 +187,7 @@ pub fn defaults() -> WorldParams {
     p.hypsometry_ii = true;
     // Owner Ruling IJ (2026-11-29): the climate's sea-level base re-anchored to the remapped land, so lowlands keep
     // their pre-remap warmth and height still cools at the same lapse (`WorldParams::hypsometry_climate`,
-    // `cartalith_engine::climate_base_shift_c`). Off in `WorldParams::defaults`; off when a save lacks the key. Not a
+    // `crate::climate_base_shift_c`). Off in `WorldParams::defaults`; off when a save lacks the key. Not a
     // user control (`NOT_OFFERED`): a row so a save records which climate base made its world.
     // **Off since Ruling IL** (owner, 2026-11-29): with the gentler remap below the lowland keeps a quarter of its
     // height and its climate comes out of the unchanged model; Ruling IJ's base shift, re-measured for that remap,
@@ -423,7 +423,7 @@ pub fn defaults() -> WorldParams {
     // The terrain-streak spike's two ablations stay OFF in the app: they are
     // measurement-only and have no `PARAMS` row (`StreakSpikeParams`' doc).
     // Written out, though it equals `WorldParams::defaults`.
-    p.streak = cartalith_engine::StreakSpikeParams::default();
+    p.streak = crate::StreakSpikeParams::default();
     // Owner Ruling CU item 1 (2026-10-19; `MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md`
     // H1 and H2 at its §4 defaults): a ridged, kilometre-keyed relief term in
     // the orogenic belts, and volcano summits that saturate smoothly instead of
@@ -736,7 +736,7 @@ pub const PARAMS: &[ParamSpec] = &[
     // which rule its world used, and the shell reads it to un-dim Plates/Drift/Volcanoes.
     ParamSpec { key: "ws_tect_editable", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Plates and drift editable under World Structure", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.ws_tect_editable), set_fn: |p, v| { p.ws_tect_editable = v != 0.0; cartalith_engine::apply_world_structure_derivation(p); } },
+        get_fn: |p| Value::Bool(p.ws_tect_editable), set_fn: |p, v| { p.ws_tect_editable = v != 0.0; crate::apply_world_structure_derivation(p); } },
     ParamSpec { key: "rough_routing", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Rough routing (rivers wander across smooth slopes)", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.rough_routing), set_fn: |p, v| p.rough_routing = v != 0.0 },
@@ -1062,22 +1062,22 @@ pub const PARAMS: &[ParamSpec] = &[
     // ---- world structure -------------------------------------------------
     ParamSpec { key: "world_structure.enabled", group: "world_structure", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Enable continental steering", unit: "", reference_control: "wsEnabled",
-        get_fn: |p| Value::Bool(p.world_structure.enabled), set_fn: |p, v| { p.world_structure.enabled = v != 0.0; cartalith_engine::apply_world_structure_derivation(p); } },
+        get_fn: |p| Value::Bool(p.world_structure.enabled), set_fn: |p, v| { p.world_structure.enabled = v != 0.0; crate::apply_world_structure_derivation(p); } },
     ParamSpec { key: "world_structure.continentality", group: "world_structure", kind: Kind::Float, min: 0.01, max: 0.90, step: 0.01,
         label: "Continentality", unit: "", reference_control: "wsCont",
         get_fn: |p| Value::Num(p.world_structure.continentality), set_fn: |p, v| p.world_structure.continentality = v },
     ParamSpec { key: "world_structure.fragmentation", group: "world_structure", kind: Kind::Float, min: 0.0, max: 1.0, step: 0.01,
         label: "Fragmentation", unit: "", reference_control: "wsFrag",
-        get_fn: |p| Value::Num(p.world_structure.fragmentation), set_fn: |p, v| { p.world_structure.fragmentation = v; cartalith_engine::apply_world_structure_derivation(p); } },
+        get_fn: |p| Value::Num(p.world_structure.fragmentation), set_fn: |p, v| { p.world_structure.fragmentation = v; crate::apply_world_structure_derivation(p); } },
     ParamSpec { key: "world_structure.tectonic_energy", group: "world_structure", kind: Kind::Float, min: 0.0, max: 1.0, step: 0.01,
         label: "Tectonic energy", unit: "", reference_control: "wsTect",
-        get_fn: |p| Value::Num(p.world_structure.tectonic_energy), set_fn: |p, v| { p.world_structure.tectonic_energy = v; cartalith_engine::apply_world_structure_derivation(p); } },
+        get_fn: |p| Value::Num(p.world_structure.tectonic_energy), set_fn: |p, v| { p.world_structure.tectonic_energy = v; crate::apply_world_structure_derivation(p); } },
     ParamSpec { key: "world_structure.ocean_depth", group: "world_structure", kind: Kind::Float, min: 0.0, max: 1.0, step: 0.01,
         label: "Ocean depth", unit: "", reference_control: "wsOcean",
         get_fn: |p| Value::Num(p.world_structure.ocean_depth), set_fn: |p, v| p.world_structure.ocean_depth = v },
     ParamSpec { key: "world_structure.hotspot_density", group: "world_structure", kind: Kind::Float, min: 0.0, max: 1.0, step: 0.01,
         label: "Hotspot density", unit: "", reference_control: "wsHot",
-        get_fn: |p| Value::Num(p.world_structure.hotspot_density), set_fn: |p, v| { p.world_structure.hotspot_density = v; cartalith_engine::apply_world_structure_derivation(p); } },
+        get_fn: |p| Value::Num(p.world_structure.hotspot_density), set_fn: |p, v| { p.world_structure.hotspot_density = v; crate::apply_world_structure_derivation(p); } },
 
     // ---- tectonics -------------------------------------------------------
     ParamSpec { key: "tect.plates", group: "tectonics", kind: Kind::Int, min: 4.0, max: 40.0, step: 1.0,
@@ -1367,7 +1367,7 @@ pub const PARAMS: &[ParamSpec] = &[
 
     // ---- erosion passes (the reference's manual buttons, as parameters) ---
     // `GUI_GAP_REGISTER.md` §19 / WW-02 / MS-04 / MS-05, and
-    // `cartalith_engine::ErosionPassParams`' own doc comment for why these are
+    // `crate::ErosionPassParams`' own doc comment for why these are
     // parameters here and buttons there. The six `.enabled` rows have an empty
     // `reference_control` for exactly that reason -- the reference's control is
     // a *button*, not a checkbox, so this port's toggle is a §7d addition and
@@ -1538,7 +1538,7 @@ pub const PARAMS: &[ParamSpec] = &[
     // over an existing world, plus a civ `PARAMS` group". This is that group.
     //
     // These are the first rows in this table `generate_terrain` does not read
-    // (see `cartalith_engine::CivParams`); their consumer is
+    // (see `crate::CivParams`); their consumer is
     // `compute_civilisation`, and the five `civ_*` `#[func]`s in `lib.rs` are
     // what re-run it without re-generating terrain. Every default is the
     // reference's own, so the civ layer a default world gets is unchanged.
@@ -2329,7 +2329,7 @@ pub fn save_state(p: &WorldParams) -> serde_json::Value {
 /// implemented that as *the whole of `save_state`* on the reasoning that the
 /// table "is by construction every value `generate_terrain` reads". The civ
 /// group is the first thing in it that `generate_terrain` does **not** read
-/// (see [`cartalith_engine::CivParams`]), so hashing it would invalidate a
+/// (see [`crate::CivParams`]), so hashing it would invalidate a
 /// baked terrain atlas the moment somebody moved the village toggle — an
 /// atlas that would be byte-identical either way.
 ///
@@ -2534,7 +2534,7 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     // GF-7's geological age, a setting: a save without the key was generated
     // before the clock, and τ = 1 reproduces exactly those pass counts by
     // control flow (`GEOLOGY_FIRST_SCOPE.md` §2.6: "Its clock is read as 1.0").
-    ("geo.age", Value::Num(cartalith_engine::geo_clock::GEO_AGE_DEFAULT)),
+    ("geo.age", Value::Num(crate::geo_clock::GEO_AGE_DEFAULT)),
     // The rain up-sample (Ruling CM, 2026-10-18), like the plate-base blur and
     // the geology model rather than like `integrate_drainage`: every save
     // without the key was generated with the reference's bilinear rain, so a
@@ -2859,7 +2859,7 @@ pub fn spec(key: &str) -> Option<&'static ParamSpec> {
 }
 
 /// `GUI_GAP_REGISTER.md` **SG-03**: which node of
-/// [`cartalith_engine::staleness::pipeline_stage_graph`] a moved dial has to
+/// [`crate::staleness::pipeline_stage_graph`] a moved dial has to
 /// mark changed — or `None` for a parameter with **no live-apply path at
 /// all**, which is most of them (61 of the 100 rows, 2026-09-24).
 ///
@@ -2870,7 +2870,7 @@ pub fn spec(key: &str) -> Option<&'static ParamSpec> {
 /// that recomputing it will apply the new value. There are exactly two such
 /// functions today, and each fixes one row's answer:
 ///
-/// - [`cartalith_engine::refresh_climate`] — the whole of what
+/// - [`crate::refresh_climate`] — the whole of what
 ///   `recompute_stale` runs. It reads `climate_params_for` +
 ///   `weather_params_for` (which between them take every `climate.*` field,
 ///   plus `peak_m` and all three `planet.*` fields) and, directly,

@@ -35,10 +35,8 @@ mod export_stream;
 #[allow(dead_code)]
 mod export_options;
 
-/// `params.rs`, compiled once here and shared by the modules below (they `use crate::params;`).
-#[path = "../../src/params.rs"]
-#[allow(dead_code)]
-mod params;
+// The modules below say `use crate::params;`.
+use cartalith_engine::params;
 
 /// `tile_biome_fixture.rs`, compiled once here and shared by the modules below (they `use crate::fx;`).
 #[path = "../fixtures/tile_biome_fixture.rs"]

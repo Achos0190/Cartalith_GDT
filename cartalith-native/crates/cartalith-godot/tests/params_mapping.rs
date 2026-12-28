@@ -10,10 +10,7 @@
 //! fields only `lib.rs`'s Godot layer reads look unused from in here.
 #![allow(dead_code)]
 
-/// `src/params.rs` compiled straight into this test target (see the module header), so its
-/// godot-free API is testable without an engine process.
-#[path = "../src/params.rs"]
-mod params;
+use cartalith_engine::params;
 
 use params::{Kind, Outcome, Value};
 

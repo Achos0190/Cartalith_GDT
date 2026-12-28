@@ -20,10 +20,7 @@
 //! The measurement must never assert a number. The file's one check is `a_window_coast_is_rough_at_every_scale`, the
 //! BR-1 coast fix's complexity bar, which runs in the ordinary suite.
 
-/// The product's parameter table, included by path so the harness generates the app's own default worlds.
-#[path = "../src/params.rs"]
-#[allow(dead_code)]
-mod params;
+use cartalith_engine::params;
 
 use cartalith_engine::{WorldParams, WorldStructureParams};
 

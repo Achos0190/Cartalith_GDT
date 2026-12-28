@@ -23,10 +23,7 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
-/// The app's parameter table, included by path (the crate is a `cdylib`, so an example cannot link it).
-#[allow(dead_code)]
-#[path = "../../cartalith-godot/src/params.rs"]
-mod params;
+use cartalith_engine::params;
 
 /// Bytes currently allocated through [`Tracking`]. Raised by `bump`, lowered
 /// by dealloc and by a shrinking realloc.

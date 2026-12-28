@@ -11,6 +11,7 @@
 //! on `gdext`."
 
 use cartalith_jsmath::js_hypot;
+use cartalith_engine::params;
 use cartalith_engine::staleness::{pipeline_stage_graph, recompute_stale, PipelineStage};
 use cartalith_engine::{generate_terrain, WorldParams, WorldStructureParams};
 use godot::classes::image::Format;
@@ -159,7 +160,6 @@ mod pack;
 mod ops_bridge;
 mod paint_bridge;
 mod param_catalogue;
-mod params;
 /// ET-E3's print (CMYK) gamut check behind `color_print_gamut`.
 mod print_gamut;
 mod popout_close;

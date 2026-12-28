@@ -545,7 +545,7 @@ T2-c). T5-2 last, as a step of its own.
 | Id | What | Files / symbols | Model | Extra gates |
 |---|---|---|---|---|
 | X1 | Exact duplicates: the design's list (D8 table, `bil_c`, `box_h`, `box_v`), plus X-05 (the two `sample_arr` = `terrain::bil_c` without wrap), X-06 (the three `slope_at`; this reverses design §6.3) and, optionally, X-07 (`blur_once` = `smooth_orogeny`'s pair). Also FU-06 dead code and the **11** unreferenced `#[func]`s of Q-6 (`town_frozen_count`, `timeline_imported_counts` and `ns_can_undo_rename` are called by probes). `um_primary_paths` has one test use since FX-10c (`urban_adapter/tests.rs`): the test moves to `um_primary_paths_reach` with `js_max(SITE_WM, SITE_HM)`. DUP §5 searched the names for dynamic use; repeat it at step time. `sample_bridge::bil_c` joins as identity because FU-01 took terrain's form. Writes D-9's comments `sample_bridge::bil_c` is done (FU-01); only its guard is left. After FX-10d, which makes the two `d8_table`s equal again. The deleted names also leave `_func_shape_list.txt` | design §4.3; DUP §2.2 and §5 | Opus high / Sonnet high | GT-func per its row; GT-has. Assert `src.len() == dst.len() == w * h` at render's callers (X-03). Render's `box_v` goes **to** terrain's, which allocates 4 bytes a cell of scratch: check the time (OG-7) and the peak memory. X-05's callers keep their empty-grid guards; GT-time (hot code crosses a crate border: `bil_c`, `box_h`, `box_v`, `slope_at`, the D8 table) |
-| T1 | `params` to `cartalith_engine::params`, with `git mv`; `cartalith-godot` keeps `use cartalith_engine::params;`. The **twelve** `params.rs` `#[path]` includes (§4.4) are rewritten in the same commit, including the three in `cartalith-civ/tests`, with `gui_text_words.rs`'s `include_str!` and `city_states_section_mutant.py`. **T1-b:** `with_call_args` and `reference_grid_h` follow into the same module (19 files use them) | `params.rs` | Sonnet high / Sonnet high | GT-layer; the test names of every moved test |
+| T1 | **T1 built 2026-12-28 (branch `r2-t1`).** `params` to `cartalith_engine::params`, with `git mv`; `cartalith-godot` keeps `use cartalith_engine::params;`. The **nine** `params.rs` `#[path]` includes (seven test programs, two examples; twelve before the test consolidation) are rewritten in the same commit, with `gui_text_words.rs`'s `include_str!` and `city_states_section_mutant.py`. **T1-b:** `with_call_args` and `reference_grid_h` follow into the same module (19 files use them) | `params.rs` | Sonnet high / Sonnet high | GT-layer; the test names of every moved test |
 | T9 | Break the gpu dev-dependency cycle; turn on layering rules. `tests/affordance.rs` and both examples go to civ; of `tests/multi_gpu.rs` only the one test that calls `generate_terrain`, to `cartalith-engine/tests`; the file stays with `timing_harness.rs`. After FX-10d. Joining `crate_layering.rs` into `layering.rs` waits for the owner's yes (OG-12). The moved test names `wgpu::DeviceType`, and rule 6 keeps `wgpu` out of `cartalith-engine`: it compares `format!("{:?}", d.device_type)` instead. `layering.rs::an_upward_dev_edge_fails_and_a_stale_allowance_fails` loses its stale half | `cartalith-gpu`, `cartalith-engine`, `cartalith-civ` `Cargo.toml` | Sonnet high / Sonnet high | GT-layer active rules |
 | T7 | **T7-a**, two commits: the whole `mod tests` to `src/tests.rs`, so that no test changes its name; then the journey planner (`jp_fatigue` to `jp_auto_stage_picks`) to `src/journey.rs`. About 20 000 of 31 875 lines. No further split unless a block is closed. The move mends the doc comments that name `cartalith-civ/src/lib.rs`. Merged only when no open branch has edits in that file. D-9 binds it | `cartalith-civ/src/lib.rs` | Sonnet high / Sonnet high | GT-bench civ; GT-base |
 | T2-a | Water wrapper: `sea_live_bridge::water_bodies_at` with `water_bodies_floored_balanced` to `cartalith_civ::water`. Identity (L-01). L-05, L-06 and L-07 are OG-11a and are never folded in here After FX-10e | §4.2 | Sonnet high / Opus high | GT-world; GT-time (hot code crosses a crate border: `water_bodies_at`, `water_bodies_floored_balanced`) |
@@ -906,22 +906,19 @@ Module dependencies read at R0 (`use crate::…` and `crate::` paths):
 
 ### 4.4 `#[path]` includes from test targets (FU-07)
 
-There are 18 includes in 6 test files (26 in 11 until 2026-12-28, when five files became modules of the shared test programs). Command: `grep -rn '#\[path *= *"[^"]*src/' --include=*.rs crates/*/tests`.
+There are 13 includes in 3 test files (26 in 11 until 2026-12-28, when five files became modules of the shared test programs; 18 in 6 until T1). Command: `grep -rn '#\[path *= *"[^"]*src/' --include=*.rs crates/*/tests`.
 
 | File | Includes |
 |---|---|
-| `cartalith-civ/tests/civ_it/main.rs` | `../../../cartalith-godot/src/params.rs` (cross-crate) |
-| `cartalith-godot/tests/coast_detail.rs`, `params_mapping.rs` | `../src/params.rs` |
-| `cartalith-godot/tests/params_it/main.rs` | `params`, `param_catalogue`, `knowledge_service`, `world_summary`, `substrate`, `geology_save`, `river_straight`, `river_realism` |
-| `cartalith-godot/tests/render_it/main.rs` | `render`, `pack`, `export_stream`, `export_options`, `params`, `paint_bridge` |
+| `cartalith-godot/tests/params_it/main.rs` | `param_catalogue`, `knowledge_service`, `world_summary`, `substrate`, `geology_save`, `river_straight`, `river_realism` |
+| `cartalith-godot/tests/render_it/main.rs` | `render`, `pack`, `export_stream`, `export_options`, `paint_bridge` |
 | `cartalith-gpu/tests/multi_gpu.rs` | `../src/timing_harness.rs` (own crate; stays) |
 
-- T1 rewrites every `params` include as a dependency on `cartalith_engine::params`, in the same commit, including the civ one.
+- T1 rewrote every `params` include as a dependency on `cartalith_engine::params`, the gate harnesses' and the two examples' too.
 - T3-a, T3-b, T4 and T5 rewrite the rest as their modules move: `paint_bridge` at T5-c; `param_catalogue`, `knowledge_service` and
   `world_summary` at T5-e; `substrate` and `geology_save` at T4. T3-f removes the double homes that T1 and T3
   make needless; the rest go with those steps.
 - G0-j's rule matches all three path forms.
-- **Seven test files include `params.rs`:** five of the 18, plus `switch_dump.rs` and `cartalith-civ/tests/no_platform_maths.rs` (gate harnesses). T1 takes the 18 known includes to 13, and `known.len() == 18` in `layering.rs` changes with it.
 
 ### 4.5 FX-08 completed: regenerate keeps all user-made data (Ruling LC items 3 and 10)
 

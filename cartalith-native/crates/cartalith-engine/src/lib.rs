@@ -212,6 +212,10 @@ pub mod preview;
 /// FX-15a (`REFACTOR_PLAN.md` §3.3). No production caller until T6.
 pub mod plates;
 
+/// The app's parameter table: every setting's key, range, default and save rule, and the app's own `defaults`
+/// (`REFACTOR_PLAN.md` T1 brought it here from `cartalith-godot`).
+pub mod params;
+
 /// The generation stages `generate_terrain_inner` calls (`REFACTOR_PLAN.md` T8): one function per stage, each declaring
 /// what it reads and writes. Private: nothing outside generation may run a stage on its own.
 mod stages;
