@@ -9,7 +9,10 @@
 //! the tiles carry relief, coast and water). One `INFO` line per tile: view, zoom, level, column, row, size and
 //! the FNV-1a 64 of its RGBA bytes, then a digest-of-digests.
 //!
-//! **What it is built from:** [`gate_world`](crate::gate_world::gate_world), with the flow, crust-age and
+//! **What it is built from:** two worlds, each with its own digest-of-digests:
+//! [`gate_world`](crate::gate_world::gate_world), the block on its highest land cell, and
+//! [`volcano_world`](crate::gate_world::volcano_world), the block on its young cone (P-2; its lines are prefixed
+//! `young/`). Each with the flow, crust-age and
 //! resistance rasters attached so every view is available (a view the source cannot serve returns `None`, and
 //! this test treats that as a failure, never as a skip), and the vibrant look's own zoom-detail law.
 //!
@@ -17,7 +20,7 @@
 //! or run under a parallel suite. Run alone, release:
 //! `cargo test --release -p cartalith-godot --lib info_tile_digest -- --ignored --nocapture --test-threads 1`.
 
-use crate::gate_world::{GATE_GH, GATE_GW, GATE_KM, fnv, gate_world, non_uniform};
+use crate::gate_world::{GATE_GH, GATE_GW, GATE_KM, GateWorld, fnv, gate_world, non_uniform, volcano_world, young_cone};
 use crate::info_tile::{InfoSource, TILED_VIEWS, synthesize_info_tile};
 use crate::lod_bridge;
 use crate::render::{self, QualityTier, TerrainAppearance};
@@ -25,13 +28,28 @@ use crate::render::{self, QualityTier, TerrainAppearance};
 /// The three zoom factors of the gate: x1, x4 and x16 on the desktop fit (`REFACTOR_PLAN.md` G0-h).
 const ZOOMS: [f64; 3] = [1.0, 4.0, 16.0];
 
-/// Protects: GT-info, the record the info tiles are compared to. Prints one `INFO` line per tile and a
-/// digest-of-digests; asserts only that the three zoom levels are distinct real levels, that every view
-/// returns a tile of the size its level gives, and that the tile is not one flat colour.
+/// Protects: GT-info, the record the info tiles are compared to, for both gate worlds (see the module doc).
 #[test]
 #[ignore = "GT-info record: prints digests for comparison; run alone, release, see the module doc"]
 fn info_tile_digest() {
     let w = gate_world();
+    // The block's centre: the highest land cell clear of the edge (a labelled judgement, as `lod_tile_bench`'s).
+    let f = &w.ws.field;
+    let (gw, gh, margin) = (GATE_GW, GATE_GH, 20usize);
+    let c = (0..gw * gh)
+        .filter(|&i| (i % gw) > margin && (i % gw) + margin < gw && (i / gw) > margin && (i / gw) + margin < gh)
+        .max_by(|&x, &y| f[x].total_cmp(&f[y]))
+        .expect("a cell");
+    record(&w, "", (c % gw) as f64, (c / gw) as f64, "");
+    let young = volcano_world();
+    let cone = young_cone(&young).expect("no young stratovolcano or shield in the volcano world");
+    record(&young, "young/", cone.cx, cone.cy, " (young volcano world)");
+}
+
+/// One world's tiles around the cell `(x, y)`: prints one `INFO` line per tile (under `prefix`) and a
+/// digest-of-digests (with `note` after it); asserts only that the three zoom levels are distinct real levels, that
+/// every view returns a tile of the size its level gives, and that the tile is not one flat colour.
+fn record(w: &GateWorld, prefix: &str, x: f64, y: f64, note: &str) {
     let ws = &w.ws;
     let (gw, gh) = (GATE_GW, GATE_GH);
     let a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(render::LOOK_VIBRANT);
@@ -39,8 +57,8 @@ fn info_tile_digest() {
         gw,
         gh,
         sea: ws.sea_level,
-        sea_floor: w.ws.sea_floor_settled,
-        seed: w.p.tect.seed as i32,
+        sea_floor: ws.sea_floor_settled,
+        seed: w.p.tect.seed,
         peak_m: w.p.peak_m,
         map_width_km: GATE_KM,
         field: &ws.field,
@@ -53,14 +71,7 @@ fn info_tile_digest() {
         zoom_detail_km: a.zoom_detail_km,
         zoom_detail_hold: a.zoom_detail_hold,
     };
-    // The block's centre: the highest land cell clear of the edge (a labelled judgement, as `lod_tile_bench`'s).
-    let f = &ws.field;
-    let margin = 20usize;
-    let c = (0..gw * gh)
-        .filter(|&i| (i % gw) > margin && (i % gw) + margin < gw && (i / gw) > margin && (i / gw) + margin < gh)
-        .max_by(|&x, &y| f[x].total_cmp(&f[y]))
-        .expect("a cell");
-    let (cx, cy) = ((c % gw) as f64 / gw as f64, (c / gw) as f64 / gh as f64);
+    let (cx, cy) = (x / gw as f64, y / gh as f64);
     let fit = 1600.0 / gw as f64;
     let map_max = lod_bridge::max_level_for_map(Some(GATE_KM / gw as f64));
 
@@ -80,7 +91,7 @@ fn info_tile_digest() {
                     assert_eq!((tw, th), (want_w, want_h), "{} x{k}: the tile's size is not its level's", view.id());
                     assert_eq!(rgba.len(), tw * th * 4);
                     assert!(non_uniform(&rgba), "{} x{k} z{z} c{col} r{row}: one flat colour, so its digest would hold for any world", view.id());
-                    let line = format!("INFO {:<10} x{k:<2} z{z} c{col} r{row} {tw}x{th} {:016x}", view.id(), fnv(&rgba));
+                    let line = format!("INFO {prefix}{:<10} x{k:<2} z{z} c{col} r{row} {tw}x{th} {:016x}", view.id(), fnv(&rgba));
                     println!("{line}");
                     lines.push_str(&line);
                     lines.push('\n');
@@ -89,5 +100,5 @@ fn info_tile_digest() {
         }
     }
     assert!(levels[0] < levels[1] && levels[1] < levels[2], "the three zooms must be three different levels, got {levels:?}");
-    println!("INFO digest-of-digests {:016x} over {} tiles (levels {levels:?})", fnv(lines.as_bytes()), lines.lines().count());
+    println!("INFO digest-of-digests {:016x} over {} tiles (levels {levels:?}){note}", fnv(lines.as_bytes()), lines.lines().count());
 }

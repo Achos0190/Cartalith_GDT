@@ -1,0 +1,423 @@
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:451:9
+    |
+451 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:218:21
+    |
+218 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+300 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1942:4
+     |
+1942 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2041:4
+     |
+2041 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:237:67
+    |
+237 |     apply_world_structure_sea_level, assign_plates, build_plates, compute_stress, compute_warp,
+    |                                                                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:3116:4
+     |
+3116 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:219:5
+    |
+216 | struct TraceRun {
+    |        -------- field in this struct
+...
+219 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:162:9
+    |
+162 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:396:9
+    |
+396 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8334:9
+     |
+8334 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:373:18
+    |
+373 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates\cartalith-godot\src\town_river_census.rs:302:17
+    |
+302 |             let mut moved: Vec<f64> = civ
+    |                 ----^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-godot\src\town_river_census.rs:2752:9
+     |
+2752 |     let mut pts = |eat: &mut dyn FnMut(u64), v: &[Vec2]| {
+     |         ----^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: method `dir` is never used
+   --> crates\cartalith-godot\src\asset_store.rs:184:12
+    |
+167 | impl LibraryStore {
+    | ----------------- method in this implementation
+...
+184 |     pub fn dir(&self) -> &Path {
+    |            ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `preview_patch` is never used
+    --> crates\cartalith-godot\src\paint_bridge.rs:1241:12
+     |
+ 482 | impl PaintEditor {
+     | ---------------- method in this implementation
+...
+1241 |     pub fn preview_patch(&self, gw: usize, gh: usize) -> Option<PreviewPatch> {
+     |            ^^^^^^^^^^^^^
+
+warning: function `is_new_world_rule` is never used
+    --> crates\cartalith-godot\src\params.rs:2642:8
+     |
+2642 | pub fn is_new_world_rule(key: &str) -> bool {
+     |        ^^^^^^^^^^^^^^^^^
+
+warning: function `grain_lattice` is never used
+    --> crates\cartalith-godot\src\render.rs:7223:15
+     |
+7223 | pub(crate) fn grain_lattice(f: f64, gs: GrainScale) -> (f64, f64) {
+     |               ^^^^^^^^^^^^^
+
+warning: function `land_grain` is never used
+    --> crates\cartalith-godot\src\render.rs:7368:15
+     |
+7368 | pub(crate) fn land_grain(a: &TerrainAppearance, x: f64, y: f64, gw: usize, grain: Option<GrainScale>) -> (f64, f64, f64) {
+     |               ^^^^^^^^^^
+
+warning: function `lake_color` is never used
+    --> crates\cartalith-godot\src\render.rs:9454:4
+     |
+9454 | fn lake_color(a: &TerrainAppearance, t: f64, n_low: f64, vig: f64) -> Rgb {
+     |    ^^^^^^^^^^
+
+warning: method `pixel` is never used
+     --> crates\cartalith-godot\src\render.rs:11448:12
+      |
+11373 | impl BakeFields {
+      | --------------- method in this implementation
+...
+11448 |     pub fn pixel(&self, ctx: &RenderCtx, gx: f64, gy: f64) -> (f64, f64, f64) {
+      |            ^^^^^
+
+warning: field `repainted` is never read
+     --> crates\cartalith-godot\src\render.rs:12471:9
+      |
+12470 | pub struct RiverPost {
+      |            --------- field in this struct
+12471 |     pub repainted: usize,
+      |         ^^^^^^^^^
+
+warning: function `add_tile_furrows` is never used
+     --> crates\cartalith-godot\src\render.rs:13903:8
+      |
+13903 | pub fn add_tile_furrows(ctx: &RenderCtx, data: &mut [f32], w: usize, h: usize, pad: usize, bounds: TileBounds) {
+      |        ^^^^^^^^^^^^^^^^
+
+warning: function `shore_depth_forced` is never used
+     --> crates\cartalith-godot\src\render.rs:15924:8
+      |
+15924 | pub fn shore_depth_forced(field: &[f32], class: &[u8], fill: &[f32], rain: &[f32], forced: Option<&[u8]>, gw: usize, gh: usize, s...
+      |        ^^^^^^^^^^^^^^^^^^
+
+warning: fields `gw` and `gh` are never read
+   --> crates\cartalith-godot\src\river_field.rs:599:5
+    |
+596 | pub struct PaintSource {
+    |            ----------- fields in this struct
+...
+599 |     gw: usize,
+    |     ^^
+600 |     gh: usize,
+    |     ^^
+
+warning: function `ref_fit_ppc` is never used
+    --> crates\cartalith-godot\src\river_stroke.rs:1339:8
+     |
+1339 | pub fn ref_fit_ppc(gw: usize, gh: usize) -> f32 {
+     |        ^^^^^^^^^^^
+
+warning: method `is_empty` is never used
+   --> crates\cartalith-godot\src\undo.rs:150:12
+    |
+132 | impl ColumnSnapshot {
+    | ------------------- method in this implementation
+...
+150 |     pub fn is_empty(&self) -> bool {
+    |            ^^^^^^^^
+
+warning: method `drawn_box` is never used
+    --> crates\cartalith-godot\src\urban_bridge.rs:1147:8
+     |
+1019 | impl WorldGen {
+     | ------------- method in this implementation
+...
+1147 |     fn drawn_box(&self, ctx: &urban_adapter::UrbanContext, rules: Option<&urban_adapter::Rules>) -> (f64, f64) {
+     |        ^^^^^^^^^
+
+
+running 1 test
+INFO elevation  x1  z3 c2 r3 256x164 b6a37405079e7f56
+INFO elevation  x1  z3 c2 r4 256x164 0ed3ec2659687391
+INFO elevation  x1  z3 c3 r3 256x164 2d8bf92dc30a76c3
+INFO elevation  x1  z3 c3 r4 256x164 84c09b29c30eab29
+INFO temp       x1  z3 c2 r3 256x164 ce3f62469223bbb7
+INFO temp       x1  z3 c2 r4 256x164 6e420363827a1e90
+INFO temp       x1  z3 c3 r3 256x164 36f2d146da4499e4
+INFO temp       x1  z3 c3 r4 256x164 58301ffffb697010
+INFO rain       x1  z3 c2 r3 256x164 10f273153ab14868
+INFO rain       x1  z3 c2 r4 256x164 165ce6f47235a625
+INFO rain       x1  z3 c3 r3 256x164 840a61f85a814170
+INFO rain       x1  z3 c3 r4 256x164 4961971aa846b776
+INFO flow       x1  z3 c2 r3 256x164 57368d795b369a4c
+INFO flow       x1  z3 c2 r4 256x164 db2f3ada2608d782
+INFO flow       x1  z3 c3 r3 256x164 a52f6775e64f2846
+INFO flow       x1  z3 c3 r4 256x164 57f1173c0b9e8b99
+INFO slope      x1  z3 c2 r3 256x164 e95940479d8f196d
+INFO slope      x1  z3 c2 r4 256x164 0d56347228a4bf4a
+INFO slope      x1  z3 c3 r3 256x164 a0ad252533cf2d91
+INFO slope      x1  z3 c3 r4 256x164 af020acab70e2852
+INFO aspect     x1  z3 c2 r3 256x164 c63ff192c3ab4e77
+INFO aspect     x1  z3 c2 r4 256x164 078cea6d054845b3
+INFO aspect     x1  z3 c3 r3 256x164 19f245cb26d5f30f
+INFO aspect     x1  z3 c3 r4 256x164 b9fcaafe5719255c
+INFO age        x1  z3 c2 r3 256x164 7f715ddc09eb91fe
+INFO age        x1  z3 c2 r4 256x164 2cb356198a0b5c0b
+INFO age        x1  z3 c3 r3 256x164 dfd68b66d6e25c87
+INFO age        x1  z3 c3 r4 256x164 641093780e854bd5
+INFO resistance x1  z3 c2 r3 256x164 dcef19c981e5be04
+INFO resistance x1  z3 c2 r4 256x164 5fb7787092f94451
+INFO resistance x1  z3 c3 r3 256x164 84f7929ba99a171b
+INFO resistance x1  z3 c3 r4 256x164 7f186929259da5e7
+INFO elevation  x4  z5 c14 r18 256x164 fba198a040155ca1
+INFO elevation  x4  z5 c14 r19 256x164 2119e4648e4ee93f
+INFO elevation  x4  z5 c15 r18 256x164 75b0e506d2623cf7
+INFO elevation  x4  z5 c15 r19 256x164 db29cd120979bde6
+INFO temp       x4  z5 c14 r18 256x164 d113d115be360b9e
+INFO temp       x4  z5 c14 r19 256x164 17bde696251817b4
+INFO temp       x4  z5 c15 r18 256x164 5331575d95bbf957
+INFO temp       x4  z5 c15 r19 256x164 54694f4f4a561352
+INFO rain       x4  z5 c14 r18 256x164 d1ed664cd839e325
+INFO rain       x4  z5 c14 r19 256x164 d1ed664cd839e325
+INFO rain       x4  z5 c15 r18 256x164 d1ed664cd839e325
+INFO rain       x4  z5 c15 r19 256x164 d1ed664cd839e325
+INFO flow       x4  z5 c14 r18 256x164 2cac60f1c262b303
+INFO flow       x4  z5 c14 r19 256x164 587618363a87db82
+INFO flow       x4  z5 c15 r18 256x164 464990383190cf3e
+INFO flow       x4  z5 c15 r19 256x164 55399b22d4796499
+INFO slope      x4  z5 c14 r18 256x164 a40230a5effafaae
+INFO slope      x4  z5 c14 r19 256x164 c5cac0c6279c6426
+INFO slope      x4  z5 c15 r18 256x164 319b26d48950f9a6
+INFO slope      x4  z5 c15 r19 256x164 7c75b3e362f69355
+INFO aspect     x4  z5 c14 r18 256x164 34bd40a331a8ec65
+INFO aspect     x4  z5 c14 r19 256x164 7b069b14a3fcf0fa
+INFO aspect     x4  z5 c15 r18 256x164 a2cbb93242bf52ba
+INFO aspect     x4  z5 c15 r19 256x164 9f6064a28a27bb9d
+INFO age        x4  z5 c14 r18 256x164 e191228816b40d68
+INFO age        x4  z5 c14 r19 256x164 5fc1e83efd751fbb
+INFO age        x4  z5 c15 r18 256x164 e5e33f95d234f84e
+INFO age        x4  z5 c15 r19 256x164 2e0c3b4bca85cc69
+INFO resistance x4  z5 c14 r18 256x164 bfd5a92aada15b77
+INFO resistance x4  z5 c14 r19 256x164 7a964d93242826b4
+INFO resistance x4  z5 c15 r18 256x164 fec1c70517e12e93
+INFO resistance x4  z5 c15 r19 256x164 6b4e955c53ea1363
+INFO elevation  x16 z7 c59 r77 256x164 1fb9e7547cc0db25
+INFO elevation  x16 z7 c59 r78 256x164 1fb9e7547cc0db25
+INFO elevation  x16 z7 c60 r77 256x164 1fb9e7547cc0db25
+INFO elevation  x16 z7 c60 r78 256x164 1fb9e7547cc0db25
+INFO temp       x16 z7 c59 r77 256x164 4f5bd0e39beb7468
+INFO temp       x16 z7 c59 r78 256x164 4b44ce98a8c7e968
+INFO temp       x16 z7 c60 r77 256x164 e744a4aa557dfa6a
+INFO temp       x16 z7 c60 r78 256x164 ea5fdad8712ae66d
+INFO rain       x16 z7 c59 r77 256x164 d1ed664cd839e325
+INFO rain       x16 z7 c59 r78 256x164 d1ed664cd839e325
+INFO rain       x16 z7 c60 r77 256x164 d1ed664cd839e325
+INFO rain       x16 z7 c60 r78 256x164 d1ed664cd839e325
+INFO flow       x16 z7 c59 r77 256x164 bf57ded10c2f3a41
+INFO flow       x16 z7 c59 r78 256x164 d7d281f69b3d2ea3
+INFO flow       x16 z7 c60 r77 256x164 b98c5bf155242191
+INFO flow       x16 z7 c60 r78 256x164 cc4d11cb3eef11ab
+INFO slope      x16 z7 c59 r77 256x164 a894a681dde35681
+INFO slope      x16 z7 c59 r78 256x164 e09c23f59e51d22b
+INFO slope      x16 z7 c60 r77 256x164 6200f7e6ea837151
+INFO slope      x16 z7 c60 r78 256x164 d501abe440b9951c
+INFO aspect     x16 z7 c59 r77 256x164 19fad1510e820aa0
+INFO aspect     x16 z7 c59 r78 256x164 eefe7dbc65137862
+INFO aspect     x16 z7 c60 r77 256x164 f60cb2bc53f67596
+INFO aspect     x16 z7 c60 r78 256x164 2dabae594c3196f6
+INFO age        x16 z7 c59 r77 256x164 bb6422dcc6e75e65
+INFO age        x16 z7 c59 r78 256x164 efe862265884a8d3
+INFO age        x16 z7 c60 r77 256x164 3102eeac4080f09d
+INFO age        x16 z7 c60 r78 256x164 458c2b369b5b1315
+INFO resistance x16 z7 c59 r77 256x164 7f1b8b8009c7aacb
+INFO resistance x16 z7 c59 r78 256x164 943237f87c900e6d
+INFO resistance x16 z7 c60 r77 256x164 7c88024afcca2527
+INFO resistance x16 z7 c60 r78 256x164 36bd5839036b8864
+INFO digest-of-digests 6a1dcb2133c099f2 over 96 tiles (levels [3, 5, 7])
+INFO young/elevation  x1  z3 c4 r2 256x164 5566494472671084
+INFO young/elevation  x1  z3 c4 r3 256x164 09f4522e7a9bc8e7
+INFO young/elevation  x1  z3 c5 r2 256x164 84712466eb5b02e1
+INFO young/elevation  x1  z3 c5 r3 256x164 c1802b752b9b2af9
+INFO young/temp       x1  z3 c4 r2 256x164 619e2f95b6c0a066
+INFO young/temp       x1  z3 c4 r3 256x164 4cdb5cd8d54dff67
+INFO young/temp       x1  z3 c5 r2 256x164 b2389f18f9329a00
+INFO young/temp       x1  z3 c5 r3 256x164 8c49324348c48cba
+INFO young/rain       x1  z3 c4 r2 256x164 37f7cfa80cb28f41
+INFO young/rain       x1  z3 c4 r3 256x164 13d28f649e63f1f7
+INFO young/rain       x1  z3 c5 r2 256x164 c2f118f3f9cb1020
+INFO young/rain       x1  z3 c5 r3 256x164 30bc375e26628202
+INFO young/flow       x1  z3 c4 r2 256x164 02f1d373a8dfd6e0
+INFO young/flow       x1  z3 c4 r3 256x164 91aa945b07e6c0db
+INFO young/flow       x1  z3 c5 r2 256x164 d2f9557b06e29448
+INFO young/flow       x1  z3 c5 r3 256x164 319e33b1169fcd61
+INFO young/slope      x1  z3 c4 r2 256x164 33f19478b16529c8
+INFO young/slope      x1  z3 c4 r3 256x164 29d0b44f3442ce7c
+INFO young/slope      x1  z3 c5 r2 256x164 907b725bbfd0cc70
+INFO young/slope      x1  z3 c5 r3 256x164 992e7742231c02db
+INFO young/aspect     x1  z3 c4 r2 256x164 8c5e2953c5dea3b6
+INFO young/aspect     x1  z3 c4 r3 256x164 0e651ea93f304caa
+INFO young/aspect     x1  z3 c5 r2 256x164 5377ccca7474e0fc
+INFO young/aspect     x1  z3 c5 r3 256x164 00ff62b7e94db656
+INFO young/age        x1  z3 c4 r2 256x164 b0839782ae990666
+INFO young/age        x1  z3 c4 r3 256x164 17c828cd70c4aa20
+INFO young/age        x1  z3 c5 r2 256x164 8ed5aaa8744fc074
+INFO young/age        x1  z3 c5 r3 256x164 36cd80c2500616ed
+INFO young/resistance x1  z3 c4 r2 256x164 d5fe2a546b55a95b
+INFO young/resistance x1  z3 c4 r3 256x164 5acc100d939b897f
+INFO young/resistance x1  z3 c5 r2 256x164 4f1691d2b8b61f71
+INFO young/resistance x1  z3 c5 r3 256x164 9bd4a2d245e8745a
+INFO young/elevation  x4  z5 c21 r12 256x164 74d96cea574b57a6
+INFO young/elevation  x4  z5 c21 r13 256x164 d9a00f7a749e9ef6
+INFO young/elevation  x4  z5 c22 r12 256x164 b638f4964630cdfa
+INFO young/elevation  x4  z5 c22 r13 256x164 f4d7efc2510e05b7
+INFO young/temp       x4  z5 c21 r12 256x164 d5d253cbbe45ea8d
+INFO young/temp       x4  z5 c21 r13 256x164 745609a68282716c
+INFO young/temp       x4  z5 c22 r12 256x164 14192d3145230bef
+INFO young/temp       x4  z5 c22 r13 256x164 5101e6cfb7295bd2
+INFO young/rain       x4  z5 c21 r12 256x164 4e4768a27c18b525
+INFO young/rain       x4  z5 c21 r13 256x164 e9c45126e9c36b25
+INFO young/rain       x4  z5 c22 r12 256x164 d461d9fa6fb115a7
+INFO young/rain       x4  z5 c22 r13 256x164 735bc88d48dc95c7
+INFO young/flow       x4  z5 c21 r12 256x164 0f2c07b707a71fe3
+INFO young/flow       x4  z5 c21 r13 256x164 21122e3849d35d8c
+INFO young/flow       x4  z5 c22 r12 256x164 9b145272b5b01008
+INFO young/flow       x4  z5 c22 r13 256x164 fa34c3732ef0014a
+INFO young/slope      x4  z5 c21 r12 256x164 2946463700c4cb3d
+INFO young/slope      x4  z5 c21 r13 256x164 0637faca3a45dde5
+INFO young/slope      x4  z5 c22 r12 256x164 5a1ea8bad7b300b3
+INFO young/slope      x4  z5 c22 r13 256x164 17a0296eebf2c425
+INFO young/aspect     x4  z5 c21 r12 256x164 31fa9806c24383a1
+INFO young/aspect     x4  z5 c21 r13 256x164 ee4b0f31c266dd60
+INFO young/aspect     x4  z5 c22 r12 256x164 63febbbe7d3a1ea2
+INFO young/aspect     x4  z5 c22 r13 256x164 613f5b502b90f003
+INFO young/age        x4  z5 c21 r12 256x164 72fdf543df56e1e7
+INFO young/age        x4  z5 c21 r13 256x164 0fc67c93d17591da
+INFO young/age        x4  z5 c22 r12 256x164 3986de61cee27b9c
+INFO young/age        x4  z5 c22 r13 256x164 1d5b44ef1da4ff33
+INFO young/resistance x4  z5 c21 r12 256x164 3a4bf81f8b633dd7
+INFO young/resistance x4  z5 c21 r13 256x164 c96ca0da17b8aae4
+INFO young/resistance x4  z5 c22 r12 256x164 78467c419128343e
+INFO young/resistance x4  z5 c22 r13 256x164 d9753cfaac53eeb7
+INFO young/elevation  x16 z7 c90 r53 256x164 9cf2a85f20acfa55
+INFO young/elevation  x16 z7 c90 r54 256x164 450a356d8ed43214
+INFO young/elevation  x16 z7 c91 r53 256x164 16fc84c126cdf45d
+INFO young/elevation  x16 z7 c91 r54 256x164 70166e2dc0f16585
+INFO young/temp       x16 z7 c90 r53 256x164 4f0785e308f791eb
+INFO young/temp       x16 z7 c90 r54 256x164 217c749c63d4e5ff
+INFO young/temp       x16 z7 c91 r53 256x164 d756b1644b6d0fe2
+INFO young/temp       x16 z7 c91 r54 256x164 e65fd4102aebfd82
+INFO young/rain       x16 z7 c90 r53 256x164 92a517ca9d2716f9
+INFO young/rain       x16 z7 c90 r54 256x164 609e85e8217066e5
+INFO young/rain       x16 z7 c91 r53 256x164 8fdbf1570d5c9448
+INFO young/rain       x16 z7 c91 r54 256x164 91ec03f81f8a310c
+INFO young/flow       x16 z7 c90 r53 256x164 cf468156d6b24ce7
+INFO young/flow       x16 z7 c90 r54 256x164 22a2be163ce3986e
+INFO young/flow       x16 z7 c91 r53 256x164 3a47fabe490018d6
+INFO young/flow       x16 z7 c91 r54 256x164 e828f4cbe601a46d
+INFO young/slope      x16 z7 c90 r53 256x164 8d6e3fdc47145c86
+INFO young/slope      x16 z7 c90 r54 256x164 d0836f7bf7d6bc3a
+INFO young/slope      x16 z7 c91 r53 256x164 08e7d88087a6ce48
+INFO young/slope      x16 z7 c91 r54 256x164 0a191775432ee44f
+INFO young/aspect     x16 z7 c90 r53 256x164 a2eaa6a5f4ecfa88
+INFO young/aspect     x16 z7 c90 r54 256x164 3e8980a247fb5b32
+INFO young/aspect     x16 z7 c91 r53 256x164 f3d6c94483489b19
+INFO young/aspect     x16 z7 c91 r54 256x164 5788a43ae8eef7db
+INFO young/age        x16 z7 c90 r53 256x164 2cfcb426534f31a1
+INFO young/age        x16 z7 c90 r54 256x164 b67beea0dcef729f
+INFO young/age        x16 z7 c91 r53 256x164 cd3db2180437b4ca
+INFO young/age        x16 z7 c91 r54 256x164 49325d77642931de
+INFO young/resistance x16 z7 c90 r53 256x164 987b078547366296
+INFO young/resistance x16 z7 c90 r54 256x164 a591b23020cd6943
+INFO young/resistance x16 z7 c91 r53 256x164 f1ab2c67e3da1b85
+INFO young/resistance x16 z7 c91 r54 256x164 f1c3976ea871dc8f
+INFO digest-of-digests f98fd61616075ed9 over 96 tiles (levels [3, 5, 7]) (young volcano world)
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 1.10s
+

@@ -1,4 +1,7 @@
-//! **The one generated world GT-export and GT-info read** (`REFACTOR_PLAN.md` §3.1 G0-g and G0-h, 2026-12-21).
+//! **The two generated worlds GT-export and GT-info read** (`REFACTOR_PLAN.md` §3.1 G0-g and G0-h, 2026-12-21).
+//!
+//! [`gate_world`] has no young volcano, so those two gates saw nothing of the young cones, their lava or a lake in a
+//! young crater; [`volcano_world`] (added at P-2) has all three. Each gate records both, one digest-of-digests a world.
 //!
 //! What it is: `generate_terrain` over `params::defaults()` (every ruled divergence on, CPU path, as the app
 //! generates), at a fixed seed and a fixed small grid, so a digest taken of it is a digest of the world's pixels
@@ -32,6 +35,13 @@ pub(crate) const GATE_GH: usize = 246;
 /// to carry both ranges and coasts. Any fixed value would do; reusing it keeps one seed's story across harnesses.
 pub(crate) const GATE_SEED: u32 = 810_621;
 
+/// The second world's seed: **the young-volcano world**, the same grid and width as the gate world. Chosen by a census
+/// of candidate seeds (2026-12-28, `cartalith-native/docs/evidence/refactor-p2-p3-2026-12-28/`): 4 young
+/// stratovolcanoes and shields, lava on 143 cells, two maar lakes under Ruling CC's floor, and 468 cells whose water
+/// class differs between the live export's lake rule and the bare flood. The premises it must keep are asserted by
+/// `export_digest`.
+pub(crate) const GATE_VOLCANO_SEED: u32 = 71_077_345;
+
 /// Map width in km: the New World dialog's default region (800 km), so the km-keyed laws (river width, map
 /// scale, zoom detail) run at the width the app's default world uses.
 pub(crate) const GATE_KM: f64 = 800.0;
@@ -47,10 +57,27 @@ pub(crate) struct GateWorld {
 /// Generates the gate world: deterministic in the build (no clock, no thread count dependence: the generation
 /// digests `REFACTOR_PLAN.md` GT-bench pins hold across thread counts).
 pub(crate) fn gate_world() -> GateWorld {
+    world_of(GATE_SEED)
+}
+
+/// The young-volcano world ([`GATE_VOLCANO_SEED`]), built as [`gate_world`] is in everything but the seed.
+pub(crate) fn volcano_world() -> GateWorld {
+    world_of(GATE_VOLCANO_SEED)
+}
+
+/// The first stratovolcano or shield of `w`'s volcano table under `FRESH_YEARS` old, the edifices C-7 lays down after
+/// the ice. A cinder cone is left out: at this cell size it is recorded and not stamped (Ruling IU item 4).
+pub(crate) fn young_cone(w: &GateWorld) -> Option<&cartalith_terrain::PlacedEdifice> {
+    use cartalith_terrain::{EdificeKind, volcano_age::FRESH_YEARS, volcano_attr::years};
+    w.ws.volcanoes.as_deref()?.iter().find(|e| matches!(e.kind, Some(EdificeKind::Strato | EdificeKind::Shield)) && years(e) < FRESH_YEARS)
+}
+
+/// The one recipe both gate worlds are made by, at `seed`.
+fn world_of(seed: u32) -> GateWorld {
     let mut p = crate::params::defaults();
     p.gw = GATE_GW;
     p.gh = GATE_GH;
-    p.tect.seed = GATE_SEED as _;
+    p.tect.seed = seed as _;
     p.tect.plates = 14;
     p.map_width_km = GATE_KM;
     p.world = false;

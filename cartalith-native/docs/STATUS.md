@@ -1371,7 +1371,7 @@ checked: an independent verifier, or a merged-tree check: `refactor-merge-verify
 | G0-e2, `#[func]` shapes (GT-func) | built; verifier: FIX FIRST (three called functions start a job or read files); fixed and re-run by its builder; merged. No second verifier yet (G0-k reruns it). Covers 267 of 929 | `9a5fc40c`, fix `8bb66e40` | `lane-c/`, `lane-c-verify/` |
 | G0-f1, frame gate (GT-frame) | built; verifier: FIX FIRST; fixed, 50 self-tests; merged. No second verifier yet (G0-k reruns it) | `6d65e925`, `b0ad5ed9`, fix `98c07340`; merge `14a3fa72` | `lane-d/`, `lane-d-verify/` |
 | G0-f2, masks | built from 4 or 5 runs a cell; 9 of 18 masked cells hold out of sample and gate pixels, the other 9 only report them (`INFO_CELLS`) | same | same |
-| G0-g, export digests (GT-export) | built, verified, merged. Does not cover the live export's lake rule (L-08, fixed at RR) | `6fd2a9f7`; merge `c61993f7` | `lane-b/`, `lane-b-verify/` |
+| G0-g, export digests (GT-export) | built, verified, merged. Did not cover the live export's lake rule (L-08) until P-2 (2026-12-28, below) | `6fd2a9f7`; merge `c61993f7` | `lane-b/`, `lane-b-verify/` |
 | G0-h, info-tile digest (GT-info) | built, verified, merged | same | same |
 | G0-i, world40k timing (GT-time) | built, digest verified, merged. One quiet run: 6 362 ms, median of 5 [6 335..6 378], PC | same | same |
 | G0-j, layering test (GT-layer) | built, verified, merged; two gaps the verifier found are fixed | `6fd2a9f7`, fix `ef33908b`; merge `a5a8d69b` | same |
@@ -1467,6 +1467,10 @@ RR and the first ten R2 steps were re-read at `0025ffd60` with a builder brief e
 - **A dock keeps its scroll over a resize, and the pen link's Status row says why it is grey** (2026-12-28, GDScript only): `dcc_shell.gd::_hold_dock_scrolls` takes each dock's scroll before a new size is laid out and writes it back until something else scrolls the dock; the Status row is a `menus.gd::_readout`. `_pc8planner`, `_popcard`, `_popout_roster` and `_popout` probes are green again (window count through `_probe_kit.gd::native_windows`). Evidence `evidence/refactor-r1.5-gui-small2-2026-12-28/`.
 - **A change of drawing keeps the view** (2026-12-28, GDScript only): `viewport_host.gd::refresh` frames the map only for a new `EngineBridge.world_epoch`; a style, look, ramp, paint, undo or recompute redraws the deep-zoom tiles at the view as it stands (`_redraw_at_view`). `_viewkeep_probe.gd`, three forms. Evidence `evidence/refactor-r1.5-gui-small3-2026-12-28/`.
 - **Center landmasses frames the map again, and a map pin keeps its body at deep zoom** (2026-12-28, GDScript only): `app.gd::_do_center_landmasses` fits the 2D view after a turn; `pin_marker.gd::draw` fills the teardrop in its own unit frame (in map coordinates it could fail to triangulate, and then drew no fill). Probes `_zoomhud`, `_stylepresets`, `_plateframe`, `_ap5` and `_lookreset` were stale and are mended; `_ap5`'s phone fit diff stays red (`OUTSTANDING_WORK.md`). Same evidence folder.
+
+**P-2, one of RR's proof tools (2026-12-28, branch `rr-p2-p3-gates`; not merged, not independently checked).** Evidence `cartalith-native/docs/evidence/refactor-p2-p3-2026-12-28/`.
+
+- **P-2, test files only.** `export_digest::with_ctx` draws as the live export does: lakes with the floor, the kept maar lakes and the water balance, the volcano colours and lava attached, the appearance carrying the world's facts. GT-export and GT-info read a second world (seed 71077345: a young cone, lava, a crater lake). GT-export `82f074e56500130f` > `b3f946c6e31d7eb8` and `7ce07033861fa30c`; GT-info `6a1dcb2133c099f2` unchanged and `f98fd61616075ed9`. The four clippy warnings of the gate files are fixed.
 
 ### CB-8's foreland keeps sloping away: tried and REVERTED (2026-12-21)
 

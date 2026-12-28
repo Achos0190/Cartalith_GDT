@@ -1,0 +1,819 @@
+# unique `path:line:col: message` lines of the clippy run (the README's counts are these, line numbers dropped)
+crates\cartalith-assets\src\coast.rs:58:5: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-assets\src\folder_import.rs:419:45: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-assets\src\folder_import.rs:533:39: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-assets\src\lineart.rs:420:25: warning: using `chunks_exact_mut` with a constant chunk size: help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0.iter_mut()`
+crates\cartalith-assets\src\lineart.rs:518:10: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-assets\src\near_dupes.rs:309:14: warning: the loop variable `i` is used to index `entries`
+crates\cartalith-assets\src\pack_report.rs:268:45: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-assets\src\raster.rs:468:51: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-assets\src\raster.rs:485:53: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-assets\src\raster.rs:558:20: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0`
+crates\cartalith-assets\src\refine.rs:134:23: warning: using `chunks_exact_mut` with a constant chunk size: help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0`
+crates\cartalith-assets\src\refine.rs:153:23: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0`
+crates\cartalith-assets\src\refine.rs:271:28: warning: using `chunks_exact_mut` with a constant chunk size: help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0.iter_mut()`
+crates\cartalith-assets\src\refine.rs:417:14: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-assets\src\slicer.rs:331:24: warning: using `chunks_exact_mut` with a constant chunk size: help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0`
+crates\cartalith-assets\src\slicer.rs:349:15: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-civ\src\belief.rs:1267:18: warning: the loop variable `i` is used to index `raw`
+crates\cartalith-civ\src\belief.rs:1533:18: warning: the loop variable `r` is used to index `ret`
+crates\cartalith-civ\src\belief.rs:1551:26: warning: the loop variable `r` is used to index `mix`
+crates\cartalith-civ\src\belief.rs:828:22: warning: the loop variable `q` is used to index `w`
+crates\cartalith-civ\src\belief.rs:934:18: warning: the loop variable `r` is used to index `conv`
+crates\cartalith-civ\src\border_terrain.rs:404:9: warning: this `if` statement can be collapsed
+crates\cartalith-civ\src\border_terrain.rs:677:18: warning: the loop variable `k` is only used to index `at`
+crates\cartalith-civ\src\border_terrain.rs:854:22: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-civ\src\city_states.rs:142:1: warning: this function has too many arguments (8/7)
+crates\cartalith-civ\src\junction.rs:81:19: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-civ\src\labels\follow.rs:209:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-civ\src\labels\follow.rs:216:14: warning: the loop variable `k` is used to index `STEPS`
+crates\cartalith-civ\src\labels\range.rs:90:37: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-civ\src\labels\range.rs:90:79: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-civ\src\landmark.rs:2250:9: warning: this `if` statement can be collapsed
+crates\cartalith-civ\src\landmark.rs:2289:9: warning: this `if` statement can be collapsed
+crates\cartalith-civ\src\landmark.rs:4284:14: warning: the loop variable `i` is used to index `smax`
+crates\cartalith-civ\src\landmark\natural_kinds.rs:274:18: warning: the loop variable `i` is used to index `human`
+crates\cartalith-civ\src\landmark\natural_kinds.rs:373:18: warning: constant `SALT_BIOMES_FOR_TEST` is never used
+crates\cartalith-civ\src\landmark\natural_kinds.rs:415:14: warning: the loop variable `i` is used to index `biome`
+crates\cartalith-civ\src\landmark\temporal_kinds.rs:157:9: warning: this `if` statement can be collapsed
+crates\cartalith-civ\src\lib.rs:15454:28: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-civ\src\lib.rs:17253:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-civ\src\lib.rs:17783:18: warning: the loop variable `k` is used to index `info`
+crates\cartalith-civ\src\lib.rs:17980:18: warning: the loop variable `k` is used to index `info`
+crates\cartalith-civ\src\lib.rs:18962:1: warning: large size difference between variants: the entire enum is at least 232 bytes
+crates\cartalith-civ\src\lib.rs:4326:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-civ\src\lib.rs:4358:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-civ\src\lib.rs:4493:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-civ\src\lib.rs:4548:1: warning: this function has too many arguments (8/7)
+crates\cartalith-civ\src\lib.rs:8067:1: warning: this function has too many arguments (9/7)
+crates\cartalith-civ\src\lib.rs:8334:9: warning: variable does not need to be mutable
+crates\cartalith-civ\src\lib.rs:966:9: warning: this `if` statement can be collapsed
+crates\cartalith-civ\src\name_style.rs:396:9: warning: variable does not need to be mutable
+crates\cartalith-civ\src\name_style.rs:615:9: warning: the following explicit lifetimes could be elided: 'a
+crates\cartalith-civ\src\name_style.rs:640:9: warning: this `if` statement can be collapsed
+crates\cartalith-civ\src\name_style.rs:941:5: warning: this `if` statement can be collapsed
+crates\cartalith-civ\src\poi.rs:244:8: warning: manual implementation of `.is_multiple_of()`: help: replace with: `!b.len().is_multiple_of(4)`
+crates\cartalith-civ\src\river_stretch.rs:275:82: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-civ\src\roster.rs:578:5: warning: doc list item without indentation
+crates\cartalith-civ\src\roster.rs:579:5: warning: doc list item without indentation
+crates\cartalith-civ\src\setback.rs:337:156: warning: unnecessary closure used with `bool::then`
+crates\cartalith-civ\src\timeline.rs:23:5: warning: doc quote line without `>` marker
+crates\cartalith-civ\src\timeline.rs:24:5: warning: doc quote line without `>` marker
+crates\cartalith-civ\src\timeline.rs:2615:5: warning: this `if` statement can be collapsed
+crates\cartalith-civ\src\trade.rs:714:20: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-civ\src\urban_adapter.rs:1125:1: warning: this function has too many arguments (8/7)
+crates\cartalith-civ\src\urban_adapter.rs:1371:40: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-civ\src\urban_adapter.rs:1407:31: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-civ\src\urban_adapter.rs:1433:63: warning: the borrowed expression implements the required traits: help: change this to: `local_to_grid`
+crates\cartalith-civ\src\urban_adapter.rs:1434:26: warning: the borrowed expression implements the required traits: help: change this to: `local_to_grid`
+crates\cartalith-civ\src\urban_adapter.rs:1504:90: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-civ\src\urban_adapter.rs:1513:19: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-civ\src\urban_adapter.rs:1835:1: warning: this function has too many arguments (8/7)
+crates\cartalith-civ\src\urban_adapter.rs:3308:27: warning: unnecessary closure used to substitute value for `Option::None`
+crates\cartalith-civ\src\urban_adapter.rs:3454:1: warning: this function has too many arguments (9/7)
+crates\cartalith-civ\src\urban_adapter.rs:3461:66: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-civ\src\way_audit.rs:148:14: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-civ\src\way_join.rs:669:22: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-climate\src\tides.rs:112:49: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-engine\src\bake.rs:300:1: warning: this function has too many arguments (8/7)
+crates\cartalith-engine\src\bake.rs:359:1: warning: this function has too many arguments (8/7)
+crates\cartalith-engine\src\center.rs:248:1: warning: item has both inner and outer attributes
+crates\cartalith-engine\src\channel_atlas.rs:106:25: warning: clamp-like pattern without using clamp function: help: replace with clamp: `v.clamp(0.0, 1.0)`
+crates\cartalith-engine\src\channel_atlas.rs:172:18: warning: the loop variable `i` is used to index `out`
+crates\cartalith-engine\src\channel_atlas.rs:304:1: warning: item has both inner and outer attributes
+crates\cartalith-engine\src\continuous_lod.rs:172:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-engine\src\elevation.rs:317:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-engine\src\elevation.rs:321:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-engine\src\elevation.rs:963:51: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ws`
+crates\cartalith-engine\src\elevation.rs:963:56: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `p`
+crates\cartalith-engine\src\elevation.rs:974:54: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ws`
+crates\cartalith-engine\src\elevation.rs:974:59: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `p`
+crates\cartalith-engine\src\elevation.rs:975:63: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ws`
+crates\cartalith-engine\src\elevation.rs:975:68: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `p`
+crates\cartalith-engine\src\geo_clock.rs:264:1: warning: item has both inner and outer attributes
+crates\cartalith-engine\src\geojson.rs:250:5: warning: doc quote line without `>` marker
+crates\cartalith-engine\src\geojson.rs:251:5: warning: doc quote line without `>` marker
+crates\cartalith-engine\src\geojson.rs:252:5: warning: doc quote line without `>` marker
+crates\cartalith-engine\src\import.rs:392:1: warning: item has both inner and outer attributes
+crates\cartalith-engine\src\importance.rs:814:14: warning: this operation has no effect: help: consider reducing it to: `N`
+crates\cartalith-engine\src\importance.rs:858:15: warning: this operation has no effect: help: consider reducing it to: `N`
+crates\cartalith-engine\src\importance.rs:859:15: warning: this operation has no effect: help: consider reducing it to: `N`
+crates\cartalith-engine\src\lib.rs:237:67: warning: unused import: `compute_stress`
+crates\cartalith-engine\src\lib.rs:3116:4: warning: function `cpus_allowed_count` is never used
+crates\cartalith-engine\src\lib.rs:3497:16: warning: writing `&mut Vec` instead of `&mut [_]` involves a new object where a slice will do
+crates\cartalith-engine\src\lib.rs:3838:21: warning: clamp-like pattern without using clamp function: help: replace with clamp: `p.gw.clamp(4, PEAK_PROXY_W)`
+crates\cartalith-engine\src\lib.rs:6118:19: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-engine\src\lib.rs:6554:23: warning: casting to the same type is unnecessary (`f64` -> `f64`): help: try: `ws.sea_level`
+crates\cartalith-engine\src\lib.rs:6574:19: warning: casting to the same type is unnecessary (`f64` -> `f64`): help: try: `ws.sea_level`
+crates\cartalith-engine\src\progress.rs:219:5: warning: field `run` is never read
+crates\cartalith-engine\src\progress.rs:284:1: warning: item has both inner and outer attributes
+crates\cartalith-engine\src\region_export.rs:985:9: warning: this assertion has a constant value
+crates\cartalith-engine\src\region_export.rs:986:9: warning: this assertion has a constant value
+crates\cartalith-engine\src\sculpt_commit.rs:243:1: warning: item has both inner and outer attributes
+crates\cartalith-engine\src\slippy_export.rs:106:1: warning: item has both inner and outer attributes
+crates\cartalith-engine\src\stages\late.rs:17:1: warning: this function has too many arguments (8/7)
+crates\cartalith-engine\src\stages\surface.rs:152:5: warning: this `if` statement can be collapsed
+crates\cartalith-engine\src\subdivision.rs:1231:108: warning: this operation has no effect: help: consider reducing it to: `!(1 << 3)`
+crates\cartalith-engine\src\subdivision.rs:1231:65: warning: this operation has no effect: help: consider reducing it to: `!(1 << 4)`
+crates\cartalith-engine\tests\engine_it\..\fixtures\pre_rv1_world.rs:101:22: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-engine\tests\engine_it\..\fixtures\pre_rv1_world.rs:39:10: warning: duplicated attribute
+crates\cartalith-engine\tests\engine_it\geology_gf1.rs:107:27: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `b`
+crates\cartalith-engine\tests\engine_it\geology_gf1.rs:108:27: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `a`
+crates\cartalith-engine\tests\engine_it\geology_gf1.rs:108:31: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `b`
+crates\cartalith-engine\tests\engine_it\geology_gf1.rs:152:28: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ref_ws`
+crates\cartalith-engine\tests\engine_it\geology_gf1.rs:169:30: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ref_live`
+crates\cartalith-engine\tests\engine_it\geology_gf1.rs:210:24: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ws`
+crates\cartalith-engine\tests\engine_it\geology_gf11.rs:89:21: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `app`
+crates\cartalith-engine\tests\engine_it\geology_gf5.rs:89:17: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `crate::shared_world(&parity)`
+crates\cartalith-engine\tests\engine_it\geology_gf6.rs:88:17: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `crate::shared_world(&parity)`
+crates\cartalith-engine\tests\engine_it\geology_gf7.rs:74:25: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `base`
+crates\cartalith-engine\tests\engine_it\gf8_rock_paint.rs:127:41: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ws0`
+crates\cartalith-engine\tests\engine_it\gf8_rock_paint.rs:156:41: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ws0`
+crates\cartalith-engine\tests\engine_it\gf8_rock_paint.rs:207:37: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ws0`
+crates\cartalith-engine\tests\engine_it\gf8_rock_paint.rs:227:37: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ws0`
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:142:16: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:143:51: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:143:71: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:144:51: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:144:71: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:145:51: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:145:71: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:146:51: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:146:71: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:150:51: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:150:71: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:157:53: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:157:73: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:158:53: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:158:73: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:182:9: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:183:9: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:184:9: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:185:9: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:186:9: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\golden_parity_bake.rs:187:9: warning: float has excessive precision
+crates\cartalith-engine\tests\engine_it\hypsometry_climate.rs:45:39: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `off`
+crates\cartalith-engine\tests\engine_it\hypsometry_climate.rs:45:58: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ii`
+crates\cartalith-engine\tests\engine_it\hypsometry_climate.rs:52:37: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `off`
+crates\cartalith-engine\tests\engine_it\hypsometry_climate.rs:52:49: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ii`
+crates\cartalith-engine\tests\engine_it\hypsometry_climate.rs:77:36: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `off`
+crates\cartalith-engine\tests\engine_it\hypsometry_ii.rs:50:44: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `off`
+crates\cartalith-engine\tests\engine_it\hypsometry_ii.rs:50:68: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ih`
+crates\cartalith-engine\tests\engine_it\hypsometry_ii.rs:50:91: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ii`
+crates\cartalith-engine\tests\engine_it\hypsometry_ii.rs:56:39: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `off`
+crates\cartalith-engine\tests\engine_it\hypsometry_ii.rs:56:58: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ih`
+crates\cartalith-engine\tests\engine_it\hypsometry_ii.rs:56:76: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ii`
+crates\cartalith-engine\tests\engine_it\hypsometry_il.rs:48:39: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `off`
+crates\cartalith-engine\tests\engine_it\hypsometry_il.rs:48:58: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ii`
+crates\cartalith-engine\tests\engine_it\hypsometry_il.rs:48:77: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `il`
+crates\cartalith-engine\tests\engine_it\hypsometry_il.rs:67:37: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `off`
+crates\cartalith-engine\tests\engine_it\hypsometry_il.rs:67:49: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ii`
+crates\cartalith-engine\tests\engine_it\hypsometry_il.rs:67:60: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `il`
+crates\cartalith-engine\tests\engine_it\hypsometry_ki.rs:61:38: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ii`
+crates\cartalith-engine\tests\engine_it\hypsometry_ki.rs:67:43: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ii`
+crates\cartalith-engine\tests\engine_it\hypsometry_ki.rs:73:24: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `off`
+crates\cartalith-erosion\src\carve_width.rs:98:1: warning: this function has too many arguments (8/7)
+crates\cartalith-erosion\src\construction.rs:298:9: warning: this `if` statement can be collapsed
+crates\cartalith-erosion\src\construction.rs:504:12: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-erosion\src\lib.rs:1079:9: warning: this `if` statement can be collapsed
+crates\cartalith-erosion\src\lib.rs:1080:26: warning: manual implementation of `.is_multiple_of()`: help: replace with: `(it as usize).is_multiple_of(every.get())`
+crates\cartalith-erosion\src\lib.rs:1471:9: warning: redundant redefinition of a binding `fp`
+crates\cartalith-erosion\src\lib.rs:1497:9: warning: redundant redefinition of a binding `ap`
+crates\cartalith-erosion\src\passes.rs:156:44: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-erosion\src\passes.rs:156:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-erosion\src\passes.rs:160:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-erosion\src\passes.rs:358:5: warning: doc list item without indentation
+crates\cartalith-erosion\src\passes.rs:359:5: warning: doc list item without indentation
+crates\cartalith-godot\examples\ws_tile_timing.rs:121:14: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\examples\ws_tile_timing.rs:262:50: warning: manual implementation of `.is_multiple_of()`: help: replace with: `c.is_multiple_of(2)`
+crates\cartalith-godot\examples\ws_tile_timing.rs:519:14: warning: the loop variable `i` is used to index `h`
+crates\cartalith-godot\src\adjust.rs:664:1: warning: item has both inner and outer attributes
+crates\cartalith-godot\src\annotation_bridge.rs:187:17: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\annotation_bridge.rs:241:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\annotation_bridge.rs:282:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\annotation_bridge.rs:59:5: warning: consider using `sort_by_key`
+crates\cartalith-godot\src\asset_bridge.rs:2122:27: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\src\asset_bridge.rs:2124:33: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\src\asset_bridge.rs:2124:63: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\src\asset_bridge.rs:2643:38: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\asset_bridge.rs:2782:22: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\src\asset_bridge.rs:2783:30: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\src\asset_bridge.rs:2788:36: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\src\asset_bridge.rs:2788:60: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\src\asset_bridge.rs:3116:49: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\src\asset_bridge.rs:3140:35: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\src\asset_bridge.rs:3140:62: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\src\asset_bridge.rs:400:25: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\src\asset_bridge_pins_tests.rs:163:63: warning: unnecessary use of `clone` to create a slice from a reference: help: try: `std::slice::from_ref(&other)`
+crates\cartalith-godot\src\asset_store.rs:102:31: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\src\asset_store.rs:184:12: warning: method `dir` is never used
+crates\cartalith-godot\src\asset_store.rs:382:75: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\asset_store_tests.rs:34:22: warning: using `chunks_exact_mut` with a constant chunk size: help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0.iter_mut()`
+crates\cartalith-godot\src\bake_bridge.rs:213:1: warning: this function has too many arguments (9/7)
+crates\cartalith-godot\src\bank_site.rs:1152:141: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\bank_site.rs:1206:36: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\bank_site.rs:1264:12: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\bank_site.rs:1685:26: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\bank_site.rs:214:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\bank_site.rs:2558:32: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\bank_site.rs:3106:74: warning: unnecessary use of `clone` to create a slice from a reference: help: try: `std::slice::from_ref(&road)`
+crates\cartalith-godot\src\bank_site.rs:627:13: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\bank_site.rs:641:13: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\bank_site.rs:675:51: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\bank_site.rs:915:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\bank_site.rs:956:25: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\bank_site.rs:965:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\border_harness.rs:331:9: warning: bound is defined in more than one place
+crates\cartalith-godot\src\chronos_bridge.rs:238:5: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\src\chronos_bridge.rs:473:5: warning: this function has too many arguments (9/7)
+crates\cartalith-godot\src\city_state_bridge.rs:193:5: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\city_state_bridge.rs:452:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\city_state_bridge\tests.rs:186:17: warning: consider using `sort_unstable_by_key`
+crates\cartalith-godot\src\city_state_bridge\tests.rs:194:17: warning: `format!` in `println!` args
+crates\cartalith-godot\src\civ_roster_bridge.rs:1302:9: warning: used `assert_eq!` with a literal bool
+crates\cartalith-godot\src\civ_tools_bridge.rs:353:24: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<2>().0`
+crates\cartalith-godot\src\civ_tools_bridge.rs:518:41: warning: writing `&mut Vec` instead of `&mut [_]` involves a new object where a slice will do
+crates\cartalith-godot\src\civ_tools_bridge.rs:786:30: warning: this operation has no effect: help: consider reducing it to: `4`
+crates\cartalith-godot\src\civ_tools_bridge.rs:798:30: warning: this operation has no effect: help: consider reducing it to: `4`
+crates\cartalith-godot\src\civ_tools_bridge.rs:806:30: warning: this operation has no effect: help: consider reducing it to: `4`
+crates\cartalith-godot\src\civ_tools_bridge.rs:836:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\civ_tools_bridge.rs:938:30: warning: this operation has no effect: help: consider reducing it to: `4`
+crates\cartalith-godot\src\civ_tools_bridge.rs:941:30: warning: this operation has no effect: help: consider reducing it to: `4`
+crates\cartalith-godot\src\civ_tools_bridge.rs:957:31: warning: this operation has no effect: help: consider reducing it to: `4`
+crates\cartalith-godot\src\civ_tools_bridge.rs:964:31: warning: this operation has no effect: help: consider reducing it to: `4`
+crates\cartalith-godot\src\civ_trade_bridge.rs:379:1: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\src\colour_import.rs:600:23: warning: using `chunks_exact_mut` with a constant chunk size: help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0.iter_mut()`
+crates\cartalith-godot\src\colour_import.rs:600:56: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\src\colour_import_tests.rs:119:36: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\src\colour_import_tests.rs:594:35: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\src\colour_import_tests.rs:595:28: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\src\context_pick_bridge.rs:1052:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\context_pick_bridge.rs:1137:22: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\context_pick_bridge.rs:1205:59: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\context_pick_bridge.rs:1445:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\context_pick_bridge.rs:1459:19: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\context_pick_bridge.rs:1460:22: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\context_pick_bridge.rs:1474:16: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\context_pick_bridge.rs:777:32: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\context_pick_bridge.rs:858:55: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\device_stage_bench.rs:255:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\device_stage_bench.rs:269:33: warning: manual implementation of `.is_multiple_of()`: help: replace with: `n.is_multiple_of(20)`
+crates\cartalith-godot\src\ef9_bridge.rs:184:5: warning: unnecessary closure used with `bool::then`
+crates\cartalith-godot\src\erode_bridge.rs:248:33: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `msg`
+crates\cartalith-godot\src\erode_bridge.rs:603:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\export_raster.rs:1127:97: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\export_raster.rs:1793:20: warning: casting to the same type is unnecessary (`i32` -> `i32`): help: try: `self.seed`
+crates\cartalith-godot\src\export_raster.rs:1997:60: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\src\export_raster.rs:2075:25: warning: the borrowed expression implements the required traits: help: change this to: `format!("the channel atlas needs the full world: {}", self.full_world_refusal())`
+crates\cartalith-godot\src\export_raster.rs:2300:33: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\export_raster.rs:2308:33: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\export_raster.rs:2597:9: warning: this assertion has a constant value
+crates\cartalith-godot\src\export_raster.rs:2746:12: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<3>().0.iter()`
+crates\cartalith-godot\src\export_raster.rs:3394:36: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<3>().0.iter()`
+crates\cartalith-godot\src\export_raster.rs:3394:64: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\src\export_raster.rs:4362:31: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\src\export_raster.rs:4401:27: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\src\export_raster.rs:4478:11: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<3>().0.iter()`
+crates\cartalith-godot\src\export_raster.rs:4478:33: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\src\export_session.rs:72:23: warning: using `chunks_exact_mut` with a constant chunk size: help: consider using `as_chunks_mut` instead: `as_chunks_mut::<3>().0.iter_mut()`
+crates\cartalith-godot\src\export_session.rs:72:52: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\src\export_stream.rs:671:49: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<3>().0`
+crates\cartalith-godot\src\fh_r2_baseline.rs:277:1: warning: this function has too many arguments (10/7)
+crates\cartalith-godot\src\g1_baseline.rs:1188:20: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\gen_watch.rs:109:96: warning: this loop could be written as a `while let` loop: help: try: `while let Err(RecvTimeoutError::Timeout) = rx.recv_timeout(tick) { .. }`
+crates\cartalith-godot\src\gen_watch.rs:173:8: warning: function `current_step` is never used
+crates\cartalith-godot\src\gen_watch.rs:178:8: warning: function `stall_reports` is never used
+crates\cartalith-godot\src\geojson_apply.rs:871:30: warning: this operation has no effect: help: consider reducing it to: `GW`
+crates\cartalith-godot\src\geojson_apply.rs:880:30: warning: this operation has no effect: help: consider reducing it to: `GW`
+crates\cartalith-godot\src\geojson_bridge.rs:333:50: warning: unnecessary use of `to_string`: help: use: `layer`
+crates\cartalith-godot\src\geology_save.rs:225:6: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\geology_save.rs:389:5: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\icon_bridge.rs:1317:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\infra_tools_bridge.rs:504:18: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\knowledge_bridge.rs:1056:40: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `civ`
+crates\cartalith-godot\src\knowledge_bridge.rs:1056:50: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ws`
+crates\cartalith-godot\src\knowledge_bridge.rs:1086:57: warning: unnecessary map of the identity function: help: remove the call to `map`
+crates\cartalith-godot\src\knowledge_bridge.rs:1158:62: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `input`
+crates\cartalith-godot\src\knowledge_bridge.rs:1167:60: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `input`
+crates\cartalith-godot\src\knowledge_bridge.rs:754:41: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `input`
+crates\cartalith-godot\src\knowledge_bridge.rs:767:66: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ws`
+crates\cartalith-godot\src\knowledge_bridge.rs:767:71: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `civ`
+crates\cartalith-godot\src\knowledge_bridge.rs:771:21: warning: unnecessary `>= y + 1` or `x - 1 >=`: help: change it to: `doc_count(&docs, "rollup") > (civ.faction_roster.0.len() - 1)`
+crates\cartalith-godot\src\knowledge_bridge.rs:804:41: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `input`
+crates\cartalith-godot\src\knowledge_bridge.rs:903:41: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `input`
+crates\cartalith-godot\src\knowledge_bridge.rs:904:66: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `ws`
+crates\cartalith-godot\src\knowledge_bridge.rs:904:71: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `civ`
+crates\cartalith-godot\src\knowledge_bridge.rs:929:37: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `input`
+crates\cartalith-godot\src\knowledge_bridge.rs:951:37: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `input`
+crates\cartalith-godot\src\knowledge_bridge.rs:988:44: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `input`
+crates\cartalith-godot\src\knowledge_bridge.rs:988:70: warning: this expression creates a reference which is immediately dereferenced by the compiler: help: change this to: `input`
+crates\cartalith-godot\src\label_bridge.rs:2212:17: warning: unnecessary use of `clone` to create a slice from a reference: help: try: `std::slice::from_ref(&cand)`
+crates\cartalith-godot\src\label_bridge.rs:2222:52: warning: unnecessary use of `clone` to create a slice from a reference: help: try: `std::slice::from_ref(&key)`
+crates\cartalith-godot\src\label_bridge.rs:246:17: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\label_bridge.rs:2738:41: warning: unnecessary use of `clone` to create a slice from a reference: help: try: `std::slice::from_ref(&mere)`
+crates\cartalith-godot\src\label_bridge.rs:2741:41: warning: unnecessary use of `clone` to create a slice from a reference: help: try: `std::slice::from_ref(&mere)`
+crates\cartalith-godot\src\label_bridge.rs:2748:41: warning: unnecessary use of `clone` to create a slice from a reference: help: try: `std::slice::from_ref(&barrow)`
+crates\cartalith-godot\src\label_bridge.rs:2749:41: warning: unnecessary use of `clone` to create a slice from a reference: help: try: `std::slice::from_ref(&barrow)`
+crates\cartalith-godot\src\label_bridge.rs:990:68: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\landmark_bridge.rs:250:9: warning: used `assert_eq!` with a literal bool
+crates\cartalith-godot\src\landmark_bridge.rs:252:9: warning: used `assert_eq!` with a literal bool
+crates\cartalith-godot\src\landmark_bridge\rejects.rs:230:9: warning: field assignment outside of initializer for an instance created with Default::default()
+crates\cartalith-godot\src\lib.rs:15619:17: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\lib.rs:15627:17: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\lib.rs:15716:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\lib.rs:15772:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\lib.rs:15791:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\lib.rs:15819:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\lib.rs:15854:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\lib.rs:15910:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\lib.rs:19456:21: warning: this pattern reimplements `Option::unwrap_or`: help: replace with: `num("radial_count").ok()?.unwrap_or(4.0)`
+crates\cartalith-godot\src\lib.rs:21443:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\lib.rs:22683:22: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\lib.rs:24546:22: warning: the loop variable `k` is only used to index `afloat`
+crates\cartalith-godot\src\lib.rs:25327:1: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\src\lib.rs:25509:101: warning: casting to the same type is unnecessary (`usize` -> `usize`): help: try: `s.x`
+crates\cartalith-godot\src\lib.rs:25509:79: warning: casting to the same type is unnecessary (`usize` -> `usize`): help: try: `s.y`
+crates\cartalith-godot\src\lib.rs:25799:9: warning: consider using `sort_by_key`
+crates\cartalith-godot\src\lib.rs:30747:23: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\lib.rs:31016:72: warning: writing `&mut Vec` instead of `&mut [_]` involves a new object where a slice will do
+crates\cartalith-godot\src\lib.rs:31338:34: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\lib.rs:31419:39: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\lib.rs:3510:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\lib.rs:4747:9: warning: used `assert_eq!` with a literal bool
+crates\cartalith-godot\src\lib.rs:5349:5: warning: doc list item without indentation
+crates\cartalith-godot\src\lib.rs:5350:5: warning: doc list item without indentation
+crates\cartalith-godot\src\lib.rs:5351:5: warning: doc list item without indentation
+crates\cartalith-godot\src\lib.rs:5352:5: warning: doc list item without indentation
+crates\cartalith-godot\src\lib.rs:5557:93: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\lib.rs:5601:14: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\lib.rs:5840:29: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\lib.rs:5854:29: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\lib.rs:6574:5: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\lib.rs:7583:23: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\lib.rs:7784:24: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\lib.rs:7826:19: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\lib.rs:7828:19: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\lib.rs:7845:17: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\lib.rs:7846:16: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\lib.rs:8600:5: warning: doc list item without indentation
+crates\cartalith-godot\src\lib.rs:8601:5: warning: doc list item without indentation
+crates\cartalith-godot\src\lib.rs:8602:5: warning: doc list item without indentation
+crates\cartalith-godot\src\lib.rs:8603:5: warning: doc list item without indentation
+crates\cartalith-godot\src\lib.rs:8604:5: warning: doc list item without indentation
+crates\cartalith-godot\src\lib.rs:8605:5: warning: doc list item without indentation
+crates\cartalith-godot\src\lib.rs:8606:5: warning: doc list item without indentation
+crates\cartalith-godot\src\lib.rs:8607:5: warning: doc list item without indentation
+crates\cartalith-godot\src\lib.rs:8860:16: warning: unused import: `render::apply_forced_lakes`
+crates\cartalith-godot\src\llm_bridge.rs:461:20: warning: this creates an owned instance just for comparison: help: try: `op`
+crates\cartalith-godot\src\llm_stream.rs:1003:17: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\llm_stream.rs:972:13: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\lod_bridge.rs:1061:10: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\src\lod_bridge.rs:1068:20: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<3>().0`
+crates\cartalith-godot\src\lod_bridge.rs:1286:8: warning: function `synthesize_pyramid_masks` is never used
+crates\cartalith-godot\src\lod_bridge.rs:2650:36: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<3>().0.iter()`
+crates\cartalith-godot\src\lod_bridge.rs:2961:13: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\lod_bridge.rs:332:8: warning: function `level_for_zoom` is never used
+crates\cartalith-godot\src\lod_bridge.rs:479:5: warning: doc list item without indentation
+crates\cartalith-godot\src\lod_bridge.rs:481:5: warning: doc list item without indentation
+crates\cartalith-godot\src\lod_bridge.rs:533:8: warning: function `synthesize_tile_rgba_rivers` is never used
+crates\cartalith-godot\src\lod_bridge.rs:925:5: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\lod_sweep.rs:577:10: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\src\lod_sweep.rs:590:5: warning: this function has too many arguments (9/7)
+crates\cartalith-godot\src\lod_sweep.rs:727:28: warning: manual implementation of `.is_multiple_of()`: help: replace with: `(x / p).is_multiple_of(2)`
+crates\cartalith-godot\src\lod_tile_bench.rs:88:19: warning: casting to the same type is unnecessary (`i32` -> `i32`): help: try: `p.tect.seed`
+crates\cartalith-godot\src\lod_worker.rs:1318:12: warning: method `render_pyramid_masks` is never used
+crates\cartalith-godot\src\lod_worker.rs:1872:13: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\lod_worker.rs:2073:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\lod_worker.rs:2316:20: warning: casting to the same type is unnecessary (`usize` -> `usize`): help: try: `((a.w.min(a.h) / 64))`
+crates\cartalith-godot\src\lod_worker.rs:477:24: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\src\lod_worker.rs:491:24: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\src\lod_worker.rs:897:17: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\name_style_bridge.rs:161:5: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\name_style_bridge.rs:735:107: warning: casting to the same type is unnecessary (`usize` -> `usize`): help: try: `l.y`
+crates\cartalith-godot\src\name_style_bridge.rs:735:93: warning: casting to the same type is unnecessary (`usize` -> `usize`): help: try: `l.x`
+crates\cartalith-godot\src\ops_bridge.rs:184:18: warning: the loop variable `i` is used to index `dens`
+crates\cartalith-godot\src\pack.rs:1080:23: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\src\pack.rs:1093:5: warning: doc quote line without `>` marker
+crates\cartalith-godot\src\pack.rs:753:26: warning: the loop variable `c` is used to index `acc`
+crates\cartalith-godot\src\paint_bridge.rs:1182:12: warning: methods `preview_full` and `preview_patch` are never used
+crates\cartalith-godot\src\paint_bridge.rs:1241:12: warning: method `preview_patch` is never used
+crates\cartalith-godot\src\paint_bridge.rs:1679:45: warning: this operation has no effect: help: consider reducing it to: `16`
+crates\cartalith-godot\src\params.rs:2642:8: warning: function `is_new_world_rule` is never used
+crates\cartalith-godot\src\peak_refit_harness.rs:72:26: warning: the loop variable `i` is used to index `metres`
+crates\cartalith-godot\src\print_gamut.rs:216:22: warning: the loop variable `c` is used to index `out`
+crates\cartalith-godot\src\print_gamut_tests.rs:51:14: warning: the loop variable `r` is used to index `XYZ_D50_TO_SRGB`
+crates\cartalith-godot\src\print_gamut_tests.rs:52:18: warning: the loop variable `c` is used to index `SRGB_TO_XYZ_D50`
+crates\cartalith-godot\src\print_sheet.rs:197:21: warning: manual implementation of `.is_multiple_of()`: help: replace with: `(s.len() - k).is_multiple_of(3)`
+crates\cartalith-godot\src\print_sheet.rs:274:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\print_sheet.rs:506:25: warning: you seem to want to iterate on a map's values
+crates\cartalith-godot\src\print_sheet.rs:507:13: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\project_bridge.rs:12228:42: warning: the borrowed expression implements the required traits: help: change this to: `m_off`
+crates\cartalith-godot\src\project_bridge.rs:12233:41: warning: the borrowed expression implements the required traits: help: change this to: `m_on`
+crates\cartalith-godot\src\project_bridge.rs:12290:61: warning: called `.err().expect()` on a `Result` value: help: try: `expect_err`
+crates\cartalith-godot\src\project_bridge.rs:1997:6: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\project_bridge.rs:3425:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\project_bridge.rs:4228:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\project_bridge.rs:5088:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\project_bridge.rs:6700:13: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\region_edit_bridge.rs:341:25: warning: useless use of `format!`: help: consider using `.to_string()`: `msg.to_string()`
+crates\cartalith-godot\src\region_edit_bridge.rs:359:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\render.rs:11448:12: warning: method `pixel` is never used
+crates\cartalith-godot\src\render.rs:12033:22: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<3>().0`
+crates\cartalith-godot\src\render.rs:12471:9: warning: field `repainted` is never read
+crates\cartalith-godot\src\render.rs:13222:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\render.rs:13304:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\render.rs:13903:8: warning: function `add_tile_furrows` is never used
+crates\cartalith-godot\src\render.rs:14155:100: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\render.rs:14433:16: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\render.rs:15501:8: warning: function `shore_margins` is never used
+crates\cartalith-godot\src\render.rs:15609:8: warning: function `shore_depth` is never used
+crates\cartalith-godot\src\render.rs:15924:8: warning: function `shore_depth_forced` is never used
+crates\cartalith-godot\src\render.rs:16417:17: warning: using `contains()` instead of `iter().any()` is more efficient: help: try: `wb.classification.contains(&2)`
+crates\cartalith-godot\src\render.rs:16585:17: warning: using `contains()` instead of `iter().any()` is more efficient: help: try: `old.contains(&0.0)`
+crates\cartalith-godot\src\render.rs:16678:29: warning: float has excessive precision
+crates\cartalith-godot\src\render.rs:16679:29: warning: float has excessive precision
+crates\cartalith-godot\src\render.rs:3265:12: warning: associated function `ramp_off` is never used
+crates\cartalith-godot\src\render.rs:4654:1: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\src\render.rs:7027:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\render.rs:7040:1: warning: this function has too many arguments (9/7)
+crates\cartalith-godot\src\render.rs:7089:1: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\src\render.rs:7223:15: warning: function `grain_lattice` is never used
+crates\cartalith-godot\src\render.rs:7368:15: warning: function `land_grain` is never used
+crates\cartalith-godot\src\render.rs:7761:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\render.rs:894:25: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\render.rs:9005:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\render.rs:9454:4: warning: function `lake_color` is never used
+crates\cartalith-godot\src\render.rs:9535:1: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\src\render.rs:9799:20: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\river_delta.rs:1357:9: warning: this assertion has a constant value
+crates\cartalith-godot\src\river_delta.rs:1360:9: warning: this assertion has a constant value
+crates\cartalith-godot\src\river_delta.rs:2012:13: warning: manually filling a slice: help: try: `&mut r.colors.fill([1.0, 0.0, 0.0, 1.0]);`
+crates\cartalith-godot\src\river_delta.rs:673:13: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\river_delta.rs:787:17: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\river_delta.rs:788:21: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\river_delta.rs:90:5: warning: doc quote line without `>` marker
+crates\cartalith-godot\src\river_delta.rs:92:5: warning: doc list item without indentation
+crates\cartalith-godot\src\river_delta.rs:93:5: warning: doc list item without indentation
+crates\cartalith-godot\src\river_delta.rs:94:5: warning: doc list item without indentation
+crates\cartalith-godot\src\river_delta.rs:95:5: warning: doc list item without indentation
+crates\cartalith-godot\src\river_delta.rs:96:5: warning: doc list item without indentation
+crates\cartalith-godot\src\river_delta.rs:97:5: warning: doc list item without indentation
+crates\cartalith-godot\src\river_delta.rs:98:5: warning: doc list item without indentation
+crates\cartalith-godot\src\river_delta.rs:99:5: warning: doc list item without indentation
+crates\cartalith-godot\src\river_field.rs:423:18: warning: the loop variable `c` is only used to index `bins`
+crates\cartalith-godot\src\river_field.rs:599:5: warning: fields `gw` and `gh` are never read
+crates\cartalith-godot\src\river_field.rs:876:25: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\river_field.rs:917:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\river_leg_current_census.rs:1213:24: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\river_leg_current_census.rs:1217:18: warning: the loop variable `c` is used to index `recv`
+crates\cartalith-godot\src\river_leg_current_census.rs:322:24: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\river_leg_current_census.rs:790:19: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\river_leg_current_census.rs:844:24: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\river_leg_current_census.rs:845:30: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\river_leg_current_census.rs:887:24: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\river_meander.rs:176:22: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\river_realism.rs:135:11: warning: constant `VOLUME_ALPHA_HEAD` is never used
+crates\cartalith-godot\src\river_realism.rs:222:11: warning: constant `HEAD_GATE_LO_Z` is never used
+crates\cartalith-godot\src\river_realism.rs:225:11: warning: constant `HEAD_GATE_HI_Z` is never used
+crates\cartalith-godot\src\river_realism.rs:500:80: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\river_realism.rs:600:33: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\river_straight.rs:138:19: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\river_straight.rs:219:5: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\river_stroke.rs:1159:41: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\river_stroke.rs:1339:8: warning: function `ref_fit_ppc` is never used
+crates\cartalith-godot\src\river_stroke.rs:1712:14: warning: the loop variable `i` is used to index `own_order`
+crates\cartalith-godot\src\river_stroke.rs:2757:9: warning: this assertion has a constant value
+crates\cartalith-godot\src\river_stroke.rs:3731:32: warning: manual `!Range::contains` implementation: help: use: `!(2..10).contains(&x)`
+crates\cartalith-godot\src\river_stroke.rs:611:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\river_stroke.rs:652:6: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\river_stroke.rs:668:13: warning: unnecessary closure used with `bool::then`
+crates\cartalith-godot\src\river_stroke.rs:688:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\river_stroke.rs:701:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\sample_bridge.rs:1137:8: warning: function `legend` is never used
+crates\cartalith-godot\src\sample_bridge.rs:1652:28: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<8>().0`
+crates\cartalith-godot\src\sample_bridge.rs:2188:22: warning: the loop variable `i` is used to index `lr`
+crates\cartalith-godot\src\sample_bridge.rs:2211:22: warning: the loop variable `i` is used to index `t`
+crates\cartalith-godot\src\sample_bridge.rs:2514:22: warning: the loop variable `i` is used to index `corridor`
+crates\cartalith-godot\src\sample_bridge.rs:2532:22: warning: the loop variable `i` is used to index `cost`
+crates\cartalith-godot\src\sample_bridge.rs:2560:22: warning: the loop variable `i` is used to index `mask`
+crates\cartalith-godot\src\sample_bridge.rs:2615:22: warning: the loop variable `i` is used to index `gf`
+crates\cartalith-godot\src\sample_bridge.rs:2646:22: warning: the loop variable `i` is used to index `tf`
+crates\cartalith-godot\src\sample_bridge.rs:2773:22: warning: the loop variable `i` is used to index `wt`
+crates\cartalith-godot\src\story_bridge.rs:1140:1: warning: empty line after doc comment
+crates\cartalith-godot\src\story_bridge.rs:506:23: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\story_bridge.rs:686:1: warning: empty line after doc comment
+crates\cartalith-godot\src\substrate.rs:183:63: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\substrate.rs:337:5: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\timeline_bridge.rs:121:5: warning: unnecessary closure used with `bool::then`
+crates\cartalith-godot\src\timeline_bridge.rs:335:8: warning: function `run_collapse_simulation` is never used
+crates\cartalith-godot\src\town_layout_bridge.rs:286:17: warning: usage of `contains_key` followed by `insert` on a `BTreeMap`
+crates\cartalith-godot\src\town_layout_bridge.rs:605:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\town_layout_bridge.rs:745:95: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\town_layout_bridge.rs:940:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\town_measures.rs:126:16: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\town_measures.rs:128:18: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\town_measures.rs:303:16: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\town_measures.rs:315:12: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\town_river_census.rs:1657:17: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\town_river_census.rs:1662:17: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\town_river_census.rs:2523:42: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\src\town_river_census.rs:2752:9: warning: variable does not need to be mutable
+crates\cartalith-godot\src\town_river_census.rs:2820:19: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\town_river_census.rs:302:17: warning: variable does not need to be mutable
+crates\cartalith-godot\src\town_river_census.rs:3091:26: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\town_river_census.rs:318:63: warning: casting to the same type is unnecessary (`f64` -> `f64`): help: try: `s.placement.suit`
+crates\cartalith-godot\src\town_river_census.rs:319:64: warning: casting to the same type is unnecessary (`f64` -> `f64`): help: try: `s.placement.suit`
+crates\cartalith-godot\src\town_river_census.rs:823:13: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\undo.rs:150:12: warning: method `is_empty` is never used
+crates\cartalith-godot\src\undo.rs:293:12: warning: method `restore` is never used
+crates\cartalith-godot\src\undo.rs:911:12: warning: methods `rows` and `steps_to_revert_to` are never used
+crates\cartalith-godot\src\urban_bridge.rs:1084:5: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\src\urban_bridge.rs:1147:8: warning: method `drawn_box` is never used
+crates\cartalith-godot\src\urban_bridge.rs:135:1: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\src\urban_bridge.rs:770:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\urban_bridge.rs:771:13: warning: this `if` statement can be collapsed
+crates\cartalith-godot\src\valley_shade.rs:847:17: warning: manual `RangeInclusive::contains` implementation: help: use: `(0.42..=0.6).contains(&mouth)`
+crates\cartalith-godot\src\volcano_look.rs:1365:9: warning: this assertion has a constant value
+crates\cartalith-godot\src\volcano_look.rs:424:50: warning: this `if` has identical blocks
+crates\cartalith-godot\src\wall_gap_census.rs:65:43: warning: the borrowed expression implements the required traits: help: change this to: `pl`
+crates\cartalith-godot\src\wall_gap_census.rs:66:46: warning: the borrowed expression implements the required traits: help: change this to: `pl`
+crates\cartalith-godot\src\way_census.rs:151:45: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\way_census.rs:982:14: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\way_join_census.rs:338:28: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\src\way_join_census.rs:497:38: warning: the loop variable `k` is used to index `pp`
+crates\cartalith-godot\src\way_join_census.rs:81:58: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\godot_it\region_edit_limits.rs:37:5: warning: this assertion has a constant value
+crates\cartalith-godot\tests\params_it\..\..\src\geology_save.rs:225:6: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\params_it\..\..\src\geology_save.rs:389:5: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\params_it\..\..\src\river_realism.rs:500:80: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\tests\params_it\..\..\src\river_realism.rs:600:33: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\tests\params_it\..\..\src\river_straight.rs:138:19: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\params_it\..\..\src\river_straight.rs:219:5: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\params_it\..\..\src\substrate.rs:183:63: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\params_it\..\..\src\substrate.rs:337:5: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\params_it\ac2_actions.rs:1058:12: warning: the following explicit lifetimes could be elided: 'a
+crates\cartalith-godot\tests\params_it\ac2_actions.rs:1190:25: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\params_it\ac2_actions.rs:334:28: warning: unnecessary use of `clone` to create a slice from a reference: help: try: `std::slice::from_ref(&e.id)`
+crates\cartalith-godot\tests\params_it\ac2_actions.rs:545:21: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\params_it\gf0_geology_harness.rs:200:1: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\tests\params_it\gf0_geology_harness.rs:3194:47: warning: writing `&mut Vec` instead of `&mut [_]` involves a new object where a slice will do
+crates\cartalith-godot\tests\params_it\gf0_geology_harness.rs:3516:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\params_it\gf0_geology_harness.rs:4170:5: warning: doc list item without indentation
+crates\cartalith-godot\tests\params_it\gf0_geology_harness.rs:4171:5: warning: doc list item without indentation
+crates\cartalith-godot\tests\params_it\gf0_geology_harness.rs:4172:5: warning: doc list item without indentation
+crates\cartalith-godot\tests\params_it\gf0_geology_harness.rs:5178:1: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\tests\params_it\gf0_geology_harness.rs:5246:13: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\params_it\gf0_geology_harness.rs:574:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\params_it\gf0_geology_harness.rs:575:13: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\params_it\gf0_geology_harness.rs:872:18: warning: this operation has no effect: help: consider reducing it to: `gw`
+crates\cartalith-godot\tests\params_it\gf0_geology_harness.rs:896:13: warning: bound is defined in more than one place
+crates\cartalith-godot\tests\params_it\gf4_glacial_coastal.rs:84:13: warning: bound is defined in more than one place
+crates\cartalith-godot\tests\params_it\lake_balance_harness.rs:94:1: warning: this function has too many arguments (10/7)
+crates\cartalith-godot\tests\params_it\llm9_corpus.rs:413:22: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\params_it\llm9_corpus.rs:601:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\params_it\llm9_corpus.rs:639:38: warning: unnecessary use of `clone` to create a slice from a reference: help: try: `std::slice::from_ref(g)`
+crates\cartalith-godot\tests\params_it\river_comb_harness.rs:179:1: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\tests\params_it\river_comb_harness.rs:365:1: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\tests\params_it\river_comb_harness.rs:389:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\params_it\river_comb_harness.rs:435:1: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\tests\params_it\river_gap_harness.rs:192:12: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\params_it\river_gate_measurement.rs:398:14: warning: the loop variable `i` is used to index `nav`
+crates\cartalith-godot\tests\params_it\river_realism_measurement.rs:134:45: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\tests\params_it\river_realism_measurement.rs:244:18: warning: the loop variable `c` is used to index `water`
+crates\cartalith-godot\tests\params_it\river_routing_measurement.rs:231:25: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\params_it\river_zoom_measurement.rs:309:26: warning: the loop variable `k` is used to index `u`
+crates\cartalith-godot\tests\params_it\river_zoom_measurement.rs:328:26: warning: the loop variable `k` is used to index `KEYS`
+crates\cartalith-godot\tests\params_it\rk7_knowledge_hardening.rs:180:13: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\params_it\rk7_knowledge_hardening.rs:330:13: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\params_it\rk7_knowledge_hardening.rs:352:18: warning: this `map_or` can be simplified
+crates\cartalith-godot\tests\params_it\save_compression_measure.rs:121:19: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\tests\planner_audit_journey.rs:348:9: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\planner_audit_journey.rs:349:13: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\render_it\..\..\src\adjust.rs:664:1: warning: item has both inner and outer attributes
+crates\cartalith-godot\tests\render_it\..\..\src\colour_import.rs:600:23: warning: using `chunks_exact_mut` with a constant chunk size: help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0.iter_mut()`
+crates\cartalith-godot\tests\render_it\..\..\src\colour_import.rs:600:56: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\tests\render_it\..\..\src\export_options.rs:25:10: warning: duplicated attribute
+crates\cartalith-godot\tests\render_it\..\..\src\export_stream.rs:44:10: warning: duplicated attribute
+crates\cartalith-godot\tests\render_it\..\..\src\export_stream.rs:671:49: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<3>().0`
+crates\cartalith-godot\tests\render_it\..\..\src\pack.rs:1080:23: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\tests\render_it\..\..\src\pack.rs:1093:5: warning: doc quote line without `>` marker
+crates\cartalith-godot\tests\render_it\..\..\src\pack.rs:753:26: warning: the loop variable `c` is used to index `acc`
+crates\cartalith-godot\tests\render_it\..\..\src\paint_bridge.rs:1679:45: warning: this operation has no effect: help: consider reducing it to: `16`
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:12033:22: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<3>().0`
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:13222:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:13304:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:14155:100: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:14433:16: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:16417:17: warning: using `contains()` instead of `iter().any()` is more efficient: help: try: `wb.classification.contains(&2)`
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:16585:17: warning: using `contains()` instead of `iter().any()` is more efficient: help: try: `old.contains(&0.0)`
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:16678:29: warning: float has excessive precision
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:16679:29: warning: float has excessive precision
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:4654:1: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:7027:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:7040:1: warning: this function has too many arguments (9/7)
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:7089:1: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:7761:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:894:25: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:9005:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:9535:1: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\tests\render_it\..\..\src\render.rs:9799:20: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-godot\tests\render_it\..\..\src\volcano_look.rs:1365:9: warning: this assertion has a constant value
+crates\cartalith-godot\tests\render_it\..\..\src\volcano_look.rs:424:50: warning: this `if` has identical blocks
+crates\cartalith-godot\tests\render_it\..\fixtures\tile_biome_fixture.rs:1:39: warning: duplicated attribute
+crates\cartalith-godot\tests\render_it\appearance_ab_dump.rs:354:31: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<3>().0.iter()`
+crates\cartalith-godot\tests\render_it\appearance_ab_dump.rs:354:53: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\tests\render_it\bake_raster.rs:318:22: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<3>().0.iter()`
+crates\cartalith-godot\tests\render_it\bake_raster.rs:362:9: warning: unused variable: `a`: help: if this is intentional, prefix it with an underscore: `_a`
+crates\cartalith-godot\tests\render_it\bake_raster.rs:367:55: warning: manual implementation of `.is_multiple_of()`: help: replace with: `(i % GW).is_multiple_of(3)`
+crates\cartalith-godot\tests\render_it\bake_raster.rs:529:55: warning: manual implementation of `.is_multiple_of()`: help: replace with: `(i % GW).is_multiple_of(3)`
+crates\cartalith-godot\tests\render_it\balanced_lake_shore.rs:129:13: warning: using `contains()` instead of `iter().any()` is more efficient: help: try: `wb.classification.contains(&2)`
+crates\cartalith-godot\tests\render_it\co2_volcano_gullies.rs:15:5: warning: doc list item without indentation
+crates\cartalith-godot\tests\render_it\co2_volcano_gullies.rs:16:5: warning: doc list item without indentation
+crates\cartalith-godot\tests\render_it\co2_volcano_gullies.rs:17:5: warning: doc list item without indentation
+crates\cartalith-godot\tests\render_it\co2_volcano_gullies.rs:317:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\co2_volcano_gullies.rs:73:17: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\color_space.rs:189:20: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<3>().0.iter()`
+crates\cartalith-godot\tests\render_it\color_space.rs:189:48: warning: using `chunks_exact` with a constant chunk size
+crates\cartalith-godot\tests\render_it\color_space.rs:473:25: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<3>().0.iter()`
+crates\cartalith-godot\tests\render_it\colour_paint_frames.rs:113:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\colour_paint_frames.rs:673:16: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\export_stream.rs:863:29: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\feature_icon_overlay.rs:14:5: warning: unused import: `crate::render`
+crates\cartalith-godot\tests\render_it\feature_icon_overlay.rs:198:26: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\tests\render_it\feature_icon_overlay.rs:215:23: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\tests\render_it\feature_icon_overlay.rs:288:21: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\tests\render_it\feature_icon_overlay.rs:301:32: warning: unnecessary `>= y + 1` or `x - 1 >=`: help: change it to: `(ft.max_lod as usize) < pack::mip_sizes(top, top).len()`
+crates\cartalith-godot\tests\render_it\gf6_rock_detail.rs:296:18: warning: the loop variable `k` is used to index `t`
+crates\cartalith-godot\tests\render_it\gf6_rock_ladder.rs:134:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\gf9_karst_carve.rs:249:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\golden_parity_npr.rs:161:42: warning: manual `RangeInclusive::contains` implementation: help: use: `(0.10..=1.0).contains(&v)`
+crates\cartalith-godot\tests\render_it\golden_parity_npr.rs:184:13: warning: using `contains()` instead of `iter().any()` is more efficient: help: try: `got.contains(&0.0)`
+crates\cartalith-godot\tests\render_it\iq_snowline_gully.rs:232:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\iq_snowline_gully.rs:91:22: warning: the loop variable `y` is used to index `rows`
+crates\cartalith-godot\tests\render_it\iu4_cinder_cull.rs:250:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\jq_glacier_frames.rs:159:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\ki_frames.rs:277:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\lake_balance_generation.rs:132:22: warning: the loop variable `i` is used to index `c`
+crates\cartalith-godot\tests\render_it\lattice_diag.rs:196:67: warning: casting to the same type is unnecessary (`f64` -> `f64`): help: try: `ws.sea_level`
+crates\cartalith-godot\tests\render_it\lava_flows.rs:815:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\lod_d4_ice_and_snow.rs:1352:115: warning: casting to the same type is unnecessary (`f64` -> `f64`): help: try: `ws.sea_level`
+crates\cartalith-godot\tests\render_it\lod_d4_ice_and_snow.rs:1432:9: warning: field assignment outside of initializer for an instance created with Default::default()
+crates\cartalith-godot\tests\render_it\lod_d4_ice_and_snow.rs:672:14: warning: the loop variable `i` is used to index `tile`
+crates\cartalith-godot\tests\render_it\lod_d5_scale_aware.rs:668:17: warning: using `contains()` instead of `iter().any()` is more efficient: help: try: `mask.contains(&1)`
+crates\cartalith-godot\tests\render_it\mrb_belts.rs:1214:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\mrb_belts.rs:886:9: warning: duplicated attribute
+crates\cartalith-godot\tests\render_it\pack_compositing.rs:23:5: warning: unused import: `crate::render`
+crates\cartalith-godot\tests\render_it\pack_marker_art.rs:18:5: warning: unused import: `crate::render`
+crates\cartalith-godot\tests\render_it\pack_trait_badges.rs:23:5: warning: unused import: `crate::render`
+crates\cartalith-godot\tests\render_it\paint_preview_cost.rs:295:25: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\tests\render_it\paint_preview_cost.rs:483:24: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-godot\tests\render_it\paint_preview_cost.rs:77:5: warning: unused import: `crate::render`
+crates\cartalith-godot\tests\render_it\satellite_relief.rs:640:30: warning: manual `RangeInclusive::contains` implementation: help: use: `(0.0..=255.0 + 1e-9).contains(&o)`
+crates\cartalith-godot\tests\render_it\sdf_river_and_biome.rs:145:10: warning: this operation has no effect: help: consider reducing it to: `TW`
+crates\cartalith-godot\tests\render_it\sdf_river_and_biome.rs:187:17: warning: this operation has no effect: help: consider reducing it to: `TW`
+crates\cartalith-godot\tests\render_it\sprite_filter.rs:109:1: warning: this function has too many arguments (8/7)
+crates\cartalith-godot\tests\render_it\sprite_filter.rs:26:5: warning: unused import: `crate::render`
+crates\cartalith-godot\tests\render_it\sprite_filter.rs:281:5: warning: doc list item without indentation
+crates\cartalith-godot\tests\render_it\sprite_filter.rs:282:5: warning: doc list item without indentation
+crates\cartalith-godot\tests\render_it\tanaka_contours.rs:148:5: warning: field assignment outside of initializer for an instance created with Default::default()
+crates\cartalith-godot\tests\render_it\terrain_streak_spike.rs:463:15: warning: casting to the same type is unnecessary (`f64` -> `f64`): help: try: `ws.sea_level`
+crates\cartalith-godot\tests\render_it\terrain_streak_spike.rs:528:18: warning: the loop variable `i` is used to index `o`
+crates\cartalith-godot\tests\render_it\terrain_streak_spike.rs:539:70: warning: casting to the same type is unnecessary (`f64` -> `f64`): help: try: `ws.sea_level`
+crates\cartalith-godot\tests\render_it\terrain_streak_spike.rs:596:101: warning: casting to the same type is unnecessary (`f64` -> `f64`): help: try: `ws.sea_level`
+crates\cartalith-godot\tests\render_it\terrain_streak_spike.rs:597:107: warning: casting to the same type is unnecessary (`f64` -> `f64`): help: try: `ws.sea_level`
+crates\cartalith-godot\tests\render_it\terrain_streak_spike.rs:639:101: warning: casting to the same type is unnecessary (`f64` -> `f64`): help: try: `ws.sea_level`
+crates\cartalith-godot\tests\render_it\terrain_streak_spike.rs:640:107: warning: casting to the same type is unnecessary (`f64` -> `f64`): help: try: `ws.sea_level`
+crates\cartalith-godot\tests\render_it\volcano_appearance.rs:147:13: warning: this `if` statement can be collapsed
+crates\cartalith-godot\tests\render_it\volcano_appearance.rs:789:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\zoom_detail_ladder.rs:412:1: warning: empty line after doc comment
+crates\cartalith-godot\tests\render_it\zoom_detail_ladder.rs:514:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\zr0_refine.rs:115:21: warning: float has excessive precision
+crates\cartalith-godot\tests\render_it\zr0_refine.rs:1183:19: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\zr0_refine.rs:1184:16: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-godot\tests\render_it\zr0_refine.rs:162:127: warning: casting to the same type is unnecessary (`f64` -> `f64`): help: try: `ws.sea_level`
+crates\cartalith-godot\tests\render_it\zr0_refine.rs:253:18: warning: casting to the same type is unnecessary (`f64` -> `f64`): help: try: `w.ws.sea_level`
+crates\cartalith-godot\tests\render_it\zr0_refine.rs:886:35: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-gpu\src\lib.rs:1942:4: warning: function `dispatch_gpu_height` is never used
+crates\cartalith-gpu\src\lib.rs:2041:4: warning: function `dispatch_gpu_resistance` is never used
+crates\cartalith-hydrology\src\lib.rs:2009:9: warning: this `if` statement can be collapsed
+crates\cartalith-hydrology\src\lib.rs:3013:72: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-hydrology\src\lib.rs:3013:89: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-hydrology\src\lib.rs:3017:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-hydrology\src\lib.rs:3295:25: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-hydrology\src\lib.rs:3295:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-hydrology\src\tile.rs:571:1: warning: this function has too many arguments (8/7)
+crates\cartalith-io\src\lib.rs:257:11: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-io\src\project.rs:1605:31: warning: manual implementation of `.is_multiple_of()`: help: replace with: `i.is_multiple_of(gw)`
+crates\cartalith-io\src\project.rs:1806:12: warning: manual `RangeInclusive::contains` implementation: help: use: `(1.0..=1.0e6).contains(&v)`
+crates\cartalith-io\src\project.rs:2052:25: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-io\src\project.rs:230:22: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-io\src\project.rs:236:22: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+crates\cartalith-knowledge\src\bm25.rs:156:22: warning: the loop variable `f` is used to index `sums`
+crates\cartalith-knowledge\src\eval.rs:839:18: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-knowledge\src\gate.rs:136:72: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-knowledge\src\rerank.rs:198:5: warning: this `if` statement can be collapsed
+crates\cartalith-knowledge\src\search.rs:437:21: warning: this `if` statement can be collapsed
+crates\cartalith-knowledge\src\search.rs:589:51: warning: using `contains()` instead of `iter().any()` is more efficient: help: try: `ks.contains(&d.kind)`
+crates\cartalith-knowledge\src\vault.rs:182:9: warning: this `if` statement can be collapsed
+crates\cartalith-knowledge\src\vault.rs:479:13: warning: this `if` statement can be collapsed
+crates\cartalith-knowledge\src\world.rs:1038:9: warning: this `if` statement can be collapsed
+crates\cartalith-knowledge\src\world.rs:428:31: warning: the following explicit lifetimes could be elided: 'a
+crates\cartalith-llm\src\action_tools.rs:192:13: warning: this `if` statement can be collapsed
+crates\cartalith-llm\src\action_tools.rs:759:17: warning: this `if` statement can be collapsed
+crates\cartalith-llm\src\actions.rs:963:23: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-llm\src\edit_actions.rs:1005:17: warning: this `if` statement can be collapsed
+crates\cartalith-llm\src\edit_actions.rs:453:17: warning: this `if` statement can be collapsed
+crates\cartalith-llm\src\edit_actions.rs:454:21: warning: this `if` statement can be collapsed
+crates\cartalith-llm\src\edit_actions.rs:942:34: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-llm\src\edit_actions.rs:962:21: warning: this `if` statement can be collapsed
+crates\cartalith-llm\src\grounding.rs:224:9: warning: this `if` statement can be collapsed
+crates\cartalith-llm\src\grounding.rs:225:13: warning: this `if` statement can be collapsed
+crates\cartalith-llm\src\place_facts.rs:1064:5: warning: unnecessary closure used with `bool::then`
+crates\cartalith-llm\src\place_facts.rs:615:29: warning: `format!` in `format!` args
+crates\cartalith-llm\src\prompt.rs:119:9: warning: this `map_or` can be simplified
+crates\cartalith-llm\src\view_actions.rs:282:17: warning: this `if` statement can be collapsed
+crates\cartalith-spatial\src\colour_paint\fill.rs:214:5: warning: this `if` statement can be collapsed
+crates\cartalith-spatial\src\paint.rs:565:27: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<2>().0`
+crates\cartalith-terrain\src\amplify.rs:924:1: warning: this function has too many arguments (9/7)
+crates\cartalith-terrain\src\analysis.rs:455:14: warning: the loop variable `i` is used to index `field`
+crates\cartalith-terrain\src\analysis.rs:580:12: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\belt.rs:1223:19: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-terrain\src\belt.rs:1809:1: warning: this function has too many arguments (8/7)
+crates\cartalith-terrain\src\belt\dissect.rs:752:95: warning: manual implementation of `.is_multiple_of()`: help: replace with: `j.is_multiple_of(gw)`
+crates\cartalith-terrain\src\belt\structure.rs:1043:6: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-terrain\src\belt\structure\flank.rs:179:9: warning: this `if` statement can be collapsed
+crates\cartalith-terrain\src\edifice_furrows.rs:239:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\edifice_pits.rs:451:9: warning: variable does not need to be mutable
+crates\cartalith-terrain\src\landform.rs:46:1: warning: this function has too many arguments (8/7)
+crates\cartalith-terrain\src\lib.rs:1870:5: warning: doc list item without indentation
+crates\cartalith-terrain\src\lib.rs:1871:5: warning: doc list item without indentation
+crates\cartalith-terrain\src\lib.rs:4061:29: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\lib.rs:4061:50: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\lib.rs:4061:71: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\lib.rs:4160:26: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\lib.rs:4160:46: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\lib.rs:4160:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\lib.rs:4252:28: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\lib.rs:4252:56: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\lib.rs:4252:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\region_edit.rs:274:34: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\region_edit.rs:274:53: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\region_edit.rs:345:62: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\region_edit.rs:379:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\region_edit.rs:616:27: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\region_edit.rs:616:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\region_edit.rs:980:73: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-terrain\src\sculpt.rs:1715:12: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-terrain\src\volcano_attr.rs:524:46: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-terrain\src\volcano_attr.rs:573:12: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-trace\src\lib.rs:277:17: warning: using `write!()` with a format string that ends in a single newline
+crates\cartalith-trace\src\lib.rs:297:17: warning: using `write!()` with a format string that ends in a single newline
+crates\cartalith-urban\src\field.rs:383:12: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-urban\src\field.rs:401:1: warning: this function has too many arguments (8/7)
+crates\cartalith-urban\src\generate.rs:411:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-urban\src\growth.rs:1216:32: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-urban\src\hinterland.rs:737:5: warning: this `if` statement can be collapsed
+crates\cartalith-urban\src\riverbank.rs:1391:5: warning: this `let...else` may be rewritten with the `?` operator: help: replace it with: `let (jp, _) = join?;`
+crates\cartalith-urban\src\riverbank.rs:162:9: warning: variable does not need to be mutable
+crates\cartalith-urban\src\riverbank.rs:23:5: warning: doc list item without indentation
+crates\cartalith-urban\src\riverbank.rs:476:17: warning: this `if` statement can be collapsed
+crates\cartalith-urban\src\setback.rs:149:1: warning: this function has too many arguments (9/7)
+crates\cartalith-urban\src\setback.rs:280:52: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-urban\src\setback.rs:355:46: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-urban\src\stretch.rs:206:12: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-urban\src\stretch.rs:265:59: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-urban\src\stretch.rs:270:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-urban\src\stretch.rs:313:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-urban\src\stretch.rs:584:12: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-urban\src\village.rs:386:8: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-urban\src\wallhug.rs:1090:26: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-urban\src\wallhug.rs:1801:35: warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates\cartalith-urban\src\wallhug.rs:2662:20: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-urban\src\wallhug.rs:916:18: warning: the loop variable `i` is used to index `p`
+crates\cartalith-vault\src\backlinks.rs:259:13: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\chronos.rs:618:9: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\gif.rs:129:21: warning: manual checked division: check performed here
+crates\cartalith-vault\src\noteedit.rs:343:9: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\notelinks.rs:1006:9: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\notelinks.rs:1236:13: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\notelinks.rs:1237:17: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\private.rs:217:13: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\provider.rs:414:9: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\suggest.rs:135:13: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\template.rs:524:9: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\template.rs:525:13: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\template.rs:533:9: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\template.rs:578:13: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\template.rs:640:9: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\template.rs:641:32: warning: stripping a prefix manually
+crates\cartalith-vault\src\template.rs:647:9: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\template.rs:648:32: warning: stripping a prefix manually
+crates\cartalith-vault\src\template.rs:729:9: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\timelines.rs:1008:5: warning: this function has too many arguments (8/7)
+crates\cartalith-vault\src\timelines.rs:188:5: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\timelines.rs:218:21: warning: value assigned to `ord` is never read
+crates\cartalith-vault\src\timelines.rs:301:5: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\timelines.rs:388:9: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\timelines.rs:534:9: warning: this `if` statement can be collapsed
+crates\cartalith-vault\src\timelines.rs:547:21: warning: very complex type used. Consider factoring parts into `type` definitions
+crates\cartalith-vault\src\timelines.rs:554:13: warning: this `if` statement can be collapsed

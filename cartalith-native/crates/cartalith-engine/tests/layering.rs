@@ -855,9 +855,12 @@ fn includes_in(file: &Path, text: &str, crates: &Path) -> Vec<(String, String)> 
         .collect()
 }
 
+/// Two lists of `(including file, included file)` pairs, as [`include_diff`] returns them.
+type IncludeDiff = (Vec<(String, String)>, Vec<(String, String)>);
+
 /// `(added, stale)`: includes found that are not known, and known ones no longer found. A function over sets so a
 /// test can feed it a mutant (an extra include; a removed one) without touching a source file.
-fn include_diff(seen: &BTreeSet<(String, String)>, known: &BTreeSet<(String, String)>) -> (Vec<(String, String)>, Vec<(String, String)>) {
+fn include_diff(seen: &BTreeSet<(String, String)>, known: &BTreeSet<(String, String)>) -> IncludeDiff {
     (seen.difference(known).cloned().collect(), known.difference(seen).cloned().collect())
 }
 
@@ -1016,7 +1019,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("ef9_bridge.rs", 236),
     // 410 + 13: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `erode_with_recompute_for_tests`.
     ("erode_bridge.rs", 423),
-    ("export_digest.rs", 332),
+    // 332 + 74: P-2 (2026-12-28), test-only: the live export's water and volcanoes, and the second (young-volcano) world.
+    ("export_digest.rs", 406),
     ("export_options.rs", 457),
     // 2571 + 24: OG-11a's L-05 test, and `AtlasFields::build` taking its inputs one by one so that a test can call it.
     // + 2: R1.5 C-8 (as `lib.rs`).
@@ -1047,7 +1051,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +7: R1.5, the volcano and sea switch-on (2026-12-27): the notes of its new pins.
     // +4: R1.5, the crater mend (2026-12-28): the same.
     ("g1_baseline.rs", 1347),
-    ("gate_world.rs", 73),
+    // 73 + 27: P-2, test-only: the young-volcano world.
+    ("gate_world.rs", 100),
     ("gen_watch.rs", 216),
     ("geojson_apply.rs", 893),
     ("geojson_bridge.rs", 78),
@@ -1062,7 +1067,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("info_tile.rs", 542),
     // +1: as `info_tile.rs`.
     // 91 + 1: R1.5, the same.
-    ("info_tile_digest.rs", 93),
+    // 93 + 11: P-2, test-only: the second world.
+    ("info_tile_digest.rs", 104),
     // 2439 + 8: R1.5 FX-08a (as `regen_keep.rs`).
     ("infra_tools_bridge.rs", 2447),
     ("journey_bridge.rs", 1290),

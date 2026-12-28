@@ -15,21 +15,28 @@
 //! - an `ExportSessionCore` overlay session (E4), fed a fixed non-transparent tile pattern, as PNG;
 //! - `print_sheet::build` over the banded JPEG: the PDF.
 //!
-//! **What it is built from:** [`gate_world`](crate::gate_world::gate_world), a generated world, with a
+//! **What it is built from:** two generated worlds, [`gate_world`](crate::gate_world::gate_world) and, for the young
+//! cones, their lava and a crater lake, [`volcano_world`](crate::gate_world::volcano_world); each artifact above is
+//! recorded for both, under its own digest-of-digests (the second world's lines are prefixed `young/`). Each with a
 //! hand-built [`RiverGeometry`] (one drawn run across it) so the river path of `with_export_rivers` and
 //! `river_stroke::rasterize_with_at` is read, which is the seam T3-0 cuts. The hand-built run is not a traced
 //! network; it only has to be geometry the rasterizer draws, as `export_session`'s own tests build theirs.
 //!
-//! **Limits, stated:** no delta fans and no painted-river source (they come from `WorldGen`, which a `cargo test`
-//! cannot build); no asset pack. `index.json` embeds `CARGO_PKG_VERSION`, so a version bump of this crate moves
-//! the manifest digest (and nothing else): that is the manifest changing, not a regression.
+//! **Water, volcanoes and the look's facts are the live export's** (P-2, L-08): the lakes are classified with Ruling
+//! CC's floor, the maar lakes it keeps and Ruling ET's water balance, the shore is contoured by the same rule, the
+//! volcano colours and lava are attached, and the appearance carries what `WorldGen::appearance_rebased` copies from
+//! the world (`of_world`). Before P-2 the bare flood was used and no volcano was attached.
+//!
+//! **Limits, stated:** no delta fans, no painted-river source and no shaded valley field (they come from `WorldGen`,
+//! which a `cargo test` cannot build); no asset pack. `index.json` embeds `CARGO_PKG_VERSION`, so a
+//! version bump of this crate moves the manifest digest (and nothing else): that is the manifest changing, not a regression.
 //!
 //! **Must never:** assert a number (the record is the gate's: G0-k keeps it), run under a parallel suite (it is
 //! `#[ignore]`d and prints), or read the clock or the machine. Run alone, release:
 //! `cargo test --release -p cartalith-godot --lib export_digest -- --ignored --nocapture --test-threads 1`.
 
 use crate::export_stream::{StreamFormat, export_banded};
-use crate::gate_world::{GATE_GH, GATE_GW, GATE_KM, GateWorld, fnv, gate_world, non_uniform};
+use crate::gate_world::{GATE_GH, GATE_GW, GATE_KM, GateWorld, fnv, gate_world, non_uniform, volcano_world, young_cone};
 use crate::lod_worker::{LithoSource, SnapshotInputs};
 use crate::render::{self, BakeFields, ColorSpace, ExportBandPlan, ExportRivers, QualityTier, RenderCtx, TerrainAppearance};
 use crate::river_stroke::{DrawnRun, RiverGeometry};
@@ -52,10 +59,13 @@ struct Art {
     digest: u64,
 }
 
-/// Collects artifacts, printing each as it is added and refusing an empty or uniform one (an all-zero file would
-/// be stable over two runs and prove nothing: `MISTAKES.md`).
+/// Collects one world's artifacts, printing each (under `prefix`) as it is added and refusing an empty or uniform one
+/// (an all-zero file would be stable over two runs and prove nothing: `MISTAKES.md`).
 #[derive(Default)]
-struct Record(Vec<Art>);
+struct Record {
+    prefix: &'static str,
+    arts: Vec<Art>,
+}
 
 impl Record {
     /// Adds `bytes` under `name`. Panics on an empty or single-valued file, since the digest of such a file is
@@ -64,14 +74,14 @@ impl Record {
         assert!(!bytes.is_empty(), "{name}: the file is empty");
         assert!(non_uniform(bytes), "{name}: every byte is the same, so the digest would hold for any world");
         let a = Art { name: name.to_string(), len: bytes.len(), digest: fnv(bytes) };
-        println!("EXPORT {:<28} {:>9} bytes {:016x}", a.name, a.len, a.digest);
-        self.0.push(a);
+        println!("EXPORT {}{:<28} {:>9} bytes {:016x}", self.prefix, a.name, a.len, a.digest);
+        self.arts.push(a);
     }
 
     /// The digest of the digests, one line a run can be compared by.
     fn total(&self) -> u64 {
         let mut s = String::new();
-        for a in &self.0 {
+        for a in &self.arts {
             s.push_str(&format!("{} {} {:016x}\n", a.name, a.len, a.digest));
         }
         fnv(s.as_bytes())
@@ -79,27 +89,49 @@ impl Record {
 
     /// The digest recorded under `name`.
     fn digest_of(&self, name: &str) -> u64 {
-        self.0.iter().find(|a| a.name == name).unwrap_or_else(|| panic!("no artifact {name}")).digest
+        self.arts.iter().find(|a| a.name == name).unwrap_or_else(|| panic!("no artifact {name}")).digest
     }
+}
+
+/// What the live export's appearance carries from the world, on top of its look (`WorldGen::appearance_rebased`): the
+/// summit scale, the lava's course, the settled sea floor and the two lake switches. The export session classifies its
+/// water from the last two, so without them it would not draw the screen's lakes.
+fn of_world(mut a: TerrainAppearance, w: &GateWorld) -> TerrainAppearance {
+    a.npr.peak_m = w.p.peak_m;
+    a.npr.lava_course = w.p.volc.lava_course;
+    a.npr.sea_floor = w.ws.sea_floor_settled;
+    a.lake_balance = w.p.lake_balance;
+    a.lake_inflow_fill = w.p.lake_inflow_fill;
+    a
 }
 
 /// The antique look `export_session`'s own tests render under: it draws the plate frame (Ruling LA (a)), so the
 /// export's margin path is read; the grade, hachure and SDF-river settings are those fixture's (labelled
 /// judgement there, copied so the same code paths are reached).
-fn antique() -> TerrainAppearance {
+fn antique(w: &GateWorld) -> TerrainAppearance {
     let mut a = TerrainAppearance::default().with_look(render::LOOK_ANTIQUE);
     a.grade_field_elevation = 0.5;
     a.grade_field_moisture = 0.3;
     a.npr.hachure = 0.6;
     a.sdf_rivers = 0.8;
-    a
+    of_world(a, w)
 }
 
 /// The session's boot look, as `lod_tile_bench` builds it (`Quality` tier, vibrant): no plate frame.
 fn vibrant(w: &GateWorld) -> TerrainAppearance {
-    let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(render::LOOK_VIBRANT);
-    a.npr.peak_m = w.p.peak_m;
-    a
+    of_world(TerrainAppearance::for_tier(QualityTier::Quality).with_look(render::LOOK_VIBRANT), w)
+}
+
+/// The lake switches as the live export reads them (`WorldGen::drawn_water_bodies`): the world's own.
+fn balance(w: &GateWorld) -> Option<render::LakeBalanceInputs<'_>> {
+    render::LakeBalanceInputs::when(w.p.lake_balance, w.p.lake_inflow_fill, Some(&w.ws.flow_discharge), &w.ws.temperature)
+}
+
+/// The world's water as the live export draws it (`drawn_water_bodies`, with no forced lake): flood, floor, the maar
+/// lakes of the volcano table kept, and the water balance.
+fn water(w: &GateWorld) -> cartalith_civ::WaterBodies {
+    let ws = &w.ws;
+    render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, GATE_GW, GATE_GH, ws.sea_level, false, None, ws.volcanoes.as_deref().map(|v| v.as_slice()), balance(w))
 }
 
 /// A hand-built drawn river across the gate world (grid coordinates): 61 points on a gentle S, 2.5 cells wide,
@@ -137,13 +169,22 @@ fn with_ctx<T>(w: &GateWorld, appearance: TerrainAppearance, geom: Option<&River
     let ws = &w.ws;
     let sea = ws.sea_level;
     let lith = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea);
+    let volcanoes = ws.volcanoes.as_deref().map(|v| v.as_slice());
+    let wb = water(w);
+    let lakes = &wb.classification;
+    let shore = if appearance.smooth_shores {
+        render::shore_field_forced_with(&ws.field, lakes, &wb.fill_level, &ws.rainfall, render::lakes_rain_gated(balance(w)), None, GATE_GW, GATE_GH, sea, false)
+    } else {
+        Vec::new()
+    };
+    let volcano_index = volcanoes.filter(|_| appearance.reads_volcanoes()).map(|v| render::volcano_index_for(v, &ws.field, GATE_GW, GATE_GH, sea, Some(GATE_KM), &appearance, None));
     let mut ctx = RenderCtx::with_appearance(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), GATE_GW, GATE_GH, sea, false, w.p.climate.lat_n, w.p.climate.lat_s, appearance);
     ctx = ctx.with_lithology(&lith);
-    let wb = cartalith_civ::build_water_bodies(&ws.field, GATE_GW, GATE_GH, sea, false, Some(&ws.rainfall));
-    let lakes = wb.classification.clone();
-    ctx = ctx.with_lakes(&lakes).with_water_detail(&wb.fill_level, &wb.playa);
-    ctx = ctx.with_map_scale(GATE_KM);
-    let shore = render::shore_field_forced(&ws.field, &lakes, &wb.fill_level, &ws.rainfall, None, GATE_GW, GATE_GH, sea, false);
+    if let Some(vi) = volcano_index.as_ref() {
+        ctx = ctx.with_volcanoes(vi);
+    }
+    ctx = ctx.with_lakes(lakes).with_water_detail(&wb.fill_level, &wb.playa);
+    ctx = ctx.with_map_scale_forced(GATE_KM, None, volcanoes);
     let bf = BakeFields::new(&ctx).with_shore_field(&ctx, shore);
     crate::export_raster::with_export_rivers(geom, None, None, ws.river_mask.as_deref(), |r| run(&ctx, &bf, r))
 }
@@ -161,7 +202,7 @@ fn snapshot_inputs(w: &GateWorld, appearance: TerrainAppearance) -> SnapshotInpu
         lat_n: w.p.climate.lat_n,
         lat_s: w.p.climate.lat_s,
         map_width_km: GATE_KM,
-        seed: w.p.tect.seed as i32,
+        seed: w.p.tect.seed,
         field: ws.field.clone(),
         shade: None,
         temperature: ws.temperature.clone(),
@@ -220,41 +261,58 @@ fn dir_files(dir: &Path) -> Vec<(String, Vec<u8>)> {
     v
 }
 
-/// Protects: GT-export, the record every file the export paths write is compared to (see the module doc for
-/// what is covered). Prints one `EXPORT` line per artifact and a digest-of-digests; asserts only that every
-/// artifact is a real picture or document, that the river reaches pixels, and that the tiled layout made at
-/// least two tiles: never a digest.
-#[test]
-#[ignore = "GT-export record: prints digests for comparison; run alone, release, see the module doc"]
-fn export_digest() {
-    let w = gate_world();
-    let dir = scratch();
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).expect("scratch folder");
-    let mut rec = Record::default();
-    let geom = river();
-
-    // The banded export, antique look (frame), vector river on, in every format and in Display P3.
-    let png = banded(&w, antique(), Some(&geom), StreamFormat::Png, ColorSpace::Srgb, &dir.join("a.png"));
-    rec.add("banded_png_antique", &png);
-    rec.add("banded_tiff_antique", &banded(&w, antique(), Some(&geom), StreamFormat::BigTiff, ColorSpace::Srgb, &dir.join("a.tif")));
-    let jpeg = banded(&w, antique(), Some(&geom), StreamFormat::JPEG, ColorSpace::Srgb, &dir.join("a.jpg"));
-    rec.add("banded_jpeg_antique", &jpeg);
-    rec.add("banded_png_antique_p3", &banded(&w, antique(), Some(&geom), StreamFormat::Png, ColorSpace::DisplayP3, &dir.join("p3.png")));
-    // A look with no frame, and the antique look with no vector river: the second is the premise that the
-    // river is read at all (a digest that did not move when the river went could not gate `with_export_rivers`).
-    rec.add("banded_png_vibrant", &banded(&w, vibrant(&w), Some(&geom), StreamFormat::Png, ColorSpace::Srgb, &dir.join("v.png")));
-    rec.add("banded_png_antique_noriver", &banded(&w, antique(), None, StreamFormat::Png, ColorSpace::Srgb, &dir.join("n.png")));
-    assert_ne!(rec.digest_of("banded_png_antique"), rec.digest_of("banded_png_antique_noriver"), "the hand-built river reaches no pixel, so the river seam is unread");
-
-    // The monolithic path: `export_raster_png`'s bake, frame pad and PNG encode.
-    let a = antique();
+/// The monolithic export's pixels (`export_raster_png`'s bake) of `w` under `appearance`, `EXPORT_W` wide.
+fn picture(w: &GateWorld, appearance: TerrainAppearance, geom: Option<&RiverGeometry>) -> Vec<u8> {
     let (pw, ph) = render::bake_dims(EXPORT_W, GATE_GW, GATE_GH);
-    let raster = with_ctx(&w, a.clone(), Some(&geom), |ctx, bf, rivers| {
+    let raster = with_ctx(w, appearance, geom, |ctx, bf, rivers| {
         let inf = render::build_grade_influence(ctx, pw, ph);
         render::bake_and_finish(ctx, bf, rivers, pw, ph, &inf, ColorSpace::Srgb)
     });
     assert_eq!(raster.len(), pw * ph * 3);
+    raster
+}
+
+/// Protects: that the second world still holds what it is in the gate for. A young stratovolcano or shield, a lake
+/// standing in a volcano's crater, and lava that reaches the picture: without any one of them its digest would gate
+/// nothing the first world does not.
+fn volcano_premises(w: &GateWorld) {
+    assert!(young_cone(w).is_some(), "no young stratovolcano or shield: the world no longer covers the young cones");
+    let water = water(w);
+    let crater_lake = w.ws.volcanoes.as_deref().expect("a volcano table").iter().any(|e| {
+        let Some((_, rim)) = cartalith_terrain::volcano_attr::zones(e) else { return false };
+        (0..GATE_GW * GATE_GH).any(|i| water.classification[i] == 2 && cartalith_jsmath::js_hypot((i % GATE_GW) as f64 - e.cx, (i / GATE_GW) as f64 - e.cy) <= e.r * rim)
+    });
+    assert!(crater_lake, "no lake inside a volcano's crater rim");
+    let mut dry = vibrant(w);
+    dry.lava_style = 0.0;
+    assert_ne!(picture(w, vibrant(w), None), picture(w, dry, None), "no lava reaches a pixel");
+}
+
+/// Writes every artifact of the module doc for `w` into `dir` and returns their record. Asserts only that each is a
+/// real picture or document, that the river reaches pixels, and that the tiled layout made at least two tiles: never a
+/// digest.
+fn record(w: &GateWorld, prefix: &'static str, dir: &Path) -> Record {
+    std::fs::create_dir_all(dir).expect("scratch folder");
+    let mut rec = Record { prefix, ..Record::default() };
+    let geom = river();
+
+    // The banded export, antique look (frame), vector river on, in every format and in Display P3.
+    let png = banded(w, antique(w), Some(&geom), StreamFormat::Png, ColorSpace::Srgb, &dir.join("a.png"));
+    rec.add("banded_png_antique", &png);
+    rec.add("banded_tiff_antique", &banded(w, antique(w), Some(&geom), StreamFormat::BigTiff, ColorSpace::Srgb, &dir.join("a.tif")));
+    let jpeg = banded(w, antique(w), Some(&geom), StreamFormat::JPEG, ColorSpace::Srgb, &dir.join("a.jpg"));
+    rec.add("banded_jpeg_antique", &jpeg);
+    rec.add("banded_png_antique_p3", &banded(w, antique(w), Some(&geom), StreamFormat::Png, ColorSpace::DisplayP3, &dir.join("p3.png")));
+    // A look with no frame, and the antique look with no vector river: the second is the premise that the
+    // river is read at all (a digest that did not move when the river went could not gate `with_export_rivers`).
+    rec.add("banded_png_vibrant", &banded(w, vibrant(w), Some(&geom), StreamFormat::Png, ColorSpace::Srgb, &dir.join("v.png")));
+    rec.add("banded_png_antique_noriver", &banded(w, antique(w), None, StreamFormat::Png, ColorSpace::Srgb, &dir.join("n.png")));
+    assert_ne!(rec.digest_of("banded_png_antique"), rec.digest_of("banded_png_antique_noriver"), "the hand-built river reaches no pixel, so the river seam is unread");
+
+    // The monolithic path: `export_raster_png`'s bake, frame pad and PNG encode.
+    let a = antique(w);
+    let (pw, ph) = render::bake_dims(EXPORT_W, GATE_GW, GATE_GH);
+    let raster = picture(w, a.clone(), Some(&geom));
     let frame = render::PlateFrame::for_export(&a, GATE_GW, GATE_GH, pw, ph, ColorSpace::Srgb).expect("the antique look draws a plate frame");
     let margin = frame.margin();
     let (iw, ih) = frame.size();
@@ -265,7 +323,7 @@ fn export_digest() {
     // The tiled layout and its manifest (`export_raster_png`'s `tiled` branch).
     let tiles = dir.join("tiles");
     std::fs::create_dir_all(&tiles).expect("tile folder");
-    crate::export_raster::write_tiles(&tiles, &mut padded, iw, ih, w.p.tect.seed as i32, false, ColorSpace::Srgb).expect("write_tiles");
+    crate::export_raster::write_tiles(&tiles, &mut padded, iw, ih, w.p.tect.seed, false, ColorSpace::Srgb).expect("write_tiles");
     let files = dir_files(&tiles);
     let pngs = files.iter().filter(|(n, _)| n.ends_with(".png")).count();
     assert!(pngs >= 2, "the tiled export made {pngs} tile(s); the layout needs at least two to be read");
@@ -275,8 +333,8 @@ fn export_digest() {
     }
 
     // The overlay session (E4): the snapshot's bands under a fixed non-transparent tile pattern.
-    let snap = Arc::new(crate::export_session::ExportSnapshot::build(snapshot_inputs(&w, antique()), Some(Arc::new(river())), None).expect("snapshot"));
-    let plan = ExportBandPlan::with_rows(&antique(), pw, ph, BAND_ROWS);
+    let snap = Arc::new(crate::export_session::ExportSnapshot::build(snapshot_inputs(w, antique(w)), Some(Arc::new(river())), None).expect("snapshot"));
+    let plan = ExportBandPlan::with_rows(&antique(w), pw, ph, BAND_ROWS);
     let session_path = dir.join("session.png");
     let mut core = crate::export_session::ExportSessionCore::default();
     core.begin(Arc::clone(&snap), plan, StreamFormat::Png, ColorSpace::Srgb, &session_path).expect("begin");
@@ -317,7 +375,7 @@ fn export_digest() {
     let sheet = crate::print_sheet::Sheet {
         page_mm: crate::print_sheet::page_mm("A4", true).expect("A4"),
         title: "Gate world",
-        subtitle: "seed 810621",
+        subtitle: &format!("seed {}", w.p.tect.seed),
         map_width_km: GATE_KM,
         frame_px: margin as u32,
         world: false,
@@ -327,6 +385,21 @@ fn export_digest() {
     let out = crate::print_sheet::build(&jpeg, &sheet).expect("print sheet");
     rec.add("print_sheet_pdf", &out.pdf);
 
-    println!("EXPORT digest-of-digests {:016x} over {} artifacts", rec.total(), rec.0.len());
+    rec
+}
+
+/// Protects: GT-export, the record every file the export paths write is compared to (see the module doc for
+/// what is covered), for both gate worlds: one `EXPORT` line per artifact and one digest-of-digests a world.
+#[test]
+#[ignore = "GT-export record: prints digests for comparison; run alone, release, see the module doc"]
+fn export_digest() {
+    let dir = scratch();
+    let _ = std::fs::remove_dir_all(&dir);
+    let rec = record(&gate_world(), "", &dir.join("base"));
+    println!("EXPORT digest-of-digests {:016x} over {} artifacts", rec.total(), rec.arts.len());
+    let young = volcano_world();
+    volcano_premises(&young);
+    let rec = record(&young, "young/", &dir.join("young"));
+    println!("EXPORT digest-of-digests {:016x} over {} artifacts (young volcano world)", rec.total(), rec.arts.len());
     let _ = std::fs::remove_dir_all(&dir);
 }
