@@ -339,7 +339,7 @@ impl WorldGen {
     /// A founding for a settlement with no founding year is absent (never year 0). A journey is a range
     /// when its saved plan gives a timeline (`arrival_offset_days`), else a point.
     /// Items from a private note carry `private: true`; the assistant's tools and every export must
-    /// skip them (`timeline_export` does).
+    /// skip them (`timeline_open_document` does).
     #[func]
     fn timeline_items(&mut self, filter: VarDictionary) -> VarDictionary {
         let (items, f) = self.ct_items(&filter);
@@ -390,21 +390,6 @@ impl WorldGen {
             out.set("year_min", lo);
             out.set("year_max", hi);
         }
-        out
-    }
-
-    /// Exports the filtered view as a pasteable Chronos block (CT-8): `{ok, text, written,
-    /// skipped: PackedStringArray}`. **Private items are never written.** The text carries a header
-    /// comment saying it is generated and not read back; it is not stored anywhere.
-    #[func]
-    fn timeline_export(&mut self, filter: VarDictionary) -> VarDictionary {
-        let (items, f) = self.ct_items(&filter);
-        let shown = ti::apply(&items, &f);
-        let x = ti::export_chronos(&shown.visible);
-        let mut out = ok();
-        out.set("text", x.text.as_str());
-        out.set("written", x.written as i64);
-        out.set("skipped", &x.skipped.iter().map(|s| GString::from(s.as_str())).collect::<PackedStringArray>());
         out
     }
 

@@ -1,0 +1,69 @@
+note  doc cartalith-godot/src/export_raster.rs::PEAK_BYTES_PER_PIXEL: - 4 (`luma`) + 16 (two blurs × two `f32` buffers) = 23.
+note  doc cartalith-godot/src/export_raster.rs::PEAK_BYTES_PER_PIXEL: + 4 (`luma`) + 16 (two blurs × two `f32` buffers) = 23. `box_v`'s own scratch
+note  doc cartalith-godot/src/export_raster.rs::PEAK_BYTES_PER_PIXEL: + is not in the sum: it is one band of rows, whatever the raster's height
+note  doc cartalith-godot/src/export_raster.rs::PEAK_BYTES_PER_PIXEL: + (`cartalith_terrain::box_v`; 2 MiB at 8192 wide).
+note  edited cartalith-godot/src/render.rs::smooth_sea_h (line 4143, was cartalith-godot/src/render.rs::smooth_sea_h:4204): `< f32 > { let rad = (` became `< f32 > { assert_eq ! ( src . len ( ) , gw * gh , "smooth_sea_h: the field is not the {gw} x {gh} grid" ) ; let rad = (`
+note  edited cartalith-godot/src/render.rs::smooth_sea_h (line 4143, was cartalith-godot/src/render.rs::smooth_sea_h:4204): `0 .. 2 { box_h ( & a ,` became `0 .. 2 { cartalith_terrain::box_h ( & a ,`
+note  edited cartalith-godot/src/render.rs::smooth_sea_h (line 4143, was cartalith-godot/src/render.rs::smooth_sea_h:4204): `, world ) ; box_v ( & b ,` became `, world ) ; cartalith_terrain::box_v ( & b ,`
+note  doc cartalith-godot/src/render.rs::smooth_sea_h: + The passes are the reference's `boxH`/`boxV` (2511-2512), shared with the
+note  doc cartalith-godot/src/render.rs::smooth_sea_h: + generation ([`cartalith_terrain::box_h`]): bit-identical however rayon
+note  doc cartalith-godot/src/render.rs::smooth_sea_h: + splits them, which matters because every ocean pixel on the JS-parity
+note  doc cartalith-godot/src/render.rs::smooth_sea_h: + path goes through here.
+note  doc cartalith-godot/src/render.rs::smooth_sea_h: + Must never be given a field of another length than the grid: a longer one
+note  doc cartalith-godot/src/render.rs::smooth_sea_h: + would be blurred in part, so it panics.
+note  edited cartalith-godot/src/render.rs::blur_once (line 4174, was cartalith-godot/src/render.rs::blur_once:4227): `< f32 > { let mut b =` became `< f32 > { assert_eq ! ( src . len ( ) , gw * gh , "blur_once: the field is not the {gw} x {gh} grid" ) ; let mut b =`
+note  edited cartalith-godot/src/render.rs::blur_once (line 4174, was cartalith-godot/src/render.rs::blur_once:4227): `( ) ] ; box_h ( src , &` became `( ) ] ; cartalith_terrain::box_h ( src , &`
+note  edited cartalith-godot/src/render.rs::blur_once (line 4174, was cartalith-godot/src/render.rs::blur_once:4227): `, world ) ; box_v ( & b ,` became `, world ) ; cartalith_terrain::box_v ( & b ,`
+note  doc cartalith-godot/src/render.rs::blur_once: + Panics on a field of another length than the grid, as that one does.
+note  doc cartalith-terrain/src/lib.rs::box_h: - blur. The running sum (`acc`) stays `f64` throughout — matching JS,
+note  doc cartalith-terrain/src/lib.rs::box_h: + blur, for this crate's stages and for the map renderer. The running sum (`acc`) stays `f64` throughout — matching JS,
+note  comment line gone (1x) 52a8d2b9: // Deliberately **not** parallelized, unlike `box_h`: this pass walks columns,
+note  comment line gone (1x) 60ceefbd: // Milestone 6: row-parallel. Each row runs its own independent sliding-window
+note  comment line gone (1x) b695a209: // accumulator over its own `w` source values and writes its own `w`
+note  comment line gone (1x) a69a3f71: // alternative (blur-transpose-blur-transpose) would double the memory traffic
+note  comment line gone (1x) 41c22ea1: // and touch `smooth_sea_h`, which is on the JS-parity path. Revisit only if a
+note  comment line gone (1x) 75f3f43e: // bit-identical, which matters because `smooth_sea_h` (and therefore every
+note  comment line gone (1x) ab6d5e15: // destination values, so the split reassociates nothing -- this stays
+note  comment line gone (1x) 9a276977: // independent whole passes -- worth a `join` on top of `box_h`'s own
+note  comment line gone (1x) 977d117f: // is that half of each separable blur is parallel and half is not; the
+note  comment line gone (1x) ba750b03: // ocean pixel on the JS-parity path) goes through here.
+note  comment line gone (1x) d1d2bf42: // profile says the serial half still dominates.
+note  comment line gone (1x) a30d3f17: // rayon cannot express over a flat buffer without `unsafe`. The honest trade
+note  comment line gone (1x) 2d8c4021: // row-parallelism, since this stage measured as the largest single
+note  comment line gone (1x) 28e9825e: // so each task would need `&mut` to a disjoint *stride* of every row, which
+note  comment lines new: 2
+note  items: 28292 before, 28295 after; 28288 with equal tokens (0 moved), 2 edited (NOT proven by this tool)
+note  4 files changed, 0 of them .md (not judged)
+note  named as text: d142a1957:cartalith-native/crates/cartalith-engine/tests/layering.rs:725:    ("cartalith-godot/tests/render_it/main.rs", "cartalith-godot/src/render.rs"),
+note  named as text: d142a1957:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:69:    ("cartalith-godot/src/render.rs", &[
+note  named as text: d142a1957:cartalith-native/godot-project/shell/overlay_adjust.gd:112:## `crates/cartalith-godot/src/render.rs::SRGB_TO_P3` (derived there from the sRGB and P3
+listed  added fn cartalith-godot/tests/render_it/nonsquare.rs::the_one_pass_blur_refuses_a_field_that_is_not_the_grid
+listed  added fn cartalith-godot/tests/render_it/nonsquare.rs::the_sea_blur_refuses_a_field_that_is_not_the_grid
+listed  added fn cartalith-terrain/src/lib.rs::blur_tests::old_render_box_h
+listed  added fn cartalith-terrain/src/lib.rs::blur_tests::old_render_box_v
+listed  added fn cartalith-terrain/src/lib.rs::blur_tests::the_shared_box_passes_are_the_renderers
+listed  comment-gone 28e9825e
+listed  comment-gone 2d8c4021
+listed  comment-gone 41c22ea1
+listed  comment-gone 52a8d2b9
+listed  comment-gone 60ceefbd
+listed  comment-gone 75f3f43e
+listed  comment-gone 977d117f
+listed  comment-gone 9a276977
+listed  comment-gone a30d3f17
+listed  comment-gone a69a3f71
+listed  comment-gone ab6d5e15
+listed  comment-gone b695a209
+listed  comment-gone ba750b03
+listed  comment-gone d1d2bf42
+listed  deleted fn cartalith-godot/src/render.rs::box_h
+listed  deleted fn cartalith-godot/src/render.rs::box_v
+listed  doc cartalith-godot/src/export_raster.rs::PEAK_BYTES_PER_PIXEL
+listed  doc cartalith-godot/src/render.rs::blur_once
+listed  doc cartalith-godot/src/render.rs::smooth_sea_h
+listed  doc cartalith-terrain/src/lib.rs::box_h
+listed  edited cartalith-godot/src/render.rs::blur_once 3 differences fa49bd18
+listed  edited cartalith-godot/src/render.rs::smooth_sea_h 3 differences ca289500
+listed  wider cartalith-terrain/src/lib.rs::box_h: Private to Pub
+listed  wider cartalith-terrain/src/lib.rs::box_v: Private to Pub
+GREEN

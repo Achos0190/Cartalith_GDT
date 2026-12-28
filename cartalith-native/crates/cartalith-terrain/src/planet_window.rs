@@ -160,6 +160,9 @@ fn coast_detail_km(x_km: f64, y_km: f64, seed: i32, min_lambda_km: f64) -> f64 {
 }
 
 /// Bilinear read of a row-major `gw`-wide field at fractional cell `(fx, fy)`, clamped to the field.
+///
+/// Not [`crate::bil_c`] (REFACTOR_PLAN.md D-9): at the last column and row this one weighs the cell before the edge by
+/// zero instead of reading the edge cell twice. Equal for finite fields, another value beside an infinity or a NaN.
 fn bilinear(f: &[f32], gw: usize, fx: f64, fy: f64) -> f64 {
     let gh = f.len() / gw;
     let (fx, fy) = (fx.clamp(0.0, (gw - 1) as f64), fy.clamp(0.0, (gh - 1) as f64));

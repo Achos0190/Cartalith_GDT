@@ -1,0 +1,113 @@
+note  doc cartalith-civ/src/military.rs::um_wall_spec: - `p.kind==='fortress'`; see [`WallPlace`].
+note  doc cartalith-civ/src/military.rs::um_wall_spec: + `p.kind==='fortress'`; see [`WallPlace`]. Returns `none`, `ditch`,
+note  doc cartalith-civ/src/military.rs::um_wall_spec: + `palisade` or `stone`, the reference's own strings and not an enum, as
+note  doc cartalith-civ/src/military.rs::um_wall_spec: + [`crate::civ_culture_terrain_fit`]'s `verdict` does.
+note  doc cartalith-civ/src/trade.rs::civ_place_archetype: - settlement to one of [`CIV_SETTLEMENT_ARCHETYPES`]'s six composite
+note  doc cartalith-civ/src/trade.rs::civ_place_archetype: - profiles. First match wins, most-specific first — see this module's own
+note  doc cartalith-civ/src/trade.rs::civ_place_archetype: + settlement to one of the reference's six composite profiles
+note  doc cartalith-civ/src/trade.rs::civ_place_archetype: + (`CIV_SETTLEMENT_ARCHETYPES`, 24270): the key of `bog_iron`, `bronze_hub`,
+note  doc cartalith-civ/src/trade.rs::civ_place_archetype: + `obsidian`, `arid_salt`, `pastoral` or `floodplain`. First match wins, most-specific first — see this module's own
+note  doc cartalith-civ/src/urban_adapter.rs::moddoc: - [`um_route_ends`], [`um_primary_paths`], [`um_water_ctx`] and
+note  doc cartalith-civ/src/urban_adapter.rs::moddoc: + [`um_route_ends`], [`um_primary_paths_reach`], [`um_water_ctx`] and
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: - [`um_primary_paths`], following each road out to `max_off_m` metres of
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: - path instead of the reference box's long side: **not the reference**
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: - its edge). With `max(SITE_WM, SITE_HM)` it is [`um_primary_paths`]
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: - exactly.
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: + `_umPrimaryPaths` (line 22253) — the real inter-settlement roads reaching
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: + this settlement, as polylines of metre **offsets** from it in the layout's
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: + local frame, fed to `build_primaries_from_paths` so the town grows *around*
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: + them. The transform is the exact inverse of the drawing transform, so an
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: + injected road drawn back overlays the map road pixel for pixel.
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: + The arc-length resample (every ~55 m) is the point of the function: civ way
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: + vertices are kilometres apart, so a raw vertex list would give the 1.7 km
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: + town box almost no points.
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: + Each road is followed out to `max_off_m` metres of path. The reference has
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: + no such argument and stops at its box's long side, which is
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: + `max(SITE_WM, SITE_HM)` here; any other reach is **not the reference**
+note  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach: + its edge).
+note  doc cartalith-civ/src/urban_adapter.rs::civ_place_connected_roads: - [`um_route_ends`] and [`um_primary_paths`] already use.
+note  doc cartalith-civ/src/urban_adapter.rs::civ_place_connected_roads: + [`um_route_ends`] and [`um_primary_paths_reach`] already use.
+note  doc cartalith-civ/src/urban_adapter.rs::UrbanContext: - ([`crate::military::WALL_SPECS`]). Handed to `generate()` untouched;
+note  doc cartalith-civ/src/urban_adapter.rs::UrbanContext: + ([`crate::military::um_wall_spec`]). Handed to `generate()` untouched;
+note  edited cartalith-civ/src/urban_adapter/tests.rs::the_town_rotation_answers_as_v8_does (line 3383, was cartalith-civ/src/urban_adapter/tests.rs::the_town_rotation_answers_as_v8_does:3383): `} for e in um_primary_paths ( ways , x` became `} for e in um_primary_paths_reach ( ways , x`
+note  edited cartalith-civ/src/urban_adapter/tests.rs::the_town_rotation_answers_as_v8_does (line 3383, was cartalith-civ/src/urban_adapter/tests.rs::the_town_rotation_answers_as_v8_does:3383): `, 800.0 , o ) . expect ( "the road reaches the place"` became `, 800.0 , o , js_max ( SITE_WM , SITE_HM ) ) . expect ( "the road reaches the place"`
+note  doc cartalith-godot/src/lib.rs::WorldGen::get_roads: - network metrics, and `urban_adapter::um_primary_paths`, which reads
+note  doc cartalith-godot/src/lib.rs::WorldGen::get_roads: + network metrics, and `urban_adapter::um_primary_paths_reach`, which reads
+note  doc cartalith-godot/src/bank_site.rs::WorldGen::civ_shape_hash: - Feeds `h` where the settlements are and every way a town's roads are read from (`um_primary_paths`: the
+note  doc cartalith-godot/src/bank_site.rs::WorldGen::civ_shape_hash: + Feeds `h` where the settlements are and every way a town's roads are read from (`um_primary_paths_reach`: the
+note  doc cartalith-godot/src/civ_military_bridge.rs::WorldGen::civ_military_summary: - `wall_spec` (one of `cartalith_civ::military::WALL_SPECS`),
+note  doc cartalith-godot/src/civ_military_bridge.rs::WorldGen::civ_military_summary: + `wall_spec` (`none`, `ditch`, `palisade` or `stone`),
+note  doc cartalith-io/src/atlas.rs::AtlasStore::key_bytes: - One chunk's on-disk cost, both files. Metadata only — the point of
+note  doc cartalith-io/src/atlas.rs::AtlasStore::key_bytes: - [`Self::chunk_len`] applied to the pair, so sizing the cache never
+note  doc cartalith-io/src/atlas.rs::AtlasStore::key_bytes: - reads a byte of it.
+note  doc cartalith-io/src/atlas.rs::AtlasStore::key_bytes: + One chunk's on-disk cost, both files. Metadata only, so sizing the
+note  doc cartalith-io/src/atlas.rs::AtlasStore::key_bytes: + cache never reads a byte of it.
+note  edited cartalith-spatial/src/colour_paint.rs::ColourPaint (line 697, was cartalith-spatial/src/colour_paint.rs::ColourPaint:697): `any_water : bool , any_emissive : bool , }` became `any_water : bool , }`
+note  edited cartalith-spatial/src/colour_paint.rs::ColourPaint::from_layers_with (line 754, was cartalith-spatial/src/colour_paint.rs::ColourPaint::from_layers_with:755): `. land_only ) ; let any_emissive = marks . iter ( ) . any ( | m | m . emissive . is_some ( ) ) ; Ok ( ColourPaint {` became `. land_only ) ; Ok ( ColourPaint {`
+note  edited cartalith-spatial/src/colour_paint.rs::ColourPaint::from_layers_with (line 754, was cartalith-spatial/src/colour_paint.rs::ColourPaint::from_layers_with:755): `, index , any_water , any_emissive } ) }` became `, index , any_water } ) }`
+note  comment line gone (1x) e42e5a57: //   static tables (reference lines 24252, 24270).
+note  comment line gone (1x) 63912df5: // - [`CIV_TRADE_CATEGORIES`] / [`CIV_SETTLEMENT_ARCHETYPES`] — the two
+note  comment lines new: 3
+note  items: 28298 before, 28289 after; 28286 with equal tokens (0 moved), 3 edited (NOT proven by this tool)
+note  12 files changed, 0 of them .md (not judged)
+note  named as text: 99d298279:cartalith-native/crates/cartalith-civ/src/trade.rs:1571://   neighbour there, `CIV_SETTLEMENT_ARCHETYPES` (24270), a label and a note
+note  named as text: 99d298279:cartalith-native/crates/cartalith-civ/src/trade.rs:1703:/// (`CIV_SETTLEMENT_ARCHETYPES`, 24270): the key of `bog_iron`, `bronze_hub`,
+note  named as text: 99d298279:cartalith-native/crates/cartalith-civ/src/urban_adapter.rs:127://! [`um_route_ends`], [`um_primary_paths_reach`], [`um_water_ctx`] and
+note  named as text: 99d298279:cartalith-native/crates/cartalith-civ/src/urban_adapter.rs:138://! ([`um_terrain_orient`], [`um_route_ends`], [`um_primary_paths_reach`]) and the
+note  named as text: 99d298279:cartalith-native/crates/cartalith-civ/src/urban_adapter.rs:718:pub fn um_primary_paths_reach(
+note  named as text: 99d298279:cartalith-native/crates/cartalith-civ/src/urban_adapter.rs:2220:/// [`um_route_ends`] and [`um_primary_paths_reach`] already use.
+note  named as text: 99d298279:cartalith-native/crates/cartalith-civ/src/urban_adapter.rs:3134:/// (`paths`: metre offsets from the box centre, [`um_primary_paths_reach`])
+note  named as text: 99d298279:cartalith-native/crates/cartalith-civ/src/urban_adapter.rs:3310:            let paths = um_primary_paths_reach(ways, px, py, w.gw, w.map_width_km, orient, site_box.map_or(js_max(SITE_WM, SIT
+note  named as text: 99d298279:cartalith-native/crates/cartalith-civ/src/urban_adapter/tests.rs:3431:        for e in um_primary_paths_reach(ways, x, y, W, 800.0, o, js_max(SITE_WM, SITE_HM)).expect("the road reaches the 
+note  named as text: 99d298279:cartalith-native/crates/cartalith-engine/src/params.rs:1579:    // (`set_villages_enabled`/`set_metropolis_enabled`/`set_recovery_phase`/
+note  named as text: 99d298279:cartalith-native/crates/cartalith-godot/src/bank_site.rs:533:/// with (`urban_adapter::um_primary_paths_reach`: every shown way ending at
+note  named as text: 99d298279:cartalith-native/crates/cartalith-godot/src/bank_site.rs:538:    cartalith_civ::urban_adapter::um_primary_paths_reach(ways, at.0, at.1, gw, map_width_km, 0.0, reach_m)
+note  named as text: 99d298279:cartalith-native/crates/cartalith-godot/src/bank_site.rs:946:/// (`urban_adapter::um_primary_paths_reach`), anchored at its own box centre (`cartalith_urban::routes::
+note  named as text: 99d298279:cartalith-native/crates/cartalith-godot/src/bank_site.rs:1132:    ///   to one, and every reader takes the cell `(x, y)` for the cell itself: `um_primary_paths_reach` measures a
+note  named as text: 99d298279:cartalith-native/crates/cartalith-godot/src/bank_site.rs:1138:    /// - **A town's ends.** An end within the adapter's own end test of a settlement's cell (`um_primary_paths_reach`:
+note  named as text: 99d298279:cartalith-native/crates/cartalith-godot/src/bank_site.rs:1463:    /// Feeds `h` where the settlements are and every way a town's roads are read from (`um_primary_paths_reach`: the
+note  named as text: 99d298279:cartalith-native/crates/cartalith-godot/src/lib.rs:10699:    /// (`set_metropolis_enabled`). Same reasoning as
+note  named as text: 99d298279:cartalith-native/crates/cartalith-godot/src/lib.rs:10703:    fn get_metropolis_enabled(&self) -> bool {
+note  named as text: 99d298279:cartalith-native/crates/cartalith-godot/src/lib.rs:10791:    fn set_metropolis_enabled(&mut self, enabled: bool) {
+note  named as text: 99d298279:cartalith-native/crates/cartalith-godot/src/lib.rs:14983:    /// network metrics, and `urban_adapter::um_primary_paths_reach`, which reads
+note  named as text: 99d298279:cartalith-native/crates/cartalith-godot/src/lib.rs:26705:    /// shell's stale-binary fallback in `engine_bridge.gd::get_metropolis_enabled()`
+note  named as text: 99d298279:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:58:    ("cartalith-spatial/src/colour_paint.rs", &["prepare", "covers_bucket"], "draw only: how a stored colour mark is painte
+note  named as text: 99d298279:cartalith-native/godot-project/_func_shape_list.txt:207:WorldGen	get_metropolis_enabled	&self	0	call	no-argument readout (body read; callees traced two hops)
+note  named as text: 99d298279:cartalith-native/godot-project/_func_shape_list.txt:213:WorldGen	set_metropolis_enabled	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
+note  named as text: 99d298279:cartalith-native/godot-project/_gsw_probe.gd:533:		["get_metropolis_enabled", func(): return bridge.get_metropolis_enabled(), false, false],
+note  named as text: 99d298279:cartalith-native/godot-project/_in13_tariff_probe.gd:78:	wg.set_metropolis_enabled(false)
+note  named as text: 99d298279:cartalith-native/godot-project/_roadattach_probe.gd:10:## `urban_adapter::um_primary_paths_reach`: an end within max(1, gw / 250) cells of the settlement's cell), with
+note  named as text: 99d298279:cartalith-native/godot-project/shell/engine_bridge.gd:1358:	if _has("set_metropolis_enabled"):
+note  named as text: 99d298279:cartalith-native/godot-project/shell/engine_bridge.gd:1359:		world_gen.set_metropolis_enabled(bool(request.get("metropolis", false)))
+note  named as text: 99d298279:cartalith-native/godot-project/shell/engine_bridge.gd:10670:## Whether imperial-seat promotion is on (`WorldGen.get_metropolis_enabled`). The stale-binary
+note  named as text: 99d298279:cartalith-native/godot-project/shell/engine_bridge.gd:10676:func get_metropolis_enabled() -> bool:
+note  named as text: 99d298279:cartalith-native/godot-project/shell/engine_bridge.gd:10680:	if not _has("get_metropolis_enabled"):
+note  named as text: 99d298279:cartalith-native/godot-project/shell/engine_bridge.gd:10682:	return world_gen.get_metropolis_enabled()
+note  named as text: 99d298279:cartalith-native/godot-project/shell/new_world_dialog.gd:3266:## `PARITY_AUDIT.md` §23 F14: `get_villages_enabled`/`get_metropolis_enabled`/
+note  named as text: 99d298279:cartalith-native/godot-project/shell/new_world_dialog.gd:3291:		_metropolis = bridge.get_metropolis_enabled()
+listed  comment-gone 63912df5
+listed  comment-gone e42e5a57
+listed  deleted const cartalith-civ/src/military.rs::WALL_SPECS
+listed  deleted const cartalith-civ/src/trade.rs::CIV_SETTLEMENT_ARCHETYPES
+listed  deleted fn cartalith-civ/src/urban_adapter.rs::um_primary_paths
+listed  deleted fn cartalith-civ/src/way_join.rs::spliced_share
+listed  deleted member cartalith-gpu/src/pool.rs::BufferPool::is_enabled
+listed  deleted member cartalith-hydrology/src/rough.rs::Roughness::noise_at
+listed  deleted member cartalith-io/src/atlas.rs::AtlasStore::chunk_len
+listed  deleted member cartalith-spatial/src/colour_paint.rs::ColourPaint::has_emissive
+listed  deleted struct cartalith-civ/src/trade.rs::SettlementArchetype
+listed  doc cartalith-civ/src/military.rs::um_wall_spec
+listed  doc cartalith-civ/src/trade.rs::civ_place_archetype
+listed  doc cartalith-civ/src/urban_adapter.rs::UrbanContext
+listed  doc cartalith-civ/src/urban_adapter.rs::civ_place_connected_roads
+listed  doc cartalith-civ/src/urban_adapter.rs::moddoc
+listed  doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach
+listed  doc cartalith-godot/src/bank_site.rs::WorldGen::civ_shape_hash
+listed  doc cartalith-godot/src/civ_military_bridge.rs::WorldGen::civ_military_summary
+listed  doc cartalith-godot/src/lib.rs::WorldGen::get_roads
+listed  doc cartalith-io/src/atlas.rs::AtlasStore::key_bytes
+listed  edited cartalith-civ/src/urban_adapter/tests.rs::the_town_rotation_answers_as_v8_does 2 differences 37019e3f
+listed  edited cartalith-spatial/src/colour_paint.rs::ColourPaint 1 difference 41c08c72
+listed  edited cartalith-spatial/src/colour_paint.rs::ColourPaint::from_layers_with 2 differences ed170a5d
+listed  value cartalith-spatial/src/colour_paint.rs::ColourPaint any_emissive: bool => (gone)
+GREEN

@@ -1,0 +1,24 @@
+# X1: the public surface, 1aca65a21 against the step.
+# The shared functions: written in one crate, read by others now, so they are public there.
+new cartalith_terrain::d8_table # erosion and hydrology read it
+new cartalith_terrain::sample_arr # climate and the map renderer read it
+new cartalith_terrain::box_h # the map renderer reads it
+new cartalith_terrain::box_v # the map renderer reads it
+new cartalith_terrain::blur_once # the map renderer reads it
+new cartalith_terrain::slope_at # civ, climate and erosion read it
+changed cartalith_terrain::bil_c # `#[inline]`, no other part of it
+# Dead code: nothing calls these.
+gone cartalith_civ::military::WALL_SPECS # dead
+gone cartalith_civ::trade::CIV_SETTLEMENT_ARCHETYPES # dead
+gone cartalith_civ::trade::SettlementArchetype # the row type of that table
+gone cartalith_civ::trade::SettlementArchetype.key # its field
+gone cartalith_civ::trade::SettlementArchetype.label # its field
+gone cartalith_civ::trade::SettlementArchetype.note # its field
+gone cartalith_civ::urban_adapter::um_primary_paths # one test called it; it calls um_primary_paths_reach now
+gone cartalith_civ::way_join::spliced_share # dead
+gone cartalith_gpu::BufferPool::is_enabled # dead
+gone cartalith_hydrology::Roughness::noise_at # dead
+gone cartalith_hydrology::rough::Roughness::noise_at # the same, by its other path
+gone cartalith_io::AtlasStore::chunk_len # dead
+gone cartalith_io::atlas::AtlasStore::chunk_len # the same, by its other path
+gone cartalith_spatial::colour_paint::ColourPaint::has_emissive # dead

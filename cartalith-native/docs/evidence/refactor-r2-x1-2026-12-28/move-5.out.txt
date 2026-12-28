@@ -1,0 +1,56 @@
+note  another meaning: `slope_at()` in cartalith-civ/src/lib.rs::build_slope_field (written slope_at()): gone:_cartalith-civ/src/lib.rs::slope_at became cartalith-terrain/src/lib.rs::slope_at
+note  another meaning: `slope_at()` in cartalith-civ/src/lib.rs::build_raw_slope_field (written slope_at()): gone:_cartalith-civ/src/lib.rs::slope_at became cartalith-terrain/src/lib.rs::slope_at
+note  another meaning: `slope_at()` in cartalith-civ/src/journey.rs::build_cart_biome (written slope_at()): gone:_cartalith-civ/src/lib.rs::slope_at became cartalith-terrain/src/lib.rs::slope_at
+note  another meaning: `slope_at()` in cartalith-civ/src/journey.rs::build_cart_terrain (written slope_at()): gone:_cartalith-civ/src/lib.rs::slope_at became cartalith-terrain/src/lib.rs::slope_at
+note  another meaning: `crate::slope_at()` in cartalith-civ/src/urban_adapter.rs::um_site_profile (written crate::slope_at()): gone:_cartalith-civ/src/lib.rs::slope_at became cartalith-terrain/src/lib.rs::slope_at
+note  another meaning: `slope_at()` in cartalith-climate/src/windthrow.rs::build_wind_throw_field (written slope_at()): gone:_cartalith-climate/src/windthrow.rs::slope_at became cartalith-terrain/src/lib.rs::slope_at
+note  another meaning: `slope_at()` in cartalith-erosion/src/passes.rs::coastal_core (written slope_at()): gone:_cartalith-erosion/src/passes.rs::slope_at became cartalith-terrain/src/lib.rs::slope_at
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: - `slopeAt` (reference HTML line 7581). The **third** copy of this ~10-line
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: - pure function in the workspace, and deliberately so: `cartalith-civ`'s
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: - own copy is private and its doc comment already sanctions the duplicate
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: - (*"a deliberate, small, ponytail-sanctioned duplicate rather than a
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: - cross-crate extraction for one ~10-line pure function"*), and `render.rs`
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: - has the second as a `RenderCtx` method. `slope_at_matches_build_slope_field`
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: - below pins this copy against `cartalith_civ::build_slope_field`'s output
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: - so the duplication cannot silently drift.
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: + `slopeAt` (reference HTML line 7584) before its hypot. **Kept apart** from
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: + the one the simulation reads ([`cartalith_terrain::slope_at`], one for
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: + three crates since step X1 of `REFACTOR_PLAN.md`): [`slope_at`] below ends
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: + in `f64::hypot`, as the renderer's own `RenderCtx::slope_at` does, whose
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: + last bit can differ from `js_hypot`'s, and the aspect (`aspect_deg`)
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: + reads the two parts apart. `slope_at_matches_build_slope_field` below pins this copy
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: + against `cartalith_civ::build_slope_field`'s output so the two cannot
+note  doc cartalith-godot/src/sample_bridge.rs::slope_gradient: + silently drift.
+note  comment line gone (1x) 2b6ba7f0: // `metersPerUnit`'s anchoring -- `slope_at`'s own "third copy, deliberately
+note  comment line gone (1x) 708f65f3: // so" note below is the precedent for when a duplicate is right, and this
+note  comment lines new: 4
+note  items: 28295 before, 28297 after; 28292 with equal tokens (0 moved), 0 edited (NOT proven by this tool)
+note  5 files changed, 0 of them .md (not judged)
+note  named as text: d62c9982e:cartalith-native/crates/cartalith-civ/src/garrison.rs:57:/// (`cartalith-civ/src/lib.rs`, golden-verified). This is its population
+note  named as text: d62c9982e:cartalith-native/crates/cartalith-civ/src/landmark.rs:1815:/// `build_resource_potentials`, `cartalith-civ/src/lib.rs`, and already
+note  named as text: d62c9982e:cartalith-native/crates/cartalith-civ/src/landmark.rs:3332:/// (`cartalith-civ/src/lib.rs`); since GF-6 it reads §2.3's strength `s`
+note  named as text: d62c9982e:cartalith-native/crates/cartalith-civ/src/landmark.rs:3791:/// `volc_th` is `0.35` (`cartalith-civ/src/lib.rs`), so a cell this pass calls
+note  named as text: d62c9982e:cartalith-native/crates/cartalith-civ/src/lib.rs:695:/// [`build_water_bodies`] (`git show c6de2a2:crates/cartalith-civ/src/lib.rs`)
+note  named as text: d62c9982e:cartalith-native/crates/cartalith-civ/src/lib.rs:781:/// c6de2a2:crates/cartalith-civ/src/lib.rs`): the single largest below-sea
+note  named as text: d62c9982e:cartalith-native/crates/cartalith-civ/src/tests.rs:2307:/// form was ported (`git show 7521c64:cartalith-native/crates/cartalith-civ/src/lib.rs`),
+note  named as text: d62c9982e:cartalith-native/crates/cartalith-godot/src/lib.rs:29935:/// `RESOURCE_KEYS`' own declaration order (`cartalith-civ/src/lib.rs`),
+note  named as text: d62c9982e:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:296:/// `(crate-relative path such as "cartalith-civ/src/lib.rs", its scan)` of every source file of one crate that is
+note  named as text: d62c9982e:cartalith-native/godot-project/shell/right_dock.gd:4517:##   `cartalith-civ/src/lib.rs` states the sentinel -- *"or `0` for
+note  named as text: d62c9982e:cartalith-native/godot-project/shell/right_dock.gd:4908:## negative)"* (`cartalith-civ/src/lib.rs`). So a full bar means "this axis is
+note  named as text: d62c9982e:cartalith-native/godot-project/shell/workspaces/civilization_workspace.gd:4208:## and the zero is faithful rather than missing -- `cartalith-civ/src/lib.rs`
+listed  added fn cartalith-erosion/src/passes.rs::tests::old_civ_slope_at
+listed  added fn cartalith-erosion/src/passes.rs::tests::old_slope_at
+listed  added fn cartalith-erosion/src/passes.rs::tests::old_windthrow_slope_at
+listed  added fn cartalith-erosion/src/passes.rs::tests::the_shared_slope_is_the_three_it_replaced
+listed  added fn cartalith-terrain/src/lib.rs::slope_at
+listed  comment-gone 2b6ba7f0
+listed  comment-gone 708f65f3
+listed  deleted fn cartalith-civ/src/lib.rs::slope_at
+listed  deleted fn cartalith-climate/src/windthrow.rs::slope_at
+listed  deleted fn cartalith-erosion/src/passes.rs::slope_at
+listed  doc cartalith-godot/src/sample_bridge.rs::slope_gradient
+listed  meaning crate::slope_at() gone:_cartalith-civ/src/lib.rs::slope_at => cartalith-terrain/src/lib.rs::slope_at
+listed  meaning slope_at() gone:_cartalith-civ/src/lib.rs::slope_at => cartalith-terrain/src/lib.rs::slope_at x4
+listed  meaning slope_at() gone:_cartalith-climate/src/windthrow.rs::slope_at => cartalith-terrain/src/lib.rs::slope_at
+listed  meaning slope_at() gone:_cartalith-erosion/src/passes.rs::slope_at => cartalith-terrain/src/lib.rs::slope_at
+GREEN

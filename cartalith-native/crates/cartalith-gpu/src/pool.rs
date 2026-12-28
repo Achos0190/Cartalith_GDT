@@ -227,12 +227,6 @@ impl BufferPool {
         }
     }
 
-    /// Whether reuse is currently turned on (irrespective of device loss).
-    #[must_use]
-    pub fn is_enabled(&self) -> bool {
-        self.enabled.load(Ordering::Relaxed)
-    }
-
     /// Drop every retained buffer and forget the current grid.
     pub fn release_all(&self) {
         let mut s = self.state();

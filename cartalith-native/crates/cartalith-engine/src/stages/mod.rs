@@ -15,6 +15,9 @@
 //! - **T8 moved these bodies and changed nothing;** R1.5 then moves stages one step at a time (C-1: S7 ahead of S6), so the
 //!   ids do not run in number order. Where a stage's place is known to be wrong its doc names the R1.5
 //!   step that moves it (`CAUSAL_ORDER_DESIGN.md` §4.2, §5); until then the order must not change.
+//! - **The same call in two stages is not a repeat to be merged** (REFACTOR_PLAN.md D-9): the discharge and its routing view, the
+//!   stream power, the climate and the rock resistance are worked out again because the heights were written in between
+//!   (S16 and S18 alone have the same heights; S18 runs only where nothing is carved).
 //! - Under the `stage-trace` feature each stage prints what it wrote (`cartalith_terrain::stage_trace!`), and the trace
 //!   must equal the record (`tests/stage_reference.rs`).
 

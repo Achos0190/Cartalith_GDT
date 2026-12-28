@@ -1,0 +1,40 @@
+# X1, commit 8 (edc5cfe17): the eleven #[func]s of Q-6. Each name was searched as in commit 7: only comments, the call list and old records name it.
+comment-gone 14606615  # stood inside a function that went, or named one
+comment-gone 49169c19  # stood inside a function that went, or named one
+comment-gone 56f544ac  # stood inside a function that went, or named one
+comment-gone 72ba05ab  # stood inside a function that went, or named one
+comment-gone 7715e334  # stood inside a function that went, or named one
+comment-gone 856b53c9  # stood inside a function that went, or named one
+comment-gone 8f42ae18  # stood inside a function that went, or named one
+comment-gone b7e96c2f  # stood inside a function that went, or named one
+comment-gone ba3db8c6  # stood inside a function that went, or named one
+comment-gone dd6e9d36  # stood inside a function that went, or named one
+comment-gone e34f5963  # stood inside a function that went, or named one
+deleted fn cartalith-godot/src/geojson_bridge.rs::bump  # counted for geojson_inspect alone
+deleted member cartalith-godot/src/chronos_bridge.rs::WorldGen::timeline_export  # no caller in the shell, the probes, the tools or the crates
+deleted member cartalith-godot/src/geojson_bridge.rs::WorldGen::geojson_inspect  # no caller in the shell, the probes, the tools or the crates
+deleted member cartalith-godot/src/knowledge_bridge.rs::WorldGen::knowledge_world_input_json  # no caller in the shell, the probes, the tools or the crates
+deleted member cartalith-godot/src/lib.rs::WorldGen::asset_pack_colour  # no caller in the shell, the probes, the tools or the crates
+deleted member cartalith-godot/src/lib.rs::WorldGen::route_join_ways  # no caller in the shell, the probes, the tools or the crates
+deleted member cartalith-godot/src/llm_stream.rs::LlmStream::is_cancelled  # no caller in the shell, the probes, the tools or the crates
+deleted member cartalith-godot/src/llm_stream.rs::LlmStream::is_finished  # no caller in the shell, the probes, the tools or the crates
+deleted member cartalith-godot/src/ops_bridge.rs::WorldGen::arc_label_line_width  # no caller in the shell, the probes, the tools or the crates
+deleted member cartalith-godot/src/river_stroke.rs::WorldGen::set_river_deltas  # no caller in the shell, the probes, the tools or the crates
+deleted member cartalith-godot/src/river_stroke.rs::WorldGen::set_river_meander  # no caller in the shell, the probes, the tools or the crates
+deleted member cartalith-godot/src/rock_detail_bridge.rs::WorldGen::rock_lod_detail  # no caller in the shell, the probes, the tools or the crates
+doc cartalith-godot/src/chronos_bridge.rs::WorldGen::timeline_items  # named what went
+doc cartalith-godot/src/geojson_apply.rs::moddoc  # named what went
+doc cartalith-godot/src/geojson_bridge.rs::WorldGen::apply_geojson_document  # named what went
+doc cartalith-godot/src/geojson_bridge.rs::moddoc  # named what went
+doc cartalith-godot/src/lib.rs::WorldGen  # named what went
+doc cartalith-godot/src/llm_stream.rs::LlmStream::cancel  # named what went
+doc cartalith-godot/src/llm_stream.rs::moddoc  # named what went
+doc cartalith-godot/src/ops_bridge.rs::moddoc  # named what went
+doc cartalith-godot/src/pack.rs::LoadedPack  # named what went
+doc cartalith-godot/src/river_delta.rs::fans_drawn  # named what went
+doc cartalith-godot/src/river_delta.rs::moddoc  # named what went
+doc cartalith-godot/src/river_delta.rs::tests::the_off_switch_is_the_plain_field  # named what went
+edited cartalith-godot/src/pack.rs::LoadedPack 1 difference aa5be38b  # allow(dead_code) on `colour`: a test reads it, the app no longer does
+file cartalith-native/godot-project/_func_shape_list.txt  # the eleven rows
+file cartalith-native/godot-project/shell/data_manager_window.gd  # comments that named geojson_inspect and arc_label_line_width
+file cartalith-native/godot-project/shell/engine_bridge.gd  # comments that named geojson_inspect and arc_label_line_width

@@ -23,9 +23,9 @@
 //! `on_chunk` here. The parser still sees every chunk the moment it is drained
 //! (once per frame), which is what "first token visible" needs.
 //!
-//! **Cancel.** [`LlmStream::cancel`] stops the decoder from emitting anything more
-//! and flips a flag the wire thread reads (`is_cancelled`), whereupon it closes the
-//! socket. This class owns no thread and no socket.
+//! **Cancel.** [`LlmStream::cancel`] stops the decoder from emitting anything more.
+//! The socket is closed by the wire's own `cancel()` (`llm_wire.gd`), which whoever
+//! stops a reply calls beside it. This class owns no thread and no socket.
 //!
 //! **The key.** `prepare` returns the request headers, which include
 //! `Authorization: Bearer <key>` when a key is set. They are handed to the wire's
@@ -1763,8 +1763,8 @@ impl LlmStream {
         process(&mut inner, events, false)
     }
 
-    /// Stop the reply: no event is returned after this, and `is_cancelled` is true so
-    /// the wire thread closes its socket. Idempotent; a no-op with no reply.
+    /// Stop the reply: no event is returned after this. The wire closes its socket on its
+    /// own `cancel()`, not on this. Idempotent; a no-op with no reply.
     #[func]
     fn cancel(&self) {
         let mut inner = self.lock();
@@ -1773,18 +1773,6 @@ impl LlmStream {
         if let Some(s) = inner.session.as_mut() {
             s.cancel();
         }
-    }
-
-    /// True once `cancel` was called on the current reply.
-    #[func]
-    fn is_cancelled(&self) -> bool {
-        self.lock().session.as_ref().is_some_and(StreamSession::is_cancelled)
-    }
-
-    /// True once the reply produced a terminal event or was cancelled.
-    #[func]
-    fn is_finished(&self) -> bool {
-        self.lock().session.as_ref().is_none_or(StreamSession::is_finished)
     }
 
     /// Forget the current reply (the next `prepare` does this too).

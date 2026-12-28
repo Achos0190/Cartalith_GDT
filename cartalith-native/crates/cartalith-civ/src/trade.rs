@@ -1567,8 +1567,9 @@ pub fn civ_salt_access(w: &PlaceWorld, x: usize, y: usize, nav: NavKind) -> Salt
 // ported elsewhere in this crate — into one card. Four pieces, in the
 // reference's own order:
 //
-// - [`CIV_TRADE_CATEGORIES`] / [`CIV_SETTLEMENT_ARCHETYPES`] — the two
-//   static tables (reference lines 24252, 24270).
+// - [`CIV_TRADE_CATEGORIES`] — the static table (reference line 24252). Its
+//   neighbour there, `CIV_SETTLEMENT_ARCHETYPES` (24270), a label and a note
+//   for each archetype, was ported and never read; it went with step X1.
 // - [`civ_place_archetype`] — `_civPlaceArchetype` (24278).
 // - [`civ_place_pastoral_balance`] — `_civPlacePastoralBalance` (24313).
 // - [`civ_place_trade`] — `_civPlaceTrade` itself (24459).
@@ -1673,54 +1674,6 @@ pub const CIV_TRADE_CATEGORIES: [TradeCategory; 7] = [
     },
 ];
 
-/// One row of [`CIV_SETTLEMENT_ARCHETYPES`] (reference line 24270).
-///
-/// A named terrain-and-resource package a settlement can match, with a one-line `note` for the
-/// panel. The table is ordered most specific first and [`civ_place_archetype`] returns the first
-/// match, so the order is part of the data.
-#[derive(Debug, Clone, Copy)]
-pub struct SettlementArchetype {
-    pub key: &'static str,
-    pub label: &'static str,
-    pub note: &'static str,
-}
-
-/// `CIV_SETTLEMENT_ARCHETYPES` (reference lines 24270-24277, v1.31):
-/// settlement-resources.md §8's composite terrain/resource packages, most-
-/// specific first — [`civ_place_archetype`] returns the first match's `key`.
-pub const CIV_SETTLEMENT_ARCHETYPES: [SettlementArchetype; 6] = [
-    SettlementArchetype {
-        key: "bog_iron",
-        label: "Bog-iron smithing",
-        note: "wetland iron; exports tools, imports grain and timber",
-    },
-    SettlementArchetype {
-        key: "bronze_hub",
-        label: "Bronze-age hub",
-        note: "tin and copper co-located \u{2014} rare, so a natural trade nexus",
-    },
-    SettlementArchetype {
-        key: "obsidian",
-        label: "Obsidian tool tradition",
-        note: "good-enough stone edges may delay metallurgy",
-    },
-    SettlementArchetype {
-        key: "arid_salt",
-        label: "Arid salt & textile",
-        note: "mudbrick; imports timber and metal, exports salt and cloth",
-    },
-    SettlementArchetype {
-        key: "pastoral",
-        label: "Pastoral / steppe",
-        note: "exports livestock, wool, leather; imports grain and metal",
-    },
-    SettlementArchetype {
-        key: "floodplain",
-        label: "Generalist floodplain",
-        note: "narrow, luxury-skewed import needs rather than subsistence ones",
-    },
-];
-
 /// `_CIV_SPEC_EXPORT` (reference line 23850): a specialisation's primary
 /// export, or `None` for the three that imply none (`trade_hub`/`monastic`/
 /// `garrison`).
@@ -1746,8 +1699,9 @@ pub const CIV_SPEC_NEEDS_FOOD: &[&str] =
     &["fishing", "mining", "timber", "trade_hub", "monastic", "garrison"];
 
 /// `_civPlaceArchetype` (reference lines 24278-24297, v1.31): match a
-/// settlement to one of [`CIV_SETTLEMENT_ARCHETYPES`]'s six composite
-/// profiles. First match wins, most-specific first — see this module's own
+/// settlement to one of the reference's six composite profiles
+/// (`CIV_SETTLEMENT_ARCHETYPES`, 24270): the key of `bog_iron`, `bronze_hub`,
+/// `obsidian`, `arid_salt`, `pastoral` or `floodplain`. First match wins, most-specific first — see this module's own
 /// doc comment for why `flood`/`rain` are caller-resolved scalars rather
 /// than a site-profile struct, and why `specialisation` is `Option`.
 ///

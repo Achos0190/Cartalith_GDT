@@ -17,7 +17,7 @@
 
 use super::fh_r2_baseline::{generate_world_earth, GW, SEEDS};
 
-/// Lakes as 4-connected components of `water_bodies == 2` (wrapping in x on a planet).
+/// Lakes as 4-connected components of `water_bodies == 2` (wrapping in x on a planet). Kept apart: `lake_floor_measurement.rs::bodies` says why.
 fn lake_components(wb: &[u8], gw: usize, gh: usize, world: bool) -> usize {
     let mut seen = vec![false; wb.len()];
     let mut n = 0;

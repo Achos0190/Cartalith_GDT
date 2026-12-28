@@ -1,0 +1,16 @@
+# X1, commit 6 (f5534c947): one blur_once. It moved from the renderer; smooth_orogeny, whose two passes it is, calls it.
+added fn cartalith-terrain/src/lib.rs::blur_tests::the_one_pass_blur_is_the_orogeny_smoothing_it_replaced  # 66 cases of smooth_orogeny against its own two passes, which started from a copy of the field
+doc cartalith-godot/src/export_raster.rs::PEAK_BYTES_PER_PIXEL  # says where it stands now, and the guard
+doc cartalith-godot/src/render.rs::relief_lowpass  # says where it stands now, and the guard
+doc cartalith-terrain/src/lib.rs::blur_once  # says where it stands now, and the guard
+edited cartalith-godot/src/render.rs::TileFields<'a>::new 3 differences 7f3f8028  # calls it by its path
+edited cartalith-godot/src/render.rs::build_ao 2 differences 562b9d95  # calls it by its path
+edited cartalith-godot/src/render.rs::build_glacier_potential_rows 1 difference ce1a8b3a  # calls it by its path
+edited cartalith-godot/src/render.rs::build_hydro_wetness 1 difference 579359e8  # calls it by its path
+edited cartalith-godot/src/render.rs::local_contrast_rows 2 differences 6ff4a849  # calls it by its path
+edited cartalith-godot/src/render.rs::relief_lowpass 1 difference 539a29c4  # calls it by its path
+edited cartalith-terrain/src/lib.rs::blur_once 5 differences 9a9cb22d  # the parameters are called w, h, r and wrap there; box_h and box_v without the crate's name
+edited cartalith-terrain/src/lib.rs::smooth_orogeny 2 differences 8312b448  # its two passes are the call
+glob cartalith-terrain rayon::prelude  # the crate root already has it; blur_once uses no name of it
+home cartalith-native/crates/cartalith-terrain/src/lib.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs  # render.rs is compiled a second time by that test program, which reads the crate now
+wider cartalith-terrain/src/lib.rs::blur_once: Private to Pub  # cartalith-godot calls it

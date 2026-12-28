@@ -1,0 +1,9 @@
+# X1, commit 3 (9f57cb1f2): box_v writes one band of 64 rows at a time. An edit, NOT proven by this tool: `blur_tests` compares every value with the column form,
+# and `boxv_bench/out.txt` has equal digests at 2048 and 8192 wide.
+added const cartalith-terrain/src/lib.rs::BOX_V_BAND  # rows of a band, measured
+doc cartalith-terrain/src/lib.rs::blur_tests::SHAPES  # the band form; the new shapes
+doc cartalith-terrain/src/lib.rs::box_v  # the band form; the new shapes
+edited cartalith-terrain/src/lib.rs::blur_tests::SHAPES 2 differences 7a307bfc  # three shapes at and past one band
+edited cartalith-terrain/src/lib.rs::box_v 11 differences f1157b37  # the band loop: same additions, same order
+file cartalith-native/docs/evidence/refactor-r2-x1-2026-12-28/boxv_bench/main.rs  # the measurement behind the 64
+file cartalith-native/docs/evidence/refactor-r2-x1-2026-12-28/boxv_bench/out.txt  # the measurement behind the 64

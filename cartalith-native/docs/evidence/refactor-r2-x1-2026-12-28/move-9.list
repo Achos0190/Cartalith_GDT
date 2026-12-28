@@ -1,0 +1,23 @@
+# X1, commit 9 (df08c6241): comments only (D-9).
+comment-gone 4b5f3020  # the same line with a sentence more
+comment-gone f2e7f038  # the same line with a sentence more
+doc cartalith-civ/src/border_terrain.rs::box_blur  # says why the two stay apart
+doc cartalith-civ/src/lake_balance.rs::lake_pools  # says why the two stay apart
+doc cartalith-civ/src/landmark.rs::landmark_seed  # says why the two stay apart
+doc cartalith-civ/src/landmark.rs::pool_lake  # says why the two stay apart
+doc cartalith-civ/src/lib.rs::build_water_bodies  # says why the two stay apart
+doc cartalith-civ/src/lib.rs::civ_consolidate_and_smooth_ways  # says why the two stay apart
+doc cartalith-civ/src/lib.rs::civ_lake_flooded  # says why the two stay apart
+doc cartalith-erosion/src/passes.rs::bilin  # says why the two stay apart
+doc cartalith-godot/src/lib.rs::WorldGen::drawn_water_bodies  # says why the two stay apart
+doc cartalith-godot/src/peak_refit_harness.rs::lake_components  # says why the two stay apart
+doc cartalith-godot/src/sea_live_bridge.rs::water_counts  # says why the two stay apart
+doc cartalith-godot/tests/params_it/lake_floor_measurement.rs::bodies  # says why the two stay apart
+doc cartalith-godot/tests/render_it/gf9_karst_carve.rs::lake_bodies  # says why the two stay apart
+doc cartalith-hydrology/src/lib.rs::build_routing_surface_with  # says why the two stay apart
+doc cartalith-hydrology/src/rough.rs::mix  # says why the two stay apart
+doc cartalith-spatial/src/colour_paint/material.rs::hash2  # says why the two stay apart
+doc cartalith-terrain/src/analysis.rs::box_h  # says why the two stay apart
+doc cartalith-terrain/src/planet_window.rs::bilinear  # says why the two stay apart
+doc cartalith-terrain/src/volcano_kinds.rs::fill_new_pockets  # says why the two stay apart
+file cartalith-native/godot-project/shell/shore_field.gdshaderinc  # a comment: why three forms of the shore value stay apart

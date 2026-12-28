@@ -206,6 +206,9 @@ pub fn territory_friction(cost: &[f32], t: &BorderTerrain, strength: f64) -> Fri
 }
 
 /// Box mean of `a` over a `(2r+1)^2` window clamped at the grid edge.
+///
+/// Not `cartalith_terrain::{box_h, box_v}` in a row (REFACTOR_PLAN.md D-9): the window is cut at the edge and divided by
+/// its own size, from one table of `f64` sums, where those repeat the edge cell and round to `f32` in between.
 fn box_blur(a: &[f32], gw: usize, gh: usize, r: usize) -> Vec<f32> {
     let w1 = gw + 1;
     let mut sat = vec![0f64; w1 * (gh + 1)];

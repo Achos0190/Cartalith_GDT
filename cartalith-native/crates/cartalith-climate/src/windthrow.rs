@@ -12,6 +12,7 @@
 
 use super::{WindFieldResult, bil_c};
 use cartalith_jsmath::{js_hypot, js_min};
+use cartalith_terrain::slope_at;
 
 /// `_CANOPY` (reference line 5602) — the closed-canopy biome classes, as
 /// frozen `BIOME_KEYS` indices: boreal, conifer, temperate forest,
@@ -79,22 +80,6 @@ pub fn build_wind_throw_field(
         }
     }
     out
-}
-
-/// `slopeAt(x,y)` (reference line 7584) — wrap-aware in X only when the
-/// world wraps; Y clamps at both poles. Returns the raw `f64`, never
-/// rounded through `f32`.
-fn slope_at(field: &[f32], gw: usize, gh: usize, world: bool, x: usize, y: usize) -> f64 {
-    let (xl, xr) = if world {
-        ((x + gw - 1) % gw, (x + 1) % gw)
-    } else {
-        (if x > 0 { x - 1 } else { x }, if x + 1 < gw { x + 1 } else { x })
-    };
-    let l = field[y * gw + xl] as f64;
-    let r = field[y * gw + xr] as f64;
-    let u = if y > 0 { field[(y - 1) * gw + x] } else { field[y * gw + x] } as f64;
-    let d = if y + 1 < gh { field[(y + 1) * gw + x] } else { field[y * gw + x] } as f64;
-    js_hypot((r - l) * 0.5, (d - u) * 0.5)
 }
 
 /// Coverage for `build_wind_throw_field`; there is no golden-parity fixture

@@ -1,0 +1,82 @@
+== the nine commits: commit df08c6241 dirty=0 start 19:05:10
+GATE surface: OK
+rr_gates: 1 of 1 passed
+gate_check par: OK  lines 0 (record 0), tests 7719 (record 7712); now compare the values
+GATE par: OK
+GATE names: OK
+gate_check layer: OK  lines 2 (record 2), tests 15 (record 15); now compare the values
+GATE layer: OK
+gate_check switch: OK  lines 720 (record 720), tests 1 (record 1); now compare the values
+GATE switch: OK
+gate_check gold: OK  lines 0 (record 0), tests 7719 (record 7712); now compare the values
+GATE gold: OK
+gate_check coast: OK  lines 90 (record 90), tests 1 (record 1); now compare the values
+GATE coast: OK
+gate_check bench: OK  lines 1 (record 1), tests 1 (record 1); now compare the values
+GATE bench: OK
+gate_check base: OK  lines 7246 (record 7246), tests 12 (record 12); now compare the values
+GATE base: OK
+gate_check world: OK  lines 1960 (record 1960), tests 1 (record 1); now compare the values
+GATE world: OK
+gate_check save: OK  lines 79 (record 79), tests 4 (record 4); now compare the values
+GATE save: OK
+gate_check export: OK  lines 35 (record 35), tests 1 (record 1); now compare the values
+GATE export: OK
+gate_check info: OK  lines 194 (record 194), tests 1 (record 1); now compare the values
+GATE info: OK
+gate_check lod: OK  lines 75 (record 75), tests 3 (record 3); now compare the values
+GATE lod: OK
+GATE has: OK
+GATE lint: RED  a finding differs from clippy_list.tsv, C:\cw\pile_run\x1\gates_f\lint.log
+gate_check android: OK  lines 1 (record 1), tests 0 (record 0); now compare the values
+GATE android: OK
+rr_gates: 15 of 16 passed; red: lint
+commit df08c6241 dirty=0 end 19:52:43
+(lint: one finding of clippy::unnecessary_to_owned fewer, nothing new; the list was written anew in 36ec3e6a7)
+
+== the merged tree: commit 36ec3e6a7 dirty=0 start 20:01:56
+GATE surface: OK
+rr_gates: 1 of 1 passed
+gate_check par: OK  lines 0 (record 0), tests 7723 (record 7712); now compare the values
+GATE par: OK
+GATE names: OK
+gate_check layer: OK  lines 2 (record 2), tests 15 (record 15); now compare the values
+GATE layer: OK
+gate_check switch: OK  lines 720 (record 720), tests 1 (record 1); now compare the values
+GATE switch: OK
+gate_check save: OK  lines 79 (record 79), tests 4 (record 4); now compare the values
+GATE save: OK
+GATE lint: OK
+GATE has: OK
+gate_check android: OK  lines 1 (record 1), tests 0 (record 0); now compare the values
+GATE android: OK
+gate_check bench: OK  lines 1 (record 1), tests 1 (record 1); now compare the values
+GATE bench: OK
+gate_check world: OK  lines 1960 (record 1960), tests 1 (record 1); now compare the values
+GATE world: OK
+gate_check export: OK  lines 35 (record 35), tests 1 (record 1); now compare the values
+GATE export: OK
+gate_check info: OK  lines 194 (record 194), tests 1 (record 1); now compare the values
+GATE info: OK
+gate_check lod: OK  lines 75 (record 75), tests 3 (record 3); now compare the values
+GATE lod: OK
+rr_gates: 13 of 13 passed
+commit 36ec3e6a7 dirty=0 end 20:27:48
+gate_check base: OK  lines 7246 (record 7246), tests 12 (record 12); now compare the values
+GATE base: OK
+rr_gates: 1 of 1 passed
+base done 20:33:25
+
+== the merged tree, the two gates with a window
+GATE func: RED  shapes differ, C:\cw\pile_run\x1\win\func.log
+GATE save-app: OK
+rr_gates: 1 of 2 passed; red: func
+20:09:27
+(func: the record less 8 lines, func_diff.txt; records/func_shape.tsv is the new dump)
+
+== parse check, Godot 4.8 --check-only in an imported copy
+shell/data_manager_window.gd ends with 0 ; errors 0
+shell/engine_bridge.gd ends with 0 ; errors 0
+shell/app.gd ends with 0 ; errors 0
+_x1_broken.gd ends with 1 ; errors 1
+== the lint gate on 2ba8b266c (comments after the merges): GATE lint: OK; layering 13 passed, stage_graph 14 passed

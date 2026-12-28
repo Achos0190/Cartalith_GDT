@@ -1460,7 +1460,7 @@ impl WorldGen {
         h.finish()
     }
 
-    /// Feeds `h` where the settlements are and every way a town's roads are read from (`um_primary_paths`: the
+    /// Feeds `h` where the settlements are and every way a town's roads are read from (`um_primary_paths_reach`: the
     /// shown ways' points), for the caches keyed on them ([`Self::origin_key`], [`Self::market_key`]).
     fn civ_shape_hash(&self, h: &mut impl std::hash::Hasher) {
         use std::hash::Hash;
