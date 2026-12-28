@@ -280,6 +280,10 @@ Every comparison with a committed record strips `\r` first: this checkout is CRL
 **Rules for every step that moves code** (PREP §5, PREP-F §5).
 - **P-1 proves the move** (`cartalith-native/tools/move_check/`), and the step gives it its lists: paths, renamed tests, deleted items. Move the text
   verbatim, without rustfmt, and put every edit in a commit of its own: an edited item is named, not proven.
+- **Before a file moves, look for tests that read source files:** `grep -rnE "read_dir|include_str" crates/*/{src,tests} --include=*.rs`. They compile either
+  way and see the old folder without the file, or the new one with it (T1: `stage_graph.rs::the_tail_switch_is_read_once`). A test that must not
+  find a word is the quiet kind: it passes when the file has left its folder. Give it the new place.
+- **A step that renames a test or moves it to another program** adds its lines to `docs/evidence/refactor-rr-2026-12-28/records/names.list`, which `rr_gates.py names` reads.
 - **Every step runs `move_check lint --against` before it writes.** `--write` only when no line says `the list has`; it refuses a new finding
   that is not named with `--new "<lint>: <message>"`, and the brief says which may be. The step that changes a finding commits the list with it.
 - **T5's start values.** No Rust test can make a `WorldGen`: gdext gives `Base` no public constructor. So: (1) every `value`, `two-places`,
