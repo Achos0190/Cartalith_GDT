@@ -609,10 +609,6 @@ func peek_detent() -> String:
 func peek_panel_rect() -> Rect2:
 	return _peek_panel.get_global_rect() if _peek_panel != null else Rect2()
 
-## Probe seam (read-only): the global rect of the card's grab handle, or an empty Rect2.
-func peek_grab_rect() -> Rect2:
-	return _peek_grab.get_global_rect() if _peek_grab != null else Rect2()
-
 ## Probe seam (read-only): the card's title text, or "" before it is built.
 func peek_title_text() -> String:
 	return _peek_title.text if _peek_title != null else ""

@@ -415,12 +415,6 @@ func focused_row() -> Control:
 	return _nav[_focus]["node"] if _focus >= 0 and _focus < _nav.size() else null
 
 
-## Probe seam: whether the card is showing a submenu (or the Select list)
-## instead of the sections. Read-only.
-func in_submenu() -> bool:
-	return not _sub.is_empty()
-
-
 # -- Build --------------------------------------------------------------------
 
 ## Throws away the drawn rows and rebuilds the whole card from `_actions`,

@@ -1603,14 +1603,6 @@ func apply_rule() -> void:
 	_commit(rule_block(text_edit.text, s.x, s.y))
 
 
-## Write a `[[note]]` link to the vault file `rel` at the selection through `note_link()`. Nothing in
-## the shell calls it since VE-2 (the link button opens `[[` suggestions instead); the transform and
-## this entry point stay because `_mdedit_probe.gd` pins `note_link()`.
-func insert_note_link(rel: String) -> void:
-	var s := selection_offsets()
-	_commit(note_link(text_edit.text, s.x, s.y, rel))
-
-
 ## Toolbar action: wrap the selected lines in an Obsidian callout through `callout()`.
 func apply_callout() -> void:
 	var s := selection_offsets()
@@ -2620,7 +2612,8 @@ static func rule_block(text: String, from: int, to: int) -> Dictionary:
 
 ## `[[Note]]` for a vault path (`Settlements/Aldenmoor.md` -> `Aldenmoor`, the
 ## form Obsidian resolves by name). A selection becomes the link's shown text,
-## `[[Note|selection]]`. The caret lands after the link.
+## `[[Note|selection]]`. The caret lands after the link. Nothing in the shell calls it since VE-2 (the link button opens
+## `[[` suggestions instead); `_mdedit_probe.gd` pins it.
 static func note_link(text: String, from: int, to: int, rel: String) -> Dictionary:
 	if from > to:
 		var t0 := from

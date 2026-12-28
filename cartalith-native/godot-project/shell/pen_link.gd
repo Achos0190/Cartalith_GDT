@@ -106,10 +106,6 @@ func battery() -> int:
 func firmware() -> String:
 	return _firmware
 
-## The pen's advertised name, or "" when not connected.
-func device_name() -> String:
-	return _name
-
 ## One sentence saying why the link is not connected, or "" when it is. Shown in settings and the tester next to a
 ## dash, so a missing figure always comes with its reason.
 func reason() -> String:

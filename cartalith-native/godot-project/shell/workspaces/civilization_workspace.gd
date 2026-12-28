@@ -4941,12 +4941,8 @@ func _religion_culture_warning(parent: Control) -> void:
 	var now := _religion_faction_column("culture")
 	if now == _religion_culture_key:
 		return
-	## Written as visible prose rather than through `DccWidgets.stale_mark()`.
-	## That helper is a four-character "stale" `Label` whose own doc records
-	## it has had **no caller repo-wide since 2026-09-01** and is scheduled for
-	## deletion beside the dead row type it belongs to; claiming it here would
-	## make that comment false in a file this pass does not own, and would
-	## trade a paragraph the reader needs for one word they cannot act on.
+	## Written as visible prose rather than as a one-word "stale" mark, which
+	## would trade a paragraph the reader needs for a word they cannot act on.
 	DccWidgets.note(parent,
 		"OUT OF DATE: a faction's culture changed since that run. Run it again.")
 
