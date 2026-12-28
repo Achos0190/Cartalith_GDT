@@ -861,9 +861,8 @@ func _commit_way() -> void:
 ## without waiting for the next regenerate.
 ##
 ## Delegates to `CivilizationWorkspace._refresh_civ_data()` -- the shared,
-## camera-preserving repaint whose own doc explains why this must NOT be
-## `ViewportHost.refresh()` (that one calls `reset_view()`, which would snap
-## the camera every time the user committed a way). This class is always
+## light repaint whose own doc explains why this is not
+## `ViewportHost.refresh()` (that one re-reads every layer). This class is always
 ## composed as that workspace's child since the 2026-08-20 domain merge
 ## (`civilization_workspace.gd`'s `add_child(_infra)`), so `get_parent()` is
 ## it; the cast is guarded rather than asserted so a future recomposition

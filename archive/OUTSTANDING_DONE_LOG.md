@@ -830,3 +830,14 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
     > - **A dock forgets its scroll when a resize passes through a size where the whole dock fits** (S, low): the shell reads it at the class swap, after Godot has clamped it to 0 (`dcc_shell.gd::_capture_shell_state`).
     > - **Four probes still count the window Godot lists from boot** (S): `_pc8planner_probe`, `_popcard_probe`, `_popout_roster_probe`, `_popout_probe` read `get_window_list().size()` with `INVALID_WINDOW_ID` in it; `_popout_windows_probe::_nwin` has the filter. Not run by the gui-small lane.
     > - **`_menuwire_probe` tablet and phone, 1 red each** (S): "disabled with no reason: PenLinkChoice". The disabled "Status" item has no tooltip (`menus.gd::_build_penlink_submenu`, since `0399c3684`).
+
+## 2026-12-28 (refactor R1.5, gui-small3: a map style kept the zoom)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small3-2026-12-28/`):
+    > - Choosing a map style reset the zoom to the whole map (seen by the volcano lane, seed 71077345, desktop). Its row is on branch `r1.5-volcano-groups`, to be removed at the merge.
+
+## 2026-12-28 (refactor R1.5, gui-small3, second pass: centring, pin bodies, four probes)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small3-2026-12-28/`):
+    > - **"Invalid polygon data, triangulation failed"** is printed on every form by `_existonly_probe.gd`; it comes from the settlement pins (`shell/pin_marker.gd::draw`). Which pin shape gives the bad polygon is not known, nor whether a pin is drawn wrong.
+    > - Four probes red on the old code too, not triaged by the first pass: `_zoomhud`, `_stylepresets`, `_plateframe`, `_ap5` (all stale checks, mended; `_ap5`'s phone fit diff has its own row). `_lookreset` and `_view3d_terrain`, not run by the first pass, ran.

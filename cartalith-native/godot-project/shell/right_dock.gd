@@ -7785,7 +7785,7 @@ func _confirm_revert(seq: int, steps: int) -> void:
 		func(): _do_revert(seq))
 
 ## Performs the History revert: `bridge.undo_revert_to(seq)`, then repaints `map_view` directly
-## (not `ViewportHost.refresh()`, which would reset the camera), invalidates LOD tiles and clears the
+## (lighter than `ViewportHost.refresh()`), invalidates LOD tiles and clears the
 ## preview, reports the step count in the status bar and rebuilds. A dropped snapshot (<= 0 steps)
 ## is reported and rebuilt without touching the map. Refused while `bridge.generating`
 ## (`_engine_busy`, arming-panics sweep 2026-10-11): the bridge would answer 0 and this would
@@ -7810,8 +7810,7 @@ func _do_revert(seq: int) -> void:
 		return
 	## The same repaint `app.undo_last()` does, and for the same reason: write
 	## `map_view.texture` directly rather than calling `ViewportHost.refresh()`,
-	## which would also reset the camera. Reverting should leave you looking at
-	## exactly where you were looking.
+	## which re-reads every layer as well.
 	if app.viewport != null:
 		app.viewport.map_view.texture = bridge.color_texture()
 		## Same third line `app.gd::undo_last()` uses, same reason: a live LOD
@@ -8194,9 +8193,8 @@ func _on_sculpt_stack_redo() -> void:
 	bridge.sculpt_redo()
 	show_sculpt_stack()
 
-## `map_view` is written directly (not `ViewportHost.refresh()`, which would
-## also reset the camera to fit) -- the same reasoning
-## `world_workspace.gd`'s own `_on_sculpt_commit` uses.
+## `map_view` is written directly (lighter than `ViewportHost.refresh()`), as
+## `world_workspace.gd`'s own `_on_sculpt_commit` does.
 func _on_sculpt_stack_commit() -> void:
 	if _engine_busy("Commit to map"):
 		return

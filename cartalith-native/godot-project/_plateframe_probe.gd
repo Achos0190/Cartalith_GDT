@@ -18,9 +18,10 @@ extends Node
 ##      paper (under 30 % of samples within 0.06 of the paper colour; the old frame painted them all paper).
 ##   4. BORDER 0 IS THE SAME MAP: with `border_width_frac` 0 every framebuffer pixel over the map is the same as with the
 ##      default frame (the frame never touches a map pixel); control: the frame strips' pixels do change.
-##   5. THE EDGE TOWN: the town at grid (8, 49) (seed 483920 at 384 x 288, OUTSTANDING item 1's case) has a pin that is
-##      a hit target, a real click (desktop) or tap (phone) on it fires `settlement_selected` for it, and zoomed in its
-##      town plan is drawn (`_urban_draw_list`).
+##   5. THE EDGE TOWN (OUTSTANDING item 1's case, a town under the old frame): the westernmost town of the world, which
+##      must lie within `plate_margin_cells()` cells of the west edge, has a pin that is a hit target, a real click
+##      (desktop) or tap (phone) on it fires `settlement_selected` for it, and zoomed in its town plan is drawn
+##      (`_urban_draw_list`).
 ##   9. EXPORT LABELS: an export copy (`copy_state_from` + `prepare_export`, at the 2048 px export's gain) lays out the same label
 ##      boxes with the plate frame on as with border 0, and slides no name (`_plate_cells` is not copied: the image's edge is its
 ##      own plate). Controls: the live overlay's plate margin is > 0, and the same copy handed that margin slides >= 1 label;
@@ -62,8 +63,6 @@ extends Node
 ##   but the run's verdict is not the point.
 ## Result: `RESULT: PASS|FAIL (<n> failed) checks=<n>`; exit 0 pass, 1 fail, 2 bad argument or watchdog.
 
-## The town OUTSTANDING item 1 names: under the old frame on seed 483920 at 384 x 288 (RR-T2 third pass, 2026-12-19).
-const EDGE_TOWN := Vector2i(8, 49)
 ## A side "shows the frame" when at least this share of its in-view samples has the thick rule darker than the paper
 ## beside it by `RULE_DARKER` in luminance. Labelled judgement: the rule's ink noise varies its strength by 20 %
 ## (`render::frame_rgb`), and chrome over a sample makes both pixels equal, never darker.
@@ -570,11 +569,13 @@ func _ready() -> void:
 
 	print("\n== 5. the edge town ==")
 	var places: Array = bridge.settlements()
+	## No coordinate is pinned: the case was a town at (8, 49), which left that cell when `crater.own_age` went on
+	## (`805a023f6`, 2026-12-23). West, because check 7b pans past the west edge. `mc` is the old frame's band.
 	var k := -1
 	for j in places.size():
-		if int(places[j]["x"]) == EDGE_TOWN.x and int(places[j]["y"]) == EDGE_TOWN.y:
+		if k < 0 or int(places[j]["x"]) < int(places[k]["x"]):
 			k = j
-	_ok(k >= 0, "a settlement stands at %s (#%d)" % [EDGE_TOWN, k])
+	_ok(k >= 0 and int(places[k]["x"]) < mc, "a town stands within %d cells of the west edge, where the old frame lay (#%d at x %d)" % [mc, k, int(places[k]["x"]) if k >= 0 else -1])
 	if k >= 0:
 		var s: Dictionary = places[k]
 		host.reset_view()

@@ -643,8 +643,11 @@ func _cel_section(tiles: Array) -> void:
 		var mot := _mottle(tex, land, flat, gw, gh)
 		## 7's grey image: the same preset with the colour taken out of the light.
 		## The keyline and the river symbol are dark ink, not light: both off
-		## here, or the four "most common values" would include the ink.
-		bridge.set_appearance({"bio_blend": 0.0, "relief_chroma": 0.0, "toon_outline": 0.0, "river_opacity": 0.0})
+		## here, or the four "most common values" would include the ink. The wet
+		## bank too (RR-2, `443bc3b4b`, 2026-11-13): the darker ground beside a
+		## river, a colour strip that showed on the tile as a fifth "level" with
+		## the light flattened.
+		bridge.set_appearance({"bio_blend": 0.0, "relief_chroma": 0.0, "toon_outline": 0.0, "river_opacity": 0.0, "river_wet_bank": 0.0})
 		var grey: Image = bridge.color_texture().get_image()
 		grey.save_png("%s/%s_%s_grey.png" % [_out, _tag, tag])
 		var bs: Array = _band_share(grey, land, gw, gh)

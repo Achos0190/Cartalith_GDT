@@ -816,7 +816,7 @@ func setup(bridge: EngineBridge) -> void:
 	bridge.premultiplied_bake = PACK_PREMULTIPLIED_BAKE
 	if _info != null:
 		_info.bind(bridge)
-	## A good run repaints everything (`refresh()` -> `reset_view()` -> `_update_lod()`); a FAILED
+	## A good run repaints everything (`refresh()`, which frames the new world); a FAILED
 	## one leaves the old world standing, so it only replays what `_process`, `_update_lod` and
 	## `set_debug_layer` skipped while the worker held the engine (`_resume_after_engine_busy`).
 	bridge.generation_finished.connect(func(ok: bool):
@@ -2434,6 +2434,13 @@ func reset_view() -> void:
 		return
 	_reset_view_2d()
 
+## The half of `_reset_view_2d()` that belongs to a new picture and not to the camera: the deep-zoom tiles are of
+## the old drawing, so they go and are asked for again at the view as it stands; the readout may name a new style.
+func _redraw_at_view() -> void:
+	_update_zoom_readout()
+	_clear_lod_tiles()
+	_update_lod()
+
 ## The 2D fit `reset_view()` always was. `refresh()` calls this one directly:
 ## a new world must reset 2D even while 3D shows.
 func _reset_view_2d() -> void:
@@ -3773,8 +3780,12 @@ func _on_roads_landed() -> void:
 
 ## Repaints the whole view from the engine after a world change: base, territory and province
 ## textures, debug layer, overlay data (settlements, roads, sea routes, rivers, faction colours, traits,
-## manual routes, journey markers), map width and zoom limit, then resets the camera to fit. Does nothing
-## when the engine has no readable world. Connected to the bridge's world signals in `setup`.
+## manual routes, journey markers), map width and zoom limit. It frames the whole map only for a world it has not
+## framed (`EngineBridge.world_epoch`: a generate, an open, an import, a resampled region); for the same world it
+## leaves the camera where it is, and must never move it (a caller that moves the land under it frames by itself:
+## `DccApp._do_center_landmasses`). Does nothing when the engine has no readable world.
+## Connected to the bridge's world signals in `setup`.
+var _framed_epoch := -1   ## `EngineBridge.world_epoch` at the last framing; -1 before the first.
 func refresh() -> void:
 	if not _engine_readable():
 		return
@@ -3834,7 +3845,13 @@ func refresh() -> void:
 	## generation parameter: an 800 km world reaches z160, a 4000 km one z800,
 	## and both land on the same 5 km closest span.
 	_zoom_max = maxf(ZOOM_MAX_FLOOR, ceilf(maxf(_width_km, 0.0) / ZOOM_TARGET_SPAN_KM))
-	_reset_view_2d()   ## `reset_view()`'s 2D half; also sets `_readout_label`'s text and the scale bar.
+	## Only a different world is framed. This same repaint draws a style, a look, a ramp, paint or a recompute over
+	## the world already there, and each of those reset the user's zoom until 2026-12-28.
+	if _bridge.world_epoch != _framed_epoch:
+		_framed_epoch = _bridge.world_epoch
+		_reset_view_2d()   ## `reset_view()`'s 2D half; also sets `_readout_label`'s text and the scale bar.
+	else:
+		_redraw_at_view()
 	## 3D-2: the 3D view's tiles are of the old picture; it re-reads them.
 	if _view3d != null:
 		_view3d.world_changed()
@@ -6043,8 +6060,7 @@ func _clear_lod_tiles() -> void:
 	_lod_debug_dirty()
 
 ## Forces every live deep-zoom tile to be rebuilt at the CURRENT camera
-## position -- unlike `refresh()`, this does not call `reset_view()`, so the
-## camera does not move. For a caller that just wrote `map_view.texture`
+## position, and re-reads nothing else. For a caller that just wrote `map_view.texture`
 ## directly instead of going through `refresh()` (`world_workspace.gd`'s
 ## `_on_sculpt_commit()`, and `_run_erode()` beside it): an already-built
 ## tile `Sprite2D` holds its own synthesized colour texture AND a
