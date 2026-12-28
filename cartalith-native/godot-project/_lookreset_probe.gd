@@ -117,7 +117,15 @@ func _init() -> void:
 	_check("flat opens via project_open", bool(o1.get("ok", false)), String(o1.get("error", "")))
 	_check("it is read as flat", String(o1.get("layout", "")) == "flat", String(o1.get("layout", "")))
 	_check("no appearance restored from it", not ("appearance" in (o1.get("restored", []) as Array)), str(o1.get("restored")))
-	_same_as("flat via project_open", _look(wg1), defaults)
+	## One value is not the session default here: an archive with no `ramp_strength` predates its 0.3 default, and
+	## `project_open` opens it at 0.0, the look its author saw (Ruling IC item 6, `0cac4b6cc`,
+	## `project_bridge.rs::pin_pre_ic_ramp`).
+	var before_ic: Dictionary = _world().get_appearance()
+	_check("control: the session default ramp_strength is not 0", float(before_ic["ramp_strength"]) > 0.0, str(before_ic["ramp_strength"]))
+	before_ic["ramp_strength"] = 0.0
+	var flat_want := defaults.duplicate()
+	flat_want["appearance"] = var_to_str(before_ic)
+	_same_as("flat via project_open", _look(wg1), flat_want)
 	_check("flat via project_open: class %d is the reference colour" % EDIT_INDEX,
 		_rgb(wg1.get_biome_color(EDIT_INDEX)) != EDIT_RGB, str(_rgb(wg1.get_biome_color(EDIT_INDEX))))
 

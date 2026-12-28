@@ -5593,6 +5593,9 @@ func _do_center_landmasses() -> void:
 	if int(r.get("offset", 0)) == 0:
 		set_status("hint", "The map is centered already: its edge runs through the emptiest part.", "text_ghost")
 		return
+	## The map turned sideways under the camera, and the repaint keeps the view (`ViewportHost.refresh()`), which would
+	## now show other land: frame the whole map. The 2D fit only, so the 3D camera is left alone while 3D shows.
+	viewport._reset_view_2d()
 	set_status("hint", "The map is centered. Settlements come back when you regenerate the world.", "text_ghost")
 	RegenerateCards.centered(self, r.get("not_turned", []), _world_workspace()._regenerate_live)
 

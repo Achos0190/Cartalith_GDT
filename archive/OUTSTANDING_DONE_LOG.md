@@ -835,3 +835,9 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small3-2026-12-28/`):
     > - Choosing a map style reset the zoom to the whole map (seen by the volcano lane, seed 71077345, desktop). Its row is on branch `r1.5-volcano-groups`, to be removed at the merge.
+
+## 2026-12-28 (refactor R1.5, gui-small3, second pass: centring, pin bodies, four probes)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small3-2026-12-28/`):
+    > - **"Invalid polygon data, triangulation failed"** is printed on every form by `_existonly_probe.gd`; it comes from the settlement pins (`shell/pin_marker.gd::draw`). Which pin shape gives the bad polygon is not known, nor whether a pin is drawn wrong.
+    > - Four probes red on the old code too, not triaged by the first pass: `_zoomhud`, `_stylepresets`, `_plateframe`, `_ap5` (all stale checks, mended; `_ap5`'s phone fit diff has its own row). `_lookreset` and `_view3d_terrain`, not run by the first pass, ran.

@@ -3,7 +3,8 @@ extends Node
 ## repaint every style, look, ramp, paint and recompute goes through, which also reset the view until 2026-12-28.
 ## The probe zooms to 16 times the fit, off centre, then walks the controls; after each the zoom and the grid point at
 ## the view's centre must be what they were, and each route has a control that it really changed something. A new
-## world, a new map size and an opened project must still frame the map. One pass in 3D.
+## world, a new map size and an opened project must still frame the map, and so must Center landmasses (it turns the map
+## sideways, so the kept view would show other land), also while 3D shows. One pass in 3D.
 ##
 ## WINDOWED, a scratch APPDATA; it writes one project and one saved look under `user://`.
 ##   godot_console --path <copy> res://_viewkeep_probe.tscn --resolution 1600x900
@@ -283,17 +284,23 @@ func _cam() -> Array:
 	return [c.pivot_x, c.pivot_z, c.dist, c.yaw, c.pitch, c.ortho]
 
 
-func _three_d() -> void:
-	print("-- in 3D")
-	var two_d := await _zoom_in()
+func _open_3d() -> bool:
 	_vp.set_3d(true)
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 60000 and not (_vp.is_3d() and _vp.view3d().camera_state().has_world()):
 		await _frames(10)
 	await _frames(60)
-	if not _vp.is_3d() or not _vp.view3d().camera_state().has_world():
-		print("  3D: on=%s tier=%d result=%s" % [_vp.is_3d(), _vp.view3d().tier(), str(_vp.view3d().result())])
-		_ok(false, "set up: 3D opened on the world")
+	if _vp.is_3d() and _vp.view3d().camera_state().has_world():
+		return true
+	print("  3D: on=%s tier=%d result=%s" % [_vp.is_3d(), _vp.view3d().tier(), str(_vp.view3d().result())])
+	_ok(false, "set up: 3D opened on the world")
+	return false
+
+
+func _three_d() -> void:
+	print("-- in 3D")
+	var two_d := await _zoom_in()
+	if not await _open_3d():
 		return
 	_vp.view3d().zoom_step(2.0)
 	_vp.view3d().camera_state().yaw += 0.6
@@ -327,9 +334,14 @@ func _framed(name: String) -> void:
 
 func _frames_again() -> void:
 	print("-- what still frames")
+	## Whole-world mode (the map wraps in longitude): centring is refused in Region mode, the default.
+	_app.bridge.param_set("world", true)
 	await _zoom_in()
 	await _generate(24601, 2400.0, 256, 192)
 	await _framed("a new world")
+	await _zoom_in()
+	await _center()
+	await _framed("Center landmasses")
 	var path := "user://viewkeep.zip"
 	_ok(_app.bridge.save_project(ProjectSettings.globalize_path(path)), "set up: the project is saved")
 	await _zoom_in()
@@ -339,6 +351,31 @@ func _frames_again() -> void:
 	await _zoom_in()
 	await _generate(24601, 3200.0, 384, 256)
 	await _framed("a new map size")
+	await _zoom_in()
+	if not await _open_3d():
+		return
+	await _center()
+	_vp.set_3d(false)
+	await _frames(30)
+	await _framed("Center landmasses while 3D shows, the 2D view under it")
+
+
+## The command as the user has it: its question, then the card's own button. The control is that the map did turn (a map
+## already centred answers offset 0 and turns nothing).
+func _center() -> void:
+	var mark := _mark()
+	_app._center_landmasses()
+	await _frames(6)
+	var pressed := false
+	for b in get_tree().root.find_children("*", "Button", true, false):
+		if (b as Button).text == "Center the map" and (b as Button).is_visible_in_tree():
+			(b as Button).pressed.emit()
+			pressed = true
+			break
+	await _frames(40)
+	_ok(pressed and _repainted(mark), "  control: the question was answered (%s) and centring turned the map (%s)" % [pressed, _repainted(mark)])
+	for w in _app.find_children("*", "Window", true, false):
+		(w as Window).hide()
 
 
 func _generate(seed_value: int, km: float, w: int, h: int) -> void:

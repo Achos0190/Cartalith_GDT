@@ -3782,7 +3782,8 @@ func _on_roads_landed() -> void:
 ## textures, debug layer, overlay data (settlements, roads, sea routes, rivers, faction colours, traits,
 ## manual routes, journey markers), map width and zoom limit. It frames the whole map only for a world it has not
 ## framed (`EngineBridge.world_epoch`: a generate, an open, an import, a resampled region); for the same world it
-## leaves the camera where it is, and must never move it. Does nothing when the engine has no readable world.
+## leaves the camera where it is, and must never move it (a caller that moves the land under it frames by itself:
+## `DccApp._do_center_landmasses`). Does nothing when the engine has no readable world.
 ## Connected to the bridge's world signals in `setup`.
 var _framed_epoch := -1   ## `EngineBridge.world_epoch` at the last framing; -1 before the first.
 func refresh() -> void:

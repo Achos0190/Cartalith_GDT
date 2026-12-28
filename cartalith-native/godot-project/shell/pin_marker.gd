@@ -363,7 +363,12 @@ static func draw(ci: CanvasItem, tip: Vector2, r: float, kind: String, has_note:
 	ink.a *= alpha
 	var edge := outline
 	edge.a *= alpha
-	ci.draw_colored_polygon(poly, fill)
+	## The body is filled in its own unit frame (the teardrop of radius 1 about its tip, scaled by `r`), for the reason the
+	## pictogram parts below are: in map coordinates a pin at deep zoom is too small for the float32 triangulation, and
+	## the fill was not drawn ("Invalid polygon data, triangulation failed"; `_zoomfan_probe.gd` section 3).
+	ci.draw_set_transform(tip, 0.0, Vector2(r, r))
+	ci.draw_colored_polygon(geometry(Vector2.ZERO, 1.0, angle)["poly"], fill)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var closed := poly.duplicate()
 	closed.append(poly[0])
 	ci.draw_polyline(closed, edge, maxf(min_line, 1.3 * w * r / 9.0), true)
