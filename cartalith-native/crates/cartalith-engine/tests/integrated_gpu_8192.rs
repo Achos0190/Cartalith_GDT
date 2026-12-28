@@ -19,7 +19,7 @@ fn real_devices() -> Vec<cartalith_gpu::GpuDeviceInfo> {
 ///
 /// Slow (about a minute and a half, and several GB of working set) and worth
 /// every second: the failure this pins is invisible to any single dispatch.
-/// `the_integrated_gpu_at_8192_falls_back_instead_of_panicking` above shows an
+/// `multi_gpu.rs`'s `the_integrated_gpu_at_8192_falls_back_instead_of_panicking` shows an
 /// isolated 8192² warp *completing* on this device in about a second — it is
 /// only under the whole pipeline's accumulated working set that the
 /// base-field blur's readback fails, and only then that the stages after it

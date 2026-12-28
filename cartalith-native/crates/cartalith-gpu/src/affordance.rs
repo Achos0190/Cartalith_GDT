@@ -27,7 +27,7 @@
 //! No `cartalith-civ` dependency (it would be a cycle: civ -> engine -> gpu),
 //! so the per-cell formulas are restated in the shaders, exactly as
 //! `gpu_resistance.wgsl` restates `compute_resistance`'s. The CPU-vs-GPU
-//! comparison in `examples/affordance_gpu_compare.rs` runs against the real
+//! comparison in `cartalith-civ/examples/affordance_gpu_compare.rs` runs against the real
 //! `cartalith-civ` functions, which is what catches a drifted constant.
 
 use cartalith_jsmath::js_log;
@@ -43,7 +43,7 @@ const SHADER_RESOURCES: &str = include_str!("../shaders/gpu_resources.wgsl");
 const SHADER_SUITABILITY: &str = include_str!("../shaders/gpu_suitability.wgsl");
 
 /// Max |GPU - CPU| allowed for carrying capacity. **Measured 2026-09-23**
-/// (`examples/affordance_gpu_compare.rs`, seed 12345, AMD Radeon RX 7800 XT /
+/// (`cartalith-civ/examples/affordance_gpu_compare.rs`, seed 12345, AMD Radeon RX 7800 XT /
 /// Vulkan): worst cell `5.96e-8` at every size from 512² to 4096², both
 /// `biome_k` settings -- one f32 ulp near 0.5. Set ~3x above that.
 pub const CARRYING_TOLERANCE: f64 = 2e-7;
@@ -272,7 +272,7 @@ struct BiomeParams {
 /// is a rayon pass over three fields with no arithmetic to speak of, and
 /// uploading those fields costs more than computing it: 2048² CPU 1.0 ms
 /// (1.0..1.2) against GPU 6.0 ms (6.0..7.2), 4096² 3.7 ms against 42.1 ms
-/// (`examples/affordance_gpu_compare.rs`, 2026-09-23, RX 7800 XT). Kept
+/// (`cartalith-civ/examples/affordance_gpu_compare.rs`, 2026-09-23, RX 7800 XT). Kept
 /// because it is the verified port, and because on a device where the fields
 /// already live in GPU memory the answer would be different.
 pub fn biome_raster_grid_gpu_with(gpu: &GpuDevice, water_bodies: &[u8], temp: &[f32], rain: &[f32]) -> Option<Vec<u8>> {

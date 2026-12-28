@@ -236,7 +236,7 @@ pub const RESISTANCE_TOLERANCE: f64 = 5e-7;
 /// grows.
 ///
 /// Measured on real generated worlds
-/// (`examples/flow_downstream_settlements`): the worst relative error in the
+/// (`cartalith-civ/examples/flow_downstream_settlements.rs`): the worst relative error in the
 /// whole grid lands on cells accumulating ~1.2 units (2.3e-4 at 512x512,
 /// 2.6e-3 at 1024x1024), while at and above the channel-initiation
 /// threshold `river_flow_thresh` -- the only regime any downstream consumer
