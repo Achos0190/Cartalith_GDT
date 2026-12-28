@@ -1,6 +1,6 @@
 //! **The tail drivers**: the two orders in which the surface processes run (S19 to S24), from the first erosion to the last
-//! change of the land. `generate_terrain_inner` runs the head (S1 to S18), calls the one `WorldParams::causal_tail` asks for,
-//! and packs the world (S25). Both call the same stages.
+//! change of the land. `generate_terrain` picks the one `WorldParams::causal_tail` asks for and hands it to `generate_terrain_inner`, which runs
+//! the head (S1 to S18), calls it, and packs the world (S25). Both call the same stages.
 //!
 //! A driver holds **where** a stage runs, a stage ([`crate::stages`]) holds what it does and whether the user asked for it.
 //! Neither knows the switch: it is read once, where the driver is chosen. So a driver is a straight list of stage calls: no stage sits under a condition but the named gate `carve_rivers`, and a

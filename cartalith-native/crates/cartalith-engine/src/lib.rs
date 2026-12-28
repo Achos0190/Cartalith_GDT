@@ -220,7 +220,7 @@ pub mod params;
 /// what it reads and writes. Private: nothing outside generation may run a stage on its own.
 mod stages;
 mod tails;
-use stages::{relief, substrate, surface, GenState, Here, OrogenRelief, Routing, Settled};
+use stages::{relief, substrate, surface, GenState, HandDown, Here, OrogenRelief, Routing, Settled};
 
 /// Per-kernel GPU-versus-CPU hashes and timings, run on each device to find
 /// which GPU kernel makes a seed's world differ between devices
@@ -2232,7 +2232,7 @@ pub struct WorldParams {
     ///
     /// **Off here** (the goldens' baseline), **on in every world of the app since SW-1** (2026-12-23, Ruling LC items 31, 38 and 41), saved
     /// ones included at their next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Read once, by
-    /// `generate_terrain_inner`; no stage may read it. The breach and the carve have a rule for each order and are told which by
+    /// [`generate_terrain`]; no stage may read it. The breach and the carve have a rule for each order and are told which by
     /// their driver (`stages::Causal`): in this one a river falls by its discharge and the distance, and the breach opens valleys
     /// that step over a corner (Ruling LC items 31 and 38).
     pub causal_tail: bool,
@@ -3635,7 +3635,8 @@ impl RockContext {
 /// doc comment for the exact JS functions this mirrors and what's
 /// deliberately not reproduced yet.
 pub fn generate_terrain(p: &WorldParams) -> WorldState {
-    generate_terrain_inner(p, false)
+    let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };
+    generate_terrain_inner(p, false, false, tail).0
 }
 
 /// **Ruling IH's measurement instrument**: the orogen belt weight `generate_terrain(p)` builds
@@ -3687,8 +3688,8 @@ pub fn belt_zone_map(p: &WorldParams) -> Option<Vec<u8>> {
 
 /// **What the causal belt's stage 3 wrote** (CB-2 and CB-3 of `MOUNTAIN_BELT_REALISM_STUDY.md` section 11, under
 /// `tect.belt_causal`): the instrument [`belt_envelope`] returns, so a harness or a test reads each input of the join
-/// rather than inferring it from the finished field. Never kept by generation: `generate_terrain_inner` reads only
-/// whether it exists (to skip the old remap site) and drops it as soon as the substrate returns.
+/// rather than inferring it from the finished field. A world does not keep it: S5 and S6 are its readers, and it goes with S6, but for the
+/// copy a head run asks for (`stages::HandDown`).
 #[derive(Debug, Clone)]
 pub struct BeltEnvelope {
     /// The envelope `E`, metres per cell (`belt::Belt::uplift` over its `t_scale`).
@@ -4536,7 +4537,18 @@ fn late_breach_cells(belt: &[f32], pin: f32, zone: Option<&[u8]>) -> Vec<u8> {
 /// `precarve_flow_skip_leaves_generation_bit_identical` passes `true`; it
 /// exists so that "the skip changes nothing" is a proof this crate can run
 /// rather than an argument in a comment.
-fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldState {
+///
+/// **The head by itself** (`REFACTOR_PLAN.md` T2-f, owner Ruling LF item 6). `tail` is what runs between the head and the end: [`generate_terrain`]
+/// passes the order the world asks for, a caller that is after the head alone one that does nothing. With `keep` the head also hands back
+/// what its stages use up and no world holds ([`HandDown`]), so that a zoom tile can get it by running the head of its world again and the save need
+/// not hold it. Without, as for every world, that is `None`, nothing is copied, and each value goes where its last reader ends. `keep` must never
+/// change the world: it copies, and takes nothing from the stage that reads it next.
+fn generate_terrain_inner(
+    p: &WorldParams,
+    force_precarve_flow: bool,
+    keep: bool,
+    tail: impl FnOnce(&WorldParams, &Settled<'_>, Option<Vec<u8>>, Option<Vec<bool>>, &mut GenState),
+) -> (WorldState, Option<HandDown>) {
     // **Engine init** -- see this module's "CPU worker threads" section
     // above. Must run before any `par_iter()` this function (or anything it
     // calls) reaches; a no-op after the first call this process.
@@ -4597,6 +4609,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // knows a plate's crust and its age but no bed.
     let mut sea = relief::arc_islands_sea(p, belt_env.as_ref(), &field);
     let resistance_field = relief::resistance(p, window, &base_raw, &age_field, &plate_id, &plates);
+    let kept_env = belt_env.as_ref().filter(|_| keep).cloned();
     let OrogenRelief { orogen_belt, belt_weight, cb7_rock, uplift_env } =
         relief::orogen_relief(p, oro, &stress, belt_rock.as_ref(), belt_env, &mut field);
     let held_curve = relief::frame_as_drawn(p, volc_count, &stress, &plate_id, &plates, belt_weight.as_deref(), belt_rock.is_some(), &mut sea, &mut field);
@@ -4610,6 +4623,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     let raw_land = relief::land_before_ceiling(p, &sea, volcano_trace.as_ref(), belt_weight.as_deref(), crater_relief.as_deref(), &field);
     let (world_top, early_sea) = relief::ceiling(p, &sea, &mut field);
     let sea_level = relief::settle_sea_level(p, &sea, early_sea, &field);
+    let kept_weight = belt_weight.as_ref().filter(|_| keep).cloned();
     let (mut land_at_remap, land_curve) =
         relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, belt_rock.is_some(), &volcanic_field, crater_relief, held_curve, &mut field);
     let (super_site, caldera_floors) = relief::old_volcano_kinds(
@@ -4627,6 +4641,15 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // The land the past meets: without the volcanoes younger than the ice (C-7).
     let young_ground =
         relief::ground_under_young(p, sea_level, early_sea, world_top, raw_land, land_curve, volcano_trace.as_ref(), super_site.as_ref(), &field);
+    // Before S14, which uses the cover up.
+    let hand_down = keep.then(|| HandDown {
+        belt_env: kept_env,
+        belt_weight: kept_weight,
+        cover: cover.clone(),
+        held_curve,
+        land_curve,
+        caldera_floors: caldera_floors.clone(),
+    });
 
     // S14 and S15: the rock under the settled relief.
     let (mut geology, volcanoes) = surface::geology_column(
@@ -4654,7 +4677,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     let flow_discharge =
         surface::precarve_discharge(p, Here(!p.carve_rivers || force_precarve_flow), sea_level, &routing, &rainfall, &field);
 
-    // S19 to S24: the surface processes, over one state, in the tail driver's order.
+    // S19 to S24: the surface processes, over one state, in the order of the tail driver the caller passed.
     let mut st = GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river: None, volcanoes };
     let settled = Settled {
         sea_level,
@@ -4672,7 +4695,6 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         young_ground: young_ground.as_ref(),
         base_raw: &base_raw,
     };
-    let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };
     tail(p, &settled, orogen_belt, land_at_remap, &mut st);
     // PR-04: record each active device's real allocation total *before* the
     // set is dropped, so Preferences ▸ Devices can show a measured number
@@ -4700,7 +4722,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         Some(r) => (Some(r.channels), Some(r.stream_order), Some(r.river_mask), Some(r.river_floor)),
         None => (None, None, None, None),
     };
-    WorldState {
+    let world = WorldState {
         sea_level,
         field: Arc::new(field),
         plate_id,
@@ -4728,7 +4750,8 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         volcanoes,
         volcanoes_aged: p.volc.age_weathering,
         sea_floor_settled: p.sea_floor_earth,
-    }
+    };
+    (world, hand_down)
 }
 
 /// **Ruling IJ's re-anchored climate base, in C** (owner, 2026-11-29; [`WorldParams::hypsometry_climate`]):
@@ -7028,8 +7051,8 @@ mod tests {
             let mut p = WorldParams::defaults(gw, gh, seed);
             p.world = world;
             p.carve_rivers = carve;
-            let skipped = generate_terrain_inner(&p, false);
-            let faithful = generate_terrain_inner(&p, true);
+            let skipped = generate_terrain_inner(&p, false, false, tails::tail_reference).0;
+            let faithful = generate_terrain_inner(&p, true, false, tails::tail_reference).0;
             let label = format!("{gw}x{gh} seed={seed} world={world} carve={carve}");
             assert_eq!(skipped.field, faithful.field, "field ({label})");
             assert_eq!(skipped.temperature, faithful.temperature, "temperature ({label})");

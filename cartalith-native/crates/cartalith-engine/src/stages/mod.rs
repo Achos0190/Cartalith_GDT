@@ -25,9 +25,10 @@ pub(crate) mod relief;
 pub(crate) mod substrate;
 pub(crate) mod surface;
 
-use crate::{world_sea_level, world_sea_level_without, Geology, RockContext, WorldParams};
+use crate::{world_sea_level, world_sea_level_without, BeltEnvelope, Geology, RockContext, WorldParams};
 use cartalith_climate::{ClimateParams, WeatherParams};
 use cartalith_hydrology::ChannelResult;
+use cartalith_terrain::hypsometry::{LandCurve, LandFit};
 
 /// **Placement**: whether the driver runs this process at this call, for the processes the reference's order runs at one
 /// place on some worlds and at another on the rest (the ice, the coastal pass, the first discharge). The stage prints its trace
@@ -170,6 +171,27 @@ pub(crate) struct YoungCones {
     pub(crate) rock: Vec<(usize, u8)>,
 }
 
+/// **What the head's stages use up and no world holds**, copied for a caller that runs the head again (`crate::generate_terrain_inner`'s `keep`; owner
+/// Ruling LF item 6): a zoom tile must take these from its parent and never fit or draw them anew. Each is as the stage named took it, with `None`
+/// or an empty list where that stage got none. Must never be filled for a world nobody asked it for: it holds more than ten whole fields.
+#[cfg_attr(not(test), expect(dead_code, reason = "the zoom tiles will read it (Ruling LF); until then only the test asks"))]
+#[derive(Debug)]
+pub(crate) struct HandDown {
+    /// S4k's record of the causal belt, as S6 took it, its beds still in it. `None` where no causal belt was drawn.
+    pub(crate) belt_env: Option<BeltEnvelope>,
+    /// S6's belt weight, as S12 took it ([`OrogenRelief::belt_weight`] says when there is none).
+    pub(crate) belt_weight: Option<Vec<f32>>,
+    /// S4l's cover, as S14 took it. Its depths are in it where a causal belt set them (S4k); elsewhere they are empty, and S14 sets them on its own copy,
+    /// on the ground as it stands there.
+    pub(crate) cover: Option<cartalith_terrain::geology::cover::Cover>,
+    /// S6b's land curve, as S12 took it: `None` where S6b did not run, `Some(LandFit::As(None))` where S12 has nothing to level.
+    pub(crate) held_curve: Option<LandFit>,
+    /// The curve S12 laid the land on, as K10 took it; `None` where it moved no cell.
+    pub(crate) land_curve: Option<LandCurve>,
+    /// S13's caldera floors under the sea ([`Settled::caldera_floors`]).
+    pub(crate) caldera_floors: Vec<(usize, f32)>,
+}
+
 /// The traced and carved rivers (S19g's product; `WorldState`'s four river fields).
 pub(crate) struct RiverNetwork {
     /// Receivers, channel cells and drawn intensity.
@@ -215,4 +237,92 @@ pub(crate) struct Settled<'a> {
     pub(crate) young_ground: Option<&'a YoungGround>,
     /// S4g's crust.
     pub(crate) base_raw: &'a [f32],
+}
+
+/// The head by itself (`crate::generate_terrain_inner` with `keep` and no tail) against the run that makes the world.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{generate_terrain, generate_terrain_inner, params, tails, tectonic_substrate, world_structure_derived};
+    use cartalith_terrain::WorldStructure;
+
+    /// Values by name, each as its `Debug` text: Rust writes a float in the shortest form that reads back as the same number, so equal text is equal bits.
+    macro_rules! named {
+        ($($x:ident),* $(,)?) => { vec![$((stringify!($x), format!("{:?}", $x))),*] };
+    }
+
+    /// What S1 to S18 hand the tail. Both structs are taken apart by name, so that a field added to one does not compile until it is looked at here; the
+    /// four of `Settled` left out are made from the parameters and the values beside them.
+    fn at_the_door(s: &Settled<'_>, orogen_belt: &Option<Vec<u8>>, land_at_remap: &Option<Vec<bool>>, st: &GenState) -> Vec<(&'static str, String)> {
+        let GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river: _, volcanoes } = st;
+        let Settled {
+            sea_level, world_top, rock: _, constructed, routing: _, climate_params: _, weather_params: _, uplift_field, causal_sea, volcanic_field,
+            super_site, caldera_floors, young_ground, base_raw,
+        } = s;
+        let young_ground = young_ground.map(|y| (&y.rows, &y.lift));
+        named![
+            field, resistance_field, geology, temperature, rainfall, flow_discharge, volcanoes, sea_level, world_top, constructed, uplift_field, causal_sea,
+            volcanic_field, super_site, caldera_floors, young_ground, base_raw, orogen_belt, land_at_remap,
+        ]
+    }
+
+    /// Protects what a zoom tile will build on (Ruling LF item 6): the head run again, with nothing after it, hands down the very land, rock, volcanoes, sea and climate
+    /// the world itself was made from, and the six kept values are what the stages that use them up were given. Three small worlds as the app makes them: a region with
+    /// its mountain belt, a planet, and a Classic region, the one of them whose land S12 levels; each has a young volcano and a caldera under the sea.
+    /// The kept values are held against S4 to S6b run by hand here, not against a second head run.
+    /// MUTATIONS, each a value taken for the copy before its last stage has read it: the belt's record before S6, its weight before S12, the cover before S14, the
+    /// floors before the tail; and the land curve kept as it was before S12; red.
+    #[test]
+    fn the_head_alone_hands_down_what_the_world_was_made_from() {
+        for (name, seed, width_km, gw, planet, belt) in
+            [("region", 6, 800.0, 128, false, true), ("planet", 6, 40_075.0, 160, true, true), ("Classic", 314_159, 800.0, 128, false, false)]
+        {
+            let mut p = params::with_call_args(params::defaults(), seed, width_km, gw, params::reference_grid_h(gw, planet));
+            (p.world, p.world_structure.enabled) = (planet, belt);
+
+            let (mut own, mut alone) = (Vec::new(), Vec::new());
+            let (world, none) = generate_terrain_inner(&p, false, false, |p, s, belt, land, st| {
+                own = at_the_door(s, &belt, &land, st);
+                tails::tail_causal(p, s, belt, land, st);
+            });
+            assert!(none.is_none(), "{name}: nothing is kept unasked");
+            // The run listened to is the one that makes the world: the app's order is the causal one.
+            let made = generate_terrain(&p);
+            assert!(world.field == made.field && world.flow_discharge == made.flow_discharge, "{name}: another run than the world's own");
+            let mut young = 0;
+            let (head, kept) = generate_terrain_inner(&p, false, true, |_, s, belt, land, st| {
+                alone = at_the_door(s, &belt, &land, st);
+                young = s.young_ground.map_or(0, |y| y.rows.len());
+            });
+            let kept = kept.expect("asked for");
+            for (a, b) in own.iter().zip(&alone) {
+                assert!(a == b, "{name}: {} differs at the tail's door", a.0);
+            }
+            // What no tail touches, in the finished world.
+            assert!(head.sea_level.to_bits() == world.sea_level.to_bits() && head.plate_id == world.plate_id && head.boundary_mask == world.boundary_mask, "{name}: sea or plates");
+            assert!(head.stress_field == world.stress_field && head.shear_field == world.shear_field && head.boundary_type == world.boundary_type, "{name}: stress");
+            assert!(head.age_field == world.age_field && head.crust_field == world.crust_field && head.impact_field == world.impact_field, "{name}: crust or craters");
+
+            // The kept values: S4 to S6b by hand.
+            let (plates, vel, volc_count) = world_structure_derived(&p);
+            let land = relief::continentality(&p);
+            let ws = land.as_deref().map(|continental_field| WorldStructure { ocean_depth: p.world_structure.ocean_depth, continental_field });
+            let mut s = tectonic_substrate(&p, plates, vel, ws, p.map_width_km, None, &mut Vec::new());
+            assert_eq!(format!("{:?}", kept.belt_env), format!("{:?}", s.belt_env), "{name}: the belt's record");
+            assert!(kept.cover == s.cover, "{name}: the cover");
+            let mut sea = relief::arc_islands_sea(&p, s.belt_env.as_ref(), &s.field);
+            let weight = relief::orogen_relief(&p, s.oro, &s.stress, s.belt_rock.as_ref(), s.belt_env, &mut s.field).belt_weight;
+            assert!(kept.belt_weight == weight, "{name}: the belt weight");
+            let curve = relief::frame_as_drawn(&p, volc_count, &s.stress, &s.plate_id, &s.plates, weight.as_deref(), s.belt_rock.is_some(), &mut sea, &mut s.field);
+            assert_eq!(format!("{:?}", kept.held_curve), format!("{curve:?}"), "{name}: the held curve");
+            // S12 lays the land on the held curve itself.
+            assert_eq!(format!("{:?}", Some(LandFit::As(kept.land_curve))), format!("{curve:?}"), "{name}: the land's curve");
+            let floors = own.iter().find(|v| v.0 == "caldera_floors").expect("named above");
+            assert_eq!(format!("{:?}", kept.caldera_floors), floors.1, "{name}: the caldera floors");
+
+            // Premises: each world has what it is here for, so no comparison above is of nothing with nothing.
+            assert!(young > 0 && !kept.caldera_floors.is_empty() && weight.is_some() && kept.cover.is_some(), "{name}: premise");
+            assert_eq!((kept.belt_env.is_some(), kept.land_curve.is_some()), (belt, !belt), "{name}: premise, belt and curve");
+        }
+    }
 }

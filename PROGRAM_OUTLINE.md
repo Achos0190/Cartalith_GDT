@@ -174,8 +174,9 @@ Only one thing may use `WorldGen` at a time; the rest of the threading is separa
 
 ## 3. The generation pipeline, stage by stage
 
-One Generate call is `cartalith_engine::generate_terrain_inner(p: &WorldParams, force_precarve_flow)` → `WorldState`.
-It is private; a public entry wraps it, and `force_precarve_flow` is a test flag. It is a port of the reference's
+One Generate call is `cartalith_engine::generate_terrain_inner(p: &WorldParams, force_precarve_flow, keep, tail)` → the `WorldState`, and with
+`keep` what the head's stages use up (`stages::HandDown`, for the zoom tiles to come; no caller asks yet).
+It is private; a public entry wraps it and passes the tail, and `force_precarve_flow` is a test flag. It is a port of the reference's
 `generate()`.
 
 **Progress.** `cartalith_engine::progress` defines ten stages, `PLANET` = 0 to `RESOURCES_SOILS` = 9, named in
@@ -339,7 +340,7 @@ zoomed tiles and exports read).
 
 `flow_discharge` is the closing refresh's (step 9), over the finished land; in the reference's order it is the last refresh's, before the late
 repairs. The public entry is
-`cartalith_engine::generate_terrain(p)`, which calls `generate_terrain_inner(p, false)`; it returns a world and cannot
+`cartalith_engine::generate_terrain(p)`, which calls `generate_terrain_inner` with the tail the world asks for; it returns a world and cannot
 fail, so "refuse and say why" lives in the shell (`engine_bridge.gd::generate`'s VRAM check) and in `WorldGen`
 (section 3.3, error contracts).
 
