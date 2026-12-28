@@ -1,0 +1,273 @@
+GATE_CHECK gate=export commit=5f6c6860e50c91436be94e9192b26d9bdbc0601c dirty=6
+GATE_CHECK run  cargo test --release -p cartalith-godot --lib export_digest -- --ignored --nocapture --test-threads 1
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:451:9
+    |
+451 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:218:21
+    |
+218 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+300 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `cartalith-vault` (lib) generated 1 warning
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1942:4
+     |
+1942 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2041:4
+     |
+2041 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:237:67
+    |
+237 |     apply_world_structure_sea_level, assign_plates, build_plates, compute_stress, compute_warp,
+    |                                                                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:3116:4
+     |
+3116 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:219:5
+    |
+216 | struct TraceRun {
+    |        -------- field in this struct
+...
+219 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: `cartalith-engine` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-engine` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:162:9
+    |
+162 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:396:9
+    |
+396 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8334:9
+     |
+8334 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:373:18
+    |
+373 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+warning: variable does not need to be mutable
+   --> crates\cartalith-godot\src\town_river_census.rs:302:17
+    |
+302 |             let mut moved: Vec<f64> = civ
+    |                 ----^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-godot\src\town_river_census.rs:2752:9
+     |
+2752 |     let mut pts = |eat: &mut dyn FnMut(u64), v: &[Vec2]| {
+     |         ----^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: method `dir` is never used
+   --> crates\cartalith-godot\src\asset_store.rs:184:12
+    |
+167 | impl LibraryStore {
+    | ----------------- method in this implementation
+...
+184 |     pub fn dir(&self) -> &Path {
+    |            ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `preview_patch` is never used
+    --> crates\cartalith-godot\src\paint_bridge.rs:1241:12
+     |
+ 482 | impl PaintEditor {
+     | ---------------- method in this implementation
+...
+1241 |     pub fn preview_patch(&self, gw: usize, gh: usize) -> Option<PreviewPatch> {
+     |            ^^^^^^^^^^^^^
+
+warning: function `is_new_world_rule` is never used
+    --> crates\cartalith-godot\src\params.rs:2642:8
+     |
+2642 | pub fn is_new_world_rule(key: &str) -> bool {
+     |        ^^^^^^^^^^^^^^^^^
+
+warning: function `grain_lattice` is never used
+    --> crates\cartalith-godot\src\render.rs:7223:15
+     |
+7223 | pub(crate) fn grain_lattice(f: f64, gs: GrainScale) -> (f64, f64) {
+     |               ^^^^^^^^^^^^^
+
+warning: function `land_grain` is never used
+    --> crates\cartalith-godot\src\render.rs:7368:15
+     |
+7368 | pub(crate) fn land_grain(a: &TerrainAppearance, x: f64, y: f64, gw: usize, grain: Option<GrainScale>) -> (f64, f64, f64) {
+     |               ^^^^^^^^^^
+
+warning: function `lake_color` is never used
+    --> crates\cartalith-godot\src\render.rs:9454:4
+     |
+9454 | fn lake_color(a: &TerrainAppearance, t: f64, n_low: f64, vig: f64) -> Rgb {
+     |    ^^^^^^^^^^
+
+warning: method `pixel` is never used
+     --> crates\cartalith-godot\src\render.rs:11448:12
+      |
+11373 | impl BakeFields {
+      | --------------- method in this implementation
+...
+11448 |     pub fn pixel(&self, ctx: &RenderCtx, gx: f64, gy: f64) -> (f64, f64, f64) {
+      |            ^^^^^
+
+warning: field `repainted` is never read
+     --> crates\cartalith-godot\src\render.rs:12471:9
+      |
+12470 | pub struct RiverPost {
+      |            --------- field in this struct
+12471 |     pub repainted: usize,
+      |         ^^^^^^^^^
+
+warning: function `add_tile_furrows` is never used
+     --> crates\cartalith-godot\src\render.rs:13903:8
+      |
+13903 | pub fn add_tile_furrows(ctx: &RenderCtx, data: &mut [f32], w: usize, h: usize, pad: usize, bounds: TileBounds) {
+      |        ^^^^^^^^^^^^^^^^
+
+warning: function `shore_depth_forced` is never used
+     --> crates\cartalith-godot\src\render.rs:15924:8
+      |
+15924 | pub fn shore_depth_forced(field: &[f32], class: &[u8], fill: &[f32], rain: &[f32], forced: Option<&[u8]>, gw: usize, gh: usize, s...
+      |        ^^^^^^^^^^^^^^^^^^
+
+warning: fields `gw` and `gh` are never read
+   --> crates\cartalith-godot\src\river_field.rs:599:5
+    |
+596 | pub struct PaintSource {
+    |            ----------- fields in this struct
+...
+599 |     gw: usize,
+    |     ^^
+600 |     gh: usize,
+    |     ^^
+
+warning: function `ref_fit_ppc` is never used
+    --> crates\cartalith-godot\src\river_stroke.rs:1339:8
+     |
+1339 | pub fn ref_fit_ppc(gw: usize, gh: usize) -> f32 {
+     |        ^^^^^^^^^^^
+
+warning: method `is_empty` is never used
+   --> crates\cartalith-godot\src\undo.rs:150:12
+    |
+132 | impl ColumnSnapshot {
+    | ------------------- method in this implementation
+...
+150 |     pub fn is_empty(&self) -> bool {
+    |            ^^^^^^^^
+
+warning: method `drawn_box` is never used
+    --> crates\cartalith-godot\src\urban_bridge.rs:1147:8
+     |
+1019 | impl WorldGen {
+     | ------------- method in this implementation
+...
+1147 |     fn drawn_box(&self, ctx: &urban_adapter::UrbanContext, rules: Option<&urban_adapter::Rules>) -> (f64, f64) {
+     |        ^^^^^^^^^
+
+warning: `cartalith-godot` (lib test) generated 16 warnings (run `cargo fix --lib -p cartalith-godot --tests` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.24s
+     Running unittests src\lib.rs (C:/cw/t8-target\release\deps\cartalith_godot-832d48ef7f2350a1.exe)
+
+running 1 test
+test export_digest::export_digest ... EXPORT banded_png_antique             1289964 bytes 46103e550c38f56c
+EXPORT banded_tiff_antique            1283402 bytes 193c38310c5fa7b6
+EXPORT banded_jpeg_antique             257678 bytes 9d6f5ec4581ed50e
+EXPORT banded_png_antique_p3          1287009 bytes 7451db32d8bfaf4d
+EXPORT banded_png_vibrant             1125627 bytes ad2ab70799292716
+EXPORT banded_png_satellite           1125878 bytes 37adae39a4bd2e1b
+EXPORT banded_png_antique_noriver     1284443 bytes fde6a22d6e3cacc8
+EXPORT banded_png_antique_stroke      1288812 bytes 75dabf464357777e
+EXPORT banded_png_vibrant_savedflag   1125480 bytes dce38c17e9ae660c
+EXPORT mono_png_antique               1290000 bytes aa14b4a76db93ce4
+EXPORT tiles/index.json                   430 bytes 0b83d0931dc0be7a
+EXPORT tiles/tile_0_0.png             1086004 bytes c73066438275ffcd
+EXPORT tiles/tile_0_1.png              206683 bytes 3f4b28812f8d6e69
+EXPORT session_png_overlay            3239884 bytes a93e76173ddc87a6
+EXPORT print_sheet_pdf                 259955 bytes 62143870209ebd84
+EXPORT digest-of-digests b068ddb301d8e8a7 over 15 artifacts
+EXPORT young/banded_png_antique             1309271 bytes f94f8b487720a5bd
+EXPORT young/banded_tiff_antique            1297394 bytes e49f9e6c65fc7f52
+EXPORT young/banded_jpeg_antique             254837 bytes 465630b9e599a57f
+EXPORT young/banded_png_antique_p3          1306605 bytes d0ab0b6cbb692562
+EXPORT young/banded_png_vibrant             1121081 bytes 32c5bf71ae97c4ca
+EXPORT young/banded_png_satellite           1084104 bytes e970c48bdc987547
+EXPORT young/banded_png_antique_noriver     1304123 bytes 28810c1067f61edd
+EXPORT young/banded_png_antique_stroke      1308114 bytes e00c805913a82894
+EXPORT young/banded_png_vibrant_savedflag   1122972 bytes bbe1d4460f8a76b4
+EXPORT young/mono_png_antique               1309314 bytes 34568d70a99251ad
+EXPORT young/tiles/index.json                   425 bytes 4ff0ddb810b002f3
+EXPORT young/tiles/tile_0_0.png             1106382 bytes c244d7a527a18949
+EXPORT young/tiles/tile_0_1.png              204606 bytes 951dea6787956e83
+EXPORT young/session_png_overlay            3230055 bytes 3703e402c353b063
+EXPORT young/print_sheet_pdf                 257109 bytes bea73426302bc5ab
+EXPORT digest-of-digests aff8e4ee53fe0682 over 15 artifacts (young volcano world)
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 6.76s
+

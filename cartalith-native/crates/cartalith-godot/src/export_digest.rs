@@ -8,6 +8,9 @@
 //!   PNG, under the antique look (which draws a plate frame: Ruling LA (a)), vector rivers on;
 //! - the same PNG under the vibrant look (no frame), and the antique PNG with the vector river left out (the
 //!   premise that the river reaches pixels: its digest must differ);
+//! - the same PNG under the satellite look (the volcano colours, the only look that tints an acid crater lake); the
+//!   antique PNG with the river stroked, as a grid past the painted field's budget exports; the vibrant PNG with a
+//!   loaded save's river flag and no network;
 //! - the monolithic path `export_raster_png` takes: `render::bake_and_finish`, the frame's `pad_image`, then
 //!   `encode_picture_png`;
 //! - `export_raster::write_tiles` (the tiled layout) on that raster, **wide enough for two tiles**, every tile PNG
@@ -16,31 +19,27 @@
 //! - `print_sheet::build` over the banded JPEG: the PDF.
 //!
 //! **What it is built from:** two generated worlds, [`gate_world`](crate::gate_world::gate_world) and, for the young
-//! cones, their lava and a crater lake, [`volcano_world`](crate::gate_world::volcano_world); each artifact above is
-//! recorded for both, under its own digest-of-digests (the second world's lines are prefixed `young/`). Each with a
-//! hand-built [`RiverGeometry`] (one drawn run across it) so the river path of `with_export_rivers` and
-//! `river_stroke::rasterize_with_at` is read, which is the seam T3-0 cuts. The hand-built run is not a traced
-//! network; it only has to be geometry the rasterizer draws, as `export_session`'s own tests build theirs.
+//! cones, their lava and a crater lake under the acid tint,
+//! [`volcano_world`](crate::gate_world::volcano_world); each artifact above is recorded for both, under its own
+//! digest-of-digests (the second world's lines are prefixed `young/`).
 //!
-//! **Water, volcanoes and the look's facts are the live export's** (P-2, L-08): the lakes are classified with Ruling
-//! CC's floor, the maar lakes it keeps and Ruling ET's water balance, the shore is contoured by the same rule, the
-//! volcano colours and lava are attached, and the appearance carries what `WorldGen::appearance_rebased` copies from
-//! the world (`of_world`). Before P-2 the bare flood was used and no volcano was attached.
+//! **Drawn as the app exports them** (`export_raster.rs::export_render_with`, `gate_world`'s set-up functions): the
+//! session's NPR block (multi-sun on) in place of the look's own, the lakes of `water_bodies_at`, the smooth shore,
+//! the valley-shaded height, the volcano colours and lava, the river inputs decided by `export_river_inputs` (painted
+//! under every shipped look), and no save flag or river ink for a generated world.
 //!
-//! **Limits, stated:** no delta fans, no painted-river source and no shaded valley field (they come from `WorldGen`,
-//! which a `cargo test` cannot build); no asset pack. `index.json` embeds `cartalith_engine::APP_VERSION`, so a
-//! version bump of the engine crate moves the manifest digest (and nothing else): that is the manifest changing, not
-//! a regression.
-//!
-//! **Must never:** assert a number (the record is the gate's: G0-k keeps it), run under a parallel suite (it is
-//! `#[ignore]`d and prints), or read the clock or the machine. Run alone, release:
-//! `cargo test --release -p cartalith-godot --lib export_digest -- --ignored --nocapture --test-threads 1`.
+//! **Limits, stated.** The river is hand-built, not a traced network (`river_draws` is a `WorldGen` method), so the
+//! network's own construction is not gated here. No delta fans, asset pack, forced lake, paint or whole planet, and
+//! not the valley re-cut (no shipped look runs it). The lines that compose the context are a copy of `export_render_with`'s, not a call. `index.json`
+//! embeds `cartalith_engine::APP_VERSION`, so a version bump of the engine crate moves the manifest digest (and
+//! nothing else): that is the manifest changing, not a regression.
 
+use crate::export_raster::{ExportRiverSource, export_river_inputs};
 use crate::export_stream::{StreamFormat, export_banded};
-use crate::gate_world::{GATE_GH, GATE_GW, GATE_KM, GateWorld, fnv, gate_world, non_uniform, volcano_world, young_cone};
+use crate::gate_world::{GATE_GH, GATE_GW, GATE_KM, GateWorld, drawn_water, fnv, gate_world, hand_river, lake_balance, non_uniform, paint_source, session_look, valley_shade, volcano_world, young_cone};
 use crate::lod_worker::{LithoSource, SnapshotInputs};
-use crate::render::{self, BakeFields, ColorSpace, ExportBandPlan, ExportRivers, QualityTier, RenderCtx, TerrainAppearance};
-use crate::river_stroke::{DrawnRun, RiverGeometry};
+use crate::render::{self, BakeFields, ColorSpace, ExportBandPlan, ExportRivers, RenderCtx, TerrainAppearance};
+use crate::river_stroke::RiverGeometry;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -94,92 +93,88 @@ impl Record {
     }
 }
 
-/// What the live export's appearance carries from the world, on top of its look (`WorldGen::appearance_rebased`): the
-/// summit scale, the lava's course, the settled sea floor and the two lake switches. The export session classifies its
-/// water from the last two, so without them it would not draw the screen's lakes.
-fn of_world(mut a: TerrainAppearance, w: &GateWorld) -> TerrainAppearance {
-    a.npr.peak_m = w.p.peak_m;
-    a.npr.lava_course = w.p.volc.lava_course;
-    a.npr.sea_floor = w.ws.sea_floor_settled;
-    a.lake_balance = w.p.lake_balance;
-    a.lake_inflow_fill = w.p.lake_inflow_fill;
-    a
-}
-
-/// The antique look `export_session`'s own tests render under: it draws the plate frame (Ruling LA (a)), so the
-/// export's margin path is read; the grade, hachure and SDF-river settings are those fixture's (labelled
-/// judgement there, copied so the same code paths are reached).
+/// The antique look as a session exports it, plus four user edits (the grade by field, hachure, SDF rivers) that
+/// `export_session`'s own tests render under: it draws the plate frame (Ruling LA (a)), so the margin path is read.
+/// The edits' values are that fixture's (a labelled judgement there, copied so the same code paths are reached).
 fn antique(w: &GateWorld) -> TerrainAppearance {
-    let mut a = TerrainAppearance::default().with_look(render::LOOK_ANTIQUE);
+    let mut a = session_look(&w.p, &w.ws, render::LOOK_ANTIQUE);
     a.grade_field_elevation = 0.5;
     a.grade_field_moisture = 0.3;
     a.npr.hachure = 0.6;
     a.sdf_rivers = 0.8;
-    of_world(a, w)
+    a
 }
 
-/// The session's boot look, as `lod_tile_bench` builds it (`Quality` tier, vibrant): no plate frame.
+/// The session's boot look: no plate frame.
 fn vibrant(w: &GateWorld) -> TerrainAppearance {
-    of_world(TerrainAppearance::for_tier(QualityTier::Quality).with_look(render::LOOK_VIBRANT), w)
+    session_look(&w.p, &w.ws, render::LOOK_VIBRANT)
 }
 
-/// The lake switches as the live export reads them (`WorldGen::drawn_water_bodies`): the world's own.
-fn balance(w: &GateWorld) -> Option<render::LakeBalanceInputs<'_>> {
-    render::LakeBalanceInputs::when(w.p.lake_balance, w.p.lake_inflow_fill, Some(&w.ws.flow_discharge), &w.ws.temperature)
+/// The satellite look: the one with the volcano colours on, so the one that tints an acid crater lake.
+fn satellite(w: &GateWorld) -> TerrainAppearance {
+    session_look(&w.p, &w.ws, render::LOOK_SATELLITE)
 }
 
-/// The world's water as the live export draws it (`drawn_water_bodies`, with no forced lake): flood, floor, the maar
-/// lakes of the volcano table kept, and the water balance.
-fn water(w: &GateWorld) -> cartalith_civ::WaterBodies {
-    let ws = &w.ws;
-    render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, GATE_GW, GATE_GH, ws.sea_level, false, None, ws.volcanoes.as_deref().map(|v| v.as_slice()), balance(w))
-}
-
-/// A hand-built drawn river across the gate world (grid coordinates): 61 points on a gentle S, 2.5 cells wide,
-/// one blue, ranked as the third order. **Not a traced network** (see the module doc); the numbers are fixture
-/// shape, a labelled judgement, chosen so the stroke crosses land and reaches pixels at the export's width.
+/// The river every artifact draws: a gentle S across the gate grid, so that it crosses land and reaches pixels at the
+/// export's width (the numbers are fixture shape, a labelled judgement).
 fn river() -> RiverGeometry {
-    let n = 61;
-    let pts: Vec<(f32, f32)> = (0..n)
-        .map(|k| {
-            let t = k as f32 / (n - 1) as f32;
-            (20.0 + 340.0 * t, 120.0 + 40.0 * (t * 6.0).sin() + 20.0 * t)
-        })
-        .collect();
-    RiverGeometry {
-        runs: vec![DrawnRun {
-            pts,
-            widths: vec![2.5; n],
-            colors: vec![[0.2, 0.4, 0.9, 1.0]; n],
-            orders: vec![3; n],
-            discharge: vec![10.0; n],
-            pieces: vec![(0, n)],
-            reach: Vec::new(),
-            ranks: Vec::new(),
-            own_order: 3,
-            turbidity: Vec::new(),
-            detail: Vec::new(),
-        }],
+    hand_river(|t| (20.0 + 340.0 * t, 120.0 + 40.0 * (t * 6.0).sin() + 20.0 * t))
+}
+
+/// How one artifact's rivers are drawn.
+#[derive(Clone, Copy, PartialEq)]
+enum Rivers {
+    /// The export of a generated world: the network, painted by the screen's law under a look that paints.
+    Painted,
+    /// The network stroked, as a grid past the painted field's budget exports (`river_field::painted`).
+    Stroked,
+    /// A loaded save: its river flag tinted, no network.
+    SavedFlag,
+    /// The export's `rivers` option off.
+    Off,
+}
+
+/// The gate's stand-in for `WorldGen` as an export's river source: the hand-built network, no delta fans, and the
+/// painted source of the look asked for.
+struct GateRivers(Arc<RiverGeometry>);
+
+impl ExportRiverSource for GateRivers {
+    /// The hand-built network.
+    fn network(&self) -> Option<Arc<RiverGeometry>> {
+        Some(Arc::clone(&self.0))
+    }
+    /// None: delta fans are built by `WorldGen`.
+    fn fans_under(&self, _a: &TerrainAppearance) -> Option<Arc<RiverGeometry>> {
+        None
+    }
+    /// [`paint_source`] under `a`.
+    fn paint_under(&self, a: &TerrainAppearance) -> Option<Arc<crate::river_field::PaintSource>> {
+        paint_source(&self.0, a, GATE_GW, GATE_GH)
     }
 }
 
 /// `WorldGen::export_render_with`'s context for `w` under `appearance`, handed to `run` with the bake prologue and
-/// the rivers (`geom`, rasterized through `export_raster::with_export_rivers` as every export does). The call
-/// order is `export_session`'s test `direct_fans`, which transcribes the live one.
-fn with_ctx<T>(w: &GateWorld, appearance: TerrainAppearance, geom: Option<&RiverGeometry>, run: impl FnOnce(&RenderCtx<'_>, &BakeFields, ExportRivers<'_>) -> T) -> T {
+/// the rivers. The composition is a copy of that method's, in its order.
+fn with_ctx<T>(w: &GateWorld, appearance: TerrainAppearance, rivers: Rivers, run: impl FnOnce(&RenderCtx<'_>, &BakeFields, ExportRivers<'_>) -> T) -> T {
     let ws = &w.ws;
     let sea = ws.sea_level;
-    let lith = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea);
-    let volcanoes = ws.volcanoes.as_deref().map(|v| v.as_slice());
-    let wb = water(w);
+    let geom = Arc::new(river());
+    let wb = drawn_water(&w.p, ws);
     let lakes = &wb.classification;
+    let shade = valley_shade(&w.p, ws, lakes, &geom, &appearance);
+    let render_field: &[f32] = shade.as_deref().unwrap_or(&ws.field);
+    let lith = cartalith_civ::build_lithology(render_field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea);
     let shore = if appearance.smooth_shores {
-        render::shore_field_forced_with(&ws.field, lakes, &wb.fill_level, &ws.rainfall, render::lakes_rain_gated(balance(w)), None, GATE_GW, GATE_GH, sea, false)
+        render::shore_field_forced_with(&ws.field, lakes, &wb.fill_level, &ws.rainfall, render::lakes_rain_gated(lake_balance(&w.p, ws)), None, GATE_GW, GATE_GH, sea, false)
     } else {
         Vec::new()
     };
+    let inputs = export_river_inputs(&GateRivers(Arc::clone(&geom)), &appearance, matches!(rivers, Rivers::Painted | Rivers::Stroked));
+    let paint = if rivers == Rivers::Stroked { None } else { inputs.paint };
+    let flag = if rivers == Rivers::SavedFlag { ws.river_mask.as_deref() } else { None };
+    let volcanoes = ws.volcanoes.as_deref().map(|v| v.as_slice());
     let volcano_index = volcanoes.filter(|_| appearance.reads_volcanoes()).map(|v| render::volcano_index_for(v, &ws.field, GATE_GW, GATE_GH, sea, Some(GATE_KM), &appearance, None));
-    let mut ctx = RenderCtx::with_appearance(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), GATE_GW, GATE_GH, sea, false, w.p.climate.lat_n, w.p.climate.lat_s, appearance);
+    let mut ctx = RenderCtx::with_appearance(render_field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), GATE_GW, GATE_GH, sea, false, w.p.climate.lat_n, w.p.climate.lat_s, appearance).with_water_height(&ws.field);
     ctx = ctx.with_lithology(&lith);
     if let Some(vi) = volcano_index.as_ref() {
         ctx = ctx.with_volcanoes(vi);
@@ -187,13 +182,16 @@ fn with_ctx<T>(w: &GateWorld, appearance: TerrainAppearance, geom: Option<&River
     ctx = ctx.with_lakes(lakes).with_water_detail(&wb.fill_level, &wb.playa);
     ctx = ctx.with_map_scale_forced(GATE_KM, None, volcanoes);
     let bf = BakeFields::new(&ctx).with_shore_field(&ctx, shore);
-    crate::export_raster::with_export_rivers(geom, None, None, ws.river_mask.as_deref(), |r| run(&ctx, &bf, r))
+    crate::export_raster::with_export_rivers(inputs.geom.as_deref(), None, paint.as_deref(), flag, |r| run(&ctx, &bf, r))
 }
 
-/// The overlay session's snapshot inputs for `w` under `appearance`, the fields `lod_tile_bench` attaches plus the
-/// river flag, so the session draws what `export_banded` draws.
+/// The overlay session's snapshot inputs for `w` under `appearance`, as `export_snapshot_inputs` leaves them for a
+/// generated world: the shaded height under this look, no river ink, and the painted source under this look.
 fn snapshot_inputs(w: &GateWorld, appearance: TerrainAppearance) -> SnapshotInputs {
     let ws = &w.ws;
+    let geom = Arc::new(river());
+    let shade = valley_shade(&w.p, ws, &drawn_water(&w.p, ws).classification, &geom, &appearance).map(Arc::new);
+    let river_paint = export_river_inputs(&GateRivers(geom), &appearance, true).paint;
     SnapshotInputs {
         key: "gate".into(),
         gw: GATE_GW,
@@ -205,14 +203,14 @@ fn snapshot_inputs(w: &GateWorld, appearance: TerrainAppearance) -> SnapshotInpu
         map_width_km: GATE_KM,
         seed: w.p.tect.seed,
         field: ws.field.clone(),
-        shade: None,
+        shade,
         temperature: ws.temperature.clone(),
         rainfall: ws.rainfall.clone(),
         flow: Some(ws.flow_discharge.clone()),
         litho: Some(LithoSource::of(ws)),
         appearance,
         color_space: ColorSpace::Srgb,
-        ink: ws.river_mask.clone(),
+        ink: None,
         splat: None,
         ground_biomes: Vec::new(),
         ground_terrains: Vec::new(),
@@ -228,7 +226,7 @@ fn snapshot_inputs(w: &GateWorld, appearance: TerrainAppearance) -> SnapshotInpu
         gravity: w.p.planet.g,
         rivers: None,
         river_fans: None,
-        river_paint: None,
+        river_paint,
         forced_lakes: None,
         rock_detail: None,
         colour_paint: None,
@@ -241,10 +239,10 @@ fn scratch() -> PathBuf {
 }
 
 /// Writes one banded export of `w` as `format` in `space` under `appearance`, and returns the file's bytes.
-fn banded(w: &GateWorld, appearance: TerrainAppearance, geom: Option<&RiverGeometry>, format: StreamFormat, space: ColorSpace, path: &Path) -> Vec<u8> {
+fn banded(w: &GateWorld, appearance: TerrainAppearance, rivers: Rivers, format: StreamFormat, space: ColorSpace, path: &Path) -> Vec<u8> {
     let (pw, ph) = render::bake_dims(EXPORT_W, GATE_GW, GATE_GH);
     let plan = ExportBandPlan::with_rows(&appearance, pw, ph, BAND_ROWS);
-    with_ctx(w, appearance, geom, |ctx, bf, rivers| export_banded(ctx, bf, rivers, &plan, format, space, path)).expect("export_banded");
+    with_ctx(w, appearance, rivers, |ctx, bf, rivers| export_banded(ctx, bf, rivers, &plan, format, space, path)).expect("export_banded");
     std::fs::read(path).expect("read the export")
 }
 
@@ -263,9 +261,9 @@ fn dir_files(dir: &Path) -> Vec<(String, Vec<u8>)> {
 }
 
 /// The monolithic export's pixels (`export_raster_png`'s bake) of `w` under `appearance`, `EXPORT_W` wide.
-fn picture(w: &GateWorld, appearance: TerrainAppearance, geom: Option<&RiverGeometry>) -> Vec<u8> {
+fn picture(w: &GateWorld, appearance: TerrainAppearance, rivers: Rivers) -> Vec<u8> {
     let (pw, ph) = render::bake_dims(EXPORT_W, GATE_GW, GATE_GH);
-    let raster = with_ctx(w, appearance, geom, |ctx, bf, rivers| {
+    let raster = with_ctx(w, appearance, rivers, |ctx, bf, rivers| {
         let inf = render::build_grade_influence(ctx, pw, ph);
         render::bake_and_finish(ctx, bf, rivers, pw, ph, &inf, ColorSpace::Srgb)
     });
@@ -273,20 +271,21 @@ fn picture(w: &GateWorld, appearance: TerrainAppearance, geom: Option<&RiverGeom
     raster
 }
 
-/// Protects: that the second world still holds what it is in the gate for. A young stratovolcano or shield, a lake
-/// standing in a volcano's crater, and lava that reaches the picture: without any one of them its digest would gate
+/// Protects: that the second world still holds what it is in the gate for. A young stratovolcano or shield, a crater
+/// lake that takes the acid tint, and lava that reaches the picture: without any one of them its digest would gate
 /// nothing the first world does not.
 fn volcano_premises(w: &GateWorld) {
     assert!(young_cone(w).is_some(), "no young stratovolcano or shield: the world no longer covers the young cones");
-    let water = water(w);
-    let crater_lake = w.ws.volcanoes.as_deref().expect("a volcano table").iter().any(|e| {
-        let Some((_, rim)) = cartalith_terrain::volcano_attr::zones(e) else { return false };
-        (0..GATE_GW * GATE_GH).any(|i| water.classification[i] == 2 && cartalith_jsmath::js_hypot((i % GATE_GW) as f64 - e.cx, (i / GATE_GW) as f64 - e.cy) <= e.r * rim)
+    let lakes = drawn_water(&w.p, &w.ws).classification;
+    let tinted = with_ctx(w, satellite(w), Rivers::Off, |ctx, _, _| {
+        // A third of a cell a pixel: about the export's own density (`EXPORT_W` over `GATE_GW`).
+        let base = (100.0, 130.0, 160.0);
+        (0..GATE_GW * GATE_GH).any(|i| lakes[i] == 2 && ctx.crater_lake_tint(base, (i % GATE_GW) as f64, (i / GATE_GW) as f64, 1.0 / 3.0) != base)
     });
-    assert!(crater_lake, "no lake inside a volcano's crater rim");
+    assert!(tinted, "no lake takes the acid crater tint");
     let mut dry = vibrant(w);
     dry.lava_style = 0.0;
-    assert_ne!(picture(w, vibrant(w), None), picture(w, dry, None), "no lava reaches a pixel");
+    assert_ne!(picture(w, vibrant(w), Rivers::Off), picture(w, dry, Rivers::Off), "no lava reaches a pixel");
 }
 
 /// Writes every artifact of the module doc for `w` into `dir` and returns their record. Asserts only that each is a
@@ -295,25 +294,32 @@ fn volcano_premises(w: &GateWorld) {
 fn record(w: &GateWorld, prefix: &'static str, dir: &Path) -> Record {
     std::fs::create_dir_all(dir).expect("scratch folder");
     let mut rec = Record { prefix, ..Record::default() };
-    let geom = river();
+    // Valley shading is on in what follows: the shaded height exists and is not the world's own.
+    let shaded = valley_shade(&w.p, &w.ws, &drawn_water(&w.p, &w.ws).classification, &river(), &vibrant(w));
+    assert!(shaded.is_some_and(|v| v != *w.ws.field), "the valley shading changes nothing, so it is unread");
 
-    // The banded export, antique look (frame), vector river on, in every format and in Display P3.
-    let png = banded(w, antique(w), Some(&geom), StreamFormat::Png, ColorSpace::Srgb, &dir.join("a.png"));
+    // The banded export, antique look (frame), river painted, in every format and in Display P3.
+    let png = banded(w, antique(w), Rivers::Painted, StreamFormat::Png, ColorSpace::Srgb, &dir.join("a.png"));
     rec.add("banded_png_antique", &png);
-    rec.add("banded_tiff_antique", &banded(w, antique(w), Some(&geom), StreamFormat::BigTiff, ColorSpace::Srgb, &dir.join("a.tif")));
-    let jpeg = banded(w, antique(w), Some(&geom), StreamFormat::JPEG, ColorSpace::Srgb, &dir.join("a.jpg"));
+    rec.add("banded_tiff_antique", &banded(w, antique(w), Rivers::Painted, StreamFormat::BigTiff, ColorSpace::Srgb, &dir.join("a.tif")));
+    let jpeg = banded(w, antique(w), Rivers::Painted, StreamFormat::JPEG, ColorSpace::Srgb, &dir.join("a.jpg"));
     rec.add("banded_jpeg_antique", &jpeg);
-    rec.add("banded_png_antique_p3", &banded(w, antique(w), Some(&geom), StreamFormat::Png, ColorSpace::DisplayP3, &dir.join("p3.png")));
-    // A look with no frame, and the antique look with no vector river: the second is the premise that the
-    // river is read at all (a digest that did not move when the river went could not gate `with_export_rivers`).
-    rec.add("banded_png_vibrant", &banded(w, vibrant(w), Some(&geom), StreamFormat::Png, ColorSpace::Srgb, &dir.join("v.png")));
-    rec.add("banded_png_antique_noriver", &banded(w, antique(w), None, StreamFormat::Png, ColorSpace::Srgb, &dir.join("n.png")));
+    rec.add("banded_png_antique_p3", &banded(w, antique(w), Rivers::Painted, StreamFormat::Png, ColorSpace::DisplayP3, &dir.join("p3.png")));
+    // A look with no frame; the satellite look; and three other river states: none (the premise that the river is
+    // read at all), stroked, and a loaded save's flag.
+    rec.add("banded_png_vibrant", &banded(w, vibrant(w), Rivers::Painted, StreamFormat::Png, ColorSpace::Srgb, &dir.join("v.png")));
+    rec.add("banded_png_satellite", &banded(w, satellite(w), Rivers::Painted, StreamFormat::Png, ColorSpace::Srgb, &dir.join("s.png")));
+    rec.add("banded_png_antique_noriver", &banded(w, antique(w), Rivers::Off, StreamFormat::Png, ColorSpace::Srgb, &dir.join("n.png")));
+    rec.add("banded_png_antique_stroke", &banded(w, antique(w), Rivers::Stroked, StreamFormat::Png, ColorSpace::Srgb, &dir.join("k.png")));
+    rec.add("banded_png_vibrant_savedflag", &banded(w, vibrant(w), Rivers::SavedFlag, StreamFormat::Png, ColorSpace::Srgb, &dir.join("f.png")));
     assert_ne!(rec.digest_of("banded_png_antique"), rec.digest_of("banded_png_antique_noriver"), "the hand-built river reaches no pixel, so the river seam is unread");
+    assert_ne!(rec.digest_of("banded_png_antique"), rec.digest_of("banded_png_antique_stroke"), "the painted and the stroked river are one picture, so the painted one is unread");
+    assert_ne!(picture(w, vibrant(w), Rivers::SavedFlag), picture(w, vibrant(w), Rivers::Off), "a loaded save's river flag reaches no pixel");
 
     // The monolithic path: `export_raster_png`'s bake, frame pad and PNG encode.
     let a = antique(w);
     let (pw, ph) = render::bake_dims(EXPORT_W, GATE_GW, GATE_GH);
-    let raster = picture(w, a.clone(), Some(&geom));
+    let raster = picture(w, a.clone(), Rivers::Painted);
     let frame = render::PlateFrame::for_export(&a, GATE_GW, GATE_GH, pw, ph, ColorSpace::Srgb).expect("the antique look draws a plate frame");
     let margin = frame.margin();
     let (iw, ih) = frame.size();

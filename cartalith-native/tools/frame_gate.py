@@ -36,8 +36,10 @@ WHAT IT MUST NEVER DO
     * Write anywhere except `--report`, `--diff-out` and (`mkmask`) `--out`.
 
     `--rust-step` (P-3): the step changes Rust, so REF is the parent's run and RUN the step's, and each cell's two result files
-    (`logs/<probe>_<form>[_<tag>].json`, `run_probe.py`) must name the library they loaded, with DIFFERENT `dll_sha256`.  Two
-    runs of one library would agree whatever the step did.
+    (`logs/<probe>_<form>[_<tag>].json`, `run_probe.py`) must name the library they loaded, with DIFFERENT `dll_sha256`, and
+    the same one before and after that run.  The same hash is red: the two runs loaded one build and would agree whatever
+    the step did.  A different hash proves nothing by itself (identical source relinks to another hash): that a run's
+    library is of its source is `run_probe.py`'s check, which refuses one older than the source and records the commit.
 
 USAGE
     python -I tools/frame_gate.py --ref REF --run RUN [--masks DIR] [--probe P ...] [--form F ...] [--rust-step]
@@ -382,11 +384,14 @@ def compare_dirs(probe, form, rd, nd, rl, nl, maskdir, diff_out=None, check_logs
 
 
 def dll_hash(root, probe, form, tag):
-    """The `dll_sha256` `run_probe.py` recorded for one run, or None: no result file, or one from before it recorded it."""
+    """The `dll_sha256` `run_probe.py` recorded for one run, or None: no result file, one from before it recorded it, or a
+    run during which the library changed (its hash then names no run)."""
     try:
-        return json.loads((root / "logs" / f"{probe}_{form}{tag}.json").read_text(encoding="utf-8")).get("dll_sha256")
+        r = json.loads((root / "logs" / f"{probe}_{form}{tag}.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+    before = r.get("dll_sha256")
+    return before if r.get("dll_sha256_after", before) == before else None
 
 
 def rust_step_fails(ref_root, ref_tag, run_root, run_tag, probe, form):

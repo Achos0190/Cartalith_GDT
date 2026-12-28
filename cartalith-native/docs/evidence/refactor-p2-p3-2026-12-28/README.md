@@ -56,3 +56,60 @@ On the final code of both commits together:
 
 **Not run:** the full suite, GT-par, GT-gold, GT-coast, GT-switch, GT-world, GT-base, GT-frame on real GUI cells (only
 its selftest and one headless probe's hashes), GT-bench GPU, GT-time.
+
+## After the independent check (2026-12-28)
+
+The check (`../refactor-p2-p3-verify-2026-12-28/`) failed three points. Each was read at the symbol and holds. Where
+the text above says otherwise (values, the 97 cases, "different hashes"), this section replaces it. Logs: `check/`.
+
+| Gate | Before (`4937e04fc`) | Now |
+|---|---|---|
+| GT-export, gate world | `b3f946c6e31d7eb8`, 12 artifacts | **`b068ddb301d8e8a7`**, 15 (two runs, equal) |
+| GT-export, young world | `7ce07033861fa30c`, seed 71077345 | **`aff8e4ee53fe0682`**, seed 1, 15 (two runs, equal) |
+| GT-info, gate world | `6a1dcb2133c099f2` | unchanged (two runs) |
+| GT-info, young world | `f98fd61616075ed9` | **`48d99273bbd7034f`**: the seed changed, nothing else (two runs) |
+| GT-lod | `2d44bfec8c8e10c4` | **`63f56503fe5b8124`** (three processes, equal) |
+
+Only test files and tools changed; no product code.
+
+**1. What the export gate now draws** (`gate_world.rs`, "The live export's and tiles' set-up"): the session's NPR block
+(multi-sun on), no save flag and no river ink for a generated world, the painted river (`river_field::PaintSource`,
+chosen by the live `export_river_inputs`), the valley-shaded height, lakes by `water_bodies_at`, a satellite picture.
+Kept as cases: a stroked river (a grid past the painted field's budget) and a loaded save's flag. The young world's seed
+is 1, because 71077345 had only maar lakes, which take no acid tint; the test asserts a lake cell that does.
+
+`export_render_with` and `appearance_rebased` are `WorldGen` methods, which a test cannot call, so their composition is
+**copied**. One shared set-up function is a product change, left to T3-0, which cuts there.
+
+| One-line change (`tools/export_mutants.py`, `check/export_mutants.txt`) | GT-export |
+|---|---|
+| lava opacity; acid tint; lake colour; lake area floor; painted river; valley fill; multi-sun; coast edge | each moves both digests |
+| the valley **re-cut** along a drawn line | unchanged, and no export can move it: it runs only under a look that strokes (`recut = !rivers_as_water`), which no shipped look does. `valley_shade`'s own tests (GT-par) hold it |
+
+**GT-info** has none of the three gaps: its tiles are data views that read `field` (never the shaded height) and draw no
+river and no relief light. **GT-lod** had all three and now draws them (`lod_tile_bench.rs`); its times no longer
+compare with older ones.
+
+Still not gated here: the traced river network and delta fans (`WorldGen`), asset packs, forced lakes, cell and colour
+paint, a whole planet in the export digest.
+
+**2. `gate_check.py`.** `run GATE RECORD LOG` runs the gate's command and checks the log: one command. New reds: a
+binary that died without a summary; a bench log that is not the record's world (GT-time needs `world40k`); another
+gate's log for `layer` and `trace`; a log older than a `.rs`, `.wgsl` or manifest. Entries: `gold` (as `par`), `deny`,
+`android`, each run here or by the self-test; no entry, with the reason printed: `lint`, `func`, `has`, `frame`.
+GT-save's app route still needs a window and is run by hand. `--selftest` 167 of 167; six mutants red
+(`check/gate_check_mutants.txt`); the check's own cases re-run (`check/gatecheck_cases_after.txt`: its `layer` record
+is now refused, being no layering log, and R0's time log fails GT-time, naming no world).
+
+**3. The library.** `run_probe.py` hashes it once the lock is held and again after the run (a change is an ERROR, and
+`--rust-step` reads no hash from it); refuses one linked before a source file it is built from was written (link stamp
+or file time, the earlier, so a plain copy does not look new; `tests/`, `benches/`, `examples/` do not count); records
+`commit` and `dirty`. `--src` names the source when the runner is not in its tree. **A different hash proves nothing by
+itself**; only the same hash is evidence (red). `--selftest` 9 of 9, five mutants red (`check/library_mutants.txt`);
+`frame_gate_selftest.py` 68 checks, its new mutant red (`check/frame_gate_after.txt`). If a `#[cfg(test)]` module under
+`src/` is edited after the build, the refusal asks for `lib.rs` to be touched: cargo would not relink otherwise.
+
+**Gates on this code:** `cargo test -p cartalith-godot --lib` 1637 passed, 0 failed, 75 ignored; layering 13 and rng 2
+(three pins raised); GT-deny and GT-android green through `gate_check.py run`; clippy on the two crates 526 unique,
+none added or removed. **Not run:** the full suite, GT-bench, GT-save and the other world gates (no product code
+changed), any real GUI probe with the new `run_probe.py` (self-test only).

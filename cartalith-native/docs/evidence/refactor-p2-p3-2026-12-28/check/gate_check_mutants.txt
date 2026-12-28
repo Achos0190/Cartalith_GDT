@@ -1,0 +1,7 @@
+RED  crash without a summary passes: gate_check selftest: 153 of 167 cases
+RED  another world's log passes: gate_check selftest: 163 of 167 cases
+RED  an old log passes: gate_check selftest: 165 of 167 cases
+RED  a failed command passes: gate_check selftest: 166 of 167 cases
+RED  layer is a count alone: gate_check selftest: 161 of 167 cases
+RED  empty run passes: gate_check selftest: 155 of 167 cases
+unmutated: exit 0: gate_check selftest: 167 of 167 cases

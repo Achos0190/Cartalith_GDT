@@ -14,21 +14,28 @@
 //! synthesis-bound"), so the number that matters is one tile's synthesis
 //! time on one thread; the pool only multiplies it.
 //!
-//! Limits, stated: no rivers, no valley-shade field and no asset pack are
-//! attached (those come from `WorldGen`, which a `cargo test` cannot build);
-//! the tile path's own terrain and colour work is what is timed.
+//! **Drawn as the app's tiles are** (`lib.rs::lod_snapshot_inputs`, through
+//! `gate_world`'s set-up functions, since P-2): the session's NPR block
+//! (multi-sun on), the valley-shaded height and the painted river, so GT-lod
+//! sees all three. A time from before that change does not compare: the river
+//! is in the tiles now.
 //!
-//! Must never: gate anything. `#[ignore]`d; its numbers depend on the
-//! machine. Run alone, release:
+//! Limits, stated: the river is one hand-built run through the view's centre
+//! (the traced network and its delta fans come from `WorldGen`, which a
+//! `cargo test` cannot build); no asset pack, forced lake, cell or colour paint.
+//!
+//! Its digest is GT-lod (`REFACTOR_PLAN.md` §2); its **times** gate nothing,
+//! they depend on the machine. `#[ignore]`d. Run alone, release:
 //! `cargo test --release -p cartalith-godot --lib lod_tile_bench -- --ignored --nocapture --test-threads 1`.
 //! Environment: `TILE_REPS` (default 5), `TILE_DIGESTS` (a path to write the
 //! digest list to), `TILE_LOOK` (default `vibrant`, the session's boot look),
 //! `TILE_PNG` (a folder to write one plain tile per world and zoom to).
 
+use crate::gate_world::{drawn_water, hand_river, paint_source, session_look, valley_shade};
 use crate::lod_bridge;
 use crate::lod_worker::{LithoSource, LodSnapshot, SnapshotInputs};
 use crate::params;
-use crate::render::{self, ColorSpace, QualityTier, TerrainAppearance};
+use crate::render::{self, ColorSpace};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -74,8 +81,19 @@ fn lod_tile_bench() {
         let t0 = Instant::now();
         let ws = cartalith_engine::generate_terrain(&p);
         println!("BENCH {tag}: generated in {:.1} s", t0.elapsed().as_secs_f64());
-        let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(&look);
-        a.npr.peak_m = p.peak_m;
+        let a = session_look(&p, &ws, &look);
+        // The view: centred on the highest land cell clear of the edge, so
+        // the tiles carry relief, coast and the km law's octaves; and a river
+        // through that cell (300 cells long, 10 of swing: fixture shape, a
+        // labelled judgement), so every zoom's block has water to paint.
+        let f = &ws.field;
+        let c = (0..gw * gh).filter(|&i| (i % gw) > 200 && (i % gw) + 200 < gw && (i / gw) > 200 && (i / gw) + 200 < gh).max_by(|&x, &y| f[x].total_cmp(&f[y])).unwrap();
+        let (vx, vy) = ((c % gw) as f32, (c / gw) as f32);
+        let geom = Arc::new(hand_river(|t| (vx + 300.0 * (t - 0.5), vy + 10.0 * ((t - 0.5) * 12.0).sin())));
+        let shade = valley_shade(&p, &ws, &drawn_water(&p, &ws).classification, &geom, &a).map(Arc::new);
+        assert!(shade.is_some(), "{tag}: no valley-shaded height under this look, so it is unread");
+        let river_paint = paint_source(&geom, &a, gw, gh);
+        assert!(river_paint.is_some(), "{tag}: this look or grid strokes, so the painted river is unread");
         let inputs = SnapshotInputs {
             key: tag.to_string(),
             gw,
@@ -87,7 +105,7 @@ fn lod_tile_bench() {
             map_width_km: km,
             seed: p.tect.seed as i32,
             field: ws.field.clone(),
-            shade: None,
+            shade,
             temperature: ws.temperature.clone(),
             rainfall: ws.rainfall.clone(),
             flow: Some(ws.flow_discharge.clone()),
@@ -108,18 +126,14 @@ fn lod_tile_bench() {
             peak_m: p.peak_m,
             lapse_rate: p.climate.lapse_rate,
             gravity: p.planet.g,
-            rivers: None,
+            rivers: Some(geom),
             river_fans: None,
-            river_paint: None,
+            river_paint,
             forced_lakes: None,
             rock_detail: None,
             colour_paint: None,
         };
         let snap = Arc::new(LodSnapshot::build(inputs).expect("snapshot"));
-        // The view: centred on the highest land cell clear of the edge, so
-        // the tiles carry relief, coast and the km law's octaves.
-        let f = &ws.field;
-        let c = (0..gw * gh).filter(|&i| (i % gw) > 200 && (i % gw) + 200 < gw && (i / gw) > 200 && (i / gw) + 200 < gh).max_by(|&x, &y| f[x].total_cmp(&f[y])).unwrap();
         let (cx, cy) = ((c % gw) as f64 / gw as f64, (c / gw) as f64 / gh as f64);
         let fit = 1600.0 / gw as f64;
         let map_max = lod_bridge::max_level_for_map(Some(km / gw as f64));

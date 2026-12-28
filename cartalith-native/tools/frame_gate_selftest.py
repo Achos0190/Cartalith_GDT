@@ -251,7 +251,8 @@ def main():
             ("--rust-step with two different libraries (control)", "a" * 64, "b" * 64, ["--rust-step"], 0, "-> PASS"),
             ("--rust-step with one library for both", "a" * 64, "a" * 64, ["--rust-step"], 1, "SAME DLL"),
             ("--rust-step, the run names no library", "a" * 64, None, ["--rust-step"], 1, "NO DLL HASH"),
-            ("--rust-step, neither names a library", None, None, ["--rust-step"], 1, "NO DLL HASH")]:
+            ("--rust-step, neither names a library", None, None, ["--rust-step"], 1, "NO DLL HASH"),
+            ("--rust-step, the run's library changed under it", "a" * 64, "b" * 64 + '", "dll_sha256_after": "c', ["--rust-step"], 1, "NO DLL HASH")]:
         two = [pathlib.Path(tempfile.mkdtemp(prefix="fg_rust_")) for _ in range(2)]
         try:
             for d, sha in zip(two, (ref_sha, run_sha)):

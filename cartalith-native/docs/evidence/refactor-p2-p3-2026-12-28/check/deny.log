@@ -1,0 +1,3 @@
+GATE_CHECK gate=deny commit=5f6c6860e50c91436be94e9192b26d9bdbc0601c dirty=6
+GATE_CHECK run  cargo deny check
+advisories ok, bans ok, licenses ok, sources ok
