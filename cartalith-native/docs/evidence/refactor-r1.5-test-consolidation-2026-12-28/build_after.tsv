@@ -1,0 +1,96 @@
+cartalith-godot	cartalith_godot "lib" (test)	415.6
+cartalith-civ	cartalith_civ "lib" (test)	141.6
+cartalith-godot	render_it "test" (test)	130.4
+cartalith-terrain	cartalith_terrain "lib" (test)	98.5
+cartalith-civ	lib	91.4
+cartalith-urban	cartalith_urban "lib" (test)	86.8
+cartalith-godot	params_it "test" (test)	78.6
+cartalith-assets	cartalith_assets "lib" (test)	57.0
+cartalith-terrain	lib	55.4
+cartalith-io	cartalith_io "lib" (test)	54.3
+cartalith-civ	civ_it "test" (test)	49.1
+cartalith-llm	cartalith_llm "lib" (test)	47.1
+cartalith-vault	cartalith_vault "lib" (test)	40.0
+cartalith-engine	cartalith_engine "lib" (test)	38.4
+cartalith-knowledge	cartalith_knowledge "lib" (test)	38.1
+cartalith-knowledge	lib	35.2
+cartalith-llm	lib	30.6
+cartalith-urban	lib	27.2
+cartalith-vault	lib	24.7
+cartalith-assets	lib	23.5
+cartalith-godot	volcano_appearance "test" (test)	20.3
+cartalith-gpu	cartalith_gpu "lib" (test)	18.4
+cartalith-godot	resave_gate "test" (test)	17.7
+cartalith-io	io_it "test" (test)	15.2
+cartalith-spatial	cartalith_spatial "lib" (test)	14.9
+cartalith-climate	lib	13.5
+cartalith-hydrology	cartalith_hydrology "lib" (test)	13.2
+cartalith-engine	lib	12.7
+cartalith-erosion	cartalith_erosion "lib" (test)	12.4
+cartalith-godot	regen_keep_gate "test" (test)	12.2
+cartalith-gpu	lib	11.7
+cartalith-godot	damaged_saves "test" (test)	10.8
+cartalith-engine	engine_it "test" (test)	10.6
+cartalith-engine	stage_graph "test" (test)	10.2
+cartalith-assets	assets_it "test" (test)	9.6
+cartalith-erosion	lib	9.3
+cartalith-godot	params_mapping "test" (test)	8.6
+cartalith-climate	cartalith_climate "lib" (test)	8.6
+cartalith-hydrology	lib	7.9
+cartalith-engine	layering "test" (test)	7.6
+cartalith-gpu	affordance_gpu_compare "example"	6.9
+cartalith-io	lib	6.7
+cartalith-engine	rules_it "test" (test)	5.8
+cartalith-knowledge	knowledge_it "test" (test)	5.6
+cartalith-terrain	terrain_it "test" (test)	5.5
+cartalith-godot	godot_it "test" (test)	5.3
+cartalith-llm	llm_it "test" (test)	5.1
+cartalith-godot	ws_tile_timing "example"	5.0
+cartalith-spatial	lib	4.8
+cartalith-trace	lib	4.1
+cartalith-gpu	multi_gpu "test" (test)	3.6
+cartalith-engine	compute_config_bench "example"	3.4
+cartalith-civ	no_platform_maths "test" (test)	3.2
+cartalith-engine	timing_bench "example"	3.2
+cartalith-knowledge	rk9_gate "example"	3.1
+cartalith-climate	climate_it "test" (test)	3.1
+cartalith-gpu	affordance "test" (test)	2.8
+cartalith-erosion	erosion_it "test" (test)	2.8
+cartalith-engine	stage_reference "test" (test)	2.7
+cartalith-knowledge	misses "example"	2.6
+cartalith-knowledge	rk11_trials "example"	2.6
+cartalith-civ	_memlane_peak "example"	2.5
+cartalith-engine	thread_pool_setter_honesty "test" (test)	2.4
+cartalith-godot	planner_audit_journey "test" (test)	2.4
+cartalith-godot	switch_dump "test" (test)	2.4
+cartalith-jsmath	std_maths_ban "test" (test)	2.4
+cartalith-llm-loopback	loopback "test" (test)	2.2
+cartalith-engine	gpu_pool_bench "example"	2.2
+cartalith-godot	coast_detail "test" (test)	2.1
+cartalith-rng	rng_it "test" (test)	2.1
+cartalith-gpu	flow_downstream_settlements "example"	2.0
+cartalith-godot	planner_audit_slope "test" (test)	2.0
+cartalith-hydrology	hydrology_it "test" (test)	1.9
+cartalith-godot	library_pin_condition "test" (test)	1.9
+cartalith-godot	planner_audit_rivers "test" (test)	1.8
+cartalith-civ	civ_timing_bench "example"	1.6
+cartalith-assets	lineart_frames "example"	1.6
+cartalith-godot	gui_text_words "test" (test)	1.6
+cartalith-urban	town_json "example"	1.1
+cartalith-engine	thread_pool_setter_applies_first "test" (test)	1.1
+cartalith-jsmath	cartalith_jsmath "lib" (test)	1.1
+cartalith-noise	cartalith_noise "lib" (test)	1.1
+cartalith-spatial	spatial_it "test" (test)	1.0
+cartalith-knowledge	rk8_report "example"	0.8
+cartalith-trace	cartalith_trace "lib" (test)	0.6
+cartalith-terrain	golden_parity_orogeny_v236 "test" (test)	0.6
+cartalith-terrain	golden_parity_world_structure "test" (test)	0.6
+cartalith-terrain	golden_parity_orogeny "test" (test)	0.6
+cartalith-jsmath	lib	0.5
+cartalith-trace	roundtrip "test" (test)	0.5
+cartalith-noise	lib	0.3
+cartalith-noise	noise_it "test" (test)	0.2
+cartalith-rng	cartalith_rng "lib" (test)	0.2
+cartalith-rng	lib	0.1
+cartalith-llm-loopback	cartalith_llm_loopback "lib" (test)	0.1
+cartalith-llm-loopback	lib	0.0

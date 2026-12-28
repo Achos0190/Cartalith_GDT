@@ -11,18 +11,19 @@ on the wall; 1 896 s of compile and link time for the 92 test programs. Per test
 program: `programs_before.tsv`; compile time: `build_before.tsv`.
 
 The census is `tools/test_census.rs` (its own lexer, no dependency): `census.exe <crates> <off_limits.txt> <out>`; its lists are in `census/`.
-`off_limits.txt` holds the 86 `.rs` files that `r1.5-volcano-groups` and `r1.5-soft-relief` change; they hold 1 715 of the tests.
+At the census the 86 `.rs` files that `r1.5-volcano-groups` and `r1.5-soft-relief` change were off limits (1 715 of the tests); `r1.5-soft-relief`
+was merged during the work and freed its own. `off_limits.txt` is the list that stayed: the files of `r1.5-volcano-groups`.
 
 ## 2. What is in each category
 
 | | What | Count | Run time | Compile and link | What consolidation saves |
 |---|---|---|---|---|---|
-| a | one test compiled into several programs (`dups.py`) | 127 names, 307 extra copies (129 and 309 at `0025ffd60`) | **0.2 s** for all extra copies | 82 s: `volcano_appearance` 33, `ki_frames` 28, `mrb_belts` 22 | the three programs carry 180 of the copies; the other 127 wait for T1 and T3 |
+| a | one test compiled into several programs (`dups.py`) | 127 names, 307 extra copies (129 and 309 at `0025ffd60`) | **0.2 s** for all extra copies | 82 s: `volcano_appearance` 33, `ki_frames` 28, `mrb_belts` 22 | `ki_frames` and `mrb_belts` carry 120 of the copies: done. `volcano_appearance`'s 60 (61 since the merge) wait for its branch, the other 127 for T1 and T3 |
 | b | groups that differ only in their inputs | same shape: 76 groups, 125 tests over; loosely the same: 101 and 165; short tests of one call: 137 and 242 | 1.6 s for the 170 that qualify | none worth measuring | about 115 tests; hardly any time |
 | c | checks wholly inside another test at the same symbol | 2 | under 0.01 s | none | 2 tests |
 | d | constant against itself, "does not crash", gone behaviour | 117 without an assertion of their own and 43 that compare a thing with itself were read: **1** guards nothing. The others hand their checks to a helper, or run the same thing twice on purpose (determinism) | 0 | none | 1 test |
 | e | the same world generated again | see section 5 | the 60 slowest tests are half of the 2 768 s | none | see section 5 |
-| f | integration files that could be modules of one program | 56 files outside the `*_it` programs | none | the 31 that can move: 166 s | 30 programs fewer |
+| f | integration files that could be modules of one program | 56 files outside the `*_it` programs | none | the 31 that can move: 166 s | 30 programs fewer; done for 30 files, 29 programs (`volcano_appearance` waits) |
 
 **The honest reading.** Of about 8 000 tests, some 300 can go today without losing a check, and most of those are second copies. The number is large
 because the rules are many: the near-twin list (`census/near.tsv`) comes to 411 tests at most, and 126 of them are goldens (RR-4), 69 are in files two
@@ -35,4 +36,78 @@ other branches change, and most of the rest check different rules with similar w
   `site::tests::golden_data_is_not_vacuous` compares `x.min(y)` with `x.min(y)` (`cartalith-urban/src/site/tests.rs`).
 - **Gates called by their own name:** `coast_detail`, `resave_gate`, `switch_dump`, `regen_keep_gate`, `no_platform_maths`, `layering`, `stage_graph`,
   `stage_reference`, the digests, `damaged_saves`, `library_pin_condition`, `gui_text_words`, `planner_audit_*`, `thread_pool_setter_*` (the last need a process of their own).
-- **The 86 files of the two other branches** (section 6 lists what a second round would do there).
+- **The files of `r1.5-volcano-groups`** (section 6 lists what a second round would do there).
+
+## 4. What was done
+
+| Category | Done | Proof |
+|---|---|---|
+| f, a | 30 files became modules: `ki_frames`, `mrb_belts` of `render_it`; `mountain_relief` of `params_it`; thirteen of `civ_it`; the fourteen geology, hypsometry and orogeny files of the engine share the new `rules_it`. With the two `render_it` files went their `#[path]` copies of `render.rs`, and 120 second runs with them | the test bodies did not change; every name is in the ledger; `layering.rs` now lists 20 includes (26 before) |
+| b | 174 tests became 58: one test per group, with its cases in a table or a short list | 168 mutants over 57 groups and one by hand for the last: see below |
+| c | 2 tests went: `timeline::tier_for_population_reaches_metropolis_above_its_own_floor` (its three assertions stand in both golden tables of `civ_it`) and `ac4_live::dechunk_rejects_garbled_bodies` (helper and test stood byte for byte in `ac2_live`, which `ac4_live` now uses) | the metropolis floor moved by one soul, up and down: both golden tables red each time. **RR-4 must know:** those two goldens are now that rule's only tests |
+| d | 1 test went: `infra_tools_bridge::a_named_settlement_constructs_for_context_tests` had no assertion | none needed |
+| e | the same worlds and towns are made once per run, section 5 | no assertion changed; a mutant per shared set, below |
+
+**Mutants** (`tools/mutants.py`, results `mutants_old.tsv`, `mutants_new.tsv`; the knowledge pair by hand, `mutants_knowledge.txt`). Not a sample: every
+one of the 58 merged groups has at least one, 169 in all. Each group has a mutant that its old tests caught, and the merged tests catch all 162
+the old ones caught. Six survive old and new alike: the old tests did not catch them either, so nothing is lost, and nothing is
+mended. Two are the drive and `..` rules of `is_safe_relative_path`: on Windows, where this ran, the host's own component check refuses the same paths
+(on Linux or Android they should show; not run). The other four are rules no case reaches: `find`'s loop in `trade.rs`, a weight of zero in `split_rows` read as a small one,
+the start after the frontmatter in `textscan.rs`, and a chronos fence at least as long as its opener.
+**One slip of this work was found by the control run:** a wrong expected value in the `split_rows` table, committed red in `b97e60651` and put right in
+`a0f126b0d`. After it, every group's old and new values were compared by script, and the groups it flagged by eye. One merged test is stronger than what it replaces: in `a_click_picks_the_more_prominent_place_within_its_reach`
+the old cases never let the farther place win, so a mutant that ignored prominence survived them; one case was added.
+
+**The ledger**, `ledger.tsv`: category, old program, old name, new program, new name (`-` when none), reason; one row per test and program that ran
+before and does not run under that name now. `tools/ledger.py` builds it from the two runs' name lists and fails when a name went that no row
+explains, or when a new home does not exist. GT-par can read it as its rename list.
+
+## 5. One world per run (category e)
+
+CPU time of the same program before and after, minutes apart on the same loaded PC (`tools/cpu.ps1`, five test threads):
+
+| Program | What is shared | CPU before | CPU after | Peak memory |
+|---|---|---|---|---|
+| `cartalith-urban` lib | `riverbank`'s twelve river towns and the reference one; `wallhug`'s case set, which nine tests each laid out | 296 s | 240 s | 45 to 71 MB |
+| `cartalith-civ` lib, `town_freeze` | its nineteen fixture towns, laid out by thirteen tests | 89 s | 25 s | 97 to 63 MB |
+| `rules_it` | the reference worlds that eight files each generated (166 worlds, 98 different ones) | about 203 s | about 148 s | 139 to 253 MB |
+
+A test that changes a town or a world, and both sides of a determinism test, still make their own. The other expensive tests were looked at and
+left: `multi_gpu`'s 94 s is one 8192 run, `engine_it`'s `seam_fit` and `young_cones` and `urban_adapter`'s stretch tests ask for a different world
+each time, `knowledge_bridge` shares its three worlds already, `params_mapping` is RR-4's.
+
+**Proof** (`tools/shared_mutants.py`, `mutants_shared.txt`): six mutants, at least one per shared set, run with the test files of before and of now: the
+same tests go red each time. A seventh, `p.hypsometry_il &&` dropped before Ruling KI's bound, changes nothing (no share, no lift to bound);
+`hypsometry_ki.rs`'s comment said it would go red and was corrected.
+
+## 6. What waits
+
+- **For `r1.5-volcano-groups`** (its files are in `off_limits.txt`): `volcano_appearance.rs` into `render_it` (61 second runs, a program of 33 s compile
+  and link, two includes); `rules_it` into `engine_it` (one program); the near twins in `cartalith-civ/src/lib.rs` (at most 33 tests), `cartalith-godot/src/lib.rs`
+  and `cartalith-gpu/src/lib.rs` (6 each), `label_bridge.rs` (5), `project_bridge.rs` (4) and seven more files (10): **63 at most, by the census; about
+  a third of the pairs read so far were one rule.** Four comments still name old paths there (`cartalith-civ/src/lib.rs`, `cartalith-engine/src/lib.rs`).
+- **For the file split (T1, T3, T4, T5):** the second runs that are left (124 without `volcano_appearance`'s). `cartalith-godot` is a `cdylib` only, so an integration test
+  cannot use it as a crate; the modules must move to a library first.
+- **For RR-4:** 126 near twins among the goldens and `params_mapping.rs`'s table (section 3).
+
+## 7. After
+
+`a0f126b0d`, with `claude/codebase-refactor` as of `0d1ac39ba` merged in. Clean build and one full run, as in section 1 (`programs_after.tsv`, `build_after.tsv`).
+
+| | Before (`8ecf7d2c0`) | That tree at `0d1ac39ba` | After |
+|---|---|---|---|
+| Tests in the source | 7 943 | 7 952 | **7 833** (119 fewer) |
+| Runs passed / failed / ignored, without doctests | 7 987 / 0 / 257 | 8 000 / 0 / 257 | **7 755 / 0 / 257** |
+| Test programs | 92 | 92 | **63** |
+| Runs of a test a second time | 307 | 311 | 185 |
+
+The 245 runs: 122 second runs (120 of them in the first column's tree), 120 for (b), 4 of which were second runs of merged tests, 2 for (c), 1 for (d).
+
+**Time, plainly.** The two measured runs are 435 and 291 s on the wall, 2 768 and 1 889 s summed; the two clean builds 1 112 and 949 s. **Most of that is not
+this work**: the PC was busier the first time (`cartalith-godot`'s own test build, which hardly changed, took 484 s then and 416 s now). What can be
+laid at this work's door: about 170 s of CPU per run (section 5) and the 30 programs that went, 133 s of compile and link time on the summed clock
+(6 s of it back for `rules_it`, and a little in the programs that took them in). With `-j 3` that is well under a minute of each. Merging
+the 174 small tests saves no time that can be measured; it saves reading.
+
+The gate harnesses run under their own names: `coast_detail`, `resave_gate`, `switch_dump`, `regen_keep_gate`, `damaged_saves`, `params_mapping`, `volcano_appearance`,
+`no_platform_maths`, `layering`, `stage_graph`, `stage_reference`, `multi_gpu`, and the digests `world_digest` and `info_tile_digest` in the `cartalith-godot` lib.
