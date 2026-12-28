@@ -13,6 +13,7 @@
 
 use cartalith_engine::WorldState;
 use cartalith_terrain::geology::{m_to_norm, GeologyColumn, R_EXPOSE_M};
+use cartalith_terrain::slope_at;
 use rayon::prelude::*;
 
 /// `RELIGION_DIFFUSION_SCOPE.md` — the culture/religion trait model and the
@@ -293,44 +294,6 @@ pub fn civ_lithology(ws: &WorldState, sea: f64, peak_m: f64, on_column: bool) ->
         Some(column) => column_lithology(column, &ws.field, sea, peak_m),
         None => build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea),
     }
-}
-
-/// `slopeAt` (render.rs already ports this identically for rendering --
-/// this is a deliberate, small, ponytail-sanctioned duplicate rather than a
-/// cross-crate extraction for one ~10-line pure function; `render.rs`'s
-/// copy lives in `cartalith-godot`, which this crate must not depend on).
-///
-/// The final `Math.hypot` is [`js_hypot`], **not** `f64::hypot`. This is a
-/// measured 1-ulp divergence, not a precaution: the block-2 golden's
-/// `Small/cornerClamped` profile disagreed on `slope_n` alone, and the two
-/// candidate expressions were run in `node` v24.19.0 over the failing cell's
-/// own operands (`a = 0x3f58938000000000`, `b = 0x3f7a9fc000000000`):
-///
-/// | | `slopeAt(95,63) * GW` |
-/// |---|---|
-/// | `Math.hypot(a,b)` — the reference, and the captured golden | `0x3fe47e2979e9bda9` |
-/// | `Math.sqrt(a*a+b*b)` — what `f64::hypot` returns here | `0x3fe47e2979e9bda8` |
-///
-/// [`build_slope_field`] truncates to `f32` and so never saw it; `slope_n`
-/// on [`crate::urban_adapter::SiteProfile`] is `f64` and did.
-fn slope_at(field: &[f32], gw: usize, gh: usize, world: bool, x: usize, y: usize) -> f64 {
-    let (xl, xr) = if world {
-        ((x + gw - 1) % gw, (x + 1) % gw)
-    } else {
-        (
-            if x > 0 { x - 1 } else { x },
-            if x + 1 < gw { x + 1 } else { x },
-        )
-    };
-    let (yu, yd) = (
-        if y > 0 { y - 1 } else { y },
-        if y + 1 < gh { y + 1 } else { y },
-    );
-    let l = field[y * gw + xl] as f64;
-    let r = field[y * gw + xr] as f64;
-    let u = field[yu * gw + x] as f64;
-    let d = field[yd * gw + x] as f64;
-    cartalith_jsmath::js_hypot((r - l) * 0.5, (d - u) * 0.5)
 }
 
 /// `currentSoil()`'s own inline `slopeN` build (reference line 5877):

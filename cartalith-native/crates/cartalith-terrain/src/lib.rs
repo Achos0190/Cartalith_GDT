@@ -710,6 +710,51 @@ pub fn assign_plates(
     plate_id
 }
 
+/// `slopeAt(x, y)` (reference HTML line 7584): the central-difference slope of `field` at cell `(x, y)`, in the field's
+/// own units a cell. In `x` a `world` map wraps; every other edge cell reads itself for the neighbour it lacks, so `y`
+/// clamps at both poles.
+///
+/// The one copy for what a world or a journey is computed from: soil, towns, routes and the planner (`cartalith-civ`),
+/// wind-throw (`cartalith-climate`) and the tidal marsh (`cartalith-erosion`). The drawing side keeps its own
+/// (`RenderCtx::slope_at`, `sample_bridge::slope_at` and `pack::slope_at` in `cartalith-godot`): they end in
+/// `f64::hypot`, another last bit than this one, and no world reads them.
+///
+/// The final `Math.hypot` is [`js_hypot`], **not** `f64::hypot`. This is a
+/// measured 1-ulp divergence, not a precaution: the urban block-2 golden's
+/// `Small/cornerClamped` profile disagreed on `slope_n` alone, and the two
+/// candidate expressions were run in `node` v24.19.0 over the failing cell's
+/// own operands (`a = 0x3f58938000000000`, `b = 0x3f7a9fc000000000`):
+///
+/// | | `slopeAt(95,63) * GW` |
+/// |---|---|
+/// | `Math.hypot(a,b)` — the reference, and the captured golden | `0x3fe47e2979e9bda9` |
+/// | `Math.sqrt(a*a+b*b)` — what `f64::hypot` returns here | `0x3fe47e2979e9bda8` |
+///
+/// `build_slope_field` in `cartalith-civ` truncates to `f32` and so never saw
+/// it; `slope_n` on its `urban_adapter::SiteProfile` is `f64` and did. Must
+/// never round through `f32`, and must never be asked for a cell outside the
+/// grid.
+#[inline]
+pub fn slope_at(field: &[f32], gw: usize, gh: usize, world: bool, x: usize, y: usize) -> f64 {
+    let (xl, xr) = if world {
+        ((x + gw - 1) % gw, (x + 1) % gw)
+    } else {
+        (
+            if x > 0 { x - 1 } else { x },
+            if x + 1 < gw { x + 1 } else { x },
+        )
+    };
+    let (yu, yd) = (
+        if y > 0 { y - 1 } else { y },
+        if y + 1 < gh { y + 1 } else { y },
+    );
+    let l = field[y * gw + xl] as f64;
+    let r = field[y * gw + xr] as f64;
+    let u = field[yu * gw + x] as f64;
+    let d = field[yd * gw + x] as f64;
+    js_hypot((r - l) * 0.5, (d - u) * 0.5)
+}
+
 /// `boxH()` (reference HTML line 2511): horizontal sliding-window box
 /// blur, for this crate's stages and for the map renderer. The running sum (`acc`) stays `f64` throughout — matching JS,
 /// where `acc` is a plain number even though it sums `Float32Array`

@@ -64,6 +64,7 @@ use crate::{d8_table, MinHeap};
 use rayon::prelude::*;
 use cartalith_jsmath::{js_hypot, js_log, js_pow, js_round};
 use cartalith_noise::vnoise;
+use cartalith_terrain::slope_at;
 use std::cmp::Ordering;
 
 /// The reference's `if(f<0)f=0; if(f>1)f=1;` applied to an **already-rounded**
@@ -977,32 +978,6 @@ pub struct CoastalParams {
     pub passes: i32,
 }
 
-/// `slopeAt()` (reference HTML line 7584) — the central-difference slope
-/// magnitude the marsh pass reads. Local to this module because it samples
-/// the field **as it is being mutated**, which is the reference's behaviour
-/// and not something a shared, snapshot-taking helper would reproduce.
-fn slope_at(fld: &[f32], w: usize, h: usize, world: bool, x: usize, y: usize) -> f64 {
-    let xl = if world {
-        (x + w - 1) % w
-    } else if x > 0 {
-        x - 1
-    } else {
-        x
-    };
-    let xr = if world {
-        (x + 1) % w
-    } else if x < w - 1 {
-        x + 1
-    } else {
-        x
-    };
-    let l = fld[y * w + xl] as f64;
-    let r = fld[y * w + xr] as f64;
-    let u = if y > 0 { fld[(y - 1) * w + x] } else { fld[y * w + x] } as f64;
-    let d = if y < h - 1 { fld[(y + 1) * w + x] } else { fld[y * w + x] } as f64;
-    js_hypot((r - l) * 0.5, (d - u) * 0.5)
-}
-
 /// The lowest of a cell's eight neighbours' heights (x wrapped when
 /// `world`; rows never wrap; off-grid neighbours skipped): the cell's
 /// steepest-descent ("downstream") neighbour's height, which the estuary
@@ -1237,6 +1212,8 @@ fn coastal_core(
             let i = y * w + x;
             let hh = fld[i] as f64;
             if hh >= sea && hh < sea + p.marsh_band {
+                // The field as it stands, marsh already laid on the cells before this one included: the
+                // reference's behaviour. Must never read a snapshot taken before the loop.
                 let sl = slope_at(fld, w, h, world, x, y);
                 if sl < 0.08 {
                     let fade = 1.0 - sl / 0.08;
@@ -1438,6 +1415,96 @@ pub fn apply_tidal_sedimentation(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// This module's own `slope_at` until step X1 of `REFACTOR_PLAN.md`, kept test-only as the oracle. It must never be
+    /// changed to follow the shared one.
+    fn old_slope_at(fld: &[f32], w: usize, h: usize, world: bool, x: usize, y: usize) -> f64 {
+        let xl = if world {
+            (x + w - 1) % w
+        } else if x > 0 {
+            x - 1
+        } else {
+            x
+        };
+        let xr = if world {
+            (x + 1) % w
+        } else if x < w - 1 {
+            x + 1
+        } else {
+            x
+        };
+        let l = fld[y * w + xl] as f64;
+        let r = fld[y * w + xr] as f64;
+        let u = if y > 0 { fld[(y - 1) * w + x] } else { fld[y * w + x] } as f64;
+        let d = if y < h - 1 { fld[(y + 1) * w + x] } else { fld[y * w + x] } as f64;
+        js_hypot((r - l) * 0.5, (d - u) * 0.5)
+    }
+
+    /// The `slope_at` of `cartalith-climate`'s wind-throw until step X1; as [`old_slope_at`].
+    fn old_windthrow_slope_at(field: &[f32], gw: usize, gh: usize, world: bool, x: usize, y: usize) -> f64 {
+        let (xl, xr) = if world {
+            ((x + gw - 1) % gw, (x + 1) % gw)
+        } else {
+            (if x > 0 { x - 1 } else { x }, if x + 1 < gw { x + 1 } else { x })
+        };
+        let l = field[y * gw + xl] as f64;
+        let r = field[y * gw + xr] as f64;
+        let u = if y > 0 { field[(y - 1) * gw + x] } else { field[y * gw + x] } as f64;
+        let d = if y + 1 < gh { field[(y + 1) * gw + x] } else { field[y * gw + x] } as f64;
+        js_hypot((r - l) * 0.5, (d - u) * 0.5)
+    }
+
+    /// The `slope_at` of `cartalith-civ` until step X1; as [`old_slope_at`].
+    fn old_civ_slope_at(field: &[f32], gw: usize, gh: usize, world: bool, x: usize, y: usize) -> f64 {
+        let (xl, xr) = if world {
+            ((x + gw - 1) % gw, (x + 1) % gw)
+        } else {
+            (
+                if x > 0 { x - 1 } else { x },
+                if x + 1 < gw { x + 1 } else { x },
+            )
+        };
+        let (yu, yd) = (
+            if y > 0 { y - 1 } else { y },
+            if y + 1 < gh { y + 1 } else { y },
+        );
+        let l = field[y * gw + xl] as f64;
+        let r = field[y * gw + xr] as f64;
+        let u = field[yu * gw + x] as f64;
+        let d = field[yd * gw + x] as f64;
+        cartalith_jsmath::js_hypot((r - l) * 0.5, (d - u) * 0.5)
+    }
+
+    /// Protects: the one `slope_at` (`cartalith_terrain`) gives the bits of the three it replaced, at every cell of grids
+    /// one cell wide or high up to 5 x 4, on a wrapping map and not, on a field of numbers and on one with `-0.0`, NaN
+    /// and both infinities (there "equal" is NaN in both). 62 cells and wraps.
+    #[test]
+    fn the_shared_slope_is_the_three_it_replaced() {
+        let same = |a: f64, b: f64| a.to_bits() == b.to_bits() || (a.is_nan() && b.is_nan());
+        let mut sloping = 0;
+        for (w, h) in [(1usize, 1usize), (1, 3), (3, 1), (2, 2), (5, 4)] {
+            let plain: Vec<f32> = (0..w * h).map(|i| ((i * 37) % 11) as f32 * 0.137 - 0.4).collect();
+            let mut odd = plain.clone();
+            odd[0] = -0.0;
+            odd[w * h / 2] = f32::INFINITY;
+            odd[w * h - 1] = if w * h % 2 == 0 { f32::NAN } else { f32::NEG_INFINITY };
+            for (i, world) in (0..w * h).flat_map(|i| [(i, false), (i, true)]) {
+                let (x, y) = (i % w, i / w);
+                for f in [&plain, &odd] {
+                    let new = slope_at(f, w, h, world, x, y);
+                    for (whose, old) in [
+                        ("the marsh pass", old_slope_at(f, w, h, world, x, y)),
+                        ("wind-throw", old_windthrow_slope_at(f, w, h, world, x, y)),
+                        ("civilisation", old_civ_slope_at(f, w, h, world, x, y)),
+                    ] {
+                        assert!(same(new, old), "{whose}'s slope at ({x}, {y}) of {w}x{h}, world {world}: {new} against {old}");
+                    }
+                    sloping += usize::from(new.is_finite() && new > 0.0);
+                }
+            }
+        }
+        assert!(sloping > 50, "the comparison read slopes, not only zeros and NaN: {sloping}");
+    }
 
     /// Protects: exercises all three regions of the clamp: below zero, above one, and
     /// the pass-through middle.
