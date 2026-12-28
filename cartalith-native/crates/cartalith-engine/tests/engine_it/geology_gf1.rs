@@ -26,7 +26,7 @@ const GH: usize = 164;
 fn params(seed: i32, app_like: bool) -> WorldParams {
     let mut p = WorldParams::defaults(GW, GH, seed);
     if app_like {
-        // The app boundary's divergences (`cartalith-godot`'s
+        // The app boundary's divergences (the app's
         // `params::defaults`), which this crate cannot import.
         p.crater.physical_model = true;
         p.volc.exclude_transform = true;

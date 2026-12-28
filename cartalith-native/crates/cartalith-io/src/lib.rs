@@ -146,7 +146,7 @@ pub struct SaveData {
     ///
     /// [`SaveParams`] above is the handful of values this port's terrain
     /// pipeline needs; this is everything else the file carried, kept so a
-    /// caller can pull what it models out of it — `cartalith-godot`'s
+    /// caller can pull what it models out of it — `cartalith-engine`'s
     /// `params::apply_saved_state` reads the generation-parameter block
     /// [`save::write_save`] wrote — without this crate having to grow a
     /// struct for 200+ keys of civ and UI state (`SAVEFILE_COMPAT.md`'s own

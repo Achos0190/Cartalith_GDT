@@ -52,6 +52,13 @@ fn global_prefs() -> MutexGuard<'static, ()> {
     PREFS_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
+/// Protects: the printed name by which `cartalith-engine`'s `tests/integrated_gpu_8192.rs` finds the integrated card, as it may not
+/// name `wgpu`. Under another name that test would skip itself and pass.
+#[test]
+fn the_integrated_card_prints_its_name() {
+    assert_eq!(format!("{:?}", wgpu::DeviceType::IntegratedGpu), "IntegratedGpu");
+}
+
 /// Non-software devices, in the order [`enumerate_devices`] ranks them.
 fn real_devices() -> Vec<cartalith_gpu::GpuDeviceInfo> {
     enumerate_devices().into_iter().filter(|d| !d.is_software && d.supports_compute).collect()

@@ -352,7 +352,7 @@ pub struct UrbanWorld<'a> {
     ///
     /// **`false` is the reference** and what every golden passes; the app
     /// passes `WorldParams::urban_river_kind_map` (`true` in
-    /// `cartalith-godot`'s `params::defaults`, `false` in
+    /// `cartalith-engine`'s `params::defaults`, `false` in
     /// `WorldParams::defaults`, the `DECISIONS.md` §7p split). With `order`
     /// `None` the flag changes nothing: there is no map river to read.
     pub river_kind_from_map: bool,

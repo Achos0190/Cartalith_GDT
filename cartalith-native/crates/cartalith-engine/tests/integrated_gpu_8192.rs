@@ -3,7 +3,8 @@
 //!
 //! A program of its own, and it must stay one: it sets the process-wide device preference, which any other test in the same
 //! process would read. The device type is compared by its printed name, because only `cartalith-gpu` may name `wgpu`
-//! (`layering.rs`, rule 6). Must never: assert which stages the card finished, or fail on a machine without such a card.
+//! (`layering.rs`, rule 6); `multi_gpu.rs::the_integrated_card_prints_its_name` holds that name, as a changed one would only skip
+//! this test. Must never: assert which stages the card finished, or fail on a machine without such a card.
 
 use std::time::Instant;
 
@@ -43,8 +44,11 @@ fn a_full_8192_generation_on_the_integrated_gpu_completes_or_falls_back() {
     // panics this test walks through (a lost readback, then a lost device
     // hit by the next stage) are invisible to any single isolated dispatch.
     const N: usize = 8192; // the largest resolution new_world_dialog.gd offers (tier::LARGEST_PRESET_GRID)
-    let Some(igpu) = real_devices().into_iter().find(|d| format!("{:?}", d.device_type) == "IntegratedGpu") else {
-        println!("skipped: this machine has no integrated GPU");
+    let found = real_devices();
+    let Some(igpu) = found.iter().find(|d| format!("{:?}", d.device_type) == "IntegratedGpu") else {
+        // A name that is a letter off here must not pass as a machine without the card.
+        assert!(!found.iter().any(|d| format!("{:?}", d.device_type).starts_with("Integrated")), "an integrated card under another name: {found:?}");
+        println!("skipped: no card that was found prints its type as IntegratedGpu");
         return;
     };
     cartalith_gpu::clear_readback_failures();

@@ -34,6 +34,7 @@ reader's fix without its `(`: `v15` red.
 
 ## To know
 
-- The engine's test reads the device type by its printed name, as the plan says, because only `cartalith-gpu` may name `wgpu`. If a new `wgpu` prints
-  another name, the test skips and still passes; it prints `skipped` then.
+- The engine's test reads the device type by its printed name, as the plan says, because only `cartalith-gpu` may name `wgpu`. Under another
+  name it would skip and pass, and no gate shows the printed line. Since the check: `multi_gpu.rs::the_integrated_card_prints_its_name` pins the
+  name in the crate that may name `wgpu`, and the test itself is red when a card's type begins with `Integrated` and is not that name.
 - `layering.rs` and `crate_layering.rs` both stay (Ruling LC item 74).

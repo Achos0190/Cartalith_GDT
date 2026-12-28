@@ -124,6 +124,21 @@ fn unknown_key_is_rejected_and_writes_nothing() {
     assert_eq!(p, params::defaults());
 }
 
+/// Protects: `reference_grid_h`'s floor of 4 rows (`generate_sized`'s own minimum), on widths whose share rounds to less: 4 x 0.64
+/// is 3 rows and 4 x 0.5 is 2. At 10 the share itself counts.
+#[test]
+fn reference_grid_h_keeps_at_least_four_rows() {
+    assert_eq!([(4, false), (4, true), (1, true), (10, false), (10, true)].map(|(gw, world)| params::reference_grid_h(gw, world)), [4, 4, 4, 6, 5]);
+}
+
+/// Protects: `with_call_args` takes a width only when it is above zero. A negative one or a NaN becomes 800 km, not itself; zero is
+/// `with_call_args_keeps_the_800_km_fallback`'s, in `cartalith-godot`'s `lib.rs`.
+#[test]
+fn with_call_args_refuses_a_width_below_zero() {
+    let km = |w| params::with_call_args(params::defaults(), 9, w, 64, 41).map_width_km;
+    assert_eq!([-250.0, f64::NAN, 0.5].map(km), [800.0, 800.0, 0.5]);
+}
+
 /// Protects: the absence of truthiness coercion in `set`: a number for a checkbox row and a
 /// bool for a numeric row are both `Rejected` and leave the field at its default.
 #[test]

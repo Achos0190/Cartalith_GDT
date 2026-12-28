@@ -638,7 +638,7 @@ Stamped after the base height is built and normalized, before erosion.
 `WorldParams::defaults`' value throughout this document: `false` restores the
 reference's own path byte-for-byte and is the goldens' parity baseline, while
 the **shipped app** defaults all nine `true` at the
-`cartalith-godot::params::defaults()` boundary (see "Zero behaviour change at
+`cartalith_engine::params::defaults()` boundary (see "Zero behaviour change at
 defaults" above for why the two differ, and
 `exactly_the_ruled_divergences_ship_at_the_app_boundary` for the enforced list).
 
