@@ -1,0 +1,48 @@
+F|62287|352,642: ground 2260 -> 1232 m (its eight neighbours 1850 -> 1382), the pile's own height 2166 -> 2277, discharge 14 -> 14|Strato 275118 years at 0.21 of its radius (crater rim 0.24); Strato 652976 years at 0.04 of its radius (crater rim 0.24)
+F|62287|512,438: ground 1401 -> 504 m (its eight neighbours 1360 -> 768), the pile's own height 2041 -> 2676, discharge 166 -> 110|Strato 457397 years at 0.14 of its radius (crater rim 0.24); Strato 553186 years at 0.20 of its radius (crater rim 0.24); Strato 700156 years at 0.08 of its radius (crater rim 0.24)
+F|62287|384,532: ground 1918 -> 1525 m (its eight neighbours 1812 -> 1565), the pile's own height 1268 -> 1268, discharge 8 -> 7|Strato 697821 years at 0.72 of its radius (crater rim 0.24); Strato 77 years at 0.51 of its radius (crater rim 0.03); Strato 3999 years at 0.52 of its radius (crater rim 0.03); Strato 607524 years at 0.71 of its radius (crater rim 0.24)
+F|81708|974,462: ground 5799 -> 5339 m (its eight neighbours 5645 -> 5447), the pile's own height 4170 -> 4170, discharge 11 -> 758|Strato 364 years at 0.13 of its radius (crater rim 0.03); Strato 682230 years at 0.26 of its radius (crater rim 0.24); Strato 34883 years at 0.28 of its radius (crater rim 0.24)
+F|81708|947,459: ground 5293 -> 5084 m (its eight neighbours 5295 -> 5272), the pile's own height 3037 -> 3037, discharge 7 -> 7|Strato 31497 years at 0.60 of its radius (crater rim 0.24); Strato 23 years at 0.67 of its radius (crater rim 0.03); Strato 364 years at 0.23 of its radius (crater rim 0.03); Strato 682230 years at 0.39 of its radius (crater rim 0.24); Strato 34883 years at 0.60 of its radius (crater rim 0.24)
+F|81708|1006,467: ground 2931 -> 2750 m (its eight neighbours 2905 -> 2853), the pile's own height 2729 -> 2734, discharge 12 -> 24|Strato 364 years at 0.54 of its radius (crater rim 0.03); Strato 682230 years at 0.59 of its radius (crater rim 0.24); Strato 34883 years at 0.23 of its radius (crater rim 0.24)
+F|82121|758,594: ground 2839 -> 2046 m (its eight neighbours 2575 -> 2406), the pile's own height 3263 -> 3299, discharge 21 -> 950|Strato 146657 years at 0.29 of its radius (crater rim 0.24); Strato 605794 years at 0.64 of its radius (crater rim 0.24); Strato 648700 years at 0.17 of its radius (crater rim 0.24); Strato 609407 years at 0.23 of its radius (crater rim 0.24); Strato 132 years at 0.44 of its radius (crater rim 0.04); Strato 42 years at 0.73 of its radius (crater rim 0.03)
+F|82121|748,619: ground 2200 -> 1980 m (its eight neighbours 2166 -> 2274), the pile's own height 2247 -> 2407, discharge 63 -> 1499|Strato 146657 years at 0.74 of its radius (crater rim 0.24); Strato 648700 years at 0.26 of its radius (crater rim 0.24); Strato 609407 years at 0.12 of its radius (crater rim 0.24); Strato 132 years at 0.31 of its radius (crater rim 0.04)
+F|82121|768,572: ground 2624 -> 2416 m (its eight neighbours 2466 -> 2681), the pile's own height 2551 -> 2823, discharge 13 -> 670|Strato 146657 years at 0.13 of its radius (crater rim 0.24); Strato 605794 years at 0.22 of its radius (crater rim 0.24); Strato 542885 years at 0.42 of its radius (crater rim 0.24); Strato 648700 years at 0.54 of its radius (crater rim 0.24); Strato 609407 years at 0.54 of its radius (crater rim 0.24); Strato 42 years at 0.23 of its radius (crater rim 0.03)
+F|84000|664,576: ground 1899 -> 1472 m (its eight neighbours 1597 -> 1537), the pile's own height 2267 -> 2267, discharge 9 -> 9|Strato 89449 years at 0.15 of its radius (crater rim 0.24); Strato 603195 years at 0.40 of its radius (crater rim 0.24); Strato 332873 years at 0.29 of its radius (crater rim 0.24)
+F|84000|580,591: ground 1936 -> 1703 m (its eight neighbours 1881 -> 1849), the pile's own height -9 -> -9, discharge 15 -> 262|Strato 89449 years at 0.94 of its radius (crater rim 0.24)
+F|84000|630,597: ground 2287 -> 2201 m (its eight neighbours 2298 -> 2272), the pile's own height 1325 -> 1325, discharge 4 -> 4|Strato 89449 years at 0.38 of its radius (crater rim 0.24); Strato 603195 years at 0.64 of its radius (crater rim 0.24)
+W|81413|414,540: 580 years; the pile at 0 2 4 6 9 12 16 22 cells: before 2746 2722 2473 2273 2110 1984 1819 1321 | after 2747 2752 2533 2341 2163 2020 1829 1336 | it alone 1551 1668 1522 1376 1187 1012 805 555
+W|81413|    Strato 19033 years, h 2602 m, 9.3 of 39.0 cells away, rim 9.4
+W|81413|    Strato 580 years, h 1838 m, 0.0 of 58.8 cells away, rim 1.8
+W|81413|    Strato 90868 years, h 4016 m, 27.8 of 58.9 cells away, rim 14.1
+W|82121|777,569: 42 years; the pile at 0 2 4 6 9 12 16 22 cells: before 3008 3149 2964 2863 2715 2532 2348 1950 | after 3269 3435 3250 3094 2872 2661 2405 1960 | it alone 2374 2497 2206 1933 1559 1234 874 465
+W|82121|    Strato 146657 years, h 2636 m, 14.1 of 60.0 cells away, rim 14.4
+W|82121|    Strato 605794 years, h 2268 m, 5.9 of 56.1 cells away, rim 13.5
+W|82121|    Strato 542885 years, h 2439 m, 15.4 of 30.3 cells away, rim 7.3
+W|82121|    Strato 648700 years, h 2066 m, 41.9 of 63.8 cells away, rim 15.3
+W|82121|    Strato 609407 years, h 4439 m, 50.1 of 78.6 cells away, rim 18.9
+W|82121|    Strato 42 years, h 2823 m, 0.0 of 43.8 cells away, rim 1.4
+W|83061|40,618: 1206 years; the pile at 0 2 4 6 9 12 16 22 cells: before 2751 2815 2729 2678 2611 2581 2499 1957 | after 2879 2963 2862 2787 2686 2625 2507 1971 | it alone 1391 1503 1385 1266 1093 939 752 523
+W|83061|    Strato 50570 years, h 3382 m, 7.6 of 42.6 cells away, rim 10.2
+W|83061|    Strato 1206 years, h 1649 m, 0.0 of 61.3 cells away, rim 1.8
+W|83061|    Strato 675953 years, h 4250 m, 36.6 of 56.0 cells away, rim 13.4
+W|83061|    Strato 519625 years, h 4598 m, 31.2 of 78.6 cells away, rim 18.9
+W|83122|476,468: 12 years; the pile at 0 2 4 6 9 12 16 22 cells: before 3058 3049 2968 3177 3636 3995 4155 3641 | after 4698 4971 4811 4739 4657 4541 4313 3659 | it alone 4135 4477 4129 3780 3306 2859 2317 1660
+W|83122|    Strato 14590 years, h 3064 m, 4.8 of 19.3 cells away, rim 4.6
+W|83122|    Strato 289427 years, h 2036 m, 3.9 of 50.7 cells away, rim 12.2
+W|83122|    Strato 655532 years, h 1707 m, 13.8 of 29.1 cells away, rim 7.0
+W|83122|    Strato 18 years, h 2860 m, 6.5 of 49.8 cells away, rim 1.5
+W|83122|    Strato 600596 years, h 2585 m, 11.6 of 47.9 cells away, rim 11.5
+W|83122|    Strato 557214 years, h 4118 m, 6.3 of 38.0 cells away, rim 9.1
+W|83122|    Cinder 508416 years, h 497 m, 1.8 of 2.5 cells away, rim 0.9
+W|83122|    Strato 203209 years, h 3786 m, 28.8 of 40.2 cells away, rim 9.6
+W|83122|    Strato 12 years, h 4900 m, 0.0 of 64.1 cells away, rim 1.9
+W|83122|    Cinder 3077 years, h 735 m, 1.7 of 2.5 cells away, rim 0.9
+W|83122|    Strato 693509 years, h 4396 m, 6.0 of 61.7 cells away, rim 14.8
+W|83122|    Strato 574 years, h 3440 m, 10.2 of 33.7 cells away, rim 1.0
+W|83122|    Strato 704157 years, h 3111 m, 6.2 of 29.1 cells away, rim 7.0
+W|83122|    Strato 677650 years, h 1995 m, 40.5 of 41.5 cells away, rim 10.0
+W|84067|691,219: 1590 years; the pile at 0 2 4 6 9 12 16 22 cells: before 4014 4439 4435 4387 4310 3944 3355 2503 | after 4440 4758 4655 4525 4313 3944 3355 2503 | it alone 3659 3816 3359 2937 2358 1853 1276 686
+W|84067|    Strato 1590 years, h 4336 m, 0.0 of 43.3 cells away, rim 1.3
+W|84067|    Strato 571544 years, h 2810 m, 3.5 of 24.0 cells away, rim 5.8
+W|84067|    Strato 2144 years, h 3606 m, 11.8 of 17.4 cells away, rim 1.0
+W|84067|    Strato 237 years, h 4900 m, 5.6 of 78.6 cells away, rim 2.4

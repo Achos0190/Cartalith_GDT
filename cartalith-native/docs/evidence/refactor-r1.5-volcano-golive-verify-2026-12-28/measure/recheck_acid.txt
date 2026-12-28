@@ -1,0 +1,6 @@
+tree before the mend
+A|lake cells in a rim 4744, acid 4666 on 61 worlds; in the quarter beyond, tinted 193; farther out, tinted 1219 on 28 worlds|not acid in a rim: {"the cell belongs to another: Strato, extinct, in its crater": 78}
+A|pairs of lake cells looked at 5266; greatest step in a twentieth of a cell where one volcano owns both ends 14.6 (0 over 40), where the owner changes 81.7 (82 over 40), of 441
+tree after the mend
+A|lake cells in a rim 2197, acid 2117 on 54 worlds; in the quarter beyond, tinted 4; farther out, tinted 0 on 0 worlds|not acid in a rim: {"the cell belongs to another: Strato, extinct, in its crater": 67, "the cell belongs to another: Strato, living or dormant, on its flank": 13}
+A|pairs of lake cells looked at 1743; greatest step in a twentieth of a cell where one volcano owns both ends 14.6 (0 over 40), where the owner changes 76.3 (25 over 40), of 441
