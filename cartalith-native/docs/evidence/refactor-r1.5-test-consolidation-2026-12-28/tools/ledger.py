@@ -36,6 +36,9 @@ for f,o,nf,n,why in tsv('ledger_rows.tsv')+tsv('ledger_removed.tsv'):
         put(k,h,'b merged' if f==nf else 'c/d removed',why)
 for k in sorted(left):
     if k[1]=='path_includes_are_the_known_26': put(k,(k[0],'path_includes_are_the_known_18'),'renamed','eight includes fewer')
+# round two: what a file pulls in with its own #[path] moves with it (crater_age_frames, three harnesses)
+for k in sorted(left):
+    if k[0]=='cartalith-godot__volcano_appearance': put(k,('cartalith-godot__render_it','volcano_appearance::'+k[1]),'f moved','the file is a module of render_it')
 bad=[r for r in rows if r[3]!='-' and (r[3],r[4]) not in A]
 added=sorted(new-home)
 open(sys.argv[3],'w',encoding='utf8',newline='\n').write('category\told_program\told_name\tnew_program\tnew_name\treason\n'+''.join('\t'.join(r)+'\n' for r in sorted(rows)))

@@ -855,3 +855,8 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small3-2026-12-28/`):
     > - **"Invalid polygon data, triangulation failed"** is printed on every form by `_existonly_probe.gd`; it comes from the settlement pins (`shell/pin_marker.gd::draw`). Which pin shape gives the bad polygon is not known, nor whether a pin is drawn wrong.
     > - Four probes red on the old code too, not triaged by the first pass: `_zoomhud`, `_stylepresets`, `_plateframe`, `_ap5` (all stale checks, mended; `_ap5`'s phone fit diff has its own row). `_lookreset` and `_view3d_terrain`, not run by the first pass, ran.
+
+## 2026-12-28 (refactor R1.5: the test consolidation, branch `r1.5-test-consolidation`)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-test-consolidation-2026-12-28/`). What waits for the file split and RR-4 stands in their rows of `REFACTOR_PLAN.md` (T3-f, RR-4). The row read:
+    > - **Test consolidation, second round, once `r1.5-volcano-groups` has landed:** `volcano_appearance.rs` into `render_it` (61 second runs, about 33 s of compiling), `rules_it` into `engine_it`, and at most 63 near twins in the files that branch changes (`cartalith-civ/src/lib.rs` 33); perhaps a third of those are one rule. What is left after that waits for T1, T3 to T5 and RR-4. `refactor-r1.5-test-consolidation-2026-12-28/README.md`, section 6.

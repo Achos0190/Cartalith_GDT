@@ -1,0 +1,27 @@
+build 0 271 s
+bench CPU [1 passed, 0 failed]: DIGEST terrain=24528f73409c9c9e civ=ff9e8355f4956a62 settlements=45 ways=64 gpu_stages_used=[]
+   24528f73409c9c9e as expected
+   ff9e8355f4956a62 as expected
+bench GPU [1 passed, 0 failed]: DIGEST terrain=9c1bd25fc52c3dd4 civ=107303fa4112b4af settlements=46 ways=59 gpu_stages_used=["plate_assignment", "base_field_blur"]
+   9c1bd25fc52c3dd4 as expected
+   107303fa4112b4af as expected
+bench planet [1 passed, 0 failed]: DIGEST terrain=94f1d385f5e84499 civ=d2e3de4f7ce48f94 settlements=49 ways=73 gpu_stages_used=[]
+   94f1d385f5e84499 as expected
+   d2e3de4f7ce48f94 as expected
+lod [1 passed, 0 failed]: digest-of-digests 2d44bfec8c8e10c4
+   2d44bfec8c8e10c4 as expected
+export [1 passed, 0 failed]: digest-of-digests 82f074e56500130f over 12 artifacts
+   82f074e56500130f as expected
+info [1 passed, 0 failed]: digest-of-digests 6a1dcb2133c099f2 over 96 tiles (levels [3, 5, 7])
+   6a1dcb2133c099f2 as expected
+world [1 passed, 0 failed]: 1960 lines, 0 differ from the switch-on
+stage references: 5 passed, 0 failed
+fh_r2: 7 passed, 0 failed
+g1: 5 passed, 0 failed
+knowledge fixtures: 1 passed, 0 failed 
+switch dump: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+A 222 lines, 15 of the fifteen keys and their fields; the rest 99490df0ef233baf equal to R0 | WorldParams.volc: VolcanismParams.height_limit: true
+E 222 lines, 15 of the fifteen keys and their fields; the rest 5ec467e2b74c0e2b equal to R0 | WorldParams.volc: VolcanismParams.height_limit: false
+N 61 lines, 15 of the fifteen keys and their fields; the rest 6e52791f9f3f13f9 equal to R0 | volc.height_limit
+K 215 lines, 15 of the fifteen keys and their fields; the rest 99df3498ad3b4f90 equal to R0 | volc.height_limit|app=Bool(true)|engine=Bool(false)|kind=Bool|min=
+GATESDONE

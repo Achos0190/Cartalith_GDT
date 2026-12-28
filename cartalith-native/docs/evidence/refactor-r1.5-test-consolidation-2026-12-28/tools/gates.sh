@@ -4,9 +4,9 @@ O=C:/cw/t8run/gates; E=C:/cw/t8/cartalith-native/docs/evidence/refactor-r1.5-vol
 if [ "$1" = build ]; then
   export CARGO_TARGET_DIR=C:/cw/t8-target; cd C:/cw/t8/cartalith-native
   Q=(--config 'profile.quick.inherits="release"' --config 'profile.quick.lto=false' --config 'profile.quick.codegen-units=16' --profile quick)
-  cargo test -j 3 "${Q[@]}" -p cartalith-godot --lib --no-run > $O/build.txt 2>&1 || { tail -30 $O/build.txt; exit 1; }
+  cargo test -j 6 "${Q[@]}" -p cartalith-godot --lib --no-run > $O/build.txt 2>&1 || { tail -30 $O/build.txt; exit 1; }
   cp "$(grep -o "(.*cartalith_godot-[0-9a-f]*\.exe)" $O/build.txt | tr -d '()' | tr '\\' '/')" $O/cartalith_godot.exe
-  cargo test -j 3 "${Q[@]}" -p cartalith-engine --features stage-trace --test stage_reference --no-run > $O/build_ref.txt 2>&1 || { tail -30 $O/build_ref.txt; exit 1; }
+  cargo test -j 6 "${Q[@]}" -p cartalith-engine --features stage-trace --test stage_reference --no-run > $O/build_ref.txt 2>&1 || { tail -30 $O/build_ref.txt; exit 1; }
   cp "$(grep -o "(.*stage_reference-[0-9a-f]*\.exe)" $O/build_ref.txt | tr -d '()' | tr '\\' '/')" $O/stage_reference.exe; ls -la $O; exit
 fi
 # Expected with everything on (the crater mend, e8619066b; section 7 of $E/README.md). check <digests...> <file>: says of each whether the run printed it.

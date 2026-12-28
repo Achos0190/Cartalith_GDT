@@ -134,6 +134,23 @@ tests. Nothing more to share there.
 **The crater-lake mend** (`e8619066b`) and `claude/codebase-refactor` (`db34aa796`) were merged in after that, without a conflict. Source: 8 017 tests on the
 mend, **7 850** here. `names2.py e8619066b`: 158 tests changed or added by that branch, none missing, none different; the mend's five new and four edited ones among them.
 
-**Run so far:** each merged test before its commit, all of `engine_it` (132 passed, 4 ignored) after the move, and `layering` (13). With the mend in: `layering`, all of
-`cartalith-terrain`, the libs of civ, engine, godot and gpu, `civ_it`, `engine_it`, `params_it` and `render_it`: 5 168 passed, 0 failed, 232 ignored. **Not yet:** the full suite,
-the ledger of this round (`ledger.tsv` and the `after` files are round one's; `round2_plan.tsv` has the new names) and the gates. They follow once, when the mend's check has passed; `tools/gates.sh` holds the values to expect.
+## 9. The closing run
+
+`409ffc3ce`: both rounds, with `r1.5-volcano-groups` (`439e6e0d8`, the mend and its recheck) and `claude/codebase-refactor` (`db34aa796`) in it.
+
+| | Before (`8ecf7d2c0`) | The same content without this work | Final |
+|---|---|---|---|
+| Tests in the source | 7 943 | 8 017 (`e8619066b`) | **7 850** (167 fewer) |
+| Runs passed / failed / ignored, without doctests | 7 987 / 0 / 257 | 8 065 / 0 / 257 (counted, not run) | **7 711 / 0 / 257** (354 fewer) |
+| Test programs | 92 | 92 | **61** |
+| Runs of a test a second time | 307 | 311 | 124 |
+| Suite, on the wall / summed over the tests | 435 s / 2 768 s | | 237 s / 1 451 s |
+
+**The times are not a fair pair:** the PC compiled for other lanes during the first run and for none during the last. What is this work's own is in section 7: about 170 s of
+the summed time, and the compile and link time of 31 programs.
+
+The middle column: `fd91b2c98` ran 8 060 without doctests, and the mend adds five tests. The ledger agrees from the other side: 598 names of the first run are gone, each with a
+row in `ledger.tsv`; the 75 new names all come from the merged branches (`tools/ledger.py`, exit 0; `tools/names2.py e8619066b`: none missing, none different).
+
+**The gates, once each** (`gates.txt`; `tools/gates.sh`). All as the crater mend recorded them, so the consolidation moved nothing. The `export_raster` census is a test of the suite
+(`adjust_census_tests::empty_stacks_render_every_consumer_byte_identical_to_head`, with its fingerprints): green.
