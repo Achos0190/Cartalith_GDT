@@ -1,0 +1,223 @@
+Full suite at 8d19358da (r1.5-soft-relief with the working branch merged in), 2026-12-28: 8001 passed, 0 failed, 259 ignored
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_assets-992c516cee169e54.exe)
+test result: ok. 246 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+     Running tests\assets_it\main.rs (C:/cw/emb-target\debug\deps\assets_it-62d81ad90a231378.exe)
+test result: ok. 105 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.20s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_civ-53e55dc7fbda35ea.exe)
+test result: ok. 1333 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 29.23s
+     Running tests\civ_it\main.rs (C:/cw/emb-target\debug\deps\civ_it-66e9b14abb27bab6.exe)
+test result: ok. 237 passed; 0 failed; 26 ignored; 0 measured; 0 filtered out; finished in 6.70s
+     Running tests\f33_dominant_stage_biome.rs (C:/cw/emb-target\debug\deps\f33_dominant_stage_biome-3ec9d505beb2cdb9.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\mountain_relief_civ.rs (C:/cw/emb-target\debug\deps\mountain_relief_civ-10e6b3c0d5c5d2a2.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\no_platform_maths.rs (C:/cw/emb-target\debug\deps\no_platform_maths-6cf9abe709ce94cb.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.99s
+     Running tests\route_km_on_map.rs (C:/cw/emb-target\debug\deps\route_km_on_map-617783048158599b.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.09s
+     Running tests\route_leg_window.rs (C:/cw/emb-target\debug\deps\route_leg_window-00a1eaf8065527dc.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.46s
+     Running tests\route_points_in_bounds.rs (C:/cw/emb-target\debug\deps\route_points_in_bounds-7a56887321dbff73.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.92s
+     Running tests\ruling_cd_batch1.rs (C:/cw/emb-target\debug\deps\ruling_cd_batch1-3f01bf79c6edc51d.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\ruling_cd_rivers.rs (C:/cw/emb-target\debug\deps\ruling_cd_rivers-70d6717377412bd6.exe)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\ruling_cd_slope.rs (C:/cw/emb-target\debug\deps\ruling_cd_slope-e348eb54ea16efde.exe)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\ruling_eu_river_legs.rs (C:/cw/emb-target\debug\deps\ruling_eu_river_legs-af94b7ac63c5bfed.exe)
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\ruling_im_river_current.rs (C:/cw/emb-target\debug\deps\ruling_im_river_current-a48ec0a77dacb1a3.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\ruling_ip_hull_table.rs (C:/cw/emb-target\debug\deps\ruling_ip_hull_table-d54ef0d7a3c6e997.exe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\ruling_ki_river_reading.rs (C:/cw/emb-target\debug\deps\ruling_ki_river_reading-af2d60b252215832.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\zero_length_route.rs (C:/cw/emb-target\debug\deps\zero_length_route-fe5a4e279d43c542.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_climate-de5ca8a10b266e4b.exe)
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\climate_it\main.rs (C:/cw/emb-target\debug\deps\climate_it-f40fc8f98dba77ad.exe)
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_engine-97911398ca394b6c.exe)
+test result: ok. 293 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 26.51s
+     Running tests\engine_it\main.rs (C:/cw/emb-target\debug\deps\engine_it-cbd4527a1447f0d6.exe)
+test result: ok. 81 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 56.52s
+     Running tests\geology_gf1.rs (C:/cw/emb-target\debug\deps\geology_gf1-acc3b495d691155b.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.36s
+     Running tests\geology_gf11.rs (C:/cw/emb-target\debug\deps\geology_gf11-87b5ced19d1f71ae.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.90s
+     Running tests\geology_gf2.rs (C:/cw/emb-target\debug\deps\geology_gf2-e9d5b963e1069209.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.69s
+     Running tests\geology_gf4.rs (C:/cw/emb-target\debug\deps\geology_gf4-2048e1a6bd165c32.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+     Running tests\geology_gf5.rs (C:/cw/emb-target\debug\deps\geology_gf5-bcacb81b1bfaaf07.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.01s
+     Running tests\geology_gf6.rs (C:/cw/emb-target\debug\deps\geology_gf6-c57cc44c9c42acc1.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.31s
+     Running tests\geology_gf7.rs (C:/cw/emb-target\debug\deps\geology_gf7-8ab72ed84abbd258.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.00s
+     Running tests\gf8_rock_paint.rs (C:/cw/emb-target\debug\deps\gf8_rock_paint-b55d4a67fdd9608e.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.35s
+     Running tests\hypsometry_climate.rs (C:/cw/emb-target\debug\deps\hypsometry_climate-e395c8c86e744d7a.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+     Running tests\hypsometry_ih.rs (C:/cw/emb-target\debug\deps\hypsometry_ih-67e8e0aca7d8f19a.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+     Running tests\hypsometry_ii.rs (C:/cw/emb-target\debug\deps\hypsometry_ii-e6e65dfcf4d17cb6.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+     Running tests\hypsometry_il.rs (C:/cw/emb-target\debug\deps\hypsometry_il-d28b30b74e94997a.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+     Running tests\hypsometry_ki.rs (C:/cw/emb-target\debug\deps\hypsometry_ki-79b787bea5799fba.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.68s
+     Running tests\layering.rs (C:/cw/emb-target\debug\deps\layering-8ca9a71272260745.exe)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests\stage_graph.rs (C:/cw/emb-target\debug\deps\stage_graph-8d866f84aedaafa5.exe)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests\stage_reference.rs (C:/cw/emb-target\debug\deps\stage_reference-fce1d45d4c618959.exe)
+test result: ok. 8 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 13.43s
+     Running tests\thread_pool_setter_applies_first.rs (C:/cw/emb-target\debug\deps\thread_pool_setter_applies_first-8e8753f133b2a314.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\thread_pool_setter_honesty.rs (C:/cw/emb-target\debug\deps\thread_pool_setter_honesty-3c118682b09e491b.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\world_structure_orogeny.rs (C:/cw/emb-target\debug\deps\world_structure_orogeny-7540260c658f1046.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_erosion-b5d1946ef98a715f.exe)
+test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.13s
+     Running tests\erosion_it\main.rs (C:/cw/emb-target\debug\deps\erosion_it-5c13222f03bbc0a6.exe)
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_godot-434c21ada9d43858.exe)
+test result: ok. 1664 passed; 0 failed; 75 ignored; 0 measured; 0 filtered out; finished in 46.91s
+     Running tests\coast_detail.rs (C:/cw/emb-target\debug\deps\coast_detail-23c7d438399bdb96.exe)
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.82s
+     Running tests\damaged_saves.rs (C:/cw/emb-target\debug\deps\damaged_saves-5a8a4ec1619410ff.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\godot_it\main.rs (C:/cw/emb-target\debug\deps\godot_it-2276b907d24f6867.exe)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+     Running tests\gui_text_words.rs (C:/cw/emb-target\debug\deps\gui_text_words-9a3cc09f678b4023.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+     Running tests\ki_frames.rs (C:/cw/emb-target\debug\deps\ki_frames-6b01437b97260720.exe)
+test result: ok. 61 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\library_pin_condition.rs (C:/cw/emb-target\debug\deps\library_pin_condition-05a6de89ceac59fc.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests\mountain_relief.rs (C:/cw/emb-target\debug\deps\mountain_relief-70c2148beeca5f2d.exe)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\mrb_belts.rs (C:/cw/emb-target\debug\deps\mrb_belts-de46501866a2b454.exe)
+test result: ok. 61 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\params_it\main.rs (C:/cw/emb-target\debug\deps\params_it-c87d180df4b4f20a.exe)
+test result: ok. 120 passed; 0 failed; 50 ignored; 0 measured; 0 filtered out; finished in 7.13s
+     Running tests\params_mapping.rs (C:/cw/emb-target\debug\deps\params_mapping-5c5c3c730ddcddcf.exe)
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 47.43s
+     Running tests\planner_audit_journey.rs (C:/cw/emb-target\debug\deps\planner_audit_journey-62df6bbb05cab37c.exe)
+test result: ok. 0 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\planner_audit_rivers.rs (C:/cw/emb-target\debug\deps\planner_audit_rivers-ef45c512b2a30464.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\planner_audit_slope.rs (C:/cw/emb-target\debug\deps\planner_audit_slope-0d535893f8172f1c.exe)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\regen_keep_gate.rs (C:/cw/emb-target\debug\deps\regen_keep_gate-bc600d05f4cd951e.exe)
+test result: ok. 0 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\render_it\main.rs (C:/cw/emb-target\debug\deps\render_it-b393eac7986b7899.exe)
+test result: ok. 549 passed; 0 failed; 50 ignored; 0 measured; 0 filtered out; finished in 8.00s
+     Running tests\resave_gate.rs (C:/cw/emb-target\debug\deps\resave_gate-4cbc5934554b8add.exe)
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests\switch_dump.rs (C:/cw/emb-target\debug\deps\switch_dump-ea4bac58220dd104.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\volcano_appearance.rs (C:/cw/emb-target\debug\deps\volcano_appearance-5749a9d3231c790f.exe)
+test result: ok. 77 passed; 0 failed; 8 ignored; 0 measured; 0 filtered out; finished in 21.76s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_gpu-2855e0e9b3d33fc3.exe)
+test result: ok. 102 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 10.71s
+     Running tests\affordance.rs (C:/cw/emb-target\debug\deps\affordance-0c27d2c61cea2f70.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+     Running tests\multi_gpu.rs (C:/cw/emb-target\debug\deps\multi_gpu-096707fdf9979d1c.exe)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 54.77s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_hydrology-e6579347b1df09d8.exe)
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+     Running tests\hydrology_it\main.rs (C:/cw/emb-target\debug\deps\hydrology_it-c320ac29aa22fb2b.exe)
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_io-d587d13d5fd80dd6.exe)
+test result: ok. 185 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests\io_it\main.rs (C:/cw/emb-target\debug\deps\io_it-535405190f46eac2.exe)
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_jsmath-4861cc48d501a50d.exe)
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+     Running tests\std_maths_ban.rs (C:/cw/emb-target\debug\deps\std_maths_ban-24eb107a67d70ee0.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_knowledge-af67e34d03a5938b.exe)
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.00s
+     Running tests\knowledge_it\main.rs (C:/cw/emb-target\debug\deps\knowledge_it-4d99c33e5a33b067.exe)
+test result: ok. 23 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.17s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_llm-0fa011ad62655bba.exe)
+test result: ok. 293 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests\llm_it\main.rs (C:/cw/emb-target\debug\deps\llm_it-f7e2df5dcb521ec3.exe)
+test result: ok. 54 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_llm_loopback-fb73330de1de1777.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\loopback.rs (C:/cw/emb-target\debug\deps\loopback-93b5deb0b9036824.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_noise-0f057d7ffebdc0f3.exe)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\noise_it\main.rs (C:/cw/emb-target\debug\deps\noise_it-3c08338650440dfd.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_rng-16026583c02aae60.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\rng_it\main.rs (C:/cw/emb-target\debug\deps\rng_it-dbb27683f88d735b.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_spatial-34827a04d99b8876.exe)
+test result: ok. 200 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.85s
+     Running tests\spatial_it\main.rs (C:/cw/emb-target\debug\deps\spatial_it-dd676c8b14fc8564.exe)
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_terrain-75504e1872ceb598.exe)
+test result: ok. 541 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.63s
+     Running tests\golden_parity_orogeny.rs (C:/cw/emb-target\debug\deps\golden_parity_orogeny-29e108ee62064d4e.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_orogeny_v236.rs (C:/cw/emb-target\debug\deps\golden_parity_orogeny_v236-121189b296f9c04e.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_world_structure.rs (C:/cw/emb-target\debug\deps\golden_parity_world_structure-ae101ca20cbf072e.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\terrain_it\main.rs (C:/cw/emb-target\debug\deps\terrain_it-1f08b348175a1cd6.exe)
+test result: ok. 121 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_trace-9f3e6d4d681596cf.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\roundtrip.rs (C:/cw/emb-target\debug\deps\roundtrip-44e013b35faf4b74.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_urban-4fdc2936765c8fad.exe)
+test result: ok. 609 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 49.74s
+     Running unittests src\lib.rs (C:/cw/emb-target\debug\deps\cartalith_vault-3515774290923fbe.exe)
+test result: ok. 292 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.80s
+   Doc-tests cartalith_assets
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+   Doc-tests cartalith_civ
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_climate
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_engine
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_erosion
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_gpu
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_hydrology
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_io
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_jsmath
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_knowledge
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_llm
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_llm_loopback
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_noise
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_rng
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_spatial
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_terrain
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_trace
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_urban
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests cartalith_vault
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
