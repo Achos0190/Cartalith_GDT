@@ -10,6 +10,9 @@ WHAT IT DOES
                    the render moves change): the file bytes must be equal.  Any `.png` that does not decode (exportdialog's
                    5-byte `dlg_<form>.png` placeholder) is also compared by bytes; a `.tsv`/`.txt` table a probe writes
                    (`civilcensus`'s census.tsv, which quotes the run's scratch path) line by line after the log normalisers.
+                   SAVES: a `.ctl` project a probe writes (`regenflow`'s ten) is never compared as a file, whose zip headers
+                   carry the clock, but by GT-save's rule (`resave_gate.rs`): the same members in the same order, each with
+                   the same compression method, size, CRC-32 and compressed bytes.  The count compared is printed.
       2. MASKED    every other shell screenshot: decoded to RGBA and compared with ZERO tolerance outside the mask for that
                    probe, form and image size (`--masks`, made by `mkmask` from the pixels that differed between EVERY available
                    run of the cell, widened over text lines: the plan's "two runs" was measured insufficient, see lane-D README).
@@ -31,8 +34,7 @@ WHAT IT MUST NEVER DO
     * Compare a mask that was not derived for exactly that probe, form and size.
     * Call a difference ROUNDING in a BYTE frame, or silently: every such frame is printed with its places and counted.
     * Treat a probe's own PASS/FAIL verdict as the gate: red probes gate identity through their check lines (a red probe is a
-      reference, not an excuse).  `newworld_sync` hangs at its second case, so it gates nothing until FX-12a fixes it and is
-      skipped by name (`GATES_NOTHING`) and listed as skipped.
+      reference, not an excuse).
     * Write anywhere except `--report`, `--diff-out` and (`mkmask`) `--out`.
 
     `--rust-step` (P-3): the step changes Rust, so REF is the parent's run and RUN the step's, and each cell's two result files
@@ -60,7 +62,9 @@ import hashlib
 import json
 import pathlib
 import re
+import struct
 import sys
+import zipfile
 
 try:
     import numpy as np
@@ -83,16 +87,14 @@ INFO_CELLS = {
     ("llmpanel", "desktop"), ("llmpanel", "tablet"), ("llmpanel", "phone"), ("exportdialog", "phone"),
 }
 
-# Probes whose check lines are skipped because the probe cannot finish: `newworld_sync` stops at its second case (R0
-# `baseline_gui/README.md`, "newworld_sync"), so its log is a hang's truncation.  Remove the name when FX-12a fixes the hang.
-GATES_NOTHING = {"newworld_sync"}
-
 # Run-to-run differences measured on R0's own pairs of runs and on the lane-D second runs (declutter, exportdialog,
 # civilcensus, factionhub, townpins, llmpanel):
 # the only differences in the check lines were these, and nothing else.  Each pattern is applied in this order.
 _NORMALISERS = [
     # scratch roots and the user-data path: the run folder's name, the project copy's `config/name`, the frames folder
     (re.compile(r"[A-Za-z]:[\\/][^\s\"']*?[\\/]frames[\\/][^\\/\s\"']+[\\/][^\\/\s\"']+"), "<FRAMES>"),
+    # the run's scratch APPDATA however deep `--scratch` is (RR-2: a folder per pass read as a new ERROR line)
+    (re.compile(r"[A-Za-z]:[\\/][^\"'\n]*?[\\/](?=appdata[\\/]Godot[\\/]app_userdata)"), "<SCRATCH>/"),
     (re.compile(r"[A-Za-z]:[\\/]cw[\\/][^\\/\s\"']+[\\/][^\\/\s\"']+"), "<SCRATCH>"),
     (re.compile(r"(app_userdata[\\/])[^\\/\n]*?(?=[\\/])"), r"\1<PROJ>"),
     # wall-clock readings: "2801 ms", "0.5 s", "17.62s" (the `[np  17.62s]` prefix of newproj's lines)
@@ -106,10 +108,20 @@ _NORMALISERS = [
     (re.compile(r"(time_left[^\n]*?got=)[-\d.]+( want=)[-\d.]+"), r"\1<T>\2<T>"),
     (re.compile(r"\s+"), " "),
 ]
+# Readings in OK lines that two runs of ONE build print differently (measured, RR-2 dry run, 2026-12-28).  Keyed by probe, and applied
+# to no other: everywhere else a number in a line is the identity the gate protects.  The probe's own bar still judges each, so a
+# reading past it is a FAIL line, which keeps its numbers.
+_VOLATILE = {
+    # the style-change control: 0.905 and 0.971 of the pixels
+    "viewkeep": (re.compile(r"\d\.\d{3}(?= of pixels\))"), "<N>"),
+    # `PASS  name  detail`: levels met, frames on which the drawn set changed, metres, MB and tiles follow the frame timing
+    "view3d_quadtree": (re.compile(r"^(PASS  .*?  ).*$"), r"\1<measured>"),
+}
 # A summary line's counts are the number of checks, which the individual lines already gate.
 _SUMMARY = re.compile(r"RESULT|^\s*==\s*done|^\s*[A-Z]+\s+-{4}|\bchecks=|\bprobe(?: \[\w+\])?:\s*(?:PASS|FAIL|\d+ FAIL)")
-# An OK or FAIL verdict token at the start of a line, after an optional all-caps tag word and newproj's `[np  1.2s]`.
-_VERDICT = re.compile(r"^\s*(?:\[np\s+[\d.]+s\]\s+)?(?:[A-Z][A-Z0-9_]*\s+)?(ok|OK|PASS|FAIL|PROBE-FAIL)(?=\s|:|$)")
+# An OK or FAIL verdict token at the start of a line, after an optional all-caps tag word, newproj's `[np  1.2s]` or a
+# probe's own `[name]` tag (`[newworld_sync]   OK ...`; engine lines `[INFO`/`[WARN` are dropped before this is read).
+_VERDICT = re.compile(r"^\s*(?:\[np\s+[\d.]+s\]\s+|\[[a-z0-9_]+\]\s+)?(?:[A-Z][A-Z0-9_]*\s+)?(ok|OK|PASS|FAIL|PROBE-FAIL)(?=\s|:|$)")
 # Product numbers a refactor must not move (lane-D verifier fix 4): fgui2_walk's number of command rows and the asset bake's counts.  Gated as OK
 # lines with their digits kept; a non-zero `failed` count in them is a FAIL-class line.
 _PRODUCT = re.compile(r"^\s*WALK \d+ command rows|\bbake \d+ baked, \d+ skipped, \d+ failed")
@@ -136,7 +148,8 @@ def normalise(line):
 
 def classify(line):
     """Return 'fail', 'ok' or None for one raw log line.  A check line is a verdict-token line or a result/summary line; a
-    FAIL-class line carries a FAIL word that is not a zero count ("0 failed").  Engine log lines (`[INFO`, `ERROR:`) are None."""
+    FAIL-class line carries a FAIL word that is not a zero count ("0 failed").  Engine log lines (`[INFO`, `ERROR:`) are None.
+    A line that BEGINS `ok` is OK whatever its text names (`ok no SCRIPT ERROR anywhere`): the words are what was checked."""
     if line.startswith("[INFO") or line.startswith("[WARN"):
         return None
     m = _VERDICT.match(line)
@@ -146,6 +159,8 @@ def classify(line):
         return None
     if m and m.group(1) in ("FAIL", "PROBE-FAIL"):
         return "fail"
+    if m and m.group(1) in ("ok", "OK") and not summary:  # a summary that begins so still has its failed count read
+        return "ok"
     stripped = _ZERO_FAIL.sub("", line)
     # a non-zero "N failed" in a summary or product line is a failure ("== done: 3 failed ==", "RESULT: PASS (4 failed, 7 checks)")
     if _FAIL_WORD.search(stripped) or (summary and _NONZERO_FAILED.search(stripped)):
@@ -161,28 +176,28 @@ def normalise_error(line):
     return line
 
 
-def check_lines(log_path):
+def check_lines(log_path, probe=""):
     """(fail multiset, ok multiset, error-line set) from one probe log, all keyed by normalised text.  The error set holds the engine
-    `ERROR:`/`WARNING:` lines and the script backtrace lines that are not themselves verdicts."""
+    `ERROR:`/`WARNING:` lines and the script backtrace lines that are not themselves verdicts.  `probe` picks its `_VOLATILE` readings."""
     fails, oks, errs = collections.Counter(), collections.Counter(), set()
     for raw in log_path.read_text(encoding="utf-8", errors="replace").splitlines():
         k = classify(raw)
         if k == "fail":
             fails[normalise(raw)] += 1
         elif k == "ok":
-            oks[normalise(raw)] += 1
+            oks[normalise(_VOLATILE[probe][0].sub(_VOLATILE[probe][1], raw) if probe in _VOLATILE else raw)] += 1
         elif _ERRLINE.search(raw):
             errs.add(normalise_error(raw))
     return fails, oks, errs
 
 
 def table_fields(raw_bytes):
-    """A `.tsv`/`.txt` table as a list of field lists: ONLY the path normalisers (the first three of `_NORMALISERS`: scratch, frames, user
+    """A `.tsv`/`.txt` table as a list of field lists: ONLY the path normalisers (the first four of `_NORMALISERS`: frames, scratch, user
     data) are applied, then each line is split on tabs, with no clock or whitespace normaliser, so a changed tooltip such as "1.0 s" or a
     value moved one tab column is a difference (lane-D verifier fix 2)."""
     out = []
     for l in raw_bytes.decode("utf-8", "replace").splitlines():
-        for pat, rep in _NORMALISERS[:3]:
+        for pat, rep in _NORMALISERS[:4]:
             l = pat.sub(rep, l)
         out.append(l.split("\t"))
     return out
@@ -236,6 +251,35 @@ def rounding_places(ra, na, out):
     return ", ".join(f"x{x} y{y0}" + (f"..{y1}" if y1 > y0 else "") for x, y0, y1 in places)
 
 
+def save_members(path):
+    """A `.ctl` project as GT-save compares it, one tuple per member in archive order: name, compression method, size, CRC-32 and
+    the stored (compressed) bytes.  The stored bytes stand for the content, so no zstd decoder is needed: equal method and equal
+    stored bytes decompress alike.  The member headers' date and time are left out; they differ between any two runs."""
+    data = path.read_bytes()
+    out = []
+    with zipfile.ZipFile(path) as z:
+        for i in z.infolist():
+            name_len, extra_len = struct.unpack_from("<HH", data, i.header_offset + 26)  # the local header, 30 bytes
+            at = i.header_offset + 30 + name_len + extra_len
+            out.append((i.filename, i.compress_type, i.file_size, i.CRC, data[at:at + i.compress_size]))
+    return out
+
+
+def save_diff(ref, run):
+    """Why two `.ctl` saves differ (`save_members`), or "" when they are the same save.  A file that is no archive, or an
+    archive with no member, is a difference: it must never pass by holding nothing."""
+    try:
+        a, b = save_members(ref), save_members(run)
+    except (zipfile.BadZipFile, struct.error) as e:
+        return f"not a readable save ({e})"
+    if not a:
+        return "the reference save has no member"
+    if [m[0] for m in a] != [m[0] for m in b]:
+        return f"members or their order differ ({len(a)} against {len(b)})"
+    changed = [x[0] for x, y in zip(a, b) if x != y]
+    return f"{len(changed)} member(s) differ: {', '.join(changed[:6])}" if changed else ""
+
+
 def _mask_path(maskdir, probe, form, w, h):
     """File name of the mask for one probe, form and frame size: a mask is only valid for exactly the size it was measured at."""
     return maskdir / f"{probe}__{form}__{w}x{h}.png"
@@ -270,11 +314,8 @@ def compare_dirs(probe, form, rd, nd, rl, nl, maskdir, diff_out=None, check_logs
     """Compare one cell given its two frame folders and two logs.  Returns a dict: `fails` (human-readable failures; empty = pass),
     per-mode frame counts, `rounding` (frames that differ by rounding only, see `rounding_places`), `info_px` and `info` (the INFO cells' pixels outside the mask, never failures).  `check_logs=False`
     (the leave-one-out fold runner, whose runs are spread over several roots) skips mode 4."""
-    res = dict(probe=probe, form=form, fails=[], byte=0, masked=0, info=[], info_px=0, excluded=0, masked_px_inside=0, ok_lines=0, fail_lines=0, rounding=[])
+    res = dict(probe=probe, form=form, fails=[], byte=0, masked=0, saves=0, info=[], info_px=0, excluded=0, masked_px_inside=0, ok_lines=0, fail_lines=0, rounding=[])
     f = res["fails"]
-    if probe in GATES_NOTHING:  # before anything is read: the unfiltered plan command must not need the hanging probe's run
-        res["skipped"] = f"{probe} gates nothing until its hang is fixed"
-        return res
     if rd.resolve() == nd.resolve():
         f.append("reference and run are the same folder (a vacuous compare)")
         return res
@@ -292,6 +333,11 @@ def compare_dirs(probe, form, rd, nd, rl, nl, maskdir, diff_out=None, check_logs
         rb, nb = rp.read_bytes(), np_.read_bytes()
         if not rb or not nb:
             f.append(f"{name}: empty file (ref {len(rb)} bytes, run {len(nb)} bytes)")
+            continue
+        if name.lower().endswith(".ctl"):  # a saved project, in every cell and every pixel mode
+            res["saves"] += 1
+            if why := save_diff(rp, np_):
+                f.append(f"{name}: SAVE MISMATCH, {why}")
             continue
         mode = frame_mode(probe, form, name)
         if mode == EXCLUDED:
@@ -366,8 +412,8 @@ def compare_dirs(probe, form, rd, nd, rl, nl, maskdir, diff_out=None, check_logs
     if not nl.is_file():
         f.append(f"run log missing: {nl}")
         return res
-    rf, ro, re_ = check_lines(rl)
-    nf, no, ne = check_lines(nl)
+    rf, ro, re_ = check_lines(rl, probe)
+    nf, no, ne = check_lines(nl, probe)
     res["ok_lines"], res["fail_lines"] = sum(ro.values()), sum(rf.values())
     if not rf and not ro:
         f.append(f"reference log {rl.name} has no check line at all (an empty reference proves nothing)")
@@ -452,15 +498,16 @@ def cmd_compare(a):
         results.append(compare_cell(probe, form, ref, rt, run, nt, maskdir, diff_out))
         if a.rust_step:
             results[-1]["fails"] += rust_step_fails(ref, rt, run, nt, probe, form)
-    tot_frames = sum(r["byte"] + r["masked"] for r in results)
+    tot_frames = sum(r["byte"] + r["masked"] + r["saves"] for r in results)
     tot_lines = sum(r["ok_lines"] + r["fail_lines"] for r in results)
     print(f"{'cell':<26}{'byte':>5}{'masked':>7}{'excl':>5}{'in-mask px':>11}{'info px':>9}{'ok lines':>9}{'fail lines':>11}  verdict")
     bad = 0
     for r in results:
         v = "PASS" if not r["fails"] else "FAIL"
         bad += v == "FAIL"
-        extra = f"  (skipped: {r['skipped']})" if r.get("skipped") else ""
-        print(f"{r['probe'] + ' ' + r['form']:<26}{r['byte']:>5}{r['masked']:>7}{r['excluded']:>5}{r['masked_px_inside']:>11}{r['info_px']:>9}{r['ok_lines']:>9}{r['fail_lines']:>11}  {v}{extra}")
+        print(f"{r['probe'] + ' ' + r['form']:<26}{r['byte']:>5}{r['masked']:>7}{r['excluded']:>5}{r['masked_px_inside']:>11}{r['info_px']:>9}{r['ok_lines']:>9}{r['fail_lines']:>11}  {v}")
+        if r["saves"]:
+            print(f"      = {r['saves']} save(s) compared member by member (GT-save's rule; the archive's clock is not read)")
         for m in r["info"]:
             print(f"      i info: {m}")
         for m in r["rounding"]:
@@ -475,7 +522,7 @@ def cmd_compare(a):
         print("REFUSED: nothing was compared (zero frames and zero check lines)")
         return 2
     rounded = sum(len(r["rounding"]) for r in results)
-    print(f"{len(results)} cells, {tot_frames} frames compared, {tot_lines} reference check lines, "
+    print(f"{len(results)} cells, {tot_frames} frames and saves compared, {tot_lines} reference check lines, "
           + (f"{rounded} frame(s) ROUNDING, " if rounded else "") + f"{bad} cell(s) failed -> {'FAIL' if bad else 'PASS'}")
     if a.report:
         pathlib.Path(a.report).write_text(json.dumps(dict(cells=results, skipped=skipped, failed=bad), indent=1, default=str), encoding="utf-8")

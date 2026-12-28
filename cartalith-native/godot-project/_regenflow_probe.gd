@@ -582,10 +582,13 @@ func beside() -> void:
 	await _frames()
 	var n := bridge.settlements().size()
 	free = _free_map()
+	## Not on a button the shell floats over the map: the press would be the button's, and the popup it opens takes every
+	## later tap (the phone at density 2.8125 opened LAYERS so, RR-2 dry run 2026-12-28).
+	var held := _vp.find_children("*", "BaseButton", true, false).filter(func(b): return b.is_visible_in_tree()).map(_rect)
 	for t in bridge.settlements():
 		for d in range(5, 40, 3):
 			var q := _at(t["x"] + d, t["y"])
-			if bridge.settlements().size() == n and free.grow(-20).has_point(q) and bridge.settlements().all(func(o): return Vector2(o["x"], o["y"]).distance_to(Vector2(t["x"] + d, t["y"])) > 4.0):
+			if bridge.settlements().size() == n and free.grow(-20).has_point(q) and not held.any(func(r): return r.has_point(q)) and bridge.settlements().all(func(o): return Vector2(o["x"], o["y"]).distance_to(Vector2(t["x"] + d, t["y"])) > 4.0):
 				await _on_map(q, q)
 	_check("a click puts a town down, and the list stays", bridge.settlements().size() == n + 1 and _list() != null, [n, bridge.settlements().size()])
 	await _shot("8_a_town_placed")

@@ -1898,6 +1898,10 @@ func _waiting_can_show() -> bool:
 ## FX-08c. Back from 3D the 2D map shows the place whose row was pressed there.
 func _on_waiting_view_mode(three: bool) -> void:
 	_refresh_waiting()
+	# Whether a row is pressable depends on the 3D card's size, which the card does not have yet when 3D is first entered:
+	# on a phone at its own density the rows stayed unpressable (RR-2 dry run, 2026-12-28). Read again at each layout.
+	if three and not app.viewport.view3d().card_rect_changed.is_connected(_refresh_waiting):
+		app.viewport.view3d().card_rect_changed.connect(_refresh_waiting)
 	if not three and _waiting_owed and _waiting_places.has(_waiting_chosen):
 		_waiting_bring(_waiting_places[_waiting_chosen])
 

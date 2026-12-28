@@ -895,3 +895,12 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small4-2026-12-28/`, its second follow-up). The row read:
     > - **A map pin near the top edge loses the top of its head after zooming out** (S; seen on the tablet, 1280 x 800, where `_plateframe_probe`'s first-row pin check is red): `map_overlay.gd::_draw` lays the overlay's scissor with a top allowance that depends on the zoom (`_plate_scissor_rect`), and a camera zoom does not lay it again (clip off, or one redraw, shows the whole head). `cartalith-native/docs/evidence/refactor-r1.5-gui-small4-2026-12-28/README.md`, its follow-up.
+
+## 2026-12-28 (refactor, RR-2 dry run, branch `rr2-dry`)
+
+- **Closed** (no row had been filed; evidence `cartalith-native/docs/evidence/refactor-rr2-dry-2026-12-28/`):
+    > - **GT-func's list was one `#[func]` short:** `b67cbadeb` added `choose_new_world_rule` without its row in `_func_shape_list.txt`, so `run_probe.py func_shape` was red. Row added; the run without it is the mutant.
+- **Closed** (the tools; evidence README, "The tools, mended after the dry run"). The row read:
+    > - **RR-2's recording needs the gate tools mended first** (S, tooling; dry run 2026-12-28, same README, "Must change first"): `frame_gate.py` compares `regenflow`'s saved `.ctl` files byte for byte (five cells always fail); `_VERDICT` misses `[newworld_sync]` lines (133 per form gate nothing) and `GATES_NOTHING` still holds that probe; `run_probe.py::PROBES["regenflow_shots"]` runs legs that cannot pass at density 2.8125.
+- **Closed** (mended: `view3d.gd::card_rect_changed`, `right_dock.gd::_on_waiting_view_mode`). The row read:
+    > - **Phone, 3D: the waiting list's rows stay unpressable after 3D is switched on** (S, real fault; RR-2 dry run 2026-12-28): at 1080 x 2340, density 2.8125, `right_dock.gd::_on_waiting_view_mode` calls `_refresh_waiting` before the 3D view's card has its size: no `ShowPlace` row is made although `_waiting_can_show()` is true and 412 px of map lie under the card; a second call gives all 134. At 393 x 852 the card does fill the map and none is right. Red: `_regenflow_probe` leg `threed` under `regenflow_shots phone` (`cartalith-native/docs/evidence/refactor-rr2-dry-2026-12-28/README.md`).

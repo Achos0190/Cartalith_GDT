@@ -179,6 +179,7 @@ WorldGen	set_params	&mut self	1	exclude	takes arguments (no fixed argument table
 WorldGen	restore_new_world_rules	&mut self	0	exclude	&mut self: may change state
 WorldGen	get_new_world_params	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	revert_new_world_rules	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
+WorldGen	choose_new_world_rule	&mut self	2	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	reset_params	&mut self	0	exclude	&mut self: may change state
 WorldGen	get_gpu_stages_used	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	gpu_enumerate_devices	&self	0	exclude	opens the GPU driver to list adapters (machine-dependent, slow)
