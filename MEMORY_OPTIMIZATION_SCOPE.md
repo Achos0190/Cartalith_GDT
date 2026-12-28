@@ -300,6 +300,8 @@ sequential pass that costs 2.77 s on the handset.
 **R6 · The two `with_capacity(n)` heaps.** — **42.96 MiB off `assign_territory`,
 32.2 MiB off `build_water_bodies` · 0 ms · low value on Android**
 
+(Written before H1, 2026-12-28. Both are `cartalith_jsmath::JsMinHeap` now, one array of pairs:
+16 B/cell for the roads' `f64` and `usize`, 8 B/cell for the lake flood's `f32` and `u32`.)
 `DijkstraHeap::with_capacity(n)` reserves `Vec<f64>` + `Vec<usize>` = 16 B/cell
 and `MinHeap::with_capacity(n)` reserves `Vec<f32>` + `Vec<usize>` = 12 B/cell
 for heaps whose live size is bounded by the frontier, not by the grid. **Ranked
