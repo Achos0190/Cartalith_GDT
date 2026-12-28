@@ -153,6 +153,10 @@ pub fn founding_chance(near_river: bool, mid: f64, scale: f64) -> f64 {
 /// step passes its share of a century). `rng` is the caller's own stream: one `next_f64` per
 /// candidate rolled, then the name draws, in a fixed candidate order (river first, then most
 /// midway, then way order), so the result is a function of the inputs alone.
+///
+/// Not one pass with the towns' (`place_settlements_on_rivers`) or the villages' (`civ_seed_villages_on_rivers`)
+/// (REFACTOR_PLAN.md D-9): they read the land, this the roads that already lie on it, with random numbers of its own.
+/// What they share, the spacing rule, is one function already.
 pub fn civ_junction_settlements(
     ways: &[Way],
     places: &[NamedSettlement],

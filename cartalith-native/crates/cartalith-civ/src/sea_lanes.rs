@@ -167,6 +167,9 @@ fn calls(path: &[usize], a: usize, b: usize, inp: &LaneIn) -> Vec<usize> {
 /// sailing-time step times the mean of the two cells' multipliers
 /// ([`REUSE_FACTOR`] on cells in `laid` and [`THREAD_FACTOR`] on cells in another
 /// lane's `zone` away from ports, `free`).
+///
+/// It shares the key and the window with `way_merge::search`, not the search (REFACTOR_PLAN.md D-9): a road's step is a cost
+/// times one factor, a lane's a sailing time times these two.
 #[allow(clippy::too_many_arguments)]
 fn search(inp: &LaneIn, laid: &[u16], zone: &[u16], free: &[bool], land: &[u16], reuse_min: u16, win: Window, s: usize, t: usize) -> Option<Vec<usize>> {
     let rw = inp.rw;
