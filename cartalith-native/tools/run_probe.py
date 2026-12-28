@@ -7,7 +7,7 @@ owner string was renamed (`r0-laneP-...` to `frame-gate-run-probe-...`) and `--p
 required or overridable. Since then (FX-12, 2026-12-21): `func_shape` (GT-func's shape dump, `<out-root>/frames/func_shape/desktop/func_shape.tsv`)
 and `lay_out_fixtures`, which completes the project copy.
 
-Usage: python -I run_probe.py <probe> <form> [--tag T] [--timeout S] [--out-root DIR] [--proj DIR] [--scratch DIR] [--src DIR]
+Usage: python -I run_probe.py <probe> <form> [--tag T] [--timeout S] [--out-root DIR] [--proj DIR] [--scratch DIR] [--src DIR] [--target DIR]
        python -I run_probe.py --selftest
    probe = a key of PROBES below; form = desktop | tablet | phone | headless
    --proj     the PROJECT COPY to run (env CARTALITH_GUI_PROJ), REQUIRED. A step passes its own copy of its own worktree's
@@ -19,6 +19,9 @@ Usage: python -I run_probe.py <probe> <form> [--tag T] [--timeout S] [--out-root
               and a run there would overwrite the reference).
    --scratch  per-run scratch APPDATA/TEMP root (env CARTALITH_GUI_SCRATCH).
    --src      the `cartalith-native` the project's library was built from (default: the one this file is in).
+   --target   the cargo target directory that build wrote (env CARTALITH_GUI_TARGET, else CARGO_TARGET_DIR, else
+              `<src>/target`): its `debug/cartalith_godot.d` names the source files the library was built from.
+Exit: 0 only for a PASS; 1 for every other verdict (FAIL, TIMEOUT, ERROR); a refusal prints why and is non-zero too.
 
 What it does, and why (MISTAKES.md rows quoted in README.md):
   * runs the PROJECT COPY (`C:/cw/r0gui/godot-project`, own config/name, the DLL built from `C:/cw/r0`), never the owner's tree;
@@ -28,6 +31,8 @@ What it does, and why (MISTAKES.md rows quoted in README.md):
   * frames go to `baseline_gui/frames/<probe>/<form>[_<tag>]/` and each is sha256'd into `result.json`;
   * the library the run loads must be of this source (P-3): it is refused when it was linked before a source file it is
     built from was last written, and its `dll_sha256`, read once the lock is held, must still be the same after the run.
+    It is also refused when it is another tree's build: it must be byte for byte the library in `--target`, whose
+    dep-info file must list only files under `--src`. The result records that tree (`built_tree`).
     The result also records the source tree's commit and how many source files differ from it (`dirty`).
 It never sends a real OS click: the probes post input inside Godot.
 """
@@ -40,6 +45,8 @@ from source_stamp import git_state, newest_source  # noqa: E402
 NATIVE = pathlib.Path(__file__).resolve().parents[1]
 # The source the project's library was built from (`--src`).
 SRC = NATIVE
+# The cargo target directory that built it (`--target`); None means `<SRC>/target`, cargo's own default.
+TARGET = os.environ.get("CARTALITH_GUI_TARGET") or os.environ.get("CARGO_TARGET_DIR") or None
 # Files a probe reads outside `godot-project/`, relative to `cartalith-native/`; a copy of `godot-project/` alone lacks them.
 # `ctxphone` loads this pack as `res://../crates/...` for its icon; without it no icon is placed and three checks fail (FX-12, f4).
 COPY_FIXTURES = ["crates/cartalith-assets/tests/fixtures/reference_pack.zip"]
@@ -154,10 +161,35 @@ def built_at(dll):
     return mtime
 
 
+def built_tree(dll, sha, src, target):
+    """The tree `dll` was built from, checked to be `src`.  The library itself names no folder (its debug entry is a bare
+    file name), so the proof is cargo's own record: `dll` must be byte for byte `<target>/debug/cartalith_godot.dll`, and
+    that build's dep-info `cartalith_godot.d` must list only files under `src`.  Refuses otherwise: a library of another
+    worktree, however new, must never be gated as this one's."""
+    out = pathlib.Path(target) / "debug"
+    built, dep = out / "cartalith_godot.dll", out / "cartalith_godot.d"
+    if not built.is_file() or not dep.is_file():
+        sys.exit(f"run_probe.py: REFUSED: no cartalith_godot.dll and .d under {out}: name the cargo target directory "
+                 f"{dll} was built in with --target")
+    if hashlib.sha256(built.read_bytes()).hexdigest() != sha:
+        sys.exit(f"run_probe.py: REFUSED: {dll} is not the build in {out}: copy that library into the project, or name "
+                 f"the right target directory with --target")
+    tree = pathlib.Path(src).resolve()
+    under = os.path.normcase(str(tree)) + os.sep
+    # `<library>: <file> <file> ...`, a space in a path escaped with a backslash.
+    listed = dep.read_text(encoding="utf-8").split(": ", 1)[-1].strip()
+    files = [p.replace("\\ ", " ") for p in re.split(r"(?<!\\) ", listed) if p]
+    other = [p for p in files if not os.path.normcase(os.path.abspath(p)).startswith(under)]
+    if other or not files:
+        sys.exit(f"run_probe.py: REFUSED: {dll} was built from another tree: {other[0] if other else dep} is not "
+                 f"under {tree}")
+    return str(tree)
+
+
 def library(proj, src):
     """[`loaded_dll`], refused unless it is a build of the source under `src`: linked no earlier than the last write of
     any source file it is built from (`crates/*/src`, build scripts, manifests, the lock file).  A test or a bench is not
-    part of the library, so it does not count."""
+    part of the library, so it does not count.  It must also be `src`'s own build ([`built_tree`])."""
     dll, sha = loaded_dll(proj)
     built = built_at(dll)
     newest, path = newest_source(src, library_only=True)
@@ -167,6 +199,7 @@ def library(proj, src):
         sys.exit(f"run_probe.py: REFUSED: {dll} was linked {time.ctime(built)}, before {path} was written "
                  f"({time.ctime(newest)}). It is not this source's build: build again and copy it (if the newer file is "
                  f"in no build, such as a #[cfg(test)] module, touch crates/cartalith-godot/src/lib.rs first).")
+    built_tree(dll, sha, src, TARGET or pathlib.Path(src) / "target")
     return dll, sha
 
 
@@ -255,7 +288,7 @@ def run(probe, form, tag="", timeout=1800):
     if dll_after != dll_sha:
         verdict = "ERROR(library changed during the run)"
     commit, dirty = git_state(SRC)
-    r = dict(probe=probe, form=form, tag=tag, verdict=verdict, exit=rc, wall_s=round(wall, 1), cmd=cmd, dll=dll, dll_sha256=dll_sha, dll_sha256_after=dll_after, dll_built=built_at(dll), commit=commit, dirty=dirty, frames=len(pngs), sha256=pngs,
+    r = dict(probe=probe, form=form, tag=tag, verdict=verdict, exit=rc, wall_s=round(wall, 1), cmd=cmd, dll=dll, dll_sha256=dll_sha, dll_sha256_after=dll_after, dll_built=built_at(dll), built_tree=str(pathlib.Path(SRC).resolve()), commit=commit, dirty=dirty, frames=len(pngs), sha256=pngs,
              fail_lines=fails[:40], result_lines=res[-6:], script_errors=sum(1 for l in lines if l.lstrip().startswith("SCRIPT ERROR")),
              tail=lines[-6:])
     (frames / "result.json").write_text(json.dumps(r, indent=1))
@@ -265,10 +298,11 @@ def run(probe, form, tag="", timeout=1800):
 
 
 def selftest():
-    """Protects: a library older than its source, a copy that only looks new, a source tree that is not there, one that
-    is swapped while the run queues for the lock, and one that changes during the run.  No Godot: a batch file stands in."""
-    global PROJ, BASE, SCRATCH, SRC, GODOT, LOCK
-    keep = PROJ, BASE, SCRATCH, SRC, GODOT, LOCK
+    """Protects: a library older than its source, a copy that only looks new, a source tree that is not there, another
+    tree's build, one that is swapped while the run queues for the lock, one that changes during the run, and the exit
+    code of a probe that failed.  No Godot: a batch file stands in."""
+    global PROJ, BASE, SCRATCH, SRC, TARGET, GODOT, LOCK
+    keep = PROJ, BASE, SCRATCH, SRC, TARGET, GODOT, LOCK
     wrong, total = [], 0
 
     def expect(name, got, want):
@@ -287,12 +321,22 @@ def selftest():
     with tempfile.TemporaryDirectory() as tmp:
         t = pathlib.Path(tmp)
         SRC, PROJ, BASE, SCRATCH, LOCK = t / "src", str(t / "proj"), t / "out", t / "scratch", t / ".win_lock"
+        TARGET = t / "target"
         lib = SRC / "crates" / "c" / "src" / "lib.rs"
         test = SRC / "crates" / "c" / "tests" / "it.rs"
         dll = pathlib.Path(PROJ) / "a.dll"
-        for f in (lib, test, dll):
+        built, dep = TARGET / "debug" / "cartalith_godot.dll", TARGET / "debug" / "cartalith_godot.d"
+        for f in (lib, test, dll, built):
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_bytes(b"one")
+
+        def put(data):
+            """A build: the same library in the target directory and in the project."""
+            built.write_bytes(data)
+            dll.write_bytes(data)
+
+        ours = f"{built}: {lib.resolve()}\n"
+        dep.write_text(ours, encoding="utf-8")
         BASE.mkdir()
         (dll.parent / "cartalith.gdextension").write_text('windows.debug.x86_64 = "res://a.dll"\n')
         now = time.time()
@@ -300,35 +344,49 @@ def selftest():
         os.utime(test, (now + 100, now + 100))
         expect("built after the source, a newer test", refused(lambda: library(PROJ, SRC)), "")
         os.utime(lib, (now + 100, now + 100))
-        expect("older than a source file", "REFUSED" in refused(lambda: library(PROJ, SRC)), True)
+        expect("older than a source file", "was linked" in refused(lambda: library(PROJ, SRC)), True)
         os.utime(lib, (now - 100, now - 100))
         head = bytearray(512)
         head[:2], head[0x3C:0x40], head[64:68] = b"MZ", struct.pack("<I", 64), b"PE\0\0"
         struct.pack_into("<I", head, 72, int(now - 500))
-        dll.write_bytes(bytes(head))  # a new file time over an old link stamp: what a plain copy of an old build is
-        expect("an old build copied just now", "REFUSED" in refused(lambda: library(PROJ, SRC)), True)
-        dll.write_bytes(b"one")
+        put(bytes(head))  # a new file time over an old link stamp: what a plain copy of an old build is
+        expect("an old build copied just now", "was linked" in refused(lambda: library(PROJ, SRC)), True)
+        put(b"one")
         expect("no source tree", "no source" in refused(lambda: library(PROJ, t / "nowhere")), True)
         (t / "src" / "Cargo.toml").write_text("")
         os.utime(t / "src" / "Cargo.toml", (now + 100, now + 100))
-        expect("older than a manifest", "REFUSED" in refused(lambda: library(PROJ, SRC)), True)
+        expect("older than a manifest", "was linked" in refused(lambda: library(PROJ, SRC)), True)
         os.utime(t / "src" / "Cargo.toml", (now - 100, now - 100))
+        dep.write_text(f"{built}: {lib.resolve()} {t / 'other' / 'lib.rs'}\n", encoding="utf-8")
+        expect("another tree's build", "another tree" in refused(lambda: library(PROJ, SRC)), True)
+        dep.write_text(f"{built}: \n", encoding="utf-8")
+        expect("a dep-info that lists nothing", "another tree" in refused(lambda: library(PROJ, SRC)), True)
+        dep.unlink()
+        expect("no dep-info", "--target" in refused(lambda: library(PROJ, SRC)), True)
+        dep.write_text(ours, encoding="utf-8")
+        dll.write_bytes(b"two")
+        expect("not the build in the target directory", "not the build" in refused(lambda: library(PROJ, SRC)), True)
+        put(b"one")
         # The run itself, with a batch file for Godot.
-        for body, name, verdict in (("@exit /b 0\n", "quiet", "PASS"),
-                                    (f'@echo two> "{dll}"\n@exit /b 0\n', "changes", "ERROR(library changed during the run)")):
+        for body, name, verdict, code in (("@exit /b 0\n", "quiet", "PASS", 0),
+                                          ("@exit /b 1\n", "fails", "FAIL", 1),
+                                          (f'@echo two> "{dll}"\n@exit /b 0\n', "changes", "ERROR(library changed during the run)", 1)):
             bat = t / f"{name}.bat"
             bat.write_text(body)
             GODOT = str(bat)
-            dll.write_bytes(b"one")
-            expect(f"a run that {name}", run("savereopen", "headless", name)["verdict"], verdict)
+            put(b"one")
+            got = main(["savereopen", "headless", "--tag", name, "--proj", PROJ, "--out-root", str(BASE),
+                        "--scratch", str(SCRATCH), "--src", str(SRC), "--target", str(TARGET)])
+            expect(f"a run that {name}", json.loads((BASE / "logs" / f"savereopen_headless_{name}.json").read_text())["verdict"], verdict)
+            expect(f"the exit code of a run that {name}", got, code)
         # A windowed run queued behind another holder: the library swapped meanwhile is the one it must name.
         GODOT = str(t / "quiet.bat")
-        dll.write_bytes(b"one")
+        put(b"one")
         take_lock("other")
 
         def swap():
             time.sleep(1)
-            dll.write_bytes(b"swapped while queued")
+            put(b"swapped while queued")
             release_lock("other")
 
         queued = threading.Thread(target=swap)
@@ -337,17 +395,18 @@ def selftest():
         queued.join()
         expect("hashed once the lock is held", r["dll_sha256"], hashlib.sha256(b"swapped while queued").hexdigest())
         expect("and not called changed", r["verdict"], "PASS")
-    PROJ, BASE, SCRATCH, SRC, GODOT, LOCK = keep
+    PROJ, BASE, SCRATCH, SRC, TARGET, GODOT, LOCK = keep
     for w in wrong:
         print("selftest wrong:", w)
     print(f"run_probe selftest: {total - len(wrong)} of {total} cases")
     return 1 if wrong else 0
 
 
-if __name__ == "__main__":
-    a = sys.argv[1:]
+def main(a):
+    """The command line: returns the exit code, 0 only when the run's verdict is PASS (or the self-test is clean)."""
+    global PROJ, BASE, SCRATCH, SRC, TARGET
     if a == ["--selftest"]:
-        sys.exit(selftest())
+        return selftest()
     tag = a[a.index("--tag") + 1] if "--tag" in a else ""
     to = int(a[a.index("--timeout") + 1]) if "--timeout" in a else 1800
     # Overrides are applied to the module globals the functions read, before the run starts.
@@ -359,9 +418,14 @@ if __name__ == "__main__":
         SCRATCH = pathlib.Path(a[a.index("--scratch") + 1])
     if "--src" in a:
         SRC = pathlib.Path(a[a.index("--src") + 1])
+    if "--target" in a:
+        TARGET = pathlib.Path(a[a.index("--target") + 1])
     if PROJ is None:
         sys.exit("run_probe.py: --proj DIR (or CARTALITH_GUI_PROJ) is required: the project copy built from the tree under test")
     if BASE is None:
         sys.exit("run_probe.py: --out-root DIR (or CARTALITH_GUI_OUT) is required; never point it at the R0 baseline folder")
-    if run(a[0], a[1], tag, to)["verdict"].startswith("ERROR(library"):
-        sys.exit(1)
+    return 0 if run(a[0], a[1], tag, to)["verdict"] == "PASS" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

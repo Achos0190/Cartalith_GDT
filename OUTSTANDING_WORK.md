@@ -26,6 +26,9 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
    - **R2** (Fable review 2 at its midpoint; T5 the safe way, its full design last, T5-2), **R3**, **R4** (Fable review 3).
    - **Checks still owed**, each with the step that closes it:
       - lane C's fix round (the `#[func]` shape list) had no second verifier: closes when G0-k reruns GT-func;
+      - P-2 and P-3's last commit (GT-export and GT-lod gain delta fans, the grid raster, an acid lake and a planet; `run_probe.py` asks the library's tree) had no independent check: closes with RR-1's record runs;
+      - **what GT-export and GT-lod still do not see:** an asset pack, painted cells, colour paint, forced lakes; their rivers are hand-built runs, not the traced network. A step that moves that wiring needs its own proof (T3-0's row names one for the export composition);
+      - `gate_check.py` without `run` judges a log's age by file time and does not read the commit in its header (it says so);
       - lane D's fix round (the frame gate and its INFO cells) had no second verifier: closes when G0-k reruns GT-frame;
       - the FX-12 triage and its probe repairs had no independent check (the builder's two green passes and 22 mutants stand): closes with RR-2's records;
       - FX-04's exclusion list was never seen in an export: closes with a listing of the Windows `.pck`, at the first export after builds resume (owner's call; Ruling LC item 10).

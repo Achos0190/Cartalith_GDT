@@ -1,0 +1,805 @@
+GATE_CHECK gate=lod commit=8f2b09f70f92feec9f414610a0df03e8d3719bd2 dirty=7
+GATE_CHECK run TILE_REPS=7 TILE_DIGESTS=C:/cw/t8/cartalith-native/docs/evidence/refactor-p2-p3-2026-12-28/check/gaps/lod.txt cargo test --release -p cartalith-godot --lib lod_tile_bench -- --ignored --nocapture --test-threads 1
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:451:9
+    |
+451 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:218:21
+    |
+218 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+300 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `cartalith-vault` (lib) generated 1 warning
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1942:4
+     |
+1942 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2041:4
+     |
+2041 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:237:67
+    |
+237 |     apply_world_structure_sea_level, assign_plates, build_plates, compute_stress, compute_warp,
+    |                                                                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:3116:4
+     |
+3116 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:219:5
+    |
+216 | struct TraceRun {
+    |        -------- field in this struct
+...
+219 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: `cartalith-engine` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-engine` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:162:9
+    |
+162 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:396:9
+    |
+396 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8334:9
+     |
+8334 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:373:18
+    |
+373 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+warning: variable does not need to be mutable
+   --> crates\cartalith-godot\src\town_river_census.rs:302:17
+    |
+302 |             let mut moved: Vec<f64> = civ
+    |                 ----^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-godot\src\town_river_census.rs:2752:9
+     |
+2752 |     let mut pts = |eat: &mut dyn FnMut(u64), v: &[Vec2]| {
+     |         ----^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: method `dir` is never used
+   --> crates\cartalith-godot\src\asset_store.rs:184:12
+    |
+167 | impl LibraryStore {
+    | ----------------- method in this implementation
+...
+184 |     pub fn dir(&self) -> &Path {
+    |            ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `preview_patch` is never used
+    --> crates\cartalith-godot\src\paint_bridge.rs:1241:12
+     |
+ 482 | impl PaintEditor {
+     | ---------------- method in this implementation
+...
+1241 |     pub fn preview_patch(&self, gw: usize, gh: usize) -> Option<PreviewPatch> {
+     |            ^^^^^^^^^^^^^
+
+warning: function `is_new_world_rule` is never used
+    --> crates\cartalith-godot\src\params.rs:2642:8
+     |
+2642 | pub fn is_new_world_rule(key: &str) -> bool {
+     |        ^^^^^^^^^^^^^^^^^
+
+warning: function `grain_lattice` is never used
+    --> crates\cartalith-godot\src\render.rs:7223:15
+     |
+7223 | pub(crate) fn grain_lattice(f: f64, gs: GrainScale) -> (f64, f64) {
+     |               ^^^^^^^^^^^^^
+
+warning: function `land_grain` is never used
+    --> crates\cartalith-godot\src\render.rs:7368:15
+     |
+7368 | pub(crate) fn land_grain(a: &TerrainAppearance, x: f64, y: f64, gw: usize, grain: Option<GrainScale>) -> (f64, f64, f64) {
+     |               ^^^^^^^^^^
+
+warning: function `lake_color` is never used
+    --> crates\cartalith-godot\src\render.rs:9454:4
+     |
+9454 | fn lake_color(a: &TerrainAppearance, t: f64, n_low: f64, vig: f64) -> Rgb {
+     |    ^^^^^^^^^^
+
+warning: method `pixel` is never used
+     --> crates\cartalith-godot\src\render.rs:11448:12
+      |
+11373 | impl BakeFields {
+      | --------------- method in this implementation
+...
+11448 |     pub fn pixel(&self, ctx: &RenderCtx, gx: f64, gy: f64) -> (f64, f64, f64) {
+      |            ^^^^^
+
+warning: field `repainted` is never read
+     --> crates\cartalith-godot\src\render.rs:12471:9
+      |
+12470 | pub struct RiverPost {
+      |            --------- field in this struct
+12471 |     pub repainted: usize,
+      |         ^^^^^^^^^
+
+warning: function `add_tile_furrows` is never used
+     --> crates\cartalith-godot\src\render.rs:13903:8
+      |
+13903 | pub fn add_tile_furrows(ctx: &RenderCtx, data: &mut [f32], w: usize, h: usize, pad: usize, bounds: TileBounds) {
+      |        ^^^^^^^^^^^^^^^^
+
+warning: function `shore_depth_forced` is never used
+     --> crates\cartalith-godot\src\render.rs:15924:8
+      |
+15924 | pub fn shore_depth_forced(field: &[f32], class: &[u8], fill: &[f32], rain: &[f32], forced: Option<&[u8]>, gw: usize, gh: usize, s...
+      |        ^^^^^^^^^^^^^^^^^^
+
+warning: fields `gw` and `gh` are never read
+   --> crates\cartalith-godot\src\river_field.rs:599:5
+    |
+596 | pub struct PaintSource {
+    |            ----------- fields in this struct
+...
+599 |     gw: usize,
+    |     ^^
+600 |     gh: usize,
+    |     ^^
+
+warning: function `ref_fit_ppc` is never used
+    --> crates\cartalith-godot\src\river_stroke.rs:1339:8
+     |
+1339 | pub fn ref_fit_ppc(gw: usize, gh: usize) -> f32 {
+     |        ^^^^^^^^^^^
+
+warning: method `is_empty` is never used
+   --> crates\cartalith-godot\src\undo.rs:150:12
+    |
+132 | impl ColumnSnapshot {
+    | ------------------- method in this implementation
+...
+150 |     pub fn is_empty(&self) -> bool {
+    |            ^^^^^^^^
+
+warning: method `drawn_box` is never used
+    --> crates\cartalith-godot\src\urban_bridge.rs:1147:8
+     |
+1019 | impl WorldGen {
+     | ------------- method in this implementation
+...
+1147 |     fn drawn_box(&self, ctx: &urban_adapter::UrbanContext, rules: Option<&urban_adapter::Rules>) -> (f64, f64) {
+     |        ^^^^^^^^^
+
+warning: `cartalith-godot` (lib test) generated 16 warnings (run `cargo fix --lib -p cartalith-godot --tests` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.16s
+     Running unittests src\lib.rs (C:/cw/t8-target\release\deps\cartalith_godot-832d48ef7f2350a1.exe)
+
+running 1 test
+test lod_tile_bench::lod_tile_bench ... BENCH world40k: generated in 5.1 s
+BENCH world40k x4 z5 conform00: per-tile median 6.7 ms (tile medians 2.0..7.3, 12 tiles, 7 reps)
+BENCH world40k x4 z5 conformff: per-tile median 7.7 ms (tile medians 2.3..8.4, 12 tiles, 7 reps)
+BENCH world40k x16 z7 conform00: per-tile median 6.5 ms (tile medians 5.9..7.4, 12 tiles, 7 reps)
+BENCH world40k x16 z7 conformff: per-tile median 7.3 ms (tile medians 6.7..8.9, 12 tiles, 7 reps)
+BENCH world40k x64 z9 conform00: per-tile median 5.8 ms (tile medians 5.7..6.5, 12 tiles, 7 reps)
+BENCH world40k x64 z9 conformff: per-tile median 7.3 ms (tile medians 7.2..7.4, 12 tiles, 7 reps)
+BENCH region800: generated in 7.1 s
+BENCH region800 x4 z5 conform00: per-tile median 21.1 ms (tile medians 10.3..29.7, 12 tiles, 7 reps)
+BENCH region800 x4 z5 conformff: per-tile median 21.9 ms (tile medians 10.8..29.3, 12 tiles, 7 reps)
+BENCH region800 x16 z7 conform00: per-tile median 8.9 ms (tile medians 8.5..9.8, 12 tiles, 7 reps)
+BENCH region800 x16 z7 conformff: per-tile median 10.5 ms (tile medians 9.3..24.4, 12 tiles, 7 reps)
+BENCH region800 x64 z9 conform00: per-tile median 9.8 ms (tile medians 8.8..19.6, 12 tiles, 7 reps)
+BENCH region800 x64 z9 conformff: per-tile median 10.8 ms (tile medians 9.8..11.8, 12 tiles, 7 reps)
+BENCH young: generated in 0.6 s
+BENCH young-lake x4 z5 conform00: per-tile median 23.8 ms (tile medians 6.9..38.6, 12 tiles, 7 reps)
+BENCH young-lake x4 z5 conformff: per-tile median 22.9 ms (tile medians 7.5..25.6, 12 tiles, 7 reps)
+BENCH young-lake x16 z7 conform00: per-tile median 17.1 ms (tile medians 3.7..29.7, 12 tiles, 7 reps)
+BENCH young-lake x16 z7 conformff: per-tile median 17.9 ms (tile medians 4.6..29.4, 12 tiles, 7 reps)
+BENCH young-lake x64 z9 conform00: per-tile median 9.0 ms (tile medians 4.1..12.0, 12 tiles, 7 reps)
+BENCH young-lake x64 z9 conformff: per-tile median 10.1 ms (tile medians 5.3..13.3, 12 tiles, 7 reps)
+BENCH young-delta x4 z5 conform00: per-tile median 8.1 ms (tile medians 1.4..10.1, 12 tiles, 7 reps)
+BENCH young-delta x4 z5 conformff: per-tile median 8.6 ms (tile medians 1.8..10.9, 12 tiles, 7 reps)
+BENCH young-delta x16 z7 conform00: per-tile median 7.9 ms (tile medians 1.6..8.4, 12 tiles, 7 reps)
+BENCH young-delta x16 z7 conformff: per-tile median 8.8 ms (tile medians 1.9..9.4, 12 tiles, 7 reps)
+BENCH young-delta x64 z9 conform00: per-tile median 7.7 ms (tile medians 1.6..7.7, 12 tiles, 7 reps)
+BENCH young-delta x64 z9 conformff: per-tile median 8.7 ms (tile medians 2.0..8.8, 12 tiles, 7 reps)
+BENCH digest-of-digests cc9cbd4d43d24963
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 41.86s
+
+GATE_CHECK run TILE_REPS=7 TILE_DIGESTS=C:/cw/t8/cartalith-native/docs/evidence/refactor-p2-p3-2026-12-28/check/gaps/lod.txt cargo test --release -p cartalith-godot --lib lod_tile_bench -- --ignored --nocapture --test-threads 1
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:451:9
+    |
+451 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:218:21
+    |
+218 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+300 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `cartalith-vault` (lib) generated 1 warning
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1942:4
+     |
+1942 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2041:4
+     |
+2041 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:237:67
+    |
+237 |     apply_world_structure_sea_level, assign_plates, build_plates, compute_stress, compute_warp,
+    |                                                                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:3116:4
+     |
+3116 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:219:5
+    |
+216 | struct TraceRun {
+    |        -------- field in this struct
+...
+219 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: `cartalith-engine` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-engine` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:162:9
+    |
+162 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:396:9
+    |
+396 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8334:9
+     |
+8334 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:373:18
+    |
+373 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+warning: variable does not need to be mutable
+   --> crates\cartalith-godot\src\town_river_census.rs:302:17
+    |
+302 |             let mut moved: Vec<f64> = civ
+    |                 ----^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-godot\src\town_river_census.rs:2752:9
+     |
+2752 |     let mut pts = |eat: &mut dyn FnMut(u64), v: &[Vec2]| {
+     |         ----^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: method `dir` is never used
+   --> crates\cartalith-godot\src\asset_store.rs:184:12
+    |
+167 | impl LibraryStore {
+    | ----------------- method in this implementation
+...
+184 |     pub fn dir(&self) -> &Path {
+    |            ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `preview_patch` is never used
+    --> crates\cartalith-godot\src\paint_bridge.rs:1241:12
+     |
+ 482 | impl PaintEditor {
+     | ---------------- method in this implementation
+...
+1241 |     pub fn preview_patch(&self, gw: usize, gh: usize) -> Option<PreviewPatch> {
+     |            ^^^^^^^^^^^^^
+
+warning: function `is_new_world_rule` is never used
+    --> crates\cartalith-godot\src\params.rs:2642:8
+     |
+2642 | pub fn is_new_world_rule(key: &str) -> bool {
+     |        ^^^^^^^^^^^^^^^^^
+
+warning: function `grain_lattice` is never used
+    --> crates\cartalith-godot\src\render.rs:7223:15
+     |
+7223 | pub(crate) fn grain_lattice(f: f64, gs: GrainScale) -> (f64, f64) {
+     |               ^^^^^^^^^^^^^
+
+warning: function `land_grain` is never used
+    --> crates\cartalith-godot\src\render.rs:7368:15
+     |
+7368 | pub(crate) fn land_grain(a: &TerrainAppearance, x: f64, y: f64, gw: usize, grain: Option<GrainScale>) -> (f64, f64, f64) {
+     |               ^^^^^^^^^^
+
+warning: function `lake_color` is never used
+    --> crates\cartalith-godot\src\render.rs:9454:4
+     |
+9454 | fn lake_color(a: &TerrainAppearance, t: f64, n_low: f64, vig: f64) -> Rgb {
+     |    ^^^^^^^^^^
+
+warning: method `pixel` is never used
+     --> crates\cartalith-godot\src\render.rs:11448:12
+      |
+11373 | impl BakeFields {
+      | --------------- method in this implementation
+...
+11448 |     pub fn pixel(&self, ctx: &RenderCtx, gx: f64, gy: f64) -> (f64, f64, f64) {
+      |            ^^^^^
+
+warning: field `repainted` is never read
+     --> crates\cartalith-godot\src\render.rs:12471:9
+      |
+12470 | pub struct RiverPost {
+      |            --------- field in this struct
+12471 |     pub repainted: usize,
+      |         ^^^^^^^^^
+
+warning: function `add_tile_furrows` is never used
+     --> crates\cartalith-godot\src\render.rs:13903:8
+      |
+13903 | pub fn add_tile_furrows(ctx: &RenderCtx, data: &mut [f32], w: usize, h: usize, pad: usize, bounds: TileBounds) {
+      |        ^^^^^^^^^^^^^^^^
+
+warning: function `shore_depth_forced` is never used
+     --> crates\cartalith-godot\src\render.rs:15924:8
+      |
+15924 | pub fn shore_depth_forced(field: &[f32], class: &[u8], fill: &[f32], rain: &[f32], forced: Option<&[u8]>, gw: usize, gh: usize, s...
+      |        ^^^^^^^^^^^^^^^^^^
+
+warning: fields `gw` and `gh` are never read
+   --> crates\cartalith-godot\src\river_field.rs:599:5
+    |
+596 | pub struct PaintSource {
+    |            ----------- fields in this struct
+...
+599 |     gw: usize,
+    |     ^^
+600 |     gh: usize,
+    |     ^^
+
+warning: function `ref_fit_ppc` is never used
+    --> crates\cartalith-godot\src\river_stroke.rs:1339:8
+     |
+1339 | pub fn ref_fit_ppc(gw: usize, gh: usize) -> f32 {
+     |        ^^^^^^^^^^^
+
+warning: method `is_empty` is never used
+   --> crates\cartalith-godot\src\undo.rs:150:12
+    |
+132 | impl ColumnSnapshot {
+    | ------------------- method in this implementation
+...
+150 |     pub fn is_empty(&self) -> bool {
+    |            ^^^^^^^^
+
+warning: method `drawn_box` is never used
+    --> crates\cartalith-godot\src\urban_bridge.rs:1147:8
+     |
+1019 | impl WorldGen {
+     | ------------- method in this implementation
+...
+1147 |     fn drawn_box(&self, ctx: &urban_adapter::UrbanContext, rules: Option<&urban_adapter::Rules>) -> (f64, f64) {
+     |        ^^^^^^^^^
+
+warning: `cartalith-godot` (lib test) generated 16 warnings (run `cargo fix --lib -p cartalith-godot --tests` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.16s
+     Running unittests src\lib.rs (C:/cw/t8-target\release\deps\cartalith_godot-832d48ef7f2350a1.exe)
+
+running 1 test
+test lod_tile_bench::lod_tile_bench ... BENCH world40k: generated in 5.0 s
+BENCH world40k x4 z5 conform00: per-tile median 7.1 ms (tile medians 2.1..7.8, 12 tiles, 7 reps)
+BENCH world40k x4 z5 conformff: per-tile median 7.8 ms (tile medians 2.5..8.9, 12 tiles, 7 reps)
+BENCH world40k x16 z7 conform00: per-tile median 6.8 ms (tile medians 6.2..8.9, 12 tiles, 7 reps)
+BENCH world40k x16 z7 conformff: per-tile median 8.0 ms (tile medians 7.3..14.2, 12 tiles, 7 reps)
+BENCH world40k x64 z9 conform00: per-tile median 6.2 ms (tile medians 6.1..6.3, 12 tiles, 7 reps)
+BENCH world40k x64 z9 conformff: per-tile median 7.2 ms (tile medians 7.0..7.3, 12 tiles, 7 reps)
+BENCH region800: generated in 6.5 s
+BENCH region800 x4 z5 conform00: per-tile median 21.9 ms (tile medians 10.2..29.7, 12 tiles, 7 reps)
+BENCH region800 x4 z5 conformff: per-tile median 22.0 ms (tile medians 17.8..37.2, 12 tiles, 7 reps)
+BENCH region800 x16 z7 conform00: per-tile median 8.8 ms (tile medians 8.6..9.8, 12 tiles, 7 reps)
+BENCH region800 x16 z7 conformff: per-tile median 9.9 ms (tile medians 9.4..33.3, 12 tiles, 7 reps)
+BENCH region800 x64 z9 conform00: per-tile median 9.9 ms (tile medians 8.8..11.1, 12 tiles, 7 reps)
+BENCH region800 x64 z9 conformff: per-tile median 10.7 ms (tile medians 9.6..46.4, 12 tiles, 7 reps)
+BENCH young: generated in 0.3 s
+BENCH young-lake x4 z5 conform00: per-tile median 22.5 ms (tile medians 6.5..25.2, 12 tiles, 7 reps)
+BENCH young-lake x4 z5 conformff: per-tile median 23.7 ms (tile medians 14.6..44.6, 12 tiles, 7 reps)
+BENCH young-lake x16 z7 conform00: per-tile median 16.5 ms (tile medians 3.6..27.9, 12 tiles, 7 reps)
+BENCH young-lake x16 z7 conformff: per-tile median 27.8 ms (tile medians 11.7..41.3, 12 tiles, 7 reps)
+BENCH young-lake x64 z9 conform00: per-tile median 9.2 ms (tile medians 4.0..30.4, 12 tiles, 7 reps)
+BENCH young-lake x64 z9 conformff: per-tile median 10.2 ms (tile medians 5.2..13.2, 12 tiles, 7 reps)
+BENCH young-delta x4 z5 conform00: per-tile median 8.1 ms (tile medians 1.4..10.5, 12 tiles, 7 reps)
+BENCH young-delta x4 z5 conformff: per-tile median 8.5 ms (tile medians 1.7..33.2, 12 tiles, 7 reps)
+BENCH young-delta x16 z7 conform00: per-tile median 7.9 ms (tile medians 1.6..8.5, 12 tiles, 7 reps)
+BENCH young-delta x16 z7 conformff: per-tile median 8.7 ms (tile medians 2.0..9.6, 12 tiles, 7 reps)
+BENCH young-delta x64 z9 conform00: per-tile median 7.7 ms (tile medians 1.7..7.8, 12 tiles, 7 reps)
+BENCH young-delta x64 z9 conformff: per-tile median 8.8 ms (tile medians 2.0..10.3, 12 tiles, 7 reps)
+BENCH digest-of-digests cc9cbd4d43d24963
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 43.74s
+
+GATE_CHECK run TILE_REPS=7 TILE_DIGESTS=C:/cw/t8/cartalith-native/docs/evidence/refactor-p2-p3-2026-12-28/check/gaps/lod.txt cargo test --release -p cartalith-godot --lib lod_tile_bench -- --ignored --nocapture --test-threads 1
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:451:9
+    |
+451 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:218:21
+    |
+218 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+300 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `cartalith-vault` (lib) generated 1 warning
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1942:4
+     |
+1942 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2041:4
+     |
+2041 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:237:67
+    |
+237 |     apply_world_structure_sea_level, assign_plates, build_plates, compute_stress, compute_warp,
+    |                                                                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:3116:4
+     |
+3116 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:219:5
+    |
+216 | struct TraceRun {
+    |        -------- field in this struct
+...
+219 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: `cartalith-engine` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-engine` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:162:9
+    |
+162 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:396:9
+    |
+396 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8334:9
+     |
+8334 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:373:18
+    |
+373 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+warning: variable does not need to be mutable
+   --> crates\cartalith-godot\src\town_river_census.rs:302:17
+    |
+302 |             let mut moved: Vec<f64> = civ
+    |                 ----^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-godot\src\town_river_census.rs:2752:9
+     |
+2752 |     let mut pts = |eat: &mut dyn FnMut(u64), v: &[Vec2]| {
+     |         ----^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: method `dir` is never used
+   --> crates\cartalith-godot\src\asset_store.rs:184:12
+    |
+167 | impl LibraryStore {
+    | ----------------- method in this implementation
+...
+184 |     pub fn dir(&self) -> &Path {
+    |            ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `preview_patch` is never used
+    --> crates\cartalith-godot\src\paint_bridge.rs:1241:12
+     |
+ 482 | impl PaintEditor {
+     | ---------------- method in this implementation
+...
+1241 |     pub fn preview_patch(&self, gw: usize, gh: usize) -> Option<PreviewPatch> {
+     |            ^^^^^^^^^^^^^
+
+warning: function `is_new_world_rule` is never used
+    --> crates\cartalith-godot\src\params.rs:2642:8
+     |
+2642 | pub fn is_new_world_rule(key: &str) -> bool {
+     |        ^^^^^^^^^^^^^^^^^
+
+warning: function `grain_lattice` is never used
+    --> crates\cartalith-godot\src\render.rs:7223:15
+     |
+7223 | pub(crate) fn grain_lattice(f: f64, gs: GrainScale) -> (f64, f64) {
+     |               ^^^^^^^^^^^^^
+
+warning: function `land_grain` is never used
+    --> crates\cartalith-godot\src\render.rs:7368:15
+     |
+7368 | pub(crate) fn land_grain(a: &TerrainAppearance, x: f64, y: f64, gw: usize, grain: Option<GrainScale>) -> (f64, f64, f64) {
+     |               ^^^^^^^^^^
+
+warning: function `lake_color` is never used
+    --> crates\cartalith-godot\src\render.rs:9454:4
+     |
+9454 | fn lake_color(a: &TerrainAppearance, t: f64, n_low: f64, vig: f64) -> Rgb {
+     |    ^^^^^^^^^^
+
+warning: method `pixel` is never used
+     --> crates\cartalith-godot\src\render.rs:11448:12
+      |
+11373 | impl BakeFields {
+      | --------------- method in this implementation
+...
+11448 |     pub fn pixel(&self, ctx: &RenderCtx, gx: f64, gy: f64) -> (f64, f64, f64) {
+      |            ^^^^^
+
+warning: field `repainted` is never read
+     --> crates\cartalith-godot\src\render.rs:12471:9
+      |
+12470 | pub struct RiverPost {
+      |            --------- field in this struct
+12471 |     pub repainted: usize,
+      |         ^^^^^^^^^
+
+warning: function `add_tile_furrows` is never used
+     --> crates\cartalith-godot\src\render.rs:13903:8
+      |
+13903 | pub fn add_tile_furrows(ctx: &RenderCtx, data: &mut [f32], w: usize, h: usize, pad: usize, bounds: TileBounds) {
+      |        ^^^^^^^^^^^^^^^^
+
+warning: function `shore_depth_forced` is never used
+     --> crates\cartalith-godot\src\render.rs:15924:8
+      |
+15924 | pub fn shore_depth_forced(field: &[f32], class: &[u8], fill: &[f32], rain: &[f32], forced: Option<&[u8]>, gw: usize, gh: usize, s...
+      |        ^^^^^^^^^^^^^^^^^^
+
+warning: fields `gw` and `gh` are never read
+   --> crates\cartalith-godot\src\river_field.rs:599:5
+    |
+596 | pub struct PaintSource {
+    |            ----------- fields in this struct
+...
+599 |     gw: usize,
+    |     ^^
+600 |     gh: usize,
+    |     ^^
+
+warning: function `ref_fit_ppc` is never used
+    --> crates\cartalith-godot\src\river_stroke.rs:1339:8
+     |
+1339 | pub fn ref_fit_ppc(gw: usize, gh: usize) -> f32 {
+     |        ^^^^^^^^^^^
+
+warning: method `is_empty` is never used
+   --> crates\cartalith-godot\src\undo.rs:150:12
+    |
+132 | impl ColumnSnapshot {
+    | ------------------- method in this implementation
+...
+150 |     pub fn is_empty(&self) -> bool {
+    |            ^^^^^^^^
+
+warning: method `drawn_box` is never used
+    --> crates\cartalith-godot\src\urban_bridge.rs:1147:8
+     |
+1019 | impl WorldGen {
+     | ------------- method in this implementation
+...
+1147 |     fn drawn_box(&self, ctx: &urban_adapter::UrbanContext, rules: Option<&urban_adapter::Rules>) -> (f64, f64) {
+     |        ^^^^^^^^^
+
+warning: `cartalith-godot` (lib test) generated 16 warnings (run `cargo fix --lib -p cartalith-godot --tests` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.21s
+     Running unittests src\lib.rs (C:/cw/t8-target\release\deps\cartalith_godot-832d48ef7f2350a1.exe)
+
+running 1 test
+test lod_tile_bench::lod_tile_bench ... BENCH world40k: generated in 5.4 s
+BENCH world40k x4 z5 conform00: per-tile median 6.9 ms (tile medians 2.0..7.4, 12 tiles, 7 reps)
+BENCH world40k x4 z5 conformff: per-tile median 7.4 ms (tile medians 2.4..8.4, 12 tiles, 7 reps)
+BENCH world40k x16 z7 conform00: per-tile median 6.4 ms (tile medians 5.9..7.3, 12 tiles, 7 reps)
+BENCH world40k x16 z7 conformff: per-tile median 7.3 ms (tile medians 6.7..9.5, 12 tiles, 7 reps)
+BENCH world40k x64 z9 conform00: per-tile median 5.8 ms (tile medians 5.7..6.2, 12 tiles, 7 reps)
+BENCH world40k x64 z9 conformff: per-tile median 6.8 ms (tile medians 6.6..7.0, 12 tiles, 7 reps)
+BENCH region800: generated in 6.3 s
+BENCH region800 x4 z5 conform00: per-tile median 21.8 ms (tile medians 10.5..28.5, 12 tiles, 7 reps)
+BENCH region800 x4 z5 conformff: per-tile median 21.8 ms (tile medians 11.0..45.2, 12 tiles, 7 reps)
+BENCH region800 x16 z7 conform00: per-tile median 8.8 ms (tile medians 8.3..9.5, 12 tiles, 7 reps)
+BENCH region800 x16 z7 conformff: per-tile median 9.7 ms (tile medians 9.3..10.9, 12 tiles, 7 reps)
+BENCH region800 x64 z9 conform00: per-tile median 9.5 ms (tile medians 8.8..34.2, 12 tiles, 7 reps)
+BENCH region800 x64 z9 conformff: per-tile median 11.1 ms (tile medians 9.8..38.5, 12 tiles, 7 reps)
+BENCH young: generated in 0.3 s
+BENCH young-lake x4 z5 conform00: per-tile median 22.6 ms (tile medians 6.7..25.8, 12 tiles, 7 reps)
+BENCH young-lake x4 z5 conformff: per-tile median 22.9 ms (tile medians 9.2..43.1, 12 tiles, 7 reps)
+BENCH young-lake x16 z7 conform00: per-tile median 17.0 ms (tile medians 3.7..28.6, 12 tiles, 7 reps)
+BENCH young-lake x16 z7 conformff: per-tile median 17.6 ms (tile medians 4.6..30.8, 12 tiles, 7 reps)
+BENCH young-lake x64 z9 conform00: per-tile median 12.9 ms (tile medians 4.1..43.2, 12 tiles, 7 reps)
+BENCH young-lake x64 z9 conformff: per-tile median 10.2 ms (tile medians 5.2..13.6, 12 tiles, 7 reps)
+BENCH young-delta x4 z5 conform00: per-tile median 8.0 ms (tile medians 1.3..10.2, 12 tiles, 7 reps)
+BENCH young-delta x4 z5 conformff: per-tile median 8.6 ms (tile medians 1.9..18.7, 12 tiles, 7 reps)
+BENCH young-delta x16 z7 conform00: per-tile median 8.0 ms (tile medians 1.6..18.5, 12 tiles, 7 reps)
+BENCH young-delta x16 z7 conformff: per-tile median 8.8 ms (tile medians 1.9..9.4, 12 tiles, 7 reps)
+BENCH young-delta x64 z9 conform00: per-tile median 7.7 ms (tile medians 1.6..7.9, 12 tiles, 7 reps)
+BENCH young-delta x64 z9 conformff: per-tile median 8.8 ms (tile medians 2.1..29.0, 12 tiles, 7 reps)
+BENCH digest-of-digests cc9cbd4d43d24963
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 43.05s
+

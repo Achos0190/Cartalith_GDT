@@ -269,6 +269,10 @@ def main(argv):
         return 2
     status, msg = (run_gate if run else judge)(*args)
     print(msg)
+    if not run:
+        # A log that exists is all this mode sees: which tree and commit wrote it is not read.
+        print("WARNING: this log's age was judged by file time only; a log of another tree or commit passes if it is "
+              "newer than these sources. `run` takes the log itself.")
     return status
 
 

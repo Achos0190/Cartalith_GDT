@@ -1021,7 +1021,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("erode_bridge.rs", 423),
     // 332 + 74: P-2 (2026-12-28), test-only: the live export's water and volcanoes, and the second (young-volcano) world.
     // 406 + 6: P-2 after its independent check (2026-12-28), test-only: the gate draws as the app exports.
-    ("export_digest.rs", 412),
+    // 412 + 24: P-2, the recheck's gaps (2026-12-28), test-only: delta fans and the planet world.
+    ("export_digest.rs", 436),
     ("export_options.rs", 457),
     // 2571 + 24: OG-11a's L-05 test, and `AtlasFields::build` taking its inputs one by one so that a test can call it.
     // + 2: R1.5 C-8 (as `lib.rs`).
@@ -1054,7 +1055,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("g1_baseline.rs", 1347),
     // 73 + 27: P-2, test-only: the young-volcano world.
     // 100 + 84: P-2 after its independent check (2026-12-28), test-only: the live set-up the gates share.
-    ("gate_world.rs", 184),
+    // 184 + 102: P-2, the recheck's gaps (2026-12-28), test-only: the delta run and fans, the grid raster, the acid lake and the planet.
+    ("gate_world.rs", 286),
     ("gen_watch.rs", 216),
     ("geojson_apply.rs", 893),
     ("geojson_bridge.rs", 78),
@@ -1124,7 +1126,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("lod_bridge.rs", 3538),
     ("lod_sweep.rs", 927),
     // 169 + 14: P-2 after its independent check (2026-12-28), test-only: the tile gate draws the river and the valley.
-    ("lod_tile_bench.rs", 183),
+    // 183 + 31: P-2, the recheck's gaps (2026-12-28), test-only: the grid raster, delta fans and the young-volcano world.
+    ("lod_tile_bench.rs", 214),
     // +42: R1.5 C-5 (REFACTOR_PLAN.md): the snapshot carries whether the world's volcanoes were aged, its fingerprint reads
     // their years, and the test of it. The law itself is in `cartalith_terrain::volcano_age`.
     // +39: R1.5 SW-1, a world records how its volcanoes were stamped: `LithoSource::of`, and the test that the tiles follow the years.
@@ -1229,7 +1232,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("river_stroke.rs", 3411),
     ("rock_detail_bridge.rs", 55),
     // Test-only: C-8's wiring, the keep rule and the guard against a second rock.
-    ("rock_column_tests.rs", 167),
+    // 167 + 1: P-2 (2026-12-28), test-only: the row for the gates' copy of the screen's grid raster (`gate_world.rs`).
+    ("rock_column_tests.rs", 168),
     // R1.5, the tick boxes of the newer rules before Generate (owner, 2026-12-24). Here because it reads `params.rs`, still this crate's; it moves with
     // it (T1).
     // 324 + 3: the rules in doubt, for the card (its check, 2026-12-24).

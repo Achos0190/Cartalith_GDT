@@ -113,3 +113,57 @@ itself**; only the same hash is evidence (red). `--selftest` 9 of 9, five mutant
 (three pins raised); GT-deny and GT-android green through `gate_check.py run`; clippy on the two crates 526 unique,
 none added or removed. **Not run:** the full suite, GT-bench, GT-save and the other world gates (no product code
 changed), any real GUI probe with the new `run_probe.py` (self-test only).
+
+## After the recheck (2026-12-28)
+
+The recheck of the mend passed all three points and listed smaller gaps. They are closed here, before RR-1 records.
+Tests and tools only. Where the section above gives other values, this one replaces it. Logs: `check/gaps/`.
+
+| Gate | Before (`f7538c288`) | Now |
+|---|---|---|
+| GT-export, gate world | `b068ddb301d8e8a7` | **`f6dac009c2e44602`**, 15 artifacts |
+| GT-export, young world | `aff8e4ee53fe0682` | **`0ef0dc37d036bde2`**, 15 |
+| GT-export, planet world | none | **`fb343df8d21a5e29`**, 2 (the banded PNG and the overlay session) |
+| GT-lod | `63f56503fe5b8124` | **`cc9cbd4d43d24963`** |
+| GT-info | `6a1dcb2133c099f2`, `48d99273bbd7034f` | unchanged |
+
+- **Delta fans** (both gates): a hand-built run into the sea, the first one `river_delta::delta_fans` grows a fan from,
+  drawn through the live gate (`fans_drawn`) and painted source (`gate_world::delta_fans_of`).
+- **The grid raster** (GT-lod): `gate_world::screen_grid`, a copy of `build_color_texture`'s context and loop, gives the
+  tiles their local-contrast band.
+- **An acid lake** (GT-lod): a third world, the young-volcano one under the satellite look, seen on a tinted lake cell
+  and on the delta mouth.
+- **A planet** (GT-export): a whole world at 40,075 km, 384 by 192.
+
+| One-line change (`tools/export_mutants.py`) | Moves |
+|---|---|
+| lava, acid tint, lake colour, lake area floor, painted river, valley fill, multi-sun, coast edge | GT-export; all but coast edge also GT-lod |
+| the tiles' local-contrast band halved | GT-lod only |
+| delta fan widths halved | all three export worlds and GT-lod |
+| the delta fans' reach, 1.6 to 1.2 | the gate world's export only: not a fan the other pictures reach |
+| planet latitude in the export's sampler | the planet export and GT-lod's planet; neither regional export |
+| the planet's wrapped relief neighbours | the planet export only |
+| the valley re-cut (no shipped look) | nothing, as before |
+
+`check/gaps/export_mutants_first.txt` holds the first twelve; its "planet latitude" line named the integer-row function,
+which only the tiles read, so that line and the fan reach are marked not as named. `export_mutants_sharper.txt` is the
+run of the mutants named above.
+
+**`run_probe.py`** exits 0 only for a PASS. It refuses a library that is not byte for byte the build in `--target`
+(env `CARTALITH_GUI_TARGET`, else `CARGO_TARGET_DIR`, else `<src>/target`) or whose `cartalith_godot.d` names a file
+outside `--src`, and records `built_tree`. The library itself names no folder, so cargo's dep-info is the proof.
+`--selftest` 17 of 17, nine mutants red (`check/gaps/library_mutants.txt`). Not run with a real GUI probe.
+**`gate_check.py`** without `run` prints that the log's age was judged by file time only.
+
+**T3-0** (`REFACTOR_PLAN.md`): no GT-frame probe compares bytes written by a live export method, so its row now asks
+for them, with `_exportoptions_probe.gd` as the driver. That probe was not run here.
+
+Still not gated: asset packs, painted cells, colour paint, forced lakes, the traced river network.
+
+**Run on the merged tree** (`a27f910a5` merged in, `8f2b09f70`): `cargo test -p cartalith-godot --lib` 1637 passed, 0
+failed, 75 ignored (`rock_column_tests.rs` gains the row for the gates' copy of the grid raster); layering, GT-export,
+GT-info and GT-lod each twice through `gate_check.py run`, the values above both times. Two lints in `lod_tile_bench.rs`
+(a no-op cast and borrow) were fixed after those runs and its digest read again in a debug build (`lod_after_lint.log`,
+the same). Three line pins of the gate files and one of `rock_column_tests.rs` raised. **Not run:** the full suite,
+GT-bench, GT-save, GT-deny, GT-android (no product code and no manifest changed).
+
