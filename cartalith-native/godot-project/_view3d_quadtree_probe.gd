@@ -13,7 +13,8 @@ extends Node
 ##   pixels. Mean |dL*| <= 1.0 and p99 <= 4.0; the level index per pixel (the
 ##   debug view's mode 2) equals 2D's `round(L)` on >= 99.9 %; the 3D frame's
 ##   detail (mean luminance step) is >= 2D's at each zoom; the deepest drawn
-##   level rises with the zoom.
+##   level rises with the zoom. Where the 3D view leaves out the added fine
+##   relief (F20) 2D is drawn without it too (`_bare_ground`).
 ## - **C. B2, no cracks.** The background is magenta; a scripted descent with
 ##   a yaw sweep through level changes counts magenta pixels with terrain above
 ##   them in the same column (a hole), every frame: 0.
@@ -21,7 +22,9 @@ extends Node
 ##   change T_i of every frame on which the drawn set changed is <= 1.5 x the
 ##   median of the ten frames around it. **Not** LOD-D0's depth-reprojected
 ##   T_i: the camera moves slowly enough that unreprojected frames differ
-##   little, and that is said wherever this number is quoted.
+##   little, and that is said wherever this number is quoted. Then a dolly from x4 to x64 at the steepest low slope: the
+##   height the camera turns about never steps by more than `PIVOT_STEP_MAX_M` in a frame. Then `_entry_and_jump`: over the
+##   deepest valley the camera ends at the distance and pitch it was asked for.
 ## - **E. B4, the ground clamp,** on the quadtree's surface: a low orbit past
 ##   the highest ground, every frame above an independent bilinear sample of
 ##   the drawn node's vertex grid.
@@ -545,13 +548,50 @@ func _set_2d(cell: Vector2, zoom: float) -> void:
 ## The fit scale of the 950 x 734 px desktop map (950 px over 512 cells), where B6's floors were measured: B6 compares at
 ## `k` times this on every form. A form's own "x64" is another ground scale (54 to 166 px per cell against 119), and F20
 ## leaves 3D less of 2D's detail the closer the ground, so the floor would judge the window's shape.
+##
+## **What B6 asks where F20 has faded the added relief** (Ruling LC, 2026-12-27: "3D up close: No, turn them off"). Until then
+## it asked for 0.4 of the 2D picture's detail; but the 2D picture carries the added bumps and 3D is told not to, so that bar
+## can only be met by bringing them back. What must still hold is that 3D shows the ground itself: the same view is drawn in
+## 2D with the bumps taken out (`_bare_ground`), and against that picture the 3D frame, drawn without its own snow tone,
+## - has no less detail (`B6_BARE_MIN`);
+## - has no block of 32 x 32 px in one colour where the ground shows something, with the added bumps and without them (at x4
+##   three quarters of them are still there): a tile that is missing or flat;
+## - is the same picture, by B1's own bars, once no added bump is left on any level it draws (level 7).
 const B6_PX_PER_CELL := 950.0 / 512.0
+## The same 0.98 as where nothing is faded: the two pictures are the same ground.
+const B6_BARE_MIN := 0.98
+## A block (or a frame) shows something from `B6_BLOCK_SEEN` of detail (`_detail`, 0..255), and is one colour, with a step of
+## one grey level here and there, under `B6_BLOCK_BLANK`. Labelled judgements.
+const B6_BLOCK_SEEN := 0.5
+const B6_BLOCK_BLANK := 0.1
 
 ## The same chrome-free ground in 2D and in 3D, `zoom` x the 2D fit, with map cell `at` in its middle: `{two, three}` (the
 ## crops), `crop` (window px), `in3d` (the same rectangle in the 3D view's px) and `expect` (`view_for_3d()`). Leaves 3D
 ## showing and settled. The middle of the host is under the 3D card on the landscape phone (2026-12-15), so it is the
 ## middle of the largest rectangle no chrome touches in either mode that is aimed and cropped.
 func _pair(at: Vector2, zoom: float, chrome3d: Array[Rect2], tag: String) -> Dictionary:
+	var r := await _two(at, zoom, chrome3d, tag)
+	var f := get_viewport().get_final_transform().x.x
+	var crop: Rect2 = r["crop"]
+	var expect: Dictionary = r["expect"]
+	vp.set_3d(true)
+	await _await_placed()
+	v.camera_state().enter_from_2d(expect["centre"], float(expect["px_per_cell"]), float(v.subviewport().size.y), false)
+	v._refresh()
+	await _settle()
+	r["in3d"] = Rect2(crop.position - v.get_global_rect().position * f, crop.size)
+	r["three"] = _crop(await _shot3d("b_3d_%s.png" % tag), r["in3d"])
+	r["three"].save_png(_out.path_join("b_crop_3d_%s.png" % tag))
+	## The same frame without the 3D view's own snow tone (`snow_shoulder`, held by `_view3d_light_probe.gd` leg N), the one
+	## thing it draws that the 2D map does not.
+	_q()._mat.set_shader_parameter("snow_shoulder", 0.0)
+	r["plain"] = _crop(await _shot3d("b_3d_plain_%s.png" % tag), r["in3d"])
+	_q()._apply_light()
+	r["level_min"] = _q().level_min
+	return r
+
+## The 2D half of `_pair`: the map at `zoom` over `at`, cropped to what no chrome covers in either view.
+func _two(at: Vector2, zoom: float, chrome3d: Array[Rect2], tag: String) -> Dictionary:
 	v.set_debug_levels(0)
 	vp.set_3d(false)
 	vp.overlay.visible = false
@@ -563,16 +603,7 @@ func _pair(at: Vector2, zoom: float, chrome3d: Array[Rect2], tag: String) -> Dic
 	var crop := Rect2(clear.position * f, clear.size * f)
 	var two := _crop(await _shot("b_2d_%s.png" % tag), crop)
 	two.save_png(_out.path_join("b_crop_2d_%s.png" % tag))
-	var expect := vp.view_for_3d()
-	vp.set_3d(true)
-	await _await_placed()
-	v.camera_state().enter_from_2d(expect["centre"], float(expect["px_per_cell"]), float(v.subviewport().size.y), false)
-	v._refresh()
-	await _settle()
-	var in3d := Rect2(crop.position - v.get_global_rect().position * f, crop.size)
-	var three := _crop(await _shot3d("b_3d_%s.png" % tag), in3d)
-	three.save_png(_out.path_join("b_crop_3d_%s.png" % tag))
-	return {"two": two, "three": three, "crop": crop, "in3d": in3d, "expect": expect}
+	return {"two": two, "crop": crop, "expect": vp.view_for_3d()}
 
 func _leg_b() -> void:
 	## On the highest ground, so the frames carry relief and colour detail
@@ -582,6 +613,7 @@ func _leg_b() -> void:
 	var ef9: bool = vp._ef9_enabled()
 	var prev_deep := -1
 	var chrome3d := Util.chrome_rects(app, vp)
+	var deep: Array = []
 	for k in [4, 16, 64]:
 		var pr := await _pair(land, float(k), chrome3d, "x%d" % k)
 		var a: Image = pr["two"]
@@ -615,7 +647,7 @@ func _leg_b() -> void:
 		var p99 := dl[mini(dl.size() - 1, int(dl.size() * 0.99))]
 		## F20 (owner, 2026-11-21): from level 4 the 3D relief tile carries fewer zoom-detail octaves than 2D's tile
 		## (`lod_bridge::view3d_detail_scale`), so the colour agreement with 2D holds only where the drawn level's
-		## scale is 1; deeper it is printed, not barred, and B6 below keeps a floor instead.
+		## scale is 1; deeper it is printed, not barred, and `_bare_ground` compares with 2D drawn without that detail.
 		var faded := _detail_scale(_q().level_max) < 1.0
 		if faded:
 			print("B1 x%d colour agreement not barred (F20, level %d scale %.2f): mean %.3f, p99 %.3f" % [k, _q().level_max, _detail_scale(_q().level_max), mean, p99])
@@ -652,12 +684,71 @@ func _leg_b() -> void:
 		var d2 := _detail(a)
 		var d3 := _detail(b)
 		if faded:
-			## The floor under F20's fade: the ground is not blank (measured 0.97, 0.70 and 0.47 of 2D's at x4, x16 and
-			## x64 on seed 483920; a labelled bar of 0.4).
-			_ok("B6 x%d: 3D detail >= 0.4 x 2D detail (F20 fade)" % k, d3 >= d2 * 0.4, "3D %.3f vs 2D %.3f" % [d3, d2])
+			print("B6 x%d: 3D detail %.3f, 2D with its added relief %.3f" % [k, d3, d2])
+			deep.append({"tag": "x%d summit" % k, "at": land, "zoom": z6, "three": pr["plain"], "full": pr["two"], "crop": pr["crop"], "level_min": pr["level_min"]})
 		else:
 			_ok("B6 x%d: 3D detail >= 2D detail at the same px per cell" % k, d3 >= d2 * 0.98, "3D %.3f vs 2D %.3f" % [d3, d2])
+	## The highest ground is snow, which the light drives to one white close up, so it has little to miss; the steepest low
+	## ground has its rock and slopes.
+	for d in deep.duplicate():
+		var tag := String(d["tag"]).replace("summit", "slope")
+		var pr := await _pair(_steep_low_cell(), d["zoom"], chrome3d, tag.replace(" ", "_"))
+		deep.append({"tag": tag, "at": _steep_low_cell(), "zoom": d["zoom"], "three": pr["plain"], "full": pr["two"], "crop": pr["crop"], "level_min": pr["level_min"]})
+	if not deep.is_empty():
+		await _bare_ground(chrome3d, deep)
 	vp.overlay.visible = true
+
+## B6 where the added relief is faded (above `B6_PX_PER_CELL`): each view of `deep` once more in 2D, drawn without the added
+## bumps and volcano furrows, against the 3D frame already taken. The strength is a millionth and not 0, because 0 hands the
+## tiles to the reference's own detail law, another ground than the one 3D draws. The look is put back afterwards.
+func _bare_ground(chrome3d: Array[Rect2], deep: Array) -> void:
+	var wg: Object = app.bridge.get("world_gen")
+	var was: Dictionary = wg.get_appearance()
+	## 2D first, then the look, then the redraw: a tile drawn in between has no local contrast and reads one grey level off.
+	vp.set_3d(false)
+	await _settle_2d()
+	wg.set_appearance({"zoom_detail_km": 1e-6, "edifice_furrows": 0.0})
+	vp.refresh()
+	for d in deep:
+		var k: String = d["tag"]
+		var r := await _two(d["at"], d["zoom"], chrome3d, "bare_" + k.replace(" ", "_"))
+		var bare: Image = r["two"]
+		var three: Image = d["three"]
+		_ok("B6 %s: the two pictures cover the same pixels" % k, r["crop"] == d["crop"], "%s, %s" % [r["crop"], d["crop"]])
+		var g := _detail(bare)
+		var dt := _detail(three)
+		## The summit at x64 is one white in both, with nothing to compare but the picture itself (below); a slope always shows something.
+		if g >= B6_BLOCK_SEEN or k.ends_with("slope"):
+			_ok("B6 %s: 3D shows the ground's own detail (>= %.2f of 2D without the added bumps)" % [k, B6_BARE_MIN], g >= B6_BLOCK_SEEN and dt >= g * B6_BARE_MIN, "3D %.3f vs %.3f" % [dt, g])
+		var blank := 0
+		var seen := 0
+		for y in range(0, bare.get_height() - 31, 32):
+			for x in range(0, bare.get_width() - 31, 32):
+				var box := Rect2i(x, y, 32, 32)
+				var gb := minf(_detail(bare.get_region(box)), _detail((d["full"] as Image).get_region(box)))
+				if gb >= B6_BLOCK_SEEN:
+					seen += 1
+					var t3 := _detail(three.get_region(box))
+					if t3 < B6_BLOCK_BLANK:
+						blank += 1
+						print("B6 %s: block %s has %.3f in 3D, %.3f in 2D" % [k, box.position, t3, gb])
+		if _detail_scale(d["level_min"] - 1) == 0.0:   # the coarser level it blends with
+			var dl := PackedFloat32Array()
+			var sum := 0.0
+			for y in range(0, bare.get_height(), 2):
+				for x in range(0, bare.get_width(), 2):
+					dl.append(absf(_lstar(bare.get_pixel(x, y)) - _lstar(three.get_pixel(x, y))))
+					sum += dl[-1]
+			dl.sort()
+			var mean := sum / maxf(dl.size(), 1)
+			var p99 := dl[int(dl.size() * 0.99)]
+			_ok("B1 %s: 3D is the 2D map without the added bumps, mean |dL*| <= 1.0 and p99 <= 4.0" % k, mean <= 1.0 and p99 <= 4.0, "mean %.3f, p99 %.3f" % [mean, p99])
+		_ok("B6 %s: no blank or missing piece of ground" % k, blank == 0 and (seen > 0 or not k.ends_with("slope")), "%d of %d blocks" % [blank, seen])
+	wg.set_appearance({"zoom_detail_km": was["zoom_detail_km"], "edifice_furrows": was["edifice_furrows"]})
+	vp.refresh()
+	vp.set_3d(true)
+	v.world_changed()
+	await _settle()
 
 ## Layers the drawn set needs: the root and four kids for every split node, those outside the view included, because a split
 ## waits for all four.
@@ -898,6 +989,107 @@ func _leg_d() -> void:
 			print("POP frame %d T=%.3f neighbours median %.3f" % [i, ts[i], med])
 	_ok("B3: no pop at a selection change (T_i <= 1.5 x neighbours, unreprojected)", pops == 0, "%d of %d change frames" % [pops, events])
 	_ok("B3: the dolly changed the selection", events >= 3, "%d change frames" % events)
+	## The camera's own part of a pop: where the ground is steep, the height it turns about must follow the drawn ground.
+	_aim(_steep_low_cell(), _fit_span / 4.0, 35.0)
+	await _settle()
+	var last := c.pivot_y
+	var step := 0.0
+	for i in 140:
+		c.zoom(1.02)
+		await _frames(2)
+		step = maxf(step, absf(c.pivot_y - last))
+		last = c.pivot_y
+	_ok("B3: on a steep slope the camera's aim never drops (at most %.0f m in one step of 2 %%)" % PIVOT_STEP_MAX_M, step <= PIVOT_STEP_MAX_M, "%.1f m" % step)
+	await _entry_and_jump()
+
+## **The camera stands where it was asked to**, over the deepest valley, where the ground's highest point nearby is far above
+## its floor: entering 3D from 2D at zoom 512 ends at the entry pitch and at the distance that shows the ground 2D showed; and
+## a jump to the closest distance at a pitch the walls allow ends there too, not looking straight down. The distances are
+## worked out here from the view's height, not read back from the camera. MUTANTS: the camera tested against
+## `_quad.surface_bound` while its aim stands on the drawn ground (the fault this was written for: 8 154 m); in
+## `clamp_to_ground` a way back that does not ask whether it is clear, and none at all (the last two checks).
+func _entry_and_jump() -> void:
+	var c: View3DCamera = v.camera_state()
+	var at := _deep_valley_cell()
+	vp.set_3d(false)
+	await _set_2d(at + Vector2(0.5, 0.5), 512.0)
+	var ppc := float(vp.view_for_3d()["px_per_cell"])
+	vp.set_3d(true)
+	await _await_placed()
+	await _frames(90)
+	await _settle()
+	var asked := maxf(float(v.subviewport().size.y) / ppc * c.cell_m, c.min_span_m) * 0.5 / tan(deg_to_rad(25.0))
+	_ok("B4: entering 3D over the deepest valley ends at the distance and pitch asked for", absf(c.dist / asked - 1.0) < 0.01 and absf(rad_to_deg(c.pitch) - 55.0) < 0.5,
+		"dist %.0f of %.0f m, pitch %.1f of 55" % [c.dist, asked, rad_to_deg(c.pitch)])
+	_aim(at, _fit_span / 4.0, 35.0)
+	await _settle()
+	c.dist = c.min_dist()
+	await _frames(90)
+	await _settle()
+	_ok("B4: a jump down to the valley floor ends there, at the pitch it had", absf(c.dist / c.min_dist() - 1.0) < 0.01 and absf(rad_to_deg(c.pitch) - 35.0) < 0.5,
+		"dist %.0f of %.0f m, pitch %.1f of 35" % [c.dist, c.min_dist(), rad_to_deg(c.pitch)])
+	## A slope behind the camera holds it up: it must rest there, not swing between the pitch asked for and the one allowed.
+	_aim(_steep_low_cell(), 5000.0, 5.0, 90.0)
+	await _frames(60)
+	await _settle()
+	await _frames(60)
+	var lo := c.pitch
+	var hi := c.pitch
+	for i in 60:
+		await get_tree().process_frame
+		lo = minf(lo, c.pitch)
+		hi = maxf(hi, c.pitch)
+	_ok("B4: a camera held up by a slope rests", rad_to_deg(lo) > 6.0 and rad_to_deg(hi - lo) < 0.01, "pitch %.2f to %.2f for 5 asked" % [rad_to_deg(lo), rad_to_deg(hi)])
+	## Turned away from that slope nothing holds it any more: it goes back to the pitch it was asked for.
+	c.yaw = 0.0
+	await _frames(90)
+	await _settle()
+	await _frames(30)
+	_ok("B4: and goes back to the pitch asked for once the way is clear", absf(rad_to_deg(c.pitch) - 5.0) < 0.5, "pitch %.2f of 5" % rad_to_deg(c.pitch))
+
+## The land point that lies deepest under the ground around it (8 points 4 to 6 samples off), in map cells, off the level-0
+## relief.
+func _deep_valley_cell() -> Vector2:
+	var img: Image = _q()._ref_img
+	var best := -1.0
+	var at := Vector2i.ZERO
+	for y in range(8, img.get_height() - 8, 2):
+		for x in range(8, img.get_width() - 8, 2):
+			var h := img.get_pixel(x, y).r
+			var around := 0.0
+			for d in [[6, 0], [-6, 0], [0, 6], [0, -6], [4, 4], [-4, 4], [4, -4], [-4, -4]]:
+				around = maxf(around, img.get_pixel(x + d[0], y + d[1]).r)
+			if h > _q()._sea and around - h > best:
+				best = around - h
+				at = Vector2i(x, y)
+	return Vector2(at.x / float(img.get_width() - 1) * (_grid.x - 1), at.y / float(img.get_height() - 1) * (_grid.y - 1))
+
+## The most the ground under the camera's aim may move in one step of leg D's second dolly, metres. A labelled judgement
+## between the two measurements it separates (2026-12-27, seed 483920, desktop): under 10 m on every form with the aim on the drawn
+## ground, 1 070 m with it on `surface_bound` (455 m on a like move, 268 m before the softer relief). MUTANT: `_ground_at` returning `_quad.surface_bound` in `view3d.gd`.
+const PIVOT_STEP_MAX_M := 40.0
+
+## The steepest ground among the low land (5 to 35 % of the way from the sea to the highest point), in map cells, read off the
+## level-0 relief: where a step in the aim's height shows most, because the ground falls away on one side.
+func _steep_low_cell() -> Vector2:
+	var img: Image = _q()._ref_img
+	var hi := 0.0
+	for y in range(0, img.get_height(), 2):
+		for x in range(0, img.get_width(), 2):
+			hi = maxf(hi, img.get_pixel(x, y).r)
+	var sea: float = _q()._sea
+	var best := -1.0
+	var at := Vector2i.ZERO
+	for y in range(8, img.get_height() - 8, 2):
+		for x in range(8, img.get_width() - 8, 2):
+			var h := img.get_pixel(x, y).r
+			if h < sea + 0.05 * (hi - sea) or h > sea + 0.35 * (hi - sea):
+				continue
+			var g := Vector2(img.get_pixel(x + 3, y).r - img.get_pixel(x - 3, y).r, img.get_pixel(x, y + 3).r - img.get_pixel(x, y - 3).r).length()
+			if g > best:
+				best = g
+				at = Vector2i(x, y)
+	return Vector2(at.x / float(img.get_width() - 1) * (_grid.x - 1), at.y / float(img.get_height() - 1) * (_grid.y - 1))
 
 ## An independent sample of the drawn surface under (x_m, z_m): bilinear in
 ## the deepest drawn node's vertex grid (not `surface_bound()`'s maximum).

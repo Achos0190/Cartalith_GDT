@@ -3802,7 +3802,15 @@ mod adjust_census_tests {
             // field serializes at 1.0). Every pixel column is unmoved -- this
             // fixture attaches no volcano table, so no flow is traced -- and
             // the four rows above did not move at all.
-            [0x87e81bb4c553298c, 0x42953586547819bb, 0x35a7ae22146b6c03, 0x57dbf98253e2b66f, 0x5a59d63ca7f0cc31, 0x5a59d63ca7f0cc31, 0x0f084c7c6a70a619, 0x8d3dd0cbaace51b6, 0xfecef9911ec6e77d],
+            //
+            // RE-BASELINED 2026-12-27 under Ruling LC item 65 (the softer relief, the owner's "D: softest": `exag` 2.4,
+            // `tile_meso_match` 1, `zoom_detail_hold` 2 and `land_tone_contrast` 0.25 in this look): every column of this row
+            // moved; the four rows above did NOT, pixels or fingerprint. Old row: `[0x87e81bb4c553298c, 0x42953586547819bb, 0x35a7ae22146b6c03, 0x57dbf98253e2b66f, 0x5a59d63ca7f0cc31, 0x5a59d63ca7f0cc31, 0x0f084c7c6a70a619, 0x8d3dd0cbaace51b6, 0xfecef9911ec6e77d]`.
+            //
+            // RE-BASELINED 2026-12-27, the same ruling, steep snow mended (`snow_form` 1): the FINGERPRINT column only,
+            // 9842395221ac1793 -> 8d43ebc44485dc90 (the new field serializes at 1.0). Every pixel column is unmoved: this look sheds
+            // its steep snow. The four rows above did not move at all.
+            [0x449d4b7f2a5e897f, 0x54bbf6f474058f9d, 0xd7c12e91e252a3ae, 0x3e3756d3c0fb9e12, 0xa71ebf565c40b82c, 0xa71ebf565c40b82c, 0x1343cfd150799f3f, 0x79b7726735c29b2d, 0x8d43ebc44485dc90],
         ),
     ];
 

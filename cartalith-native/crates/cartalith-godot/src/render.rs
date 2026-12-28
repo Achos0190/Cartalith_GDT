@@ -1436,8 +1436,9 @@ pub struct TerrainAppearance {
     /// display (`paint_bridge::swatch_color_with` covers those; see its own
     /// doc for why they are a separate, still-constant-defaulting path).
     pub biome_cols: [(u8, u8, u8); 15],
-    /// `state.exag`'s literal default (reference HTML line 2260) — this
-    /// port has no exposure/UI for it, fixed at the JS default.
+    /// Relief exaggeration of the shading, never of the heights. `state.exag`'s literal default, 3.4 (reference HTML line
+    /// 2260), in `default()` and [`Self::js_reference`]; 2.4 in Natural Vibrant and Satellite relief since 2026-12-27
+    /// (Ruling LC item 65). The slider is CARTO, Relief & light, Map view.
     pub exag: f64,
     /// `state.sunAz`'s literal default (reference HTML line 2260).
     pub sun_az_deg: f64,
@@ -1567,6 +1568,20 @@ pub struct TerrainAppearance {
     /// width ([`RenderCtx::map_width_km`]); a context without one keeps the
     /// reference schedule rather than guessing a width.
     pub zoom_detail_km: f64,
+    /// **The most height steep ground may ask of the zoom detail**, in limits, `0..=4` (owner, 2026-12-27: *"the embossing
+    /// still seems quite hard"*). The kilometre law asks for relief in proportion to the ground's own slope and then cuts it
+    /// at a tenth of the land's height range (`ZOOM_DETAIL_KM_CAP_FRAC`). On the steep ground of a small map it asks up to
+    /// twenty times that, so every bump becomes a flat top with a wall round it: a maze of blocks. Above `0.0` the ask is held
+    /// smoothly under this many limits, as a planet's already is under four (Ruling LC item 47), so a bump keeps its shape.
+    /// Lower is softer; gentle ground, which asks less than a limit, hardly moves.
+    ///
+    /// `KmZoomDetail::ask_caps`, which also turns the noise off the grid's own axes. `2.0` in Natural Vibrant and Satellite
+    /// relief since 2026-12-27 (Ruling LC item 65); at one limit x64 would show no more than x4. `0.0` is the law exactly as it
+    /// was, in every other look and in [`Self::js_reference`] (which has no kilometre law at all). A tile stage
+    /// only, through [`zoom_detail_km_law`]: the terrain tiles, the info views over them and the 3D view's relief share it; the
+    /// main map, the export and the world's own heights never read it. Must never add height: it only lowers an amplitude.
+    #[serde(skip_serializing_if = "is_zero_f64")]
+    pub zoom_detail_hold: f64,
     /// **Tile-time radial furrows on volcano flanks** (owner Ruling CO item 3,
     /// 2026-10-18): the erosion rills the generation grid cannot hold, added
     /// to a deep-zoom tile's heights on edifice flanks by
@@ -1607,6 +1622,34 @@ pub struct TerrainAppearance {
     /// makes the factor exactly `1` — so the main map, the screen-identity
     /// check and LOD entry are untouched either way.
     pub tile_shade_exag_scaled: bool,
+    /// **The tiles' middle relief band at the slope the whole map gives it** (owner, 2026-12-27: *"the embossing still seems
+    /// quite hard"*), `0..=1`: how far the height difference over that band's wider step is divided by the step
+    /// ([`tile_meso_exag`]), as the main map's meso shade does ([`RenderCtx::shade`] at step 3).
+    ///
+    /// Why: without the division a zoomed tile's middle band stands four times too steep (`ms` is 4 on a 256-pixel tile) and
+    /// its far slopes go black. It is the reference's own slip, kept as the tile section's departure 2.
+    ///
+    /// `1.0` in Natural Vibrant and Satellite relief since 2026-12-27 (Ruling LC item 65). `0.0`, every other look and
+    /// [`Self::js_reference`], is the tile exactly as it was, by control flow. A tile stage only:
+    /// the main map and the export already divide, which is why it moves neither. Must never move flat ground (it has no
+    /// gradient to divide) and must never reach a material. Mirrored by the 3D view's relight (`view3d_quadtree.gdshader`,
+    /// `meso_match`). It does not take over the map's several lights: they add a fifth to the effect and would need a second
+    /// light table in that shader (`docs/evidence/refactor-r1.5-soft-relief-2026-12-27/README.md`).
+    #[serde(skip_serializing_if = "is_zero_f64")]
+    pub tile_meso_match: f64,
+
+    /// **Steep snow keeps its form** (2026-12-27, the check of the softer relief, Ruling LC item 65), `0..=1`: how far sunlit
+    /// snow on steep ground is rolled off below white ([`snow_shoulder`], [`snow_form_gate`]).
+    ///
+    /// Why: under the softer relief fewer snow slopes lie in the shade, and the sunlit ones are brighter than white. At 64 times
+    /// over the steepest snow of seed 90017 (300 km) 59 % of the picture was one white, against 36 % before, so the closest
+    /// view had the least detail. With it 11 % is.
+    ///
+    /// `1.0` in Natural Vibrant and Satellite relief (which sheds its steep snow, so nothing there moves). `0.0`, every other
+    /// look and [`Self::js_reference`], is the light as it was, by control flow. The map, the tiles and the export share it.
+    /// Must never reach ground without snow, nor a map without a scale (no real slope is known there).
+    #[serde(skip_serializing_if = "is_zero_f64")]
+    pub snow_form: f64,
 
     /// **RV-4: a smooth, sub-cell shoreline** (owner, 2026-09-27: coasts and
     /// lake shores were *"pixel-stepped"*; `ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md`'s
@@ -2842,6 +2885,7 @@ impl Default for TerrainAppearance {
             // (see the field). `js_reference()` pins `0.0` (the reference
             // schedule, by control flow).
             zoom_detail_km: 2.0,
+            zoom_detail_hold: 0.0,
             // Ruling CO item 3: the tile-time volcano furrows, on in the
             // shipped look at the furrow law's own depth (see the field).
             // `js_reference()` pins `0.0` (no furrows, by control flow).
@@ -2849,6 +2893,8 @@ impl Default for TerrainAppearance {
             // v2.25 `tileShadeExag` (RC_ENGINE_CHANGES.md §4, Ruling AP): on
             // in the shipped look. `js_reference()` pins `false`.
             tile_shade_exag_scaled: true,
+            tile_meso_match: 0.0,
+            snow_form: 0.0,
             // RV-4: the smooth shoreline, on in the shipped look.
             // `js_reference()` pins `false`.
             smooth_shores: true,
@@ -3269,6 +3315,7 @@ impl TerrainAppearance {
             // per-cell octave schedule, and `0.0` keeps `AmplifyOpts::km` at
             // `None` so `add_zoom_detail` takes that branch by control flow.
             zoom_detail_km: 0.0,
+            zoom_detail_hold: 0.0,
             // Ruling CO item 3, same rule: the reference's tile has no
             // furrows; `0.0` skips them by control flow.
             edifice_furrows: 0.0,
@@ -3346,6 +3393,9 @@ impl TerrainAppearance {
             // `default()`; the frozen v2.11 reference shades a tile with the
             // bare `ex = state.exag` (11670), and the golden pins that.
             tile_shade_exag_scaled: false,
+            // Pinned here too: the tile golden is the reference's undivided meso gradient.
+            tile_meso_match: 0.0,
+            snow_form: 0.0,
             // RV-4's smooth shoreline is a port-only drawing: the reference
             // cuts its tile lake band by bilinear membership (`fq > 0.35`,
             // 11717-11740) and its map draws whole cells, and the tile golden
@@ -3435,7 +3485,7 @@ impl TerrainAppearance {
     }
 
     /// Natural Vibrant as it was from 2026-08-24 to 2026-12-23: its four re-pitched ramps, its light and its canopy, over
-    /// the tier. Two looks are built on it: Natural Vibrant lays [`rich_palette`] over it, and Satellite relief
+    /// the tier; and since 2026-12-27 the softer relief both looks share (Ruling LC item 65). Two looks are built on it: Natural Vibrant lays [`rich_palette`] over it, and Satellite relief
     /// ([`satellite_relief`]) reads the ramps it does not set itself from here, so it keeps its land colours (Ruling LC
     /// item 46). **Must never take a new colour**: that would move Satellite relief; a new Natural Vibrant colour goes in
     /// `rich_palette`.
@@ -3487,6 +3537,16 @@ impl TerrainAppearance {
             // darker crowns.
             canopy_texture: 0.8,
             canopy_coarse_km: 1.0,
+            // --- 6. Softer relief (Ruling LC item 65, owner 2026-12-27: "D: softest"; the numbers of variant D in
+            // `docs/evidence/refactor-r1.5-soft-relief-2026-12-27/README.md`). The tile's middle band divided by its
+            // step in full; steep ground held under two limits (at one, x64 fell to about x4's detail); and an
+            // exaggeration of 2.4 for the reference's 3.4. Set here and not in `default()`: the owner chose for
+            // these two looks, so Quality tier and Antique Parchment keep the earlier relief.
+            tile_meso_match: 1.0,
+            // Not one of the owner's three values: it mends what they did to steep snow, and moves nothing else.
+            snow_form: 1.0,
+            zoom_detail_hold: 2.0,
+            exag: 2.4,
             ..self
         }
     }
@@ -3708,7 +3768,9 @@ fn satellite_relief(base: TerrainAppearance) -> TerrainAppearance {
         // the brighter snow ramps first tried; with the shipped below-white
         // snow, 113.5 at fit and 135.6 at x64).
         land_relief_contrast: 0.3,
-        land_tone_contrast: 0.5,
+        // **0.25 since 2026-12-27** (Ruling LC item 65, the owner's
+        // "D: softest"): half of it, so the look is paler than that match.
+        land_tone_contrast: 0.25,
         curve_shade: 0.5,
         ao_strength: 0.35,
         crest_strength: 0.25,
@@ -3785,10 +3847,15 @@ tunables! {
     // -- LOD-D5: the same three bands, re-balanced by how far past the
     //    simulation grid the view has zoomed. A tile stage only --
     "detail_scale_strength" => detail_scale_strength, 0.0,   1.0,  "Scale-aware detail";
+    // -- Not a reference row: 0 is the reference's tile, 1 divides the middle band's gradient as the main map does --
+    "tile_meso_match"       => tile_meso_match,       0.0,   1.0,  "Even relief on zooming";
+    // -- Not a reference row: 0 leaves sunlit steep snow pure white, 1 rolls it off below white --
+    "snow_form"             => snow_form,             0.0,   1.0,  "Form in steep snow";
     // -- Not a reference row (Ruling CI item 1): the deep-zoom detail keyed
     //    to kilometres; `0.0` is the reference's per-cell schedule exactly.
     //    `4.0` is a labelled judgement: twice the shipped `2.0` --
     "zoom_detail_km"        => zoom_detail_km,        0.0,   4.0,  "Zoom detail (km)";
+    "zoom_detail_hold"      => zoom_detail_hold,      0.0,   4.0,  "Round steep detail";
     // -- Not a reference row (Ruling CO item 3): tile-time furrows on volcano
     //    flanks; `0.0` adds none. `2.0` is a labelled judgement: twice the
     //    furrow law's own depth --
@@ -7803,6 +7870,47 @@ pub(crate) fn land_tone(c: Rgb, k: f64) -> Rgb {
     (c.0 * s, c.1 * s, c.2 * s)
 }
 
+/// Real ground slope in degrees over which steep snow comes under [`snow_shoulder`]: none at 30, all at 45. **A labelled
+/// judgement**: 30 is where avalanche ground begins, so what a reader calls gentle snow stays the white the owner saw in the
+/// sheets of 2026-12-27. Measured on those sheets and on the steepest snow of seed 90017 at 64 times: from 15 to 30 degrees
+/// 31 % of the coast mountain's sheet moved by over 3 levels, from 30 to 45 under 3 %, and from 45 to 60 a fifth of the
+/// steepest view was still pure white (11 % with 30 to 45, 59 % without the curve).
+const SNOW_FORM_DEG: (f64, f64) = (30.0, 45.0);
+
+/// Where [`snow_shoulder`] starts, as a share of full brightness; darker snow keeps its colour exactly. The 3D view's own
+/// `KNEE` (`view3d_quadtree.gdshader`). Measured there and here: 0.90 leaves half the form 0.76 does (seed 90017, 64 times).
+const SNOW_FORM_KNEE: f64 = 0.76;
+
+/// Snow's brightness before the light, for the brightest point of [`snow_shoulder`]: Natural Vibrant's `snow_perm` is 0.96 to
+/// 0.99 at its middle and end.
+const SNOW_FORM_ALBEDO: f64 = 0.96;
+
+/// How far a snow pixel on ground `deg` degrees steep comes under [`snow_shoulder`], `0..=1`. A pure function of the
+/// material's slope (the grid's under the kilometre law), so a slope does not change its tone as the view zooms in.
+pub(crate) fn snow_form_gate(deg: f64) -> f64 {
+    smoothstep(SNOW_FORM_DEG.0, SNOW_FORM_DEG.1, deg)
+}
+
+/// [`TerrainAppearance::snow_form`]'s curve: a lit snow colour `c` rolled off below white, by the share `k`.
+///
+/// Snow is so bright that the light drives it past 255 on every slope that faces the sun, and all of those slopes then draw
+/// as one white. The brightest channel, after the occlusion and vignette still to come (`dim`), keeps its value to
+/// [`SNOW_FORM_KNEE`] and then rises, slope 1 at first, to white at the most light this look can give (`light_max`): the 3D
+/// view's `shoulder`. All three channels take one factor, so the hue stays. Monotone in the brightness; a brighter slope never
+/// draws darker. Must never be given anything but snow: pale sand and rock clip too, and the owner chose those as they are.
+pub(crate) fn snow_shoulder(c: Rgb, dim: f64, k: f64, light_max: f64) -> Rgb {
+    let x = c.0.max(c.1).max(c.2) * dim / 255.0;
+    let top = SNOW_FORM_ALBEDO * light_max;
+    if x <= SNOW_FORM_KNEE || top <= 1.0 {
+        return c;
+    }
+    let room = 1.0 - SNOW_FORM_KNEE;
+    let left = 1.0 - clamp01((x - SNOW_FORM_KNEE) / (top - SNOW_FORM_KNEE));
+    let y = SNOW_FORM_KNEE + room * (1.0 - cartalith_jsmath::js_pow(left, (top - SNOW_FORM_KNEE) / room));
+    let s = 1.0 + k * (y / x - 1.0);
+    (c.0 * s, c.1 * s, c.2 * s)
+}
+
 /// The land light curve's value on **flat ground** -- the pivot of
 /// [`TerrainAppearance::land_relief_contrast`] (Ruling CU, 2026-10-19).
 ///
@@ -8646,6 +8754,16 @@ fn land_color(appearance: &TerrainAppearance, t: f64, m: f64, slope: f64, r: f64
     // branch.
     if appearance.land_tone_contrast > 0.0 {
         l = land_tone(l, appearance.land_tone_contrast);
+    }
+
+    // Steep snow keeps its form instead of burning out to one white: see [`TerrainAppearance::snow_form`]. After the light and
+    // the tone pass, on the brightness the occlusion will leave, because that is what the last clip sees; before the paint
+    // tint and the Painter styles. Ground without snow, gentle snow and a map without a scale skip it by control flow.
+    if appearance.snow_form > 0.0 && w.snow > 0.0 {
+        let k = appearance.snow_form.min(1.0) * w.snow * slope_deg.map_or(0.0, snow_form_gate);
+        if k > 0.0 {
+            l = snow_shoulder(l, ao * vig, k, appearance.relief_ambient + appearance.relief_gain);
+        }
     }
 
     // The paint brush's Biome/Terrain tint (7897-7901) — the reference's own
@@ -12637,6 +12755,7 @@ fn channel_tint(c: (f64, f64, f64), t: f64) -> (f64, f64, f64) {
 //    the contract"*, so it is transcribed as written and measured rather than
 //    quietly corrected; `tests/render_it/golden_parity_tile_biome.rs` attributes the screen-identity
 //    residual to it by holding the term equal on both sides.
+//    [`TerrainAppearance::tile_meso_match`] (2026-12-27) takes the slip out by degrees; it is `0` under `js_reference()`.
 //
 //    **Not to be confused with the DCC line's v2.25 `tileShadeExag`**, which
 //    this port does follow in the shipped look (Ruling AP; see
@@ -13602,7 +13721,7 @@ pub fn tile_cryo_samples(ctx: &RenderCtx, tile: &[f32], w: usize, h: usize, boun
     // the land grain's footprint and whether the kilometre law is in force,
     // which decides which gradient the materials read.
     let grain_k = ctx.grain_scale(cx.max(cy), true);
-    let km_tile = zoom_detail_km_law(ctx.map_width_km, gw, a.zoom_detail_km, ctx.sea_level).is_some();
+    let km_tile = zoom_detail_km_law(ctx.map_width_km, gw, a.zoom_detail_km, a.zoom_detail_hold, ctx.sea_level).is_some();
     let mut out = Vec::with_capacity(w * h);
     for y in 0..h {
         let wy = bounds.y + y as f64 * cy;
@@ -13786,7 +13905,7 @@ pub fn add_tile_furrows_scaled(ctx: &RenderCtx, data: &mut [f32], w: usize, h: u
 /// query, which build their own opts from `AmplifyOpts::default()` and stay
 /// the JS-parity data products (`DECISIONS.md` §7p, the Ruling CI entry).
 pub fn tile_amplify_opts(ctx: &RenderCtx, seed: i32, z_base: i32) -> cartalith_terrain::amplify::AmplifyOpts {
-    let km = zoom_detail_km_law(ctx.map_width_km, ctx.gw, ctx.appearance.zoom_detail_km, ctx.sea_level);
+    let km = zoom_detail_km_law(ctx.map_width_km, ctx.gw, ctx.appearance.zoom_detail_km, ctx.appearance.zoom_detail_hold, ctx.sea_level);
     // `top`: the coarse field's own top (exactly 1.0 unless the world was
     // generated under Ruling DB's higher ceiling), so the deep-zoom tiles
     // keep a summit above 1 instead of clipping it flat. One pass over the
@@ -14238,7 +14357,7 @@ pub fn ridge_slope_gate(slope: f64, m_per_unit: f64, cell_m: f64) -> f64 {
 /// the map's shading when the sun turns (seen 2026-12-12).
 pub(crate) fn shading_tile(ctx: &RenderCtx, tile: &[f32], w: usize, h: usize, pad: usize, bounds: TileBounds) -> Option<Vec<f32>> {
     let a = &ctx.appearance;
-    if zoom_detail_km_law(ctx.map_width_km, ctx.gw, a.zoom_detail_km, ctx.sea_level).is_none() || ctx.rock_detail.is_none() {
+    if zoom_detail_km_law(ctx.map_width_km, ctx.gw, a.zoom_detail_km, a.zoom_detail_hold, ctx.sea_level).is_none() || ctx.rock_detail.is_none() {
         return None;
     }
     let (pw, ph) = (w + 2 * pad, h + 2 * pad);
@@ -14288,14 +14407,15 @@ pub(crate) fn rock_styled_tile(ctx: &RenderCtx, tile: &[f32], pw: usize, ph: usi
 
 /// Ruling CI's kilometre law, as re-based by Ruling FG, for a world `gw` cells
 /// wide over `map_width_km` with sea level `sea`, at `strength`
-/// ([`TerrainAppearance::zoom_detail_km`]) -- or `None`, the reference
+/// ([`TerrainAppearance::zoom_detail_km`]), its amplitude held under `hold` limits
+/// ([`TerrainAppearance::zoom_detail_hold`], `0` for none) -- or `None`, the reference
 /// schedule, when the strength is not above zero or the width is absent or not
 /// a positive finite number. Shared by [`tile_amplify_opts`] and `info_tile.rs`
 /// (whose source carries a width but no `RenderCtx`), so the terrain tiles and
 /// the info views over them run one law. The excursion cap is
 /// `ZOOM_DETAIL_KM_CAP_FRAC` of the land's height range (`1 − sea`), the
 /// findings' *"≤ peak_m / 10"* in normalised height.
-pub fn zoom_detail_km_law(map_width_km: Option<f64>, gw: usize, strength: f64, sea: f64) -> Option<cartalith_terrain::amplify::KmZoomDetail> {
+pub fn zoom_detail_km_law(map_width_km: Option<f64>, gw: usize, strength: f64, hold: f64, sea: f64) -> Option<cartalith_terrain::amplify::KmZoomDetail> {
     use cartalith_terrain::amplify::{
         KmZoomDetail, ZOOM_DETAIL_KM_CAP_FRAC, ZOOM_DETAIL_KM_MAX_OCTAVES, ZOOM_DETAIL_KM_NYQUIST_MARGIN, ZOOM_DETAIL_KM_OCTAVE_GAIN, ZOOM_DETAIL_KM_RELIEF_FLOOR,
         ZOOM_DETAIL_KM_RELIEF_GAIN, km_amp_hold,
@@ -14316,6 +14436,7 @@ pub fn zoom_detail_km_law(map_width_km: Option<f64>, gw: usize, strength: f64, s
             // than a zero one (a zero cap is "none" to `soft_cap` anyway).
             cap: if sea < 1.0 { ZOOM_DETAIL_KM_CAP_FRAC * (1.0 - sea) } else { f64::INFINITY },
             amp_hold: km_amp_hold(cartalith_spatial::cell_km(w, gw)),
+            ask_caps: hold,
         }),
         _ => None,
     }
@@ -14389,6 +14510,15 @@ pub fn tile_shade_exag(exag: f64, bounds_w: f64, w: usize) -> f64 {
         return exag;
     }
     exag * ((w as f64 - 1.0) / bounds_w).max(1.0)
+}
+
+/// The tile's exaggeration for its middle band: `ex / ms^k`, `k` being [`TerrainAppearance::tile_meso_match`].
+///
+/// The band's height difference spans `ms` pixels to each side where the macro band's spans one, so at `k = 1` both read the
+/// slope per pixel, as `shadeFactor2`'s own "/s" does on the main map (v2.10, 7684). `k = 0` returns `ex` by the branch, the
+/// reference's undivided tile. Must be given the `ms` the stencil really uses.
+pub(crate) fn tile_meso_exag(ex: f64, ms: usize, k: f64) -> f64 {
+    if k > 0.0 { ex / cartalith_jsmath::js_pow(ms as f64, k) } else { ex }
 }
 
 /// `renderBiomeTileRGBA(tile, W, H, bounds)` (reference HTML 11668-11779) —
@@ -14646,6 +14776,7 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
     let cy = bounds.h / (h.max(2) - 1) as f64;
     // `ms = Math.max(2, (Math.min(W,H)/64)|0)` (11672). `|0` truncates.
     let ms = ((w.min(h) as f64 / MESO_STEP_DIV).trunc() as usize).max(2);
+    let ex_m = tile_meso_exag(ex, ms, a.tile_meso_match);
     let denom = if (1.0 - sl) > 0.0 { 1.0 - sl } else { 1.0 };
 
     // ---- the per-tile prologue (11673-11710) --------------------------------
@@ -14803,7 +14934,7 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
     // Whether this tile's heights carry the kilometre zoom-detail law -- the
     // same test `tile_amplify_opts` makes -- which decides the slope the
     // materials read below and whether the sub-cell relief becomes tone.
-    let km_tile = zoom_detail_km_law(ctx.map_width_km, gw, a.zoom_detail_km, ctx.sea_level).is_some();
+    let km_tile = zoom_detail_km_law(ctx.map_width_km, gw, a.zoom_detail_km, a.zoom_detail_hold, ctx.sea_level).is_some();
     let mut rgb = vec![0u8; w * h * 3];
     // Per-tile grade influence, sampled from the grid's. Built only when the
     // grid's exists, so the flat-grade fast path in `apply_color_grade` is
@@ -14902,10 +15033,10 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
                         None => t,
                     };
 
-                    // Meso shade at the `ms` step. **No `/ ms`** — see
-                    // departure 2 in the section comment; that normaliser is
-                    // `shadeFactor2`'s, and the reference's tile does not
-                    // carry it.
+                    // Meso shade at the `ms` step. **No `/ ms` while
+                    // `tile_meso_match` is 0** — see departure 2 in the
+                    // section comment; that normaliser is `shadeFactor2`'s,
+                    // and the reference's tile does not carry it.
                     let l2 = tile[ro + if xp >= ms { xp - ms } else { xp }] as f64;
                     // `x + ms < w`, not `x < w - ms`: the reference's `usize`
                     // is a double and `W - ms` is simply negative on a tile
@@ -14917,7 +15048,7 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
                     let r2 = tile[ro + if xp + ms < pw { xp + ms } else { xp }] as f64;
                     let u2 = tile[(if yp >= ms { yp - ms } else { yp }) * pw + xp] as f64;
                     let d2 = tile[(if yp + ms < ph { yp + ms } else { yp }) * pw + xp] as f64;
-                    let (mut mx, mut my, mut mz) = (-(r2 - l2) * ex, -(d2 - u2) * ex, 1.0f64);
+                    let (mut mx, mut my, mut mz) = (-(r2 - l2) * ex_m, -(d2 - u2) * ex_m, 1.0f64);
                     let iml = 1.0 / cartalith_jsmath::js_hypot3(mx, my, mz);
                     mx *= iml;
                     my *= iml;
@@ -16755,6 +16886,33 @@ mod planet_look_tests {
         [0.06, 96.0 / 2048.0, 44.0 / 2048.0, 150.0 / 2048.0]
     }
 
+    /// Protects: steep sunlit snow keeps its form (`snow_form`, 2026-12-27) and nothing else moves. Snow on a 50-degree slope,
+    /// lit at four strengths: without the setting all four draw past white, with it they stay apart by a level or more, in
+    /// order, the brightest at white. Gentle snow (20 degrees), steep warm ground and a map without a scale keep every bit.
+    /// MUTATION: `SNOW_FORM_DEG` (30, 45) -> (60, 80) turns the first part red; the gate's `slope_deg` -> `Some(50.0)` the
+    /// second (gentle snow).
+    #[test]
+    fn steep_snow_keeps_its_form_and_nothing_else_moves() {
+        let on = TerrainAppearance::default().with_look(LOOK_VIBRANT);
+        let off = TerrainAppearance { snow_form: 0.0, ..on.clone() };
+        assert_eq!((on.snow_form, TerrainAppearance::default().snow_form, TerrainAppearance::js_reference().snow_form), (1.0, 0.0, 0.0));
+        // Light `sh` on ground at `t` degrees C, `deg` steep (`None`: the map has no scale).
+        let px = |a: &TerrainAppearance, t: f64, deg: Option<f64>, sh: f64| {
+            let k = deg.map(|d| d.to_radians().tan() / 0.02);
+            land_color(a, t, 0.5, 0.02, 0.5, 0.0, 0.0, 0.0, sh, sh, 1.0, 1.0, 1.0, 0.0, None, (0.0, 0.0), 128.0, 128.0, 256, 256, None, PaintOverride::default(), GroundTiles::default(), 0.0, None, (0.0, 0.0), None, k, None, None, None, None)
+        };
+        let lit = [0.88, 0.92, 0.96, 1.0];
+        let burnt = lit.map(|s| px(&off, -20.0, Some(50.0), s).0);
+        assert!(burnt.iter().all(|&v| v >= 255.0), "premise: every one of them burns out: {burnt:?}");
+        let v = lit.map(|s| px(&on, -20.0, Some(50.0), s).0);
+        assert!(v.windows(2).all(|w| w[1] > w[0] + 1.0) && v[0] < 250.0 && v[3] < 256.0, "{v:?}");
+        for s in [0.2, 0.7, 1.0] {
+            for (t, deg) in [(-20.0, Some(20.0)), (15.0, Some(50.0)), (-20.0, None)] {
+                assert_eq!(px(&on, t, deg, s), px(&off, t, deg, s), "{t} degrees, slope {deg:?}, light {s}");
+            }
+        }
+    }
+
     /// Protects: a map no coarser than the anchor is not touched, by control flow -- every lattice returns the
     /// same float and full visibility, and the whole three-sample grain is bit-identical with the stage on or off
     /// at any footprint and slope. MUTATION: `<=` -> `<` in `grain_lattice_km`'s anchor test turns the first
@@ -16834,7 +16992,7 @@ mod planet_look_tests {
     #[test]
     fn the_relief_floor_is_per_cell_on_every_map() {
         for km in [150.0, 800.0, 3200.0, 40_075.0] {
-            assert_eq!(zoom_detail_km_law(Some(km), 2048, 2.0, 0.42).unwrap().relief_floor, 0.00153, "{km} km");
+            assert_eq!(zoom_detail_km_law(Some(km), 2048, 2.0, 0.0, 0.42).unwrap().relief_floor, 0.00153, "{km} km");
         }
     }
 

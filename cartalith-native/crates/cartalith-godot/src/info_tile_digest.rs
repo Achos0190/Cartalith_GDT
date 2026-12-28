@@ -50,6 +50,7 @@ fn info_tile_digest() {
         resistance: Some(&ws.resistance_field),
         flow_log_max: crate::sample_bridge::flow_log_max(&ws.flow_discharge),
         zoom_detail_km: a.zoom_detail_km,
+        zoom_detail_hold: a.zoom_detail_hold,
     };
     // The block's centre: the highest land cell clear of the edge (a labelled judgement, as `lod_tile_bench`'s).
     let f = &ws.field;

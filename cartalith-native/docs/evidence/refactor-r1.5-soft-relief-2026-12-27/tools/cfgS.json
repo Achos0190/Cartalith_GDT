@@ -1,0 +1,1833 @@
+{
+ "dump": "C:/cw/emb_run/dumpS",
+ "draw": "C:/cw/emb_run/frS",
+ "size": [
+  640,
+  416
+ ],
+ "ext": "png",
+ "worlds": [
+  {
+   "tag": "7103@now",
+   "seed": 7103,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.15,
+    0.9,
+    0.8,
+    0.3,
+    0.5
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    72,
+    60
+   ],
+   "set": {}
+  },
+  {
+   "tag": "7103@noC7",
+   "seed": 7103,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.15,
+    0.9,
+    0.8,
+    0.3,
+    0.5
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    72,
+    60
+   ],
+   "set": {
+    "volc.young_after_ice": false
+   }
+  },
+  {
+   "tag": "7103@noC4",
+   "seed": 7103,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.15,
+    0.9,
+    0.8,
+    0.3,
+    0.5
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    72,
+    60
+   ],
+   "set": {
+    "gen.relief_reads_rock": false
+   }
+  },
+  {
+   "tag": "7103@noSed",
+   "seed": 7103,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.15,
+    0.9,
+    0.8,
+    0.3,
+    0.5
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    72,
+    60
+   ],
+   "set": {
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false
+   }
+  },
+  {
+   "tag": "7103@appr",
+   "seed": 7103,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.15,
+    0.9,
+    0.8,
+    0.3,
+    0.5
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    72,
+    60
+   ],
+   "set": {
+    "volc.young_after_ice": false,
+    "gen.relief_reads_rock": false,
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false,
+    "gen.seam_fit": false,
+    "gen.largest_sea_open": false
+   }
+  },
+  {
+   "tag": "7103@old",
+   "seed": 7103,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.15,
+    0.9,
+    0.8,
+    0.3,
+    0.5
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    72,
+    60
+   ],
+   "set": {
+    "volc.young_after_ice": false,
+    "gen.relief_reads_rock": false,
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false,
+    "gen.seam_fit": false,
+    "gen.largest_sea_open": false,
+    "gen.causal_tail": false,
+    "crater.own_age": false,
+    "volc.age_weathering": false
+   }
+  },
+  {
+   "tag": "7106@now",
+   "seed": 7106,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    14,
+    4
+   ],
+   "set": {}
+  },
+  {
+   "tag": "7106@noC7",
+   "seed": 7106,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    14,
+    4
+   ],
+   "set": {
+    "volc.young_after_ice": false
+   }
+  },
+  {
+   "tag": "7106@noC4",
+   "seed": 7106,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    14,
+    4
+   ],
+   "set": {
+    "gen.relief_reads_rock": false
+   }
+  },
+  {
+   "tag": "7106@noSed",
+   "seed": 7106,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    14,
+    4
+   ],
+   "set": {
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false
+   }
+  },
+  {
+   "tag": "7106@appr",
+   "seed": 7106,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    14,
+    4
+   ],
+   "set": {
+    "volc.young_after_ice": false,
+    "gen.relief_reads_rock": false,
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false,
+    "gen.seam_fit": false,
+    "gen.largest_sea_open": false
+   }
+  },
+  {
+   "tag": "7106@old",
+   "seed": 7106,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    14,
+    4
+   ],
+   "set": {
+    "volc.young_after_ice": false,
+    "gen.relief_reads_rock": false,
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false,
+    "gen.seam_fit": false,
+    "gen.largest_sea_open": false,
+    "gen.causal_tail": false,
+    "crater.own_age": false,
+    "volc.age_weathering": false
+   }
+  },
+  {
+   "tag": "9601@now",
+   "seed": 9601,
+   "km": 350,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    74,
+    61
+   ],
+   "set": {}
+  },
+  {
+   "tag": "9601@noC7",
+   "seed": 9601,
+   "km": 350,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    74,
+    61
+   ],
+   "set": {
+    "volc.young_after_ice": false
+   }
+  },
+  {
+   "tag": "9601@noC4",
+   "seed": 9601,
+   "km": 350,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    74,
+    61
+   ],
+   "set": {
+    "gen.relief_reads_rock": false
+   }
+  },
+  {
+   "tag": "9601@noSed",
+   "seed": 9601,
+   "km": 350,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    74,
+    61
+   ],
+   "set": {
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false
+   }
+  },
+  {
+   "tag": "9601@appr",
+   "seed": 9601,
+   "km": 350,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    74,
+    61
+   ],
+   "set": {
+    "volc.young_after_ice": false,
+    "gen.relief_reads_rock": false,
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false,
+    "gen.seam_fit": false,
+    "gen.largest_sea_open": false
+   }
+  },
+  {
+   "tag": "9601@old",
+   "seed": 9601,
+   "km": 350,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    74,
+    61
+   ],
+   "set": {
+    "volc.young_after_ice": false,
+    "gen.relief_reads_rock": false,
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false,
+    "gen.seam_fit": false,
+    "gen.largest_sea_open": false,
+    "gen.causal_tail": false,
+    "crater.own_age": false,
+    "volc.age_weathering": false
+   }
+  },
+  {
+   "tag": "9701@now",
+   "seed": 9701,
+   "km": 250,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": true,
+   "lat": [
+    74,
+    61
+   ],
+   "set": {}
+  },
+  {
+   "tag": "9701@noC7",
+   "seed": 9701,
+   "km": 250,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": true,
+   "lat": [
+    74,
+    61
+   ],
+   "set": {
+    "volc.young_after_ice": false
+   }
+  },
+  {
+   "tag": "9701@noC4",
+   "seed": 9701,
+   "km": 250,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": true,
+   "lat": [
+    74,
+    61
+   ],
+   "set": {
+    "gen.relief_reads_rock": false
+   }
+  },
+  {
+   "tag": "9701@noSed",
+   "seed": 9701,
+   "km": 250,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": true,
+   "lat": [
+    74,
+    61
+   ],
+   "set": {
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false
+   }
+  },
+  {
+   "tag": "9701@appr",
+   "seed": 9701,
+   "km": 250,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": true,
+   "lat": [
+    74,
+    61
+   ],
+   "set": {
+    "volc.young_after_ice": false,
+    "gen.relief_reads_rock": false,
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false,
+    "gen.seam_fit": false,
+    "gen.largest_sea_open": false
+   }
+  },
+  {
+   "tag": "9701@old",
+   "seed": 9701,
+   "km": 250,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": true,
+   "lat": [
+    74,
+    61
+   ],
+   "set": {
+    "volc.young_after_ice": false,
+    "gen.relief_reads_rock": false,
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false,
+    "gen.seam_fit": false,
+    "gen.largest_sea_open": false,
+    "gen.causal_tail": false,
+    "crater.own_age": false,
+    "volc.age_weathering": false
+   }
+  },
+  {
+   "tag": "ord@now",
+   "seed": 810621,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.3,
+    0.5,
+    0.6,
+    0.6,
+    0.2
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [],
+   "set": {}
+  },
+  {
+   "tag": "ord@noC7",
+   "seed": 810621,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.3,
+    0.5,
+    0.6,
+    0.6,
+    0.2
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [],
+   "set": {
+    "volc.young_after_ice": false
+   }
+  },
+  {
+   "tag": "ord@noC4",
+   "seed": 810621,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.3,
+    0.5,
+    0.6,
+    0.6,
+    0.2
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [],
+   "set": {
+    "gen.relief_reads_rock": false
+   }
+  },
+  {
+   "tag": "ord@noSed",
+   "seed": 810621,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.3,
+    0.5,
+    0.6,
+    0.6,
+    0.2
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [],
+   "set": {
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false
+   }
+  },
+  {
+   "tag": "ord@appr",
+   "seed": 810621,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.3,
+    0.5,
+    0.6,
+    0.6,
+    0.2
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [],
+   "set": {
+    "volc.young_after_ice": false,
+    "gen.relief_reads_rock": false,
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false,
+    "gen.seam_fit": false,
+    "gen.largest_sea_open": false
+   }
+  },
+  {
+   "tag": "ord@old",
+   "seed": 810621,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.3,
+    0.5,
+    0.6,
+    0.6,
+    0.2
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [],
+   "set": {
+    "volc.young_after_ice": false,
+    "gen.relief_reads_rock": false,
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false,
+    "gen.seam_fit": false,
+    "gen.largest_sea_open": false,
+    "gen.causal_tail": false,
+    "crater.own_age": false,
+    "volc.age_weathering": false
+   }
+  },
+  {
+   "tag": "planet@now",
+   "seed": 810621,
+   "km": 40075,
+   "planet": true,
+   "knobs": [
+    0.3,
+    0.5,
+    0.6,
+    0.6,
+    0.2
+   ],
+   "gw": 2048,
+   "ice": false,
+   "lat": [],
+   "set": {}
+  },
+  {
+   "tag": "planet@noC7",
+   "seed": 810621,
+   "km": 40075,
+   "planet": true,
+   "knobs": [
+    0.3,
+    0.5,
+    0.6,
+    0.6,
+    0.2
+   ],
+   "gw": 2048,
+   "ice": false,
+   "lat": [],
+   "set": {
+    "volc.young_after_ice": false
+   }
+  },
+  {
+   "tag": "planet@noC4",
+   "seed": 810621,
+   "km": 40075,
+   "planet": true,
+   "knobs": [
+    0.3,
+    0.5,
+    0.6,
+    0.6,
+    0.2
+   ],
+   "gw": 2048,
+   "ice": false,
+   "lat": [],
+   "set": {
+    "gen.relief_reads_rock": false
+   }
+  },
+  {
+   "tag": "planet@noSed",
+   "seed": 810621,
+   "km": 40075,
+   "planet": true,
+   "knobs": [
+    0.3,
+    0.5,
+    0.6,
+    0.6,
+    0.2
+   ],
+   "gw": 2048,
+   "ice": false,
+   "lat": [],
+   "set": {
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false
+   }
+  },
+  {
+   "tag": "planet@appr",
+   "seed": 810621,
+   "km": 40075,
+   "planet": true,
+   "knobs": [
+    0.3,
+    0.5,
+    0.6,
+    0.6,
+    0.2
+   ],
+   "gw": 2048,
+   "ice": false,
+   "lat": [],
+   "set": {
+    "volc.young_after_ice": false,
+    "gen.relief_reads_rock": false,
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false,
+    "gen.seam_fit": false,
+    "gen.largest_sea_open": false
+   }
+  },
+  {
+   "tag": "planet@old",
+   "seed": 810621,
+   "km": 40075,
+   "planet": true,
+   "knobs": [
+    0.3,
+    0.5,
+    0.6,
+    0.6,
+    0.2
+   ],
+   "gw": 2048,
+   "ice": false,
+   "lat": [],
+   "set": {
+    "volc.young_after_ice": false,
+    "gen.relief_reads_rock": false,
+    "gen.geology_cover": false,
+    "gen.rebound_lifts_beds": false,
+    "gen.collapse_below_sea": false,
+    "civ.rock_column": false,
+    "gen.seam_fit": false,
+    "gen.largest_sea_open": false,
+    "gen.causal_tail": false,
+    "crater.own_age": false,
+    "volc.age_weathering": false
+   }
+  }
+ ],
+ "looks": [
+  "Natural Vibrant",
+  "Satellite relief"
+ ],
+ "views": {
+  "7103@now": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    864.0,
+    216.0,
+    4
+   ],
+   [
+    "mount16",
+    864.0,
+    216.0,
+    16
+   ],
+   [
+    "mount64",
+    864.0,
+    216.0,
+    64
+   ]
+  ],
+  "7103@noC7": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    864.0,
+    216.0,
+    4
+   ],
+   [
+    "mount16",
+    864.0,
+    216.0,
+    16
+   ],
+   [
+    "mount64",
+    864.0,
+    216.0,
+    64
+   ]
+  ],
+  "7103@noC4": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    864.0,
+    216.0,
+    4
+   ],
+   [
+    "mount16",
+    864.0,
+    216.0,
+    16
+   ],
+   [
+    "mount64",
+    864.0,
+    216.0,
+    64
+   ]
+  ],
+  "7103@noSed": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    864.0,
+    216.0,
+    4
+   ],
+   [
+    "mount16",
+    864.0,
+    216.0,
+    16
+   ],
+   [
+    "mount64",
+    864.0,
+    216.0,
+    64
+   ]
+  ],
+  "7103@appr": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    864.0,
+    216.0,
+    4
+   ],
+   [
+    "mount16",
+    864.0,
+    216.0,
+    16
+   ],
+   [
+    "mount64",
+    864.0,
+    216.0,
+    64
+   ]
+  ],
+  "7103@old": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    864.0,
+    216.0,
+    4
+   ],
+   [
+    "mount16",
+    864.0,
+    216.0,
+    16
+   ],
+   [
+    "mount64",
+    864.0,
+    216.0,
+    64
+   ]
+  ],
+  "7106@now": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    504.0,
+    360.0,
+    4
+   ],
+   [
+    "mount16",
+    504.0,
+    360.0,
+    16
+   ],
+   [
+    "mount64",
+    504.0,
+    360.0,
+    64
+   ]
+  ],
+  "7106@noC7": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    504.0,
+    360.0,
+    4
+   ],
+   [
+    "mount16",
+    504.0,
+    360.0,
+    16
+   ],
+   [
+    "mount64",
+    504.0,
+    360.0,
+    64
+   ]
+  ],
+  "7106@noC4": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    504.0,
+    360.0,
+    4
+   ],
+   [
+    "mount16",
+    504.0,
+    360.0,
+    16
+   ],
+   [
+    "mount64",
+    504.0,
+    360.0,
+    64
+   ]
+  ],
+  "7106@noSed": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    504.0,
+    360.0,
+    4
+   ],
+   [
+    "mount16",
+    504.0,
+    360.0,
+    16
+   ],
+   [
+    "mount64",
+    504.0,
+    360.0,
+    64
+   ]
+  ],
+  "7106@appr": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    504.0,
+    360.0,
+    4
+   ],
+   [
+    "mount16",
+    504.0,
+    360.0,
+    16
+   ],
+   [
+    "mount64",
+    504.0,
+    360.0,
+    64
+   ]
+  ],
+  "7106@old": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    504.0,
+    360.0,
+    4
+   ],
+   [
+    "mount16",
+    504.0,
+    360.0,
+    16
+   ],
+   [
+    "mount64",
+    504.0,
+    360.0,
+    64
+   ]
+  ],
+  "9601@now": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    432.0,
+    216.0,
+    4
+   ],
+   [
+    "mount16",
+    432.0,
+    216.0,
+    16
+   ],
+   [
+    "mount64",
+    432.0,
+    216.0,
+    64
+   ]
+  ],
+  "9601@noC7": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    432.0,
+    216.0,
+    4
+   ],
+   [
+    "mount16",
+    432.0,
+    216.0,
+    16
+   ],
+   [
+    "mount64",
+    432.0,
+    216.0,
+    64
+   ]
+  ],
+  "9601@noC4": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    432.0,
+    216.0,
+    4
+   ],
+   [
+    "mount16",
+    432.0,
+    216.0,
+    16
+   ],
+   [
+    "mount64",
+    432.0,
+    216.0,
+    64
+   ]
+  ],
+  "9601@noSed": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    432.0,
+    216.0,
+    4
+   ],
+   [
+    "mount16",
+    432.0,
+    216.0,
+    16
+   ],
+   [
+    "mount64",
+    432.0,
+    216.0,
+    64
+   ]
+  ],
+  "9601@appr": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    432.0,
+    216.0,
+    4
+   ],
+   [
+    "mount16",
+    432.0,
+    216.0,
+    16
+   ],
+   [
+    "mount64",
+    432.0,
+    216.0,
+    64
+   ]
+  ],
+  "9601@old": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    432.0,
+    216.0,
+    4
+   ],
+   [
+    "mount16",
+    432.0,
+    216.0,
+    16
+   ],
+   [
+    "mount64",
+    432.0,
+    216.0,
+    64
+   ]
+  ],
+  "9701@now": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    576.0,
+    576.0,
+    4
+   ],
+   [
+    "mount16",
+    576.0,
+    576.0,
+    16
+   ],
+   [
+    "mount64",
+    576.0,
+    576.0,
+    64
+   ]
+  ],
+  "9701@noC7": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    576.0,
+    576.0,
+    4
+   ],
+   [
+    "mount16",
+    576.0,
+    576.0,
+    16
+   ],
+   [
+    "mount64",
+    576.0,
+    576.0,
+    64
+   ]
+  ],
+  "9701@noC4": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    576.0,
+    576.0,
+    4
+   ],
+   [
+    "mount16",
+    576.0,
+    576.0,
+    16
+   ],
+   [
+    "mount64",
+    576.0,
+    576.0,
+    64
+   ]
+  ],
+  "9701@noSed": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    576.0,
+    576.0,
+    4
+   ],
+   [
+    "mount16",
+    576.0,
+    576.0,
+    16
+   ],
+   [
+    "mount64",
+    576.0,
+    576.0,
+    64
+   ]
+  ],
+  "9701@appr": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    576.0,
+    576.0,
+    4
+   ],
+   [
+    "mount16",
+    576.0,
+    576.0,
+    16
+   ],
+   [
+    "mount64",
+    576.0,
+    576.0,
+    64
+   ]
+  ],
+  "9701@old": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    576.0,
+    576.0,
+    4
+   ],
+   [
+    "mount16",
+    576.0,
+    576.0,
+    16
+   ],
+   [
+    "mount64",
+    576.0,
+    576.0,
+    64
+   ]
+  ],
+  "ord@now": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    720.0,
+    528.0,
+    4
+   ],
+   [
+    "mount16",
+    720.0,
+    528.0,
+    16
+   ],
+   [
+    "mount64",
+    720.0,
+    528.0,
+    64
+   ]
+  ],
+  "ord@noC7": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    720.0,
+    528.0,
+    4
+   ],
+   [
+    "mount16",
+    720.0,
+    528.0,
+    16
+   ],
+   [
+    "mount64",
+    720.0,
+    528.0,
+    64
+   ]
+  ],
+  "ord@noC4": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    720.0,
+    528.0,
+    4
+   ],
+   [
+    "mount16",
+    720.0,
+    528.0,
+    16
+   ],
+   [
+    "mount64",
+    720.0,
+    528.0,
+    64
+   ]
+  ],
+  "ord@noSed": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    720.0,
+    528.0,
+    4
+   ],
+   [
+    "mount16",
+    720.0,
+    528.0,
+    16
+   ],
+   [
+    "mount64",
+    720.0,
+    528.0,
+    64
+   ]
+  ],
+  "ord@appr": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    720.0,
+    528.0,
+    4
+   ],
+   [
+    "mount16",
+    720.0,
+    528.0,
+    16
+   ],
+   [
+    "mount64",
+    720.0,
+    528.0,
+    64
+   ]
+  ],
+  "ord@old": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "mount4",
+    720.0,
+    528.0,
+    4
+   ],
+   [
+    "mount16",
+    720.0,
+    528.0,
+    16
+   ],
+   [
+    "mount64",
+    720.0,
+    528.0,
+    64
+   ]
+  ],
+  "planet@now": [
+   [
+    "whole",
+    1024.0,
+    512.0,
+    1
+   ],
+   [
+    "mount4",
+    1080.0,
+    696.0,
+    4
+   ],
+   [
+    "mount16",
+    1080.0,
+    696.0,
+    16
+   ],
+   [
+    "mount64",
+    1080.0,
+    696.0,
+    64
+   ]
+  ],
+  "planet@noC7": [
+   [
+    "whole",
+    1024.0,
+    512.0,
+    1
+   ],
+   [
+    "mount4",
+    1080.0,
+    696.0,
+    4
+   ],
+   [
+    "mount16",
+    1080.0,
+    696.0,
+    16
+   ],
+   [
+    "mount64",
+    1080.0,
+    696.0,
+    64
+   ]
+  ],
+  "planet@noC4": [
+   [
+    "whole",
+    1024.0,
+    512.0,
+    1
+   ],
+   [
+    "mount4",
+    1080.0,
+    696.0,
+    4
+   ],
+   [
+    "mount16",
+    1080.0,
+    696.0,
+    16
+   ],
+   [
+    "mount64",
+    1080.0,
+    696.0,
+    64
+   ]
+  ],
+  "planet@noSed": [
+   [
+    "whole",
+    1024.0,
+    512.0,
+    1
+   ],
+   [
+    "mount4",
+    1080.0,
+    696.0,
+    4
+   ],
+   [
+    "mount16",
+    1080.0,
+    696.0,
+    16
+   ],
+   [
+    "mount64",
+    1080.0,
+    696.0,
+    64
+   ]
+  ],
+  "planet@appr": [
+   [
+    "whole",
+    1024.0,
+    512.0,
+    1
+   ],
+   [
+    "mount4",
+    1080.0,
+    696.0,
+    4
+   ],
+   [
+    "mount16",
+    1080.0,
+    696.0,
+    16
+   ],
+   [
+    "mount64",
+    1080.0,
+    696.0,
+    64
+   ]
+  ],
+  "planet@old": [
+   [
+    "whole",
+    1024.0,
+    512.0,
+    1
+   ],
+   [
+    "mount4",
+    1080.0,
+    696.0,
+    4
+   ],
+   [
+    "mount16",
+    1080.0,
+    696.0,
+    16
+   ],
+   [
+    "mount64",
+    1080.0,
+    696.0,
+    64
+   ]
+  ]
+ },
+ "arms": [
+  {
+   "name": "today",
+   "set": {}
+  },
+  {
+   "name": "flat",
+   "set": {
+    "exag": 0,
+    "crest_strength": 0,
+    "curve_shade": 0,
+    "ao_strength": 0,
+    "emb_off": 12
+   }
+  }
+ ]
+}

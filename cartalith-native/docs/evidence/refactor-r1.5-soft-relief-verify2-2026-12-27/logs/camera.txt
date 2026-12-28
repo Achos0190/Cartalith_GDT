@@ -1,0 +1,488 @@
+== camera_probe: head (cam_head), old camera call (cam_old), head with the deep bumps off (cam_b0)
+-- cam_head
+SPOTS { "summit": (330.6471, 88.23037), "steepest": (400.7843, 88.23037), "steeplow": (320.6274, 96.25131), "valley": (404.7921, 84.21989), "sea": (408.8, 96.25131), "edge_e": (512.0, 192.0), "corner": (512.0, 384.0) } cell_m 2343.75 world 1200000.0 nodes end at 1197656.25 min_dist 5361.2673012739
+DOLLY summit pitch 5 yaw 0 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 675 m | aim hidden 0, end seen 1.00 | max aim step 9 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 5 yaw 90 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 529 m | aim hidden 0, end seen 1.00 | max aim step 9 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 5 yaw 200 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 617 m | aim hidden 0, end seen 1.00 | max aim step 9 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3089 m | aim hidden 0, end seen 1.00 | max aim step 8 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2284 m | aim hidden 0, end seen 1.00 | max aim step 9 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2384 m | aim hidden 0, end seen 1.00 | max aim step 9 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 5954 m | aim hidden 0, end seen 1.00 | max aim step 8 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3871 m | aim hidden 0, end seen 1.00 | max aim step 9 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 4414 m | aim hidden 0, end seen 1.00 | max aim step 9 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 5 yaw 0 | end pitch 20.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 871 m | aim hidden 43, end seen 1.00 | max aim step 42 m (0.002 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 5 yaw 90 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2613 m | aim hidden 0, end seen 1.00 | max aim step 28 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 5 yaw 200 | end pitch 10.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 731 m | aim hidden 14, end seen 1.00 | max aim step 42 m (0.002 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 1753 m | aim hidden 0, end seen 1.00 | max aim step 42 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 4132 m | aim hidden 0, end seen 1.00 | max aim step 20 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2094 m | aim hidden 0, end seen 1.00 | max aim step 42 m (0.002 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 4045 m | aim hidden 0, end seen 1.00 | max aim step 42 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 5616 m | aim hidden 0, end seen 1.00 | max aim step 42 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 4593 m | aim hidden 0, end seen 1.00 | max aim step 42 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 5 yaw 0 | end pitch 10.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 1183 m | aim hidden 23, end seen 1.00 | max aim step 25 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 5 yaw 90 | end pitch 32.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 670 m | aim hidden 62, end seen 1.00 | max aim step 34 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 5 yaw 200 | end pitch 12.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 548 m | aim hidden 18, end seen 1.00 | max aim step 34 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2609 m | aim hidden 0, end seen 1.00 | max aim step 4 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 25 yaw 90 | end pitch 32.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 1142 m | aim hidden 14, end seen 1.00 | max aim step 8 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2206 m | aim hidden 0, end seen 1.00 | max aim step 34 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3983 m | aim hidden 0, end seen 1.00 | max aim step 11 m (0.002 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2516 m | aim hidden 0, end seen 1.00 | max aim step 11 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3743 m | aim hidden 0, end seen 1.00 | max aim step 25 m (0.002 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 5 yaw 0 | end pitch 12.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 712 m | aim hidden 0, end seen 1.00 | max aim step 21 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 5 yaw 90 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 763 m | aim hidden 0, end seen 1.00 | max aim step 29 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 5 yaw 200 | end pitch 10.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 689 m | aim hidden 0, end seen 1.00 | max aim step 40 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 1997 m | aim hidden 0, end seen 1.00 | max aim step 20 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2561 m | aim hidden 0, end seen 1.00 | max aim step 16 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2240 m | aim hidden 0, end seen 1.00 | max aim step 25 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3668 m | aim hidden 0, end seen 1.00 | max aim step 11 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 4780 m | aim hidden 0, end seen 1.00 | max aim step 16 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3833 m | aim hidden 0, end seen 1.00 | max aim step 21 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 5 yaw 0 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 481 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 5 yaw 90 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 481 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 5 yaw 200 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 481 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2266 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2266 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2266 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3791 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 5232 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 11420 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY edge_e pitch 5 yaw 0 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 5 yaw 90 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 5 yaw 200 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 44770 m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 5 yaw 0 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 5 yaw 90 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 5 yaw 200 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+JUMP summit pitch 8 | end pitch 8.0 dist 5361 | aim moves >1 m after frame 1: 6 (last frame 131), max 114 m, sum 160 m | frames below ground 0 lowest 910 m | end seen 1.00, aim over drawn 0 m
+JUMP summit pitch 35 | end pitch 35.0 dist 5361 | aim moves >1 m after frame 1: 5 (last frame 35), max 114 m, sum 147 m | frames below ground 0 lowest 3184 m | end seen 1.00, aim over drawn 0 m
+ORBIT summit pitch 8 | end pitch 8.0 dist 24820 | below ground 0, lowest 4464 m | aim hidden 0 of 120 | max aim step 0 m, max pitch step 0.0 deg
+ORBIT summit pitch 30 | end pitch 30.0 dist 24820 | below ground 0, lowest 13109 m | aim hidden 0 of 120 | max aim step 0 m, max pitch step 0.0 deg
+JUMP steepest pitch 8 | end pitch 45.5 dist 5361 | aim moves >1 m after frame 1: 7 (last frame 109), max 58 m, sum 242 m | frames below ground 0 lowest 3379 m | end seen 1.00, aim over drawn 0 m
+JUMP steepest pitch 35 | end pitch 47.5 dist 5361 | aim moves >1 m after frame 1: 5 (last frame 16), max 115 m, sum 363 m | frames below ground 0 lowest 3362 m | end seen 1.00, aim over drawn 0 m
+ORBIT steepest pitch 8 | end pitch 10.5 dist 24820 | below ground 0, lowest 1175 m | aim hidden 42 of 120 | max aim step 0 m, max pitch step 0.0 deg
+ORBIT steepest pitch 30 | end pitch 30.0 dist 24820 | below ground 0, lowest 9144 m | aim hidden 0 of 120 | max aim step 0 m, max pitch step 0.0 deg
+JUMP valley pitch 8 | end pitch 90.0 dist 8154 | aim moves >1 m after frame 1: 8 (last frame 34), max 156 m, sum 382 m | frames below ground 0 lowest 8126 m | end seen 1.00, aim over drawn 0 m
+JUMP valley pitch 35 | end pitch 90.0 dist 8154 | aim moves >1 m after frame 1: 8 (last frame 39), max 156 m, sum 382 m | frames below ground 0 lowest 8126 m | end seen 1.00, aim over drawn 0 m
+ORBIT valley pitch 8 | end pitch 18.0 dist 24820 | below ground 0, lowest 729 m | aim hidden 19 of 120 | max aim step 0 m, max pitch step 2.5 deg
+ORBIT valley pitch 30 | end pitch 30.0 dist 24820 | below ground 0, lowest 5954 m | aim hidden 0 of 120 | max aim step 0 m, max pitch step 0.0 deg
+EDGE row 192 | max aim step 0 m at x = 0.0 cells (nodes end at 511) | end aim 0 m, pitch 30.0 dist 24820, drawn under aim nan
+EDGE row 363 | max aim step 84 m at x = 506.9 cells (nodes end at 511) | end aim 4471 m, pitch 30.0 dist 24820, drawn under aim nan
+FAIL  no wait for the quadtree to settle timed out  2 timeouts
+RESULT checks=8 fail=1
+-- cam_old
+SPOTS { "summit": (330.6471, 88.23037), "steepest": (400.7843, 88.23037), "steeplow": (320.6274, 96.25131), "valley": (404.7921, 84.21989), "sea": (408.8, 96.25131), "edge_e": (512.0, 192.0), "corner": (512.0, 384.0) } cell_m 2343.75 world 1200000.0 nodes end at 1197656.25 min_dist 5361.2673012739
+DOLLY summit pitch 5 yaw 0 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 705 m | aim hidden 0, end seen 1.06 | max aim step 17 m (0.000 of dist) | end aim over drawn 29 m
+DOLLY summit pitch 5 yaw 90 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 522 m | aim hidden 0, end seen 1.03 | max aim step 17 m (0.000 of dist) | end aim over drawn 22 m
+DOLLY summit pitch 5 yaw 200 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 647 m | aim hidden 0, end seen 1.09 | max aim step 17 m (0.000 of dist) | end aim over drawn 29 m
+DOLLY summit pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3118 m | aim hidden 0, end seen 1.01 | max aim step 17 m (0.000 of dist) | end aim over drawn 29 m
+DOLLY summit pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2306 m | aim hidden 0, end seen 1.01 | max aim step 17 m (0.000 of dist) | end aim over drawn 22 m
+DOLLY summit pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2413 m | aim hidden 0, end seen 1.01 | max aim step 17 m (0.000 of dist) | end aim over drawn 29 m
+DOLLY summit pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 5986 m | aim hidden 0, end seen 1.01 | max aim step 17 m (0.000 of dist) | end aim over drawn 23 m
+DOLLY summit pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3903 m | aim hidden 0, end seen 1.01 | max aim step 17 m (0.000 of dist) | end aim over drawn 32 m
+DOLLY summit pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 4445 m | aim hidden 0, end seen 1.01 | max aim step 17 m (0.000 of dist) | end aim over drawn 32 m
+DOLLY steepest pitch 5 yaw 0 | end pitch 12.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 1026 m | aim hidden 0, end seen 4.20 | max aim step 1203 m (0.027 of dist) | end aim over drawn 646 m
+DOLLY steepest pitch 5 yaw 90 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3808 m | aim hidden 0, end seen 1.53 | max aim step 1203 m (0.016 of dist) | end aim over drawn 1195 m
+DOLLY steepest pitch 5 yaw 200 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 934 m | aim hidden 0, end seen 10.20 | max aim step 1203 m (0.027 of dist) | end aim over drawn 646 m
+DOLLY steepest pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2400 m | aim hidden 0, end seen 1.27 | max aim step 1203 m (0.019 of dist) | end aim over drawn 646 m
+DOLLY steepest pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 5327 m | aim hidden 0, end seen 1.35 | max aim step 1203 m (0.011 of dist) | end aim over drawn 1195 m
+DOLLY steepest pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2741 m | aim hidden 0, end seen 1.28 | max aim step 1203 m (0.022 of dist) | end aim over drawn 646 m
+DOLLY steepest pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 4124 m | aim hidden 0, end seen 1.02 | max aim step 1203 m (0.034 of dist) | end aim over drawn 79 m
+DOLLY steepest pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 5906 m | aim hidden 0, end seen 1.02 | max aim step 1203 m (0.023 of dist) | end aim over drawn 79 m
+DOLLY steepest pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 4557 m | aim hidden 0, end seen 1.02 | max aim step 1203 m (0.038 of dist) | end aim over drawn 79 m
+DOLLY steeplow pitch 5 yaw 0 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 1739 m | aim hidden 0, end seen 1.75 | max aim step 1070 m (0.018 of dist) | end aim over drawn 819 m
+DOLLY steeplow pitch 5 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 581 m | aim hidden 51, end seen 2.03 | max aim step 1070 m (0.015 of dist) | end aim over drawn 1190 m
+DOLLY steeplow pitch 5 yaw 200 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 1232 m | aim hidden 0, end seen 2.42 | max aim step 1070 m (0.041 of dist) | end aim over drawn 819 m
+DOLLY steeplow pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3428 m | aim hidden 0, end seen 1.26 | max aim step 1070 m (0.016 of dist) | end aim over drawn 819 m
+DOLLY steeplow pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 1767 m | aim hidden 0, end seen 2.03 | max aim step 1070 m (0.010 of dist) | end aim over drawn 1190 m
+DOLLY steeplow pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3025 m | aim hidden 0, end seen 1.22 | max aim step 1070 m (0.021 of dist) | end aim over drawn 819 m
+DOLLY steeplow pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 4146 m | aim hidden 0, end seen 1.05 | max aim step 1070 m (0.034 of dist) | end aim over drawn 162 m
+DOLLY steeplow pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2678 m | aim hidden 0, end seen 1.05 | max aim step 1070 m (0.025 of dist) | end aim over drawn 162 m
+DOLLY steeplow pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3905 m | aim hidden 0, end seen 1.04 | max aim step 1070 m (0.032 of dist) | end aim over drawn 162 m
+DOLLY valley pitch 5 yaw 0 | end pitch 10.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 884 m | aim hidden 0, end seen 1.21 | max aim step 1247 m (0.014 of dist) | end aim over drawn 216 m
+DOLLY valley pitch 5 yaw 90 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 1285 m | aim hidden 0, end seen 1.50 | max aim step 1247 m (0.013 of dist) | end aim over drawn 522 m
+DOLLY valley pitch 5 yaw 200 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 833 m | aim hidden 0, end seen 1.54 | max aim step 1247 m (0.016 of dist) | end aim over drawn 216 m
+DOLLY valley pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2212 m | aim hidden 0, end seen 1.10 | max aim step 1247 m (0.009 of dist) | end aim over drawn 216 m
+DOLLY valley pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3084 m | aim hidden 0, end seen 1.21 | max aim step 1247 m (0.013 of dist) | end aim over drawn 522 m
+DOLLY valley pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2455 m | aim hidden 0, end seen 1.09 | max aim step 1247 m (0.020 of dist) | end aim over drawn 216 m
+DOLLY valley pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3740 m | aim hidden 0, end seen 1.01 | max aim step 1247 m (0.010 of dist) | end aim over drawn 40 m
+DOLLY valley pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 4852 m | aim hidden 0, end seen 1.02 | max aim step 1247 m (0.010 of dist) | end aim over drawn 72 m
+DOLLY valley pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3905 m | aim hidden 0, end seen 1.02 | max aim step 1247 m (0.015 of dist) | end aim over drawn 72 m
+DOLLY sea pitch 5 yaw 0 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 481 m | aim hidden 0, end seen 1.00 | max aim step 563 m (0.006 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 5 yaw 90 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 481 m | aim hidden 0, end seen 1.00 | max aim step 563 m (0.010 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 5 yaw 200 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 481 m | aim hidden 0, end seen 1.00 | max aim step 563 m (0.007 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2266 m | aim hidden 0, end seen 1.00 | max aim step 563 m (0.004 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2266 m | aim hidden 0, end seen 1.00 | max aim step 563 m (0.008 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2266 m | aim hidden 0, end seen 1.00 | max aim step 563 m (0.005 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3791 m | aim hidden 0, end seen 1.00 | max aim step 563 m (0.005 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 5232 m | aim hidden 0, end seen 1.00 | max aim step 563 m (0.006 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 11420 m | aim hidden 0, end seen 1.00 | max aim step 563 m (0.006 of dist) | end aim over drawn 0 m
+DOLLY edge_e pitch 5 yaw 0 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 5 yaw 90 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 5 yaw 200 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 44770 m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 5 yaw 0 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 5 yaw 90 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 5 yaw 200 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 11 m (0.000 of dist) | end aim over drawn nan m
+JUMP summit pitch 8 | end pitch 8.0 dist 5361 | aim moves >1 m after frame 1: 3 (last frame 50), max 19 m, sum 44 m | frames below ground 0 lowest 943 m | end seen 1.04, aim over drawn 29 m
+JUMP summit pitch 35 | end pitch 35.0 dist 5361 | aim moves >1 m after frame 1: 3 (last frame 18), max 19 m, sum 44 m | frames below ground 0 lowest 3293 m | end seen 1.01, aim over drawn 32 m
+ORBIT summit pitch 8 | end pitch 8.0 dist 24820 | below ground 0, lowest 4495 m | aim hidden 0 of 120 | max aim step 0 m, max pitch step 0.0 deg
+ORBIT summit pitch 30 | end pitch 30.0 dist 24820 | below ground 0, lowest 13140 m | aim hidden 0 of 120 | max aim step 0 m, max pitch step 0.0 deg
+JUMP steepest pitch 8 | end pitch 13.0 dist 5361 | aim moves >1 m after frame 1: 4 (last frame 90), max 1203 m, sum 2566 m | frames below ground 0 lowest 1175 m | end seen 4.11, aim over drawn 646 m
+JUMP steepest pitch 35 | end pitch 35.0 dist 5361 | aim moves >1 m after frame 1: 3 (last frame 36), max 2537 m, sum 2926 m | frames below ground 0 lowest 3099 m | end seen 1.12, aim over drawn 290 m
+ORBIT steepest pitch 8 | end pitch 10.5 dist 24820 | below ground 0, lowest 493 m | aim hidden 38 of 120 | max aim step 0 m, max pitch step 2.5 deg
+ORBIT steepest pitch 30 | end pitch 30.0 dist 24820 | below ground 0, lowest 9433 m | aim hidden 0 of 120 | max aim step 0 m, max pitch step 0.0 deg
+JUMP valley pitch 8 | end pitch 15.5 dist 5361 | aim moves >1 m after frame 1: 4 (last frame 42), max 3424 m, sum 6897 m | frames below ground 0 lowest 1390 m | end seen 1.15, aim over drawn 216 m
+JUMP valley pitch 35 | end pitch 35.0 dist 5361 | aim moves >1 m after frame 1: 2 (last frame 19), max 6897 m, sum 7056 m | frames below ground 0 lowest 2896 m | end seen 1.02, aim over drawn 72 m
+ORBIT valley pitch 8 | end pitch 18.0 dist 24820 | below ground 0, lowest 791 m | aim hidden 13 of 120 | max aim step 0 m, max pitch step 2.5 deg
+ORBIT valley pitch 30 | end pitch 30.0 dist 24820 | below ground 0, lowest 6017 m | aim hidden 0 of 120 | max aim step 0 m, max pitch step 0.0 deg
+EDGE row 192 | max aim step 0 m at x = 0.0 cells (nodes end at 511) | end aim 0 m, pitch 30.0 dist 24820, drawn under aim nan
+EDGE row 363 | max aim step 49 m at x = 506.6 cells (nodes end at 511) | end aim 4471 m, pitch 30.0 dist 24820, drawn under aim nan
+FAIL  no wait for the quadtree to settle timed out  2 timeouts
+RESULT checks=8 fail=1
+-- cam_b0
+SPOTS { "summit": (330.6471, 88.23037), "steepest": (400.7843, 88.23037), "steeplow": (320.6274, 96.25131), "valley": (404.7921, 84.21989), "sea": (408.8, 96.25131), "edge_e": (512.0, 192.0), "corner": (512.0, 384.0) } cell_m 2343.75 world 1200000.0 nodes end at 1197656.25 min_dist 5361.2673012739
+DOLLY summit pitch 5 yaw 0 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 713 m | aim hidden 0, end seen 1.00 | max aim step 4 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 5 yaw 90 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 527 m | aim hidden 0, end seen 1.00 | max aim step 2 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 5 yaw 200 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 557 m | aim hidden 0, end seen 1.00 | max aim step 4 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3101 m | aim hidden 0, end seen 1.00 | max aim step 4 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2303 m | aim hidden 0, end seen 1.00 | max aim step 2 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2347 m | aim hidden 0, end seen 1.00 | max aim step 4 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 6010 m | aim hidden 0, end seen 1.00 | max aim step 4 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3813 m | aim hidden 0, end seen 1.00 | max aim step 4 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY summit pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 4381 m | aim hidden 0, end seen 1.00 | max aim step 4 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 5 yaw 0 | end pitch 20.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 875 m | aim hidden 37, end seen 1.00 | max aim step 24 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 5 yaw 90 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2585 m | aim hidden 0, end seen 1.00 | max aim step 24 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 5 yaw 200 | end pitch 10.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 841 m | aim hidden 0, end seen 1.00 | max aim step 24 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 1876 m | aim hidden 0, end seen 1.00 | max aim step 10 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 4152 m | aim hidden 0, end seen 1.00 | max aim step 15 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2234 m | aim hidden 0, end seen 1.00 | max aim step 19 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 4205 m | aim hidden 0, end seen 1.00 | max aim step 13 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 5562 m | aim hidden 0, end seen 1.00 | max aim step 17 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY steepest pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 4323 m | aim hidden 0, end seen 1.00 | max aim step 22 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 5 yaw 0 | end pitch 10.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 1203 m | aim hidden 0, end seen 1.00 | max aim step 28 m (0.002 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 5 yaw 90 | end pitch 32.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 578 m | aim hidden 59, end seen 1.00 | max aim step 28 m (0.003 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 5 yaw 200 | end pitch 10.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 896 m | aim hidden 0, end seen 1.00 | max aim step 28 m (0.003 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2648 m | aim hidden 0, end seen 1.00 | max aim step 28 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 25 yaw 90 | end pitch 32.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 1215 m | aim hidden 0, end seen 1.00 | max aim step 28 m (0.004 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2234 m | aim hidden 0, end seen 1.00 | max aim step 28 m (0.002 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 4002 m | aim hidden 0, end seen 1.00 | max aim step 25 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2583 m | aim hidden 0, end seen 1.00 | max aim step 17 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY steeplow pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3815 m | aim hidden 0, end seen 1.00 | max aim step 28 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 5 yaw 0 | end pitch 10.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 898 m | aim hidden 0, end seen 1.00 | max aim step 34 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 5 yaw 90 | end pitch 5.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 808 m | aim hidden 0, end seen 1.00 | max aim step 3 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 5 yaw 200 | end pitch 10.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 717 m | aim hidden 0, end seen 1.00 | max aim step 3 m (0.000 of dist) | end aim over drawn -0 m
+DOLLY valley pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2197 m | aim hidden 0, end seen 1.00 | max aim step 34 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2607 m | aim hidden 0, end seen 1.00 | max aim step 2 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2272 m | aim hidden 0, end seen 1.00 | max aim step 34 m (0.002 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3750 m | aim hidden 0, end seen 1.00 | max aim step 18 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 5121 m | aim hidden 0, end seen 1.00 | max aim step 25 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY valley pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3830 m | aim hidden 0, end seen 1.00 | max aim step 28 m (0.001 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 5 yaw 0 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 481 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 5 yaw 90 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 481 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 5 yaw 200 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 481 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2266 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2266 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 2266 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 3791 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 5232 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY sea pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 11420 m | aim hidden 0, end seen 1.00 | max aim step 0 m (0.000 of dist) | end aim over drawn 0 m
+DOLLY edge_e pitch 5 yaw 0 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 5 yaw 90 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 5 yaw 200 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY edge_e pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest 44770 m | aim hidden 0, end seen nan | max aim step 0 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 5 yaw 0 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 23 m (0.001 of dist) | end aim over drawn nan m
+DOLLY corner pitch 5 yaw 90 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 23 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 5 yaw 200 | end pitch 7.5 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 23 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 25 yaw 0 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 23 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 25 yaw 90 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 23 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 25 yaw 200 | end pitch 25.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 23 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 45 yaw 0 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 23 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 45 yaw 90 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 23 m (0.000 of dist) | end aim over drawn nan m
+DOLLY corner pitch 45 yaw 200 | end pitch 45.0 dist 5361 (min 5361) | steps 79 refused 0 | below ground 0, lowest inf m | aim hidden 0, end seen nan | max aim step 23 m (0.000 of dist) | end aim over drawn nan m
+JUMP summit pitch 8 | end pitch 8.0 dist 5361 | aim moves >1 m after frame 1: 6 (last frame 125), max 114 m, sum 150 m | frames below ground 0 lowest 910 m | end seen 1.00, aim over drawn 0 m
+JUMP summit pitch 35 | end pitch 35.0 dist 5361 | aim moves >1 m after frame 1: 3 (last frame 9), max 114 m, sum 141 m | frames below ground 0 lowest 3184 m | end seen 1.00, aim over drawn 0 m
+ORBIT summit pitch 8 | end pitch 8.0 dist 24820 | below ground 0, lowest 4466 m | aim hidden 0 of 120 | max aim step 0 m, max pitch step 0.0 deg
+ORBIT summit pitch 30 | end pitch 30.0 dist 24820 | below ground 0, lowest 13106 m | aim hidden 0 of 120 | max aim step 0 m, max pitch step 0.0 deg
+JUMP steepest pitch 8 | end pitch 45.5 dist 5361 | aim moves >1 m after frame 1: 6 (last frame 51), max 58 m, sum 194 m | frames below ground 0 lowest 3379 m | end seen 1.00, aim over drawn 0 m
+JUMP steepest pitch 35 | end pitch 47.5 dist 5361 | aim moves >1 m after frame 1: 5 (last frame 14), max 115 m, sum 317 m | frames below ground 0 lowest 3362 m | end seen 1.00, aim over drawn 0 m
+ORBIT steepest pitch 8 | end pitch 10.5 dist 24820 | below ground 0, lowest 1273 m | aim hidden 42 of 120 | max aim step 0 m, max pitch step 0.0 deg
+ORBIT steepest pitch 30 | end pitch 30.0 dist 24820 | below ground 0, lowest 9188 m | aim hidden 0 of 120 | max aim step 0 m, max pitch step 0.0 deg
+JUMP valley pitch 8 | end pitch 90.0 dist 8154 | aim moves >1 m after frame 1: 6 (last frame 16), max 156 m, sum 337 m | frames below ground 0 lowest 8119 m | end seen 1.00, aim over drawn 0 m
+JUMP valley pitch 35 | end pitch 90.0 dist 8154 | aim moves >1 m after frame 1: 6 (last frame 17), max 156 m, sum 337 m | frames below ground 0 lowest 8119 m | end seen 1.00, aim over drawn 0 m
+ORBIT valley pitch 8 | end pitch 18.0 dist 24820 | below ground 0, lowest 907 m | aim hidden 6 of 120 | max aim step 0 m, max pitch step 2.5 deg
+ORBIT valley pitch 30 | end pitch 30.0 dist 24820 | below ground 0, lowest 5987 m | aim hidden 0 of 120 | max aim step 0 m, max pitch step 0.0 deg
+EDGE row 192 | max aim step 0 m at x = 0.0 cells (nodes end at 511) | end aim 0 m, pitch 30.0 dist 24820, drawn under aim nan
+EDGE row 363 | max aim step 67 m at x = 511.0 cells (nodes end at 511) | end aim 4403 m, pitch 30.0 dist 24820, drawn under aim nan
+FAIL  no wait for the quadtree to settle timed out  2 timeouts
+RESULT checks=8 fail=1
+-- compare head | old
+dollies 63/63; spot: max aim step m new|old, below-ground frames, aim-hidden frames (sum), end pitch raised more by new/old (runs)
+summit    step     9|   17  below 0|0  hidden    0|   0  refused 0|0  end-pitch new>old+1: 0 old>new+1: 0; max raise new 2.5 old 2.5
+steepest  step    42| 1203  below 0|0  hidden   57|   0  refused 0|0  end-pitch new>old+1: 2 old>new+1: 0; max raise new 15.0 old 7.5
+steeplow  step    34| 1070  below 0|0  hidden  117|  51  refused 0|0  end-pitch new>old+1: 4 old>new+1: 0; max raise new 27.5 old 20.0
+valley    step    40| 1247  below 0|0  hidden    0|   0  refused 0|0  end-pitch new>old+1: 2 old>new+1: 0; max raise new 7.5 old 5.0
+sea       step     0|  563  below 0|0  hidden    0|   0  refused 0|0  end-pitch new>old+1: 0 old>new+1: 0; max raise new 2.5 old 2.5
+edge_e    step     0|    0  below 0|0  hidden    0|   0  refused 0|0  end-pitch new>old+1: 0 old>new+1: 0; max raise new 2.5 old 2.5
+corner    step    11|   11  below 0|0  hidden    0|   0  refused 0|0  end-pitch new>old+1: 0 old>new+1: 0; max raise new 2.5 old 2.5
+  pitch ('steepest', '5', '0') new 20.0 old 12.5
+  pitch ('steepest', '5', '200') new 10.0 old 5.0
+  pitch ('steeplow', '5', '0') new 10.0 old 5.0
+  pitch ('steeplow', '5', '90') new 32.5 old 25.0
+  pitch ('steeplow', '5', '200') new 12.5 old 5.0
+  pitch ('steeplow', '25', '90') new 32.5 old 25.0
+  pitch ('valley', '5', '0') new 12.5 old 10.0
+  pitch ('valley', '5', '200') new 10.0 old 7.5
+
+== jump_head
+WHEEL valley pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL valley pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL valley pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL valley pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL steepest pitch 35, a notch each 1 frames | notches 38 | end pitch 37.5 dist 5361 (min 5361)
+WHEEL steepest pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL steepest pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL steepest pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL summit pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL summit pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL summit pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL summit pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land0 pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land0 pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land0 pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land0 pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land1 pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land1 pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land1 pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land1 pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land2 pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land2 pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land2 pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land2 pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land3 pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land3 pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land3 pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land3 pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land4 pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land4 pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land4 pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land4 pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land5 pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land5 pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land5 pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land5 pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+GOTO steepest -> valley pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO summit -> steepest pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO land0 -> summit pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO land1 -> land0 pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO land2 -> land1 pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO land3 -> land2 pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO land4 -> land3 pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO land5 -> land4 pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO valley -> land5 pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO steepest -> valley pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO summit -> steepest pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO land0 -> summit pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO land1 -> land0 pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO land2 -> land1 pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO land3 -> land2 pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO land4 -> land3 pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO land5 -> land4 pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO valley -> land5 pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+RESULT checks=8 fail=0
+== jump_old
+WHEEL valley pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL valley pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL valley pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL valley pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL steepest pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL steepest pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL steepest pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL steepest pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL summit pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL summit pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL summit pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL summit pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land0 pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land0 pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land0 pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land0 pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land1 pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land1 pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land1 pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land1 pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land2 pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land2 pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land2 pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land2 pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land3 pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land3 pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land3 pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land3 pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land4 pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land4 pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land4 pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land4 pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land5 pitch 35, a notch each 1 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land5 pitch 35, a notch each 8 frames | notches 38 | end pitch 35.0 dist 5361 (min 5361)
+WHEEL land5 pitch 55, a notch each 1 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+WHEEL land5 pitch 55, a notch each 8 frames | notches 38 | end pitch 55.0 dist 5361 (min 5361)
+GOTO steepest -> valley pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO summit -> steepest pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO land0 -> summit pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO land1 -> land0 pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO land2 -> land1 pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO land3 -> land2 pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO land4 -> land3 pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO land5 -> land4 pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO valley -> land5 pitch 35 | before pitch 35.0 dist 16547 | after pitch 35.0 dist 16547
+GOTO steepest -> valley pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO summit -> steepest pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO land0 -> summit pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO land1 -> land0 pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO land2 -> land1 pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO land3 -> land2 pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO land4 -> land3 pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO land5 -> land4 pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+GOTO valley -> land5 pitch 55 | before pitch 55.0 dist 16547 | after pitch 55.0 dist 16547
+RESULT checks=8 fail=0
+== enter_head
+ENTER valley zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 50788 m
+ENTER steepest zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 53157 m
+ENTER summit zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 54929 m
+ENTER land0 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51974 m
+ENTER land1 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51923 m
+ENTER land2 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51895 m
+ENTER land3 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51864 m
+ENTER land4 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 52217 m
+ENTER land5 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51788 m
+ENTER land6 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51913 m
+ENTER land7 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51731 m
+ENTER land8 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51891 m
+ENTER valley zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12424 m
+ENTER steepest zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 11556 m
+ENTER summit zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 13155 m
+ENTER land0 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12994 m
+ENTER land1 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 13032 m
+ENTER land2 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12964 m
+ENTER land3 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12901 m
+ENTER land4 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 13063 m
+ENTER land5 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12943 m
+ENTER land6 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12980 m
+ENTER land7 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12968 m
+ENTER land8 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 13062 m
+ENTER valley zoom 512 (445 px/cell) | pitch 55.0 dist 8154 (min 5361) ortho false | hag 6440 m
+ENTER steepest zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4020 m
+ENTER summit zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4365 m
+ENTER land0 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4384 m
+ENTER land1 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4390 m
+ENTER land2 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4357 m
+ENTER land3 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4345 m
+ENTER land4 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4402 m
+ENTER land5 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4368 m
+ENTER land6 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4375 m
+ENTER land7 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4402 m
+ENTER land8 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4407 m
+RESULT checks=8 fail=0
+== enter_old
+ENTER valley zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51059 m
+ENTER steepest zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 53783 m
+ENTER summit zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 54971 m
+ENTER land0 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51993 m
+ENTER land1 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51980 m
+ENTER land2 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51910 m
+ENTER land3 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51896 m
+ENTER land4 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 52224 m
+ENTER land5 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51803 m
+ENTER land6 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51929 m
+ENTER land7 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51744 m
+ENTER land8 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51918 m
+ENTER valley zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12457 m
+ENTER steepest zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 11758 m
+ENTER summit zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 13197 m
+ENTER land0 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 13004 m
+ENTER land1 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 13040 m
+ENTER land2 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12984 m
+ENTER land3 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12924 m
+ENTER land4 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 13069 m
+ENTER land5 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12952 m
+ENTER land6 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12996 m
+ENTER land7 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12983 m
+ENTER land8 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 13068 m
+ENTER valley zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4176 m
+ENTER steepest zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4227 m
+ENTER summit zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4391 m
+ENTER land0 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4388 m
+ENTER land1 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4397 m
+ENTER land2 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4363 m
+ENTER land3 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4358 m
+ENTER land4 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4406 m
+ENTER land5 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4373 m
+ENTER land6 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4382 m
+ENTER land7 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4411 m
+ENTER land8 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4412 m
+RESULT checks=8 fail=0
+== enter_b0
+ENTER valley zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 50797 m
+ENTER steepest zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 53131 m
+ENTER summit zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 54938 m
+ENTER land0 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51978 m
+ENTER land1 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51926 m
+ENTER land2 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51907 m
+ENTER land3 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51868 m
+ENTER land4 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 52218 m
+ENTER land5 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51789 m
+ENTER land6 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51912 m
+ENTER land7 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51727 m
+ENTER land8 zoom 16 (29 px/cell) | pitch 55.0 dist 63456 (min 5361) ortho false | hag 51885 m
+ENTER valley zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12477 m
+ENTER steepest zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 11692 m
+ENTER summit zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 13207 m
+ENTER land0 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 13003 m
+ENTER land1 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 13045 m
+ENTER land2 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12981 m
+ENTER land3 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12915 m
+ENTER land4 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 13066 m
+ENTER land5 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12956 m
+ENTER land6 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12991 m
+ENTER land7 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 12959 m
+ENTER land8 zoom 64 (116 px/cell) | pitch 55.0 dist 15864 (min 5361) ortho false | hag 13061 m
+ENTER valley zoom 512 (445 px/cell) | pitch 55.0 dist 8154 (min 5361) ortho false | hag 6559 m
+ENTER steepest zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 3964 m
+ENTER summit zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4393 m
+ENTER land0 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4393 m
+ENTER land1 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4397 m
+ENTER land2 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4381 m
+ENTER land3 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4360 m
+ENTER land4 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4401 m
+ENTER land5 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4380 m
+ENTER land6 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4385 m
+ENTER land7 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4386 m
+ENTER land8 zoom 512 (445 px/cell) | pitch 55.0 dist 5361 (min 5361) ortho false | hag 4399 m
+RESULT checks=8 fail=0

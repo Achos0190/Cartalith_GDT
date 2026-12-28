@@ -1,0 +1,93 @@
+== lc8 (roughness) at x4 / x16 / x64, and gain over previous step magnified (x4 x16 x64); new | old Nat
+ordin  steep  2.78  2.38  4.12 g 1.14 2.30 4.45 |  2.77  2.81  6.73 g 1.14 2.62 6.69
+ordin  mid    2.88  4.63  5.75 g 1.14 6.71 3.38 |  2.90  4.64  5.71 g 1.15 6.70 3.35
+planet steep  3.50  2.48  4.54 g 1.01 1.41 4.64 |  3.59  3.14  9.45 g 1.03 1.69 6.79
+planet mid    0.91  0.37  1.49 g 0.97 1.80 9.27 |  0.92  0.54  3.49 g 0.98 2.63 17.41
+steep  steep  2.44  1.05  0.19 g 1.28 1.37 31.21 |  2.61  2.41  4.98 g 1.34 3.28 31.06
+steep  mid    1.91  1.80  0.17 g 1.43 1.82 1.02 |  1.90  1.80  0.17 g 1.42 1.81 1.01
+x00    steep  0.33  0.24  0.29 g  nan 1.09 1.15 |  0.20  0.20  0.28 g  nan 1.12 1.28
+x00    mid    0.31  0.18  0.02 g  nan 1.05 2339771935231.94 |  0.27  0.17  0.01 g  nan 1.05 2071453291157.38
+x01    steep  0.32  0.19  0.29 g  nan 1.12 1.24 |  0.21  0.10  0.29 g  nan 2.69 1.07
+x01    mid    0.52  1.66  2.10 g  nan 2.01 3.67 |  0.38  1.80  4.40 g  nan 2.11 7.44
+x02    steep  2.41  1.49  3.03 g  nan 1.58 2.57 |  2.25  1.68  5.43 g  nan 1.64 4.34
+x02    mid    0.39  0.17  0.00 g  nan 1.03  nan |  0.34  0.16  0.00 g  nan 1.01  nan
+x03    steep  2.71  0.36  0.14 g  nan 1.38 6.16 |  2.63  0.33  0.02 g  nan 1.38 7000879497836.21
+x03    mid    1.02  0.69  0.19 g  nan 0.88 1.05 |  0.96  0.62  0.11 g  nan 0.91 0.86
+x04    steep  3.03  0.82  2.77 g  nan 1.79 5.86 |  2.87  1.38  6.36 g  nan 2.97 8.36
+x04    mid    2.79  1.63  1.68 g  nan 2.24 3.37 |  2.53  1.63  2.02 g  nan 2.39 4.06
+x05    steep  4.08  1.99  4.25 g  nan 1.87 4.11 |  3.99  3.13  9.16 g  nan 2.82 4.87
+x05    mid    2.44  0.50  0.33 g  nan 1.23 2.52 |  2.18  0.45  0.71 g  nan 1.36 5.54
+x06    steep  2.45  2.08  2.38 g  nan 1.78 5.11 |  2.27  3.27  4.59 g  nan 2.63 5.25
+x06    mid    2.07  0.55  0.62 g  nan 1.25 3.72 |  1.83  0.61  1.18 g  nan 1.59 6.66
+x07    steep  1.98  1.24  2.88 g  nan 2.16 5.81 |  1.88  1.34  6.87 g  nan 2.43 11.70
+x07    mid    1.03  0.81  1.33 g  nan 4.07 6.92 |  0.94  0.80  1.49 g  nan 4.16 7.77
+x08    steep  2.61  0.47  2.11 g  nan 1.09 2.96 |  2.31  0.46  4.12 g  nan 1.08 5.53
+x08    mid    1.90  1.99  2.18 g  nan 4.05 3.57 |  1.58  1.97  2.31 g  nan 4.88 3.80
+x09    steep  2.49  1.39  3.06 g  nan 1.54 3.48 |  2.43  1.95  6.83 g  nan 2.04 5.04
+x09    mid    1.86  1.09  1.44 g  nan 2.54 3.11 |  1.66  1.09  1.49 g  nan 2.82 3.24
+x10    steep  2.03  1.53  3.34 g  nan 1.85 3.97 |  1.73  2.02  5.96 g  nan 2.52 5.10
+x10    mid    1.57  4.66  6.05 g  nan 4.63 3.54 |  1.32  4.65  6.01 g  nan 4.96 3.55
+x11    steep  1.42  0.61  0.26 g  nan 1.03 1.00 |  1.24  0.57  0.23 g  nan 1.03 1.18
+x11    mid    2.37  1.39  1.74 g  nan 2.48 3.56 |  2.09  1.43  2.25 g  nan 2.94 4.45
+new x16<x4 all places 26/30 steep 15/15 | x64<x16 all 8/30 | gain<1 count per step {4: 1, 16: 1, 64: 0}
+old x16<x4 all places 23/30 steep 12/15 | x64<x16 all 6/30 | gain<1 count per step {4: 1, 16: 1, 64: 1}
+== lc8 (roughness) at x4 / x16 / x64, and gain over previous step magnified (x4 x16 x64); new | old Sat
+ordin  steep  6.55  4.10  6.24 g 1.45 1.95 3.92 |  7.42  4.78  9.60 g 1.46 2.07 5.17
+ordin  mid    5.91  7.20  8.86 g 1.34 3.48 3.59 |  6.77  8.20 10.05 g 1.34 3.49 3.56
+planet steep  4.53  3.00  5.65 g 1.05 1.33 5.24 |  5.15  4.26 13.57 g 1.07 1.67 7.80
+planet mid    0.39  0.24  1.50 g 1.06 7.78 11.11 |  0.40  0.46  3.63 g 1.07 15.19 20.60
+steep  steep  2.51  2.48  3.55 g 1.26 2.10 3.76 |  2.77  5.44  9.78 g 1.32 3.99 4.38
+steep  mid    1.09  2.31  0.17 g 1.02 2.34 1.02 |  1.07  2.45  0.17 g 1.00 2.39 1.04
+x00    steep  0.91  0.30  0.13 g  nan 0.97 0.91 |  0.95  0.30  0.13 g  nan 0.96 0.90
+x00    mid    0.01  0.00  0.00 g  nan  nan  nan |  0.02  0.00  0.00 g  nan  nan  nan
+x01    steep  0.65  0.36  0.15 g  nan 1.19 1.00 |  0.64  0.39  0.15 g  nan 1.21 1.00
+x01    mid    0.59  0.94  1.78 g  nan 1.54 6.38 |  0.58  1.37  5.47 g  nan 1.89 14.53
+x02    steep  2.60  1.54  4.14 g  nan 1.69 3.00 |  2.86  1.90  7.29 g  nan 1.90 4.64
+x02    mid    0.15  0.00  0.00 g  nan 1.00  nan |  0.15  0.00  0.00 g  nan 1.00  nan
+x03    steep  2.62  0.48  0.16 g  nan 1.04 1.05 |  2.93  0.48  0.16 g  nan 1.02 1.05
+x03    mid    0.61  0.55  0.20 g  nan 1.05 1.03 |  0.61  0.55  0.20 g  nan 1.06 1.03
+x04    steep  4.37  2.35  5.19 g  nan 1.83 4.49 |  5.00  3.52 10.13 g  nan 2.42 6.06
+x04    mid    3.76  2.53  2.79 g  nan 2.44 3.47 |  4.18  2.89  3.69 g  nan 2.49 4.03
+x05    steep  5.48  2.40  5.46 g  nan 1.69 4.77 |  6.10  4.21 10.86 g  nan 2.62 4.26
+x05    mid    3.41  0.42  0.39 g  nan 1.34 3.64 |  3.75  0.46  0.73 g  nan 1.47 6.75
+x06    steep  2.69  3.02  4.00 g  nan 1.74 5.25 |  2.98  5.21  7.48 g  nan 2.53 5.17
+x06    mid    1.96  0.60  0.85 g  nan 1.39 4.70 |  2.07  0.80  1.76 g  nan 1.73 7.58
+x07    steep  2.16  1.67  6.18 g  nan 2.11 2.98 |  2.44  1.94 10.52 g  nan 2.22 4.45
+x07    mid    1.01  1.91  2.22 g  nan 8.69 3.74 |  1.14  2.16  2.75 g  nan 8.43 4.09
+x08    steep  3.52  0.34  3.46 g  nan 1.05 3.01 |  3.88  0.33  6.42 g  nan 1.05 4.58
+x08    mid    3.15  3.27  3.69 g  nan 3.09 3.74 |  3.50  3.74  4.37 g  nan 3.11 3.89
+x09    steep  2.65  2.47  4.74 g  nan 1.94 2.94 |  2.96  3.77  9.48 g  nan 2.63 4.23
+x09    mid    2.12  1.66  2.27 g  nan 3.03 3.24 |  2.35  1.86  2.64 g  nan 3.08 3.35
+x10    steep  2.41  1.75  2.75 g  nan 1.95 5.68 |  2.67  2.76  6.91 g  nan 2.68 6.89
+x10    mid    2.32  7.64 10.05 g  nan 3.74 3.61 |  2.52  8.74 11.31 g  nan 3.75 3.59
+x11    steep  0.98  0.39  0.17 g  nan 0.95 1.00 |  0.97  0.39  0.17 g  nan 0.95 1.00
+x11    mid    2.92  2.11  2.77 g  nan 2.38 3.65 |  3.29  2.55  4.05 g  nan 2.56 4.51
+new x16<x4 all places 23/30 steep 14/15 | x64<x16 all 9/30 | gain<1 count per step {4: 0, 16: 2, 64: 2}
+old x16<x4 all places 19/30 steep 11/15 | x64<x16 all 8/30 | gain<1 count per step {4: 0, 16: 2, 64: 2}
+new seam step ratio: n 540 median 0.65 p95 0.847 max 1.337 | dark% mean 16.06 max 100.0 | edge p95 mean 3.69
+old seam step ratio: n 546 median 0.644 p95 0.797 max 1.315 | dark% mean 17.8 max 100.0 | edge p95 mean 4.67
+== screen vs export at x4 (mean |dL|, 9px-blurred |dL|, export lc8, screen lc8)
+steep|Nat|new|steep4 1.23 0.67 2.46 2.44
+steep|Nat|new|mid4 1.03 0.46 2.53 1.91
+steep|Nat|old|steep4 1.47 0.94 2.49 2.61
+steep|Nat|old|mid4 1.03 0.46 2.53 1.9
+steep|Sat|new|steep4 1.44 0.6 2.02 2.51
+steep|Sat|new|mid4 1.58 0.56 1.09 1.09
+steep|Sat|old|steep4 2.0 1.26 2.13 2.77
+steep|Sat|old|mid4 1.76 0.62 1.07 1.07
+ordin|Nat|new|steep4 3.2 0.91 4.69 2.78
+ordin|Nat|new|mid4 3.23 0.91 4.9 2.88
+ordin|Nat|old|steep4 3.38 1.17 4.68 2.77
+ordin|Nat|old|mid4 3.38 1.12 4.9 2.9
+ordin|Sat|new|steep4 5.25 1.25 9.04 6.55
+ordin|Sat|new|mid4 4.79 1.24 8.36 5.91
+ordin|Sat|old|steep4 6.1 1.76 10.22 7.42
+ordin|Sat|old|mid4 5.74 1.77 9.48 6.77
+planet|Nat|new|steep4 1.25 0.68 3.53 3.5
+planet|Nat|new|mid4 2.59 2.46 0.94 0.91
+planet|Nat|old|steep4 1.54 0.97 3.54 3.59
+planet|Nat|old|mid4 2.74 2.61 0.94 0.92
+planet|Sat|new|steep4 1.47 0.85 4.48 4.53
+planet|Sat|new|mid4 1.94 1.82 0.37 0.39
+planet|Sat|old|steep4 2.06 1.38 4.92 5.15
+planet|Sat|old|mid4 1.97 1.86 0.38 0.4

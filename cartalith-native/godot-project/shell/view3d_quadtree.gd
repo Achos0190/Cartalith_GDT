@@ -416,7 +416,7 @@ func _ensure_world() -> bool:
 ## The look's tunables the 2D tile's light reads (`render.rs::land_color` and the tile renderer): the relight needs
 ## every one, so a missing one leaves it off.
 const LIGHT_KEYS := ["sun_az_deg", "sun_alt_deg", "exag", "relief_ambient", "relief_gain", "land_relief_contrast",
-	"detail_macro_weight", "detail_meso_weight", "detail_micro_weight", "detail_scale_strength"]
+	"detail_macro_weight", "detail_meso_weight", "detail_micro_weight", "detail_scale_strength", "tile_meso_match"]
 
 ## Reads the look's sun and light curve from the engine (`WorldGen.get_appearance`, the values the 2D tiles were
 ## shaded with) and passes them to the shader. A key the engine does not report leaves the sun unknown, and the
@@ -441,12 +441,23 @@ func _read_map_light() -> void:
 	_map_alt = float(a["sun_alt_deg"])
 	_map_sun_known = true
 	_mat.set_shader_parameter("shade_ex", float(a["exag"]))
+	_mat.set_shader_parameter("meso_match", float(a["tile_meso_match"]))
 	_mat.set_shader_parameter("l_amb", float(a["relief_ambient"]))
 	_mat.set_shader_parameter("l_gain", float(a["relief_gain"]))
 	_mat.set_shader_parameter("l_contrast", float(a["land_relief_contrast"]))
 	_mat.set_shader_parameter("band_w", Vector3(float(a["detail_macro_weight"]), float(a["detail_meso_weight"]), float(a["detail_micro_weight"])))
 	_mat.set_shader_parameter("band_scale_k", float(a["detail_scale_strength"]))
 	_apply_light()
+
+## Whether the tiles hold the hillshade as the shader models it: the layer visible, at full opacity, multiplied. False
+## when the engine cannot say, or for any other arrangement of the stack: the drape then stays the 2D picture.
+func _hillshade_drawn() -> bool:
+	if _wg == null or not _wg.has_method("get_layer_stack"):
+		return false
+	for row: Dictionary in _wg.get_layer_stack():
+		if String(row.get("id", "")) == "hillshade":
+			return bool(row.get("visible", false)) and float(row.get("opacity", 0.0)) >= 1.0 and String(row.get("blend", "")) == "Multiply"
+	return false
 
 ## A unit sun vector in the 2D tile's frame (x east, y south, z up) for an azimuth and elevation in degrees:
 ## `render_biome_tile_rgba_water`'s `(cos alt sin az, -cos alt cos az, sin alt)`.
@@ -478,7 +489,8 @@ func map_sun_known() -> bool:
 func map_sun_az() -> float:
 	return _map_az
 
-## Whether the drape is being relit (a 3D sun that is not the map's). False draws the 2D tiles exactly.
+## Whether the drape is being relit (a 3D sun that is not the map's). False draws the 2D tiles, their snow through the
+## shader's snow shoulder.
 func relit() -> bool:
 	return _map_sun_known and _light_set and absf(angle_difference(deg_to_rad(_light_az), deg_to_rad(_map_az))) > 1e-4
 
@@ -486,6 +498,8 @@ func relit() -> bool:
 func _apply_light() -> void:
 	if _mat == null:
 		return
+	## The shader's snow shoulder undoes the 2D light's clip, so it needs that light known and in the tile.
+	_mat.set_shader_parameter("snow_shoulder", 1.0 if _map_sun_known and _hillshade_drawn() else 0.0)
 	var on := relit()
 	_mat.set_shader_parameter("relight", 1.0 if on else 0.0)
 	if _map_sun_known:
@@ -938,8 +952,8 @@ func _write(out: Array, cam: Array, f_px: float, ortho_ppc: float) -> bool:
 	pose_serial += 1
 	return sig != [drawn_count, level_min, level_max]
 
-## **An upper bound of the drawn surface's height near `(x_m, z_m)`**, metres
-## (the camera's ground clamp, bar B4): the deepest drawn node over the point
+## **An upper bound of the drawn surface's height near `(x_m, z_m)`**, metres (bar B4; the camera asks it only where no
+## drawn node covers the point, `View3D._ground_at`): the deepest drawn node over the point
 ## draws a mix of its own and its two parents' vertex grids, so the bound is
 ## the highest vertex of those three grids within two vertex steps of it. Where no drawn node covers the point
 ## (outside the view), the deepest resident tile chain answers instead.

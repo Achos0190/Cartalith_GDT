@@ -699,15 +699,16 @@ fn colour_tile_heights(
 /// The pyramid level up to which the 3D view keeps the zoom-detail octaves whole (a labelled judgement from the
 /// 2026-11-21 frames: x4 at levels 3..5 read well, x16 at 5..7 was lumpy).
 pub const VIEW3D_DETAIL_FULL_Z: f64 = 4.0;
-/// The level from which the 3D view's relief tiles carry no zoom-detail octaves at all.
+/// The level from which the 3D view's relief tiles carry no added relief at all.
 pub const VIEW3D_DETAIL_NONE_Z: f64 = 7.0;
 
-/// **F20 (owner, 2026-11-21): "turn off the embossing effect at deeper zooms" in the 3D view.** The factor on the
-/// kilometre zoom-detail law's strength for a 3D relief tile at pyramid level `z`: `1` up to
+/// **F20 (owner, 2026-11-21): "turn off the embossing effect at deeper zooms" in the 3D view**, and again on 2026-12-27
+/// ("3D up close: No, turn them off", Ruling LC) after half of it had been kept for a day. The share of the kilometre
+/// zoom-detail law's added height that a 3D relief tile at pyramid level `z` carries: `1` up to
 /// [`VIEW3D_DETAIL_FULL_Z`], smoothly to `0` at [`VIEW3D_DETAIL_NONE_Z`]. Why: the deep tiles' octaves were tuned to be
-/// shaded in 2D; displaced as geometry and shaded into the drape they read as embossed, spiky lumps (the x16 and x64
-/// frames in `docs/evidence/f20-3d-2026-11-21/`). Only the 3D relief tile uses it, so no 2D pixel moves. Must never
-/// leave `[0, 1]` and must never rise with `z` (a level cannot carry more detail than a coarser one).
+/// shaded in 2D; displaced as geometry and shaded into the drape they read as embossed, spiky lumps (F20's x16 and x64
+/// frames, `4b90dad85`). Only the 3D relief tile uses it, so no 2D pixel moves. Must never leave `[0, 1]` and must never
+/// rise with `z` (a level cannot carry more detail than a coarser one).
 pub fn view3d_detail_scale(z: i32) -> f64 {
     let t = ((z as f64 - VIEW3D_DETAIL_FULL_Z) / (VIEW3D_DETAIL_NONE_Z - VIEW3D_DETAIL_FULL_Z)).clamp(0.0, 1.0);
     1.0 - t * t * (3.0 - 2.0 * t)
@@ -717,8 +718,8 @@ pub fn view3d_detail_scale(z: i32) -> f64 {
 /// synthesis** -- `3D_VIEWPORT_SCOPE.md` §3.1, for the 3D view (3D-2).
 ///
 /// **F20 (owner, 2026-11-21): from level [`VIEW3D_DETAIL_FULL_Z`] the heights, and so the colour shaded from them,
-/// carry progressively fewer zoom-detail octaves ([`view3d_detail_scale`]), none from [`VIEW3D_DETAIL_NONE_Z`], so the
-/// "plain 2D tile" below is exact only up to that level.**
+/// carry progressively less of the added zoom detail ([`view3d_detail_scale`]), none from [`VIEW3D_DETAIL_NONE_Z`], so
+/// the "plain 2D tile" below is exact only up to that level.**
 ///
 /// What it returns: [`TileRelief`], whose `rgba` is the plain 2D tile at
 /// `(z, col, row)` (the same [`tile_heights`] and [`colour_tile_heights`] calls
@@ -916,11 +917,15 @@ fn tile_heights(ctx: &RenderCtx, tf: &TileFields, z: i32, col: i32, row: i32, se
     // its map width (the info tiles and the zoom-ladder harness ask the same
     // function, so they cannot disagree with this tile).
     let mut opts = render::tile_amplify_opts(ctx, seed, zb);
-    // F20 (owner, 2026-11-21): the 3D view's relief tiles fade the kilometre law's octaves out at depth
-    // (`view3d_detail_scale`); every 2D caller passes 1.0, which leaves `opts` untouched by control flow.
+    // F20 (owner, 2026-11-21): the 3D view's relief tiles fade the kilometre law's octaves at depth
+    // (`view3d_detail_scale`); every 2D caller passes 1.0, which leaves `opts` untouched by control flow. Strength and limit
+    // together, so the added height is 2D's times the scale, exactly: every step of the law is a `soft_cap`, which scales with
+    // its cap. The strength alone (until 2026-12-27) leaves steep ground, which asks for many limits, 95 % of its bumps at
+    // level 6, so they would all go in one jump at level 7; with the limit it is 74 % at level 5 and 26 % at level 6.
     if detail_scale < 1.0 {
         if let Some(km) = opts.km.as_mut() {
             km.strength *= detail_scale;
+            km.cap *= detail_scale;
         }
     }
     // `pyramid_tile` sizes itself with the same `tile_dims` call; taking the
@@ -1707,6 +1712,12 @@ mod tests {
             render::TerrainAppearance::default().with_look(render::LOOK_VIBRANT)
         }
 
+        /// [`Self::appearance`] with the relief it had before Ruling LC item 65 (2026-12-27), for the tests that measure one
+        /// tile stage by how much it moves: the softer relief is a stage of its own that lowers what they measure.
+        fn earlier_relief() -> render::TerrainAppearance {
+            render::TerrainAppearance { zoom_detail_hold: 0.0, tile_meso_match: 0.0, exag: 3.4, ..Self::appearance() }
+        }
+
         /// A `RenderCtx` over this world's own arrays and precompute. `55.0` / `5.0` are
         /// the north and south latitude bounds in degrees and `false` means not a
         /// global map (fixture judgement, not reference-derived).
@@ -1787,24 +1798,29 @@ mod tests {
         assert_eq!(again.rgba, r.rgba);
     }
 
-    /// Protects: owner finding F20: the 3D relief tile's detail fades out with depth. Literal pins on the curve (1 to
-    /// level 4, 0 from level 7, never rising), and over a world whose map width is known (so the kilometre law is
-    /// on) a level-7 tile built with the 3D scale is strictly smoother -- less summed neighbour step -- than the
-    /// same tile at scale 1, while a level-2 tile is identical (the scale is 1 there). Mutating either end level or
-    /// the multiplication in `tile_heights` turns it red.
+    /// Protects: owner finding F20 (Ruling LC, 2026-12-27: "turn them off"): the 3D relief tile's detail fades out with
+    /// depth. Literal pins on the curve (1 to level 4, 0 from level 7, never rising), and over a world whose map width is
+    /// known (so the kilometre law is on) a level-7 tile built with the 3D scale is strictly smoother -- less summed neighbour
+    /// step -- than the same tile at scale 1, while a level-2 tile is identical (the scale is 1 there). Mutating either end
+    /// level or the multiplication in `tile_heights` turns it red. Measured on the earlier relief: the hold the look takes
+    /// since 2026-12-27 (Ruling LC item 65) has already lowered this fixture's full tile, by most of what the fade takes; with
+    /// it the faded tile is still the smoother one, which is asked too.
     #[test]
     fn the_3d_relief_tile_loses_its_zoom_detail_with_depth() {
         assert_eq!(view3d_detail_scale(0), 1.0);
         assert_eq!(view3d_detail_scale(4), 1.0);
         assert_eq!(view3d_detail_scale(7), 0.0);
         assert_eq!(view3d_detail_scale(12), 0.0);
-        assert_eq!(view3d_detail_scale(5) + view3d_detail_scale(6), 1.0, "symmetric smoothstep about level 5.5");
+        assert!((view3d_detail_scale(5) + view3d_detail_scale(6) - 1.0).abs() < 1e-12, "symmetric smoothstep about level 5.5");
         assert!((0..=12).all(|z| view3d_detail_scale(z + 1) <= view3d_detail_scale(z)), "never rises with depth");
         let (gw, gh) = (128usize, 96usize);
         let w = TestWorld::new(synthetic_field(gw, gh), gw, gh);
         let a = TestWorld::appearance();
         let pre = render::GridPrecompute::build(&w.field, &w.temp, &w.rain, Some(&w.field), gw, gh, TEST_SEA, false, &a, Some(1200.0));
-        let c = render::RenderCtx::from_precomputed(&w.field, &w.temp, &w.rain, Some(&w.field), gw, gh, TEST_SEA, false, 55.0, 5.0, TestWorld::appearance(), &pre).expect("ctx");
+        let ctx = |a: render::TerrainAppearance| {
+            render::RenderCtx::from_precomputed(&w.field, &w.temp, &w.rain, Some(&w.field), gw, gh, TEST_SEA, false, 55.0, 5.0, a, &pre).expect("ctx")
+        };
+        let c = ctx(TestWorld::earlier_relief());
         let tf = TileFields::new(&c, None);
         let roughness = |t: &TileHeights| -> f64 {
             let pw = t.w + 2 * t.pad;
@@ -1820,9 +1836,45 @@ mod tests {
         let full = tile_heights(&c, &tf, z, col, row, 7, z_base(), 0, 1.0).expect("full");
         let fade = tile_heights(&c, &tf, z, col, row, 7, z_base(), 0, view3d_detail_scale(z)).expect("faded");
         assert!(roughness(&full) > 0.0 && roughness(&fade) < roughness(&full) * 0.8, "level 7 must be smoother: {} vs {}", roughness(&fade), roughness(&full));
+        let (now, shipped) = (ctx(TestWorld::appearance()), |c: &RenderCtx, k| roughness(&tile_heights(c, &TileFields::new(c, None), z, col, row, 7, z_base(), 0, k).expect("shipped")));
+        assert!(shipped(&now, view3d_detail_scale(z)) < shipped(&now, 1.0) && shipped(&now, 1.0) < roughness(&full), "the shipped look: held, and faded on top of it");
         let shallow_a = tile_heights(&c, &tf, 2, 1, 1, 7, z_base(), 0, 1.0).expect("z2");
         let shallow_b = tile_heights(&c, &tf, 2, 1, 1, 7, z_base(), 0, view3d_detail_scale(2)).expect("z2");
         assert_eq!(shallow_a.tile, shallow_b.tile, "level 2 is untouched");
+    }
+
+    /// Protects: on the way out (levels 5 and 6) the 3D tile's bumps are the 2D tile's own at `view3d_detail_scale`'s share of
+    /// the height, on steep ground too, so they go out evenly and do not vanish in one jump at level 7; from there none is
+    /// left. Read as heights, for every pixel of a level-7 land tile, in the shipped look and in the earlier one (no hold, the
+    /// ground that asks for many limits): tile at the share minus tile at 0 is that share of tile at 1 minus tile at 0. The
+    /// premise asks that the fixture's bumps are cut by the limit in the earlier look, or a fade of the strength alone would
+    /// pass too. MUTATION: without `km.cap *= detail_scale` it turns red.
+    #[test]
+    fn a_fading_3d_tile_carries_its_share_of_the_2d_bumps() {
+        let (gw, gh) = (128usize, 96usize);
+        // Four times the fixture's slopes about the sea level, so the ground asks for more than the limit.
+        let steep: Vec<f32> = synthetic_field(gw, gh).iter().map(|h| 0.42 + (h - 0.42) * 4.0).collect();
+        let w = TestWorld::new(steep, gw, gh);
+        for a in [TestWorld::appearance(), TestWorld::earlier_relief()] {
+            let held = a.zoom_detail_hold > 0.0;
+            let pre = render::GridPrecompute::build(&w.field, &w.temp, &w.rain, Some(&w.field), gw, gh, TEST_SEA, false, &a, Some(1200.0));
+            let c = render::RenderCtx::from_precomputed(&w.field, &w.temp, &w.rain, Some(&w.field), gw, gh, TEST_SEA, false, 55.0, 5.0, a, &pre).expect("ctx");
+            let tf = TileFields::new(&c, None);
+            let at = |k: f64| tile_heights(&c, &tf, 7, 80, 50, 7, z_base(), 0, k).expect("tile").tile;
+            let (none, full) = (at(0.0), at(1.0));
+            assert_eq!(at(view3d_detail_scale(7)), none, "none left from level 7");
+            let mut most = 0.0f32;
+            for level in [5, 6] {
+                let share = view3d_detail_scale(level);
+                for (i, part) in at(share).iter().enumerate() {
+                    let (p, f) = (part - none[i], full[i] - none[i]);
+                    assert!((p - share as f32 * f).abs() < 1e-6, "level {level}, pixel {i}: {p} is not {share} of {f}");
+                    most = most.max(f.abs());
+                }
+            }
+            let cap = 0.058f32; // a tenth of the land range above the 0.42 sea (`render::zoom_detail_km_law`)
+            assert!(most > (if held { 0.2 } else { 0.6 }) * cap, "premise: bumps near the limit: {most} of {cap}");
+        }
     }
 
     /// Protects: Ruling CO item 3's wiring -- `tile_heights` runs the volcano
@@ -2954,7 +3006,7 @@ mod tests {
             let ctx = render::RenderCtx::from_precomputed(&field, &temp, &rain, Some(&field), gw, gh, TEST_SEA, false, 55.0, 5.0, TestWorld::appearance(), &pre).expect("the precompute is for this grid");
             let tf = TileFields::new(&ctx, None);
             let ctx_ms = t0.elapsed().as_secs_f64() * 1000.0;
-            let map_max = max_level_for_map(render::zoom_detail_km_law(Some(km), gw, TestWorld::appearance().zoom_detail_km, 0.0).map(|k| k.km_per_cell));
+            let map_max = max_level_for_map(render::zoom_detail_km_law(Some(km), gw, TestWorld::appearance().zoom_detail_km, 0.0, 0.0).map(|k| k.km_per_cell));
             println!("map {km} km: km/cell {:.3}, map max level {map_max}, context+fields {ctx_ms:.0} ms, peak {}", km / gw as f64, peak_rss_mb());
             for &lz in &levels {
                 let z = lz as i32;
@@ -3201,7 +3253,8 @@ mod tests {
         let measure = |k: f64, crest: f64| -> Vec<(f64, i32, f64)> {
             // `lake_depth_tone` 0: this test measures LOD-D5's detail per pixel, and the lake tone by depth (RR-5, 2026-11-12) is a
             // separate render-only term that moves lake pixels differently at different rungs; held off so the 0.5 % bar reads the stages it names.
-            let a = render::TerrainAppearance { detail_scale_strength: k, crest_strength: crest, lake_depth_tone: 0.0, ..TestWorld::appearance() };
+            // The earlier relief for the same reason (Ruling LC item 65): with the softer one the ratio at zoom 8 reads 0.9947.
+            let a = render::TerrainAppearance { detail_scale_strength: k, crest_strength: crest, lake_depth_tone: 0.0, ..TestWorld::earlier_relief() };
             let field = relief_field(gw, gh);
             let mut temp = vec![0f32; gw * gh];
             let mut rain = vec![0f32; gw * gh];

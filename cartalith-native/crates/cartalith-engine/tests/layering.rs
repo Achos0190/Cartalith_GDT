@@ -1026,7 +1026,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 2: R1.5 C-8 (as `lib.rs`).
     // + 5: the look census prints every row before it stops (Ruling LC item 47).
     // + 1: the re-baseline note of `across_date_line` (R1.5 look, second round).
-    ("export_raster.rs", 2603),
+    // 2603 + 4: R1.5, the softer relief (Ruling LC item 65), test-only: the note at a re-recorded row of the census.
+    // 2607 + 4: R1.5, the softer relief mended, test-only: the note at the same row, whose look has steep snow's setting now.
+    ("export_raster.rs", 2611),
     // + 16: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the export session.
     ("export_session.rs", 2128),
     ("export_stream.rs", 931),
@@ -1053,8 +1055,10 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("icon_bridge/brush.rs", 5),
     ("icon_bridge/generate.rs", 151),
     ("icon_bridge/pick.rs", 2),
-    ("info_tile.rs", 536),
-    ("info_tile_digest.rs", 91),
+    // 536 + 3: R1.5, the softer relief's `zoom_detail_hold` handed on, so the info tile shades the bumps the map draws.
+    ("info_tile.rs", 539),
+    // 91 + 1: R1.5, the same.
+    ("info_tile_digest.rs", 92),
     // 2439 + 8: R1.5 FX-08a (as `regen_keep.rs`).
     ("infra_tools_bridge.rs", 2447),
     ("journey_bridge.rs", 1290),
@@ -1099,14 +1103,18 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("llm_keystore_android.rs", 158),
     ("llm_models.rs", 50),
     ("llm_stream.rs", 227),
-    ("lod_bridge.rs", 3485),
+    // 3485 + 14: R1.5, the softer relief (Ruling LC item 65), test-only: two tests measure a stage on the relief from before it.
+    // 3499 + 49: R1.5, the 3D view keeps half of the added fine relief close up (item 65): 16 of code beside the fade it changes, 33 of test.
+    // 3548 - 10: the added fine relief is off again close up in 3D (Ruling LC item 66): the half and its furrow curve are gone.
+    ("lod_bridge.rs", 3538),
     ("lod_sweep.rs", 927),
     ("lod_tile_bench.rs", 169),
     // +42: R1.5 C-5 (REFACTOR_PLAN.md): the snapshot carries whether the world's volcanoes were aged, its fingerprint reads
     // their years, and the test of it. The law itself is in `cartalith_terrain::volcano_age`.
     // +39: R1.5 SW-1, a world records how its volcanoes were stamped: `LithoSource::of`, and the test that the tiles follow the years.
     // +21: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the tiles.
-    ("lod_worker.rs", 3914),
+    // 3914 + 1: R1.5, the same.
+    ("lod_worker.rs", 3915),
     ("measure_bridge.rs", 1176),
     // 587 + 2: R1.5 FX-08a (as `regen_keep.rs`).
     // 589 + 59: R1.5 date-line names, one name for the sides of a river or a range (`join_chains`, `share_range_names`)
@@ -1150,8 +1158,10 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +26: R1.5 one seed, the regions a note waits for, in the settlements document, and their test.
     // +22: R1.5 one seed, where a named town has stood, and which journeys wait, in the same document, and their check; of the regions
     // that are away only those something names.
+    // 10613 + 31: R1.5, the softer relief (Ruling LC item 65), test-only: a saved project and a saved look under it.
+    // 10692 + 28: one test, what a saved look and a saved project do with the form in steep snow (Ruling LC item 65).
     // + 19: R1.5 test holes (2026-12-27), a save after a deletion keeps every province: the bound and its test.
-    ("project_bridge.rs", 10680),
+    ("project_bridge.rs", 10739),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
@@ -1179,7 +1189,10 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 16811 + 60: R1.5, its sea by metres (item 47).
     // 16871 - 13: R1.5, calm plains, held amplitude, mottle fade (item 47).
     // 16858 + 73: R1.5, the pale coast edge (item 47).
-    ("render.rs", 16930),
+    // 16931 + 47: R1.5, the softer relief's two settings (`tile_meso_match`, `zoom_detail_hold`), off.
+    // 16978 + 13: R1.5, that relief on in Natural Vibrant and Satellite relief (item 65).
+    // 16991 + 97: R1.5, the softer relief mended (Ruling LC item 65): steep snow keeps its form (`snow_form`), with its test.
+    ("render.rs", 17088),
     ("river_delta.rs", 2101),
     ("river_field.rs", 2001),
     ("river_leg_current_census.rs", 1283),
