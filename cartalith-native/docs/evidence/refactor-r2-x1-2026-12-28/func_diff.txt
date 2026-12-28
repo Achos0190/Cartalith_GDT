@@ -1,0 +1,10 @@
+--- record
++++ step
+-WorldGen.knowledge_world_input_json	noworld	String
+-WorldGen.asset_pack_colour	noworld	Array[]
+-WorldGen.route_join_ways	noworld	bool
+-WorldGen.rock_lod_detail	noworld	bool
+-WorldGen.knowledge_world_input_json	world	String
+-WorldGen.asset_pack_colour	world	Array[]
+-WorldGen.route_join_ways	world	bool
+-WorldGen.rock_lod_detail	world	bool

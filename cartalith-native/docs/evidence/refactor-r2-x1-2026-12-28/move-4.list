@@ -1,0 +1,30 @@
+# X1, commit 4 (d142a1957): one box_h and box_v. The renderer's callers get DUP X-03's length guard.
+added fn cartalith-godot/tests/render_it/nonsquare.rs::the_one_pass_blur_refuses_a_field_that_is_not_the_grid  # the callers' guard
+added fn cartalith-godot/tests/render_it/nonsquare.rs::the_sea_blur_refuses_a_field_that_is_not_the_grid  # the callers' guard
+added fn cartalith-terrain/src/lib.rs::blur_tests::old_render_box_h  # the old body, test-only, as the oracle
+added fn cartalith-terrain/src/lib.rs::blur_tests::old_render_box_v  # the old body, test-only, as the oracle
+added fn cartalith-terrain/src/lib.rs::blur_tests::the_shared_box_passes_are_the_renderers  # 55 shapes and radii against the two old bodies
+comment-gone 28e9825e  # stood above the deleted copy: why its rows were parallel and its columns were not; the shared one's docs say how it is done there
+comment-gone 2d8c4021  # the same comment, now about `the box passes` and not `box_h`
+comment-gone 41c22ea1  # stood above the deleted copy: why its rows were parallel and its columns were not; the shared one's docs say how it is done there
+comment-gone 52a8d2b9  # stood above the deleted copy: why its rows were parallel and its columns were not; the shared one's docs say how it is done there
+comment-gone 60ceefbd  # stood above the deleted copy: why its rows were parallel and its columns were not; the shared one's docs say how it is done there
+comment-gone 75f3f43e  # stood above the deleted copy: why its rows were parallel and its columns were not; the shared one's docs say how it is done there
+comment-gone 977d117f  # stood above the deleted copy: why its rows were parallel and its columns were not; the shared one's docs say how it is done there
+comment-gone 9a276977  # the same comment, now about `the box passes` and not `box_h`
+comment-gone a30d3f17  # stood above the deleted copy: why its rows were parallel and its columns were not; the shared one's docs say how it is done there
+comment-gone a69a3f71  # stood above the deleted copy: why its rows were parallel and its columns were not; the shared one's docs say how it is done there
+comment-gone ab6d5e15  # stood above the deleted copy: why its rows were parallel and its columns were not; the shared one's docs say how it is done there
+comment-gone b695a209  # stood above the deleted copy: why its rows were parallel and its columns were not; the shared one's docs say how it is done there
+comment-gone ba750b03  # stood above the deleted copy: why its rows were parallel and its columns were not; the shared one's docs say how it is done there
+comment-gone d1d2bf42  # stood above the deleted copy: why its rows were parallel and its columns were not; the shared one's docs say how it is done there
+deleted fn cartalith-godot/src/render.rs::box_h  # same additions in the same order as the shared one
+deleted fn cartalith-godot/src/render.rs::box_v  # same additions in the same order as the shared one
+doc cartalith-godot/src/export_raster.rs::PEAK_BYTES_PER_PIXEL  # says where the passes are, and the guard
+doc cartalith-godot/src/render.rs::blur_once  # says where the passes are, and the guard
+doc cartalith-godot/src/render.rs::smooth_sea_h  # says where the passes are, and the guard
+doc cartalith-terrain/src/lib.rs::box_h  # says where the passes are, and the guard
+edited cartalith-godot/src/render.rs::blur_once 3 differences fa49bd18  # the length guard, and the shared passes by path
+edited cartalith-godot/src/render.rs::smooth_sea_h 3 differences ca289500  # the length guard, and the shared passes by path
+wider cartalith-terrain/src/lib.rs::box_h: Private to Pub  # cartalith-godot calls it
+wider cartalith-terrain/src/lib.rs::box_v: Private to Pub  # cartalith-godot calls it

@@ -1,4 +1,4 @@
-guards 731  funcs 975  unmatched 8
+guards 731  funcs 964  unmatched 8
 context_module_registry
 context_panel_modules
 context_tabs

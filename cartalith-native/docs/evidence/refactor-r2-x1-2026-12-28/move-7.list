@@ -1,0 +1,26 @@
+# X1, commit 7 (99d298279): dead code. Each name was searched in .rs, .gd, .tscn, .json, .py and .gdshader files, as text too: nothing calls it.
+comment-gone 63912df5  # the head comment of trade.rs named the table that went
+comment-gone e42e5a57  # the head comment of trade.rs named the table that went
+deleted const cartalith-civ/src/military.rs::WALL_SPECS  # nothing calls it
+deleted const cartalith-civ/src/trade.rs::CIV_SETTLEMENT_ARCHETYPES  # nothing calls it
+deleted fn cartalith-civ/src/urban_adapter.rs::um_primary_paths  # one test called it; the test calls um_primary_paths_reach with the same reach
+deleted fn cartalith-civ/src/way_join.rs::spliced_share  # nothing calls it
+deleted member cartalith-gpu/src/pool.rs::BufferPool::is_enabled  # nothing calls it
+deleted member cartalith-hydrology/src/rough.rs::Roughness::noise_at  # nothing calls it
+deleted member cartalith-io/src/atlas.rs::AtlasStore::chunk_len  # nothing calls it
+deleted member cartalith-spatial/src/colour_paint.rs::ColourPaint::has_emissive  # nothing calls it
+deleted struct cartalith-civ/src/trade.rs::SettlementArchetype  # nothing calls it
+doc cartalith-civ/src/military.rs::um_wall_spec  # named what went
+doc cartalith-civ/src/trade.rs::civ_place_archetype  # named what went
+doc cartalith-civ/src/urban_adapter.rs::UrbanContext  # named what went
+doc cartalith-civ/src/urban_adapter.rs::civ_place_connected_roads  # named what went
+doc cartalith-civ/src/urban_adapter.rs::moddoc  # named what went
+doc cartalith-civ/src/urban_adapter.rs::um_primary_paths_reach  # named what went
+doc cartalith-godot/src/bank_site.rs::WorldGen::civ_shape_hash  # named what went
+doc cartalith-godot/src/civ_military_bridge.rs::WorldGen::civ_military_summary  # named what went
+doc cartalith-godot/src/lib.rs::WorldGen::get_roads  # named what went
+doc cartalith-io/src/atlas.rs::AtlasStore::key_bytes  # named what went
+edited cartalith-civ/src/urban_adapter/tests.rs::the_town_rotation_answers_as_v8_does 2 differences 37019e3f  # um_primary_paths_reach with max(SITE_WM, SITE_HM), what the wrapper passed
+edited cartalith-spatial/src/colour_paint.rs::ColourPaint 1 difference 41c08c72  # any_emissive was read by has_emissive alone
+edited cartalith-spatial/src/colour_paint.rs::ColourPaint::from_layers_with 2 differences ed170a5d  # any_emissive was read by has_emissive alone
+value cartalith-spatial/src/colour_paint.rs::ColourPaint any_emissive: bool => (gone)  # any_emissive was read by has_emissive alone

@@ -1,0 +1,14 @@
+# X1, commit 2 (98cd58101): one corner sampler, and `sample_arr` as its form without the wrap.
+added fn cartalith-climate/src/lib.rs::tests::old_bil_c  # the old body, test-only, as the oracle
+added fn cartalith-climate/src/lib.rs::tests::old_render_sample_arr  # the old body, test-only, as the oracle
+added fn cartalith-climate/src/lib.rs::tests::old_sample_arr  # the old body, test-only, as the oracle
+added fn cartalith-climate/src/lib.rs::tests::the_shared_samplers_are_the_copies_they_replaced  # 70 positions on two fields against the three old bodies
+added fn cartalith-terrain/src/lib.rs::sample_arr  # the shared one: bil_c without the wrap
+deleted fn cartalith-climate/src/lib.rs::bil_c  # equal to the shared one for every input a caller can give
+deleted fn cartalith-climate/src/lib.rs::sample_arr  # equal to the shared one for every input a caller can give
+deleted fn cartalith-godot/src/render.rs::sample_arr  # equal to the shared one for every input a caller can give
+doc cartalith-terrain/src/lib.rs::bil_c  # says who reads it now
+edited cartalith-terrain/src/lib.rs::bil_c 1 difference 4ce233f6  # `#[inline]` only: it is called across a crate border now
+meaning bil_c() gone:_cartalith-climate/src/lib.rs::bil_c => cartalith-terrain/src/lib.rs::bil_c x5  # the callers read the shared one through `use`
+meaning sample_arr() gone:_cartalith-climate/src/lib.rs::sample_arr => cartalith-terrain/src/lib.rs::sample_arr x5  # the callers read the shared one through `use`
+meaning sample_arr() gone:_cartalith-godot/src/render.rs::sample_arr => cartalith-terrain/src/lib.rs::sample_arr x18  # the callers read the shared one through `use`

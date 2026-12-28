@@ -1,0 +1,19 @@
+note  another meaning: `d8_table()` in cartalith-erosion/src/lib.rs::stream_power_routing (written d8_table()): gone:_cartalith-erosion/src/lib.rs::d8_table became cartalith-terrain/src/lib.rs::d8_table
+note  another meaning: `d8_table()` in cartalith-erosion/src/lib.rs::mfd_area_tests::mfd_area_blocked_is_bit_identical_to_the_serial_pass (written d8_table()): gone:_cartalith-erosion/src/lib.rs::d8_table became cartalith-terrain/src/lib.rs::d8_table
+note  another meaning: `d8_table()` in cartalith-erosion/src/passes.rs::glacial_core (written d8_table()): gone:_cartalith-erosion/src/lib.rs::d8_table became cartalith-terrain/src/lib.rs::d8_table
+note  another meaning: `d8_table()` in cartalith-hydrology/src/lib.rs::flow_receivers_with (written d8_table()): gone:_cartalith-hydrology/src/lib.rs::d8_table became cartalith-terrain/src/lib.rs::d8_table
+note  another meaning: `d8_table()` in cartalith-hydrology/src/tile.rs::boundary_inflows (written d8_table()): gone:_cartalith-hydrology/src/lib.rs::d8_table became cartalith-terrain/src/lib.rs::d8_table
+note  another meaning: `d8_table()` in cartalith-hydrology/src/tile.rs::tile_flow (written d8_table()): gone:_cartalith-hydrology/src/lib.rs::d8_table became cartalith-terrain/src/lib.rs::d8_table
+note  another meaning: `crate::d8_table()` in cartalith-hydrology/src/rough.rs::tests::a_rough_receiver_is_always_strictly_lower_and_never_missing (written crate::d8_table()): gone:_cartalith-hydrology/src/lib.rs::d8_table became cartalith-terrain/src/lib.rs::d8_table
+note  another meaning: `crate::d8_table()` in cartalith-hydrology/src/rough.rs::tests::roughness_turns_flow_off_the_grid_axis_on_a_planar_slope (written crate::d8_table()): gone:_cartalith-hydrology/src/lib.rs::d8_table became cartalith-terrain/src/lib.rs::d8_table
+note  comment lines new: 0
+note  items: 28289 before, 28289 after; 28287 with equal tokens (0 moved), 0 edited (NOT proven by this tool)
+note  3 files changed, 0 of them .md (not judged)
+listed  added fn cartalith-hydrology/src/lib.rs::tests::the_shared_d8_table_is_the_one_both_crates_built
+listed  added fn cartalith-terrain/src/lib.rs::d8_table
+listed  deleted fn cartalith-erosion/src/lib.rs::d8_table
+listed  deleted fn cartalith-hydrology/src/lib.rs::d8_table
+listed  meaning crate::d8_table() gone:_cartalith-hydrology/src/lib.rs::d8_table => cartalith-terrain/src/lib.rs::d8_table x2
+listed  meaning d8_table() gone:_cartalith-erosion/src/lib.rs::d8_table => cartalith-terrain/src/lib.rs::d8_table x3
+listed  meaning d8_table() gone:_cartalith-hydrology/src/lib.rs::d8_table => cartalith-terrain/src/lib.rs::d8_table x3
+GREEN
