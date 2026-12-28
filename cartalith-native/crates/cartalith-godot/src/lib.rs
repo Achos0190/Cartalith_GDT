@@ -12651,8 +12651,13 @@ impl WorldGen {
     /// AP-5 (Ruling CQ Q3): the scattered feature icons for the overlay to
     /// draw, in painter's order, with the textures they need.
     ///
-    /// Returns `{gen, gw, gh, rects, tex, textures, sdf, extent, stroke,
-    /// max_lod}`: `rects` is a `PackedFloat32Array` of `dx, dy, dw, dh` per
+    /// Returns `{gen, gw, gh, wrap_x, rects, tex, textures, sdf, extent, stroke,
+    /// max_lod}`: `wrap_x` is true for a Whole-world map, whose left and right
+    /// edges are joined, so the overlay draws the part of a box past one edge on
+    /// the other (`map_overlay.gd::_rebuild_feature_icons`). It is the loaded
+    /// world's flag, never `params.world`, which the New World dialog writes
+    /// before anything is generated.
+    /// `rects` is a `PackedFloat32Array` of `dx, dy, dw, dh` per
     /// icon in grid pixels (continuous; `pack::sprite_draw_rect`'s box, the
     /// same box the baked path blits into); `tex` the index of each icon's
     /// texture in `textures`; and per texture, `sdf` (1 = distance field, 0 =
@@ -12674,6 +12679,7 @@ impl WorldGen {
         d.set("gen", self.feature_gen.get());
         d.set("gw", self.gw);
         d.set("gh", self.gh);
+        d.set("wrap_x", self.world);
         let mut rects = PackedFloat32Array::new();
         let mut tex_idx = PackedInt32Array::new();
         let mut textures = VarArray::new();

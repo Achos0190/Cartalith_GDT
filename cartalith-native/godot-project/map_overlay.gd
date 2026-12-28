@@ -8330,6 +8330,12 @@ func set_marker_art_resolver(cb: Callable, enabled: bool) -> void:
 ## where the baked icons sat -- under every other overlay layer. It is rebuilt
 ## only when the list or the fit rect changes, never on a camera move.
 ##
+## **The layer is clipped to the map** (owner, 2026-12-28): a quad is anchored
+## on its cell and reaches past it, so a symbol on an edge row drew over the
+## plate frame, which lies outside the map (Ruling LA (a)). This layer only:
+## labels and pins keep the plate scissor of `_draw`. On a Whole-world map the
+## part past the date line is drawn again on the other side.
+##
 ## **The switch** is the engine's (`WorldGen.feature_icon_overlay`, off by
 ## default), set by the app (`viewport_host.gd` `PACK_FEATURE_ICONS` through
 ## `engine_bridge.gd`). Off, the list is empty, this layer draws nothing and
@@ -8420,9 +8426,16 @@ func _rebuild_feature_icons(rect: Rect2) -> void:
 			RenderingServer.CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)
 		RenderingServer.canvas_item_set_material(_feature_item, _feature_material.get_rid())
 	RenderingServer.canvas_item_clear(_feature_item)
+	## The layer's own clip, inside the plate scissor this item's parent may have (nested clips intersect). Set after
+	## the clear, which drops it. In this control's local space, so the camera carries it at every zoom.
+	RenderingServer.canvas_item_set_custom_rect(_feature_item, true, rect)
+	RenderingServer.canvas_item_set_clip(_feature_item, true)
 	var d := _feature_list
 	if rect.size.x <= 0.0 or not d.has("rects"):
 		return
+	## The loaded world's own flag, from the engine with the list: the `world` parameter can differ from it (picking an
+	## extent in the New World dialog writes it without generating). Absent reads as Region: hard edges, no second copy.
+	var wraps := bool(d.get("wrap_x", false))
 	var gw := float(d.get("gw", 0))
 	var gh := float(d.get("gh", 0))
 	if gw <= 0.0 or gh <= 0.0:
@@ -8454,6 +8467,11 @@ func _rebuild_feature_icons(rect: Rect2) -> void:
 		var r := Rect2(rect.position.x + rects[4 * i] * sx, rect.position.y + rects[4 * i + 1] * sy,
 			rects[4 * i + 2] * sx, rects[4 * i + 3] * sy)
 		RenderingServer.canvas_item_add_texture_rect_region(_feature_item, r, rids[ti], srcs[ti], Color.WHITE, false, false)
+		## Over the date line: the same quad one map width away, straight after its original, so the painter's order
+		## holds. The clip leaves each side its own part. No symbol is as wide as the map, so one side is enough.
+		if wraps and (r.position.x < rect.position.x or r.end.x > rect.end.x):
+			r.position.x += rect.size.x if r.position.x < rect.position.x else -rect.size.x
+			RenderingServer.canvas_item_add_texture_rect_region(_feature_item, r, rids[ti], srcs[ti], Color.WHITE, false, false)
 
 
 ## How many feature icons the layer drew at its last build (probes).

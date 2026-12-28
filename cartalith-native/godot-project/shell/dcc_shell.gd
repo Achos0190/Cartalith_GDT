@@ -554,8 +554,8 @@ var _dock_in_sheet := false
 var _phone_dom_on := false
 ## MS-3: the rows the domain sheet carries above the dock's own pieces, built lazily on first need (so the
 ## `_on_phone_node_added()` hook that fits them is the real path, not a build-time accident):
-## CIVIL's door to STORY > Journeys, and the MAP sheet's row. (WORLD's "back to the three columns" row went
-## with the columns, Ruling EH item 1.)
+## CIVIL's door to STORY > Journeys (the first row INSIDE the dock's scroller, `_ensure_dom_rows()`), and the MAP
+## sheet's row. (WORLD's "back to the three columns" row went with the columns, Ruling EH item 1.)
 var _phone_dom_journeys_row: Control
 var _phone_map_row: Control
 ## MS-3: the MAP sheet's scrolling body (`_refresh_phone_map_row()`), and its switches by layer id.
@@ -10014,7 +10014,7 @@ func _sync_dom_host_visible() -> void:
 	## Reads `_phone_sheet_peeked()`, which now holds in both orientations (see that function).
 	_phone_dom_host.visible = _dock_in_sheet and _phone_dom_on and not _phone_sheet_peeked()
 
-## Builds (once) and shows or hides the door row above the mounted dock for the CURRENT domain. Split out of
+## Builds (once) and shows or hides the door row of the mounted dock for the CURRENT domain. Split out of
 ## `_mount_dock_in_sheet()` by Ruling EH item 1: WORLD now mounts the dock too, so a domain change from WORLD to
 ## CIVIL happens with the dock already mounted, `_mount_dock_in_sheet()` returns early on `on == _dock_in_sheet`,
 ## and the Journeys row was never built (found by `_ms3b_probe`). Called by `_refresh_phone_sheet_body()` on every
@@ -10025,9 +10025,12 @@ func _sync_dom_rows(on: bool) -> void:
 	if _phone_dom_journeys_row != null:
 		_phone_dom_journeys_row.get_parent().visible = on and _active_domain == "civilization"
 
-## MS-3: builds, once, the row that sits above the dock's pieces inside `_phone_dom_host` and moves it to the
-## front (`reparent()` appended the dock's pieces first). A plain `DccWidgets.action()` button, so
-## `phone_fit()` (through `_on_phone_node_added()`'s `_phone_dom_host` clause) sizes it to the 44 dp floor like
+## MS-3: builds, once, the door row and puts it at the front of `left_dock_body`, so it is the first row INSIDE
+## the dock's scroller and scrolls away with the categories (owner, 2026-12-28). It stood above the scroller until
+## then and cost CIVIL's half sheet 52 of its list's 160 dp (`_ms3_probe`: 108 against a floor of 120). Because it
+## now lives in the dock's own body it travels back to the left dock with it, so `_sync_dom_rows(false)` must hide
+## it there. A plain `DccWidgets.action()` button, so `phone_fit()` (through `_on_phone_node_added()`'s
+## `_phone_dom_host` clause, the scroller being inside the host) sizes it to the 44 dp floor like
 ## every dock control. It is a door, not a copy: CIVIL's journeys row opens STORY > Journeys
 ## (`PhoneMenu.open_story("JOURNEYS")`), the proposal's "CIVIL > Journeys opens STORY > Journeys rather than a
 ## second planner". WORLD's "Back to Pipeline - Sculpt - Paint" row is gone with the columns it returned to
@@ -10035,8 +10038,8 @@ func _sync_dom_rows(on: bool) -> void:
 func _ensure_dom_rows() -> void:
 	if _phone_dom_journeys_row == null:
 		## **Inset and spaced like the tool palette above it** (6T 2026-12-14, `g00_mapsheet.jpg`: the pill ran edge to edge
-		## and touched the first dock row, so a row scrolled up under the scroller's top edge read as a row drawn under the
-		## pill). `_pscale(10)` at the sides and `_pscale(4)` above and below are the palette pad's own figures
+		## and touched the first dock row, so the two read as one; it scrolls with that row since 2026-12-28).
+		## `_pscale(10)` at the sides and `_pscale(4)` above and below are the palette pad's own figures
 		## (`DccApp._sync_phone_tool_palette`). The pad is the node that is shown and hidden (`_sync_dom_rows`); the
 		## button stays `_phone_dom_journeys_row`, which `_ms3b_probe` reads as a `Button`.
 		var pad := MarginContainer.new()
@@ -10045,13 +10048,13 @@ func _ensure_dom_rows() -> void:
 			pad.add_theme_constant_override("margin_" + side, _pscale(10))
 		pad.add_theme_constant_override("margin_top", _pscale(4))
 		pad.add_theme_constant_override("margin_bottom", _pscale(4))
-		_phone_dom_host.add_child(pad)
+		left_dock_body.add_child(pad)
 		_phone_dom_journeys_row = DccWidgets.action(pad, "Journeys ▸ planner, saved journeys (STORY)", func():
 			_pick_phone_tab("story")
 			if _phone_menu != null:
 				_phone_menu.open_story("JOURNEYS"))
 		_phone_dom_journeys_row.name = "DomJourneysRow"
-		_phone_dom_host.move_child(pad, 0)
+		left_dock_body.move_child(pad, 0)
 
 ## MS-3 (rewritten 2026-11-13, owner on the OnePlus 6T: *"The drawer for map on mobile is empty"*): the MAP sheet's
 ## own body, `MOBILE_SHELL_PROPOSAL.md` section 2.1's MAP row: the view (Fit world, 2D / 3D), the view field with
