@@ -60,7 +60,7 @@
 
 ## Switches on in the app
 
-Read from `cartalith-native/crates/cartalith-godot/src/params.rs` `defaults()` on 2026-11-29. Every key below is **on in
+Read from `cartalith-native/crates/cartalith-engine/src/params.rs` `defaults()` on 2026-11-29. Every key below is **on in
 the app and off in `WorldParams::defaults`** unless marked. This is the one list of them; an area block names a switch only where it explains a feature.
 
 - **Terrain and geology:** `crater.physical_model`, `volc.exclude_transform`, `volc.edifice_model`, `peak_auto`,
@@ -1473,6 +1473,16 @@ RR and the first ten R2 steps were re-read at `0025ffd60` with a builder brief e
 - **Each domain keeps its own dock scroll for the session** (2026-12-28, gui-small5): `dcc_shell.gd::_domain_scroll`, on the left dock, the phone's sheet and the right dock, on all three forms. A domain opened for the first time starts at the top, one returned to stands where it was left, and a new world, an opened or a closed project starts every domain at the top (`forget_domain_scrolls`). The write waits for the panels to be laid out: writing it in the frame of the swap left the scroller's range on the old content. `_domscroll_probe` 41 / 41 / 38 on desktop, tablet and phone (26, 26 and 23 of them fail on the old shell), four mutants red. `_ap5_probe` is 12 of 12 on the three forms (its edge widths are now measured across the rim, and the phone's fit check is placement only); `_plateframe_probe`'s one tablet red was a real clip of a pin head after zooming out (the next entry). Evidence in the follow-up section of `evidence/refactor-r1.5-gui-small4-2026-12-28/README.md`.
 - **A pin near the top edge keeps its head at every zoom** (2026-12-28, gui-small6): `map_overlay.gd::_lay_plate_scissor`, called by `_draw` and now by `view_changed`, so the scissor's pin-head allowance follows the zoom. `_plateframe_probe` passes on desktop, tablet and phone; without the new call the tablet's first-row pin is cut again (64 of 76 px). No measurable cost on the zoom or pan path (2 us a call).
 - **RR-2 rehearsed, not recorded** (2026-12-28): all 36 cells of `tools/run_probe.py` ran (63 minutes of window time a pass), 33 green; `_func_shape_list.txt` gained the row for `choose_new_world_rule`. The gate tools are mended for the recording (same day): saves compared member by member, `newworld_sync` gates, five probes added (40 cells, about 54 minutes a pass), readings that differ between runs replaced; the recording itself is not made. The one real fault it found is mended: on a phone at its own density the waiting list's rows now become pressable in 3D (`view3d.gd::card_rect_changed`). Evidence `evidence/refactor-rr2-dry-2026-12-28/`; the rows are in `OUTSTANDING_WORK.md`, "Small finds of the refactor's lanes".
+
+**R2, step T1 with T1-b (2026-12-28, branch `r2-t1`).** The app's parameter table stands in the engine: `cartalith_engine::params`
+(`crates/cartalith-engine/src/params.rs`, by `git mv`), and `cartalith-godot` keeps `use cartalith_engine::params;`, so every
+`crate::params::` path still works. The nine programs that compiled the file by `#[path]` (seven test programs, two examples)
+link it instead; `layering.rs` pins 13 includes, from 18, and none of them reaches into another crate any more. `with_call_args` and `reference_grid_h` followed into the same module
+(T1-b); `lib.rs` imports them, so none of their users changed.
+
+**R2, step T9 (2026-12-28, branch `r2-t1`).** No crate depends on one above it, not even in its tests: `cartalith-gpu` lost its
+dev-dependencies on the engine and on civ. `tests/affordance.rs` and the two graphics-card examples are `cartalith-civ`'s, and the one test
+of `multi_gpu.rs` that generates a world is `cartalith-engine/tests/integrated_gpu_8192.rs`. `layering.rs` rule 3 has no exception any more.
 
 **RR-1, the engine records of the clean-up: taken (2026-12-28, branch `rr1-records`; evidence and the builder's table `evidence/refactor-rr-2026-12-28/README.md`).** Every engine gate of `REFACTOR_PLAN.md` §2 ran twice with equal values (GT-base's two differences were a seconds figure and print order), and from here R2 is compared with `records/` there, by `tools/rr_gates.py <run folder> <gate>...` (new; it compares the values, which `gate_check.py` does not). Suite: 7,712 passed, 0 failed, 259 ignored, 61 binaries. `tools/clippy_list.tsv` written again (1,055 findings to 1,050, none new). No product code changed. **Found:** GT-coast's 90 digests did not move since 2026-12-23 because its harness holds C-4, C-7, the height limit, the lava's course and the sea depth off, so it does not see them; the planet's generation took 8.5 to 8.9 s against 6.36 s on 2026-12-21, on a PC where another lane ran windows at times, so it is not a proven-quiet record. **Not taken here:** GT-frame (RR-2).
 

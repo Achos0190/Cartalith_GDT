@@ -4,7 +4,7 @@
 //! windowed probe captured (`crates/cartalith-llm/tests/fixtures/ac1_shell_facts_2026-10-31.json`,
 //! written by `_ac2_probe.gd --dump`), then the four tools over it.
 //!
-//! Pulled in by `#[path]`, the `tests/params_mapping.rs` pattern: both included files are godot-free, so
+//! `param_catalogue.rs` is pulled in by `#[path]` (`cartalith-godot` is a `cdylib`): it is godot-free, so
 //! this runs under a plain `cargo test` with no engine process.
 //!
 //! What a green run here DOES NOT show: that the shell's real `CommandIndex` still has these rows. That
@@ -12,7 +12,6 @@
 //! `cargo test` cannot see a broken shell (MISTAKES.md).
 #![allow(dead_code)]
 
-// Ruling KH: `params` is compiled once, in this binary's main.rs, from src/params.rs.
 use crate::params;
 // Ruling KH: `param_catalogue` is compiled once, in this binary's main.rs, from src/param_catalogue.rs.
 use crate::param_catalogue;

@@ -27,8 +27,7 @@
 //!
 //! # The two arms
 //!
-//! Arm 1 is today's pipeline at `cartalith_godot::params::defaults()` (pulled
-//! in by `#[path]`, as `params_mapping.rs` does). Arm 2 needs the lithology
+//! Arm 1 is today's pipeline at `cartalith_engine::params::defaults()`. Arm 2 needs the lithology
 //! model, which does not exist until GF-1, so every bar here is **arm 1's
 //! baseline value**. The strength map is a **stand-in**, labelled as one
 //! everywhere it prints: `resistance_field` (`compute_resistance`), with
@@ -117,7 +116,6 @@
 //!   its own priority-flood tree, which it does not return.
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};
@@ -913,7 +911,7 @@ fn grid() -> (usize, usize) {
         Ok(v) => v.parse::<usize>().unwrap_or_else(|_| panic!("GF0_GW: cannot parse `{v}`")),
         Err(_) => APP_GW,
     };
-    // `reference_grid_h(gw, false)` in `cartalith-godot/src/lib.rs`.
+    // `reference_grid_h(gw, false)` in `cartalith_engine::params`.
     (gw, ((gw as f64 * 0.64).round() as usize).max(4))
 }
 
@@ -1005,7 +1003,7 @@ fn gf0_bars() {
     let (gw, gh) = grid();
     let seeds = env_list("GF0_SEEDS", &SEEDS);
     let extents = env_list("GF0_EXTENTS", &EXTENTS_KM);
-    println!("GF-0 baseline, arm 1 (today's pipeline, cartalith_godot::params::defaults), grid {gw}x{gh}");
+    println!("GF-0 baseline, arm 1 (today's pipeline, cartalith_engine::params::defaults), grid {gw}x{gh}");
     println!("strength stand-in: resistance_field; strong = top quartile, weak = bottom quartile of each bar's population");
     println!("NOT the scope's control arm (that needs GF-1's column with c = 0).");
     println!("GF-1: the column exists and no process reads it, so every 'control arm' line below IS the control arm (c = 0, no new stages).");

@@ -1,19 +1,10 @@
-//! Unit tests for the generation-parameter table (`src/params.rs`) — the
+//! Unit tests for the generation-parameter table (`cartalith_engine::params`) — the
 //! Dictionary-to-`WorldParams` mapping layer `WorldGen::set_params` sits on.
 //!
-//! Pulled in by `#[path]` rather than through the crate, matching
-//! `golden_parity_render.rs`'s own pattern: `cartalith-godot` is a
-//! `cdylib`, and `params.rs` is deliberately `godot`-free precisely so this
-//! can run under a plain `cargo test` with no engine process.
-//!
-//! `dead_code`: this target compiles `params.rs` alone, so the `ParamSpec`
-//! fields only `lib.rs`'s Godot layer reads look unused from in here.
-#![allow(dead_code)]
+//! The table is deliberately `godot`-free precisely so this can run under a
+//! plain `cargo test` with no engine process.
 
-/// `src/params.rs` compiled straight into this test target (see the module header), so its
-/// godot-free API is testable without an engine process.
-#[path = "../src/params.rs"]
-mod params;
+use cartalith_engine::params;
 
 use params::{Kind, Outcome, Value};
 

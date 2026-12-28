@@ -3,7 +3,7 @@
 //! determinism, the settlement list the suitability field produces, and
 //! timing.
 //!
-//! `cargo run --release -p cartalith-gpu --example affordance_gpu_compare -- [sizes...]`
+//! `cargo run --release -p cartalith-civ --example affordance_gpu_compare -- [sizes...]`
 //! (default 512 1024 2048). Run it alone -- timings under a parallel build or
 //! test run measure the machine, not the code (`MISTAKES.md`).
 //!
@@ -16,7 +16,7 @@ use std::time::{Duration, Instant};
 use cartalith_civ as civ;
 use cartalith_engine::{generate_terrain, WorldParams};
 
-/// Samples [`timed`] takes per call. Odd, matching `timing_harness::TIMING_ROUNDS`,
+/// Samples [`timed`] takes per call. Odd, matching `cartalith-gpu`'s `timing_harness::TIMING_ROUNDS`,
 /// so the median is a real sample rather than an average of two; this example
 /// predates that shared harness and keeps its own copy rather than depending
 /// on `#[cfg(test)]`-only code from a normal build.

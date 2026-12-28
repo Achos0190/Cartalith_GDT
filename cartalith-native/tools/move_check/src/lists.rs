@@ -22,7 +22,8 @@ fn names(text: &str, what: &str) -> Result<Counts, String> {
             if let Some((p, _)) = open {
                 return Err(format!("{what}: {p} printed no total"));
             }
-            let file = p.rsplit(['/', '\\']).next().unwrap().trim_end_matches(')').trim_end_matches(".exe");
+            // `(`: a name list kept as a record has no folder before the program (`tests/x.rs (x-1.exe)`, `rr_gates.py`).
+            let file = p.rsplit(['/', '\\', '(']).next().unwrap().trim_end_matches(')').trim_end_matches(".exe");
             let name = if t.starts_with("Doc") { format!("doc:{p}") } else { file.rsplit_once('-').map_or(file, |x| x.0).to_string() };
             open = Some((name, 0));
             programs += 1;

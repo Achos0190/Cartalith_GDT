@@ -10,7 +10,6 @@
 //! that loses a bit cannot print a number. Protects: only that exactness.
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_engine::generate_terrain;

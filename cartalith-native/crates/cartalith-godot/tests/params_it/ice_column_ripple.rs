@@ -12,7 +12,6 @@
 //! under 1, a Nyquist alternation near 2. Run: `cargo test -p cartalith-godot --test params_it ice_column_ripple:: --
 //! --ignored --nocapture` (`RIPPLE_ARMS=head,no_orogen` filters).
 #![allow(dead_code)]
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 use cartalith_engine::{generate_terrain, WorldParams};
 

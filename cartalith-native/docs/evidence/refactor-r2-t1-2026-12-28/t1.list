@@ -1,0 +1,36 @@
+# T1: `params.rs` from cartalith-godot to cartalith-engine (REFACTOR_PLAN.md §3.5). Parent 6b98b6683.
+added fn cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones  # one test, renamed: its name held the count of the includes
+added moddoc cartalith-engine/src/lib.rs::params::moddoc  # the doc line of the new `pub mod params`
+deleted fn cartalith-engine/tests/layering.rs::path_includes_are_the_known_18  # one test, renamed: its name held the count of the includes
+deleted moddoc cartalith-civ/examples/_memlane_peak.rs::params::moddoc  # the program's `#[path] mod params` went; it imports the engine's
+deleted moddoc cartalith-civ/tests/civ_it/main.rs::params::moddoc  # the program's `#[path] mod params` went; it imports the engine's
+deleted moddoc cartalith-civ/tests/no_platform_maths.rs::params::moddoc  # the program's `#[path] mod params` went; it imports the engine's
+deleted moddoc cartalith-godot/examples/ws_tile_timing.rs::params::moddoc  # the program's `#[path] mod params` went; it imports the engine's
+deleted moddoc cartalith-godot/tests/coast_detail.rs::params::moddoc  # the program's `#[path] mod params` went; it imports the engine's
+deleted moddoc cartalith-godot/tests/params_it/main.rs::params::moddoc  # the program's `#[path] mod params` went; it imports the engine's
+deleted moddoc cartalith-godot/tests/params_mapping.rs::params::moddoc  # the program's `#[path] mod params` went; it imports the engine's
+deleted moddoc cartalith-godot/tests/render_it/main.rs::params::moddoc  # the program's `#[path] mod params` went; it imports the engine's
+doc cartalith-engine/src/params.rs::invalidates  # a doc link: `cartalith_engine::` became `crate::`
+doc cartalith-engine/src/params.rs::moddoc  # a doc link: `cartalith_engine::` became `crate::`
+doc cartalith-engine/src/params.rs::world_key_state  # a doc link: `cartalith_engine::` became `crate::`
+doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES  # 18 includes became 13; what is left is each crate's own
+doc cartalith-engine/tests/layering.rs::a_same_line_path_include_is_seen_and_a_comment_is_not  # 18 includes became 13; what is left is each crate's own
+doc cartalith-engine/tests/layering.rs::moddoc  # 18 includes became 13; what is left is each crate's own
+doc cartalith-engine/tests/stage_graph.rs::the_tail_switch_is_read_once  # read: this test reads every source of the engine, and the table, now there, names the switch as data
+edited cartalith-engine/src/params.rs::LOADS_WHEN_ABSENT 1 difference 8329a762  # read: only `cartalith_engine::` became `crate::`
+edited cartalith-engine/src/params.rs::PARAMS 5 differences 6ca540ee  # read: only `cartalith_engine::` became `crate::`
+edited cartalith-engine/src/params.rs::defaults 1 difference 1d4e193a  # read: only `cartalith_engine::` became `crate::`
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 1 difference 071a5797  # read: the row `params.rs` 3026 went with the file
+edited cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES 3 differences 1fef3baa  # read: the five rows of `params.rs` went
+edited cartalith-engine/tests/stage_graph.rs::the_tail_switch_is_read_once 3 differences ef2be89a  # read: this test reads every source of the engine, and the table, now there, names the switch as data
+edited cartalith-godot/tests/gui_text_words.rs::no_rust_text_for_the_screen_holds_a_developer_word 1 difference 7f659217  # read: the `include_str!` follows the file
+file cartalith-native/tools/city_states_section_mutant.py  # the path follows the file
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-civ/examples/_memlane_peak.rs  # it imports the engine's module now
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-civ/tests/civ_it/main.rs  # it imports the engine's module now
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-civ/tests/no_platform_maths.rs  # it imports the engine's module now
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/examples/ws_tile_timing.rs  # it imports the engine's module now
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/coast_detail.rs  # it imports the engine's module now
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/params_it/main.rs  # it imports the engine's module now
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/params_mapping.rs  # it imports the engine's module now
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs  # it imports the engine's module now
+home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/switch_dump.rs  # it imports the engine's module now

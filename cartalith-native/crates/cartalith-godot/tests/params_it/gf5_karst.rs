@@ -38,7 +38,6 @@
 //! (km), and `GF5_WS=1` puts the Earth-like World Structure archetype on (LB-4's measurement at 3 200 km).
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};

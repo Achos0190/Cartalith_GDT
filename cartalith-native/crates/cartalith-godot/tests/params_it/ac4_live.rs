@@ -20,7 +20,6 @@
 //! `cartalith-llm` must not be able to open a socket (`tests/llm_it/no_network.rs`).
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 // Ruling KH (test trim): `param_catalogue` is compiled once, in this binary's main.rs, from `param_catalogue.rs`.
 use crate::param_catalogue;

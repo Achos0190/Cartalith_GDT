@@ -616,7 +616,7 @@ mod tests {
     ///
     /// On a world whose generation *ends* in `refresh_climate` -- any world
     /// with an erosion pass on, which includes the shipped default
-    /// (`cartalith_godot::params::defaults` turns `passes.glacial` on, Ruling
+    /// (`cartalith_engine::params::defaults` turns `passes.glacial` on, Ruling
     /// AU) -- the stored climate already is `refresh_climate` of this surface,
     /// so recomputing it over the same surface must return it bit for bit.
     #[test]

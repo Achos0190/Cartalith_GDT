@@ -1,0 +1,4 @@
+# T1-b: `with_call_args` and `reference_grid_h` from cartalith-godot's lib.rs to cartalith_engine::params. Parent f7815bcd6.
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 1 difference bb4e1406  # read: `lib.rs` 8851 became 8800
+glob cartalith-engine::params - godot::prelude  # neither function names a Godot item: one is `f64` and `usize` arithmetic, the other sets four fields
+glob cartalith-engine::params - rayon::prelude  # neither uses a parallel iterator

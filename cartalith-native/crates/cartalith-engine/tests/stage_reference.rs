@@ -23,8 +23,7 @@
 //! step that is allowed to move a generated value (R1.5's switches; never T8 or R2) may do it. A step that only moves a stage
 //! may too, once each world's lines compare equal sorted (`refactor-r1.5-c1-2026-12-22/order_only.py`).
 //!
-//! The app's parameter table is not included by path from `cartalith-godot`: `tests/layering.rs` holds that list closed,
-//! and these worlds need the app's code paths, not its exact values. [`app`] therefore names the terrain switches
+//! The app's parameter table (`cartalith_engine::params`) is not read here: these worlds need the app's code paths, not its exact values. [`app`] therefore names the terrain switches
 //! `params::defaults` turns on, as of 2026-12-21, and must not follow later changes to it.
 
 use cartalith_engine::{generate_terrain, resolve_peak, WorldParams, WorldState, WorldStructureParams};

@@ -23,7 +23,6 @@
 //! structural surface (erosion and carving off).
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_civ::{apply_lake_area_floor, build_water_bodies, lake_area_floor_cells};

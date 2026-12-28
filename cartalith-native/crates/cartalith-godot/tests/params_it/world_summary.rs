@@ -2,7 +2,7 @@
 //! (`LLM_ASSISTANT_SCOPE.md` s.5b.5 and the LLM-8 bar: "`get_world_summary` figures equal an
 //! independent recount from the same field arrays on 3 seeds").
 //!
-//! `world_summary.rs` is godot-free and pulled in by `#[path]` (the `tests/params_mapping.rs`
+//! `world_summary.rs` is godot-free and pulled in by `#[path]` (the `tests/params_it/param_catalogue.rs`
 //! pattern). The recount below restates the definitions with different code: an integer ceil for
 //! the rank, a metres-first sort, a reversed summation order, so a shared bug in one formula
 //! cannot hide in both.

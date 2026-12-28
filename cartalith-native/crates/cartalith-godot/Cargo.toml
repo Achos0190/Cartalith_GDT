@@ -54,8 +54,8 @@ cartalith-rng = { path = "../cartalith-rng" }
 # erosion/hydrology. Same `rayon = "1"` five sibling crates already declare, so
 # this adds no new dependency to the tree -- only to this crate's own graph.
 rayon = "1"
-# `SAVEFILE_COMPAT.md`/FI-01's save writer: `params.rs` builds the save's
-# `state` object and reads it back. Not a new dependency in the tree --
+# `SAVEFILE_COMPAT.md`/FI-01's save writer: the save's `state` object, which
+# `cartalith_engine::params` builds, is merged and read back here. Not a new dependency in the tree --
 # `cartalith-io` (already a dependency above) has declared the same version
 # since the reader was written; this only makes it a direct one, the same
 # precedent `cartalith-terrain`/`cartalith-spatial` set above.

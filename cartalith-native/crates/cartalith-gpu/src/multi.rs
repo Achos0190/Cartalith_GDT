@@ -1052,7 +1052,7 @@ static DEVICE_CACHE: RwLock<Option<(DeviceCacheKey, GpuDeviceSet)>> = RwLock::ne
 /// call, and `generate_terrain`'s own per-stage `device_is_unusable` guards
 /// (unchanged by this) are what keep the *current* generation from reading
 /// a half-finished GPU result off it in the meantime -- see
-/// `crates/cartalith-gpu/tests/multi_gpu.rs`'s
+/// `crates/cartalith-engine/tests/integrated_gpu_8192.rs`'s
 /// `a_full_8192_generation_on_the_integrated_gpu_completes_or_falls_back`
 /// for that path, which this reuses rather than duplicates.
 ///

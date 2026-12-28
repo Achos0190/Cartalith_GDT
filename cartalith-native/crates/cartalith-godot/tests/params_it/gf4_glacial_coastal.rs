@@ -59,7 +59,6 @@
 //! `GF4_GW` overrides the grid width, `GF4_SEEDS` the seeds (comma-separated).
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};

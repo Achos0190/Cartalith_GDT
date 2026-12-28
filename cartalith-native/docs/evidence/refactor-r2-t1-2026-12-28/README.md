@@ -1,0 +1,43 @@
+# R2 step T1 with T1-b: the parameter table goes to the engine (2026-12-28)
+
+Branch `r2-t1` from `6b98b6683`, worktree `C:/cw/t8`. No value moved. Three commits, each of which can be taken back alone, last first.
+
+| Commit | What | List |
+|---|---|---|
+| T1 | `git mv cartalith-godot/src/params.rs cartalith-engine/src/params.rs` (3026 lines; 17 times `cartalith_engine::` became `crate::`), the nine programs that included it, and what a test needs to stay green | [`t1.list`](t1.list) |
+| T1-b | `with_call_args` and `reference_grid_h` (29 lines with their comments) from `lib.rs` into it, now `pub` | [`t1b.list`](t1b.list) |
+| prose | comments and documents that named the old place; `layering.rs`'s empty allowance `GATE_HARNESS_TESTS` goes; `rr_gates.py names` reads `records/names.list`; `clippy_list.tsv` | [`prose.list`](prose.list) |
+
+`move_check commits <parent> <commit> --list <list>` is GREEN for each; every line of a list has its reason.
+
+## Proof, on the last of the three commits
+
+Through `tools/rr_gates.py`, against `refactor-rr-2026-12-28/records/`:
+
+| Gate | Result |
+|---|---|
+| `par`, `gold` | 7712 passed, 0 failed, 259 ignored, 61 programs: the record |
+| `names` | the record's 7845 names, 7971 with copies, 80 programs, and 259 ignored; one test renamed |
+| `coast` | the 90 digests |
+| `bench`, `switch`, `world` | the record |
+| `save`, `save-app` | the record |
+| `export`, `info`, `lod` | the record |
+| `layer`, `deny`, `android` | pass |
+| `lint` | 1049 findings, one fewer than the list and none new: `is_new_world_rule` was unused in a program that compiled the file for itself. List written anew. Clippy as configured ends with 0 |
+| `func`, `has` | the record |
+
+`shell/app.gd`, `engine_bridge.gd` and `world_workspace.gd` (comments only) parse.
+
+**The proof is awake.** `p.lake_balance = true` changed to `false` in the moved table:
+`move_check` is red (`edited ...params.rs::defaults 2 differences`, where the list allows one and names its text), and `rr_gates.py switch` is
+red (2 lines gone, 2 new, `WorldParams.lake_balance`). Restored.
+
+**The renamed test:** `path_includes_are_the_known_18` is `path_includes_are_the_known_ones`; its name held the count, which T1 changed to 13.
+
+## Not as the plan said
+
+- **Nine programs included the file, not twelve:** the test consolidation of the same day had joined some.
+- **`stage_graph.rs::the_tail_switch_is_read_once` went red**, which no document named: it reads every source file of the engine for `causal_tail`,
+  and the table names it as data. It now leaves out that one file, and fails if the file is not there. A stage that reads the switch still turns
+  it red (tried).
+- **`rules_question.rs` stays.** A comment in `layering.rs` promised that it would move with T1; it holds a `#[godot_api]` block. The comment is mended.

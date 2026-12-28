@@ -770,16 +770,23 @@ fn the_order_rules_hold() {
 }
 
 /// Protects the switch: `causal_tail` is declared, defaulted off and read in `lib.rs`'s [`DISPATCH`], and named nowhere else in this
-/// crate, so no stage and no driver can branch on the order it runs in. MUTATION: `if p.causal_tail {` in a stage; red.
+/// crate but in the parameter table (`params.rs`: the app's default, the row, the lists), which holds no stage, so no stage and
+/// no driver can branch on the order it runs in. MUTATION: `if p.causal_tail {` in a stage; red.
 #[test]
 fn the_tail_switch_is_read_once() {
     let mut found = Vec::new();
-    let mut dirs = vec![std::path::PathBuf::from(format!("{ROOT}/src"))];
+    let src = std::path::PathBuf::from(format!("{ROOT}/src"));
+    let table = src.join("params.rs");
+    assert!(table.is_file(), "the parameter table moved: name its new place here");
+    let mut dirs = vec![src];
     while let Some(d) = dirs.pop() {
         for e in std::fs::read_dir(d).expect("this crate's sources") {
             let path = e.expect("an entry").path();
             if path.is_dir() {
                 dirs.push(path);
+                continue;
+            }
+            if path == table {
                 continue;
             }
             let text = std::fs::read_to_string(&path).expect("a source file");

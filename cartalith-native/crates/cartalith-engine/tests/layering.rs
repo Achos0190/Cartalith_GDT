@@ -16,10 +16,8 @@
 //! `CRATE_GRAPH_TARGET.md` §4: where this and that document disagree, this is right):
 //! 1. every workspace crate is ranked (and the directory name is the package name);
 //! 2. a normal or build dependency on a workspace crate goes strictly down in rank;
-//! 3. a dev-dependency goes strictly down too, **except the two edges in [`ALLOWED_UPWARD_DEV`]**
-//!    (`cartalith-gpu` to `cartalith-engine` and `cartalith-civ`, the cycle step T9 removes). Each allowance must
-//!    still be needed: a stale one is a failure, so removing the cycle forces removing the allowance, which turns
-//!    the rule fully on;
+//! 3. a dev-dependency goes strictly down too (T9 removed the last two that did not, `cartalith-gpu` to
+//!    `cartalith-engine` and `cartalith-civ`);
 //! 4. `cartalith-jsmath`, `cartalith-noise` and `cartalith-rng` have no workspace dependency;
 //! 5. only `cartalith-godot` depends on the `godot` crate;
 //! 6. only `cartalith-gpu` depends on `wgpu`;
@@ -29,7 +27,7 @@
 //!
 //! **Rules pending**, reported by [`workspace_layering_holds`] and not enforced: **7** (only `cartalith-render`
 //! depends on the export codecs, from T3) and **8** (no test target `#[path]`-includes another target's source,
-//! from T2). Rule 8's present state is held by [`path_includes_are_the_known_18`], which pins today's 18 includes
+//! from T2). Rule 8's present state is held by [`path_includes_are_the_known_ones`], which pins today's 13 includes
 //! (`REFACTOR_PLAN.md` §4.4) so none is added and each is removed as its step lands.
 //!
 //! **The ratchet** ([`godot_free_lines_never_rise`]): Godot-free lines inside `cartalith-godot/src` may only fall
@@ -80,11 +78,6 @@ const RANKS: &[(&str, u8)] = &[
 
 /// The crates that depend on no workspace crate (rule 4): `CRATE_GRAPH_TARGET.md` §4 item 4.
 const LEAVES: &[&str] = &["cartalith-jsmath", "cartalith-noise", "cartalith-rng"];
-
-/// The two dev-dependency edges that point up today (`CRATE_GRAPH_TARGET.md` §1 item 1): `(crate, dependency,
-/// step that removes it)`. `cartalith-gpu`'s manifest calls the cycle deliberate; T9 moves its two tests and two
-/// examples to `cartalith-civ`. Each entry must still exist (see [`check`]).
-const ALLOWED_UPWARD_DEV: &[(&str, &str, &str)] = &[("cartalith-gpu", "cartalith-engine", "T9"), ("cartalith-gpu", "cartalith-civ", "T9")];
 
 /// The export codecs rule 7 reserves for `cartalith-render` (`CRATE_GRAPH_TARGET.md` §4 item 7; `image` stays in
 /// assets and vault). Reported, not enforced, until T3.
@@ -423,7 +416,6 @@ fn check(manifests: &[(String, String)]) -> Vec<String> {
 fn check_in(manifests: &[(String, String)], root: Option<&str>) -> Vec<String> {
     let root_deps = root.and_then(|t| parse_manifest(t).ok()).map(|m| m.deps).unwrap_or_default();
     let mut v = Vec::new();
-    let mut used_allowance = BTreeSet::new();
     for (dir, text) in manifests {
         let mut m = match parse_manifest(text) {
             Ok(m) => m,
@@ -453,12 +445,7 @@ fn check_in(manifests: &[(String, String)], root: Option<&str>) -> Vec<String> {
                                 v.push(format!("rule 2: {dir} (rank {my}) depends on {} (rank {theirs}), not strictly down", d.pkg))
                             }
                             Kind::Dev if !down => {
-                                if let Some(&(c, dep, step)) = ALLOWED_UPWARD_DEV.iter().find(|&&(c, dep, _)| c == dir && dep == d.pkg) {
-                                    used_allowance.insert((c, dep));
-                                    let _ = step;
-                                } else {
-                                    v.push(format!("rule 3: {dir} (rank {my}) dev-depends on {} (rank {theirs}), not strictly down", d.pkg))
-                                }
+                                v.push(format!("rule 3: {dir} (rank {my}) dev-depends on {} (rank {theirs}), not strictly down", d.pkg))
                             }
                             _ => {}
                         }
@@ -498,13 +485,6 @@ fn check_in(manifests: &[(String, String)], root: Option<&str>) -> Vec<String> {
                     todo.push(item.clone());
                 }
             }
-        }
-    }
-    // An allowance for an edge that no longer exists must be removed: that is what turns rule 3 fully on at T9.
-    let present: BTreeSet<&str> = manifests.iter().map(|(d, _)| d.as_str()).collect();
-    for &(c, dep, step) in ALLOWED_UPWARD_DEV {
-        if present.contains(c) && !used_allowance.contains(&(c, dep)) {
-            v.push(format!("rule 3: the allowance {c} dev-depends on {dep} ({step}) is stale: remove it from ALLOWED_UPWARD_DEV"));
         }
     }
     v
@@ -566,7 +546,7 @@ fn workspace_layering_holds() {
     let parsed: BTreeMap<&str, Manifest> = ms.iter().map(|(d, t)| (d.as_str(), parse_manifest(t).expect("parses"))).collect();
     let has = |c: &str, kind: Kind, pkg: &str| parsed[c].deps.iter().any(|d| d.kind == kind && d.pkg == pkg);
     assert!(has("cartalith-engine", Kind::Normal, "cartalith-terrain"));
-    assert!(has("cartalith-gpu", Kind::Dev, "cartalith-engine"), "the T9 cycle edge must be seen, or rule 3 reads nothing");
+    assert!(has("cartalith-civ", Kind::Dev, "cartalith-gpu"), "a dev edge must be seen, or rule 3 reads nothing");
     assert!(has("cartalith-gpu", Kind::Normal, "wgpu"));
     assert!(has("cartalith-godot", Kind::Normal, "godot"));
     // `[target.'cfg(windows)'.dependencies]` is read: windows-sys is declared there.
@@ -576,7 +556,7 @@ fn workspace_layering_holds() {
     let codec_users: BTreeSet<String> =
         parsed.iter().flat_map(|(c, m)| m.deps.iter().filter(|d| CODECS.contains(&d.pkg.as_str())).map(move |d| format!("{c}:{}", d.pkg))).collect();
     println!("PENDING rule 7 (T3): export codecs depended on outside cartalith-render: {codec_users:?}");
-    // Pending rule 8 is reported by `path_includes_are_the_known_18`.
+    // Pending rule 8 is reported by `path_includes_are_the_known_ones`.
 }
 
 // ---------------------------------------------------------------------------
@@ -653,19 +633,16 @@ fn an_inherited_workspace_rename_is_resolved_to_its_package() {
     assert!(down.is_empty(), "a rename to a lower rank must stay green: {down:?}");
 }
 
-/// Protects: rule 3. A new upward dev-dependency fails (not covered by the two T9 allowances), the same edge as
-/// the allowed one from another crate fails, and removing an allowed edge turns the stale-allowance check red.
+/// Protects: rule 3. A new upward dev-dependency fails, in a crate that has dev-dependencies and in one that has none,
+/// and so does the cycle T9 removed.
 #[test]
-fn an_upward_dev_edge_fails_and_a_stale_allowance_fails() {
+fn an_upward_dev_edge_fails() {
     let up = check_with("cartalith-terrain", |t| mutated(t, "[dev-dependencies]", "[dev-dependencies]\ncartalith-engine = { path = \"../cartalith-engine\" }"));
     assert!(has_msg(&up, &["rule 3", "cartalith-terrain", "cartalith-engine"]), "{up:?}");
     let other = check_with("cartalith-hydrology", |t| format!("{t}\n[dev-dependencies]\ncartalith-civ = {{ path = \"../cartalith-civ\" }}\n"));
-    assert!(has_msg(&other, &["rule 3", "cartalith-hydrology"]), "an allowance for gpu must not cover hydrology: {other:?}");
-    // Remove gpu's dev edge on civ (a line of its `[dev-dependencies]`, written as the T9 step would): the allowance goes stale.
-    let gpu = read_manifests().into_iter().find(|(d, _)| d == "cartalith-gpu").expect("gpu").1;
-    let civ_line = gpu.lines().find(|l| l.trim_start().starts_with("cartalith-civ")).expect("gpu names civ in its dev-dependencies").to_string();
-    let stale = check_with("cartalith-gpu", |t| mutated(t, &civ_line, ""));
-    assert!(has_msg(&stale, &["rule 3", "stale", "cartalith-civ"]), "{stale:?}");
+    assert!(has_msg(&other, &["rule 3", "cartalith-hydrology"]), "{other:?}");
+    let cycle = check_with("cartalith-gpu", |t| mutated(t, "[dev-dependencies]", "[dev-dependencies]\ncartalith-civ = { path = \"../cartalith-civ\" }"));
+    assert!(has_msg(&cycle, &["rule 3", "cartalith-gpu", "cartalith-civ"]), "{cycle:?}");
 }
 
 /// Protects: rule 4 (a leaf gaining any workspace dependency, here the same-rank `cartalith-rng`, so rule 2 also
@@ -728,21 +705,16 @@ fn the_reader_refuses_what_it_cannot_classify() {
 // Rule 8 (pending): the `#[path]` includes test targets make of another file's source
 // ---------------------------------------------------------------------------
 
-/// The 18 `#[path = ".../src/..."]` includes the test targets make today, as `(including file, included file)`
+/// The 13 `#[path = ".../src/..."]` includes the test targets make today, as `(including file, included file)`
 /// relative to `crates/` (`REFACTOR_PLAN.md` §4.4; `grep -rn '#\[path *= *"[^"]*src/' crates/*/tests`). **This list
-/// may only shrink**: T1 removes the five `params.rs` ones, T3-a and T5 the rest as the modules move (26 until 2026-12-28,
-/// when `ki_frames`, `mrb_belts`, `volcano_appearance` and the two
-/// `mountain_relief` files became modules). Each entry
+/// may only shrink**: T3-a, T3-b, T4 and T5 remove the rest as the modules move (26 until 2026-12-28, when five test files
+/// became modules of the shared programs; 18 until T1 took the five of `params.rs`). Each entry
 /// must still exist, so the test is red when a step removes an include without removing its line here, and
 /// red when an include is added.
 ///
-/// The three forms the includes take are `../src/` and `../../src/` (the including crate's own source) and
-/// `../../cartalith-godot/src/` / `../../../cartalith-godot/src/` (cross-crate, from `cartalith-civ`). The one
-/// own-crate include that stays is `cartalith-gpu`'s `timing_harness` (its `src/` file, not another crate's).
+/// Every include left is of the including crate's own source, as `../src/` or `../../src/`; the cross-crate ones, from
+/// `cartalith-civ`, went with `params.rs` (T1), and the scan still reads that form. The one that stays is `cartalith-gpu`'s `timing_harness` (its `src/` file, not another crate's).
 const KNOWN_PATH_INCLUDES: &[(&str, &str)] = &[
-    ("cartalith-civ/tests/civ_it/main.rs", "cartalith-godot/src/params.rs"),
-    ("cartalith-godot/tests/coast_detail.rs", "cartalith-godot/src/params.rs"),
-    ("cartalith-godot/tests/params_it/main.rs", "cartalith-godot/src/params.rs"),
     ("cartalith-godot/tests/params_it/main.rs", "cartalith-godot/src/param_catalogue.rs"),
     ("cartalith-godot/tests/params_it/main.rs", "cartalith-godot/src/knowledge_service.rs"),
     ("cartalith-godot/tests/params_it/main.rs", "cartalith-godot/src/world_summary.rs"),
@@ -750,31 +722,12 @@ const KNOWN_PATH_INCLUDES: &[(&str, &str)] = &[
     ("cartalith-godot/tests/params_it/main.rs", "cartalith-godot/src/geology_save.rs"),
     ("cartalith-godot/tests/params_it/main.rs", "cartalith-godot/src/river_straight.rs"),
     ("cartalith-godot/tests/params_it/main.rs", "cartalith-godot/src/river_realism.rs"),
-    ("cartalith-godot/tests/params_mapping.rs", "cartalith-godot/src/params.rs"),
     ("cartalith-godot/tests/render_it/main.rs", "cartalith-godot/src/render.rs"),
     ("cartalith-godot/tests/render_it/main.rs", "cartalith-godot/src/pack.rs"),
     ("cartalith-godot/tests/render_it/main.rs", "cartalith-godot/src/export_stream.rs"),
     ("cartalith-godot/tests/render_it/main.rs", "cartalith-godot/src/export_options.rs"),
-    ("cartalith-godot/tests/render_it/main.rs", "cartalith-godot/src/params.rs"),
     ("cartalith-godot/tests/render_it/main.rs", "cartalith-godot/src/paint_bridge.rs"),
     ("cartalith-gpu/tests/multi_gpu.rs", "cartalith-gpu/src/timing_harness.rs"),
-];
-
-/// The gate-harness test files of `REFACTOR_PLAN.md` R2-0 (G0-a, G0-d), which land in another lane after this
-/// one and may `#[path]`-include `cartalith-godot`'s own `src/` files (the switch dump includes `params.rs`). G0-b's
-/// GT-world harness is not here: `cartalith-godot` is cdylib-only, so it landed as the `#[cfg(test)]` module
-/// `src/world_digest.rs` and includes nothing (its lines are pinned in [`GODOT_FREE_CEILING`] instead).
-/// Their includes are allowed, reported, and counted separately; T1 and the T5 steps rewrite them with the others,
-/// and this list is deleted with them. **Why an allowance and not a pin:** this test cannot know which source
-/// files three yet-unwritten tests will include, and a red test at the merge of those lanes would be a defect of
-/// the order the lanes land in, not of the tree.
-///
-/// `cartalith-civ/tests/no_platform_maths.rs` joined on 2026-12-24: the guard of "one seed, one world on every device" (Ruling LE) makes its world
-/// at the app's own settings (`params.rs`), as the switch dump does, and must be a program of its own. T1 moves `params.rs` and removes the include.
-const GATE_HARNESS_TESTS: &[&str] = &[
-    "cartalith-godot/tests/switch_dump.rs",
-    "cartalith-godot/tests/resave_gate.rs",
-    "cartalith-civ/tests/no_platform_maths.rs",
 ];
 
 /// `path` with `.` and `..` resolved lexically (the files exist, but a canonical path would add `\\?\` on Windows).
@@ -866,7 +819,7 @@ fn include_diff(seen: &BTreeSet<(String, String)>, known: &BTreeSet<(String, Str
 
 /// Protects: rule 8's reader (verifier finding, 2026-12-21). An include on the same line as another attribute,
 /// two on one line, and one with spacing variants are each found; a comment that names the attribute, a trailing
-/// comment and a value without `src/` are not. A same-line include added to a real-shaped test file is a 19th the
+/// comment and a value without `src/` are not. A same-line include added to a real-shaped test file is a 14th the
 /// pin rejects, through [`includes_in`]'s own path (not just the set arithmetic).
 #[test]
 fn a_same_line_path_include_is_seen_and_a_comment_is_not() {
@@ -874,7 +827,7 @@ fn a_same_line_path_include_is_seen_and_a_comment_is_not() {
     assert_eq!(path_attrs_in("#[path=\"../src/a.rs\"] mod a; #[ path = \"../../src/b.rs\" ] mod b;"), vec!["../src/a.rs", "../../src/b.rs"]);
     assert_eq!(path_attrs_in("    #[path = \"../../../cartalith-godot/src/params.rs\"]\nmod params;"), vec!["../../../cartalith-godot/src/params.rs"]);
     assert!(path_attrs_in("//! names #[path = \"../src/lib.rs\"] in prose\nlet x = 1; // #[path = \"../src/lib.rs\"]\n#[path = \"helpers/mod.rs\"] mod h;").is_empty());
-    // End to end: the 18 plus one same-line include is a 19th.
+    // End to end: the 13 plus one same-line include is a 14th.
     let crates = workspace_root().join("crates");
     let file = crates.join("cartalith-godot/tests/params_mapping.rs");
     let known: BTreeSet<(String, String)> = KNOWN_PATH_INCLUDES.iter().map(|&(a, b)| (a.to_string(), b.to_string())).collect();
@@ -884,24 +837,22 @@ fn a_same_line_path_include_is_seen_and_a_comment_is_not() {
     assert_eq!((added, stale.len()), (vec![("cartalith-godot/tests/params_mapping.rs".to_string(), "cartalith-godot/src/lib.rs".to_string())], 0));
 }
 
-/// Protects: rule 8's pending state. The test targets include exactly the 18 known source files in all three
-/// forms (and cross-crate), none new and none stale; every included file exists; the count is printed as the
-/// number the steps lower. Includes from the R2-0 gate-harness tests ([`GATE_HARNESS_TESTS`]) are allowed and listed.
+/// Protects: rule 8's pending state. The test targets include exactly the 13 known source files, in every form
+/// (cross-crate too), none new and none stale; every included file exists; the count is printed as the
+/// number the steps lower.
 #[test]
-fn path_includes_are_the_known_18() {
-    let found = scan_path_includes();
-    let (harness, rest): (Vec<_>, Vec<_>) = found.into_iter().partition(|(f, _)| GATE_HARNESS_TESTS.contains(&f.as_str()));
+fn path_includes_are_the_known_ones() {
     let known: BTreeSet<(String, String)> = KNOWN_PATH_INCLUDES.iter().map(|&(a, b)| (a.to_string(), b.to_string())).collect();
-    let seen: BTreeSet<(String, String)> = rest.iter().cloned().collect();
-    assert_eq!(known.len(), 18, "KNOWN_PATH_INCLUDES must list the 18 of REFACTOR_PLAN.md §4.4 until a step removes some");
+    let seen: BTreeSet<(String, String)> = scan_path_includes().into_iter().collect();
+    assert_eq!(known.len(), 13, "KNOWN_PATH_INCLUDES must list the 13 of REFACTOR_PLAN.md §4.4 until a step removes some");
     let (added, stale) = include_diff(&seen, &known);
     assert!(added.is_empty(), "new `#[path]` includes of another target's source (rule 8; none may be added): {added:?}");
     assert!(stale.is_empty(), "includes listed in KNOWN_PATH_INCLUDES that no longer exist: delete these lines (the list only shrinks): {stale:?}");
-    for (_, target) in seen.iter().cloned().chain(harness.iter().cloned()) {
-        assert!(workspace_root().join("crates").join(&target).is_file(), "an include names {target}, which is not a file");
+    for (_, target) in &seen {
+        assert!(workspace_root().join("crates").join(target).is_file(), "an include names {target}, which is not a file");
     }
     let cross = seen.iter().filter(|(f, t)| f.split('/').next() != t.split('/').next()).count();
-    println!("PENDING rule 8 (T2): {} `#[path]` includes in {} test files ({cross} cross-crate); gate-harness includes allowed: {}", seen.len(), seen.iter().map(|(f, _)| f).collect::<BTreeSet<_>>().len(), harness.len());
+    println!("PENDING rule 8 (T2): {} `#[path]` includes in {} test files ({cross} cross-crate)", seen.len(), seen.iter().map(|(f, _)| f).collect::<BTreeSet<_>>().len());
 }
 
 // ---------------------------------------------------------------------------
@@ -1114,7 +1065,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +54: R1.5 C-12 and C-13: the towns' rule at craters (`barred_sites`, `hamlet_ground` and their calls, 33), the volcano table the screen draws with as a
     // function a test can call (`WorldSource`, 14), its two test modules (4), and the currents and tides over a settled sea floor (`WorldState::sea_floor_settled`, 3).
     // + 2: R1.5 test holes (2026-12-27), the `mod seam_wiring_civ_tests` lines.
-    ("lib.rs", 8851),
+    // 8851 - 51: R2 T1 and T1-b, `mod params`, `with_call_args` and `reference_grid_h` to the engine.
+    ("lib.rs", 8800),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1153,15 +1105,6 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +1: R1.5 C-7's.
     // +4: R1.5, the volcano and sea switch-on (2026-12-27): the four switches.
     ("param_catalogue.rs", 448),
-    // Raised from 2867 by R1.5: the load rule of its fixes (`R15_FIXES`, `settle_fixes`; `REFACTOR_PLAN.md` D-2).
-    // +32: R1.5 SW-1, the three switches' defaults, rows and lists.
-    // +15: R1.5 LC-32 and OG-11 switched on, the two switches' defaults, rows and lists.
-    // +25: R1.5 SW-2, its four switches' defaults, rows and lists.
-    // +8: R1.5 C-4's switch-on, its default, row and lists.
-    // +9: R1.5 C-7's, the same.
-    // 2988 + 10: R1.5 one seed, `DEVICE_CHOICE`: the GPU choice goes with the rules a new world restarts from.
-    // +28: R1.5, the volcano and sea switch-on (2026-12-27): the four switches' defaults, rows and lists.
-    ("params.rs", 3026),
     ("peak_refit_harness.rs", 1089),
     ("poi_bridge.rs", 436),
     // R1.5 shell-small (Ruling LC item 43): the empty namespace struct of a new bridge file; the total stays under its ceiling.
@@ -1234,8 +1177,7 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // Test-only: C-8's wiring, the keep rule and the guard against a second rock.
     // 167 + 1: P-2 (2026-12-28), test-only: the row for the gates' copy of the screen's grid raster (`gate_world.rs`).
     ("rock_column_tests.rs", 168),
-    // R1.5, the tick boxes of the newer rules before Generate (owner, 2026-12-24). Here because it reads `params.rs`, still this crate's; it moves with
-    // it (T1).
+    // R1.5, the tick boxes of the newer rules before Generate (owner, 2026-12-24). Here because it holds a `#[godot_api]` block; T1 left it.
     // 324 + 3: the rules in doubt, for the card (its check, 2026-12-24).
     ("rules_question.rs", 327),
     // + 72: R1.5 C-8 (as `lib.rs`): the panel and the layers read the civilisation's rock, the wildlife cache hashes it, and their tests.

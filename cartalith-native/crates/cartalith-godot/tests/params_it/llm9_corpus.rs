@@ -48,11 +48,10 @@
 //! or renamed fails `the_corpus_only_grows`; a new row is added to the JSON and, in the same change,
 //! to this list. The file must keep at least 20 general and at least 10 parameter-shaped rows.
 //!
-//! Godot-free: `params.rs` and `param_catalogue.rs` are included by path (the
+//! Godot-free: `param_catalogue.rs` is included by path (the
 //! `tests/params_it/param_catalogue.rs` pattern), so this runs under a plain `cargo test`.
 #![allow(dead_code)]
 
-// Ruling KH: `params` is compiled once, in this binary's main.rs, from src/params.rs.
 use crate::params;
 // Ruling KH: `param_catalogue` is compiled once, in this binary's main.rs, from src/param_catalogue.rs.
 use crate::param_catalogue;

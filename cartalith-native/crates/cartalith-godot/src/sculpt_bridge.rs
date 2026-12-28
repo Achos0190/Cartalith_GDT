@@ -4,7 +4,7 @@
 //! "GDExtension binding — in progress" row).
 //!
 //! Deliberately **free of any `godot` dependency**, the same isolation
-//! `params.rs`'s own doc comment argues for: `lib.rs` owns the thin
+//! the engine's `params.rs` argues for in its own doc comment: `lib.rs` owns the thin
 //! `Variant`<->`f64`/`String` conversion and the `#[func]` surface; this
 //! module owns the actual state machine — current tool selection, the
 //! draft stack, and the water hooks — with its own `#[cfg(test)]` suite
@@ -84,7 +84,7 @@ pub const SCULPT_TILE_SIZE: usize = 64;
 /// What writing one control value did — the same three-way shape
 /// `params::Outcome` uses for generation parameters, kept as its own type
 /// rather than reused so this module stays importable on its own (see the
-/// module doc's isolation note) without pulling `params.rs` in too.
+/// module doc's isolation note) without pulling the parameter table in too.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outcome {
     /// Stored exactly as given.

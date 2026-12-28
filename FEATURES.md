@@ -270,7 +270,7 @@ notes, is `archive/PORT_ONLY_FEATURES.md`.
 | Journey planner reads claimed land as claimed | Improved | `cartalith-civ/src/journey.rs::jp_claimed_at` (`> 0`) |
 | Physical crater model | New | `params.rs` rows `crater.physical_model`, `crater.surface_age_myr`; `cartalith_terrain::crater_degradation_tau` |
 | Depression-filled flow routing | Improved | `cartalith-hydrology/src/lib.rs::build_routing_surface`; `integrate_drainage` row in `params.rs` |
-| Erosion passes as generation parameters | Improved | `cartalith-godot/src/params.rs` (`passes.*`) |
+| Erosion passes as generation parameters | Improved | `cartalith-engine/src/params.rs` (`passes.*`) |
 | GPU compute across generation | New | `cartalith-gpu/src/lib.rs`; dispatched from `cartalith-engine::generate_terrain` |
 | Pipeline-wide multithreading | Improved | `par_iter` throughout `cartalith-climate`, `-civ`, `-erosion`, `-engine`, `-terrain`, `-hydrology` |
 | Lower generation memory peak | Improved | `cartalith-godot/src/lib.rs::release_world`; `RESOURCE_BLOCK` in `cartalith-civ` |
@@ -365,7 +365,7 @@ Opened in the worktree at `origin/main` `0ccfd3a7`, 2026-11-23. Paths are relati
   `PopoutHost.supported()`, the `is_touch()` gates), `_window` with `_build_view3d_rows`, and `_help`.
   `phone_menu.gd` header (MENU repeats the desktop menus row for row). `dcc_shell.gd` `DOMAINS`, `RAIL_NODES`,
   `PHONE_TABS`. `command_index.gd` `EXTRAS`.
-- **Switch defaults.** `crates/cartalith-godot/src/params.rs` `defaults()` (every `p.* = true` line, plus
+- **Switch defaults.** `crates/cartalith-engine/src/params.rs` `defaults()` (every `p.* = true` line, plus
   `geology_processes`, `relief_model`, `geology_karst` and `geology_carve` false); `params.rs` `LOADS_WHEN_ABSENT`
   (`urban_parallel_streets` false). `crates/cartalith-engine/src/lib.rs` `WorldParams::defaults` (pass booleans false,
   `urban_parallel_streets: false`). `godot-project/shell/engine_bridge.gd` `default_gpu_on()` (returns false).

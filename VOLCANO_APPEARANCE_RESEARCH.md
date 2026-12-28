@@ -324,7 +324,7 @@ otherwise.
 - `cartalith_engine::VolcanismParams`:
   - `count`, `age` (one **world-wide** 0-1 slider);
   - `provinces`, `exclude_transform`;
-  - `edifice_model` (on in the app via `cartalith_godot::params::defaults`,
+  - `edifice_model` (on in the app via `cartalith_engine::params::defaults`,
     off in `WorldParams::defaults`, `DECISIONS.md` §7l-ii);
   - `fill_edifice_pits` (Ruling CO).
 - Parity defaults: `count: 20, age: 0.40`.

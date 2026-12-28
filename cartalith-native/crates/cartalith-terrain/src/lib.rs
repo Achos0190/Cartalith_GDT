@@ -544,7 +544,7 @@ pub fn crust_base(cval: f64, ocean_depth: f64) -> f64 {
 /// Returns one plate index per cell (row-major, `y*gw+x`).
 ///
 /// `u16`, not `usize`: `tect.plates` is capped at 40 by its own `ParamSpec`
-/// (`cartalith-godot`'s `params.rs`, clamped on every set) and the
+/// (`cartalith-engine`'s `params.rs`, clamped on every set) and the
 /// World-Structure override clamps to `4..=40` as well, so eight bytes a cell
 /// held a number below 41. 2 B/cell instead of 8 is 15.36 MiB off a
 /// 2 048 × 1 311 world's peak *and* its resident set
@@ -1394,7 +1394,7 @@ fn add_rounded(field: &mut [f32], i: usize, delta: f64) {
 /// **Gated, and the two boundaries default differently.**
 /// `cartalith_engine::WorldParams::defaults()` keeps `edifice_model: false` —
 /// every golden pins the reference's single-cone profile, so the engine
-/// crate's own default cannot move it. `cartalith_godot::params::defaults()`
+/// crate's own default cannot move it. `cartalith_engine::params::defaults()`
 /// — what the shipping app actually generates with — sets it `true`.
 /// It moves the height field, so lithology, biomes, carrying capacity,
 /// settlements, roads and sea routes move with it — the same blast radius

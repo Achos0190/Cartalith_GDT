@@ -711,12 +711,12 @@ would be a bug; a multiplier is what keeps them distinct.
 Three questions were put to the owner on 2026-09-02 and **all three were
 answered yes**. They are recorded together because they landed together, and
 implemented so that **any one is revertible without the others** — the volcano
-flags are two independent lines in `cartalith_godot::params::defaults`, the
+flags are two independent lines in `cartalith_engine::params::defaults`, the
 diffusivity coupling is one parameter on `crater_degradation_tau`, and the
 `impact_field` damping is one multiplier in `stamp_one_crater`.
 
 The pattern §7l established carries all three: **`WorldParams::defaults` keeps
-the reference's behaviour** and `cartalith_godot::params::defaults` — the app
+the reference's behaviour** and `cartalith_engine::params::defaults` — the app
 boundary every `WorldGen` routes through — turns divergence on. That is what
 lets ~28 golden suites, sixteen of them in `cartalith-civ`, keep meaning "what
 the reference does" while the shipped generator diverges.
@@ -894,7 +894,7 @@ reference to diff against doesn't exist in this repository at all.
 opt-in toggle the user must find.** `WorldParams::integrate_drainage` is
 `false` in `cartalith_engine::WorldParams::defaults()` — the parity baseline
 roughly thirty golden suites are captured against, all from v2.10/v2.11,
-none of which have any fill — and `true` in `cartalith_godot::params`'s own
+none of which have any fill — and `true` in `cartalith_engine::params`'s own
 default-building function, which is what every world the shipped app
 actually generates uses. A save file that doesn't carry the key (every
 archive written before this flag existed, and every reference-app export)

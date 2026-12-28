@@ -18,7 +18,6 @@
 //! `BR_WORLDS=246371,483920,912345` (default all three) picks the worlds; an unknown name panics.
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_engine::{WorldParams, WorldState, generate_terrain};

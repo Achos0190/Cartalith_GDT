@@ -1554,9 +1554,9 @@ impl WorldGen {
 /// read from a project saved between 382945a and the `CivParams` fold-in to
 /// this same range, so a hand-edited or otherwise out-of-range old value
 /// cannot reach `self.params` unclamped through that path either. Duplicated
-/// as a literal pair in `params.rs`'s `civ.garrison_exposure_scale`
+/// as a literal pair in the engine's `params.rs`'s `civ.garrison_exposure_scale`
 /// `ParamSpec` row rather than imported -- see that row's own comment for why
-/// (`params.rs` is deliberately `godot`-free).
+/// (that table is the engine's, which cannot see this crate).
 pub(crate) const GARRISON_EXPOSURE_SCALE_MIN: f64 = 0.0;
 // Upper bound is this port's own judgement, not a reference figure; see the doc above (`MILITARY_MANPOWER_SCOPE.md` §5.6).
 pub(crate) const GARRISON_EXPOSURE_SCALE_MAX: f64 = 5.0;

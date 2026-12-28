@@ -133,7 +133,7 @@ than scheduled twice.
 Authorised by the owner 2026-08-23 after five register rows (FI-01, DM-04,
 JP-06, JP-08, MEA-07) had queued up behind it. The format decisions and the one
 disclosed limitation (`state.erosion`) are recorded in
-`crates/cartalith-godot/src/params.rs`.
+`crates/cartalith-engine/src/params.rs`.
 
 **Reference Map Reconstruction Mode** — load an existing map image as an
 adjustable-opacity reference and sculpt a heightmap over it, with land and river

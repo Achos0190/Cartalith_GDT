@@ -133,13 +133,15 @@ def checked(gate, out, rec):
 
 
 def names(out, rec):
-    """Exact test names and ignored names against the record (renames: `move_check tests` with the step's list)."""
+    """Exact test names and ignored names against the record; `names.list` beside it holds the moves and renames of the steps since."""
     for kind, extra in (("names", []), ("ignored", ["--ignored"])):
         log = out / f"{kind}.log"
         if sh(["cargo", "test", "--workspace", "--no-fail-fast", "--", "--list", *extra], log):
             return f"cargo test --list ended red, {log}"
         (out / f"{kind}.txt").write_text("\n".join(names_lines(text_of(log))) + "\n", encoding="utf-8", newline="\n")
     args = [rec / "names.txt", out / "names.txt", rec / "ignored.txt", out / "ignored.txt"]
+    if (rec / "names.list").is_file():
+        args += ["--list", rec / "names.list"]
     log = out / "names_compare.log"
     rc = sh(["cargo", "run", "-q", "--", "tests", *[str(a) for a in args]], log, cwd=TOOLS / "move_check")
     return f"move_check tests is red, {log}" if rc else None

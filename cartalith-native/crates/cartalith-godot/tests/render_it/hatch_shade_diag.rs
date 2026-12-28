@@ -8,7 +8,6 @@
 //! `HATCH_OUT=<dir>` also writes the ROI as raw RGB (`roi_<tag>.rgb`, 160x120).
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 /// The renderer under test, compiled into this file by `#[path]` because `cartalith-godot` is a cdylib.
 // Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.

@@ -41,7 +41,7 @@ Workspace dependencies only (external crates left out, except where a rule names
    which reach `cartalith-gpu` through normal edges. Its `Cargo.toml` calls it deliberate. The users are two
    integration tests (`tests/affordance.rs`, `tests/multi_gpu.rs`) and two examples
    (`examples/affordance_gpu_compare.rs`, `examples/flow_downstream_settlements.rs`); the crate's library code
-   names neither crate.
+   names neither crate. **Gone since T9 (2026-12-28).**
 2. **`cartalith-godot` is the only home for product logic that needs both engine and civ:** the civilisation
    driver, render and export, the save documents, the parameter table. About 56 000 Godot-free lines
    (`census_godot_small.md`).
@@ -83,7 +83,7 @@ orchestrates; it does not compute" stays true after T8 in a stronger form: the d
 |---|---|---|---|
 | X1 | `d8_table`, `bil_c`, `box_h`, `box_v` become one public definition each | erosion, hydrology, climate, `cartalith-godot/src/render.rs` | `cartalith-terrain` |
 | T1 | `params.rs` | `cartalith-godot/src/` | `cartalith-engine/src/params.rs` |
-| T9 | `tests/affordance.rs`, `tests/multi_gpu.rs`, `examples/affordance_gpu_compare.rs`, `examples/flow_downstream_settlements.rs` | `cartalith-gpu` | `cartalith-civ` (which gains a dev edge to gpu: downward, no cycle) |
+| T9 (in) | `tests/affordance.rs`, `examples/affordance_gpu_compare.rs`, `examples/flow_downstream_settlements.rs`; of `tests/multi_gpu.rs` the one test that generates a world | `cartalith-gpu` | `cartalith-civ` (which gains a dev edge to gpu: downward, no cycle); the one test to `cartalith-engine/tests/integrated_gpu_8192.rs` |
 | T9 | the layering test of §4 | new | one integration test in `cartalith-engine/tests/` (it only reads `Cargo.toml` files) |
 | T7 | `jp_*`, water bodies, roads, sites, names | `cartalith-civ/src/lib.rs` | modules of `cartalith-civ`, re-exported from `lib.rs` |
 | T2 | first `render::water_bodies_floored_balanced` with `LakeBalanceInputs`, `apply_forced_lakes`, `keep_maar_lakes`, `playa_mask` (the driver calls them through `sea_live_bridge::water_bodies_at`, so they must sit below the renderer); then `compute_civilisation`, `CivData`, `KeptCiv`, `coarse_ocean_wind_fields`, `civ_roster_bridge` (it names no Godot type), the driver's free helper functions, `SettlementExplanation`; the harnesses `device_stage_bench`, `fh_r2_baseline`, `g1_baseline` and the censuses | `cartalith-godot/src/` | `cartalith-civ` (`pipeline` module; ignored tests) |

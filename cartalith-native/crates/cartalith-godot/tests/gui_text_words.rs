@@ -182,7 +182,7 @@ fn no_rust_text_for_the_screen_holds_a_developer_word() {
     let mut bad = Vec::new();
     for (name, src, from, to) in [
         ("sample_bridge.rs", include_str!("../src/sample_bridge.rs"), "pub const LAYER_GROUPS", "\n];"),
-        ("params.rs", include_str!("../src/params.rs"), "pub const PARAMS", "\n];"),
+        ("params.rs", include_str!("../../cartalith-engine/src/params.rs"), "pub const PARAMS", "\n];"),
         ("bake.rs", include_str!("../../cartalith-engine/src/bake.rs"), "pub fn check(", "\n    }"),
         ("param_catalogue.rs", include_str!("../src/param_catalogue.rs"), "\nuse ", "Catalogue { rows"),
         ("erode_bridge.rs, the age", include_str!("../src/erode_bridge.rs"), "const GEO_CLOCK_INERT_REASON", ";"),

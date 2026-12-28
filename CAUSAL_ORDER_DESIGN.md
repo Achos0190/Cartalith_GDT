@@ -22,7 +22,7 @@ generation was run, so **every effect on a world in this document is a predictio
 memory and must be checked before it is pinned in code.
 
 **The rule that never moves.** JS goldens do not move. Every change here is a hidden `DECISIONS.md` §7p switch:
-off in `WorldParams::defaults`, on in `cartalith_godot::params::defaults`, off when absent on load. The old
+off in `WorldParams::defaults`, on in `cartalith_engine::params::defaults`, off when absent on load. The old
 order stays alive behind the switches, so a saved world's parameters still reproduce that world.
 *(2026-12-22: Ruling LE keeps the goldens fixed only until `REFACTOR_PLAN.md` RR-4; RR-5 removes the old order. And an R1.5 fix
 switch is on, not off, when absent from a save: Ruling LC item 12.)*
@@ -720,7 +720,7 @@ named stages**; none re-shapes the big function.
 
 **Rules for every step.** One commit per verified step, explicit paths only. A switch is added **off
 everywhere** first, with proof that every digest is unchanged; it is turned on in
-`cartalith_godot::params::defaults` in a **separate** commit that carries the evidence, the `RE-BASELINED`
+`cartalith_engine::params::defaults` in a **separate** commit that carries the evidence, the `RE-BASELINED`
 comments and one `DECISIONS.md` §7p line. Parity digests and JS goldens must not move at any commit. Each new
 test is shown to fail on a mutant that removes the change, re-run in isolation. Every brief carries Ruling BK
 (annotation), the ponytail rule and the `MISTAKES.md` rows for changing generated output, quoting timings and

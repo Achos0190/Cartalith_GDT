@@ -7,7 +7,7 @@ class_name WorldWorkspace
 ## Every stage row reads and writes through `bridge.param_keys()` /
 ## `param_info()` / `param_get()` / `param_set()` -- the same live table
 ## `main.gd`'s old Generate menu built its per-stage dialogs from
-## (`cartalith-godot/src/params.rs`, 99 parameters in 9 groups --
+## (`cartalith-engine/src/params.rs`, 99 parameters in 9 groups --
 ## `grep -c "ParamSpec { key:"`, 2026-09-24; this line has read 58, 81 and 85
 ## before, so re-count rather than cite it).
 ## No range, step, label or default is copied into this file; only which stage
@@ -1765,7 +1765,7 @@ func _erosion_pass_note() -> String:
 ## the sliders told and the op ignored. It has to be transcribed. `ErodeOpts`
 ## is a separate struct from `WorldParams` -- droplet erosion is an op over
 ## the finished field, not a generation stage -- so none of these five keys is
-## a row in `cartalith-godot/src/params.rs`' `PARAMS` table, and the engine
+## a row in `cartalith-engine/src/params.rs`' `PARAMS` table, and the engine
 ## exposes no getter for the struct either. `_erode_defaults()` still asks
 ## `param_default(key)` first, so the day a key does become a table row the
 ## engine wins without this table moving; today it answers `null` for all

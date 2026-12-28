@@ -207,6 +207,7 @@ version = "0.1.0"
 dependencies = [
  "cartalith-engine",
  "cartalith-erosion",
+ "cartalith-gpu",
  "cartalith-hydrology",
  "cartalith-jsmath",
  "cartalith-noise",
@@ -306,9 +307,7 @@ name = "cartalith-gpu"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
- "cartalith-civ",
  "cartalith-climate",
- "cartalith-engine",
  "cartalith-hydrology",
  "cartalith-jsmath",
  "cartalith-noise",

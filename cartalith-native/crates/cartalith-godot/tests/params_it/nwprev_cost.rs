@@ -38,7 +38,6 @@
 //!   context rows -- the CPU preview against the GPU world, and the CPU world against the
 //!   GPU world (`DECISIONS.md` §7c: different noise, a different world for the same seed).
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_engine::preview::{is_land, land_mask, preview_height};
@@ -72,7 +71,7 @@ fn target_w() -> usize {
 /// seed the owner's own glass report quoted (51127).
 const SEEDS: [i32; 5] = [1, 42, 1234, 51127, 987_654];
 
-/// `reference_grid_h` in `cartalith-godot/src/lib.rs`: 2:1 for a world, 0.64 for a region.
+/// `cartalith_engine::params::reference_grid_h`: 2:1 for a world, 0.64 for a region.
 fn grid_h(gw: usize, world: bool) -> usize {
     let k = if world { 0.5 } else { 0.64 };
     ((gw as f64 * k).round() as usize).max(4)
