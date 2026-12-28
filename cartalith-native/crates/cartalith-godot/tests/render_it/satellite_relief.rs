@@ -187,7 +187,7 @@ fn the_satellite_look_sets_its_terms() {
     }
     // Ruling CU's land tone pass, as literals.
     assert_eq!(a.land_relief_contrast, 0.3);
-    assert_eq!(a.land_tone_contrast, 0.5);
+    assert_eq!(a.land_tone_contrast, 0.25, "halved by Ruling LC item 65");
     assert_eq!(a.bio_blend, 1.0);
     assert_eq!(a.biome_sat, 0.30);
     assert_eq!(a.relief_chroma, 0.5);
@@ -207,6 +207,23 @@ fn the_satellite_look_sets_its_terms() {
     // look must not switch it off.
     assert_eq!(a.zoom_detail_km, TerrainAppearance::default().zoom_detail_km);
     assert!(a.zoom_detail_km > 0.0);
+}
+
+/// Protects: the softer relief the owner chose (Ruling LC item 65, 2026-12-27, "D: softest") is what the app's two looks
+/// draw with, as literals; and that the looks nobody was shown (Quality tier, Antique Parchment) and the reference path keep
+/// the earlier relief. MUTATION: any of the four values put back turns the first check red; the three relief values moved
+/// into `default()` turn the second red.
+#[test]
+fn the_softer_relief_is_in_the_two_looks_the_owner_chose_it_for() {
+    let of = |a: &TerrainAppearance| (a.tile_meso_match, a.zoom_detail_hold, a.exag, a.land_tone_contrast);
+    for tier in [render::QualityTier::Performance, render::QualityTier::Quality] {
+        let look = |name: &str| of(&TerrainAppearance::for_tier(tier).with_look(name));
+        assert_eq!(look(render::LOOK_VIBRANT), (1.0, 2.0, 2.4, 0.0));
+        assert_eq!(look(render::LOOK_SATELLITE), (1.0, 2.0, 2.4, 0.25));
+        assert_eq!(look(render::LOOK_ANTIQUE), (0.0, 0.0, 3.4, 0.0));
+        assert_eq!(look(render::LOOK_TIER), (0.0, 0.0, 3.4, 0.0));
+    }
+    assert_eq!(of(&TerrainAppearance::js_reference()), (0.0, 0.0, 3.4, 0.0), "the reference never moves");
 }
 
 /// Protects: the "rich" palette of Natural Vibrant (Ruling LC item 46), as the study's literals
@@ -561,7 +578,8 @@ fn the_new_fields_serialize_only_when_on_and_round_trip() {
     let back: TerrainAppearance = serde_json::from_str(&s).unwrap();
     assert_eq!((back.sea_shelf, back.sea_shelf_km, back.snow_shed, back.snow_shed_deg, back.rock_slope_deg), (1.0, 48.0, 1.0, 8.0, 6.0));
     assert_eq!(back.rock_slope_warm_deg, 40.0);
-    assert_eq!((back.land_relief_contrast, back.land_tone_contrast), (0.3, 0.5));
+    // 0.25 since 2026-12-27 (Ruling LC item 65); 0.5 before.
+    assert_eq!((back.land_relief_contrast, back.land_tone_contrast), (0.3, 0.25));
 }
 
 /// Protects: under the shelf the reference's surf whitening is skipped (the

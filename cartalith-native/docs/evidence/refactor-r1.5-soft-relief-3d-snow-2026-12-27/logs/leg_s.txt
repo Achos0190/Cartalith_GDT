@@ -1,0 +1,52 @@
+Slope beside a tile edge (1 to 2 px) over slope 4 to 8 px in, 16 places.
+== phone
+Z: summit   n  793 near 16.11 far 16.73 ratio 0.963
+Z: coast    n  563 near 0.56 far 0.56 ratio 0.991
+Z: land1    n 1736 near 4.72 far 4.96 ratio 0.953
+Z: land2    n 1003 near 19.36 far 18.94 ratio 1.022
+Z: land3    n 1081 near 0.07 far 0.08 ratio 0.880
+Z: land4    n 1138 near 1.97 far 1.89 ratio 1.041
+Z: land5    n 1138 near 0.84 far 0.87 ratio 0.972
+Z: land6    n 1404 near 15.90 far 16.48 ratio 0.965
+Z: land7    n 1998 near 0.00 far 0.00 ratio 0.000
+Z: land8    n 1994 near 0.00 far 0.00 ratio 0.000
+Z: land9    n  872 near 6.28 far 6.13 ratio 1.025
+Z: land10   n  542 near 0.11 far 0.08 ratio 1.376
+Z: land11   n 1214 near 0.00 far 0.00 ratio 0.000
+Z: land12   n 1222 near 7.04 far 7.07 ratio 0.995
+Z: land13   n 1138 near 7.29 far 7.50 ratio 0.973
+Z: land14   n 1404 near 17.12 far 17.62 ratio 0.972
+== PC
+Z: summit   n 2493 near 40.54 far 40.32 ratio 1.005
+Z: coast    n 1430 near 8.26 far 8.34 ratio 0.991
+Z: land1    n 3304 near 0.87 far 0.82 ratio 1.054
+Z: land2    n 2156 near 14.26 far 14.90 ratio 0.957
+Z: land3    n 2619 near 1.32 far 1.42 ratio 0.923
+Z: land4    n 2313 near 0.01 far 0.01 ratio 0.867
+Z: land5    n 2156 near 1.79 far 1.82 ratio 0.986
+Z: land6    n 1548 near 33.23 far 33.28 ratio 0.999
+Z: land7    n 2156 near 0.00 far 0.00 ratio 0.000
+Z: land8    n 2156 near 0.00 far 0.00 ratio 0.000
+Z: land9    n 2480 near 10.21 far 10.45 ratio 0.977
+Z: land10   n 1055 near 0.12 far 0.12 ratio 1.046
+Z: land11   n 1998 near 0.00 far 0.00 ratio 0.000
+Z: land12   n 2156 near 13.06 far 13.59 ratio 0.961
+Z: land13   n 2156 near 4.95 far 5.23 ratio 0.947
+Z: land14   n 1548 near 15.47 far 15.46 ratio 1.001
+== phone, the edge rule taken out
+Z: summit   n  793 near 15.70 far 16.68 ratio 0.941
+Z: coast    n  563 near 0.50 far 0.53 ratio 0.935
+Z: land1    n 1736 near 3.86 far 4.68 ratio 0.825
+Z: land2    n 1003 near 17.03 far 18.91 ratio 0.901
+Z: land3    n 1081 near 0.06 far 0.08 ratio 0.721
+Z: land4    n 1138 near 1.83 far 1.89 ratio 0.969
+Z: land5    n 1138 near 0.82 far 0.86 ratio 0.950
+Z: land6    n 1404 near 13.33 far 16.07 ratio 0.830
+Z: land7    n 1998 near 0.00 far 0.00 ratio 0.000
+Z: land8    n 1994 near 0.00 far 0.00 ratio 0.000
+Z: land9    n  872 near 5.51 far 6.11 ratio 0.901
+Z: land10   n  542 near 0.06 far 0.07 ratio 0.909
+Z: land11   n 1214 near 0.00 far 0.00 ratio 0.000
+Z: land12   n 1222 near 6.32 far 7.02 ratio 0.901
+Z: land13   n 1138 near 6.49 far 7.44 ratio 0.873
+Z: land14   n 1404 near 15.16 far 17.54 ratio 0.864

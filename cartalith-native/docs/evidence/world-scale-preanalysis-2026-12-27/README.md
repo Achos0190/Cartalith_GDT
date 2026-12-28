@@ -1,5 +1,10 @@
 # World-scale terrain: pre-analysis against today's code (2026-12-27)
 
+> **Measured since (2026-12-28 merge): read `../ws-tile-timing-6t-2026-12-27/README.md`, section 8, before using the times in section 6.**
+> On the 6T one tile takes 3.2 to 5.1 s (512) or 12.4 to 19.5 s (1,024) on one thread, 2.7 to 3.2 times the busy PC and not 7. Two lines
+> below are wrong, not only estimates: threads inside one tile do help (2.4x on the 6T, 3.1x on the PC, same bytes), and no public refreshed
+> solve takes both `pinned` and `area_seed`, so WS-1 needs a new entry.
+
 ## Verdict
 
 1. **The design of `WORLD_SCALE_TERRAIN_PLAN.md` §14 with §15's corrections still holds in its frame**: fixed levels, each tile made from its parent only, 4x a step, trunks pinned, parent means kept, edges first, sea tiles not generated.

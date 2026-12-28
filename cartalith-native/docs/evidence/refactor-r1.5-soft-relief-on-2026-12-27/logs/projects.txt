@@ -1,0 +1,18 @@
+LOOK made nat untouched: exag 3.4, tile_meso_match absent, zoom_detail_hold absent, land_tone_contrast 0.0 land 1957b5ea7f3a
+LOOK made nat relief34: exag 3.4, tile_meso_match absent, zoom_detail_hold absent, land_tone_contrast 0.0 land 1957b5ea7f3a
+LOOK made nat relief5: exag 5.0, tile_meso_match absent, zoom_detail_hold absent, land_tone_contrast 0.5 land 1957b5ea7f3a
+LOOK made sat untouched: exag 3.4, tile_meso_match absent, zoom_detail_hold absent, land_tone_contrast 0.5 land 1957b5ea7f3a
+LOOK made sat relief34: exag 3.4, tile_meso_match absent, zoom_detail_hold absent, land_tone_contrast 0.5 land 1957b5ea7f3a
+LOOK made sat relief5: exag 5.0, tile_meso_match absent, zoom_detail_hold absent, land_tone_contrast 0.5 land 1957b5ea7f3a
+LOOK opened nat untouched true: exag 2.4, tile_meso_match 1.0, zoom_detail_hold 2.0, land_tone_contrast 0.0 land 1957b5ea7f3a
+LOOK again  nat untouched: exag 2.4, tile_meso_match 1.0, zoom_detail_hold 2.0, land_tone_contrast 0.0 land 1957b5ea7f3a
+LOOK opened nat relief34 true: exag 3.4, tile_meso_match 1.0, zoom_detail_hold 2.0, land_tone_contrast 0.0 land 1957b5ea7f3a
+LOOK again  nat relief34: exag 3.4, tile_meso_match 1.0, zoom_detail_hold 2.0, land_tone_contrast 0.0 land 1957b5ea7f3a
+LOOK opened nat relief5 true: exag 5.0, tile_meso_match 1.0, zoom_detail_hold 2.0, land_tone_contrast 0.5 land 1957b5ea7f3a
+LOOK again  nat relief5: exag 5.0, tile_meso_match 1.0, zoom_detail_hold 2.0, land_tone_contrast 0.5 land 1957b5ea7f3a
+LOOK opened sat untouched true: exag 2.4, tile_meso_match 1.0, zoom_detail_hold 2.0, land_tone_contrast 0.25 land 1957b5ea7f3a
+LOOK again  sat untouched: exag 2.4, tile_meso_match 1.0, zoom_detail_hold 2.0, land_tone_contrast 0.25 land 1957b5ea7f3a
+LOOK opened sat relief34 true: exag 3.4, tile_meso_match 1.0, zoom_detail_hold 2.0, land_tone_contrast 0.25 land 1957b5ea7f3a
+LOOK again  sat relief34: exag 3.4, tile_meso_match 1.0, zoom_detail_hold 2.0, land_tone_contrast 0.25 land 1957b5ea7f3a
+LOOK opened sat relief5 true: exag 5.0, tile_meso_match 1.0, zoom_detail_hold 2.0, land_tone_contrast 0.5 land 1957b5ea7f3a
+LOOK again  sat relief5: exag 5.0, tile_meso_match 1.0, zoom_detail_hold 2.0, land_tone_contrast 0.5 land 1957b5ea7f3a

@@ -1,0 +1,10 @@
+place: the screen / tiles by Lanczos / the whole sheet way (Lanczos twice, JPEG 88); local contrast / 95th percentile edge
+7103_nat 11.18/11.75  11.67/12.69  11.93/13.76
+7103_sat 12.45/14.04  13.13/15.65  12.89/16.54
+9601_nat 6.88/7.04  7.20/7.88  7.62/8.45
+9601_sat 9.47/9.21  9.98/10.80  10.36/11.45
+9701_nat 1 2.88/3.57  3.06/4.25  3.17/4.33
+9701_nat 2 6.72/6.74  7.01/7.40  7.52/8.06
+9701_sat 1 3.93/4.44  4.21/5.26  3.97/5.62
+9701_sat 2 10.16/8.90  10.85/10.45  11.17/11.22
+mean: tiles by Lanczos x1.05 / x1.13, the whole sheet x1.08 / x1.21 of the screen

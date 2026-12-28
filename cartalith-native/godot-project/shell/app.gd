@@ -2080,7 +2080,7 @@ func _ready() -> void:
 	## Godot delivers a signal in connection order, and `ViewportHost.refresh()`
 	## (connected inside `setup()`) is what paints the generated map. Until this
 	## date the handler was connected *after* `setup()`, so the first paint used
-	## the tier's rig and relief (exag 3.4) and the stored defaults landed in the
+	## the tier's rig and relief (exag 3.4 at the time) and the stored defaults landed in the
 	## engine a moment later with no repaint: the map on screen disagreed with
 	## the engine's appearance until something else repainted it. Found by
 	## `_sealive_probe.gd` check 3 failing in a user-data dir holding `exag=2.0`

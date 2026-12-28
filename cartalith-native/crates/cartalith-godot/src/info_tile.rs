@@ -171,6 +171,8 @@ pub struct InfoSource<'a> {
     /// kilometre law as the terrain tile at this strength; `0.0` is the
     /// reference schedule.
     pub zoom_detail_km: f64,
+    /// The look's `TerrainAppearance::zoom_detail_hold`, for the same law; `0.0` leaves it to the map's scale.
+    pub zoom_detail_hold: f64,
 }
 
 impl InfoSource<'_> {
@@ -224,7 +226,7 @@ pub fn synthesize_info_tile(src: &InfoSource, view: InfoView, z: i32, col: i32, 
         // Ruling CI: the terrain tile's own law (`render::zoom_detail_km_law`),
         // so an elevation, slope or aspect view at depth reads the relief the
         // terrain tile under it draws.
-        let km = crate::render::zoom_detail_km_law(Some(src.map_width_km), gw, src.zoom_detail_km, src.sea);
+        let km = crate::render::zoom_detail_km_law(Some(src.map_width_km), gw, src.zoom_detail_km, src.zoom_detail_hold, src.sea);
         // `top` as the terrain tile's (`render::tile_amplify_opts`, Ruling DB).
         let top = cartalith_terrain::orogen::field_top(src.field) as f64;
         let opts = AmplifyOpts { seed: src.seed, sea: src.sea, z_base: lod_bridge::z_base(), km, top, ..AmplifyOpts::default() };
@@ -343,6 +345,7 @@ mod tests {
             // The reference schedule: these fixtures pin the pre-Ruling-CI
             // tiles, and the law itself is pinned in `cartalith-terrain`.
             zoom_detail_km: 0.0,
+            zoom_detail_hold: 0.0,
         }
     }
 

@@ -1,0 +1,18 @@
+Detail (mean brightness step) at 64 times on the highest summit, seed 483920, Natural Vibrant, desktop, before the mend. "shoulder 0" = plain snow.
+earlier = no hold, middle band not divided, exag 3.4; the other arms name what is switched to its new value; now = all three.
+w_earlier 2D 3.968 3D 1.714 level 9
+w_earlier shoulder 0 3D 1.847
+w_hold 2D 3.675 3D 1.814 level 9
+w_hold shoulder 0 3D 1.941
+w_meso 2D 3.483 3D 0.581 level 9
+w_meso shoulder 0 3D 0.466
+w_exag 2D 3.643 3D 1.253 level 9
+w_exag shoulder 0 3D 1.312
+w_meso_exag 2D 2.743 3D 0.357 level 9
+w_meso_exag shoulder 0 3D 0.182
+w_hold_meso 2D 2.643 3D 0.581 level 9
+w_hold_meso shoulder 0 3D 0.466
+w_hold_exag 2D 3.167 3D 1.253 level 9
+w_hold_exag shoulder 0 3D 1.312
+w_now 2D 1.743 3D 0.357 level 9
+w_now shoulder 0 3D 0.182

@@ -71,11 +71,19 @@ const FAR_MARGIN := 1.05
 const CLAMP_STEPS := 40
 const CLAMP_PITCH_STEP_DEG := 2.5
 const CLAMP_DIST_STEP := 1.15
+## How often the clamp halves its last step to find the lowest clear pose: 2.5 degrees over 2^6 is 0.04 degrees, under a
+## pixel of a 1 000 px view.
+const CLAMP_HALVINGS := 6
 
 ## The world, in metres (0 until `set_world()`).
 var world_w_m := 0.0
 var world_h_m := 0.0
 var cell_m := 0.0
+
+## The least change of the ground under the pivot that moves it, metres. A labelled judgement: far under a pixel at the
+## deepest zoom (a pixel is metres of ground there), and enough to stop the pivot and the level blend from nudging each other
+## for ever, which would keep a still view redrawing.
+const PIVOT_STILL_M := 0.01
 
 ## The pivot on the ground (x east, z south) and the ground height under it.
 var pivot_x := 0.0
@@ -95,6 +103,14 @@ var tilt_left := 0.0
 ## clamp, so the probe's fly path can show it does reach below the ground
 ## without it (the B4 leg's positive control). Nothing in the shell sets it.
 var debug_no_clamp := false
+## The pose the user (or the shell) asked for, and the pose `clamp_to_ground()` left in `pitch` and `dist`: they differ while
+## the ground holds the camera up. NAN: nothing held yet.
+var _asked_pitch := NAN
+var _asked_dist := NAN
+var _held_pitch := NAN
+var _held_dist := NAN
+## Seconds since the last frame (`step()`), the pace at which a held camera goes back.
+var _dt := 0.0
 
 ## Sets the world's size. `gw` is the coarse grid width and `cell_m` the
 ## engine's `map_width_km * 1000 / gw` (`WorldGen.view3d_tile()`'s `cell_m`,
@@ -155,6 +171,7 @@ func enter_from_2d(centre_cell: Vector2, px_per_cell: float, view_h_px: float, t
 	pivot_x = (float(centre_cell.x) - 0.5) * cell_m
 	pivot_z = (float(centre_cell.y) - 0.5) * cell_m
 	_clamp_pivot()
+	_ask_anew()
 	yaw = 0.0
 	pitch = deg_to_rad(PITCH_MAX_DEG)
 	ortho = true
@@ -173,6 +190,7 @@ func frame_world(aspect: float) -> void:
 		return
 	pivot_x = world_w_m * 0.5
 	pivot_z = world_h_m * 0.5
+	_ask_anew()
 	yaw = 0.0
 	tilt_left = 0.0
 	var span := maxf(world_h_m, world_w_m / maxf(aspect, 1e-3))
@@ -227,6 +245,7 @@ func orbit(dyaw: float, dpitch: float) -> void:
 func set_ortho(on: bool) -> void:
 	if on == ortho:
 		return
+	_ask_anew()
 	if on:
 		ortho_size = clampf(view_span_m(), min_ortho(), max_ortho())
 		pitch = deg_to_rad(PITCH_MAX_DEG)
@@ -235,8 +254,9 @@ func set_ortho(on: bool) -> void:
 	ortho = on
 	tilt_left = 0.0
 
-## Advances the entry tilt by `delta` seconds; true while it is running.
+## Advances the entry tilt by `delta` seconds; true while it is running. Called once a frame, before `clamp_to_ground()`.
 func step(delta: float) -> bool:
+	_dt = delta
 	if tilt_left <= 0.0:
 		return false
 	tilt_left = maxf(tilt_left - delta, 0.0)
@@ -275,29 +295,79 @@ func far_for(pos: Array) -> float:
 		far = maxf(far, sqrt(dx * dx + dz * dz + pos[1] * pos[1]))
 	return far * FAR_MARGIN
 
-## **Bar B4: the camera never below the drawn ground.** `surface` is a
-## `Callable(x_m: float, z_m: float) -> float` answering an upper bound of the
-## displayed surface's height near that point (`view3d_terrain.gd`'s
-## `surface_bound()`), and `pivot_ground` the same for the pivot. Raises the
-## pitch first (the orbit stays about its pivot), then backs the camera off.
-## Returns how many corrective steps it took (0 = already clear).
-func clamp_to_ground(surface: Callable) -> int:
-	pivot_y = float(surface.call(pivot_x, pivot_z))
+## **Bar B4: the camera never below the drawn ground.** `ground` is a `Callable(x_m: float, z_m: float) -> float`: the
+## height of the ground near that point, as drawn where it is drawn, an upper bound where it is not
+## (`View3D._ground_at`; Basic passes `View3DTerrain.surface_bound`). The pivot stands on it and the camera is held clear of
+## it: raises the pitch first (the orbit stays about its pivot), then backs the camera off. Returns how many corrective
+## steps it took, 0 when the pose is the one asked for.
+##
+## **One ground for both.** The pivot must stand on the drawn ground, because the bound, the highest vertex near a point
+## over three tile levels, falls in one step when the coarsest makes way and the view fell with it (455 m; Ruling LC item
+## 65). The camera must then be tested against the same ground: tested against the bound, a camera straight above the
+## floor of a deep valley, 5 361 m up, counted as inside the coarse level's ridges, and entering 3D there backed off to 8 154 m.
+##
+## **A correction is lent, not kept.** `pitch` and `dist` hold what is drawn; what was asked for is kept beside them, and
+## the camera goes back to it as soon as the way is clear. A coarse level that stands in for tiles still on their way is
+## higher than the ground it covers, so a kept correction left the camera looking straight down for good. A pose that
+## anyone changed since the last call counts as asked for.
+func clamp_to_ground(ground: Callable) -> int:
+	var py := float(ground.call(pivot_x, pivot_z))
+	## The drawn ground depends on the camera's own place by the level blend; under this step a still view stays still.
+	if absf(py - pivot_y) >= PIVOT_STILL_M:
+		pivot_y = py
 	if debug_no_clamp:
 		return 0
+	if pitch != _held_pitch:
+		_asked_pitch = pitch
+	if dist != _held_dist:
+		_asked_dist = dist
 	var steps := 0
-	while steps < CLAMP_STEPS:
-		var p := position()
-		var ground: float = surface.call(p[0], p[2])
-		var hag: float = p[1] - ground
-		if hag >= clearance(near_for(maxf(hag, 0.0))):
-			return steps
-		steps += 1
+	if pitch > _asked_pitch or dist > _asked_dist:
+		## One small step back, kept only if it is clear, so a camera held by a ridge rests on it and does not tremble. The
+		## distance first, the reverse of the order below.
+		steps = 1
+		var was := [pitch, dist]
+		if dist > _asked_dist:
+			dist = maxf(_asked_dist, dist * pow(2.0, -_dt / TILT_SECONDS))
+		else:
+			pitch = maxf(_asked_pitch, pitch - deg_to_rad(PITCH_MAX_DEG - ORBIT_PITCH_DEG) * _dt / TILT_SECONDS)
+		if not _clear_of(ground):
+			pitch = was[0]
+			dist = was[1]
+	var tries := 0
+	var low := [pitch, dist]
+	while tries < CLAMP_STEPS and not _clear_of(ground):
+		tries += 1
+		low = [pitch, dist]
 		if pitch < deg_to_rad(PITCH_MAX_DEG) - 1e-6:
 			pitch = minf(pitch + deg_to_rad(CLAMP_PITCH_STEP_DEG), deg_to_rad(PITCH_MAX_DEG))
 		else:
 			dist = minf(dist * CLAMP_DIST_STEP, max_dist())
-	return steps
+	if tries > 0:
+		## No higher than needed: halves the last step, so following a slope is smooth and not a row of 2.5 degree jumps.
+		for i in CLAMP_HALVINGS:
+			var high := [pitch, dist]
+			pitch = (float(low[0]) + float(high[0])) * 0.5
+			dist = (float(low[1]) + float(high[1])) * 0.5
+			if not _clear_of(ground):
+				low = [pitch, dist]
+				pitch = high[0]
+				dist = high[1]
+	_held_pitch = pitch
+	_held_dist = dist
+	return steps + tries
+
+## True when the camera, where it stands now, keeps `clearance()` above `ground` (`clamp_to_ground`'s Callable).
+func _clear_of(ground: Callable) -> bool:
+	var p := position()
+	var hag: float = p[1] - float(ground.call(p[0], p[2]))
+	return hag >= clearance(near_for(maxf(hag, 0.0)))
+
+## Forgets a held pose, for the calls that set a new one: the next clamp takes `pitch` and `dist` as asked for, also where
+## they happen to equal the held ones.
+func _ask_anew() -> void:
+	_held_pitch = NAN
+	_held_dist = NAN
 
 ## Keeps the pivot point inside the world's extent, so the camera cannot be dragged off the map.
 func _clamp_pivot() -> void:
