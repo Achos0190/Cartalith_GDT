@@ -1,6 +1,7 @@
 //! The journey planner (`jp_*`): what a party can carry, how fast it goes over each ground and water, what it eats and
 //! drinks, where it can stock up, and the day-by-day plan of a route. Most of it is a port of the reference's
-//! `jp*`/`_jp*` functions.
+//! `jp*`/`_jp*` functions (reference lines ~17300-20400), built milestone by milestone
+//! (`archive/JOURNEY_PLANNER_SCOPE.md`).
 //!
 //! The crate root gives every public item on under its old name (`cartalith_civ::jp_plan`); the unit tests are in
 //! `src/tests.rs`. It keeps no state and must never build or change a world: the caller passes the world's rasters in
@@ -12,21 +13,6 @@ use crate::{
 };
 use crate::{RoadEdge, Way, classify_biome, river_class, river_stretch, road_edge_map_path, slope_at, tools, way_class, way_join};
 use cartalith_jsmath::{js_acos, js_hypot, js_round};
-
-// ============================================================================
-// Journey Planner (`jp*`/`_jp*`, reference lines ~17300-20400): ~70 functions,
-// `ROADMAP.md`'s own "consider it a sub-phase" warning confirmed accurate by
-// `ECONOMY_SCOPE.md`'s investigation -- comparable in size to this port's
-// entire civ-layer effort to date. `JOURNEY_PLANNER_SCOPE.md` (repo root)
-// has the full milestone breakdown for what remains; this first slice is the
-// two fully self-contained categories that need no route/plan/vessel context
-// object at all: the tiny physical-modeling primitives, and the seasonal/
-// closure logic cluster (reference's own "v1.52: the four items v1.43/v1.49/
-// v1.51 each deferred" block). Both are real, tested, pure functions with no
-// caller yet -- same "ship the primitive ahead of the orchestration that
-// calls it" precedent `civ_resource_trade_balance` and `civ_culture_terrain_
-// fit` already set this session.
-// ============================================================================
 
 /// `jpFatigue` (reference line 17632): a travel day beyond 9 hours costs
 /// speed, floored at 70%.
@@ -1246,7 +1232,7 @@ pub fn jp_auto_stage_vessel(stage: &WaterStage) -> Option<&'static str> {
 // Golden-verified against the frozen reference: the reference's own source
 // lines for all seven functions and their tables were sliced out of
 // `reference/Cartalith Gen1 v2.10.html` and evaluated in a bare Node
-// `vm.runInContext` (no DOM), and every expected value in the tests below is
+// `vm.runInContext` (no DOM), and every expected value in `src/tests.rs` is
 // that run's output -- not hand arithmetic. All 48 `jpWxWeighted` cells (12
 // biomes x 4 seasons) are checked against it.
 // ----------------------------------------------------------------------------
@@ -1861,7 +1847,7 @@ pub fn jp_plan_cost(journey: &JpJourneyPlan, plan: &JpPlan) -> Option<JourneyCos
 // is stateless (`ARCHITECTURE.md`), and reading a region under a stage
 // midpoint needs a segmentation the caller has to retain and invalidate.
 // `cartalith-godot`'s `sample_bridge::WildlifeCache` is that retained state,
-// and `lib.rs`'s `jp_compute` call site passes a live
+// and its `lib.rs`'s `jp_compute` call site passes a live
 // `|mx, my| wildlife.forage_mod(mx, my)` -- so `1.0` is now a genuine fallback
 // (no civilisation layer, no region under the midpoint, world mean of zero)
 // rather than the only answer this port can give.
@@ -1869,7 +1855,7 @@ pub fn jp_plan_cost(journey: &JpJourneyPlan, plan: &JpPlan) -> Option<JourneyCos
 // Golden-verified against the frozen reference: lines 17297-19206 were sliced
 // out of `reference/Cartalith Gen1 v2.10.html` and evaluated in a bare Node
 // `vm.runInContext` with no DOM (same harness technique milestone 3 used), and
-// every expected value in the tests below -- including all eleven `jpCalcLand`
+// every expected value in `src/tests.rs` -- including all eleven `jpCalcLand`
 // cases and all seven `jpCalcWater` cases, verdict strings and all -- is that
 // run's output rather than hand arithmetic.
 //
@@ -1890,7 +1876,7 @@ pub fn jp_fmt_kg(kg: f64) -> String {
 
 // JS `Number.prototype.toFixed`, which rounds a decimal tie to the larger n
 // (away from zero) where Rust's `{:.N}` rounds half to even. Used for
-// verdict/blocked-message text, which the goldens below compare against the
+// verdict/blocked-message text, which `src/tests.rs` compares against the
 // reference's own strings. `JS_SEMANTICS_AUDIT.md` §3.4: this was the correct
 // one of the two independent `toFixed` ports, and it is the one that moved.
 use cartalith_jsmath::js_fixed;

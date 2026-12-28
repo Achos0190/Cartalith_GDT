@@ -1,7 +1,7 @@
 extends Node
 ## Protects: the Journey planner's trace SOURCE column (`journey_planner_view.gd::_trace_source`) against a
 ## silent gap -- every term key `cartalith-civ`'s `jp_calc_land` / `jp_calc_water` emit (the `term("<key>", ...)`
-## calls in `cartalith-civ/src/lib.rs`, swept 2026-10-12) must have a `_TRACE_TERMS` row, so no leg's source cell
+## calls in `cartalith-civ/src/journey.rs`, swept 2026-10-12) must have a `_TRACE_TERMS` row, so no leg's source cell
 ## reads "no source mapped for <key>". The list below is that sweep, written out by hand: a NEW engine term is
 ## not caught by this probe until it is added here (the fallback string in `_trace_source` is what exposes it in
 ## the product). Run: godot --headless --path <scratch copy> res://_tracekeys_probe.tscn

@@ -5886,8 +5886,8 @@ fn civ_snap_land(
 /// half a cell of the true nearest distance are broken by ascending
 /// row-then-column scan order when suitability doesn't discriminate
 /// (verified against the real reference via a small hand-built harness --
-/// see this file's own `tests::civ_snap_to_water_edge_matches_reference_*`
-/// unit tests below), so `dy` must be the outer loop and `dx` the inner
+/// see the unit tests `tests::civ_snap_to_water_edge_matches_reference_*`,
+/// `src/tests.rs`), so `dy` must be the outer loop and `dx` the inner
 /// one, both ascending, exactly as here.
 #[allow(clippy::too_many_arguments)]
 fn civ_snap_to_water_edge(
@@ -9426,7 +9426,7 @@ pub struct TerritoryInfluence {
 /// No JS reference to golden-verify against: the reference has no
 /// algorithmic territory generation at all (see [`assign_territory`]'s own
 /// doc comment and `DECISIONS.md` §7b), so this is new design under §7a's
-/// principled-equivalence latitude, verified by the tests below.
+/// principled-equivalence latitude, verified by the tests in `src/tests.rs`.
 pub fn territory_influence(
     settlements: &[NamedSettlement],
     cost: &[f32],
@@ -9543,7 +9543,7 @@ pub struct Province {
 /// (reference line 14945, quoted at the top of `Province`'s own doc
 /// comment) reads `civTerritory` and `state.places` with no RNG and no live
 /// DOM state, so nothing here rules out a golden test; none has been
-/// written yet. Verified instead, for now, by the tests below: every owned
+/// written yet. Verified instead, for now, by the tests in `src/tests.rs`: every owned
 /// cell's province
 /// belongs to that cell's own faction; provinces partition their parent
 /// territory with no gaps; multi-seed and single-fallback-seed cases are
