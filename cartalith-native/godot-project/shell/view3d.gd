@@ -77,7 +77,7 @@ signal context_asked(req: Dictionary)
 signal hovered(gx: float, gy: float, valid: bool)
 
 ## **Ruling CT (owner, 2026-10-19):** the 3D view's vertical exaggeration
-## defaults to true scale, 1.0x, not 2D's 3.4x relief default, which draws
+## defaults to true scale, 1.0x, not 2D's relief default of the time, 3.4x, which draws
 ## needles (`3D_VIEWPORT_SCOPE.md` §8.3, captures 07-08). 3D-2's mesh opens at
 ## `DccSettings.view3d_exaggeration()`, which is this value until the user sets
 ## one (Ruling EB item 5); the live slider that sets it is its own backlog row.
@@ -459,7 +459,7 @@ func set_height(v: float) -> void:
 ## light"; `3D_VIEWPORT_SCOPE.md` §3.4): under HEIGHT on the PC and the tablet,
 ## the 3D sun's azimuth, 0..360 in steps of 5. It opens at the map's own sun
 ## (the look's `sun_az_deg`, the light the 2D tiles were shaded with), where the
-## drape is the 2D picture exactly; moving it relights the drape for the new
+## drape is the 2D picture (its snow kept below white, the shader's snow shoulder); moving it relights the drape for the new
 ## azimuth (`View3DQuadtree.set_light_az`) and remembers it per install
 ## (`DccSettings.set_view3d_light_az`); "Map sun" forgets it, so the 3D sun
 ## follows the map again. Standard and Full only: Basic draws the map's own
@@ -766,9 +766,19 @@ func set_debug_levels(mode: int) -> void:
 		_terrain.set_debug(mode if mode >= 7 and mode <= 10 else 0)
 	_refresh()
 
-## The surface the camera clamps against: the quadtree's or Basic's.
-func _surface_bound(x: float, z: float) -> float:
-	return _quad.surface_bound(x, z) if uses_quadtree() and _quad != null else _terrain.surface_bound(x, z)
+## The quadtree tiers' picker, made on first use and again for a new quadtree.
+func _quad_picker() -> View3DPick:
+	if _picker == null or _picker_q != _quad:
+		_picker = View3DPick.new(_quad)
+		_picker_q = _quad
+	return _picker
+
+## The quadtree tiers' ground at world (`x`, `z`) metres for the camera (`View3DCamera.clamp_to_ground`): as the last frame
+## drew it, or the bound (`View3DQuadtree.surface_bound`) before the first frame and where no drawn node covers the point.
+## The bound alone must not be used where the ground is drawn: over a deep valley it is thousands of metres above it.
+func _ground_at(x: float, z: float) -> float:
+	var y := NAN if int(_quad.pose_serial) == 0 or _quad.drawn.is_empty() else _quad_picker().height_at(x, z)
+	return _quad.surface_bound(x, z) if is_nan(y) else y
 
 ## The fog state `_sync_fog` last set the background for: -1 none yet, 0 off, 1 on.
 var _fog_state := -1
@@ -996,9 +1006,9 @@ func _process_quad(delta: float) -> void:
 		else:
 			frame_world()
 	_vcam.step(delta)
-	last_clamp_steps = _vcam.clamp_to_ground(_surface_bound)
+	last_clamp_steps = _vcam.clamp_to_ground(_ground_at)
 	var pos := _vcam.position()
-	var hag: float = float(pos[1]) - _quad.surface_bound(pos[0], pos[2])
+	var hag: float = float(pos[1]) - _ground_at(pos[0], pos[2])
 	last_hag = hag
 	_cam.rotation = _vcam.rotation()
 	_cam.projection = Camera3D.PROJECTION_ORTHOGONAL if _vcam.ortho else Camera3D.PROJECTION_PERSPECTIVE
@@ -1280,11 +1290,8 @@ func pick(local: Vector2) -> Dictionary:
 	if uses_quadtree():
 		if _quad == null or int(_quad.pose_serial) == 0:
 			return {}
-		if _picker == null or _picker_q != _quad:
-			_picker = View3DPick.new(_quad)
-			_picker_q = _quad
 		var c: Array = _quad.last_cam
-		hit = _picker.pick([float(c[0]) + o_rel.x, float(c[1]) + o_rel.y, float(c[2]) + o_rel.z], d)
+		hit = _quad_picker().pick([float(c[0]) + o_rel.x, float(c[1]) + o_rel.y, float(c[2]) + o_rel.z], d)
 		if hit.is_empty():
 			return {}
 		cell = _quad.cell_m()
@@ -1396,9 +1403,8 @@ func _draw_marks() -> void:
 	var ring: Vector2 = m.get("ring", Vector2.INF)
 	if pts.is_empty() and ring == Vector2.INF:
 		return
-	if uses_quadtree() and (_picker == null or _picker_q != _quad):
-		_picker = View3DPick.new(_quad)
-		_picker_q = _quad
+	if uses_quadtree():
+		_quad_picker()
 	var ink := DccTheme.c("accent")
 	var screen := PackedVector2Array()
 	for p in pts:

@@ -1,0 +1,5 @@
+cd /c/cw/emb_run; S=/c/cw/emb/cartalith-native/godot-project; W=w/godot-project; . ./lib.sh >/dev/null
+cp $S/_view3d_light_probe.gd $W/; sed -i 's/for kk in SWEEP_K:/for kk in [1.0]:/' $W/_view3d_light_probe.gd
+v() { n=$1; form=$2; shift 2; cp $S/shell/view3d_quadtree.gdshader $W/shell/; [ -n "$1" ] && sed -i "$1" $W/shell/view3d_quadtree.gdshader; cmp -s $S/shell/view3d_quadtree.gdshader $W/shell/view3d_quadtree.gdshader && echo "$n: same as tree"
+if [ $form = p ]; then go var_$n$form.log --resolution 432x936 _view3d_light_probe.tscn -- --force-touch --density 1.125 --full --legs ln --out C:/cw/emb_run/shots_pb >/dev/null; else go var_$n$form.log --resolution 1600x900 _view3d_light_probe.tscn -- --full --legs ln --out C:/cw/emb_run/shots_pb >/dev/null; fi
+echo "$n $form: $(grep -a '^L: .* over' var_$n$form.log | sed 's/L: \(\S*\) .*unrelit \(\S*\) relit \(\S*\) relit.*/\1 \2 \3/' | tr '\n' ' ') $(grep -a 'N: x64 no more' var_$n$form.log | grep -o 'near white.*' | cut -c1-60) $(grep -a 'N: x16 no more' var_$n$form.log | grep -o 'near white.*'| cut -c1-20) $(grep -acE 'SHADER ERR|FAIL' var_$n$form.log)"; }

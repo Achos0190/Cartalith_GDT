@@ -1,0 +1,30 @@
+== fault k_before
+FAIL  B4: entering 3D over the deepest valley ends at the distance and pitch asked for  dist 8154 of 5361 m, pitch 55.0 of 55
+FAIL  B4: and goes back to the pitch asked for once the way is clear  pitch 90.00 of 5
+RESULT checks=15 fail=2
+== fault k_kept
+FAIL  B4: and goes back to the pitch asked for once the way is clear  pitch 23.36 of 5
+RESULT checks=15 fail=1
+== fault m_blind
+FAIL  B4: a camera held up by a slope rests  pitch 23.19 to 23.23 for 5 asked
+RESULT checks=14 fail=1
+== fault m_bound
+FAIL  B3: on a steep slope the camera's aim never drops (at most 40 m in one step of 2 %)  1070.2 m
+RESULT checks=14 fail=1
+== fault n_flat
+FAIL  B6 x16 summit: 3D shows the ground's own detail (>= 0.98 of 2D without the added bumps)  3D 2.569 vs 2.804
+FAIL  B6 x16 slope: 3D shows the ground's own detail (>= 0.98 of 2D without the added bumps)  3D 1.696 vs 1.784
+FAIL  B6 x64 slope: 3D shows the ground's own detail (>= 0.98 of 2D without the added bumps)  3D 2.239 vs 3.011
+FAIL  B1 x64 slope: 3D is the 2D map without the added bumps, mean |dL*| <= 1.0 and p99 <= 4.0  mean 1.987, p99 21.383
+FAIL  B6 x64 slope: no blank or missing piece of ground  10 of 285 blocks
+RESULT checks=36 fail=5
+== fault n_blur
+FAIL  B6 x16 summit: 3D shows the ground's own detail (>= 0.98 of 2D without the added bumps)  3D 2.093 vs 2.804
+FAIL  B6 x16 slope: 3D shows the ground's own detail (>= 0.98 of 2D without the added bumps)  3D 1.437 vs 1.784
+FAIL  B6 x64 slope: 3D shows the ground's own detail (>= 0.98 of 2D without the added bumps)  3D 1.424 vs 3.011
+FAIL  B1 x64 slope: 3D is the 2D map without the added bumps, mean |dL*| <= 1.0 and p99 <= 4.0  mean 2.925, p99 12.192
+RESULT checks=36 fail=4
+== fault o_b (the library before this change, half the bumps)
+FAIL  B1 x64 summit: 3D is the 2D map without the added bumps, mean |dL*| <= 1.0 and p99 <= 4.0  mean 1.040, p99 14.960
+FAIL  B1 x64 slope: 3D is the 2D map without the added bumps, mean |dL*| <= 1.0 and p99 <= 4.0  mean 3.317, p99 14.001
+RESULT checks=36 fail=2

@@ -281,6 +281,12 @@ pub struct KmZoomDetail {
     /// How far the **amplitude** is held under the cap before the noise is multiplied in, `0..=1` ([`km_amp_hold`]):
     /// `0` leaves it to [`soft_cap`] alone, `1` holds it at [`KM_AMP_HOLD_CAPS`] caps. See [`km_detail_delta`].
     pub amp_hold: f64,
+    /// The most relief the ground may ask for, in caps, on a map of any scale; `0.0` is no such limit and the law bit for bit
+    /// as it was (`TerrainAppearance::zoom_detail_hold`, owner 2026-12-27: the embossing "still seems quite hard"). Steep
+    /// ground on a small map asks for up to twenty caps, and the [`soft_cap`] then turns the noise into flat tops and flat
+    /// floors with walls between them, a maze. Above `0.0` it also turns every octave's lattice half a step further
+    /// ([`KmOctavePlan::new`]): the octave at `j = -1`, the strongest one on cells of 0.78 km, otherwise lies along the grid.
+    pub ask_caps: f64,
 }
 
 /// [`KmZoomDetail::octave_gain`]'s shipped value -- `H = 1`, the self-similar
@@ -450,7 +456,9 @@ impl KmOctavePlan {
             // `j + 1`, not `j`: octave 0 must not keep the axis-aligned lattice
             // (measured under Ruling CI: it did, and coastal flats showed a
             // square checker).
-            let turn = (j + 1) as f64 * KM_OCTAVE_ROTATION;
+            // With `ask_caps`, `j + 1.5`: no octave of any map comes out axis-aligned (`j + 1` is 0 at `j = -1`, which cells
+            // over 0.39 km do have).
+            let turn = if km.ask_caps > 0.0 { j as f64 + 1.5 } else { (j + 1) as f64 } * KM_OCTAVE_ROTATION;
             let (s, c) = (js_sin(turn), js_cos(turn));
             // A seed per octave, offset from the reference branch's `seed + 1 + o`
             // so the two laws never draw the same lattice by accident.
@@ -513,7 +521,8 @@ pub fn soft_cap(x: f64, cap: f64) -> f64 {
 /// [`KmZoomDetail::cap`], times the shore fade on the refined height `base`.
 ///
 /// On a coarse map the amplitude itself is first held under [`KM_AMP_HOLD_CAPS`] caps ([`KmZoomDetail::amp_hold`]). Without
-/// that a planet's mountains asked for up to 12 caps, and the `tanh` turned every bump into a plateau at the cap.
+/// that a planet's mountains asked for up to 12 caps, and the `tanh` turned every bump into a plateau at the cap. The look can hold it
+/// lower still, on every map ([`KmZoomDetail::ask_caps`]).
 /// `relief` is [`km_local_relief`]; `rho` the caller's [`Roughness`] (`1.0`
 /// when none). Written out in [`KmZoomDetail`]'s doc.
 #[inline]
@@ -521,6 +530,9 @@ pub fn km_detail_delta(sum: f64, relief: f64, rho: f64, base: f64, sea: f64, km:
     let mut amp = km.strength * km.relief_gain * rho * js_max(relief, km.relief_floor);
     if km.amp_hold > 0.0 {
         amp += (soft_cap(amp, KM_AMP_HOLD_CAPS * km.cap) - amp) * km.amp_hold;
+    }
+    if km.ask_caps > 0.0 {
+        amp = soft_cap(amp, km.ask_caps * km.cap);
     }
     let shore = smooth01((base - sea) / ZOOM_DETAIL_KM_SHORE_BAND);
     soft_cap(sum * amp, km.cap) * shore
@@ -1998,7 +2010,7 @@ mod tests {
     /// The shipped law at one cell size, every other field literal (no cap,
     /// unit strength, so the tests read the shape and the amplitude directly).
     fn km_at(km_per_cell: f64) -> KmZoomDetail {
-        KmZoomDetail { km_per_cell, octave_gain: 0.5, strength: 1.0, relief_gain: 11.0, relief_floor: 0.00153, max_octaves: 14, nyquist_margin: 1.0, cap: f64::INFINITY, amp_hold: 0.0 }
+        KmZoomDetail { km_per_cell, octave_gain: 0.5, strength: 1.0, relief_gain: 11.0, relief_floor: 0.00153, max_octaves: 14, nyquist_margin: 1.0, cap: f64::INFINITY, amp_hold: 0.0, ask_caps: 0.0 }
     }
 
     /// Octave `j` of the shape, written out independently of
@@ -2194,6 +2206,42 @@ mod tests {
         assert!(km_detail_delta(0.2, 0.001, 1.0, up, 0.42, &planet) < km_detail_delta(0.2, 0.003, 1.0, up, 0.42, &planet));
         assert_eq!((km_amp_hold(0.390625), km_amp_hold(0.78125), km_amp_hold(150.0 / 2048.0)), (0.0, 0.0, 0.0));
         assert_eq!((km_amp_hold(1.5625), km_amp_hold(3.125), km_amp_hold(19.57)), (0.5, 1.0, 1.0));
+    }
+
+    /// Protects: softer relief (`ask_caps`, owner 2026-12-27) -- ground that asks for twenty limits keeps the shape of its
+    /// bumps (a top at the noise's 99.9 % mark, 0.365, stays under 0.6 of the limit at 1.5, where today it is cut flat), gentle
+    /// ground (a tenth of a limit) moves by less than 1 %, it never adds height, and it still orders steeper over gentler.
+    /// MUTATION: `soft_cap(amp, km.ask_caps * km.cap)` -> `amp` turns it red.
+    #[test]
+    fn steep_ground_can_be_held_under_the_limit() {
+        let up = 0.9;
+        let now = KmZoomDetail { strength: 2.0, cap: 0.031, ..km_at(0.78125) };
+        let soft = KmZoomDetail { ask_caps: 1.5, ..now };
+        let asks = |caps: f64| caps * 0.031 / 22.0; // `strength 2 x gain 11 x relief` = that many caps
+        let at = |k: &KmZoomDetail, relief: f64| km_detail_delta(0.365, relief, 1.0, up, 0.42, k) / 0.031;
+        let plain = KmZoomDetail { relief_floor: 0.0, ..now };
+        assert!(at(&now, asks(20.0)) > 0.99, "premise: cut flat today");
+        assert!(at(&soft, asks(20.0)) < 0.6);
+        assert!(at(&soft, asks(4.0)) < at(&soft, asks(20.0)));
+        let (a, b) = (at(&plain, asks(0.1)), at(&KmZoomDetail { ask_caps: 1.5, ..plain }, asks(0.1)));
+        assert!(b <= a && b > 0.99 * a, "{a} -> {b}");
+    }
+
+    /// Protects: with `ask_caps` no octave of the law lies along the grid (the strongest one of an 800 km map on 1 024 cells,
+    /// `j = -1`, does today: the right-angled maze of the owner's pictures of 2026-12-27), and without it the lattices are
+    /// today's. Read from the plan's own sines and cosines, at level 10 (bumps down to a few metres). MUTATION: `j as f64 + 1.5` -> `j as f64 + 1.0` turns it red.
+    #[test]
+    fn no_octave_of_the_softer_law_lies_along_the_grid() {
+        let opts = AmplifyOpts { seed: 810621, z_base: 4, ..Default::default() };
+        let least = |ask: f64, l: f64| {
+            let p = KmOctavePlan::new(10, &opts, &KmZoomDetail { ask_caps: ask, ..km_at(l) });
+            assert!(!p.oct.is_empty(), "premise: the plan has octaves");
+            p.oct.iter().map(|o| o.1.abs().min(o.2.abs())).fold(1.0, f64::min)
+        };
+        assert_eq!(least(0.0, 0.78125), 0.0, "premise: today's top octave is axis-aligned there");
+        for l in [250.0 / 1024.0, 800.0 / 2048.0, 0.78125, 40_075.0 / 2048.0] {
+            assert!(least(1.5, l) > 0.08, "{l} km a cell: an octave within 5 degrees of the grid ({})", least(1.5, l));
+        }
     }
 
     /// Protects: [`km_local_relief`] counts both the slope and the curvature,

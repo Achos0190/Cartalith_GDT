@@ -3567,6 +3567,20 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
 64. **The user can rename the world** (owner, 2026-12-27: "Maybe somewhere where it's already shown and have a pencil icon next to it to
     click and edit the name?"). Coordinator's reading: a pencil beside the name in the top bar, and a File row near Save. The project
     file keeps its own name.
+65. **The softest relief shading is the default** (owner, 2026-12-27: "D: softest", on the sheets A to D of
+    `refactor-r1.5-soft-relief-2026-12-27/`; asked after his "the embossing still seems quite hard"). In Natural Vibrant and Satellite relief:
+    `tile_meso_match` 1, `zoom_detail_hold` 2, `exag` 2.4, and `land_tone_contrast` 0.25 in Satellite relief. Named with the question: a weaker
+    light everywhere, so the whole map and the exports get flatter too; Satellite relief gets paler; mountains on a planet look less rugged close
+    up (**this changes what item 47 gave them**); on one very steep map 16 times zoom shows less detail than 4 times; only the drawing changes,
+    not the land; and it applies to existing projects too. A relief value the user set himself stays. Styles built on the two looks follow, as
+    in item 48; the Quality tier and Antique Parchment looks, which were not on the sheets, keep the earlier relief.
+    *Correction to what he was told (2026-12-27, after the independent check):* "on one very steep map" was too narrow. At the steepest place of
+    nearly every world 16 times looks calmer than 4 times; that was so before in 9 of 13 (6 of 13 in Satellite relief) and is so now in 12 (11).
+66. **No added bumps close up in the 3D view** (owner, 2026-12-27: "3D up close: No, turn them off", asked whether the deep 3D view may
+    keep half of the map's added fine relief). It confirms his finding F20 of 2026-11-21 ("3D view: turn off the embossing at deeper zooms
+    (spiky, unnatural)"), which stood in no ruling and which the softer relief of item 65 had narrowed to half for a day. They fade out from
+    tile level 4 and are gone from level 7. The 2D map and the exports keep them. What it costs, so that no check asks for it back: a snowy
+    summit at 64 times zoom shows hardly any fine detail in 3D.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 

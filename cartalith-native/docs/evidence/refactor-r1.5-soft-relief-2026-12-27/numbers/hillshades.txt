@@ -1,0 +1,6 @@
+7103    one sun z1 0.13/0.58  four lights z1 0.08/0.74   ours: macro is exaggeration 0.21, middle 0.83; one sun alt 40 at the middle's 0.13/0.60, divided 0.04/0.91
+7106    one sun z1 0.19/0.35  four lights z1 0.13/0.54   ours: macro is exaggeration 0.09, middle 0.37; one sun alt 40 at the middle's 0.11/0.72, divided 0.03/0.94
+9601    one sun z1 0.29/0.00  four lights z1 0.17/0.37   ours: macro is exaggeration 0.08, middle 0.34; one sun alt 40 at the middle's 0.17/0.46, divided 0.05/0.87
+9701    one sun z1 0.30/0.00  four lights z1 0.21/0.26   ours: macro is exaggeration 0.06, middle 0.22; one sun alt 40 at the middle's 0.14/0.57, divided 0.04/0.90
+ord     one sun z1 0.07/0.78  four lights z1 0.05/0.86   ours: macro is exaggeration 0.23, middle 0.94; one sun alt 40 at the middle's 0.08/0.76, divided 0.02/0.94
+planet  one sun z1 0.01/0.99  four lights z1 0.00/1.00   ours: macro is exaggeration 5.88, middle 23.54; one sun alt 40 at the middle's 0.10/0.81, divided 0.04/0.96

@@ -255,3 +255,45 @@ fn a_zoomed_tiles_relief_contrast_tracks_the_main_maps() {
         assert!((0.85..=1.35).contains(&ta), "after the change a deep tile should keep the map's relief; {ppc} px/cell: {ta:.4}");
     }
 }
+
+/// Protects: `tile_meso_match` at 1 takes out two fifths or more of the tile's extra relief over the main map (the undivided middle
+/// band, the tile section's departure 2; owner, 2026-12-27): on this fixture the tile carries 2.20 times the
+/// map's relief at LOD entry today and 1.67 matched (the rest is the single sun, the tile's own macro band and its colour stages), at 4 pixels a
+/// cell too, and never less than the map. Flat ground must not move. MUTATION: `ex / (ms as f64).powf(k)` -> `ex` turns it red.
+#[test]
+fn a_matched_middle_band_stands_no_higher_than_the_maps() {
+    let (f, t, r) = world();
+    let (x0, y0, k) = (96usize, 96usize, 16usize);
+    let b = TileBounds { x: x0 as f64, y: y0 as f64, w: k as f64, h: k as f64 };
+    let base = TerrainAppearance { land_grain_warp: 0.0, climate_ecotone_c: 0.0, ..TerrainAppearance::ramp_off() };
+    let flat = TerrainAppearance { exag: 0.0, ..base.clone() };
+    let matched = TerrainAppearance { tile_meso_match: 1.0, ..base.clone() };
+    let map = relief(&map_luma(&f, &t, &r, base.clone(), x0, y0, k), &map_luma(&f, &t, &r, flat.clone(), x0, y0, k));
+    for ppc in [1usize, 4] {
+        let w = k * ppc + 1;
+        let zero = tile_luma(&f, &t, &r, flat.clone(), b, w);
+        let of = |a: &TerrainAppearance| relief(&tile_luma(&f, &t, &r, a.clone(), b, w), &zero) / map;
+        let (was, is) = (of(&base), of(&matched));
+        println!("{ppc} px/cell: tile over map, today {was:.3}, matched {is:.3}");
+        assert!(was > 1.8, "premise: today's tile stands well over the map ({was:.3})");
+        assert!(is - 1.0 < 0.6 * (was - 1.0), "two fifths or more of the extra relief should be gone ({was:.3} -> {is:.3})");
+        assert!(is > 0.9, "the matched tile should still carry the map's relief ({is:.3})");
+    }
+    assert_eq!((TerrainAppearance::default().tile_meso_match, TerrainAppearance::js_reference().tile_meso_match), (0.0, 0.0), "off in the tier and the reference");
+    let level = vec![0.7f32; N * N];
+    assert_eq!(tile_luma(&level, &t, &r, base, b, 65), tile_luma(&level, &t, &r, matched, b, 65), "level ground moved");
+}
+
+/// Protects: `zoom_detail_hold` reaches the tiles' kilometre law as its `ask_caps` and nothing else of it (owner, 2026-12-27):
+/// at `0.0`, the value of every look but Natural Vibrant and Satellite relief, the law is the one without the setting; it leaves a planet's own hold alone; and strength 0
+/// stays the reference schedule, with no law to hold. MUTATION: `ask_caps: hold` -> `ask_caps: 0.0` turns it red.
+#[test]
+fn the_look_can_hold_steep_ground_under_the_detail_limit() {
+    let law = |km: f64, gw: usize, hold: f64| render::zoom_detail_km_law(Some(km), gw, 2.0, hold, SEA).expect("a width and a strength give the law");
+    for (km, gw) in [(800.0, 1024), (40_075.0, 2048)] {
+        assert_eq!(law(km, gw, 0.0).ask_caps, 0.0);
+        assert_eq!(law(km, gw, 1.5), cartalith_terrain::amplify::KmZoomDetail { ask_caps: 1.5, ..law(km, gw, 0.0) }, "only the ask may change");
+    }
+    assert!(render::zoom_detail_km_law(Some(800.0), 1024, 0.0, 1.5, SEA).is_none(), "strength 0 is the reference schedule");
+    assert_eq!((TerrainAppearance::default().zoom_detail_hold, TerrainAppearance::js_reference().zoom_detail_hold), (0.0, 0.0));
+}

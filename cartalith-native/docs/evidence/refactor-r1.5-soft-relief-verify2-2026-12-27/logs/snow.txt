@@ -1,0 +1,109 @@
+== snow_numbers.py (before D, D, mended)
+w1 nat z 1 lvl1 nearwhite%   0.0   0.0   0.0 | detail  0.47  0.47  0.47 | moved   0.9% max 38 brighter 644 nonsnow 794 max 13 | rim delta p50 1 p99 9 max 15 | border step ratio x nan/nan y nan/nan
+w1 nat z 4 lvl3 nearwhite%   0.7   0.7   0.1 | detail  0.37  0.37  0.38 | moved   8.2% max 41 brighter 6560 nonsnow 8123 max 17 | rim delta p50 1 p99 6 max 18 | border step ratio x nan/nan y 0.00/0.00
+w1 nat z16 lvl5 nearwhite%   9.2   6.9   0.5 | detail  2.30  1.08  0.79 | moved  76.9% max 45 brighter 53674 nonsnow 61683 max 20 | rim delta p50 1 p99 5 max 18 | border step ratio x 0.00/0.00 y 0.00/0.00
+w1 nat z64 lvl7 nearwhite%  17.1  16.3   0.0 | detail  8.66  2.00  1.29 | moved  96.6% max 42 brighter 526 nonsnow 1834 max 12 | rim delta p50 1 p99 13 max 25 | border step ratio x 0.00/0.00 y 0.00/0.00
+w1 nat raster 1024x655 moved 5403 px (0.81%) max 43 brighter 1527 nonsnow 1519 max 12 rim p99 25
+w1 nat export 4210x2734 moved 88526 px (0.77%) max 44 brighter 25059 nonsnow 25831 max 14 rim p99 6
+w1 sat z 1 lvl1 nearwhite%   0.0   0.0   0.0 | detail  0.30  0.30  0.30 | moved   0.0% max  0 brighter 0 nonsnow 0 max 0 | rim delta p50 0 p99 0 max 0 | border step ratio x nan/nan y nan/nan
+w1 sat z 4 lvl3 nearwhite%   0.0   0.0   0.0 | detail  0.44  0.44  0.44 | moved   0.0% max  0 brighter 0 nonsnow 0 max 0 | rim delta p50 0 p99 0 max 0 | border step ratio x nan/nan y nan/nan
+w1 sat z16 lvl5 nearwhite%   0.0   0.0   0.0 | detail  3.81  1.82  1.82 | moved   0.0% max  0 brighter 0 nonsnow 0 max 0 | rim delta p50 0 p99 0 max 0 | border step ratio x nan/nan y nan/nan
+w1 sat z64 lvl7 nearwhite%   0.0   0.0   0.0 | detail 11.67  4.65  4.65 | moved   0.0% max  0 brighter 0 nonsnow 0 max 0 | rim delta p50 0 p99 0 max 0 | border step ratio x nan/nan y nan/nan
+w1 sat raster 1024x655 moved 0 px (0.00%) max 0 brighter 0 nonsnow 0 max 0 rim p99 0
+w1 sat export 4096x2620 moved 0 px (0.00%) max 0 brighter 0 nonsnow 0 max 0 rim p99 0
+w2 nat z 1 lvl1 nearwhite%   0.1   0.0   0.0 | detail  1.33  1.32  1.32 | moved   1.5% max 31 brighter 1262 nonsnow 1099 max 19 | rim delta p50 1 p99 9 max 20 | border step ratio x nan/nan y nan/nan
+w2 nat z 4 lvl3 nearwhite%   0.5   0.4   0.2 | detail  0.27  0.27  0.28 | moved   7.5% max 31 brighter 5494 nonsnow 5679 max 17 | rim delta p50 1 p99 7 max 21 | border step ratio x nan/nan y 0.00/0.00
+w2 nat z16 lvl5 nearwhite%   7.1   6.7   3.2 | detail  2.46  1.31  1.26 | moved  50.2% max 32 brighter 38862 nonsnow 24948 max 9 | rim delta p50 1 p99 3 max 15 | border step ratio x 0.00/0.00 y 0.00/0.00
+w2 nat z64 lvl7 nearwhite%  18.8  26.8  13.0 | detail  7.90  2.70  2.20 | moved  83.3% max 33 brighter 13489 nonsnow 2508 max 3 | rim delta p50 1 p99 4 max 8 | border step ratio x 0.00/0.00 y 0.00/0.00
+w2 nat raster 1024x655 moved 7383 px (1.10%) max 33 brighter 2303 nonsnow 2269 max 28 rim p99 23
+w2 nat export 4210x2734 moved 101675 px (0.88%) max 36 brighter 30962 nonsnow 26777 max 28 rim p99 12
+w2 sat z 1 lvl1 nearwhite%   0.0   0.0   0.0 | detail  1.08  1.09  1.09 | moved   0.0% max  0 brighter 0 nonsnow 0 max 0 | rim delta p50 0 p99 0 max 0 | border step ratio x nan/nan y nan/nan
+w2 sat z 4 lvl3 nearwhite%   0.0   0.0   0.0 | detail  0.22  0.22  0.22 | moved   0.0% max  0 brighter 0 nonsnow 0 max 0 | rim delta p50 0 p99 0 max 0 | border step ratio x nan/nan y nan/nan
+w2 sat z16 lvl5 nearwhite%   0.0   0.0   0.0 | detail  4.19  2.57  2.57 | moved   0.0% max  0 brighter 0 nonsnow 0 max 0 | rim delta p50 0 p99 0 max 0 | border step ratio x nan/nan y nan/nan
+w2 sat z64 lvl7 nearwhite%   0.0   0.0   0.0 | detail 10.91  6.48  6.48 | moved   0.0% max  0 brighter 0 nonsnow 0 max 0 | rim delta p50 0 p99 0 max 0 | border step ratio x nan/nan y nan/nan
+w2 sat raster 1024x655 moved 0 px (0.00%) max 0 brighter 0 nonsnow 0 max 0 rim p99 0
+w2 sat export 4096x2620 moved 0 px (0.00%) max 0 brighter 0 nonsnow 0 max 0 rim p99 0
+s17 nat z 1 lvl1 nearwhite%   0.2   0.2   0.1 | detail  0.50  0.50  0.50 | moved   1.4% max 38 brighter 1128 nonsnow 1262 max 11 | rim delta p50 1 p99 13 max 21 | border step ratio x nan/nan y nan/nan
+s17 nat z 4 lvl3 nearwhite%   3.4   3.4   1.0 | detail  0.30  0.30  0.31 | moved  12.4% max 37 brighter 10893 nonsnow 11964 max 11 | rim delta p50 1 p99 12 max 20 | border step ratio x 0.00/0.00 y 0.00/0.00
+s17 nat z16 lvl5 nearwhite%  18.1  20.2   5.1 | detail  1.62  0.79  1.00 | moved  65.1% max 38 brighter 60295 nonsnow 55397 max 12 | rim delta p50 1 p99 6 max 19 | border step ratio x 0.00/0.00 y 0.00/0.00
+s17 nat z64 lvl7 nearwhite%  35.5  58.7  11.0 | detail  4.98  0.19  0.92 | moved  83.7% max 37 brighter 9827 nonsnow 0 max 0 | rim delta p50 1 p99 14 max 20 | border step ratio x 0.00/0.00 y 0.00/0.00
+s17 nat raster 1024x655 moved 8324 px (1.24%) max 44 brighter 2654 nonsnow 2582 max 11 rim p99 27
+s17 nat export 4210x2734 moved 134243 px (1.17%) max 45 brighter 39204 nonsnow 40049 max 12 rim p99 13
+s17 sat z 1 lvl1 nearwhite%   0.0   0.0   0.0 | detail  0.34  0.34  0.34 | moved   0.0% max  0 brighter 0 nonsnow 0 max 0 | rim delta p50 0 p99 0 max 0 | border step ratio x nan/nan y nan/nan
+s17 sat z 4 lvl3 nearwhite%   0.0   0.0   0.0 | detail  0.36  0.36  0.36 | moved   0.0% max  0 brighter 0 nonsnow 0 max 0 | rim delta p50 0 p99 0 max 0 | border step ratio x nan/nan y nan/nan
+s17 sat z16 lvl5 nearwhite%   0.0   0.0   0.0 | detail  4.37  2.10  2.10 | moved   0.0% max  0 brighter 0 nonsnow 0 max 0 | rim delta p50 0 p99 0 max 0 | border step ratio x nan/nan y nan/nan
+s17 sat z64 lvl7 nearwhite%   0.0   0.1   0.1 | detail  9.78  3.55  3.55 | moved   0.0% max  0 brighter 0 nonsnow 0 max 0 | rim delta p50 0 p99 0 max 0 | border step ratio x nan/nan y nan/nan
+s17 sat raster 1024x655 moved 0 px (0.00%) max 0 brighter 0 nonsnow 0 max 0 rim p99 0
+s17 sat export 4096x2620 moved 0 px (0.00%) max 0 brighter 0 nonsnow 0 max 0 rim p99 0
+== snow_spill.py
+w1 z4     curve moves   12767px | other pixels moved    9312 (3.50%), >3 levels    684, >8     0, max 6; brightest gain +6; more than 2px from a curve pixel 8187 max 6
+w1 z16    curve moves  130158px | other pixels moved   75095 (28.21%), >3 levels  10720, >8     0, max 6; brightest gain +6; more than 2px from a curve pixel 72541 max 6
+w1 z64    curve moves  257046px | other pixels moved     417 (0.16%), >3 levels      0, >8     0, max 1; brightest gain +1; more than 2px from a curve pixel 4 max 1
+w1 raster curve moves    3276px | other pixels moved    2151 (0.32%), >3 levels    108, >8     0, max 6; brightest gain +6; more than 2px from a curve pixel 1570 max 6
+w1 export curve moves   52246px | other pixels moved   36633 (0.32%), >3 levels   1869, >8     0, max 7; brightest gain +7; more than 2px from a curve pixel 33720 max 7
+w2 z4     curve moves   10457px | other pixels moved    9833 (3.69%), >3 levels      0, >8     0, max 3; brightest gain +2; more than 2px from a curve pixel 8191 max 2
+w2 z16    curve moves   81197px | other pixels moved   54213 (20.36%), >3 levels      0, >8     0, max 3; brightest gain +3; more than 2px from a curve pixel 48894 max 3
+w2 z64    curve moves  204669px | other pixels moved   22799 (8.56%), >3 levels      0, >8     0, max 3; brightest gain +2; more than 2px from a curve pixel 9633 max 3
+w2 raster curve moves    3581px | other pixels moved    3830 (0.57%), >3 levels      0, >8     0, max 3; brightest gain +2; more than 2px from a curve pixel 2517 max 2
+w2 export curve moves   54339px | other pixels moved   47943 (0.42%), >3 levels      0, >8     0, max 3; brightest gain +3; more than 2px from a curve pixel 42798 max 3
+s17 z4     curve moves   19110px | other pixels moved   14226 (5.34%), >3 levels      0, >8     0, max 3; brightest gain +3; more than 2px from a curve pixel 12752 max 3
+s17 z16    curve moves  100039px | other pixels moved   74442 (27.96%), >3 levels      0, >8     0, max 3; brightest gain +3; more than 2px from a curve pixel 73142 max 3
+s17 z64    curve moves  213697px | other pixels moved   10862 (4.08%), >3 levels      0, >8     0, max 3; brightest gain +3; more than 2px from a curve pixel 10028 max 3
+s17 raster curve moves    4902px | other pixels moved    3488 (0.52%), >3 levels      0, >8     0, max 3; brightest gain +3; more than 2px from a curve pixel 2550 max 3
+s17 export curve moves   79005px | other pixels moved   56314 (0.49%), >3 levels    145, >8     0, max 5; brightest gain +5; more than 2px from a curve pixel 51905 max 5
+== snow_edges.py
+w1 z 4 4px step across a tile border / beside it: diff n1 med 0.83 max 0.83 | D n3 med 0.62 max 0.72 | mend n3 med 0.61 max 0.72 || steepest ramp of the change p99.9 7.4 max 14.7; picture D own p99.9 52.6 mend 48.2; px where mend step > D step by >6: 138
+w1 z16 4px step across a tile border / beside it: diff n4 med 0.85 max 0.89 | D n4 med 0.80 max 0.88 | mend n4 med 0.79 max 0.86 || steepest ramp of the change p99.9 10.0 max 15.1; picture D own p99.9 59.1 mend 52.0; px where mend step > D step by >6: 120
+w1 z64 4px step across a tile border / beside it: diff n3 med 0.89 max 0.96 | D n3 med 0.84 max 0.94 | mend n3 med 0.79 max 0.91 || steepest ramp of the change p99.9 12.5 max 20.6; picture D own p99.9 46.8 mend 35.8; px where mend step > D step by >6: 0
+w2 z 4 4px step across a tile border / beside it: diff n1 med 0.86 max 0.86 | D n4 med 0.69 max 0.85 | mend n4 med 0.68 max 0.85 || steepest ramp of the change p99.9 6.3 max 14.9; picture D own p99.9 42.1 mend 41.1; px where mend step > D step by >6: 87
+w2 z16 4px step across a tile border / beside it: diff n4 med 0.84 max 0.88 | D n4 med 0.87 max 1.04 | mend n4 med 0.83 max 1.05 || steepest ramp of the change p99.9 5.8 max 8.7; picture D own p99.9 29.5 mend 29.0; px where mend step > D step by >6: 2
+w2 z64 4px step across a tile border / beside it: diff n3 med 0.78 max 0.82 | D n3 med 0.80 max 0.81 | mend n3 med 0.77 max 0.81 || steepest ramp of the change p99.9 6.8 max 10.0; picture D own p99.9 21.2 mend 18.5; px where mend step > D step by >6: 0
+s17 z 4 4px step across a tile border / beside it: diff n2 med 0.85 max 0.89 | D n4 med 0.77 max 0.83 | mend n4 med 0.78 max 0.83 || steepest ramp of the change p99.9 6.7 max 12.1; picture D own p99.9 52.9 mend 50.8; px where mend step > D step by >6: 178
+s17 z16 4px step across a tile border / beside it: diff n4 med 0.89 max 0.96 | D n4 med 0.77 max 1.18 | mend n4 med 0.75 max 1.17 || steepest ramp of the change p99.9 7.6 max 11.7; picture D own p99.9 51.3 mend 47.9; px where mend step > D step by >6: 70
+s17 z64 4px step across a tile border / beside it: diff n3 med 0.73 max 0.96 | D n3 med 0.80 max 0.91 | mend n3 med 0.76 max 0.79 || steepest ramp of the change p99.9 7.5 max 13.5; picture D own p99.9 19.3 mend 13.2; px where mend step > D step by >6: 0
+== tile_vs_map.py
+w1 z 1 D   : snow px the mend moves by >6:    668 | tile mean  234.1 map mean  241.2 tile-map  -7.1 |tile-map|   9.9; other px |tile-map|   1.9
+w1 z 1 mend: snow px the mend moves by >6:    668 | tile mean  218.9 map mean  225.7 tile-map  -6.8 |tile-map|   9.0; other px |tile-map|   1.9
+w1 z 4 D   : snow px the mend moves by >6:   9666 | tile mean  239.0 map mean  242.8 tile-map  -3.9 |tile-map|   6.1; other px |tile-map|   2.6
+w1 z 4 mend: snow px the mend moves by >6:   9666 | tile mean  222.9 map mean  226.2 tile-map  -3.3 |tile-map|   5.2; other px |tile-map|   2.6
+w1 z16 D   : snow px the mend moves by >6: 115728 | tile mean  240.5 map mean  243.1 tile-map  -2.6 |tile-map|   5.2; other px |tile-map|  13.1
+w1 z16 mend: snow px the mend moves by >6: 115728 | tile mean  223.7 map mean  225.5 tile-map  -1.8 |tile-map|   4.1; other px |tile-map|  12.5
+w2 z 1 D   : snow px the mend moves by >6:    506 | tile mean  239.1 map mean  240.9 tile-map  -1.8 |tile-map|   6.9; other px |tile-map|   4.6
+w2 z 1 mend: snow px the mend moves by >6:    506 | tile mean  229.7 map mean  232.0 tile-map  -2.3 |tile-map|   6.5; other px |tile-map|   4.6
+w2 z 4 D   : snow px the mend moves by >6:   4876 | tile mean  240.3 map mean  242.7 tile-map  -2.4 |tile-map|   5.0; other px |tile-map|   1.5
+w2 z 4 mend: snow px the mend moves by >6:   4876 | tile mean  229.7 map mean  231.7 tile-map  -2.0 |tile-map|   4.1; other px |tile-map|   1.5
+w2 z16 D   : snow px the mend moves by >6:  41187 | tile mean  242.7 map mean  245.5 tile-map  -2.8 |tile-map|   5.1; other px |tile-map|   6.4
+w2 z16 mend: snow px the mend moves by >6:  41187 | tile mean  231.8 map mean  234.3 tile-map  -2.5 |tile-map|   4.4; other px |tile-map|   5.9
+s17 z 1 D   : snow px the mend moves by >6:   1467 | tile mean  242.8 map mean  244.7 tile-map  -1.9 |tile-map|   5.7; other px |tile-map|   1.9
+s17 z 1 mend: snow px the mend moves by >6:   1467 | tile mean  232.8 map mean  234.6 tile-map  -1.7 |tile-map|   5.7; other px |tile-map|   1.9
+s17 z 4 D   : snow px the mend moves by >6:  15310 | tile mean  247.1 map mean  246.9 tile-map  +0.2 |tile-map|   4.2; other px |tile-map|   1.6
+s17 z 4 mend: snow px the mend moves by >6:  15310 | tile mean  236.4 map mean  236.3 tile-map  +0.2 |tile-map|   4.0; other px |tile-map|   1.6
+s17 z16 D   : snow px the mend moves by >6:  87499 | tile mean  248.4 map mean  247.5 tile-map  +0.9 |tile-map|   4.7; other px |tile-map|   9.0
+s17 z16 mend: snow px the mend moves by >6:  87499 | tile mean  236.8 map mean  236.1 tile-map  +0.7 |tile-map|   4.5; other px |tile-map|   8.8
+== sheets14.py
+7103_nat_sheet1        D vs D0:  21.56% (>3  2.71%) max 32 | curve itself   5.79% | pixels outside it that move 15.93% (>3 1) max 4
+7103_sat_sheet1        D vs D0:   0.00% (>3  0.00%) max  0 | curve itself   0.00% | pixels outside it that move  0.00% (>3 0) max 0
+9701_nat_sheet1        D vs D0:  53.02% (>3 19.66%) max 38 | curve itself  33.85% | pixels outside it that move 20.30% (>3 0) max 2
+9701_sat_sheet1        D vs D0:   0.00% (>3  0.00%) max  0 | curve itself   0.00% | pixels outside it that move  0.00% (>3 0) max 0
+ord_nat_coast16        D vs D0:   0.00% (>3  0.00%) max  0 | curve itself   0.00% | pixels outside it that move  0.00% (>3 0) max 0
+ord_nat_mount64        D vs D0:   0.00% (>3  0.00%) max  0 | curve itself   0.00% | pixels outside it that move  0.00% (>3 0) max 0
+ord_nat_plain16        D vs D0:   0.00% (>3  0.00%) max  0 | curve itself   0.00% | pixels outside it that move  0.00% (>3 0) max 0
+ord_sat_coast16        D vs D0:   0.00% (>3  0.00%) max  0 | curve itself   0.00% | pixels outside it that move  0.00% (>3 0) max 0
+ord_sat_mount64        D vs D0:   0.00% (>3  0.00%) max  0 | curve itself   0.00% | pixels outside it that move  0.00% (>3 0) max 0
+ord_sat_plain16        D vs D0:   0.00% (>3  0.00%) max  0 | curve itself   0.00% | pixels outside it that move  0.00% (>3 0) max 0
+planet_nat_mount64     D vs D0:   0.00% (>3  0.00%) max  0 | curve itself   0.00% | pixels outside it that move  0.00% (>3 0) max 0
+planet_nat_raster      D vs D0:   0.00% (>3  0.00%) max  0 | curve itself   0.00% | pixels outside it that move  0.00% (>3 0) max 0
+planet_sat_mount64     D vs D0:   0.00% (>3  0.00%) max  0 | curve itself   0.00% | pixels outside it that move  0.00% (>3 0) max 0
+planet_sat_raster      D vs D0:   0.00% (>3  0.00%) max  0 | curve itself   0.00% | pixels outside it that move  0.00% (>3 0) max 0
+== saved looks
+m2.log:default look snow_form 1.0 exag 2.4
+m2.log:look Natural Vibrant snow_form 1.0 exag 2.4
+m2.log:look Satellite relief snow_form 1.0 exag 2.4
+m2.log:look Antique Parchment snow_form 0.0 exag 3.4
+m2.log:look Quality tier snow_form 0.0 exag 3.4
+m2.log:saved NV look has snow_form: true 1.0
+m2.log:load old look false snow_form 1.0 exag 2.4
+m2.log:saved with slider 0: key present false
+m2.log:load it true snow_form 0.0
+m3.log:load old look true snow_form 0.0 exag 2.4
+m3.log:after reset + set_look: snow_form 1.0

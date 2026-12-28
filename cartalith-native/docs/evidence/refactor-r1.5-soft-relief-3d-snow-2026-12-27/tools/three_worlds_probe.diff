@@ -1,0 +1,295 @@
+20,24c20
+< ##   relit drape must at least halve the unrelit drape's |dL*| against them over the pixels the sun change moves, and
+< ##   over all ground be as close to them as before the softer relief (`R_ABS_MAX`). `--mutate nomirror` makes the shader
+< ##   miss `tile_meso_match`, the fault of the first softer-relief build, and must go red.
+< ## - **N. Snow keeps its form.** At most `N_MAX_SHARE` % of the highest summit's frame is near white, its form is
+< ##   clearer than without the shader's snow shoulder, and darker ground is untouched. `--mutate noshoulder` goes red.
+---
+> ##   relit drape must at least halve the unrelit drape's |dL*| against them over the pixels the sun change moves.
+67c63
+< ## map-sun frames and the timing), `--legs LETTERS` (after A), `--full`, `--mutate nodiv|nomirror|noshoulder`.
+---
+> ## map-sun frames and the timing), `--legs LETTERS` (after A), `--full`, `--mutate nodiv`.
+144c140
+< 			if not _mutate in ["nodiv", "nomirror", "noshoulder"]:
+---
+> 			if _mutate != "nodiv":
+195c191,195
+< 		if not _base and _run("n"):
+---
+> 		if _run("q"):
+> 			await _leg_q()
+> 		if _run("y"):
+> 			await _leg_y()
+> 		if _run("n"):
+454c454
+< 		## The relight factor itself at this pose (mode 6: grey f / (1 + f), water blue, node borders magenta), to look at.
+---
+> 		## The relight factor itself at this pose (mode 6: grey f/2, water blue, node borders magenta), to look at.
+590c590
+< ## **B7** on one pose: `g` is the factor frame (mode 5, grey f / (1 + f)), `m` the same with node borders magenta (mode 6).
+---
+> ## **B7** on one pose: `g` is the factor frame (mode 5, grey f/2), `m` the same with node borders magenta (mode 6).
+716,727c716
+< ##
+< ## **The truth needs `viewport.refresh()`** (2026-12-27): the tiles' local contrast is measured on the finished 2D
+< ## picture, which only a refresh draws again after `set_appearance`. Without it the re-baked tiles had no local
+< ## contrast while the relit ones did, and that alone read as 0.4 L* of relight error at x4.
+< const SWEEP_K := [1.2, 1.1, 1.0, 0.9, 0.8, 0.6, 0.4]
+< 
+< ## Leg R's absolute bar per pose: the relit drape's mean |dL*| against the re-bake over ALL the ground in view (every
+< ## pixel below the top quarter that is not the background), which must be no more than it was before the softer relief
+< ## of 2026-12-27. The softer relief makes the unrelit error itself 2 to 4 times smaller, so "halves the error" alone
+< ## no longer says how good the light is. Measured with the shader and the relief of before that change (`exag` 3.4,
+< ## `tile_meso_match` 0, `zoom_detail_hold` 0), seed 483920, 1600 x 900; the mended light gives 0.71, 1.50, 0.10, 1.36.
+< const R_ABS_MAX := {4: 1.00, 16: 1.73, 64: 0.62, -16: 1.74}
+---
+> const SWEEP_K := [1.2, 1.1, 1.0, 0.95, 0.9, 0.8, 0.6, 0.4]
+731a721,727
+> 	if OS.get_environment("EMB_ARM") == "earlier":
+> 		wg.set_appearance(EARLIER)
+> 		app.viewport.refresh()
+> 		v.world_changed()
+> 		await _settle()
+> 	if OS.get_environment("EMB_ARM") in ["earlier", "off"]:
+> 		_mat("snow_on", 0.0)
+744,745d739
+< 		if _mutate == "nomirror":
+< 			q._mat.set_shader_parameter("meso_match", 0.0)
+779a774,786
+> 		var bg := unrelit.get_pixel(2, 2)
+> 		var ground := func(x: int, y: int) -> bool:
+> 			return y > unrelit.get_height() / 4 and not unrelit.get_pixel(x, y).is_equal_approx(bg)
+> 		var snow := func(x: int, y: int) -> bool:
+> 			return ground.call(x, y) and minf(minf(unrelit.get_pixel(x, y).r, unrelit.get_pixel(x, y).g), unrelit.get_pixel(x, y).b) > 0.8
+> 		for g in [["ground", ground], ["snow", snow]]:
+> 			var g0 := _dl(unrelit, truth, g[1])
+> 			var g1 := _dl(relit, truth, g[1])
+> 			print("R: %s %s %d px: light off %.2f p99 %.2f, light on %.2f p99 %.2f" % [tag, g[0], int(g0.get("n", 0)), float(g0.get("mean", -1)), float(g0.get("p99", -1)), float(g1.get("mean", -1)), float(g1.get("p99", -1))])
+> 			var line := ""
+> 			for kk in ks:
+> 				line += " %.2f:%.2f" % [kk, float(_dl(sweep[kk], truth, g[1]).get("mean", -1))]
+> 			print("R: %s %s strengths%s" % [tag, g[0], line])
+792,799d798
+< 		var bg := unrelit.get_pixel(2, 2)
+< 		var ground := func(x: int, y: int) -> bool:
+< 			return y > unrelit.get_height() / 4 and not unrelit.get_pixel(x, y).is_equal_approx(bg)
+< 		var g0 := _dl(unrelit, truth, ground)
+< 		var g1 := _dl(relit, truth, ground)
+< 		_ok("R: %s the relit drape is as close to the re-bake as before the softer relief, over all ground" % tag,
+< 			int(g1.get("n", 0)) > 1000 and float(g1["mean"]) <= float(R_ABS_MAX[k]),
+< 			"light on %.2f, bar %.2f, light off %.2f, %d px" % [float(g1.get("mean", -1)), float(R_ABS_MAX[k]), float(g0.get("mean", -1)), int(g1.get("n", 0))])
+802,810c801,829
+< ## Leg N's bar: at most this share of the snowy summit's x64 frame may be near white (every channel >= `N_WHITE`). It
+< ## was 18 to 20 % before the softer relief of 2026-12-27 and 58 % with it and no snow shoulder (seed 483920, Natural
+< ## Vibrant); 250 of 255 is where a further step of light can no longer be seen.
+< const N_MAX_SHARE := 20.0
+< const N_WHITE := 250
+< 
+< ## `{white, form}` of a frame: the near-white share in percent, and the mean L* spread inside 8 x 8 px blocks, which is
+< ## the relief the eye can follow (0 on a burnt-out slope).
+< func _white_and_form(img: Image) -> Dictionary:
+---
+> func _steep_low_cell() -> Vector2:
+> 	var img: Image = _q()._ref_img
+> 	var hi := 0.0
+> 	for y in range(0, img.get_height(), 2):
+> 		for x in range(0, img.get_width(), 2):
+> 			hi = maxf(hi, img.get_pixel(x, y).r)
+> 	var sea: float = _q()._sea
+> 	var best := -1.0
+> 	var at := Vector2i.ZERO
+> 	for y in range(8, img.get_height() - 8, 2):
+> 		for x in range(8, img.get_width() - 8, 2):
+> 			var h := img.get_pixel(x, y).r
+> 			if h < sea + 0.05 * (hi - sea) or h > sea + 0.35 * (hi - sea):
+> 				continue
+> 			var g := Vector2(img.get_pixel(x + 3, y).r - img.get_pixel(x - 3, y).r, img.get_pixel(x, y + 3).r - img.get_pixel(x, y - 3).r).length()
+> 			if g > best:
+> 				best = g
+> 				at = Vector2i(x, y)
+> 	return Vector2(at.x / float(img.get_width() - 1) * (_grid.x - 1), at.y / float(img.get_height() - 1) * (_grid.y - 1))
+> 
+> const EARLIER := {"zoom_detail_hold": 0.0, "tile_meso_match": 0.0, "exag": 3.4}
+> 
+> func _mat(k: String, x) -> void:
+> 	_q()._mat.set_shader_parameter(k, x)
+> 
+> func _stat(img: Image) -> String:
+> 	var bg := img.get_pixel(2, 2)
+> 	var tot := 0.0
+> 	var n := 0
+812,816c831,836
+< 	var seen := 0
+< 	var form := 0.0
+< 	var blocks := 0
+< 	for by in range(0, img.get_height() - 8, 8):
+< 		for bx in range(0, img.get_width() - 8, 8):
+---
+> 	var land := 0
+> 	var sum := 0.0
+> 	var w := img.get_width()
+> 	var h := img.get_height()
+> 	for by in range(0, h - 8, 8):
+> 		for bx in range(0, w - 8, 8):
+821,822c841,842
+< 					var px := img.get_pixel(bx + x, by + y)
+< 					var l := _lstar(px)
+---
+> 					var p := img.get_pixel(bx + x, by + y)
+> 					var l := _lstar(p)
+825,826c845,846
+< 					seen += 1
+< 					if mini(px.r8, mini(px.g8, px.b8)) >= N_WHITE:
+---
+> 					land += 1
+> 					if mini(p.r8, mini(p.g8, p.b8)) >= 250:
+828,830c848,919
+< 			form += sqrt(maxf(ss / 16.0 - (s / 16.0) * (s / 16.0), 0.0))
+< 			blocks += 1
+< 	return {"white": 100.0 * white / maxf(seen, 1), "form": form / maxf(blocks, 1)}
+---
+> 			sum += s / 16.0
+> 			tot += sqrt(maxf(ss / 16.0 - (s / 16.0) * (s / 16.0), 0.0))
+> 			n += 1
+> 	return "white %.1f rough %.2f mean %.1f" % [100.0 * white / land, tot / n, sum / n]
+> 
+> func _leg_q() -> void:
+> 	var wg: Object = app.bridge.get("world_gen")
+> 	var slope := _steep_low_cell()
+> 	var start := String(app.bridge.look())
+> 	print("Q: look ", wg.get_appearance())
+> 	print("Q: npr ", wg.get_npr())
+> 	_mat("snow_on", 0.0)
+> 	for lk in ["Natural Vibrant", "Satellite relief"]:
+> 		app.bridge.set_look(lk)
+> 		app.viewport.refresh()
+> 		for k in [4, 16, 1016]:
+> 			var t := "q_%s_%d" % [lk.left(3).to_lower(), k]
+> 			wg.drop_appearance_overrides(PackedStringArray(["sun_az_deg"]))
+> 			if OS.get_environment("EMB_ARM") == "earlier":
+> 				wg.set_appearance(EARLIER)
+> 			v.world_changed()
+> 			await _frames(4)
+> 			_aim(slope if k > 1000 else _peak, _fit_span / (k % 1000), 40.0, 30.0)
+> 			await _settle()
+> 			var az := _map_az()
+> 			await _shot3d(t + "_map.png")
+> 			await _light(fposmod(az + 180.0, 360.0))
+> 			for m in [12, 13]:
+> 				v.set_debug_levels(m)
+> 				await _shot3d(t + "_l%d.png" % (m - 10))
+> 			v.set_debug_levels(0)
+> 			v.follow_map_light()
+> 			wg.set_appearance({"sun_az_deg": fposmod(az + 180.0, 360.0)})
+> 			v.world_changed()
+> 			await _settle()
+> 			await _shot3d(t + "_truth.png")
+> 	wg.drop_appearance_overrides(PackedStringArray(["sun_az_deg"]))
+> 	app.bridge.set_look(start)
+> 	v.world_changed()
+> 	_leg_done("q")
+> 
+> func _leg_y() -> void:
+> 	var wg: Object = app.bridge.get("world_gen")
+> 	const KEYS := ["zoom_detail_hold", "tile_meso_match", "exag", "sun_az_deg", "canopy_texture", "local_contrast", "relief_chroma", "detail_micro_weight", "litho_strength", "crest_strength"]
+> 	_mat("snow_on", 0.0)
+> 	for arm in ["ear", "now"]:
+> 		for off in ["none", "canopy_texture", "local_contrast", "relief_chroma", "litho_strength"]:
+> 			var t := "y_%s_%s" % [arm, off]
+> 			wg.drop_appearance_overrides(PackedStringArray(KEYS))
+> 			if arm == "ear":
+> 				wg.set_appearance(EARLIER)
+> 			if off != "none":
+> 				wg.set_appearance({off: 0.0})
+> 			v.world_changed()
+> 			await _frames(4)
+> 			_aim(_peak, _fit_span / 4.0, 40.0, 30.0)
+> 			await _settle()
+> 			var az := _map_az()
+> 			await _shot3d(t + "_map.png")
+> 			await _light(fposmod(az + 180.0, 360.0))
+> 			for m in [12, 13]:
+> 				v.set_debug_levels(m)
+> 				await _shot3d(t + "_l%d.png" % (m - 10))
+> 			v.set_debug_levels(0)
+> 			v.follow_map_light()
+> 			wg.set_appearance({"sun_az_deg": fposmod(az + 180.0, 360.0)})
+> 			v.world_changed()
+> 			await _settle()
+> 			await _shot3d(t + "_truth.png")
+> 	wg.drop_appearance_overrides(PackedStringArray(KEYS))
+> 	v.world_changed()
+> 	_leg_done("y")
+832,833d920
+< ## **N. Snow keeps its form.** The highest summit, oblique, at the map's own sun: the frame with the snow shoulder
+< ## against the same frame without it. x64 always, x4 and x16 with `--full`. `--mutate noshoulder` must go red.
+835,865c922,949
+< 	var q = _q()
+< 	for k in ([4, 16, 64] if _full else [64]):
+< 		_aim(_peak, _fit_span / k, 30.0, 30.0)
+< 		await _settle()
+< 		q._apply_light()
+< 		_ok("N: x%d the shoulder is on by default" % k, float(q._mat.get_shader_parameter("snow_shoulder")) > 0.5)
+< 		q._mat.set_shader_parameter("snow_shoulder", 0.0)
+< 		var off_img := await _shot3d("n_x%d_plain.png" % k)
+< 		var off := _white_and_form(off_img)
+< 		q._apply_light()
+< 		if _mutate == "noshoulder":
+< 			q._mat.set_shader_parameter("snow_shoulder", 0.0)
+< 		var on_img := await _shot3d("n_x%d.png" % k)
+< 		var on := _white_and_form(on_img)
+< 		q._apply_light()
+< 		var note := "near white %.1f %% (plain %.1f), form %.2f (plain %.2f)" % [on["white"], off["white"], on["form"], off["form"]]
+< 		_ok("N: x%d no more than %.0f %% is near white" % [k, N_MAX_SHARE], float(on["white"]) <= N_MAX_SHARE, note)
+< 		if k == 64:
+< 			_ok("N: x64 the plain frame is burnt out here, so the check has something to see", float(off["white"]) > N_MAX_SHARE, note)
+< 			_ok("N: x64 the snow shows more of its form with the shoulder", float(on["form"]) > float(off["form"]) * 1.1, note)
+< 		## Darker ground is not touched: every pixel under the shoulder's knee (0.76 of 255 = 193) in all channels.
+< 		var moved := 0
+< 		var dark := 0
+< 		for y in range(0, off_img.get_height(), 2):
+< 			for x in range(0, off_img.get_width(), 2):
+< 				var a := off_img.get_pixel(x, y)
+< 				if maxi(a.r8, maxi(a.g8, a.b8)) < 190:
+< 					dark += 1
+< 					if a != on_img.get_pixel(x, y):
+< 						moved += 1
+< 		_ok("N: x%d ground darker than the knee keeps its bytes" % k, moved == 0, "%d of %d changed" % [moved, dark])
+---
+> 	var wg: Object = app.bridge.get("world_gen")
+> 	var slope := _steep_low_cell()
+> 	var start := String(app.bridge.look())
+> 	for lk in ["Natural Vibrant", "Satellite relief"]:
+> 		app.bridge.set_look(lk)
+> 		app.viewport.refresh()
+> 		for arm in ["earlier", "now"]:
+> 			wg.drop_appearance_overrides(PackedStringArray(["zoom_detail_hold", "tile_meso_match", "exag", "land_tone_contrast"]))
+> 			if arm == "earlier":
+> 				var e := EARLIER.duplicate()
+> 				if lk == "Satellite relief":
+> 					e["land_tone_contrast"] = 0.5
+> 				wg.set_appearance(e)
+> 			app.viewport.refresh()
+> 			v.world_changed()
+> 			await _frames(4)
+> 			for k in [4, 16, 64, 1004, 1016, 1064]:
+> 				_aim(slope if k > 1000 else _peak, _fit_span / (k % 1000), 30.0, 30.0)
+> 				await _settle()
+> 				for on in ([0.0] if arm == "earlier" else [0.0, 1.0]):
+> 					_mat("snow_shoulder", on)
+> 					var img := await _shot3d("n_%s_%s%d_%s_%d.png" % [lk.left(3).to_lower(), "low" if k > 1000 else "top", k % 1000, arm, int(on)] if _frame_out else "")
+> 					print("N: %s %s x%d %s %d: %s" % [lk.left(3), "low" if k > 1000 else "summit", k % 1000, arm, int(on), _stat(img)])
+> 				_q()._apply_light()
+> 	wg.drop_appearance_overrides(PackedStringArray(["zoom_detail_hold", "tile_meso_match", "exag", "land_tone_contrast"]))
+> 	app.bridge.set_look(start)
+> 	app.viewport.refresh()
+> 	v.world_changed()
+867a952,954
+> var _frame_out := OS.get_environment("EMB_FRAMES") != ""
+> const CURVES := [["k80", 0.8, 0.0, 0.93], ["k78", 0.78, 0.0, 0.93], ["k76", 0.76, 0.0, 0.93], ["k70", 0.7, 0.0, 0.93]]
+> 
+1179d1265
+< 	app.viewport.refresh()
+1184d1269
+< 	app.viewport.refresh()

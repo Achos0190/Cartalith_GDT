@@ -1,0 +1,2123 @@
+# mountain_512.win 6 1 1 3
+L before=85
+H window=mountain_512.win tile=512 routings=6 jobs=1 threads=1 reps=3 sustain=0 at=1798413435
+S rep=warm job=0 stage=base ms=27.7 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=warm job=0 stage=solve ms=966.9 cpu=953.1 core=-1 khz=-1 digest=09846d43858476b5
+S rep=warm job=0 stage=ice ms=47.5 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=warm job=0 stage=ice_worst ms=183.0 cpu=171.9 core=-1 khz=-1 digest=977378df7df640ef
+S rep=warm job=0 stage=mean ms=5.1 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=warm job=0 stage=breach ms=29.4 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=warm job=0 stage=trace ms=77.0 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=warm job=0 stage=carve ms=20.6 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=warm job=0 total_ms=1177.8 cpu_ms=1156.2 cells=331776 icy=27666 runs=352 chan=12625 at=1798413436
+B rep=warm jobs=1 wall_ms=1361.0 at=1798413436
+S rep=0 job=0 stage=base ms=24.3 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=0 job=0 stage=solve ms=997.9 cpu=1000.0 core=-1 khz=-1 digest=09846d43858476b5
+S rep=0 job=0 stage=ice ms=36.2 cpu=31.2 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=0 job=0 stage=ice_worst ms=184.3 cpu=187.5 core=-1 khz=-1 digest=977378df7df640ef
+S rep=0 job=0 stage=mean ms=3.7 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=0 job=0 stage=breach ms=27.7 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=0 job=0 stage=trace ms=75.8 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=0 job=0 stage=carve ms=21.4 cpu=31.2 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=0 job=0 total_ms=1190.3 cpu_ms=1187.5 cells=331776 icy=27666 runs=352 chan=12625 at=1798413438
+B rep=0 jobs=1 wall_ms=1374.7 at=1798413438
+S rep=1 job=0 stage=base ms=28.6 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=1 job=0 stage=solve ms=1002.6 cpu=1015.6 core=-1 khz=-1 digest=09846d43858476b5
+S rep=1 job=0 stage=ice ms=47.1 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=1 job=0 stage=ice_worst ms=192.6 cpu=171.9 core=-1 khz=-1 digest=977378df7df640ef
+S rep=1 job=0 stage=mean ms=5.0 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=1 job=0 stage=breach ms=26.3 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=1 job=0 stage=trace ms=68.3 cpu=62.5 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=1 job=0 stage=carve ms=16.8 cpu=31.2 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=1 job=0 total_ms=1197.9 cpu_ms=1203.1 cells=331776 icy=27666 runs=352 chan=12625 at=1798413439
+B rep=1 jobs=1 wall_ms=1390.7 at=1798413439
+S rep=2 job=0 stage=base ms=18.1 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=2 job=0 stage=solve ms=981.5 cpu=984.4 core=-1 khz=-1 digest=09846d43858476b5
+S rep=2 job=0 stage=ice ms=45.3 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=2 job=0 stage=ice_worst ms=164.9 cpu=156.2 core=-1 khz=-1 digest=977378df7df640ef
+S rep=2 job=0 stage=mean ms=5.0 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=2 job=0 stage=breach ms=30.7 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=2 job=0 stage=trace ms=77.0 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=2 job=0 stage=carve ms=20.8 cpu=31.2 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=2 job=0 total_ms=1181.9 cpu_ms=1187.5 cells=331776 icy=27666 runs=352 chan=12625 at=1798413440
+B rep=2 jobs=1 wall_ms=1347.0 at=1798413440
+exit=0
+L after=91
+# mountain_512.win 6 2 1 3
+L before=88
+H window=mountain_512.win tile=512 routings=6 jobs=2 threads=1 reps=3 sustain=0 at=1798413443
+S rep=warm job=0 stage=base ms=28.8 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=warm job=0 stage=solve ms=1012.3 cpu=1015.6 core=-1 khz=-1 digest=09846d43858476b5
+S rep=warm job=0 stage=ice ms=47.5 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=warm job=0 stage=mean ms=5.0 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=warm job=0 stage=breach ms=29.0 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=warm job=0 stage=trace ms=75.2 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=warm job=0 stage=carve ms=21.9 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=warm job=0 total_ms=1221.6 cpu_ms=1218.8 cells=331776 icy=27666 runs=352 chan=12625 at=1798413444
+S rep=warm job=1 stage=base ms=25.7 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=warm job=1 stage=solve ms=978.2 cpu=968.8 core=-1 khz=-1 digest=09846d43858476b5
+S rep=warm job=1 stage=ice ms=46.5 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=warm job=1 stage=mean ms=5.6 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=warm job=1 stage=breach ms=28.1 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=warm job=1 stage=trace ms=66.5 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=warm job=1 stage=carve ms=20.4 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=warm job=1 total_ms=1173.1 cpu_ms=1171.9 cells=331776 icy=27666 runs=352 chan=12625 at=1798413444
+B rep=warm jobs=2 wall_ms=1221.7 at=1798413444
+S rep=0 job=0 stage=base ms=18.2 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=0 job=0 stage=solve ms=957.3 cpu=953.1 core=-1 khz=-1 digest=09846d43858476b5
+S rep=0 job=0 stage=ice ms=48.6 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=0 job=0 stage=mean ms=4.0 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=0 job=0 stage=breach ms=25.7 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=0 job=0 stage=trace ms=52.2 cpu=46.9 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=0 job=0 stage=carve ms=15.0 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=0 job=0 total_ms=1122.9 cpu_ms=1125.0 cells=331776 icy=27666 runs=352 chan=12625 at=1798413446
+S rep=0 job=1 stage=base ms=27.4 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=0 job=1 stage=solve ms=960.2 cpu=953.1 core=-1 khz=-1 digest=09846d43858476b5
+S rep=0 job=1 stage=ice ms=46.7 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=0 job=1 stage=mean ms=5.1 cpu=15.6 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=0 job=1 stage=breach ms=28.9 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=0 job=1 stage=trace ms=63.5 cpu=62.5 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=0 job=1 stage=carve ms=16.5 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=0 job=1 total_ms=1150.1 cpu_ms=1156.2 cells=331776 icy=27666 runs=352 chan=12625 at=1798413446
+B rep=0 jobs=2 wall_ms=1150.2 at=1798413446
+S rep=1 job=0 stage=base ms=23.9 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=1 job=0 stage=solve ms=985.2 cpu=968.8 core=-1 khz=-1 digest=09846d43858476b5
+S rep=1 job=0 stage=ice ms=48.4 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=1 job=0 stage=mean ms=5.2 cpu=15.6 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=1 job=0 stage=breach ms=27.7 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=1 job=0 stage=trace ms=68.8 cpu=62.5 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=1 job=0 stage=carve ms=20.8 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=1 job=0 total_ms=1181.8 cpu_ms=1156.2 cells=331776 icy=27666 runs=352 chan=12625 at=1798413447
+S rep=1 job=1 stage=base ms=20.5 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=1 job=1 stage=solve ms=971.7 cpu=968.8 core=-1 khz=-1 digest=09846d43858476b5
+S rep=1 job=1 stage=ice ms=42.0 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=1 job=1 stage=mean ms=4.8 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=1 job=1 stage=breach ms=29.7 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=1 job=1 stage=trace ms=71.9 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=1 job=1 stage=carve ms=20.4 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=1 job=1 total_ms=1162.9 cpu_ms=1156.2 cells=331776 icy=27666 runs=352 chan=12625 at=1798413447
+B rep=1 jobs=2 wall_ms=1182.1 at=1798413447
+S rep=2 job=0 stage=base ms=26.9 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=2 job=0 stage=solve ms=984.9 cpu=968.8 core=-1 khz=-1 digest=09846d43858476b5
+S rep=2 job=0 stage=ice ms=48.2 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=2 job=0 stage=mean ms=5.6 cpu=15.6 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=2 job=0 stage=breach ms=30.2 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=2 job=0 stage=trace ms=68.8 cpu=62.5 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=2 job=0 stage=carve ms=20.6 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=2 job=0 total_ms=1187.5 cpu_ms=1171.9 cells=331776 icy=27666 runs=352 chan=12625 at=1798413448
+S rep=2 job=1 stage=base ms=28.1 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=2 job=1 stage=solve ms=984.6 cpu=984.4 core=-1 khz=-1 digest=09846d43858476b5
+S rep=2 job=1 stage=ice ms=48.4 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=2 job=1 stage=mean ms=5.6 cpu=15.6 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=2 job=1 stage=breach ms=30.5 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=2 job=1 stage=trace ms=69.2 cpu=46.9 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=2 job=1 stage=carve ms=20.8 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=2 job=1 total_ms=1189.0 cpu_ms=1171.9 cells=331776 icy=27666 runs=352 chan=12625 at=1798413448
+B rep=2 jobs=2 wall_ms=1189.2 at=1798413448
+exit=0
+L after=87
+# mountain_512.win 6 4 1 3
+L before=90
+H window=mountain_512.win tile=512 routings=6 jobs=4 threads=1 reps=3 sustain=0 at=1798413451
+S rep=warm job=0 stage=base ms=28.7 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=warm job=0 stage=solve ms=964.5 cpu=968.8 core=-1 khz=-1 digest=09846d43858476b5
+S rep=warm job=0 stage=ice ms=51.5 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=warm job=0 stage=mean ms=5.2 cpu=15.6 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=warm job=0 stage=breach ms=29.7 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=warm job=0 stage=trace ms=76.3 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=warm job=0 stage=carve ms=21.0 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=warm job=0 total_ms=1179.0 cpu_ms=1171.9 cells=331776 icy=27666 runs=352 chan=12625 at=1798413452
+S rep=warm job=1 stage=base ms=27.1 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=warm job=1 stage=solve ms=962.5 cpu=968.8 core=-1 khz=-1 digest=09846d43858476b5
+S rep=warm job=1 stage=ice ms=47.7 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=warm job=1 stage=mean ms=5.7 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=warm job=1 stage=breach ms=28.9 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=warm job=1 stage=trace ms=67.4 cpu=62.5 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=warm job=1 stage=carve ms=19.1 cpu=31.2 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=warm job=1 total_ms=1160.7 cpu_ms=1156.2 cells=331776 icy=27666 runs=352 chan=12625 at=1798413452
+S rep=warm job=2 stage=base ms=27.7 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=warm job=2 stage=solve ms=963.1 cpu=968.8 core=-1 khz=-1 digest=09846d43858476b5
+S rep=warm job=2 stage=ice ms=50.9 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=warm job=2 stage=mean ms=5.3 cpu=15.6 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=warm job=2 stage=breach ms=29.6 cpu=15.6 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=warm job=2 stage=trace ms=74.1 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=warm job=2 stage=carve ms=19.4 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=warm job=2 total_ms=1172.0 cpu_ms=1171.9 cells=331776 icy=27666 runs=352 chan=12625 at=1798413452
+S rep=warm job=3 stage=base ms=28.5 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=warm job=3 stage=solve ms=933.5 cpu=937.5 core=-1 khz=-1 digest=09846d43858476b5
+S rep=warm job=3 stage=ice ms=48.6 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=warm job=3 stage=mean ms=4.8 cpu=15.6 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=warm job=3 stage=breach ms=30.3 cpu=15.6 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=warm job=3 stage=trace ms=72.6 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=warm job=3 stage=carve ms=19.0 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=warm job=3 total_ms=1139.1 cpu_ms=1125.0 cells=331776 icy=27666 runs=352 chan=12625 at=1798413452
+B rep=warm jobs=4 wall_ms=1179.2 at=1798413452
+S rep=0 job=0 stage=base ms=27.4 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=0 job=0 stage=solve ms=966.8 cpu=968.8 core=-1 khz=-1 digest=09846d43858476b5
+S rep=0 job=0 stage=ice ms=48.9 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=0 job=0 stage=mean ms=4.8 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=0 job=0 stage=breach ms=32.3 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=0 job=0 stage=trace ms=78.6 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=0 job=0 stage=carve ms=19.3 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=0 job=0 total_ms=1179.9 cpu_ms=1171.9 cells=331776 icy=27666 runs=352 chan=12625 at=1798413453
+S rep=0 job=1 stage=base ms=28.4 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=0 job=1 stage=solve ms=987.6 cpu=984.4 core=-1 khz=-1 digest=09846d43858476b5
+S rep=0 job=1 stage=ice ms=49.8 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=0 job=1 stage=mean ms=5.5 cpu=15.6 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=0 job=1 stage=breach ms=29.6 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=0 job=1 stage=trace ms=64.3 cpu=62.5 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=0 job=1 stage=carve ms=21.5 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=0 job=1 total_ms=1188.6 cpu_ms=1187.5 cells=331776 icy=27666 runs=352 chan=12625 at=1798413453
+S rep=0 job=2 stage=base ms=27.8 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=0 job=2 stage=solve ms=991.3 cpu=968.8 core=-1 khz=-1 digest=09846d43858476b5
+S rep=0 job=2 stage=ice ms=51.1 cpu=62.5 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=0 job=2 stage=mean ms=5.2 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=0 job=2 stage=breach ms=30.3 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=0 job=2 stage=trace ms=70.5 cpu=62.5 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=0 job=2 stage=carve ms=22.3 cpu=31.2 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=0 job=2 total_ms=1200.2 cpu_ms=1187.5 cells=331776 icy=27666 runs=352 chan=12625 at=1798413453
+S rep=0 job=3 stage=base ms=26.7 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=0 job=3 stage=solve ms=972.4 cpu=921.9 core=-1 khz=-1 digest=09846d43858476b5
+S rep=0 job=3 stage=ice ms=49.4 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=0 job=3 stage=mean ms=5.2 cpu=15.6 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=0 job=3 stage=breach ms=31.6 cpu=15.6 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=0 job=3 stage=trace ms=72.1 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=0 job=3 stage=carve ms=19.4 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=0 job=3 total_ms=1179.0 cpu_ms=1140.6 cells=331776 icy=27666 runs=352 chan=12625 at=1798413453
+B rep=0 jobs=4 wall_ms=1200.4 at=1798413453
+S rep=1 job=0 stage=base ms=28.1 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=1 job=0 stage=solve ms=1014.6 cpu=1015.6 core=-1 khz=-1 digest=09846d43858476b5
+S rep=1 job=0 stage=ice ms=48.2 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=1 job=0 stage=mean ms=5.2 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=1 job=0 stage=breach ms=29.6 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=1 job=0 stage=trace ms=72.0 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=1 job=0 stage=carve ms=19.5 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=1 job=0 total_ms=1219.1 cpu_ms=1218.8 cells=331776 icy=27666 runs=352 chan=12625 at=1798413454
+S rep=1 job=1 stage=base ms=29.1 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=1 job=1 stage=solve ms=1016.6 cpu=1015.6 core=-1 khz=-1 digest=09846d43858476b5
+S rep=1 job=1 stage=ice ms=48.2 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=1 job=1 stage=mean ms=5.3 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=1 job=1 stage=breach ms=30.3 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=1 job=1 stage=trace ms=77.9 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=1 job=1 stage=carve ms=20.8 cpu=31.2 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=1 job=1 total_ms=1230.1 cpu_ms=1234.4 cells=331776 icy=27666 runs=352 chan=12625 at=1798413454
+S rep=1 job=2 stage=base ms=29.3 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=1 job=2 stage=solve ms=978.2 cpu=953.1 core=-1 khz=-1 digest=09846d43858476b5
+S rep=1 job=2 stage=ice ms=37.3 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=1 job=2 stage=mean ms=4.9 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=1 job=2 stage=breach ms=28.7 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=1 job=2 stage=trace ms=76.1 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=1 job=2 stage=carve ms=21.2 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=1 job=2 total_ms=1178.2 cpu_ms=1156.2 cells=331776 icy=27666 runs=352 chan=12625 at=1798413454
+S rep=1 job=3 stage=base ms=27.8 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=1 job=3 stage=solve ms=1000.2 cpu=1000.0 core=-1 khz=-1 digest=09846d43858476b5
+S rep=1 job=3 stage=ice ms=49.1 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=1 job=3 stage=mean ms=5.3 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=1 job=3 stage=breach ms=30.5 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=1 job=3 stage=trace ms=76.9 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=1 job=3 stage=carve ms=21.8 cpu=31.2 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=1 job=3 total_ms=1213.6 cpu_ms=1218.8 cells=331776 icy=27666 runs=352 chan=12625 at=1798413454
+B rep=1 jobs=4 wall_ms=1230.3 at=1798413454
+S rep=2 job=0 stage=base ms=27.7 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=2 job=0 stage=solve ms=969.0 cpu=953.1 core=-1 khz=-1 digest=09846d43858476b5
+S rep=2 job=0 stage=ice ms=46.3 cpu=31.2 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=2 job=0 stage=mean ms=5.2 cpu=15.6 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=2 job=0 stage=breach ms=29.3 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=2 job=0 stage=trace ms=68.7 cpu=62.5 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=2 job=0 stage=carve ms=20.8 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=2 job=0 total_ms=1169.0 cpu_ms=1156.2 cells=331776 icy=27666 runs=352 chan=12625 at=1798413455
+S rep=2 job=1 stage=base ms=19.0 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=2 job=1 stage=solve ms=1001.9 cpu=1000.0 core=-1 khz=-1 digest=09846d43858476b5
+S rep=2 job=1 stage=ice ms=48.9 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=2 job=1 stage=mean ms=5.1 cpu=15.6 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=2 job=1 stage=breach ms=30.2 cpu=15.6 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=2 job=1 stage=trace ms=77.3 cpu=62.5 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=2 job=1 stage=carve ms=20.7 cpu=31.2 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=2 job=1 total_ms=1205.1 cpu_ms=1203.1 cells=331776 icy=27666 runs=352 chan=12625 at=1798413455
+S rep=2 job=2 stage=base ms=25.8 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=2 job=2 stage=solve ms=959.3 cpu=968.8 core=-1 khz=-1 digest=09846d43858476b5
+S rep=2 job=2 stage=ice ms=48.9 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=2 job=2 stage=mean ms=5.7 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=2 job=2 stage=breach ms=31.5 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=2 job=2 stage=trace ms=75.2 cpu=78.1 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=2 job=2 stage=carve ms=20.9 cpu=15.6 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=2 job=2 total_ms=1169.5 cpu_ms=1171.9 cells=331776 icy=27666 runs=352 chan=12625 at=1798413455
+S rep=2 job=3 stage=base ms=22.1 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=2 job=3 stage=solve ms=962.4 cpu=968.8 core=-1 khz=-1 digest=09846d43858476b5
+S rep=2 job=3 stage=ice ms=50.4 cpu=46.9 core=-1 khz=-1 digest=0530d04244178fc8
+S rep=2 job=3 stage=mean ms=5.6 cpu=0.0 core=-1 khz=-1 digest=c026ec7757e5ba8a
+S rep=2 job=3 stage=breach ms=30.5 cpu=31.2 core=-1 khz=-1 digest=6af2d15ed2e1e475
+S rep=2 job=3 stage=trace ms=64.9 cpu=62.5 core=-1 khz=-1 digest=bfa0843e07de5a9b
+S rep=2 job=3 stage=carve ms=21.3 cpu=31.2 core=-1 khz=-1 digest=d75c4147923946a5
+J rep=2 job=3 total_ms=1159.1 cpu_ms=1156.2 cells=331776 icy=27666 runs=352 chan=12625 at=1798413455
+B rep=2 jobs=4 wall_ms=1205.3 at=1798413455
+exit=0
+L after=94
+# plain_512.win 6 1 1 3
+L before=58
+H window=plain_512.win tile=512 routings=6 jobs=1 threads=1 reps=3 sustain=0 at=1798413458
+S rep=warm job=0 stage=base ms=28.7 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=warm job=0 stage=solve ms=990.8 cpu=968.8 core=-1 khz=-1 digest=d82777328579f34f
+S rep=warm job=0 stage=ice ms=34.6 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=warm job=0 stage=ice_worst ms=178.4 cpu=187.5 core=-1 khz=-1 digest=5e8defc204fa4383
+S rep=warm job=0 stage=mean ms=4.9 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=warm job=0 stage=breach ms=27.1 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=warm job=0 stage=trace ms=78.6 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=warm job=0 stage=carve ms=26.1 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=warm job=0 total_ms=1193.9 cpu_ms=1171.9 cells=331776 icy=0 runs=420 chan=16135 at=1798413460
+B rep=warm jobs=1 wall_ms=1372.5 at=1798413460
+S rep=0 job=0 stage=base ms=25.3 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=0 job=0 stage=solve ms=953.3 cpu=953.1 core=-1 khz=-1 digest=d82777328579f34f
+S rep=0 job=0 stage=ice ms=34.2 cpu=46.9 core=-1 khz=-1 digest=d82777328579f34f
+S rep=0 job=0 stage=ice_worst ms=184.0 cpu=187.5 core=-1 khz=-1 digest=5e8defc204fa4383
+S rep=0 job=0 stage=mean ms=5.1 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=0 job=0 stage=breach ms=27.4 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=0 job=0 stage=trace ms=78.9 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=0 job=0 stage=carve ms=26.2 cpu=15.6 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=0 job=0 total_ms=1153.6 cpu_ms=1140.6 cells=331776 icy=0 runs=420 chan=16135 at=1798413461
+B rep=0 jobs=1 wall_ms=1337.8 at=1798413461
+S rep=1 job=0 stage=base ms=25.6 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=1 job=0 stage=solve ms=973.6 cpu=968.8 core=-1 khz=-1 digest=d82777328579f34f
+S rep=1 job=0 stage=ice ms=34.1 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=1 job=0 stage=ice_worst ms=193.1 cpu=203.1 core=-1 khz=-1 digest=5e8defc204fa4383
+S rep=1 job=0 stage=mean ms=5.2 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=1 job=0 stage=breach ms=25.8 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=1 job=0 stage=trace ms=78.7 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=1 job=0 stage=carve ms=25.3 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=1 job=0 total_ms=1171.4 cpu_ms=1171.9 cells=331776 icy=0 runs=420 chan=16135 at=1798413462
+B rep=1 jobs=1 wall_ms=1364.7 at=1798413462
+S rep=2 job=0 stage=base ms=26.4 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=2 job=0 stage=solve ms=961.8 cpu=968.8 core=-1 khz=-1 digest=d82777328579f34f
+S rep=2 job=0 stage=ice ms=33.3 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=2 job=0 stage=ice_worst ms=182.2 cpu=187.5 core=-1 khz=-1 digest=5e8defc204fa4383
+S rep=2 job=0 stage=mean ms=5.5 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=2 job=0 stage=breach ms=27.7 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=2 job=0 stage=trace ms=59.5 cpu=62.5 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=2 job=0 stage=carve ms=27.1 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=2 job=0 total_ms=1144.7 cpu_ms=1140.6 cells=331776 icy=0 runs=420 chan=16135 at=1798413464
+B rep=2 jobs=1 wall_ms=1327.0 at=1798413464
+exit=0
+L after=83
+# plain_512.win 6 2 1 3
+L before=100
+H window=plain_512.win tile=512 routings=6 jobs=2 threads=1 reps=3 sustain=0 at=1798413466
+S rep=warm job=0 stage=base ms=25.8 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=warm job=0 stage=solve ms=978.1 cpu=953.1 core=-1 khz=-1 digest=d82777328579f34f
+S rep=warm job=0 stage=ice ms=32.0 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=warm job=0 stage=mean ms=5.3 cpu=15.6 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=warm job=0 stage=breach ms=27.9 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=warm job=0 stage=trace ms=80.5 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=warm job=0 stage=carve ms=26.1 cpu=15.6 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=warm job=0 total_ms=1177.8 cpu_ms=1171.9 cells=331776 icy=0 runs=420 chan=16135 at=1798413468
+S rep=warm job=1 stage=base ms=26.5 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=warm job=1 stage=solve ms=965.7 cpu=968.8 core=-1 khz=-1 digest=d82777328579f34f
+S rep=warm job=1 stage=ice ms=34.1 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=warm job=1 stage=mean ms=5.5 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=warm job=1 stage=breach ms=26.9 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=warm job=1 stage=trace ms=77.5 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=warm job=1 stage=carve ms=26.4 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=warm job=1 total_ms=1164.4 cpu_ms=1171.9 cells=331776 icy=0 runs=420 chan=16135 at=1798413468
+B rep=warm jobs=2 wall_ms=1178.0 at=1798413468
+S rep=0 job=0 stage=base ms=19.2 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=0 job=0 stage=solve ms=953.6 cpu=937.5 core=-1 khz=-1 digest=d82777328579f34f
+S rep=0 job=0 stage=ice ms=29.7 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=0 job=0 stage=mean ms=3.7 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=0 job=0 stage=breach ms=22.2 cpu=15.6 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=0 job=0 stage=trace ms=63.1 cpu=62.5 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=0 job=0 stage=carve ms=20.5 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=0 job=0 total_ms=1113.7 cpu_ms=1093.8 cells=331776 icy=0 runs=420 chan=16135 at=1798413469
+S rep=0 job=1 stage=base ms=27.0 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=0 job=1 stage=solve ms=946.6 cpu=953.1 core=-1 khz=-1 digest=d82777328579f34f
+S rep=0 job=1 stage=ice ms=33.4 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=0 job=1 stage=mean ms=5.0 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=0 job=1 stage=breach ms=27.9 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=0 job=1 stage=trace ms=81.7 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=0 job=1 stage=carve ms=26.4 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=0 job=1 total_ms=1150.0 cpu_ms=1140.6 cells=331776 icy=0 runs=420 chan=16135 at=1798413469
+B rep=0 jobs=2 wall_ms=1150.2 at=1798413469
+S rep=1 job=0 stage=base ms=27.3 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=1 job=0 stage=solve ms=949.7 cpu=953.1 core=-1 khz=-1 digest=d82777328579f34f
+S rep=1 job=0 stage=ice ms=30.6 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=1 job=0 stage=mean ms=3.7 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=1 job=0 stage=breach ms=25.7 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=1 job=0 stage=trace ms=62.3 cpu=62.5 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=1 job=0 stage=carve ms=21.8 cpu=15.6 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=1 job=0 total_ms=1123.2 cpu_ms=1125.0 cells=331776 icy=0 runs=420 chan=16135 at=1798413470
+S rep=1 job=1 stage=base ms=23.0 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=1 job=1 stage=solve ms=963.2 cpu=953.1 core=-1 khz=-1 digest=d82777328579f34f
+S rep=1 job=1 stage=ice ms=26.8 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=1 job=1 stage=mean ms=4.3 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=1 job=1 stage=breach ms=28.2 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=1 job=1 stage=trace ms=82.6 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=1 job=1 stage=carve ms=26.6 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=1 job=1 total_ms=1156.7 cpu_ms=1156.2 cells=331776 icy=0 runs=420 chan=16135 at=1798413470
+B rep=1 jobs=2 wall_ms=1156.9 at=1798413470
+S rep=2 job=0 stage=base ms=27.2 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=2 job=0 stage=solve ms=886.0 cpu=890.6 core=-1 khz=-1 digest=d82777328579f34f
+S rep=2 job=0 stage=ice ms=36.1 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=2 job=0 stage=mean ms=5.2 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=2 job=0 stage=breach ms=28.7 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=2 job=0 stage=trace ms=80.8 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=2 job=0 stage=carve ms=27.3 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=2 job=0 total_ms=1093.3 cpu_ms=1093.8 cells=331776 icy=0 runs=420 chan=16135 at=1798413471
+S rep=2 job=1 stage=base ms=27.6 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=2 job=1 stage=solve ms=889.5 cpu=890.6 core=-1 khz=-1 digest=d82777328579f34f
+S rep=2 job=1 stage=ice ms=36.1 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=2 job=1 stage=mean ms=5.2 cpu=15.6 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=2 job=1 stage=breach ms=23.4 cpu=15.6 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=2 job=1 stage=trace ms=74.7 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=2 job=1 stage=carve ms=26.6 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=2 job=1 total_ms=1085.0 cpu_ms=1093.8 cells=331776 icy=0 runs=420 chan=16135 at=1798413471
+B rep=2 jobs=2 wall_ms=1093.4 at=1798413471
+exit=0
+L after=85
+# plain_512.win 6 4 1 3
+L before=85
+H window=plain_512.win tile=512 routings=6 jobs=4 threads=1 reps=3 sustain=0 at=1798413474
+S rep=warm job=0 stage=base ms=25.0 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=warm job=0 stage=solve ms=945.3 cpu=953.1 core=-1 khz=-1 digest=d82777328579f34f
+S rep=warm job=0 stage=ice ms=36.1 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=warm job=0 stage=mean ms=5.4 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=warm job=0 stage=breach ms=27.5 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=warm job=0 stage=trace ms=80.7 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=warm job=0 stage=carve ms=25.8 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=warm job=0 total_ms=1147.8 cpu_ms=1156.2 cells=331776 icy=0 runs=420 chan=16135 at=1798413475
+S rep=warm job=1 stage=base ms=27.6 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=warm job=1 stage=solve ms=882.8 cpu=890.6 core=-1 khz=-1 digest=d82777328579f34f
+S rep=warm job=1 stage=ice ms=30.0 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=warm job=1 stage=mean ms=5.2 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=warm job=1 stage=breach ms=26.6 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=warm job=1 stage=trace ms=78.7 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=warm job=1 stage=carve ms=26.2 cpu=15.6 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=warm job=1 total_ms=1079.2 cpu_ms=1078.1 cells=331776 icy=0 runs=420 chan=16135 at=1798413475
+S rep=warm job=2 stage=base ms=28.6 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=warm job=2 stage=solve ms=949.3 cpu=953.1 core=-1 khz=-1 digest=d82777328579f34f
+S rep=warm job=2 stage=ice ms=33.4 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=warm job=2 stage=mean ms=5.2 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=warm job=2 stage=breach ms=25.0 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=warm job=2 stage=trace ms=72.7 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=warm job=2 stage=carve ms=26.8 cpu=15.6 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=warm job=2 total_ms=1142.8 cpu_ms=1140.6 cells=331776 icy=0 runs=420 chan=16135 at=1798413475
+S rep=warm job=3 stage=base ms=21.6 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=warm job=3 stage=solve ms=938.1 cpu=937.5 core=-1 khz=-1 digest=d82777328579f34f
+S rep=warm job=3 stage=ice ms=36.7 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=warm job=3 stage=mean ms=5.9 cpu=15.6 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=warm job=3 stage=breach ms=29.0 cpu=15.6 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=warm job=3 stage=trace ms=81.2 cpu=93.8 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=warm job=3 stage=carve ms=25.8 cpu=15.6 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=warm job=3 total_ms=1140.1 cpu_ms=1140.6 cells=331776 icy=0 runs=420 chan=16135 at=1798413475
+B rep=warm jobs=4 wall_ms=1148.0 at=1798413475
+S rep=0 job=0 stage=base ms=25.7 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=0 job=0 stage=solve ms=963.3 cpu=953.1 core=-1 khz=-1 digest=d82777328579f34f
+S rep=0 job=0 stage=ice ms=35.6 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=0 job=0 stage=mean ms=5.2 cpu=15.6 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=0 job=0 stage=breach ms=27.2 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=0 job=0 stage=trace ms=76.9 cpu=62.5 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=0 job=0 stage=carve ms=26.4 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=0 job=0 total_ms=1162.0 cpu_ms=1156.2 cells=331776 icy=0 runs=420 chan=16135 at=1798413476
+S rep=0 job=1 stage=base ms=28.8 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=0 job=1 stage=solve ms=915.9 cpu=890.6 core=-1 khz=-1 digest=d82777328579f34f
+S rep=0 job=1 stage=ice ms=33.8 cpu=46.9 core=-1 khz=-1 digest=d82777328579f34f
+S rep=0 job=1 stage=mean ms=5.0 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=0 job=1 stage=breach ms=28.9 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=0 job=1 stage=trace ms=81.0 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=0 job=1 stage=carve ms=25.3 cpu=15.6 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=0 job=1 total_ms=1120.7 cpu_ms=1109.4 cells=331776 icy=0 runs=420 chan=16135 at=1798413476
+S rep=0 job=2 stage=base ms=26.7 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=0 job=2 stage=solve ms=983.6 cpu=984.4 core=-1 khz=-1 digest=d82777328579f34f
+S rep=0 job=2 stage=ice ms=36.8 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=0 job=2 stage=mean ms=5.4 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=0 job=2 stage=breach ms=28.9 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=0 job=2 stage=trace ms=76.1 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=0 job=2 stage=carve ms=27.1 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=0 job=2 total_ms=1186.6 cpu_ms=1187.5 cells=331776 icy=0 runs=420 chan=16135 at=1798413476
+S rep=0 job=3 stage=base ms=28.2 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=0 job=3 stage=solve ms=980.5 cpu=968.8 core=-1 khz=-1 digest=d82777328579f34f
+S rep=0 job=3 stage=ice ms=36.5 cpu=46.9 core=-1 khz=-1 digest=d82777328579f34f
+S rep=0 job=3 stage=mean ms=5.5 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=0 job=3 stage=breach ms=28.7 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=0 job=3 stage=trace ms=79.1 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=0 job=3 stage=carve ms=25.3 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=0 job=3 total_ms=1186.3 cpu_ms=1187.5 cells=331776 icy=0 runs=420 chan=16135 at=1798413476
+B rep=0 jobs=4 wall_ms=1186.7 at=1798413476
+S rep=1 job=0 stage=base ms=27.5 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=1 job=0 stage=solve ms=954.0 cpu=953.1 core=-1 khz=-1 digest=d82777328579f34f
+S rep=1 job=0 stage=ice ms=32.7 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=1 job=0 stage=mean ms=4.2 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=1 job=0 stage=breach ms=28.7 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=1 job=0 stage=trace ms=83.3 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=1 job=0 stage=carve ms=27.1 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=1 job=0 total_ms=1159.5 cpu_ms=1156.2 cells=331776 icy=0 runs=420 chan=16135 at=1798413477
+S rep=1 job=1 stage=base ms=28.1 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=1 job=1 stage=solve ms=965.1 cpu=953.1 core=-1 khz=-1 digest=d82777328579f34f
+S rep=1 job=1 stage=ice ms=36.3 cpu=46.9 core=-1 khz=-1 digest=d82777328579f34f
+S rep=1 job=1 stage=mean ms=5.1 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=1 job=1 stage=breach ms=22.8 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=1 job=1 stage=trace ms=61.2 cpu=46.9 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=1 job=1 stage=carve ms=20.1 cpu=15.6 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=1 job=1 total_ms=1140.3 cpu_ms=1140.6 cells=331776 icy=0 runs=420 chan=16135 at=1798413477
+S rep=1 job=2 stage=base ms=27.9 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=1 job=2 stage=solve ms=958.7 cpu=953.1 core=-1 khz=-1 digest=d82777328579f34f
+S rep=1 job=2 stage=ice ms=35.9 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=1 job=2 stage=mean ms=5.2 cpu=15.6 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=1 job=2 stage=breach ms=28.3 cpu=15.6 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=1 job=2 stage=trace ms=82.0 cpu=93.8 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=1 job=2 stage=carve ms=26.3 cpu=15.6 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=1 job=2 total_ms=1166.1 cpu_ms=1156.2 cells=331776 icy=0 runs=420 chan=16135 at=1798413477
+S rep=1 job=3 stage=base ms=26.6 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=1 job=3 stage=solve ms=891.8 cpu=890.6 core=-1 khz=-1 digest=d82777328579f34f
+S rep=1 job=3 stage=ice ms=33.1 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=1 job=3 stage=mean ms=4.8 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=1 job=3 stage=breach ms=24.6 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=1 job=3 stage=trace ms=72.0 cpu=62.5 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=1 job=3 stage=carve ms=26.1 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=1 job=3 total_ms=1081.1 cpu_ms=1078.1 cells=331776 icy=0 runs=420 chan=16135 at=1798413477
+B rep=1 jobs=4 wall_ms=1166.4 at=1798413477
+S rep=2 job=0 stage=base ms=20.4 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=2 job=0 stage=solve ms=943.6 cpu=921.9 core=-1 khz=-1 digest=d82777328579f34f
+S rep=2 job=0 stage=ice ms=36.9 cpu=46.9 core=-1 khz=-1 digest=d82777328579f34f
+S rep=2 job=0 stage=mean ms=5.3 cpu=0.0 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=2 job=0 stage=breach ms=25.4 cpu=31.2 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=2 job=0 stage=trace ms=78.5 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=2 job=0 stage=carve ms=26.0 cpu=15.6 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=2 job=0 total_ms=1138.3 cpu_ms=1109.4 cells=331776 icy=0 runs=420 chan=16135 at=1798413478
+S rep=2 job=1 stage=base ms=27.3 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=2 job=1 stage=solve ms=868.6 cpu=843.8 core=-1 khz=-1 digest=d82777328579f34f
+S rep=2 job=1 stage=ice ms=35.6 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=2 job=1 stage=mean ms=5.3 cpu=15.6 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=2 job=1 stage=breach ms=28.7 cpu=15.6 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=2 job=1 stage=trace ms=77.8 cpu=78.1 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=2 job=1 stage=carve ms=22.7 cpu=31.2 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=2 job=1 total_ms=1068.0 cpu_ms=1031.2 cells=331776 icy=0 runs=420 chan=16135 at=1798413478
+S rep=2 job=2 stage=base ms=23.3 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=2 job=2 stage=solve ms=903.1 cpu=875.0 core=-1 khz=-1 digest=d82777328579f34f
+S rep=2 job=2 stage=ice ms=36.6 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=2 job=2 stage=mean ms=5.1 cpu=15.6 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=2 job=2 stage=breach ms=29.2 cpu=15.6 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=2 job=2 stage=trace ms=82.7 cpu=93.8 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=2 job=2 stage=carve ms=26.7 cpu=15.6 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=2 job=2 total_ms=1108.7 cpu_ms=1062.5 cells=331776 icy=0 runs=420 chan=16135 at=1798413478
+S rep=2 job=3 stage=base ms=28.7 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=2 job=3 stage=solve ms=963.4 cpu=968.8 core=-1 khz=-1 digest=d82777328579f34f
+S rep=2 job=3 stage=ice ms=33.3 cpu=31.2 core=-1 khz=-1 digest=d82777328579f34f
+S rep=2 job=3 stage=mean ms=5.2 cpu=15.6 core=-1 khz=-1 digest=c240ed2914ab0e08
+S rep=2 job=3 stage=breach ms=28.5 cpu=15.6 core=-1 khz=-1 digest=4383ed33c42c7949
+S rep=2 job=3 stage=trace ms=82.1 cpu=93.8 core=-1 khz=-1 digest=90761cac2608ff23
+S rep=2 job=3 stage=carve ms=26.0 cpu=15.6 core=-1 khz=-1 digest=1b07149de911f0f5
+J rep=2 job=3 total_ms=1169.3 cpu_ms=1156.2 cells=331776 icy=0 runs=420 chan=16135 at=1798413478
+B rep=2 jobs=4 wall_ms=1169.4 at=1798413478
+exit=0
+L after=87
+# mountain_1024.win 6 1 1 3
+L before=82
+H window=mountain_1024.win tile=1024 routings=6 jobs=1 threads=1 reps=3 sustain=0 at=1798413481
+S rep=warm job=0 stage=base ms=82.5 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=warm job=0 stage=solve ms=3556.8 cpu=3531.2 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=warm job=0 stage=ice ms=157.4 cpu=156.2 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=warm job=0 stage=ice_worst ms=734.4 cpu=734.4 core=-1 khz=-1 digest=3fa57798174c40d8
+S rep=warm job=0 stage=mean ms=17.9 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=warm job=0 stage=breach ms=119.1 cpu=125.0 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=warm job=0 stage=trace ms=251.4 cpu=250.0 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=warm job=0 stage=carve ms=70.7 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=warm job=0 total_ms=4266.0 cpu_ms=4234.4 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413486
+B rep=warm jobs=1 wall_ms=5000.5 at=1798413486
+S rep=0 job=0 stage=base ms=90.2 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=0 job=0 stage=solve ms=3378.2 cpu=3343.8 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=0 job=0 stage=ice ms=142.2 cpu=140.6 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=0 job=0 stage=ice_worst ms=719.0 cpu=718.8 core=-1 khz=-1 digest=3fa57798174c40d8
+S rep=0 job=0 stage=mean ms=17.8 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=0 job=0 stage=breach ms=110.3 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=0 job=0 stage=trace ms=242.0 cpu=250.0 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=0 job=0 stage=carve ms=72.1 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=0 job=0 total_ms=4062.5 cpu_ms=4031.2 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413491
+B rep=0 jobs=1 wall_ms=4781.8 at=1798413491
+S rep=1 job=0 stage=base ms=75.0 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=1 job=0 stage=solve ms=3210.2 cpu=3171.9 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=1 job=0 stage=ice ms=149.7 cpu=140.6 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=1 job=0 stage=ice_worst ms=658.9 cpu=656.2 core=-1 khz=-1 digest=3fa57798174c40d8
+S rep=1 job=0 stage=mean ms=19.1 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=1 job=0 stage=breach ms=116.8 cpu=125.0 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=1 job=0 stage=trace ms=264.2 cpu=265.6 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=1 job=0 stage=carve ms=74.5 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=1 job=0 total_ms=3919.3 cpu_ms=3890.6 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413496
+B rep=1 jobs=1 wall_ms=4578.3 at=1798413496
+S rep=2 job=0 stage=base ms=75.1 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=2 job=0 stage=solve ms=3464.0 cpu=3453.1 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=2 job=0 stage=ice ms=153.4 cpu=140.6 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=2 job=0 stage=ice_worst ms=689.2 cpu=703.1 core=-1 khz=-1 digest=3fa57798174c40d8
+S rep=2 job=0 stage=mean ms=16.8 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=2 job=0 stage=breach ms=116.6 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=2 job=0 stage=trace ms=260.8 cpu=265.6 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=2 job=0 stage=carve ms=77.1 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=2 job=0 total_ms=4173.7 cpu_ms=4140.6 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413500
+B rep=2 jobs=1 wall_ms=4863.1 at=1798413500
+exit=0
+L after=73
+# mountain_1024.win 6 2 1 3
+L before=82
+H window=mountain_1024.win tile=1024 routings=6 jobs=2 threads=1 reps=3 sustain=0 at=1798413503
+S rep=warm job=0 stage=base ms=104.4 cpu=109.4 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=warm job=0 stage=solve ms=3522.6 cpu=3515.6 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=warm job=0 stage=ice ms=161.4 cpu=171.9 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=warm job=0 stage=mean ms=19.1 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=warm job=0 stage=breach ms=99.8 cpu=93.8 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=warm job=0 stage=trace ms=269.2 cpu=281.2 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=warm job=0 stage=carve ms=75.6 cpu=62.5 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=warm job=0 total_ms=4257.5 cpu_ms=4265.6 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413507
+S rep=warm job=1 stage=base ms=104.4 cpu=109.4 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=warm job=1 stage=solve ms=3666.5 cpu=3671.9 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=warm job=1 stage=ice ms=150.3 cpu=140.6 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=warm job=1 stage=mean ms=12.8 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=warm job=1 stage=breach ms=95.7 cpu=93.8 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=warm job=1 stage=trace ms=279.4 cpu=281.2 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=warm job=1 stage=carve ms=80.2 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=warm job=1 total_ms=4394.9 cpu_ms=4406.2 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413508
+B rep=warm jobs=2 wall_ms=4395.2 at=1798413508
+S rep=0 job=0 stage=base ms=97.1 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=0 job=0 stage=solve ms=3407.7 cpu=3390.6 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=0 job=0 stage=ice ms=153.6 cpu=156.2 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=0 job=0 stage=mean ms=18.5 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=0 job=0 stage=breach ms=115.7 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=0 job=0 stage=trace ms=267.6 cpu=265.6 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=0 job=0 stage=carve ms=74.9 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=0 job=0 total_ms=4140.2 cpu_ms=4125.0 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413512
+S rep=0 job=1 stage=base ms=97.7 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=0 job=1 stage=solve ms=3537.4 cpu=3531.2 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=0 job=1 stage=ice ms=151.0 cpu=156.2 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=0 job=1 stage=mean ms=17.4 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=0 job=1 stage=breach ms=112.9 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=0 job=1 stage=trace ms=260.8 cpu=265.6 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=0 job=1 stage=carve ms=76.3 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=0 job=1 total_ms=4258.7 cpu_ms=4250.0 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413512
+B rep=0 jobs=2 wall_ms=4258.8 at=1798413512
+S rep=1 job=0 stage=base ms=94.6 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=1 job=0 stage=solve ms=3366.4 cpu=3375.0 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=1 job=0 stage=ice ms=145.3 cpu=140.6 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=1 job=0 stage=mean ms=17.6 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=1 job=0 stage=breach ms=108.3 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=1 job=0 stage=trace ms=275.9 cpu=281.2 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=1 job=0 stage=carve ms=75.8 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=1 job=0 total_ms=4089.0 cpu_ms=4093.8 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413516
+S rep=1 job=1 stage=base ms=92.0 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=1 job=1 stage=solve ms=3420.8 cpu=3421.9 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=1 job=1 stage=ice ms=146.3 cpu=140.6 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=1 job=1 stage=mean ms=18.2 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=1 job=1 stage=breach ms=112.4 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=1 job=1 stage=trace ms=253.1 cpu=250.0 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=1 job=1 stage=carve ms=74.9 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=1 job=1 total_ms=4122.8 cpu_ms=4125.0 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413516
+B rep=1 jobs=2 wall_ms=4123.0 at=1798413516
+S rep=2 job=0 stage=base ms=91.2 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=2 job=0 stage=solve ms=3590.8 cpu=3578.1 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=2 job=0 stage=ice ms=158.5 cpu=156.2 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=2 job=0 stage=mean ms=19.0 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=2 job=0 stage=breach ms=115.5 cpu=125.0 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=2 job=0 stage=trace ms=276.0 cpu=265.6 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=2 job=0 stage=carve ms=79.7 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=2 job=0 total_ms=4336.2 cpu_ms=4312.5 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413520
+S rep=2 job=1 stage=base ms=95.5 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=2 job=1 stage=solve ms=3621.6 cpu=3625.0 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=2 job=1 stage=ice ms=166.4 cpu=171.9 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=2 job=1 stage=mean ms=17.2 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=2 job=1 stage=breach ms=111.2 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=2 job=1 stage=trace ms=278.0 cpu=281.2 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=2 job=1 stage=carve ms=65.7 cpu=62.5 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=2 job=1 total_ms=4360.1 cpu_ms=4359.4 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413520
+B rep=2 jobs=2 wall_ms=4360.3 at=1798413520
+exit=0
+L after=90
+# mountain_1024.win 6 4 1 3
+L before=79
+H window=mountain_1024.win tile=1024 routings=6 jobs=4 threads=1 reps=3 sustain=0 at=1798413523
+S rep=warm job=0 stage=base ms=96.9 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=warm job=0 stage=solve ms=3700.5 cpu=3687.5 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=warm job=0 stage=ice ms=166.3 cpu=171.9 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=warm job=0 stage=mean ms=19.2 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=warm job=0 stage=breach ms=113.0 cpu=125.0 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=warm job=0 stage=trace ms=283.9 cpu=281.2 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=warm job=0 stage=carve ms=73.0 cpu=62.5 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=warm job=0 total_ms=4457.5 cpu_ms=4468.8 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413528
+S rep=warm job=1 stage=base ms=103.6 cpu=109.4 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=warm job=1 stage=solve ms=3676.2 cpu=3671.9 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=warm job=1 stage=ice ms=155.4 cpu=156.2 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=warm job=1 stage=mean ms=18.3 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=warm job=1 stage=breach ms=112.3 cpu=125.0 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=warm job=1 stage=trace ms=281.4 cpu=281.2 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=warm job=1 stage=carve ms=74.1 cpu=62.5 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=warm job=1 total_ms=4426.7 cpu_ms=4437.5 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413528
+S rep=warm job=2 stage=base ms=91.1 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=warm job=2 stage=solve ms=3689.7 cpu=3671.9 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=warm job=2 stage=ice ms=164.9 cpu=171.9 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=warm job=2 stage=mean ms=19.0 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=warm job=2 stage=breach ms=109.9 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=warm job=2 stage=trace ms=279.3 cpu=281.2 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=warm job=2 stage=carve ms=74.3 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=warm job=2 total_ms=4433.4 cpu_ms=4421.9 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413528
+S rep=warm job=3 stage=base ms=102.1 cpu=109.4 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=warm job=3 stage=solve ms=3667.6 cpu=3671.9 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=warm job=3 stage=ice ms=152.5 cpu=140.6 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=warm job=3 stage=mean ms=20.6 cpu=31.2 core=-1 khz=-1 digest=24703be75f393b84
+S rep=warm job=3 stage=breach ms=116.0 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=warm job=3 stage=trace ms=282.4 cpu=265.6 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=warm job=3 stage=carve ms=77.6 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=warm job=3 total_ms=4424.6 cpu_ms=4406.2 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413528
+B rep=warm jobs=4 wall_ms=4457.6 at=1798413528
+S rep=0 job=0 stage=base ms=90.6 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=0 job=0 stage=solve ms=3673.7 cpu=3671.9 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=0 job=0 stage=ice ms=150.6 cpu=140.6 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=0 job=0 stage=mean ms=17.4 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=0 job=0 stage=breach ms=110.8 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=0 job=0 stage=trace ms=269.6 cpu=281.2 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=0 job=0 stage=carve ms=75.7 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=0 job=0 total_ms=4393.7 cpu_ms=4390.6 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413532
+S rep=0 job=1 stage=base ms=98.5 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=0 job=1 stage=solve ms=3705.4 cpu=3703.1 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=0 job=1 stage=ice ms=157.8 cpu=156.2 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=0 job=1 stage=mean ms=17.7 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=0 job=1 stage=breach ms=110.7 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=0 job=1 stage=trace ms=274.9 cpu=281.2 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=0 job=1 stage=carve ms=68.5 cpu=62.5 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=0 job=1 total_ms=4438.1 cpu_ms=4437.5 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413532
+S rep=0 job=2 stage=base ms=97.1 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=0 job=2 stage=solve ms=3606.8 cpu=3593.8 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=0 job=2 stage=ice ms=155.6 cpu=156.2 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=0 job=2 stage=mean ms=18.2 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=0 job=2 stage=breach ms=116.7 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=0 job=2 stage=trace ms=279.2 cpu=281.2 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=0 job=2 stage=carve ms=81.1 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=0 job=2 total_ms=4359.9 cpu_ms=4328.1 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413532
+S rep=0 job=3 stage=base ms=83.4 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=0 job=3 stage=solve ms=3660.6 cpu=3640.6 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=0 job=3 stage=ice ms=167.1 cpu=171.9 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=0 job=3 stage=mean ms=17.9 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=0 job=3 stage=breach ms=118.0 cpu=125.0 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=0 job=3 stage=trace ms=261.5 cpu=250.0 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=0 job=3 stage=carve ms=80.0 cpu=93.8 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=0 job=3 total_ms=4393.7 cpu_ms=4375.0 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413532
+B rep=0 jobs=4 wall_ms=4438.2 at=1798413532
+S rep=1 job=0 stage=base ms=101.4 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=1 job=0 stage=solve ms=3679.2 cpu=3625.0 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=1 job=0 stage=ice ms=175.9 cpu=171.9 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=1 job=0 stage=mean ms=18.0 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=1 job=0 stage=breach ms=115.9 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=1 job=0 stage=trace ms=270.5 cpu=265.6 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=1 job=0 stage=carve ms=78.1 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=1 job=0 total_ms=4444.5 cpu_ms=4359.4 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413536
+S rep=1 job=1 stage=base ms=73.9 cpu=62.5 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=1 job=1 stage=solve ms=3711.4 cpu=3687.5 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=1 job=1 stage=ice ms=166.4 cpu=171.9 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=1 job=1 stage=mean ms=18.5 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=1 job=1 stage=breach ms=115.1 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=1 job=1 stage=trace ms=236.7 cpu=218.8 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=1 job=1 stage=carve ms=78.4 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=1 job=1 total_ms=4405.5 cpu_ms=4359.4 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413536
+S rep=1 job=2 stage=base ms=69.4 cpu=62.5 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=1 job=2 stage=solve ms=3731.7 cpu=3703.1 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=1 job=2 stage=ice ms=169.9 cpu=171.9 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=1 job=2 stage=mean ms=16.4 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=1 job=2 stage=breach ms=115.5 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=1 job=2 stage=trace ms=275.4 cpu=281.2 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=1 job=2 stage=carve ms=74.7 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=1 job=2 total_ms=4457.9 cpu_ms=4421.9 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413536
+S rep=1 job=3 stage=base ms=83.8 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=1 job=3 stage=solve ms=3548.8 cpu=3515.6 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=1 job=3 stage=ice ms=154.6 cpu=156.2 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=1 job=3 stage=mean ms=14.7 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=1 job=3 stage=breach ms=121.0 cpu=109.4 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=1 job=3 stage=trace ms=285.9 cpu=281.2 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=1 job=3 stage=carve ms=75.8 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=1 job=3 total_ms=4290.0 cpu_ms=4234.4 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413536
+B rep=1 jobs=4 wall_ms=4458.0 at=1798413536
+S rep=2 job=0 stage=base ms=95.5 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=2 job=0 stage=solve ms=3670.1 cpu=3671.9 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=2 job=0 stage=ice ms=175.7 cpu=171.9 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=2 job=0 stage=mean ms=18.0 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=2 job=0 stage=breach ms=116.2 cpu=125.0 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=2 job=0 stage=trace ms=276.9 cpu=281.2 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=2 job=0 stage=carve ms=81.3 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=2 job=0 total_ms=4439.2 cpu_ms=4437.5 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413541
+S rep=2 job=1 stage=base ms=100.0 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=2 job=1 stage=solve ms=3628.9 cpu=3640.6 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=2 job=1 stage=ice ms=174.8 cpu=171.9 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=2 job=1 stage=mean ms=19.6 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=2 job=1 stage=breach ms=124.8 cpu=125.0 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=2 job=1 stage=trace ms=263.8 cpu=265.6 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=2 job=1 stage=carve ms=78.0 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=2 job=1 total_ms=4395.3 cpu_ms=4390.6 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413541
+S rep=2 job=2 stage=base ms=96.0 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=2 job=2 stage=solve ms=3680.8 cpu=3687.5 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=2 job=2 stage=ice ms=173.9 cpu=171.9 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=2 job=2 stage=mean ms=18.0 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=2 job=2 stage=breach ms=119.9 cpu=125.0 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=2 job=2 stage=trace ms=270.6 cpu=250.0 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=2 job=2 stage=carve ms=79.5 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=2 job=2 total_ms=4444.0 cpu_ms=4421.9 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413541
+S rep=2 job=3 stage=base ms=101.2 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=2 job=3 stage=solve ms=3573.6 cpu=3578.1 core=-1 khz=-1 digest=ee52cecf45e9ad32
+S rep=2 job=3 stage=ice ms=165.8 cpu=171.9 core=-1 khz=-1 digest=0cc3d46dd0432d68
+S rep=2 job=3 stage=mean ms=18.1 cpu=15.6 core=-1 khz=-1 digest=24703be75f393b84
+S rep=2 job=3 stage=breach ms=127.7 cpu=125.0 core=-1 khz=-1 digest=d81164f55f3a757a
+S rep=2 job=3 stage=trace ms=259.6 cpu=265.6 core=-1 khz=-1 digest=ff05a8e7755d7719
+S rep=2 job=3 stage=carve ms=75.2 cpu=78.1 core=-1 khz=-1 digest=6f0c5beb1b0f3711
+J rep=2 job=3 total_ms=4326.7 cpu_ms=4328.1 cells=1183744 icy=34832 runs=1190 chan=44694 at=1798413541
+B rep=2 jobs=4 wall_ms=4444.0 at=1798413541
+exit=0
+L after=71
+# plain_1024.win 6 1 1 3
+L before=87
+H window=plain_1024.win tile=1024 routings=6 jobs=1 threads=1 reps=3 sustain=0 at=1798413544
+S rep=warm job=0 stage=base ms=82.5 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=warm job=0 stage=solve ms=3365.8 cpu=3359.4 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=warm job=0 stage=ice ms=138.8 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=warm job=0 stage=ice_worst ms=697.3 cpu=703.1 core=-1 khz=-1 digest=11e8ea3717774045
+S rep=warm job=0 stage=mean ms=19.8 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=warm job=0 stage=breach ms=106.4 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=warm job=0 stage=trace ms=279.0 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=warm job=0 stage=carve ms=73.8 cpu=78.1 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=warm job=0 total_ms=4075.4 cpu_ms=4062.5 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413548
+B rep=warm jobs=1 wall_ms=4773.0 at=1798413548
+S rep=0 job=0 stage=base ms=65.6 cpu=62.5 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=0 job=0 stage=solve ms=3306.0 cpu=3312.5 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=0 job=0 stage=ice ms=119.3 cpu=109.4 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=0 job=0 stage=ice_worst ms=694.3 cpu=671.9 core=-1 khz=-1 digest=11e8ea3717774045
+S rep=0 job=0 stage=mean ms=17.8 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=0 job=0 stage=breach ms=108.6 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=0 job=0 stage=trace ms=266.3 cpu=265.6 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=0 job=0 stage=carve ms=93.0 cpu=93.8 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=0 job=0 total_ms=3986.5 cpu_ms=4000.0 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413553
+B rep=0 jobs=1 wall_ms=4681.0 at=1798413553
+S rep=1 job=0 stage=base ms=93.6 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=1 job=0 stage=solve ms=3325.5 cpu=3296.9 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=1 job=0 stage=ice ms=132.1 cpu=125.0 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=1 job=0 stage=ice_worst ms=683.0 cpu=671.9 core=-1 khz=-1 digest=11e8ea3717774045
+S rep=1 job=0 stage=mean ms=16.9 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=1 job=0 stage=breach ms=107.8 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=1 job=0 stage=trace ms=279.8 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=1 job=0 stage=carve ms=98.2 cpu=78.1 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=1 job=0 total_ms=4064.1 cpu_ms=4031.2 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413558
+B rep=1 jobs=1 wall_ms=4747.3 at=1798413558
+S rep=2 job=0 stage=base ms=80.2 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=2 job=0 stage=solve ms=3498.2 cpu=3468.8 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=2 job=0 stage=ice ms=129.6 cpu=125.0 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=2 job=0 stage=ice_worst ms=702.9 cpu=703.1 core=-1 khz=-1 digest=11e8ea3717774045
+S rep=2 job=0 stage=mean ms=17.2 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=2 job=0 stage=breach ms=110.1 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=2 job=0 stage=trace ms=283.8 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=2 job=0 stage=carve ms=95.1 cpu=109.4 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=2 job=0 total_ms=4223.8 cpu_ms=4187.5 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413563
+B rep=2 jobs=1 wall_ms=4926.9 at=1798413563
+exit=0
+L after=82
+# plain_1024.win 6 2 1 3
+L before=71
+H window=plain_1024.win tile=1024 routings=6 jobs=2 threads=1 reps=3 sustain=0 at=1798413566
+S rep=warm job=0 stage=base ms=96.4 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=warm job=0 stage=solve ms=3517.2 cpu=3484.4 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=warm job=0 stage=ice ms=135.8 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=warm job=0 stage=mean ms=15.7 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=warm job=0 stage=breach ms=111.6 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=warm job=0 stage=trace ms=287.7 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=warm job=0 stage=carve ms=93.8 cpu=93.8 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=warm job=0 total_ms=4263.5 cpu_ms=4218.8 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413570
+S rep=warm job=1 stage=base ms=86.5 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=warm job=1 stage=solve ms=3519.6 cpu=3453.1 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=warm job=1 stage=ice ms=137.4 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=warm job=1 stage=mean ms=19.4 cpu=31.2 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=warm job=1 stage=breach ms=109.2 cpu=93.8 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=warm job=1 stage=trace ms=293.1 cpu=296.9 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=warm job=1 stage=carve ms=97.5 cpu=93.8 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=warm job=1 total_ms=4267.9 cpu_ms=4203.1 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413570
+B rep=warm jobs=2 wall_ms=4268.1 at=1798413570
+S rep=0 job=0 stage=base ms=92.7 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=0 job=0 stage=solve ms=3499.4 cpu=3500.0 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=0 job=0 stage=ice ms=131.5 cpu=125.0 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=0 job=0 stage=mean ms=18.8 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=0 job=0 stage=breach ms=122.2 cpu=125.0 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=0 job=0 stage=trace ms=288.9 cpu=296.9 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=0 job=0 stage=carve ms=94.9 cpu=93.8 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=0 job=0 total_ms=4252.6 cpu_ms=4250.0 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413574
+S rep=0 job=1 stage=base ms=92.0 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=0 job=1 stage=solve ms=3476.0 cpu=3468.8 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=0 job=1 stage=ice ms=133.0 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=0 job=1 stage=mean ms=19.9 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=0 job=1 stage=breach ms=121.9 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=0 job=1 stage=trace ms=285.8 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=0 job=1 stage=carve ms=98.7 cpu=93.8 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=0 job=1 total_ms=4232.5 cpu_ms=4218.8 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413574
+B rep=0 jobs=2 wall_ms=4252.8 at=1798413574
+S rep=1 job=0 stage=base ms=76.6 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=1 job=0 stage=solve ms=3500.4 cpu=3484.4 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=1 job=0 stage=ice ms=131.2 cpu=125.0 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=1 job=0 stage=mean ms=18.5 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=1 job=0 stage=breach ms=109.1 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=1 job=0 stage=trace ms=290.2 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=1 job=0 stage=carve ms=100.8 cpu=109.4 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=1 job=0 total_ms=4232.0 cpu_ms=4203.1 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413578
+S rep=1 job=1 stage=base ms=76.5 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=1 job=1 stage=solve ms=3492.0 cpu=3484.4 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=1 job=1 stage=ice ms=127.5 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=1 job=1 stage=mean ms=20.1 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=1 job=1 stage=breach ms=109.3 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=1 job=1 stage=trace ms=289.4 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=1 job=1 stage=carve ms=101.3 cpu=109.4 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=1 job=1 total_ms=4220.6 cpu_ms=4218.8 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413578
+B rep=1 jobs=2 wall_ms=4232.1 at=1798413578
+S rep=2 job=0 stage=base ms=96.5 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=2 job=0 stage=solve ms=3507.0 cpu=3500.0 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=2 job=0 stage=ice ms=142.4 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=2 job=0 stage=mean ms=20.0 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=2 job=0 stage=breach ms=118.7 cpu=125.0 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=2 job=0 stage=trace ms=292.5 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=2 job=0 stage=carve ms=95.1 cpu=93.8 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=2 job=0 total_ms=4277.3 cpu_ms=4281.2 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413583
+S rep=2 job=1 stage=base ms=97.9 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=2 job=1 stage=solve ms=3549.4 cpu=3500.0 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=2 job=1 stage=ice ms=132.0 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=2 job=1 stage=mean ms=18.3 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=2 job=1 stage=breach ms=118.2 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=2 job=1 stage=trace ms=294.3 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=2 job=1 stage=carve ms=92.9 cpu=93.8 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=2 job=1 total_ms=4307.2 cpu_ms=4234.4 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413583
+B rep=2 jobs=2 wall_ms=4307.4 at=1798413583
+exit=0
+L after=68
+# plain_1024.win 6 4 1 3
+L before=74
+H window=plain_1024.win tile=1024 routings=6 jobs=4 threads=1 reps=3 sustain=0 at=1798413585
+S rep=warm job=0 stage=base ms=94.8 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=warm job=0 stage=solve ms=3569.1 cpu=3562.5 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=warm job=0 stage=ice ms=139.8 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=warm job=0 stage=mean ms=18.7 cpu=31.2 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=warm job=0 stage=breach ms=122.1 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=warm job=0 stage=trace ms=293.9 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=warm job=0 stage=carve ms=99.5 cpu=109.4 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=warm job=0 total_ms=4342.5 cpu_ms=4328.1 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413590
+S rep=warm job=1 stage=base ms=92.0 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=warm job=1 stage=solve ms=3523.8 cpu=3515.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=warm job=1 stage=ice ms=139.7 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=warm job=1 stage=mean ms=18.5 cpu=31.2 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=warm job=1 stage=breach ms=123.1 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=warm job=1 stage=trace ms=294.3 cpu=296.9 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=warm job=1 stage=carve ms=104.9 cpu=109.4 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=warm job=1 total_ms=4301.4 cpu_ms=4296.9 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413590
+S rep=warm job=2 stage=base ms=97.2 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=warm job=2 stage=solve ms=3488.7 cpu=3484.4 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=warm job=2 stage=ice ms=141.7 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=warm job=2 stage=mean ms=21.1 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=warm job=2 stage=breach ms=123.0 cpu=125.0 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=warm job=2 stage=trace ms=294.4 cpu=296.9 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=warm job=2 stage=carve ms=107.0 cpu=109.4 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=warm job=2 total_ms=4278.4 cpu_ms=4281.2 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413590
+S rep=warm job=3 stage=base ms=91.5 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=warm job=3 stage=solve ms=3563.1 cpu=3531.2 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=warm job=3 stage=ice ms=140.0 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=warm job=3 stage=mean ms=17.9 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=warm job=3 stage=breach ms=121.1 cpu=125.0 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=warm job=3 stage=trace ms=287.4 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=warm job=3 stage=carve ms=97.3 cpu=93.8 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=warm job=3 total_ms=4323.3 cpu_ms=4296.9 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413590
+B rep=warm jobs=4 wall_ms=4342.7 at=1798413590
+S rep=0 job=0 stage=base ms=103.8 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=0 job=0 stage=solve ms=3425.4 cpu=3406.2 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=0 job=0 stage=ice ms=148.7 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=0 job=0 stage=mean ms=19.2 cpu=31.2 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=0 job=0 stage=breach ms=113.5 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=0 job=0 stage=trace ms=274.9 cpu=265.6 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=0 job=0 stage=carve ms=95.5 cpu=109.4 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=0 job=0 total_ms=4186.5 cpu_ms=4156.2 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413594
+S rep=0 job=1 stage=base ms=87.6 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=0 job=1 stage=solve ms=3449.8 cpu=3453.1 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=0 job=1 stage=ice ms=151.0 cpu=156.2 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=0 job=1 stage=mean ms=19.1 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=0 job=1 stage=breach ms=114.0 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=0 job=1 stage=trace ms=283.6 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=0 job=1 stage=carve ms=104.8 cpu=93.8 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=0 job=1 total_ms=4215.0 cpu_ms=4218.8 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413594
+S rep=0 job=2 stage=base ms=105.4 cpu=109.4 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=0 job=2 stage=solve ms=3527.4 cpu=3500.0 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=0 job=2 stage=ice ms=138.2 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=0 job=2 stage=mean ms=18.8 cpu=31.2 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=0 job=2 stage=breach ms=117.0 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=0 job=2 stage=trace ms=307.0 cpu=312.5 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=0 job=2 stage=carve ms=92.8 cpu=93.8 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=0 job=2 total_ms=4311.8 cpu_ms=4296.9 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413594
+S rep=0 job=3 stage=base ms=96.1 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=0 job=3 stage=solve ms=3583.7 cpu=3531.2 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=0 job=3 stage=ice ms=133.1 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=0 job=3 stage=mean ms=16.7 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=0 job=3 stage=breach ms=115.1 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=0 job=3 stage=trace ms=266.0 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=0 job=3 stage=carve ms=93.5 cpu=78.1 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=0 job=3 total_ms=4309.2 cpu_ms=4265.6 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413594
+B rep=0 jobs=4 wall_ms=4312.0 at=1798413594
+S rep=1 job=0 stage=base ms=85.7 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=1 job=0 stage=solve ms=3483.9 cpu=3484.4 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=1 job=0 stage=ice ms=140.8 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=1 job=0 stage=mean ms=18.8 cpu=31.2 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=1 job=0 stage=breach ms=119.3 cpu=93.8 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=1 job=0 stage=trace ms=291.8 cpu=296.9 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=1 job=0 stage=carve ms=105.7 cpu=109.4 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=1 job=0 total_ms=4251.0 cpu_ms=4234.4 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413598
+S rep=1 job=1 stage=base ms=98.8 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=1 job=1 stage=solve ms=3520.2 cpu=3515.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=1 job=1 stage=ice ms=143.1 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=1 job=1 stage=mean ms=18.6 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=1 job=1 stage=breach ms=113.6 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=1 job=1 stage=trace ms=272.2 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=1 job=1 stage=carve ms=90.2 cpu=78.1 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=1 job=1 total_ms=4261.8 cpu_ms=4265.6 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413598
+S rep=1 job=2 stage=base ms=93.7 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=1 job=2 stage=solve ms=3468.4 cpu=3453.1 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=1 job=2 stage=ice ms=137.4 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=1 job=2 stage=mean ms=18.7 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=1 job=2 stage=breach ms=120.8 cpu=125.0 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=1 job=2 stage=trace ms=293.0 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=1 job=2 stage=carve ms=91.5 cpu=93.8 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=1 job=2 total_ms=4229.0 cpu_ms=4203.1 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413598
+S rep=1 job=3 stage=base ms=99.0 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=1 job=3 stage=solve ms=3543.7 cpu=3546.9 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=1 job=3 stage=ice ms=140.7 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=1 job=3 stage=mean ms=18.3 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=1 job=3 stage=breach ms=112.5 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=1 job=3 stage=trace ms=294.1 cpu=296.9 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=1 job=3 stage=carve ms=98.0 cpu=109.4 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=1 job=3 total_ms=4311.2 cpu_ms=4312.5 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413598
+B rep=1 jobs=4 wall_ms=4311.4 at=1798413598
+S rep=2 job=0 stage=base ms=86.8 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=2 job=0 stage=solve ms=3512.3 cpu=3468.8 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=2 job=0 stage=ice ms=139.9 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=2 job=0 stage=mean ms=18.9 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=2 job=0 stage=breach ms=115.0 cpu=125.0 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=2 job=0 stage=trace ms=283.8 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=2 job=0 stage=carve ms=99.6 cpu=93.8 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=2 job=0 total_ms=4261.7 cpu_ms=4218.8 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413603
+S rep=2 job=1 stage=base ms=92.5 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=2 job=1 stage=solve ms=3454.8 cpu=3421.9 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=2 job=1 stage=ice ms=136.6 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=2 job=1 stage=mean ms=19.0 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=2 job=1 stage=breach ms=116.5 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=2 job=1 stage=trace ms=262.2 cpu=265.6 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=2 job=1 stage=carve ms=100.7 cpu=109.4 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=2 job=1 total_ms=4187.8 cpu_ms=4156.2 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413603
+S rep=2 job=2 stage=base ms=98.9 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=2 job=2 stage=solve ms=3527.0 cpu=3531.2 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=2 job=2 stage=ice ms=140.0 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=2 job=2 stage=mean ms=19.3 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=2 job=2 stage=breach ms=117.8 cpu=125.0 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=2 job=2 stage=trace ms=300.9 cpu=296.9 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=2 job=2 stage=carve ms=93.8 cpu=93.8 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=2 job=2 total_ms=4302.5 cpu_ms=4296.9 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413603
+S rep=2 job=3 stage=base ms=96.0 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=2 job=3 stage=solve ms=3464.0 cpu=3453.1 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=2 job=3 stage=ice ms=138.1 cpu=140.6 core=-1 khz=-1 digest=de58adbbe7f30319
+S rep=2 job=3 stage=mean ms=18.9 cpu=15.6 core=-1 khz=-1 digest=78c35318493c2e9b
+S rep=2 job=3 stage=breach ms=116.5 cpu=109.4 core=-1 khz=-1 digest=9d677ae788b0b782
+S rep=2 job=3 stage=trace ms=298.1 cpu=281.2 core=-1 khz=-1 digest=3af33476755ebb09
+S rep=2 job=3 stage=carve ms=93.9 cpu=93.8 core=-1 khz=-1 digest=6e40c26c9c746066
+J rep=2 job=3 total_ms=4230.6 cpu_ms=4203.1 cells=1183744 icy=0 runs=1441 chan=57482 at=1798413603
+B rep=2 jobs=4 wall_ms=4302.7 at=1798413603
+exit=0
+L after=76
+# mountain_512.win 10 1 1 3
+L before=67
+H window=mountain_512.win tile=512 routings=10 jobs=1 threads=1 reps=3 sustain=0 at=1798413605
+S rep=warm job=0 stage=base ms=21.7 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=warm job=0 stage=solve ms=1547.9 cpu=1531.2 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=warm job=0 stage=ice ms=39.2 cpu=31.2 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=warm job=0 stage=ice_worst ms=176.9 cpu=187.5 core=-1 khz=-1 digest=fc9bcc13b38b312b
+S rep=warm job=0 stage=mean ms=5.5 cpu=15.6 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=warm job=0 stage=breach ms=25.5 cpu=15.6 core=-1 khz=-1 digest=92237790140dd587
+S rep=warm job=0 stage=trace ms=68.1 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=warm job=0 stage=carve ms=20.3 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=warm job=0 total_ms=1731.2 cpu_ms=1703.1 cells=331776 icy=27519 runs=353 chan=12544 at=1798413607
+B rep=warm jobs=1 wall_ms=1908.4 at=1798413607
+S rep=0 job=0 stage=base ms=18.7 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=0 job=0 stage=solve ms=1496.4 cpu=1500.0 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=0 job=0 stage=ice ms=45.3 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=0 job=0 stage=ice_worst ms=174.8 cpu=171.9 core=-1 khz=-1 digest=fc9bcc13b38b312b
+S rep=0 job=0 stage=mean ms=5.7 cpu=15.6 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=0 job=0 stage=breach ms=28.8 cpu=15.6 core=-1 khz=-1 digest=92237790140dd587
+S rep=0 job=0 stage=trace ms=71.7 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=0 job=0 stage=carve ms=22.2 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=0 job=0 total_ms=1691.8 cpu_ms=1687.5 cells=331776 icy=27519 runs=353 chan=12544 at=1798413609
+B rep=0 jobs=1 wall_ms=1866.8 at=1798413609
+S rep=1 job=0 stage=base ms=28.7 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=1 job=0 stage=solve ms=1474.3 cpu=1484.4 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=1 job=0 stage=ice ms=46.4 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=1 job=0 stage=ice_worst ms=154.3 cpu=156.2 core=-1 khz=-1 digest=fc9bcc13b38b312b
+S rep=1 job=0 stage=mean ms=4.9 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=1 job=0 stage=breach ms=27.2 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=1 job=0 stage=trace ms=72.9 cpu=62.5 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=1 job=0 stage=carve ms=17.1 cpu=31.2 core=-1 khz=-1 digest=25724afae330ae03
+J rep=1 job=0 total_ms=1674.4 cpu_ms=1671.9 cells=331776 icy=27519 runs=353 chan=12544 at=1798413611
+B rep=1 jobs=1 wall_ms=1828.9 at=1798413611
+S rep=2 job=0 stage=base ms=22.4 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=2 job=0 stage=solve ms=1517.9 cpu=1515.6 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=2 job=0 stage=ice ms=40.2 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=2 job=0 stage=ice_worst ms=168.5 cpu=171.9 core=-1 khz=-1 digest=fc9bcc13b38b312b
+S rep=2 job=0 stage=mean ms=3.7 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=2 job=0 stage=breach ms=24.2 cpu=15.6 core=-1 khz=-1 digest=92237790140dd587
+S rep=2 job=0 stage=trace ms=68.5 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=2 job=0 stage=carve ms=18.3 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=2 job=0 total_ms=1698.1 cpu_ms=1687.5 cells=331776 icy=27519 runs=353 chan=12544 at=1798413613
+B rep=2 jobs=1 wall_ms=1866.7 at=1798413613
+exit=0
+L after=71
+# mountain_512.win 10 2 1 3
+L before=45
+H window=mountain_512.win tile=512 routings=10 jobs=2 threads=1 reps=3 sustain=0 at=1798413616
+S rep=warm job=0 stage=base ms=24.9 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=warm job=0 stage=solve ms=1642.7 cpu=1640.6 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=warm job=0 stage=ice ms=45.8 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=warm job=0 stage=mean ms=5.2 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=warm job=0 stage=breach ms=28.9 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=warm job=0 stage=trace ms=74.3 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=warm job=0 stage=carve ms=18.7 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=warm job=0 total_ms=1842.5 cpu_ms=1843.8 cells=331776 icy=27519 runs=353 chan=12544 at=1798413617
+S rep=warm job=1 stage=base ms=25.2 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=warm job=1 stage=solve ms=1649.7 cpu=1640.6 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=warm job=1 stage=ice ms=46.2 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=warm job=1 stage=mean ms=5.2 cpu=15.6 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=warm job=1 stage=breach ms=28.2 cpu=15.6 core=-1 khz=-1 digest=92237790140dd587
+S rep=warm job=1 stage=trace ms=73.3 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=warm job=1 stage=carve ms=18.0 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=warm job=1 total_ms=1847.5 cpu_ms=1843.8 cells=331776 icy=27519 runs=353 chan=12544 at=1798413617
+B rep=warm jobs=2 wall_ms=1847.7 at=1798413617
+S rep=0 job=0 stage=base ms=28.1 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=0 job=0 stage=solve ms=1614.3 cpu=1609.4 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=0 job=0 stage=ice ms=45.0 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=0 job=0 stage=mean ms=5.4 cpu=15.6 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=0 job=0 stage=breach ms=29.0 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=0 job=0 stage=trace ms=70.3 cpu=62.5 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=0 job=0 stage=carve ms=17.4 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=0 job=0 total_ms=1811.1 cpu_ms=1812.5 cells=331776 icy=27519 runs=353 chan=12544 at=1798413619
+S rep=0 job=1 stage=base ms=26.3 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=0 job=1 stage=solve ms=1573.1 cpu=1578.1 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=0 job=1 stage=ice ms=45.8 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=0 job=1 stage=mean ms=5.2 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=0 job=1 stage=breach ms=28.7 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=0 job=1 stage=trace ms=76.0 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=0 job=1 stage=carve ms=21.5 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=0 job=1 total_ms=1778.5 cpu_ms=1781.2 cells=331776 icy=27519 runs=353 chan=12544 at=1798413619
+B rep=0 jobs=2 wall_ms=1811.2 at=1798413619
+S rep=1 job=0 stage=base ms=25.6 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=1 job=0 stage=solve ms=1501.2 cpu=1500.0 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=1 job=0 stage=ice ms=45.0 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=1 job=0 stage=mean ms=5.2 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=1 job=0 stage=breach ms=29.9 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=1 job=0 stage=trace ms=75.1 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=1 job=0 stage=carve ms=21.4 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=1 job=0 total_ms=1705.3 cpu_ms=1703.1 cells=331776 icy=27519 runs=353 chan=12544 at=1798413621
+S rep=1 job=1 stage=base ms=27.3 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=1 job=1 stage=solve ms=1536.5 cpu=1531.2 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=1 job=1 stage=ice ms=47.6 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=1 job=1 stage=mean ms=5.6 cpu=15.6 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=1 job=1 stage=breach ms=29.5 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=1 job=1 stage=trace ms=73.9 cpu=62.5 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=1 job=1 stage=carve ms=18.5 cpu=31.2 core=-1 khz=-1 digest=25724afae330ae03
+J rep=1 job=1 total_ms=1740.5 cpu_ms=1750.0 cells=331776 icy=27519 runs=353 chan=12544 at=1798413621
+B rep=1 jobs=2 wall_ms=1740.6 at=1798413621
+S rep=2 job=0 stage=base ms=24.5 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=2 job=0 stage=solve ms=1648.4 cpu=1656.2 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=2 job=0 stage=ice ms=43.5 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=2 job=0 stage=mean ms=5.2 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=2 job=0 stage=breach ms=28.7 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=2 job=0 stage=trace ms=72.4 cpu=62.5 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=2 job=0 stage=carve ms=20.7 cpu=31.2 core=-1 khz=-1 digest=25724afae330ae03
+J rep=2 job=0 total_ms=1845.0 cpu_ms=1843.8 cells=331776 icy=27519 runs=353 chan=12544 at=1798413623
+S rep=2 job=1 stage=base ms=25.7 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=2 job=1 stage=solve ms=1598.6 cpu=1609.4 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=2 job=1 stage=ice ms=46.9 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=2 job=1 stage=mean ms=4.4 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=2 job=1 stage=breach ms=26.5 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=2 job=1 stage=trace ms=75.4 cpu=62.5 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=2 job=1 stage=carve ms=19.5 cpu=31.2 core=-1 khz=-1 digest=25724afae330ae03
+J rep=2 job=1 total_ms=1798.9 cpu_ms=1796.9 cells=331776 icy=27519 runs=353 chan=12544 at=1798413623
+B rep=2 jobs=2 wall_ms=1845.2 at=1798413623
+exit=0
+L after=76
+# mountain_512.win 10 4 1 3
+L before=82
+H window=mountain_512.win tile=512 routings=10 jobs=4 threads=1 reps=3 sustain=0 at=1798413626
+S rep=warm job=0 stage=base ms=28.7 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=warm job=0 stage=solve ms=1643.3 cpu=1640.6 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=warm job=0 stage=ice ms=46.0 cpu=62.5 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=warm job=0 stage=mean ms=5.1 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=warm job=0 stage=breach ms=29.7 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=warm job=0 stage=trace ms=68.1 cpu=62.5 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=warm job=0 stage=carve ms=20.4 cpu=0.0 core=-1 khz=-1 digest=25724afae330ae03
+J rep=warm job=0 total_ms=1843.1 cpu_ms=1812.5 cells=331776 icy=27519 runs=353 chan=12544 at=1798413627
+S rep=warm job=1 stage=base ms=27.7 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=warm job=1 stage=solve ms=1673.9 cpu=1671.9 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=warm job=1 stage=ice ms=48.3 cpu=62.5 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=warm job=1 stage=mean ms=5.9 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=warm job=1 stage=breach ms=29.7 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=warm job=1 stage=trace ms=74.7 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=warm job=1 stage=carve ms=20.9 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=warm job=1 total_ms=1883.0 cpu_ms=1875.0 cells=331776 icy=27519 runs=353 chan=12544 at=1798413627
+S rep=warm job=2 stage=base ms=23.8 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=warm job=2 stage=solve ms=1642.9 cpu=1640.6 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=warm job=2 stage=ice ms=35.9 cpu=31.2 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=warm job=2 stage=mean ms=5.4 cpu=15.6 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=warm job=2 stage=breach ms=29.5 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=warm job=2 stage=trace ms=71.3 cpu=62.5 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=warm job=2 stage=carve ms=21.5 cpu=31.2 core=-1 khz=-1 digest=25724afae330ae03
+J rep=warm job=2 total_ms=1832.2 cpu_ms=1828.1 cells=331776 icy=27519 runs=353 chan=12544 at=1798413627
+S rep=warm job=3 stage=base ms=28.6 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=warm job=3 stage=solve ms=1672.3 cpu=1671.9 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=warm job=3 stage=ice ms=49.1 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=warm job=3 stage=mean ms=5.9 cpu=15.6 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=warm job=3 stage=breach ms=29.1 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=warm job=3 stage=trace ms=75.5 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=warm job=3 stage=carve ms=20.0 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=warm job=3 total_ms=1882.2 cpu_ms=1875.0 cells=331776 icy=27519 runs=353 chan=12544 at=1798413627
+B rep=warm jobs=4 wall_ms=1883.1 at=1798413627
+S rep=0 job=0 stage=base ms=24.6 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=0 job=0 stage=solve ms=1551.1 cpu=1546.9 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=0 job=0 stage=ice ms=45.1 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=0 job=0 stage=mean ms=5.0 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=0 job=0 stage=breach ms=24.9 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=0 job=0 stage=trace ms=73.4 cpu=62.5 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=0 job=0 stage=carve ms=21.8 cpu=31.2 core=-1 khz=-1 digest=25724afae330ae03
+J rep=0 job=0 total_ms=1747.7 cpu_ms=1750.0 cells=331776 icy=27519 runs=353 chan=12544 at=1798413629
+S rep=0 job=1 stage=base ms=24.0 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=0 job=1 stage=solve ms=1657.4 cpu=1656.2 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=0 job=1 stage=ice ms=47.2 cpu=31.2 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=0 job=1 stage=mean ms=5.2 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=0 job=1 stage=breach ms=29.0 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=0 job=1 stage=trace ms=69.5 cpu=62.5 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=0 job=1 stage=carve ms=20.7 cpu=31.2 core=-1 khz=-1 digest=25724afae330ae03
+J rep=0 job=1 total_ms=1854.7 cpu_ms=1843.8 cells=331776 icy=27519 runs=353 chan=12544 at=1798413629
+S rep=0 job=2 stage=base ms=24.8 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=0 job=2 stage=solve ms=1569.1 cpu=1562.5 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=0 job=2 stage=ice ms=46.4 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=0 job=2 stage=mean ms=5.4 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=0 job=2 stage=breach ms=28.6 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=0 job=2 stage=trace ms=68.3 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=0 job=2 stage=carve ms=21.4 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=0 job=2 total_ms=1765.7 cpu_ms=1765.6 cells=331776 icy=27519 runs=353 chan=12544 at=1798413629
+S rep=0 job=3 stage=base ms=29.0 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=0 job=3 stage=solve ms=1534.1 cpu=1531.2 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=0 job=3 stage=ice ms=47.3 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=0 job=3 stage=mean ms=5.7 cpu=15.6 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=0 job=3 stage=breach ms=28.2 cpu=15.6 core=-1 khz=-1 digest=92237790140dd587
+S rep=0 job=3 stage=trace ms=71.1 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=0 job=3 stage=carve ms=21.8 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=0 job=3 total_ms=1739.1 cpu_ms=1734.4 cells=331776 icy=27519 runs=353 chan=12544 at=1798413629
+B rep=0 jobs=4 wall_ms=1854.8 at=1798413629
+S rep=1 job=0 stage=base ms=27.0 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=1 job=0 stage=solve ms=1596.2 cpu=1593.8 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=1 job=0 stage=ice ms=38.9 cpu=31.2 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=1 job=0 stage=mean ms=3.9 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=1 job=0 stage=breach ms=26.2 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=1 job=0 stage=trace ms=65.8 cpu=62.5 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=1 job=0 stage=carve ms=17.9 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=1 job=0 total_ms=1777.7 cpu_ms=1781.2 cells=331776 icy=27519 runs=353 chan=12544 at=1798413631
+S rep=1 job=1 stage=base ms=26.5 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=1 job=1 stage=solve ms=1578.2 cpu=1593.8 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=1 job=1 stage=ice ms=47.3 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=1 job=1 stage=mean ms=5.2 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=1 job=1 stage=breach ms=30.8 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=1 job=1 stage=trace ms=75.0 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=1 job=1 stage=carve ms=21.5 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=1 job=1 total_ms=1786.3 cpu_ms=1781.2 cells=331776 icy=27519 runs=353 chan=12544 at=1798413631
+S rep=1 job=2 stage=base ms=25.6 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=1 job=2 stage=solve ms=1624.4 cpu=1609.4 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=1 job=2 stage=ice ms=40.1 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=1 job=2 stage=mean ms=5.4 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=1 job=2 stage=breach ms=29.4 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=1 job=2 stage=trace ms=72.7 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=1 job=2 stage=carve ms=16.6 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=1 job=2 total_ms=1815.9 cpu_ms=1796.9 cells=331776 icy=27519 runs=353 chan=12544 at=1798413631
+S rep=1 job=3 stage=base ms=27.3 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=1 job=3 stage=solve ms=1609.1 cpu=1593.8 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=1 job=3 stage=ice ms=48.4 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=1 job=3 stage=mean ms=5.2 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=1 job=3 stage=breach ms=29.3 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=1 job=3 stage=trace ms=76.1 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=1 job=3 stage=carve ms=21.9 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=1 job=3 total_ms=1819.1 cpu_ms=1812.5 cells=331776 icy=27519 runs=353 chan=12544 at=1798413631
+B rep=1 jobs=4 wall_ms=1819.3 at=1798413631
+S rep=2 job=0 stage=base ms=23.1 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=2 job=0 stage=solve ms=1646.7 cpu=1640.6 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=2 job=0 stage=ice ms=47.1 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=2 job=0 stage=mean ms=5.7 cpu=15.6 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=2 job=0 stage=breach ms=28.0 cpu=15.6 core=-1 khz=-1 digest=92237790140dd587
+S rep=2 job=0 stage=trace ms=74.8 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=2 job=0 stage=carve ms=21.1 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=2 job=0 total_ms=1848.1 cpu_ms=1859.4 cells=331776 icy=27519 runs=353 chan=12544 at=1798413633
+S rep=2 job=1 stage=base ms=20.7 cpu=15.6 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=2 job=1 stage=solve ms=1632.4 cpu=1625.0 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=2 job=1 stage=ice ms=47.9 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=2 job=1 stage=mean ms=5.3 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=2 job=1 stage=breach ms=30.0 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=2 job=1 stage=trace ms=74.9 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=2 job=1 stage=carve ms=18.9 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=2 job=1 total_ms=1831.9 cpu_ms=1843.8 cells=331776 icy=27519 runs=353 chan=12544 at=1798413633
+S rep=2 job=2 stage=base ms=22.2 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=2 job=2 stage=solve ms=1626.2 cpu=1609.4 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=2 job=2 stage=ice ms=46.3 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=2 job=2 stage=mean ms=5.5 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=2 job=2 stage=breach ms=27.8 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=2 job=2 stage=trace ms=71.4 cpu=62.5 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=2 job=2 stage=carve ms=17.9 cpu=31.2 core=-1 khz=-1 digest=25724afae330ae03
+J rep=2 job=2 total_ms=1819.2 cpu_ms=1812.5 cells=331776 icy=27519 runs=353 chan=12544 at=1798413633
+S rep=2 job=3 stage=base ms=21.1 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=2 job=3 stage=solve ms=1612.0 cpu=1609.4 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=2 job=3 stage=ice ms=46.4 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=2 job=3 stage=mean ms=5.9 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=2 job=3 stage=breach ms=28.8 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=2 job=3 stage=trace ms=75.2 cpu=78.1 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=2 job=3 stage=carve ms=18.9 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=2 job=3 total_ms=1810.2 cpu_ms=1812.5 cells=331776 icy=27519 runs=353 chan=12544 at=1798413633
+B rep=2 jobs=4 wall_ms=1848.3 at=1798413633
+exit=0
+L after=88
+# plain_512.win 10 1 1 3
+L before=87
+H window=plain_512.win tile=512 routings=10 jobs=1 threads=1 reps=3 sustain=0 at=1798413636
+S rep=warm job=0 stage=base ms=26.7 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=warm job=0 stage=solve ms=1535.8 cpu=1531.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=warm job=0 stage=ice ms=30.5 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=warm job=0 stage=ice_worst ms=163.9 cpu=171.9 core=-1 khz=-1 digest=c79f6fe904b33101
+S rep=warm job=0 stage=mean ms=4.9 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=warm job=0 stage=breach ms=24.0 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=warm job=0 stage=trace ms=60.0 cpu=46.9 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=warm job=0 stage=carve ms=18.6 cpu=31.2 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=warm job=0 total_ms=1703.5 cpu_ms=1703.1 cells=331776 icy=0 runs=415 chan=16296 at=1798413638
+B rep=warm jobs=1 wall_ms=1867.6 at=1798413638
+S rep=0 job=0 stage=base ms=17.1 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=0 job=0 stage=solve ms=1422.4 cpu=1421.9 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=0 job=0 stage=ice ms=30.1 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=0 job=0 stage=ice_worst ms=164.4 cpu=156.2 core=-1 khz=-1 digest=c79f6fe904b33101
+S rep=0 job=0 stage=mean ms=5.1 cpu=15.6 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=0 job=0 stage=breach ms=27.2 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=0 job=0 stage=trace ms=81.8 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=0 job=0 stage=carve ms=27.6 cpu=15.6 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=0 job=0 total_ms=1614.2 cpu_ms=1609.4 cells=331776 icy=0 runs=415 chan=16296 at=1798413639
+B rep=0 jobs=1 wall_ms=1778.9 at=1798413639
+S rep=1 job=0 stage=base ms=23.1 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=1 job=0 stage=solve ms=1559.6 cpu=1562.5 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=1 job=0 stage=ice ms=33.2 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=1 job=0 stage=ice_worst ms=184.7 cpu=187.5 core=-1 khz=-1 digest=c79f6fe904b33101
+S rep=1 job=0 stage=mean ms=5.1 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=1 job=0 stage=breach ms=27.3 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=1 job=0 stage=trace ms=77.2 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=1 job=0 stage=carve ms=23.7 cpu=15.6 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=1 job=0 total_ms=1752.2 cpu_ms=1750.0 cells=331776 icy=0 runs=415 chan=16296 at=1798413641
+B rep=1 jobs=1 wall_ms=1937.0 at=1798413641
+S rep=2 job=0 stage=base ms=19.3 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=2 job=0 stage=solve ms=1443.1 cpu=1437.5 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=2 job=0 stage=ice ms=34.0 cpu=46.9 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=2 job=0 stage=ice_worst ms=142.4 cpu=140.6 core=-1 khz=-1 digest=c79f6fe904b33101
+S rep=2 job=0 stage=mean ms=5.1 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=2 job=0 stage=breach ms=27.4 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=2 job=0 stage=trace ms=80.5 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=2 job=0 stage=carve ms=25.4 cpu=15.6 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=2 job=0 total_ms=1637.9 cpu_ms=1625.0 cells=331776 icy=0 runs=415 chan=16296 at=1798413643
+B rep=2 jobs=1 wall_ms=1780.5 at=1798413643
+exit=0
+L after=71
+# plain_512.win 10 2 1 3
+L before=57
+H window=plain_512.win tile=512 routings=10 jobs=2 threads=1 reps=3 sustain=0 at=1798413646
+S rep=warm job=0 stage=base ms=24.1 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=warm job=0 stage=solve ms=1601.2 cpu=1609.4 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=warm job=0 stage=ice ms=35.2 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=warm job=0 stage=mean ms=5.4 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=warm job=0 stage=breach ms=27.8 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=warm job=0 stage=trace ms=77.3 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=warm job=0 stage=carve ms=23.7 cpu=31.2 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=warm job=0 total_ms=1796.2 cpu_ms=1796.9 cells=331776 icy=0 runs=415 chan=16296 at=1798413648
+S rep=warm job=1 stage=base ms=27.1 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=warm job=1 stage=solve ms=1596.4 cpu=1578.1 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=warm job=1 stage=ice ms=35.4 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=warm job=1 stage=mean ms=5.6 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=warm job=1 stage=breach ms=28.3 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=warm job=1 stage=trace ms=78.5 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=warm job=1 stage=carve ms=23.7 cpu=31.2 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=warm job=1 total_ms=1797.0 cpu_ms=1765.6 cells=331776 icy=0 runs=415 chan=16296 at=1798413648
+B rep=warm jobs=2 wall_ms=1797.2 at=1798413648
+S rep=0 job=0 stage=base ms=25.7 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=0 job=0 stage=solve ms=1608.4 cpu=1609.4 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=0 job=0 stage=ice ms=34.4 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=0 job=0 stage=mean ms=5.1 cpu=15.6 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=0 job=0 stage=breach ms=27.6 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=0 job=0 stage=trace ms=78.8 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=0 job=0 stage=carve ms=24.8 cpu=15.6 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=0 job=0 total_ms=1806.5 cpu_ms=1796.9 cells=331776 icy=0 runs=415 chan=16296 at=1798413649
+S rep=0 job=1 stage=base ms=27.1 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=0 job=1 stage=solve ms=1598.0 cpu=1609.4 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=0 job=1 stage=ice ms=32.9 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=0 job=1 stage=mean ms=5.6 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=0 job=1 stage=breach ms=27.2 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=0 job=1 stage=trace ms=78.1 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=0 job=1 stage=carve ms=25.0 cpu=31.2 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=0 job=1 total_ms=1795.8 cpu_ms=1796.9 cells=331776 icy=0 runs=415 chan=16296 at=1798413649
+B rep=0 jobs=2 wall_ms=1806.6 at=1798413649
+S rep=1 job=0 stage=base ms=21.5 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=1 job=0 stage=solve ms=1547.9 cpu=1546.9 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=1 job=0 stage=ice ms=33.3 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=1 job=0 stage=mean ms=4.7 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=1 job=0 stage=breach ms=26.5 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=1 job=0 stage=trace ms=73.2 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=1 job=0 stage=carve ms=25.5 cpu=15.6 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=1 job=0 total_ms=1734.3 cpu_ms=1734.4 cells=331776 icy=0 runs=415 chan=16296 at=1798413651
+S rep=1 job=1 stage=base ms=20.8 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=1 job=1 stage=solve ms=1506.8 cpu=1500.0 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=1 job=1 stage=ice ms=29.0 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=1 job=1 stage=mean ms=3.7 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=1 job=1 stage=breach ms=25.5 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=1 job=1 stage=trace ms=76.5 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=1 job=1 stage=carve ms=24.5 cpu=15.6 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=1 job=1 total_ms=1688.5 cpu_ms=1687.5 cells=331776 icy=0 runs=415 chan=16296 at=1798413651
+B rep=1 jobs=2 wall_ms=1734.4 at=1798413651
+S rep=2 job=0 stage=base ms=27.5 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=2 job=0 stage=solve ms=1582.7 cpu=1531.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=2 job=0 stage=ice ms=32.9 cpu=15.6 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=2 job=0 stage=mean ms=4.5 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=2 job=0 stage=breach ms=27.4 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=2 job=0 stage=trace ms=74.7 cpu=62.5 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=2 job=0 stage=carve ms=22.4 cpu=31.2 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=2 job=0 total_ms=1773.8 cpu_ms=1703.1 cells=331776 icy=0 runs=415 chan=16296 at=1798413653
+S rep=2 job=1 stage=base ms=27.2 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=2 job=1 stage=solve ms=1577.2 cpu=1578.1 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=2 job=1 stage=ice ms=35.0 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=2 job=1 stage=mean ms=5.8 cpu=15.6 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=2 job=1 stage=breach ms=27.9 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=2 job=1 stage=trace ms=79.5 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=2 job=1 stage=carve ms=21.4 cpu=15.6 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=2 job=1 total_ms=1775.8 cpu_ms=1781.2 cells=331776 icy=0 runs=415 chan=16296 at=1798413653
+B rep=2 jobs=2 wall_ms=1775.9 at=1798413653
+exit=0
+L after=51
+# plain_512.win 10 4 1 3
+L before=73
+H window=plain_512.win tile=512 routings=10 jobs=4 threads=1 reps=3 sustain=0 at=1798413656
+S rep=warm job=0 stage=base ms=23.5 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=warm job=0 stage=solve ms=1618.0 cpu=1625.0 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=warm job=0 stage=ice ms=26.9 cpu=15.6 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=warm job=0 stage=mean ms=5.2 cpu=15.6 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=warm job=0 stage=breach ms=26.9 cpu=15.6 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=warm job=0 stage=trace ms=83.3 cpu=93.8 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=warm job=0 stage=carve ms=26.2 cpu=15.6 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=warm job=0 total_ms=1811.6 cpu_ms=1796.9 cells=331776 icy=0 runs=415 chan=16296 at=1798413658
+S rep=warm job=1 stage=base ms=23.2 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=warm job=1 stage=solve ms=1582.3 cpu=1578.1 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=warm job=1 stage=ice ms=32.5 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=warm job=1 stage=mean ms=5.7 cpu=15.6 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=warm job=1 stage=breach ms=27.9 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=warm job=1 stage=trace ms=79.5 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=warm job=1 stage=carve ms=25.8 cpu=15.6 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=warm job=1 total_ms=1778.8 cpu_ms=1765.6 cells=331776 icy=0 runs=415 chan=16296 at=1798413658
+S rep=warm job=2 stage=base ms=25.0 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=warm job=2 stage=solve ms=1594.3 cpu=1593.8 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=warm job=2 stage=ice ms=31.7 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=warm job=2 stage=mean ms=4.0 cpu=15.6 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=warm job=2 stage=breach ms=24.6 cpu=15.6 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=warm job=2 stage=trace ms=80.6 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=warm job=2 stage=carve ms=27.4 cpu=31.2 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=warm job=2 total_ms=1789.5 cpu_ms=1781.2 cells=331776 icy=0 runs=415 chan=16296 at=1798413658
+S rep=warm job=3 stage=base ms=27.5 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=warm job=3 stage=solve ms=1583.9 cpu=1593.8 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=warm job=3 stage=ice ms=34.5 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=warm job=3 stage=mean ms=5.1 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=warm job=3 stage=breach ms=28.0 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=warm job=3 stage=trace ms=76.9 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=warm job=3 stage=carve ms=23.1 cpu=15.6 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=warm job=3 total_ms=1780.8 cpu_ms=1781.2 cells=331776 icy=0 runs=415 chan=16296 at=1798413658
+B rep=warm jobs=4 wall_ms=1811.9 at=1798413658
+S rep=0 job=0 stage=base ms=23.1 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=0 job=0 stage=solve ms=1572.1 cpu=1578.1 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=0 job=0 stage=ice ms=33.7 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=0 job=0 stage=mean ms=5.4 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=0 job=0 stage=breach ms=26.6 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=0 job=0 stage=trace ms=76.4 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=0 job=0 stage=carve ms=25.5 cpu=15.6 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=0 job=0 total_ms=1764.5 cpu_ms=1765.6 cells=331776 icy=0 runs=415 chan=16296 at=1798413659
+S rep=0 job=1 stage=base ms=29.9 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=0 job=1 stage=solve ms=1579.5 cpu=1578.1 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=0 job=1 stage=ice ms=33.8 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=0 job=1 stage=mean ms=5.1 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=0 job=1 stage=breach ms=28.1 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=0 job=1 stage=trace ms=80.6 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=0 job=1 stage=carve ms=22.3 cpu=15.6 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=0 job=1 total_ms=1781.0 cpu_ms=1750.0 cells=331776 icy=0 runs=415 chan=16296 at=1798413659
+S rep=0 job=2 stage=base ms=26.1 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=0 job=2 stage=solve ms=1610.7 cpu=1609.4 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=0 job=2 stage=ice ms=31.5 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=0 job=2 stage=mean ms=5.0 cpu=15.6 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=0 job=2 stage=breach ms=26.1 cpu=15.6 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=0 job=2 stage=trace ms=76.3 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=0 job=2 stage=carve ms=21.3 cpu=31.2 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=0 job=2 total_ms=1798.5 cpu_ms=1796.9 cells=331776 icy=0 runs=415 chan=16296 at=1798413659
+S rep=0 job=3 stage=base ms=28.8 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=0 job=3 stage=solve ms=1624.9 cpu=1609.4 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=0 job=3 stage=ice ms=35.0 cpu=46.9 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=0 job=3 stage=mean ms=5.1 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=0 job=3 stage=breach ms=27.4 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=0 job=3 stage=trace ms=74.8 cpu=62.5 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=0 job=3 stage=carve ms=21.4 cpu=31.2 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=0 job=3 total_ms=1819.0 cpu_ms=1796.9 cells=331776 icy=0 runs=415 chan=16296 at=1798413659
+B rep=0 jobs=4 wall_ms=1819.2 at=1798413659
+S rep=1 job=0 stage=base ms=25.4 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=1 job=0 stage=solve ms=1555.3 cpu=1546.9 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=1 job=0 stage=ice ms=32.0 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=1 job=0 stage=mean ms=5.2 cpu=15.6 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=1 job=0 stage=breach ms=27.6 cpu=15.6 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=1 job=0 stage=trace ms=78.1 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=1 job=0 stage=carve ms=28.1 cpu=31.2 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=1 job=0 total_ms=1753.5 cpu_ms=1750.0 cells=331776 icy=0 runs=415 chan=16296 at=1798413661
+S rep=1 job=1 stage=base ms=29.7 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=1 job=1 stage=solve ms=1587.3 cpu=1593.8 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=1 job=1 stage=ice ms=33.7 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=1 job=1 stage=mean ms=3.7 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=1 job=1 stage=breach ms=22.3 cpu=15.6 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=1 job=1 stage=trace ms=79.9 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=1 job=1 stage=carve ms=24.6 cpu=31.2 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=1 job=1 total_ms=1783.0 cpu_ms=1781.2 cells=331776 icy=0 runs=415 chan=16296 at=1798413661
+S rep=1 job=2 stage=base ms=29.8 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=1 job=2 stage=solve ms=1597.5 cpu=1593.8 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=1 job=2 stage=ice ms=35.1 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=1 job=2 stage=mean ms=5.7 cpu=15.6 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=1 job=2 stage=breach ms=27.8 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=1 job=2 stage=trace ms=81.8 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=1 job=2 stage=carve ms=24.6 cpu=15.6 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=1 job=2 total_ms=1803.8 cpu_ms=1796.9 cells=331776 icy=0 runs=415 chan=16296 at=1798413661
+S rep=1 job=3 stage=base ms=25.2 cpu=31.2 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=1 job=3 stage=solve ms=1565.3 cpu=1546.9 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=1 job=3 stage=ice ms=34.6 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=1 job=3 stage=mean ms=5.2 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=1 job=3 stage=breach ms=28.6 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=1 job=3 stage=trace ms=82.7 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=1 job=3 stage=carve ms=27.1 cpu=31.2 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=1 job=3 total_ms=1770.5 cpu_ms=1750.0 cells=331776 icy=0 runs=415 chan=16296 at=1798413661
+B rep=1 jobs=4 wall_ms=1803.9 at=1798413661
+S rep=2 job=0 stage=base ms=27.2 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=2 job=0 stage=solve ms=1554.9 cpu=1531.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=2 job=0 stage=ice ms=33.9 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=2 job=0 stage=mean ms=5.3 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=2 job=0 stage=breach ms=26.6 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=2 job=0 stage=trace ms=68.7 cpu=62.5 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=2 job=0 stage=carve ms=25.7 cpu=31.2 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=2 job=0 total_ms=1743.9 cpu_ms=1703.1 cells=331776 icy=0 runs=415 chan=16296 at=1798413663
+S rep=2 job=1 stage=base ms=29.8 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=2 job=1 stage=solve ms=1575.5 cpu=1578.1 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=2 job=1 stage=ice ms=28.5 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=2 job=1 stage=mean ms=4.3 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=2 job=1 stage=breach ms=22.5 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=2 job=1 stage=trace ms=80.7 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=2 job=1 stage=carve ms=28.0 cpu=31.2 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=2 job=1 total_ms=1770.9 cpu_ms=1765.6 cells=331776 icy=0 runs=415 chan=16296 at=1798413663
+S rep=2 job=2 stage=base ms=29.6 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=2 job=2 stage=solve ms=1580.3 cpu=1578.1 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=2 job=2 stage=ice ms=34.5 cpu=46.9 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=2 job=2 stage=mean ms=5.3 cpu=0.0 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=2 job=2 stage=breach ms=27.2 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=2 job=2 stage=trace ms=75.6 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=2 job=2 stage=carve ms=26.6 cpu=15.6 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=2 job=2 total_ms=1781.0 cpu_ms=1765.6 cells=331776 icy=0 runs=415 chan=16296 at=1798413663
+S rep=2 job=3 stage=base ms=26.7 cpu=15.6 core=-1 khz=-1 digest=e7f91aeadaffb979
+S rep=2 job=3 stage=solve ms=1595.0 cpu=1578.1 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=2 job=3 stage=ice ms=34.0 cpu=31.2 core=-1 khz=-1 digest=c518ab1816931a2d
+S rep=2 job=3 stage=mean ms=5.1 cpu=15.6 core=-1 khz=-1 digest=9779e13f246de9db
+S rep=2 job=3 stage=breach ms=27.5 cpu=31.2 core=-1 khz=-1 digest=d386c6eb7d2a413d
+S rep=2 job=3 stage=trace ms=82.1 cpu=78.1 core=-1 khz=-1 digest=bc14ed52c91da2ad
+S rep=2 job=3 stage=carve ms=22.2 cpu=15.6 core=-1 khz=-1 digest=6117f5446a6d9179
+J rep=2 job=3 total_ms=1794.3 cpu_ms=1765.6 cells=331776 icy=0 runs=415 chan=16296 at=1798413663
+B rep=2 jobs=4 wall_ms=1794.5 at=1798413663
+exit=0
+L after=82
+# mountain_1024.win 10 1 1 3
+L before=71
+H window=mountain_1024.win tile=1024 routings=10 jobs=1 threads=1 reps=3 sustain=0 at=1798413666
+S rep=warm job=0 stage=base ms=86.9 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=warm job=0 stage=solve ms=5693.6 cpu=5640.6 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=warm job=0 stage=ice ms=128.1 cpu=125.0 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=warm job=0 stage=ice_worst ms=657.8 cpu=656.2 core=-1 khz=-1 digest=7b7642f32768f564
+S rep=warm job=0 stage=mean ms=19.0 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=warm job=0 stage=breach ms=108.2 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=warm job=0 stage=trace ms=248.2 cpu=250.0 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=warm job=0 stage=carve ms=65.2 cpu=62.5 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=warm job=0 total_ms=6358.8 cpu_ms=6296.9 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413673
+B rep=warm jobs=1 wall_ms=7016.9 at=1798413673
+S rep=0 job=0 stage=base ms=82.7 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=0 job=0 stage=solve ms=5462.9 cpu=5437.5 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=0 job=0 stage=ice ms=152.7 cpu=156.2 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=0 job=0 stage=ice_worst ms=671.6 cpu=671.9 core=-1 khz=-1 digest=7b7642f32768f564
+S rep=0 job=0 stage=mean ms=17.7 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=0 job=0 stage=breach ms=118.7 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=0 job=0 stage=trace ms=268.8 cpu=281.2 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=0 job=0 stage=carve ms=72.8 cpu=62.5 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=0 job=0 total_ms=6186.1 cpu_ms=6140.6 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413680
+B rep=0 jobs=1 wall_ms=6857.9 at=1798413680
+S rep=1 job=0 stage=base ms=96.1 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=1 job=0 stage=solve ms=5381.3 cpu=5375.0 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=1 job=0 stage=ice ms=139.1 cpu=140.6 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=1 job=0 stage=ice_worst ms=718.0 cpu=718.8 core=-1 khz=-1 digest=7b7642f32768f564
+S rep=1 job=0 stage=mean ms=12.8 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=1 job=0 stage=breach ms=101.5 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=1 job=0 stage=trace ms=260.1 cpu=250.0 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=1 job=0 stage=carve ms=54.5 cpu=62.5 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=1 job=0 total_ms=6055.0 cpu_ms=6046.9 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413686
+B rep=1 jobs=1 wall_ms=6773.2 at=1798413686
+S rep=2 job=0 stage=base ms=69.6 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=2 job=0 stage=solve ms=5583.7 cpu=5562.5 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=2 job=0 stage=ice ms=141.9 cpu=140.6 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=2 job=0 stage=ice_worst ms=678.5 cpu=656.2 core=-1 khz=-1 digest=7b7642f32768f564
+S rep=2 job=0 stage=mean ms=18.9 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=2 job=0 stage=breach ms=111.0 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=2 job=0 stage=trace ms=266.2 cpu=265.6 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=2 job=0 stage=carve ms=72.3 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=2 job=0 total_ms=6273.2 cpu_ms=6265.6 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413693
+B rep=2 jobs=1 wall_ms=6951.9 at=1798413693
+exit=0
+L after=94
+# mountain_1024.win 10 2 1 3
+L before=58
+H window=mountain_1024.win tile=1024 routings=10 jobs=2 threads=1 reps=3 sustain=0 at=1798413696
+S rep=warm job=0 stage=base ms=93.6 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=warm job=0 stage=solve ms=5972.4 cpu=5937.5 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=warm job=0 stage=ice ms=165.9 cpu=171.9 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=warm job=0 stage=mean ms=17.0 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=warm job=0 stage=breach ms=113.0 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=warm job=0 stage=trace ms=263.7 cpu=265.6 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=warm job=0 stage=carve ms=77.1 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=warm job=0 total_ms=6707.9 cpu_ms=6671.9 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413703
+S rep=warm job=1 stage=base ms=90.7 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=warm job=1 stage=solve ms=6005.0 cpu=5968.8 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=warm job=1 stage=ice ms=160.4 cpu=156.2 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=warm job=1 stage=mean ms=16.4 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=warm job=1 stage=breach ms=114.8 cpu=125.0 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=warm job=1 stage=trace ms=276.8 cpu=281.2 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=warm job=1 stage=carve ms=78.5 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=warm job=1 total_ms=6747.1 cpu_ms=6718.8 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413703
+B rep=warm jobs=2 wall_ms=6747.3 at=1798413703
+S rep=0 job=0 stage=base ms=92.9 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=0 job=0 stage=solve ms=6028.7 cpu=6015.6 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=0 job=0 stage=ice ms=150.6 cpu=140.6 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=0 job=0 stage=mean ms=18.0 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=0 job=0 stage=breach ms=109.5 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=0 job=0 stage=trace ms=243.9 cpu=250.0 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=0 job=0 stage=carve ms=69.9 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=0 job=0 total_ms=6718.3 cpu_ms=6718.8 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413710
+S rep=0 job=1 stage=base ms=95.6 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=0 job=1 stage=solve ms=5998.9 cpu=5953.1 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=0 job=1 stage=ice ms=152.0 cpu=156.2 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=0 job=1 stage=mean ms=18.8 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=0 job=1 stage=breach ms=106.4 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=0 job=1 stage=trace ms=272.5 cpu=265.6 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=0 job=1 stage=carve ms=69.9 cpu=62.5 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=0 job=1 total_ms=6719.0 cpu_ms=6671.9 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413710
+B rep=0 jobs=2 wall_ms=6719.2 at=1798413710
+S rep=1 job=0 stage=base ms=93.8 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=1 job=0 stage=solve ms=5832.6 cpu=5796.9 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=1 job=0 stage=ice ms=152.3 cpu=156.2 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=1 job=0 stage=mean ms=16.6 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=1 job=0 stage=breach ms=113.7 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=1 job=0 stage=trace ms=271.5 cpu=281.2 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=1 job=0 stage=carve ms=78.1 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=1 job=0 total_ms=6563.6 cpu_ms=6531.2 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413716
+S rep=1 job=1 stage=base ms=91.7 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=1 job=1 stage=solve ms=5925.0 cpu=5859.4 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=1 job=1 stage=ice ms=151.1 cpu=156.2 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=1 job=1 stage=mean ms=16.9 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=1 job=1 stage=breach ms=107.9 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=1 job=1 stage=trace ms=270.2 cpu=265.6 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=1 job=1 stage=carve ms=72.0 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=1 job=1 total_ms=6639.4 cpu_ms=6578.1 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413716
+B rep=1 jobs=2 wall_ms=6639.5 at=1798413716
+S rep=2 job=0 stage=base ms=90.4 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=2 job=0 stage=solve ms=6006.0 cpu=5984.4 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=2 job=0 stage=ice ms=150.4 cpu=156.2 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=2 job=0 stage=mean ms=18.1 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=2 job=0 stage=breach ms=114.2 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=2 job=0 stage=trace ms=274.4 cpu=281.2 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=2 job=0 stage=carve ms=64.6 cpu=62.5 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=2 job=0 total_ms=6723.9 cpu_ms=6703.1 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413723
+S rep=2 job=1 stage=base ms=91.9 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=2 job=1 stage=solve ms=5998.0 cpu=5937.5 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=2 job=1 stage=ice ms=157.9 cpu=156.2 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=2 job=1 stage=mean ms=17.7 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=2 job=1 stage=breach ms=117.4 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=2 job=1 stage=trace ms=267.3 cpu=265.6 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=2 job=1 stage=carve ms=67.5 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=2 job=1 total_ms=6723.8 cpu_ms=6671.9 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413723
+B rep=2 jobs=2 wall_ms=6724.1 at=1798413723
+exit=0
+L after=77
+# mountain_1024.win 10 4 1 3
+L before=77
+H window=mountain_1024.win tile=1024 routings=10 jobs=4 threads=1 reps=3 sustain=0 at=1798413726
+S rep=warm job=0 stage=base ms=88.1 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=warm job=0 stage=solve ms=5916.3 cpu=5906.2 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=warm job=0 stage=ice ms=157.3 cpu=156.2 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=warm job=0 stage=mean ms=18.9 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=warm job=0 stage=breach ms=118.9 cpu=125.0 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=warm job=0 stage=trace ms=282.3 cpu=281.2 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=warm job=0 stage=carve ms=75.6 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=warm job=0 total_ms=6663.2 cpu_ms=6656.2 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413732
+S rep=warm job=1 stage=base ms=89.2 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=warm job=1 stage=solve ms=6044.1 cpu=6000.0 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=warm job=1 stage=ice ms=167.9 cpu=171.9 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=warm job=1 stage=mean ms=17.8 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=warm job=1 stage=breach ms=127.5 cpu=125.0 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=warm job=1 stage=trace ms=285.2 cpu=281.2 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=warm job=1 stage=carve ms=79.7 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=warm job=1 total_ms=6816.5 cpu_ms=6781.2 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413732
+S rep=warm job=2 stage=base ms=99.9 cpu=109.4 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=warm job=2 stage=solve ms=6050.0 cpu=6031.2 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=warm job=2 stage=ice ms=170.6 cpu=171.9 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=warm job=2 stage=mean ms=19.6 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=warm job=2 stage=breach ms=122.2 cpu=125.0 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=warm job=2 stage=trace ms=280.3 cpu=281.2 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=warm job=2 stage=carve ms=72.1 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=warm job=2 total_ms=6820.0 cpu_ms=6812.5 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413732
+S rep=warm job=3 stage=base ms=100.6 cpu=109.4 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=warm job=3 stage=solve ms=6088.1 cpu=6062.5 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=warm job=3 stage=ice ms=160.7 cpu=156.2 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=warm job=3 stage=mean ms=17.8 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=warm job=3 stage=breach ms=114.2 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=warm job=3 stage=trace ms=268.5 cpu=281.2 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=warm job=3 stage=carve ms=75.6 cpu=62.5 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=warm job=3 total_ms=6829.6 cpu_ms=6828.1 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413732
+B rep=warm jobs=4 wall_ms=6829.8 at=1798413732
+S rep=0 job=0 stage=base ms=92.4 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=0 job=0 stage=solve ms=5967.3 cpu=5906.2 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=0 job=0 stage=ice ms=159.6 cpu=171.9 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=0 job=0 stage=mean ms=17.1 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=0 job=0 stage=breach ms=119.6 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=0 job=0 stage=trace ms=271.3 cpu=281.2 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=0 job=0 stage=carve ms=77.5 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=0 job=0 total_ms=6710.1 cpu_ms=6640.6 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413739
+S rep=0 job=1 stage=base ms=87.9 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=0 job=1 stage=solve ms=6048.6 cpu=6031.2 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=0 job=1 stage=ice ms=161.8 cpu=171.9 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=0 job=1 stage=mean ms=17.5 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=0 job=1 stage=breach ms=116.5 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=0 job=1 stage=trace ms=263.6 cpu=265.6 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=0 job=1 stage=carve ms=71.3 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=0 job=1 total_ms=6772.0 cpu_ms=6750.0 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413739
+S rep=0 job=2 stage=base ms=87.1 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=0 job=2 stage=solve ms=5852.4 cpu=5859.4 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=0 job=2 stage=ice ms=156.1 cpu=156.2 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=0 job=2 stage=mean ms=18.3 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=0 job=2 stage=breach ms=116.7 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=0 job=2 stage=trace ms=277.8 cpu=265.6 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=0 job=2 stage=carve ms=78.8 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=0 job=2 total_ms=6592.6 cpu_ms=6562.5 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413739
+S rep=0 job=3 stage=base ms=94.9 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=0 job=3 stage=solve ms=5988.1 cpu=5890.6 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=0 job=3 stage=ice ms=162.2 cpu=156.2 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=0 job=3 stage=mean ms=16.2 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=0 job=3 stage=breach ms=118.0 cpu=125.0 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=0 job=3 stage=trace ms=277.2 cpu=281.2 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=0 job=3 stage=carve ms=71.8 cpu=62.5 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=0 job=3 total_ms=6733.6 cpu_ms=6625.0 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413739
+B rep=0 jobs=4 wall_ms=6772.3 at=1798413739
+S rep=1 job=0 stage=base ms=96.3 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=1 job=0 stage=solve ms=5973.0 cpu=5953.1 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=1 job=0 stage=ice ms=158.5 cpu=171.9 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=1 job=0 stage=mean ms=15.3 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=1 job=0 stage=breach ms=118.2 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=1 job=0 stage=trace ms=268.4 cpu=265.6 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=1 job=0 stage=carve ms=73.1 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=1 job=0 total_ms=6707.9 cpu_ms=6687.5 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413746
+S rep=1 job=1 stage=base ms=88.1 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=1 job=1 stage=solve ms=6089.9 cpu=6078.1 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=1 job=1 stage=ice ms=160.2 cpu=171.9 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=1 job=1 stage=mean ms=17.5 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=1 job=1 stage=breach ms=121.0 cpu=125.0 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=1 job=1 stage=trace ms=274.1 cpu=265.6 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=1 job=1 stage=carve ms=60.1 cpu=62.5 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=1 job=1 total_ms=6816.0 cpu_ms=6812.5 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413746
+S rep=1 job=2 stage=base ms=94.4 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=1 job=2 stage=solve ms=6090.7 cpu=6015.6 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=1 job=2 stage=ice ms=171.3 cpu=171.9 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=1 job=2 stage=mean ms=20.3 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=1 job=2 stage=breach ms=122.0 cpu=125.0 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=1 job=2 stage=trace ms=235.7 cpu=234.4 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=1 job=2 stage=carve ms=79.3 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=1 job=2 total_ms=6819.0 cpu_ms=6734.4 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413746
+S rep=1 job=3 stage=base ms=93.5 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=1 job=3 stage=solve ms=6124.1 cpu=6109.4 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=1 job=3 stage=ice ms=169.2 cpu=171.9 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=1 job=3 stage=mean ms=16.8 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=1 job=3 stage=breach ms=118.3 cpu=125.0 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=1 job=3 stage=trace ms=258.6 cpu=250.0 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=1 job=3 stage=carve ms=67.9 cpu=62.5 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=1 job=3 total_ms=6853.2 cpu_ms=6843.8 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413746
+B rep=1 jobs=4 wall_ms=6853.4 at=1798413746
+S rep=2 job=0 stage=base ms=88.1 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=2 job=0 stage=solve ms=6042.8 cpu=6000.0 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=2 job=0 stage=ice ms=150.8 cpu=156.2 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=2 job=0 stage=mean ms=16.1 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=2 job=0 stage=breach ms=111.4 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=2 job=0 stage=trace ms=275.5 cpu=281.2 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=2 job=0 stage=carve ms=79.5 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=2 job=0 total_ms=6769.7 cpu_ms=6718.8 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413753
+S rep=2 job=1 stage=base ms=95.6 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=2 job=1 stage=solve ms=6053.4 cpu=6031.2 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=2 job=1 stage=ice ms=162.4 cpu=171.9 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=2 job=1 stage=mean ms=17.7 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=2 job=1 stage=breach ms=125.7 cpu=125.0 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=2 job=1 stage=trace ms=261.7 cpu=265.6 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=2 job=1 stage=carve ms=78.8 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=2 job=1 total_ms=6800.4 cpu_ms=6781.2 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413753
+S rep=2 job=2 stage=base ms=90.4 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=2 job=2 stage=solve ms=6128.8 cpu=6125.0 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=2 job=2 stage=ice ms=163.2 cpu=156.2 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=2 job=2 stage=mean ms=18.0 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=2 job=2 stage=breach ms=118.0 cpu=125.0 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=2 job=2 stage=trace ms=253.7 cpu=250.0 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=2 job=2 stage=carve ms=75.6 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=2 job=2 total_ms=6852.3 cpu_ms=6828.1 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413753
+S rep=2 job=3 stage=base ms=92.3 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=2 job=3 stage=solve ms=6126.2 cpu=6109.4 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=2 job=3 stage=ice ms=158.5 cpu=156.2 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=2 job=3 stage=mean ms=14.4 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=2 job=3 stage=breach ms=115.4 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=2 job=3 stage=trace ms=246.8 cpu=250.0 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=2 job=3 stage=carve ms=73.5 cpu=62.5 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=2 job=3 total_ms=6832.4 cpu_ms=6781.2 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413753
+B rep=2 jobs=4 wall_ms=6852.5 at=1798413753
+exit=0
+L after=71
+# plain_1024.win 10 1 1 3
+L before=87
+H window=plain_1024.win tile=1024 routings=10 jobs=1 threads=1 reps=3 sustain=0 at=1798413756
+S rep=warm job=0 stage=base ms=78.0 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=warm job=0 stage=solve ms=5551.6 cpu=5468.8 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=warm job=0 stage=ice ms=136.9 cpu=140.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=warm job=0 stage=ice_worst ms=689.7 cpu=703.1 core=-1 khz=-1 digest=6f1cbb91effd1f62
+S rep=warm job=0 stage=mean ms=18.2 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=warm job=0 stage=breach ms=107.9 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=warm job=0 stage=trace ms=264.5 cpu=250.0 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=warm job=0 stage=carve ms=80.2 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=warm job=0 total_ms=6247.3 cpu_ms=6156.2 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413763
+B rep=warm jobs=1 wall_ms=6937.1 at=1798413763
+S rep=0 job=0 stage=base ms=89.2 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=0 job=0 stage=solve ms=5548.1 cpu=5546.9 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=0 job=0 stage=ice ms=124.3 cpu=125.0 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=0 job=0 stage=ice_worst ms=682.6 cpu=671.9 core=-1 khz=-1 digest=6f1cbb91effd1f62
+S rep=0 job=0 stage=mean ms=12.9 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=0 job=0 stage=breach ms=109.8 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=0 job=0 stage=trace ms=277.0 cpu=265.6 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=0 job=0 stage=carve ms=95.4 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=0 job=0 total_ms=6266.7 cpu_ms=6265.6 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413770
+B rep=0 jobs=1 wall_ms=6949.5 at=1798413770
+S rep=1 job=0 stage=base ms=89.6 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=1 job=0 stage=solve ms=5510.3 cpu=5500.0 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=1 job=0 stage=ice ms=126.4 cpu=125.0 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=1 job=0 stage=ice_worst ms=691.4 cpu=687.5 core=-1 khz=-1 digest=6f1cbb91effd1f62
+S rep=1 job=0 stage=mean ms=14.9 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=1 job=0 stage=breach ms=91.1 cpu=93.8 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=1 job=0 stage=trace ms=261.2 cpu=234.4 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=1 job=0 stage=carve ms=87.0 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=1 job=0 total_ms=6190.7 cpu_ms=6156.2 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413776
+B rep=1 jobs=1 wall_ms=6882.2 at=1798413776
+S rep=2 job=0 stage=base ms=80.7 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=2 job=0 stage=solve ms=5586.2 cpu=5562.5 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=2 job=0 stage=ice ms=116.4 cpu=125.0 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=2 job=0 stage=ice_worst ms=671.3 cpu=671.9 core=-1 khz=-1 digest=6f1cbb91effd1f62
+S rep=2 job=0 stage=mean ms=19.5 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=2 job=0 stage=breach ms=106.8 cpu=93.8 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=2 job=0 stage=trace ms=273.6 cpu=265.6 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=2 job=0 stage=carve ms=86.6 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=2 job=0 total_ms=6279.4 cpu_ms=6234.4 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413783
+B rep=2 jobs=1 wall_ms=6950.9 at=1798413783
+exit=0
+L after=83
+# plain_1024.win 10 2 1 3
+L before=87
+H window=plain_1024.win tile=1024 routings=10 jobs=2 threads=1 reps=3 sustain=0 at=1798413786
+S rep=warm job=0 stage=base ms=84.8 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=warm job=0 stage=solve ms=5771.0 cpu=5718.8 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=warm job=0 stage=ice ms=129.1 cpu=125.0 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=warm job=0 stage=mean ms=18.9 cpu=31.2 core=-1 khz=-1 digest=841e44a427acf929
+S rep=warm job=0 stage=breach ms=105.4 cpu=93.8 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=warm job=0 stage=trace ms=291.6 cpu=296.9 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=warm job=0 stage=carve ms=87.8 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=warm job=0 total_ms=6493.1 cpu_ms=6453.1 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413793
+S rep=warm job=1 stage=base ms=89.4 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=warm job=1 stage=solve ms=5712.1 cpu=5687.5 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=warm job=1 stage=ice ms=133.0 cpu=125.0 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=warm job=1 stage=mean ms=18.0 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=warm job=1 stage=breach ms=105.0 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=warm job=1 stage=trace ms=285.4 cpu=281.2 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=warm job=1 stage=carve ms=89.9 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=warm job=1 total_ms=6438.0 cpu_ms=6421.9 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413793
+B rep=warm jobs=2 wall_ms=6493.3 at=1798413793
+S rep=0 job=0 stage=base ms=96.9 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=0 job=0 stage=solve ms=5876.1 cpu=5859.4 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=0 job=0 stage=ice ms=135.5 cpu=140.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=0 job=0 stage=mean ms=18.1 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=0 job=0 stage=breach ms=109.1 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=0 job=0 stage=trace ms=285.9 cpu=281.2 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=0 job=0 stage=carve ms=98.4 cpu=109.4 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=0 job=0 total_ms=6625.0 cpu_ms=6609.4 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413799
+S rep=0 job=1 stage=base ms=99.4 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=0 job=1 stage=solve ms=5862.5 cpu=5796.9 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=0 job=1 stage=ice ms=134.3 cpu=140.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=0 job=1 stage=mean ms=18.2 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=0 job=1 stage=breach ms=109.1 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=0 job=1 stage=trace ms=286.1 cpu=281.2 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=0 job=1 stage=carve ms=99.0 cpu=109.4 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=0 job=1 total_ms=6613.5 cpu_ms=6546.9 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413799
+B rep=0 jobs=2 wall_ms=6625.1 at=1798413799
+S rep=1 job=0 stage=base ms=81.1 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=1 job=0 stage=solve ms=5744.6 cpu=5718.8 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=1 job=0 stage=ice ms=133.4 cpu=125.0 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=1 job=0 stage=mean ms=17.6 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=1 job=0 stage=breach ms=110.6 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=1 job=0 stage=trace ms=271.5 cpu=281.2 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=1 job=0 stage=carve ms=77.1 cpu=78.1 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=1 job=0 total_ms=6440.9 cpu_ms=6406.2 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413806
+S rep=1 job=1 stage=base ms=86.7 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=1 job=1 stage=solve ms=5666.4 cpu=5640.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=1 job=1 stage=ice ms=135.3 cpu=140.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=1 job=1 stage=mean ms=16.8 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=1 job=1 stage=breach ms=109.2 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=1 job=1 stage=trace ms=263.6 cpu=265.6 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=1 job=1 stage=carve ms=93.5 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=1 job=1 total_ms=6376.7 cpu_ms=6343.8 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413806
+B rep=1 jobs=2 wall_ms=6441.0 at=1798413806
+S rep=2 job=0 stage=base ms=93.4 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=2 job=0 stage=solve ms=5843.5 cpu=5812.5 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=2 job=0 stage=ice ms=137.1 cpu=140.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=2 job=0 stage=mean ms=17.1 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=2 job=0 stage=breach ms=105.0 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=2 job=0 stage=trace ms=271.4 cpu=265.6 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=2 job=0 stage=carve ms=94.3 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=2 job=0 total_ms=6567.0 cpu_ms=6531.2 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413812
+S rep=2 job=1 stage=base ms=90.2 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=2 job=1 stage=solve ms=5863.5 cpu=5828.1 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=2 job=1 stage=ice ms=138.0 cpu=140.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=2 job=1 stage=mean ms=19.8 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=2 job=1 stage=breach ms=108.9 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=2 job=1 stage=trace ms=269.4 cpu=281.2 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=2 job=1 stage=carve ms=93.8 cpu=78.1 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=2 job=1 total_ms=6588.9 cpu_ms=6562.5 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413812
+B rep=2 jobs=2 wall_ms=6589.0 at=1798413812
+exit=0
+L after=84
+# plain_1024.win 10 4 1 3
+L before=83
+H window=plain_1024.win tile=1024 routings=10 jobs=4 threads=1 reps=3 sustain=0 at=1798413815
+S rep=warm job=0 stage=base ms=85.1 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=warm job=0 stage=solve ms=5807.8 cpu=5796.9 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=warm job=0 stage=ice ms=146.8 cpu=140.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=warm job=0 stage=mean ms=18.0 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=warm job=0 stage=breach ms=107.6 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=warm job=0 stage=trace ms=294.4 cpu=296.9 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=warm job=0 stage=carve ms=103.3 cpu=109.4 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=warm job=0 total_ms=6568.3 cpu_ms=6546.9 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413822
+S rep=warm job=1 stage=base ms=85.1 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=warm job=1 stage=solve ms=5881.6 cpu=5875.0 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=warm job=1 stage=ice ms=140.6 cpu=140.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=warm job=1 stage=mean ms=19.2 cpu=31.2 core=-1 khz=-1 digest=841e44a427acf929
+S rep=warm job=1 stage=breach ms=112.0 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=warm job=1 stage=trace ms=288.0 cpu=281.2 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=warm job=1 stage=carve ms=94.5 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=warm job=1 total_ms=6626.1 cpu_ms=6625.0 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413822
+S rep=warm job=2 stage=base ms=87.6 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=warm job=2 stage=solve ms=5909.1 cpu=5906.2 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=warm job=2 stage=ice ms=134.4 cpu=140.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=warm job=2 stage=mean ms=18.4 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=warm job=2 stage=breach ms=116.0 cpu=125.0 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=warm job=2 stage=trace ms=294.8 cpu=281.2 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=warm job=2 stage=carve ms=95.6 cpu=109.4 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=warm job=2 total_ms=6661.0 cpu_ms=6656.2 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413822
+S rep=warm job=3 stage=base ms=85.7 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=warm job=3 stage=solve ms=5819.6 cpu=5750.0 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=warm job=3 stage=ice ms=139.3 cpu=125.0 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=warm job=3 stage=mean ms=18.9 cpu=31.2 core=-1 khz=-1 digest=841e44a427acf929
+S rep=warm job=3 stage=breach ms=118.5 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=warm job=3 stage=trace ms=272.1 cpu=281.2 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=warm job=3 stage=carve ms=100.2 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=warm job=3 total_ms=6559.7 cpu_ms=6484.4 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413822
+B rep=warm jobs=4 wall_ms=6661.1 at=1798413822
+S rep=0 job=0 stage=base ms=105.5 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=0 job=0 stage=solve ms=5812.9 cpu=5796.9 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=0 job=0 stage=ice ms=141.0 cpu=140.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=0 job=0 stage=mean ms=18.8 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=0 job=0 stage=breach ms=118.1 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=0 job=0 stage=trace ms=287.9 cpu=296.9 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=0 job=0 stage=carve ms=100.0 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=0 job=0 total_ms=6589.4 cpu_ms=6546.9 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413828
+S rep=0 job=1 stage=base ms=105.7 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=0 job=1 stage=solve ms=5891.7 cpu=5843.8 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=0 job=1 stage=ice ms=159.0 cpu=156.2 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=0 job=1 stage=mean ms=19.5 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=0 job=1 stage=breach ms=116.0 cpu=125.0 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=0 job=1 stage=trace ms=263.8 cpu=265.6 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=0 job=1 stage=carve ms=92.7 cpu=78.1 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=0 job=1 total_ms=6653.3 cpu_ms=6593.8 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413828
+S rep=0 job=2 stage=base ms=93.7 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=0 job=2 stage=solve ms=5904.8 cpu=5890.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=0 job=2 stage=ice ms=153.3 cpu=156.2 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=0 job=2 stage=mean ms=19.8 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=0 job=2 stage=breach ms=111.2 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=0 job=2 stage=trace ms=296.5 cpu=296.9 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=0 job=2 stage=carve ms=97.7 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=0 job=2 total_ms=6682.0 cpu_ms=6656.2 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413828
+S rep=0 job=3 stage=base ms=95.2 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=0 job=3 stage=solve ms=5873.5 cpu=5843.8 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=0 job=3 stage=ice ms=136.6 cpu=140.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=0 job=3 stage=mean ms=18.1 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=0 job=3 stage=breach ms=123.2 cpu=125.0 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=0 job=3 stage=trace ms=280.5 cpu=281.2 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=0 job=3 stage=carve ms=105.9 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=0 job=3 total_ms=6638.3 cpu_ms=6609.4 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413828
+B rep=0 jobs=4 wall_ms=6682.2 at=1798413828
+S rep=1 job=0 stage=base ms=88.4 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=1 job=0 stage=solve ms=5957.7 cpu=5937.5 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=1 job=0 stage=ice ms=144.6 cpu=140.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=1 job=0 stage=mean ms=18.7 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=1 job=0 stage=breach ms=116.0 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=1 job=0 stage=trace ms=298.0 cpu=312.5 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=1 job=0 stage=carve ms=99.8 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=1 job=0 total_ms=6728.0 cpu_ms=6703.1 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413835
+S rep=1 job=1 stage=base ms=100.3 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=1 job=1 stage=solve ms=5889.1 cpu=5890.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=1 job=1 stage=ice ms=136.7 cpu=140.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=1 job=1 stage=mean ms=19.6 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=1 job=1 stage=breach ms=120.4 cpu=125.0 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=1 job=1 stage=trace ms=290.5 cpu=281.2 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=1 job=1 stage=carve ms=95.7 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=1 job=1 total_ms=6657.5 cpu_ms=6640.6 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413835
+S rep=1 job=2 stage=base ms=91.6 cpu=78.1 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=1 job=2 stage=solve ms=5947.0 cpu=5921.9 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=1 job=2 stage=ice ms=144.8 cpu=140.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=1 job=2 stage=mean ms=19.3 cpu=31.2 core=-1 khz=-1 digest=841e44a427acf929
+S rep=1 job=2 stage=breach ms=105.6 cpu=93.8 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=1 job=2 stage=trace ms=289.2 cpu=296.9 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=1 job=2 stage=carve ms=96.9 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=1 job=2 total_ms=6699.3 cpu_ms=6656.2 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413835
+S rep=1 job=3 stage=base ms=99.2 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=1 job=3 stage=solve ms=5919.4 cpu=5906.2 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=1 job=3 stage=ice ms=135.0 cpu=125.0 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=1 job=3 stage=mean ms=20.4 cpu=31.2 core=-1 khz=-1 digest=841e44a427acf929
+S rep=1 job=3 stage=breach ms=117.5 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=1 job=3 stage=trace ms=298.9 cpu=296.9 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=1 job=3 stage=carve ms=100.5 cpu=109.4 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=1 job=3 total_ms=6695.8 cpu_ms=6671.9 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413835
+B rep=1 jobs=4 wall_ms=6728.1 at=1798413835
+S rep=2 job=0 stage=base ms=98.3 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=2 job=0 stage=solve ms=5781.2 cpu=5750.0 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=2 job=0 stage=ice ms=142.3 cpu=156.2 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=2 job=0 stage=mean ms=15.8 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=2 job=0 stage=breach ms=107.4 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=2 job=0 stage=trace ms=290.7 cpu=281.2 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=2 job=0 stage=carve ms=105.8 cpu=109.4 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=2 job=0 total_ms=6546.3 cpu_ms=6515.6 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413842
+S rep=2 job=1 stage=base ms=89.8 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=2 job=1 stage=solve ms=5889.6 cpu=5875.0 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=2 job=1 stage=ice ms=157.0 cpu=156.2 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=2 job=1 stage=mean ms=15.4 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=2 job=1 stage=breach ms=112.8 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=2 job=1 stage=trace ms=288.6 cpu=296.9 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=2 job=1 stage=carve ms=97.2 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=2 job=1 total_ms=6655.2 cpu_ms=6640.6 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413842
+S rep=2 job=2 stage=base ms=98.3 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=2 job=2 stage=solve ms=5895.7 cpu=5890.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=2 job=2 stage=ice ms=147.1 cpu=140.6 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=2 job=2 stage=mean ms=18.3 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=2 job=2 stage=breach ms=109.4 cpu=109.4 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=2 job=2 stage=trace ms=276.1 cpu=281.2 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=2 job=2 stage=carve ms=91.2 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=2 job=2 total_ms=6641.1 cpu_ms=6625.0 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413842
+S rep=2 job=3 stage=base ms=95.3 cpu=93.8 core=-1 khz=-1 digest=c7632006c35a25ea
+S rep=2 job=3 stage=solve ms=5875.8 cpu=5875.0 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=2 job=3 stage=ice ms=154.1 cpu=156.2 core=-1 khz=-1 digest=117efbe18a7e31ab
+S rep=2 job=3 stage=mean ms=16.6 cpu=15.6 core=-1 khz=-1 digest=841e44a427acf929
+S rep=2 job=3 stage=breach ms=118.4 cpu=125.0 core=-1 khz=-1 digest=58a72b98188aed1c
+S rep=2 job=3 stage=trace ms=281.5 cpu=281.2 core=-1 khz=-1 digest=895f6cd05c923bb2
+S rep=2 job=3 stage=carve ms=91.5 cpu=93.8 core=-1 khz=-1 digest=f042d07cbf5282bd
+J rep=2 job=3 total_ms=6638.4 cpu_ms=6640.6 cells=1183744 icy=0 runs=1446 chan=57501 at=1798413842
+B rep=2 jobs=4 wall_ms=6655.3 at=1798413842
+exit=0
+L after=70
+# mountain_512.win 10 1 8 3
+L before=82
+H window=mountain_512.win tile=512 routings=10 jobs=1 threads=8 reps=3 sustain=0 at=1798413845
+S rep=warm job=0 stage=base ms=23.2 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=warm job=0 stage=solve ms=386.7 cpu=390.6 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=warm job=0 stage=ice ms=34.0 cpu=31.2 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=warm job=0 stage=mean ms=5.0 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=warm job=0 stage=breach ms=28.0 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=warm job=0 stage=trace ms=47.8 cpu=46.9 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=warm job=0 stage=carve ms=18.7 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=warm job=0 total_ms=545.1 cpu_ms=546.9 cells=331776 icy=27519 runs=353 chan=12544 at=1798413845
+B rep=warm jobs=1 wall_ms=545.3 at=1798413845
+S rep=0 job=0 stage=base ms=24.4 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=0 job=0 stage=solve ms=388.1 cpu=390.6 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=0 job=0 stage=ice ms=34.1 cpu=31.2 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=0 job=0 stage=mean ms=4.4 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=0 job=0 stage=breach ms=27.1 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=0 job=0 stage=trace ms=46.4 cpu=46.9 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=0 job=0 stage=carve ms=17.9 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=0 job=0 total_ms=544.1 cpu_ms=546.9 cells=331776 icy=27519 runs=353 chan=12544 at=1798413846
+B rep=0 jobs=1 wall_ms=544.2 at=1798413846
+S rep=1 job=0 stage=base ms=22.8 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=1 job=0 stage=solve ms=391.9 cpu=390.6 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=1 job=0 stage=ice ms=33.9 cpu=31.2 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=1 job=0 stage=mean ms=4.8 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=1 job=0 stage=breach ms=26.3 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=1 job=0 stage=trace ms=45.3 cpu=46.9 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=1 job=0 stage=carve ms=20.7 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=1 job=0 total_ms=547.6 cpu_ms=546.9 cells=331776 icy=27519 runs=353 chan=12544 at=1798413846
+B rep=1 jobs=1 wall_ms=547.7 at=1798413846
+S rep=2 job=0 stage=base ms=22.1 cpu=31.2 core=-1 khz=-1 digest=127e9fd9a5ce244b
+S rep=2 job=0 stage=solve ms=387.0 cpu=375.0 core=-1 khz=-1 digest=89da211b65cb8be3
+S rep=2 job=0 stage=ice ms=32.3 cpu=46.9 core=-1 khz=-1 digest=4be7d84a5b3dece8
+S rep=2 job=0 stage=mean ms=4.0 cpu=0.0 core=-1 khz=-1 digest=664e7821d47e4971
+S rep=2 job=0 stage=breach ms=27.9 cpu=31.2 core=-1 khz=-1 digest=92237790140dd587
+S rep=2 job=0 stage=trace ms=47.4 cpu=46.9 core=-1 khz=-1 digest=0048aab165bf7f8a
+S rep=2 job=0 stage=carve ms=22.2 cpu=15.6 core=-1 khz=-1 digest=25724afae330ae03
+J rep=2 job=0 total_ms=544.7 cpu_ms=546.9 cells=331776 icy=27519 runs=353 chan=12544 at=1798413847
+B rep=2 jobs=1 wall_ms=544.9 at=1798413847
+exit=0
+L after=85
+# mountain_1024.win 10 1 8 3
+L before=74
+H window=mountain_1024.win tile=1024 routings=10 jobs=1 threads=8 reps=3 sustain=0 at=1798413850
+S rep=warm job=0 stage=base ms=61.2 cpu=62.5 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=warm job=0 stage=solve ms=1477.2 cpu=1484.4 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=warm job=0 stage=ice ms=117.8 cpu=109.4 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=warm job=0 stage=mean ms=15.5 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=warm job=0 stage=breach ms=112.9 cpu=125.0 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=warm job=0 stage=trace ms=168.5 cpu=156.2 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=warm job=0 stage=carve ms=69.5 cpu=78.1 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=warm job=0 total_ms=2027.8 cpu_ms=2031.2 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413852
+B rep=warm jobs=1 wall_ms=2028.1 at=1798413852
+S rep=0 job=0 stage=base ms=85.6 cpu=93.8 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=0 job=0 stage=solve ms=1448.3 cpu=1437.5 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=0 job=0 stage=ice ms=116.3 cpu=125.0 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=0 job=0 stage=mean ms=18.1 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=0 job=0 stage=breach ms=113.3 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=0 job=0 stage=trace ms=167.1 cpu=171.9 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=0 job=0 stage=carve ms=68.8 cpu=62.5 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=0 job=0 total_ms=2022.0 cpu_ms=2015.6 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413854
+B rep=0 jobs=1 wall_ms=2022.3 at=1798413854
+S rep=1 job=0 stage=base ms=86.1 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=1 job=0 stage=solve ms=1453.1 cpu=1390.6 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=1 job=0 stage=ice ms=113.2 cpu=109.4 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=1 job=0 stage=mean ms=14.7 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=1 job=0 stage=breach ms=102.8 cpu=109.4 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=1 job=0 stage=trace ms=170.5 cpu=171.9 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=1 job=0 stage=carve ms=71.4 cpu=62.5 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=1 job=0 total_ms=2016.6 cpu_ms=1953.1 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413856
+B rep=1 jobs=1 wall_ms=2016.8 at=1798413856
+S rep=2 job=0 stage=base ms=86.5 cpu=78.1 core=-1 khz=-1 digest=5f8f3e1daab5e240
+S rep=2 job=0 stage=solve ms=1467.7 cpu=1468.8 core=-1 khz=-1 digest=0d8d39a02e9b3cce
+S rep=2 job=0 stage=ice ms=108.7 cpu=109.4 core=-1 khz=-1 digest=afe8fad0e36252a4
+S rep=2 job=0 stage=mean ms=15.6 cpu=15.6 core=-1 khz=-1 digest=f3412bbe8f841f9a
+S rep=2 job=0 stage=breach ms=117.7 cpu=125.0 core=-1 khz=-1 digest=b70b36797f3dae7b
+S rep=2 job=0 stage=trace ms=170.8 cpu=171.9 core=-1 khz=-1 digest=780abb774c9ed96c
+S rep=2 job=0 stage=carve ms=72.1 cpu=62.5 core=-1 khz=-1 digest=db2a46d3125fa62d
+J rep=2 job=0 total_ms=2043.8 cpu_ms=2031.2 cells=1183744 icy=34653 runs=1179 chan=44427 at=1798413858
+B rep=2 jobs=1 wall_ms=2044.1 at=1798413858
+exit=0
+L after=85
+ALL_DONE
