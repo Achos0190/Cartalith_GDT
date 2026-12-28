@@ -21,6 +21,7 @@ use rayon::prelude::*;
 // check that the move was pure.
 // Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
 use cartalith_jsmath::{js_atan2, js_cos, js_exp, js_hypot, js_log, js_min, js_pow, js_sin};
+use cartalith_terrain::d8_table;
 
 /// Descending-height, ascending-index-on-tie comparison — the ordering
 /// [`flow_sort_desc`] must produce. **The oracle, not the implementation**:
@@ -587,24 +588,6 @@ pub fn flow_receivers_with(field: &[f32], gw: usize, gh: usize, world: bool, rou
             Some(r) => rough::rough_receiver(field, gw, gh, i, world, &d8, r) as i32,
         })
         .collect()
-}
-
-/// `D8[(dy+1)*3+(dx+1)] = hypot(dx, dy)` for `dx,dy` in `{-1,0,1}`; center
-/// (index 4) is unused ([`d8_receiver`] always skips `dx=dy=0`) but kept for a
-/// direct match to the reference's own indexing scheme.
-///
-/// Built by the same loop the reference writes rather than pinned as nine
-/// literals: a literal table would be a second definition to keep in step for
-/// no gain. The nine values are bit-identical under `Math.hypot` and `f64::hypot`
-/// (`slope_hypot_divergence_is_measured_not_assumed` asserts exactly that).
-pub(crate) fn d8_table() -> [f64; 9] {
-    let mut d8 = [0f64; 9];
-    for dy in -1i32..=1 {
-        for dx in -1i32..=1 {
-            d8[((dy + 1) * 3 + (dx + 1)) as usize] = js_hypot(dx as f64, dy as f64);
-        }
-    }
-    d8
 }
 
 /// The single steepest-descent D8 receiver of cell `i`, or `-1` where the cell
@@ -3394,6 +3377,20 @@ pub fn stamp_river_intensity(
 #[cfg(test)]
 mod tests {
     use super::{build_channels, enforce_river_channels, flow_cmp_desc, flow_sort_desc};
+
+    /// Protects: the shared D8 table (`cartalith_terrain::d8_table`) is the table this crate and `cartalith-erosion`
+    /// each built for themselves until step X1 of `REFACTOR_PLAN.md`, bit for bit, the centre's `+0.0` with it. The
+    /// old body stands here test-only, as the oracle: it must never be changed to follow the shared one.
+    #[test]
+    fn the_shared_d8_table_is_the_one_both_crates_built() {
+        let mut old = [0f64; 9];
+        for dy in -1i32..=1 {
+            for dx in -1i32..=1 {
+                old[((dy + 1) * 3 + (dx + 1)) as usize] = super::js_hypot(dx as f64, dy as f64);
+            }
+        }
+        assert_eq!(super::d8_table().map(f64::to_bits), old.map(f64::to_bits));
+    }
 
     /// A run over cell centres `(x, y)` with every cell at `q` in `flow`.
     fn run(cells: &[(usize, usize)], w: usize, flow: &mut [f32], q: f32) -> super::River {

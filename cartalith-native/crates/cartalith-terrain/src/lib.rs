@@ -172,6 +172,25 @@ pub struct WorldStructure<'a> {
     pub continental_field: &'a [f32],
 }
 
+/// The distances to the eight D8 neighbours, row-major by `(dy + 1) * 3 + (dx + 1)`: `1.0` for the four orthogonal
+/// ones, `sqrt(2)` for the four diagonal ones, `0.0` for the centre, which no caller reads as a distance. The one
+/// table of the stream-power routing (`cartalith-erosion`) and of the drainage tree (`cartalith-hydrology`), so the
+/// two measure a slope over the same step.
+///
+/// Built by the loop the reference writes, not pinned as nine literals: a literal table would be a second definition
+/// to keep in step for no gain. The nine values are bit-identical under `Math.hypot` and `f64::hypot` (hydrology's
+/// `slope_hypot_divergence_is_measured_not_assumed` asserts it). Must never be read for the centre cell.
+#[inline]
+pub fn d8_table() -> [f64; 9] {
+    let mut d8 = [0f64; 9];
+    for dy in -1i32..=1 {
+        for dx in -1i32..=1 {
+            d8[((dy + 1) * 3 + (dx + 1)) as usize] = js_hypot(dx as f64, dy as f64);
+        }
+    }
+    d8
+}
+
 /// Bilinear sample on a coarse `ww`×`wh` grid, with optional x-wrap —
 /// `bilC()` (reference HTML line 5537). Duplicated locally rather than
 /// shared with `cartalith-climate`'s own private `bil_c` (same reasoning
