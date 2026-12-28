@@ -1,0 +1,44 @@
+off	kind	file	line	name	assertion
+0	same_sides	cartalith-assets/src/archive.rs	587	writing_the_same_pack_twice_gives_the_same_bytes	write ( ) , write ( ) , "frozen timestamps make exports reproducible"
+0	same_sides	cartalith-assets/tests/assets_it/golden_parity_zip_store.rs	164	the_same_entries_write_the_same_bytes_twice	go ( ) , go ( ) , "frozen timestamps are what make this hold"
+0	constants_only	cartalith-civ/src/belief.rs	2208	the_religion_index_is_the_roster_order	CIV_RELIGION_COUNT , CIV_RELIGIONS . len ( )
+0	same_sides	cartalith-civ/src/name_style.rs	1071	a_style_is_deterministic	run ( 5 ) , run ( 5 )
+0	same_sides	cartalith-civ/src/naming.rs	509	world_name_is_deterministic_in_the_seed	world_name ( seed ) , world_name ( seed ) , "seed {seed} must name the same world twice"
+0	same_sides	cartalith-civ/src/roster.rs	661	faction_color_is_deterministic_and_spread	civ_faction_color ( 13 ) , civ_faction_color ( 13 )
+0	same_sides	cartalith-civ/src/roster.rs	783	default_religion_cycles_the_tie_for_unthemed_cultures	civ_default_religion ( "common" , 3 ) , civ_default_religion ( "common" , 3 )
+0	same_sides	cartalith-civ/src/roster.rs	860	default_government_cycles_every_real_form	civ_default_government ( 4 ) , civ_default_government ( 4 )
+0	constants_only	cartalith-civ/src/roster.rs	915	government_display_covers_the_vocabulary_in_order	GOVERNMENT_DISPLAY . len ( ) , CIV_GOVERNMENTS . len ( )
+0	constants_only	cartalith-civ/src/trade/tests.rs	71	every_resource_key_is_classified_bulk_or_luxury	BULK_GOODS . len ( ) + LUXURY_GOODS . len ( ) , CIV_RESOURCE_KEYS . len ( )
+0	constants_only	cartalith-civ/src/trade/tests.rs	84	the_two_resource_vocabularies_still_coincide	crate : : RESOURCE_KEYS , CIV_RESOURCE_KEYS
+0	constants_only	cartalith-civ/src/trade/tests.rs	85	the_two_resource_vocabularies_still_coincide	crate : : RESOURCE_NAMES . len ( ) , CIV_RESOURCE_KEYS . len ( )
+0	constants_only	cartalith-civ/src/wildlife.rs	813	the_guild_table_and_its_labels_stay_parallel	WILD_GUILDS . len ( ) , WILD_GUILD_LABELS . len ( )
+0	constants_only	cartalith-civ/tests/civ_it/carve_leaves_no_pits.rs	30	the_planner_and_the_carve_read_one_river	( BED_DEPTH_C , BED_DEPTH_F , RIVER_RUNOFF_M3S_PER_KM2 ) , ( DEPTH_COEFF_C , DEPTH_EXPONENT_F , RUNOFF_M3S_PER_KM2 )
+1	constants_only	cartalith-climate/src/koppen.rs	362	the_frozen_key_order_and_its_palette_stay_parallel	KOPPEN_KEYS . len ( ) , KOPPEN_COL . len ( )
+0	constants_only	cartalith-engine/src/progress.rs	299	stage_names_match_the_declared_count	STAGE_NAMES . len ( ) , STAGE_COUNT
+1	same_sides	cartalith-engine/src/region_export.rs	687	the_same_export_zips_to_the_same_bytes_twice	zip_region_export ( & e , None ) . expect ( "zip" ) , zip_region_export ( & e , None ) . expect ( "zip" ) , "frozen zip timestamps and a pinned gzip mtime are what make this hold"
+0	same_sides	cartalith-engine/src/slippy_export.rs	239	the_same_export_is_the_same_bytes_twice	run ( TileScheme : : Tms , & [ 1 , 2 ] ) , run ( TileScheme : : Tms , & [ 1 , 2 ] )
+0	same_sides	cartalith-godot/src/asset_bridge_move_tests.rs	182	the_session_bake_filter_reaches_the_line_art_working_image	made ( BakeFilter : : Straight ) , made ( BakeFilter : : Straight ) , "positive control: the conversion is deterministic"
+0	same_sides	cartalith-godot/src/bake_bridge.rs	457	the_signature_changes_with_every_generation_input	base ( 0.42 ) , base ( 0.42 )
+0	constants_only	cartalith-godot/src/bake_bridge.rs	525	the_same_parameters_from_three_different_origins_are_three_atlases	ORIGIN_GENERATED , ORIGIN_IMPORTED
+0	constants_only	cartalith-godot/src/bake_bridge.rs	526	the_same_parameters_from_three_different_origins_are_three_atlases	ORIGIN_GENERATED , ORIGIN_REGION
+0	constants_only	cartalith-godot/src/bake_bridge.rs	527	the_same_parameters_from_three_different_origins_are_three_atlases	ORIGIN_IMPORTED , ORIGIN_REGION
+1	same_sides	cartalith-godot/src/label_bridge.rs	2693	two_builds_of_one_world_list_identical_rows	listing ( & world ( ) ) , listing ( & world ( ) )
+0	same_sides	cartalith-godot/src/paint_bridge.rs	1940	splat_swatches_stay_generated_because_the_reference_has_no_colour_for_them	swatch_color ( PaintTarget : : Splat , 1 , 6 ) , swatch_color ( PaintTarget : : Splat , 1 , 6 )
+0	same_sides	cartalith-godot/src/paint_bridge.rs	2281	a_stroke_is_deterministic_in_its_seed	run ( 7 ) , run ( 7 )
+1	constants_only	cartalith-godot/src/sample_bridge.rs	3560	ported_palettes_match_the_reference	LITH_COLS . len ( ) , LITH_NAMES . len ( )
+1	constants_only	cartalith-godot/src/sample_bridge.rs	3561	ported_palettes_match_the_reference	CART_BIOME_COLS . len ( ) , CART_BIOMES . len ( )
+1	constants_only	cartalith-godot/src/sample_bridge.rs	3562	ported_palettes_match_the_reference	CART_TERRAIN_COLS . len ( ) , CART_TERRAINS . len ( )
+0	same_sides	cartalith-io/src/atlas.rs	712	a_changed_signature_changes_the_key	world_key ( "[512,0.42]" ) , world_key ( "[512,0.42]" )
+0	same_sides	cartalith-io/src/gzip.rs	118	the_same_input_gzips_to_the_same_bytes_twice	gzip_bytes ( & src ) , gzip_bytes ( & src )
+0	same_sides	cartalith-io/src/project.rs	3636	a_stored_pyramid_writes_in_a_stable_order	content_fingerprint ( & write_to_vec ( & p ) ) , content_fingerprint ( & write_to_vec ( & p ) )
+0	same_sides	cartalith-io/src/project.rs	4482	a_project_written_twice_has_identical_content	content_fingerprint ( & write_to_vec ( & p ) ) , content_fingerprint ( & write_to_vec ( & p ) )
+0	same_sides	cartalith-llm/src/action_tools_tests.rs	200	search_finds_by_alias_and_caps_at_eight	c . search ( "rivers" , None , None , & mut ActionLedger : : default ( ) ) , c . search ( "rivers" , None , None , & mut ActionLedger : : default ( ) )
+0	same_sides	cartalith-noise/src/lib.rs	595	deterministic_for_same_input	hash ( 3 , - 7 , 42 ) , hash ( 3 , - 7 , 42 )
+0	same_sides	cartalith-noise/src/lib.rs	596	deterministic_for_same_input	fbm ( 1.5 , - 2.5 , 42 ) , fbm ( 1.5 , - 2.5 , 42 )
+0	same_sides	cartalith-noise/src/lib.rs	605	gpu_hash_deterministic_for_same_input	gpu_hash ( 3 , - 7 , 42 ) , gpu_hash ( 3 , - 7 , 42 )
+0	same_sides	cartalith-noise/src/lib.rs	606	gpu_hash_deterministic_for_same_input	gpu_vnoise ( 1.5 , - 2.5 , 42 ) , gpu_vnoise ( 1.5 , - 2.5 , 42 )
+0	constants_only	cartalith-terrain/src/landform.rs	214	the_palette_and_the_names_agree_on_length	LANDFORM_COLS . len ( ) , LANDFORM_NAMES . len ( )
+1	same_sides	cartalith-terrain/tests/terrain_it/volcano_edifice.rs	135	morphological_is_deterministic	provinces ( EdificeModel : : Morphological ) , provinces ( EdificeModel : : Morphological )
+1	same_sides	cartalith-terrain/tests/terrain_it/volcano_edifice.rs	136	morphological_is_deterministic	simple ( EdificeModel : : Morphological ) , simple ( EdificeModel : : Morphological )
+0	same_sides	cartalith-urban/src/site/tests.rs	189	golden_data_is_not_vacuous	w . mask . len ( ) . min ( w . mw * w . mh ) , w . mask . len ( ) . min ( w . mw * w . mh )
+0	same_sides	cartalith-vault/src/provider.rs	752	content_hash_is_stable_and_discriminating	content_hash ( "abc" ) , content_hash ( "abc" )

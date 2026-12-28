@@ -1,0 +1,3 @@
+off	file	line	name	inside	statements	of
+0	cartalith-civ/src/timeline.rs	3284	tier_for_population_reaches_metropolis_above_its_own_floor	cartalith-civ/tests/civ_it/golden_parity_settlement_population.rs:tier_for_population_matches_the_full_reference_table_including_metropolis	3	5
+0	cartalith-godot/tests/params_it/ac4_live.rs	318	dechunk_rejects_garbled_bodies	cartalith-godot/tests/params_it/ac2_live.rs:dechunk_rejects_garbled_bodies	4	4
