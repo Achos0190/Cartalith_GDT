@@ -4,24 +4,35 @@ WHAT IT DOES, from `cartalith-native/`, with the build's own `CARGO_TARGET_DIR`:
     python -I tools/rr_gates.py <out folder> <gate>...            run and compare; exit 0 only when every gate passed
     python -I tools/rr_gates.py --compact <gate> <log> <record>   cut a run's log to the lines a comparison reads
     python -I tools/rr_gates.py --list                            the gate names
+    python -I tools/rr_gates.py --selftest                        the `surface` comparison's own cases
+    --parent <commit> [--surface-list <file>]   for `surface`, which has no record: the public surface of every library
+                                          crate, by rustdoc JSON, of `<commit>` against this tree. The list holds what the
+                                          step means to change, one a line, each with its reason behind ` #`:
+                                          `moved <path> => <path>`, `new <path>`, `gone <path>`, `changed <path>`; a path
+                                          covers what stands under it. Both builds go to `<CARGO_TARGET_DIR>/surface`
+                                          (24 s warm, 78 s with that folder empty, `-j 3`, 2026-12-28).
     --proj <project copy>/godot-project   for `func` and `save-app` (laid out as `run_probe.py` wants it, with the
                                           debug library of this tree in `<copy>/target/debug/`)
     --record <folder>                     another record folder than `RECORDS`
 A gate that `gate_check.py` knows is run through it (short, dead, stale or failed is red) and then its value lines are
 compared with the record's (the same lines, each as often). The others run their own comparator: `move_check`, `compare_shapes.py`,
-`has_func_join.sh`.
+`has_func_join.sh`; `surface` compares the two trees itself.
 
 WHAT IT MUST NEVER DO
     * Write into the record folder (`--compact` writes only where it is told).
     * Call a gate passed on a missing record or on a record and a run that both hold no value line.
     * Judge a timing: `time` and the timing lines of `bench` and `lod` are printed for the reader, never compared.
 """
+import io
+import json
 import os
 import pathlib
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
+import time
 from collections import Counter
 
 TOOLS = pathlib.Path(__file__).resolve().parent
@@ -48,7 +59,7 @@ VALUES = {
 }
 # The variants of `bench` that differ only by what the harness reads from the environment.
 VARIANTS = {"bench-gpu": ("bench", {"SNAP_GPU": "1"}), "bench-planet": ("bench", {"SNAP_WORLD": "1"})}
-OWN = ("lint", "names", "func", "has", "save-app")
+OWN = ("lint", "names", "func", "has", "save-app", "surface")
 
 
 def base_of(gate):
@@ -206,14 +217,237 @@ def save_app(out, rec, proj):
     return f"a re-save differs, {log}" if rc or "test result: ok. 0 passed" in text_of(log) else None
 
 
+def surface_of(crate, doc):
+    """The public surface in one crate's rustdoc JSON: a set of `(path, kind, shape)`; a trait impl stands under its
+    type's path. A type named in a shape is its last name only (`Way`, `crate::Way` and `a::Way` are one): which `Way` it is, `move_check`'s meanings say.
+    `#[doc(hidden)]` items are not in the dump and so not seen."""
+    ix, out = doc["index"], set()
+
+    def shape(x):
+        """A JSON value without the numbers that differ from build to build."""
+        if isinstance(x, list):
+            return [shape(v) for v in x]
+        if not isinstance(x, dict):
+            return x
+        r = {}
+        for k, v in x.items():
+            if k in ("id", "impls", "implementations", "items", "variants"):
+                continue
+            if k == "path" and isinstance(v, str):
+                r[k] = v.rsplit("::", 1)[-1]
+            elif k in ("fields", "tuple") and isinstance(v, list) and all(i is None or isinstance(i, int) for i in v):  # field ids
+                r[k] = [None if i is None else shape(ix[str(i)]["inner"]) for i in v]
+            else:
+                r[k] = shape(v)
+        return r
+
+    def text(*v):
+        return json.dumps(shape(list(v)), sort_keys=True, separators=(",", ":"))
+
+    def item(i, path, seen):
+        it = ix[str(i)]
+        kind, v = next(iter(it["inner"].items()))
+        if kind == "module":
+            out.add((path, kind, ""))
+            return walk(i, path, seen)
+        out.add((path, kind, text(v if kind != "macro" else None, it.get("attrs"))))
+        if not isinstance(v, dict):
+            return
+        fields = v.get("kind", {}) if kind == "struct" and isinstance(v.get("kind"), dict) else {}
+        for f in fields.get("plain", {}).get("fields", []):
+            out.add((f"{path}.{ix[str(f)]['name']}", "field", text(ix[str(f)]["inner"])))
+        for f in v.get("variants", []):
+            out.add((f"{path}::{ix[str(f)]['name']}", "variant", text(ix[str(f)]["inner"], ix[str(f)].get("attrs"))))
+        for m in v.get("items", []) if kind == "trait" else []:
+            out.add((f"{path}::{ix[str(m)]['name']}", "trait item", text(ix[str(m)]["inner"])))
+        for im in v.get("impls", []):
+            imp = ix[str(im)]["inner"]["impl"]
+            if imp["trait"] is None:
+                for m in imp["items"]:
+                    out.add((f"{path}::{ix[str(m)]['name']}", "method", text(ix[str(m)]["inner"], ix[str(m)].get("attrs"), imp["generics"])))
+            elif not imp.get("is_synthetic") and imp.get("blanket_impl") is None:  # under the type, so that it moves with it
+                out.add((path, "impl", text(imp["trait"], imp["generics"])))
+        for im in v.get("implementations", []) if kind == "trait" else []:  # of our trait, for a type that is not ours
+            imp = ix[str(im)]["inner"]["impl"]
+            if str(imp["for"].get("resolved_path", {}).get("id")) not in ix and imp.get("blanket_impl") is None:
+                out.add((path, "implemented for", text(imp["for"])))
+
+    def walk(mid, path, seen):
+        if mid in seen:  # globs may go round
+            return
+        for c in ix[str(mid)]["inner"]["module"]["items"]:
+            it = ix[str(c)]
+            kind, v = next(iter(it["inner"].items()))
+            if kind == "use":
+                t = v["id"]
+                local = t is not None and str(t) in ix
+                if v["is_glob"] and local and "module" in ix[str(t)]["inner"]:
+                    walk(t, path, seen | {mid})
+                elif v["is_glob"]:
+                    out.add((f"{path}::*{v['source']}", "glob", v["source"]))
+                elif local:
+                    item(t, f"{path}::{v['name']}", seen | {mid})
+                else:
+                    out.add((f"{path}::{v['name']}", "reexport", v["source"]))
+            elif kind != "impl":
+                item(c, f"{path}::{it['name']}", seen | {mid})
+
+    walk(doc["root"], crate, frozenset())
+    return out
+
+
+def surface_diff(parent, step, entries):
+    """What is wrong between two surfaces (sets of `surface_of`'s triples) under the list's lines: a list of strings,
+    empty when green. Never green on an empty side, a line without a reason, or a line that covers nothing."""
+    if not parent or not step:
+        return ["an empty surface: the dump holds nothing"]
+    rules, bad = [], []
+    for n, line in enumerate(entries, 1):
+        line, _, why = line.strip().partition(" #")
+        if not line or line.startswith("#"):
+            continue
+        word, _, rest = line.strip().partition(" ")
+        if word not in ("moved", "new", "gone", "changed") or not why.strip() or (word == "moved") != (" => " in rest):
+            bad.append(f"list line {n}: `{line}`: a word (`moved a => b`, `new`, `gone`, `changed`) and a reason behind ` #`")
+            continue
+        rules.append((word, *rest.strip().partition(" => ")[::2], line))
+    used = set()
+
+    def under(path, root):
+        return path == root or path.startswith((root + "::", root + "."))
+
+    moved = sorted((r for r in rules if r[0] == "moved"), key=lambda r: -len(r[1]))
+    was = set()
+    for path, kind, form in parent:
+        for _, a, b, line in moved:
+            if under(path, a):
+                path = b + path[len(a):]
+                used.add(line)
+                break
+        was.add((path, kind, form))
+    gone, new = was - step, step - was
+    both = {g[0] for g in gone} & {x[0] for x in new}
+    for side, words in ((gone, "gone"), (new, "new")):
+        for path, kind, form in sorted(side):
+            hit = [r for r in rules if (r[0] == words or (r[0] == "changed" and path in both)) and under(path, r[1])]
+            used.update(r[3] for r in hit)
+            if not hit:
+                bad.append(f"NOT LISTED  {words} {path}  ({kind}{', changed shape' if path in both else ''}) {form[:200]}")
+    return bad + [f"STALE LIST ENTRY  {r[3]}" for r in rules if r[3] not in used]
+
+
+def dump(tree, target):
+    """The surface of every library crate of the workspace in `tree`, built into `target`; raises when cargo fails or a
+    crate gives no dump. Both trees share `target`, so the dependencies are built once. Cargo judges freshness by file
+    times and an exported parent's may be older than the step's artifacts: our own crates' artifacts and the last dumps
+    are removed first, so that nothing stale can be read."""
+    env = {**os.environ, "CARGO_TARGET_DIR": str(target), "RUSTC_BOOTSTRAP": "1",
+           "RUSTDOCFLAGS": "-Z unstable-options --output-format json"}
+    meta = json.loads(subprocess.run(["cargo", "metadata", "--no-deps", "--format-version", "1"], cwd=tree, env=env,
+                                     capture_output=True, check=True).stdout)
+    found = [(t, p) for p in meta["packages"] for t in p["targets"] if set(t["kind"]) & {"lib", "rlib", "cdylib"}]
+    libs = {t["name"]: p["name"] for t, p in found}
+    # A library nothing depends on may rightly show no item: `cartalith-godot` (its surface is the `#[func]`s, which
+    # GT-func holds) and the test-only `cartalith-llm-loopback`. Every library another crate uses must give a line.
+    used = {d["name"] for p in meta["packages"] for d in p["dependencies"]}
+    linkless = {t["name"] for t, p in found if p["name"] not in used}
+    if not libs:
+        raise RuntimeError(f"no library crate in {tree}")
+    subprocess.run(["cargo", "clean", "-q", *[a for p in sorted({*libs.values()}) for a in ("-p", p)]], cwd=tree, env=env, check=True)
+    shutil.rmtree(target / "doc", ignore_errors=True)
+    log = target / "cargo-doc.log"
+    if sh(["cargo", "doc", "--workspace", "--no-deps", "--lib"], log, env, tree):
+        raise RuntimeError(f"cargo doc failed, {log}")
+    out = set()
+    for lib in sorted(libs):
+        f = target / "doc" / f"{lib}.json"
+        if not f.is_file():
+            raise RuntimeError(f"no dump of {lib}: {f}")
+        one = surface_of(lib, json.loads(f.read_text(encoding="utf-8")))
+        if not one and lib not in linkless:
+            raise RuntimeError(f"the dump of {lib} holds no public item")
+        out |= one
+    return out, len(libs)
+
+
+def surface(out, commit, listed):
+    """The `surface` gate: the parent `commit` exported beside the target folder, both trees dumped, then compared."""
+    began = time.monotonic()
+    target = pathlib.Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve() / "surface"
+    src = target / "parent-src"
+    shutil.rmtree(src, ignore_errors=True)
+    src.mkdir(parents=True)
+    # From the repository's root: the paths in the archive are `cartalith-native/...`.
+    tar = subprocess.run(["git", "archive", commit, "--", *[f"{ROOT.name}/{p}" for p in ("Cargo.toml", "Cargo.lock", "crates")]],
+                         cwd=ROOT.parent, capture_output=True)
+    if tar.returncode:
+        return f"git archive {commit} failed: {tar.stderr.decode(errors='replace')[:300]}"
+    with tarfile.open(fileobj=io.BytesIO(tar.stdout)) as t:
+        t.extractall(src, filter="data")
+    sides = {}
+    for name, tree in (("parent", src / ROOT.name), ("step", ROOT)):
+        try:
+            sides[name], crates = dump(tree, target)
+        except (RuntimeError, subprocess.CalledProcessError, ValueError, KeyError) as e:
+            return f"{name}: {e}"
+        lines = "".join("\t".join(x) + "\n" for x in sorted(sides[name]))
+        (out / f"surface-{name}.txt").write_text(lines, encoding="utf-8", newline="\n")
+        print(f"surface {name}: {len(sides[name])} lines from {crates} library crates")
+    entries = pathlib.Path(listed).read_text(encoding="utf-8").splitlines() if listed else []
+    bad = surface_diff(sides["parent"], sides["step"], entries)
+    (out / "surface.log").write_text("\n".join(bad or ["GREEN"]) + "\n", encoding="utf-8", newline="\n")
+    print(f"surface: {time.monotonic() - began:.0f} s")
+    return f"{len(bad)} findings, {out / 'surface.log'}; the first: {bad[0][:300]}" if bad else None
+
+
+def selftest():
+    """`surface_of` and `surface_diff` on small made-up dumps. Exit 0: every case as expected."""
+    def doc(**items):
+        ix = {"0": {"inner": {"module": {"items": [int(k[1:]) for k in items]}}}}
+        ix.update({k[1:]: v for k, v in items.items()})
+        return {"root": 0, "index": ix}
+
+    def fn(name, ty="Way"):
+        return {"name": name, "inner": {"function": {"sig": {"output": {"resolved_path": {"path": ty, "id": 7}}}}}}
+
+    a = surface_of("c", doc(i1=fn("f"), i2=fn("g")))
+    same = surface_of("c", doc(i9=fn("f", "crate::Way"), i2=fn("g")))
+    moved = surface_of("d", doc(i1=fn("f"))) | surface_of("c", doc(i2=fn("g")))
+    other = surface_of("c", doc(i1=fn("f", "Road"), i2=fn("g")))
+    more = a | surface_of("c::journey", doc(i1=fn("f")))
+    cases = [
+        ("the same, spelled another way", a, same, [], None),
+        ("a new public path", a, more, [], "NOT LISTED  new c::journey::f"),
+        ("the new path, listed", a, more, ["new c::journey # meant"], None),
+        ("a lost item", a, surface_of("c", doc(i1=fn("f"))), [], "NOT LISTED  gone c::g"),
+        ("a move, unlisted", a, moved, [], "NOT LISTED  new d::f"),
+        ("a move, listed", a, moved, ["moved c::f => d::f # to d"], None),
+        ("a changed type", a, other, [], "changed shape"),
+        ("a changed type, listed", a, other, ["changed c::f # meant"], None),
+        ("a line that covers nothing", a, a, ["new c::x # no"], "STALE LIST ENTRY"),
+        ("a line without a reason", a, more, ["new c::journey"], "list line 1"),
+        ("an empty dump", a, set(), [], "an empty surface"),
+        ("two empty dumps", set(), set(), [], "an empty surface"),
+    ]
+    failed = []
+    for name, p, s, entries, want in cases:
+        got = surface_diff(p, s, entries)
+        if (want is None and got) or (want is not None and not any(want in g for g in got)):
+            failed.append(f"{name}: wanted {want!r}, got {got}")
+    print("\n".join(failed) or f"rr_gates selftest: {len(cases)} of {len(cases)} surface cases as expected")
+    return 1 if failed else 0
+
+
 def main(argv):
     """The command line of the module doc. Exit 0: every gate named passed; 1: one is red; 2: refused."""
-    opts = {"--proj": None, "--record": str(RECORDS)}
+    opts = {"--proj": None, "--record": str(RECORDS), "--parent": None, "--surface-list": None}
     for k in opts:
         if k in argv:
             i = argv.index(k)
             opts[k] = argv[i + 1]
             argv = argv[:i] + argv[i + 2:]
+    if argv == ["--selftest"]:
+        return selftest()
     every = [*gate_check.GATES, *VARIANTS, *OWN]
     if argv == ["--list"]:
         print(" ".join(every))
@@ -240,6 +474,8 @@ def main(argv):
         elif gate == "has":
             bash = shutil.which("sh") or r"C:\Program Files\Git\bin\sh.exe"
             why = f"see {out / 'has.log'}" if sh([bash, str(TOOLS / "has_func_join.sh")], out / "has.log") else None
+        elif gate == "surface":
+            why = surface(out, opts["--parent"], opts["--surface-list"]) if opts["--parent"] else "--parent <commit> is required"
         elif gate == "lint":
             why = lint(out, rec)
         elif gate == "names":

@@ -2,3 +2,6 @@
 edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 1 difference bb4e1406  # read: `lib.rs` 8851 became 8800
 glob cartalith-engine::params - godot::prelude  # neither function names a Godot item: one is `f64` and `usize` arithmetic, the other sets four fields
 glob cartalith-engine::params - rayon::prelude  # neither uses a parallel iterator
+# Added 2026-12-28 (branch rr-surface-gate): the tool now asks for `wider` lines.
+wider cartalith-engine/src/params.rs::reference_grid_h: Private to Pub  # another crate now: `cartalith-godot` calls it
+wider cartalith-engine/src/params.rs::with_call_args: Private to Pub  # another crate now: `cartalith-godot` calls it

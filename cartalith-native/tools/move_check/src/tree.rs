@@ -106,7 +106,7 @@ pub struct Module {
     pub target: usize,
     pub path: Vec<String>,
     parent: Option<usize>,
-    vis: Vis,
+    pub vis: Vis,
     children: HashMap<String, usize>,
     defs: HashMap<String, Vec<(usize, usize)>>,
     pub uses: Vec<UseLeaf>,
