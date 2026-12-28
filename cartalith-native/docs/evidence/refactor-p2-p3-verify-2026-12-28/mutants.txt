@@ -1,0 +1,9 @@
+control                  exit 0   432s totals b3f946c6e31d7eb8 7ce07033861fa30c  moved: gate 0/12, young 0/12
+lava_colour              exit 0    97s totals 87ae1a31c591a292 eb82dc0ae2e1a8cf  moved: gate 10/12, young 10/12
+crater_acid_lake         exit 0    99s totals b3f946c6e31d7eb8 7ce07033861fa30c  moved: gate 0/12, young 0/12
+lake_colour              exit 0    99s totals d49f9226e5eb0857 3d0945f5fb927787  moved: gate 11/12, young 11/12
+river_painted            exit 0    99s totals b3f946c6e31d7eb8 7ce07033861fa30c  moved: gate 0/12, young 0/12
+multi_sun_relief         exit 0    98s totals b3f946c6e31d7eb8 7ce07033861fa30c  moved: gate 0/12, young 0/12
+test_as_live_npr         exit 0   115s totals 995d0db55b820613 dea80774470bcda2  moved: gate 11/12, young 11/12
+test_as_live_saveflag    exit 0   118s totals 97526d7827f9d043 85e2da37cce6b76d  moved: gate 11/12, young 11/12
+river_stroke             exit 101   118s totals   moved: gate 5/12, young 0/12  | thread 'export_digest::export_digest' (16780) panicked at crates\cartalith-godot\src\export_digest.rs:311:5: / error: test failed, to rerun pass `-p cartalith-godot --lib`
