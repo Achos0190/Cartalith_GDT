@@ -1,0 +1,175 @@
+# T3-0, the third commit: the files that T3 moves whole name the two new files directly, export_raster.rs and bake_bridge.rs pass nothing on,
+# and the prose names the file a thing stands in now. No body changes: with the two file names and human_bytes's path read the same, the code of
+# all 29 Rust files is equal token for token but for the `use` lines of export_raster.rs and bake_bridge.rs (tools/renames.py, renames.txt).
+comment-gone 13d3caf4  # the same comment naming the new file
+comment-gone 44dbb7f6  # the same comment naming the new file
+comment-gone 634867ad  # the same comment naming the new file
+comment-gone 70911b4a  # the same comment naming the new file
+comment-gone 8406044b  # the same comment naming the new file
+comment-gone b53f5528  # the same comment naming the new file
+comment-gone e2160a9f  # the same comment naming the new file
+comment-gone f3300a4e  # the same comment naming the new file
+doc cartalith-godot/src/export_digest.rs::EXPORT_W
+doc cartalith-godot/src/export_digest.rs::moddoc
+doc cartalith-godot/src/export_options.rs::band_budget_px
+doc cartalith-godot/src/export_raster.rs::moddoc
+doc cartalith-godot/src/export_raster.rs::own_look_tests::the_export_methods_never_reread_the_sessions_look
+doc cartalith-godot/src/export_raster_core.rs::BAKE_WIDTHS
+doc cartalith-godot/src/export_raster_core.rs::ExportRiverSource
+doc cartalith-godot/src/export_raster_core.rs::HEIGHTMAP_PEAK_BYTES_PER_PIXEL
+doc cartalith-godot/src/export_raster_core.rs::UNGATED_MAX_WIDTH
+doc cartalith-godot/src/export_raster_core.rs::band_identity_tests::a_painted_and_a_stroked_river_band_identically
+doc cartalith-godot/src/export_raster_core.rs::band_identity_tests::a_stroked_river_layer_is_bit_identical_in_every_16k_band
+doc cartalith-godot/src/export_raster_core.rs::band_identity_tests::moddoc
+doc cartalith-godot/src/export_raster_core.rs::encode_picture_png
+doc cartalith-godot/src/export_raster_core.rs::ete1_label_tests::moddoc
+doc cartalith-godot/src/export_raster_core.rs::own_look_tests::moddoc
+doc cartalith-godot/src/export_raster_core.rs::with_export_rivers
+doc cartalith-godot/src/export_session.rs::ExportSnapshot::build
+doc cartalith-godot/src/export_session.rs::tests::direct
+doc cartalith-godot/src/export_stream.rs::StreamFormat
+doc cartalith-godot/src/export_stream.rs::png_chunks::moddoc
+doc cartalith-godot/src/info_tile.rs::moddoc
+doc cartalith-godot/src/lod_bridge.rs::synthesize_tile_rgba_rivers
+doc cartalith-godot/src/lod_worker.rs::SnapshotInputs
+doc cartalith-godot/src/print_sheet.rs::ladder_width
+doc cartalith-godot/src/render.rs::BakeFields::water_cover
+doc cartalith-godot/src/render.rs::bake_and_finish
+doc cartalith-godot/src/render.rs::finish_rgb
+doc cartalith-godot/src/river_delta.rs::delta_fans
+doc cartalith-godot/src/river_delta.rs::delta_rank
+doc cartalith-godot/src/river_delta.rs::moddoc
+doc cartalith-godot/src/river_delta.rs::tests::WORLD_START
+doc cartalith-godot/src/river_delta.rs::tests::the_stroke_draws_the_fans_first_and_the_network_over_them
+doc cartalith-godot/src/river_delta.rs::tests::the_stroked_fan_covers_what_the_painted_fan_covers
+doc cartalith-godot/src/river_field.rs::BAND_CELLS
+doc cartalith-godot/src/river_field.rs::PaintSource
+doc cartalith-godot/src/river_field.rs::PaintSource::raster_at
+doc cartalith-godot/src/river_field.rs::PaintSource::raster_at_law
+doc cartalith-godot/src/river_field.rs::Place
+doc cartalith-godot/src/river_field.rs::Seg
+doc cartalith-godot/src/river_field.rs::build_with
+doc cartalith-godot/src/river_field.rs::coverage
+doc cartalith-godot/src/river_field.rs::edge_px
+doc cartalith-godot/src/river_field.rs::moddoc
+doc cartalith-godot/src/river_field.rs::segments
+doc cartalith-godot/src/river_field.rs::tests::a_low_rank_stream_fades_out_as_the_map_zooms_out
+doc cartalith-godot/src/river_field.rs::tests::the_shader_mirrors_the_visibility_law
+doc cartalith-godot/src/river_field.rs::tests::three_ways
+doc cartalith-godot/src/river_meander.rs::moddoc
+doc cartalith-godot/src/river_realism.rs::TONE_ORDER_TRUNK
+doc cartalith-godot/src/river_realism.rs::W_MAX_CELLS
+doc cartalith-godot/src/river_realism.rs::hydraulic_half_width_profile
+doc cartalith-godot/src/river_realism.rs::moddoc
+doc cartalith-godot/src/river_realism.rs::zoom_of
+doc cartalith-godot/src/river_stroke.rs::WorldGen::river_paint_params
+doc cartalith-godot/src/river_stroke_core.rs::rasterize
+doc cartalith-godot/src/river_stroke_core.rs::rasterize_with
+doc cartalith-godot/src/river_stroke_core.rs::rasterize_with_at
+doc cartalith-godot/tests/render_it/canopy_and_mottle.rs::moddoc
+doc cartalith-godot/tests/render_it/colour_paint.rs::moddoc
+doc cartalith-godot/tests/render_it/export_options.rs::plan
+doc cartalith-godot/tests/render_it/satellite_relief.rs::moddoc
+doc cartalith-hydrology/src/lib.rs::mouth_water_cell
+doc cartalith-terrain/src/lib.rs::box_v
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 2 differences 356ad5dc
+edited cartalith-godot/src/export_digest.rs::record 2 differences 0006c4ff
+edited cartalith-godot/src/export_digest.rs::with_ctx 1 difference a06c882e
+edited cartalith-godot/src/export_raster.rs::WorldGen::prepare_export 2 differences 2f1599ff
+edited cartalith-godot/src/export_raster.rs::refuse_unaffordable 3 differences 67fe2072
+edited cartalith-godot/src/export_raster_core.rs::ExportRiverInputs 2 differences 29400253
+edited cartalith-godot/src/export_raster_core.rs::ExportRiverSource 2 differences d487afe5
+edited cartalith-godot/src/export_raster_core.rs::adjust_census_tests::classes 1 difference 9f0340d4
+edited cartalith-godot/src/export_raster_core.rs::adjust_census_tests::render_all 2 differences 916d57ad
+edited cartalith-godot/src/export_raster_core.rs::band_identity_tests::a_painted_river_layer_is_bit_identical_in_every_16k_band 2 differences 953a9499
+edited cartalith-godot/src/export_raster_core.rs::band_identity_tests::a_stroked_river_layer_is_bit_identical_in_every_16k_band 2 differences b2d656d5
+edited cartalith-godot/src/export_raster_core.rs::band_identity_tests::long_river 3 differences 6cbb1fbe
+edited cartalith-godot/src/export_raster_core.rs::band_identity_tests::renders 1 difference 0f9cd78c
+edited cartalith-godot/src/export_raster_core.rs::own_look_tests::<ExportRiverSource_for_FakeWorld>::paint_under 1 difference f7e5db00
+edited cartalith-godot/src/export_raster_core.rs::own_look_tests::a_painted_crop_differs_from_a_stroke_crop_only_along_the_river 1 difference 0f9cd78c
+edited cartalith-godot/src/export_raster_core.rs::own_look_tests::a_snapshot_crop_applies_the_river_post_stage 1 difference 0f9cd78c
+edited cartalith-godot/src/export_raster_core.rs::own_look_tests::a_snapshot_crop_grades_before_the_river_post_stage 1 difference 0f9cd78c
+edited cartalith-godot/src/export_raster_core.rs::rv5_parity_tests::screen 2 differences e4dadd15
+edited cartalith-godot/src/export_raster_core.rs::rv5_parity_tests::the_export_paints_the_delta_fans_on_land_only 2 differences f20dc4ad
+edited cartalith-godot/src/export_raster_core.rs::with_export_rivers 6 differences 85b98d03
+edited cartalith-godot/src/export_session.rs::ExportSnapshot::render_band 1 difference 08761588
+edited cartalith-godot/src/export_session.rs::tests::a_painted_export_is_one_picture_whole_banded_and_snapshotted 1 difference 0593b43c
+edited cartalith-godot/src/export_session.rs::tests::direct_fans 1 difference 2fb63d88
+edited cartalith-godot/src/export_session.rs::tests::direct_paint 1 difference 13dd3fe0
+edited cartalith-godot/src/gate_world.rs::delta_fans_of 2 differences 260be2e5
+edited cartalith-godot/src/gate_world.rs::delta_run 1 difference af69d2de
+edited cartalith-godot/src/gate_world.rs::paint_source 2 differences ef4c7299
+edited cartalith-godot/src/lib.rs::WorldGen::atlas_status 1 difference 0857d637
+edited cartalith-godot/src/lib.rs::WorldGen::bake_estimate 1 difference ad58bcaf
+edited cartalith-godot/src/lod_bridge.rs::colour_tile_heights 4 differences c04f5f3f
+edited cartalith-godot/src/lod_bridge.rs::synthesize_tile_rgba_and_relief 2 differences 0e919e6d
+edited cartalith-godot/src/lod_bridge.rs::synthesize_tile_rgba_rivers 2 differences 0e919e6d
+edited cartalith-godot/src/lod_bridge.rs::synthesize_tile_rgba_rivers_conformed 2 differences 0e919e6d
+edited cartalith-godot/src/lod_bridge.rs::synthesize_tile_rgba_rivers_conformed_with_parent 2 differences 0e919e6d
+edited cartalith-godot/src/lod_bridge.rs::synthesize_tile_rgba_with_z_base 2 differences 0e919e6d
+edited cartalith-godot/src/lod_bridge.rs::tests::a_generated_world_draws_the_same_water_with_the_valley_field 2 differences 3984bbcb
+edited cartalith-godot/src/lod_bridge.rs::tests::a_river_tile_carries_its_coverage_in_the_alpha 2 differences db21fc4b
+edited cartalith-godot/src/lod_bridge.rs::tests::a_stroke_on_open_water_leaves_the_tile_untouched 2 differences db21fc4b
+edited cartalith-godot/src/lod_bridge.rs::tests::a_tile_strokes_the_delta_fans_of_a_river_mouth 5 differences 2ccbfbda
+edited cartalith-godot/src/lod_worker.rs::LodSnapshot 2 differences 8aff1817
+edited cartalith-godot/src/lod_worker.rs::SnapshotInputs 2 differences 8aff1817
+edited cartalith-godot/src/lod_worker.rs::SnapshotInputs::digest 3 differences 6bf753ce
+edited cartalith-godot/src/lod_worker.rs::tests::a_snapshot_that_paints_its_rivers_draws_and_keys_them 2 differences bc9d9ecd
+edited cartalith-godot/src/lod_worker.rs::tests::delta_inputs 5 differences 0d73eac0
+edited cartalith-godot/src/river_delta.rs::delta_rank 1 difference ae3b5574
+edited cartalith-godot/src/river_delta.rs::fan_seen 1 difference def08644
+edited cartalith-godot/src/river_delta.rs::tests::a_channel_takes_the_rank_of_its_own_discharge_never_ahead_of_its_river_and_whole_by_x16 1 difference 790d5f5e
+edited cartalith-godot/src/river_delta.rs::tests::the_colour_field_gets_the_fans_and_keeps_the_network_as_it_was 3 differences 7abed09e
+edited cartalith-godot/src/river_delta.rs::tests::the_stroke_draws_the_fans_first_and_the_network_over_them 4 differences a8d6c3a1
+edited cartalith-godot/src/river_delta.rs::tests::the_stroked_fan_covers_what_the_painted_fan_covers 2 differences ca2c6f93
+edited cartalith-godot/src/river_field.rs::PaintSource::detail_at 1 difference 30d020ee
+edited cartalith-godot/src/river_field.rs::PaintSource::new 1 difference de1fb65c
+edited cartalith-godot/src/river_field.rs::PaintSource::raster 1 difference e9336f00
+edited cartalith-godot/src/river_field.rs::PaintSource::raster_at 1 difference 45041c98
+edited cartalith-godot/src/river_field.rs::PaintSource::raster_at_law 3 differences 325431e2
+edited cartalith-godot/src/river_field.rs::PaintSource::texels 1 difference e9336f00
+edited cartalith-godot/src/river_field.rs::edge_px 4 differences bc7761a9
+edited cartalith-godot/src/river_field.rs::floodplain_weight 2 differences 16b39703
+edited cartalith-godot/src/river_field.rs::tests::a_raster_at_the_texture_density_is_the_texture 2 differences 9ccb5d4b
+edited cartalith-godot/src/river_field.rs::tests::a_raster_follows_the_zoom_rule_at_its_own_density 1 difference 816865b2
+edited cartalith-godot/src/river_field.rs::tests::a_river_does_not_jump_at_the_deep_zoom_switch 1 difference 816865b2
+edited cartalith-godot/src/river_field.rs::tests::source 1 difference 664faa1e
+edited cartalith-godot/src/river_field.rs::tests::the_field_covers_what_the_stroke_covers 2 differences 9dc13633
+edited cartalith-godot/src/river_field.rs::tests::the_painted_gate_is_the_screens 1 difference 90c4111e
+edited cartalith-godot/src/river_field.rs::tests::the_raster_carries_the_tint_and_the_line_and_nothing_off_its_band 3 differences bbb58f9a
+edited cartalith-godot/src/river_field.rs::tests::the_raster_carries_the_wet_bank_only_when_the_look_asks 1 difference eba48ba2
+edited cartalith-godot/src/river_field.rs::tests::the_raster_paints_white_water_from_x16_and_draws_a_head_solid 3 differences 627e811e
+edited cartalith-godot/src/river_field.rs::tests::the_shader_mirrors_the_visibility_law 4 differences 45d5ab31
+edited cartalith-godot/src/river_field.rs::tests::three_ways 4 differences 4ec014ff
+file cartalith-native/godot-project/_exportraster_probe.gd
+file cartalith-native/godot-project/_rivstyle_probe.gd
+file cartalith-native/godot-project/_rv5export_probe.gd
+file cartalith-native/godot-project/map_overlay.gd
+file cartalith-native/godot-project/shell/export_dialog.gd
+file cartalith-native/godot-project/shell/river_under_water.gdshader
+file cartalith-native/godot-project/shell/workspaces/render_workspace.gd
+value cartalith-godot/src/export_raster_core.rs::ExportRiverInputs fans: Option < std::sync::Arc < river_stroke::RiverGeometry > > => Option < std::sync::Arc < river_stroke_core::RiverGeometry > >
+value cartalith-godot/src/export_raster_core.rs::ExportRiverInputs geom: Option < std::sync::Arc < river_stroke::RiverGeometry > > => Option < std::sync::Arc < river_stroke_core::RiverGeometry > >
+value cartalith-godot/src/export_raster_core.rs::band_identity_tests::long_river runs: vec ! [ river_stroke::DrawnRun { pts , , , , , , , , , , } ] => vec ! [ river_stroke_core::DrawnRun { pts , , , , , , , , , , } ]
+value cartalith-godot/src/export_raster_core.rs::own_look_tests::a_painted_crop_differs_from_a_stroke_crop_only_along_the_river with_paint: bool | -> Vec < u8 > { let ctx = setup ( & w , a , & wb . classification ) ; let sf = render::shore_field_forced ( & w .... 57841975 => bool | -> Vec < u8 > { let ctx = setup ( & w , a , & wb . classification ) ; let sf = render::shore_field_forced ( & w .... 3277c5d5
+value cartalith-godot/src/export_raster_core.rs::own_look_tests::a_snapshot_crop_applies_the_river_post_stage paint: Option < & crate::river_field::PaintSource > | -> ( Vec < u8 > , Vec < u8 > , Vec < u8 > , usize ) { let ctx = setup ( &... 40e14e2c => Option < & crate::river_field::PaintSource > | -> ( Vec < u8 > , Vec < u8 > , Vec < u8 > , usize ) { let ctx = setup ( &... 084850ea
+value cartalith-godot/src/export_raster_core.rs::rv5_parity_tests::the_export_paints_the_delta_fans_on_land_only y: i64 | x >= 0 && y >= 0 && ( x as usize ) < GW && ( y as usize ) < GH && cls [ y as usize * GW + x as usize ] != 0 ; let ... 77b08f1a => i64 | x >= 0 && y >= 0 && ( x as usize ) < GW && ( y as usize ) < GH && cls [ y as usize * GW + x as usize ] != 0 ; let ... c846b138
+value cartalith-godot/src/export_raster_core.rs::with_export_rivers c: f64 | if c > 0.0 && b > 0.0 { ( b / c ) . round ( ) as usize } else { 0 } ; let at = ( origin ( r . bx , r . cx ) , orig... 060fe307 => f64 | if c > 0.0 && b > 0.0 { ( b / c ) . round ( ) as usize } else { 0 } ; let at = ( origin ( r . bx , r . cx ) , orig... 6b6949e1
+value cartalith-godot/src/export_raster_core.rs::with_export_rivers r: RasterRect | { let map = river_stroke::RasterMap::tile ( 0.0 , 0.0 , r . cx , r . cy ) ; let origin = | b : f64 } ; run ... 09ae767b => RasterRect | { let map = river_stroke_core::RasterMap::tile ( 0.0 , 0.0 , r . cx , r . cy ) ; let origin = | b : f64 } ;... f8e228a5
+value cartalith-godot/src/gate_world.rs::delta_fans_of y: i64 | x >= 0 && y >= 0 && ( x as usize ) < gw && ( y as usize ) < gh && water [ y as usize * gw + x as usize ] != 0 ; le... f1e382a8 => i64 | x >= 0 && y >= 0 && ( x as usize ) < gw && ( y as usize ) < gh && water [ y as usize * gw + x as usize ] != 0 ; le... 6cda3c86
+value cartalith-godot/src/gate_world.rs::delta_run y: i64 | x >= 0 && y >= 0 && ( x as usize ) < gw && ( y as usize ) < gh && water [ y as usize * gw + x as usize ] != 0 ; le... 80f95de6 => i64 | x >= 0 && y >= 0 && ( x as usize ) < gw && ( y as usize ) < gh && water [ y as usize * gw + x as usize ] != 0 ; le... 3f0bc3e2
+value cartalith-godot/src/lod_bridge.rs::tests::a_river_tile_carries_its_coverage_in_the_alpha runs: vec ! [ crate::river_stroke::DrawnRun { pts , , , , , , , , , , } ] => vec ! [ crate::river_stroke_core::DrawnRun { pts , , , , , , , , , , } ]
+value cartalith-godot/src/lod_bridge.rs::tests::a_stroke_on_open_water_leaves_the_tile_untouched runs: vec ! [ crate::river_stroke::DrawnRun { pts , , , , , , , , , , } ] => vec ! [ crate::river_stroke_core::DrawnRun { pts , , , , , , , , , , } ]
+value cartalith-godot/src/lod_bridge.rs::tests::a_tile_strokes_the_delta_fans_of_a_river_mouth reach: vec ! [ ( None , Some ( crate::river_stroke::ShoreReach::default ( ) ) ) ] => vec ! [ ( None , Some ( crate::river_stroke_core::ShoreReach::default ( ) ) ) ]
+value cartalith-godot/src/lod_bridge.rs::tests::a_tile_strokes_the_delta_fans_of_a_river_mouth runs: vec ! [ crate::river_stroke::DrawnRun { pts , , , , , , , , , , } ] => vec ! [ crate::river_stroke_core::DrawnRun { pts , , , , , , , , , , } ]
+value cartalith-godot/src/lod_bridge.rs::tests::a_tile_strokes_the_delta_fans_of_a_river_mouth y: i64 | x >= 0 && y >= 0 && ( x as usize ) < gw && ( y as usize ) < gh && ( field [ y as usize * gw + x as usize ] as f64 ... 82b84dbb => i64 | x >= 0 && y >= 0 && ( x as usize ) < gw && ( y as usize ) < gh && ( field [ y as usize * gw + x as usize ] as f64 ... 152f189b
+value cartalith-godot/src/lod_worker.rs::LodSnapshot river_fans: Option < Arc < crate::river_stroke::RiverGeometry > > => Option < Arc < crate::river_stroke_core::RiverGeometry > >
+value cartalith-godot/src/lod_worker.rs::LodSnapshot rivers: Option < Arc < crate::river_stroke::RiverGeometry > > => Option < Arc < crate::river_stroke_core::RiverGeometry > >
+value cartalith-godot/src/lod_worker.rs::SnapshotInputs river_fans: Option < Arc < crate::river_stroke::RiverGeometry > > => Option < Arc < crate::river_stroke_core::RiverGeometry > >
+value cartalith-godot/src/lod_worker.rs::SnapshotInputs rivers: Option < Arc < crate::river_stroke::RiverGeometry > > => Option < Arc < crate::river_stroke_core::RiverGeometry > >
+value cartalith-godot/src/lod_worker.rs::tests::delta_inputs reach: vec ! [ ( None , Some ( crate::river_stroke::ShoreReach::default ( ) ) ) ] => vec ! [ ( None , Some ( crate::river_stroke_core::ShoreReach::default ( ) ) ) ]
+value cartalith-godot/src/lod_worker.rs::tests::delta_inputs runs: vec ! [ crate::river_stroke::DrawnRun { , , , , , , , , , , } ] => vec ! [ crate::river_stroke_core::DrawnRun { , , , , , , , , , , } ]
+value cartalith-godot/src/lod_worker.rs::tests::delta_inputs y: i64 | x >= 0 && y >= 0 && ( x as usize ) < gw && ( y as usize ) < gh && field [ y as usize * gw + x as usize ] < 0.42 ; ... 5bb0de96 => i64 | x >= 0 && y >= 0 && ( x as usize ) < gw && ( y as usize ) < gh && field [ y as usize * gw + x as usize ] < 0.42 ; ... 025e3218
+value cartalith-godot/src/river_field.rs::PaintSource::detail_at y: f32 | -> [ f32 ; 3 ] { if x < 0.0 || y < 0.0 { return crate::river_realism::DETAIL_NONE ; } crate::river_stroke::detail_... 8d26a388 => f32 | -> [ f32 ; 3 ] { if x < 0.0 || y < 0.0 { return crate::river_realism::DETAIL_NONE ; } crate::river_stroke_core::de... 21d457b4
+value cartalith-godot/src/river_field.rs::tests::a_raster_follows_the_zoom_rule_at_its_own_density ppc: f32 | -> f32 { let src = source ( g , None , & a , 64 , 40 ) ; let ( w , h ) = ( ( 64.0 * ppc ) as usize , ( 40.0 * ppc ... d0bf36c4 => f32 | -> f32 { let src = source ( g , None , & a , 64 , 40 ) ; let ( w , h ) = ( ( 64.0 * ppc ) as usize , ( 40.0 * ppc ... f3d2448a
+value cartalith-godot/src/river_field.rs::tests::the_raster_paints_white_water_from_x16_and_draws_a_head_solid ppc: f32 | -> ( f32 , f32 ) { let det = crate::river_stroke::rasterize_detail_field ( g , None , & a , 64 , 40 ) . map ( std:... 124dbaab => f32 | -> ( f32 , f32 ) { let det = crate::river_stroke_core::rasterize_detail_field ( g , None , & a , 64 , 40 ) . map (... c0aada9d

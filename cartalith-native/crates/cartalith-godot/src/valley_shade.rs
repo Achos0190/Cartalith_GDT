@@ -58,7 +58,7 @@
 //! with no drawn river was filled flat, and so was a sculpt that deepened a
 //! generated channel.
 
-use crate::river_stroke::DrawnRun;
+use crate::river_stroke_core::DrawnRun;
 
 /// `WorldState::river_mask` value for a cell the generation carve lowered
 /// (`generate_terrain` writes `1` for every cell `carve_channel_network`

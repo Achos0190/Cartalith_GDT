@@ -495,7 +495,7 @@ fn every_tunable_is_load_bearing() {
     // Six are proved below through a hand-filled layer; `river_width` acts
     // on the stroke geometry before the fill, in the crate's own
     // `river_stroke::rasterize`, and is proved there
-    // (`river_stroke.rs`'s `every_river_style_key_moves_the_raster`).
+    // (`river_stroke_core.rs`'s `every_river_style_key_moves_the_raster`).
     //
     // `river_bank` (RIM-2, 2026-10-04) is the sixteenth, for a different
     // reason: it is not a pixel input of ANY CPU render. The bank outline is

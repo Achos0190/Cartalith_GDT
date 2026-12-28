@@ -510,14 +510,14 @@ pub fn synthesize_tile_rgba(
 }
 
 /// [`synthesize_tile_rgba`] with the rivers drawn into the tile: `rivers` is
-/// the network [`crate::river_stroke::rasterize`] fills into a layer at THIS
+/// the network [`crate::river_stroke_core::rasterize`] fills into a layer at THIS
 /// tile's own resolution -- never the screen texture's rivers upsampled --
 /// which `render::render_biome_tile_rgba_rivers` then composites before the
 /// Painter styles, the paper and the grade, exactly as the screen texture
 /// does. `None` is [`synthesize_tile_rgba`].
 ///
 /// **RIM-7**: `fans` are RIM-4's delta fans (`lod_worker::SnapshotInputs::river_fans`),
-/// stroked before the network by `river_stroke::rasterize_with`, so the delta
+/// stroked before the network by `river_stroke_core::rasterize_with`, so the delta
 /// the painted screen path draws below the deep-zoom switch is in the tile
 /// above it. `None` -- and fans with `rivers` `None`, which have no network
 /// to sit on and are never drawn -- is the tile exactly as before RIM-7.
@@ -537,8 +537,8 @@ pub fn synthesize_tile_rgba_rivers(
     col: i32,
     row: i32,
     seed: i32,
-    rivers: Option<&crate::river_stroke::RiverGeometry>,
-    fans: Option<&crate::river_stroke::RiverGeometry>,
+    rivers: Option<&crate::river_stroke_core::RiverGeometry>,
+    fans: Option<&crate::river_stroke_core::RiverGeometry>,
     paint: Option<&crate::river_field::PaintSource>,
 ) -> Option<(Vec<u8>, usize, usize)> {
     synthesize_tile_rgba_rivers_conformed(ctx, tf, z, col, row, seed, rivers, fans, paint, 0)
@@ -575,8 +575,8 @@ pub fn synthesize_tile_rgba_rivers_conformed(
     col: i32,
     row: i32,
     seed: i32,
-    rivers: Option<&crate::river_stroke::RiverGeometry>,
-    fans: Option<&crate::river_stroke::RiverGeometry>,
+    rivers: Option<&crate::river_stroke_core::RiverGeometry>,
+    fans: Option<&crate::river_stroke_core::RiverGeometry>,
     paint: Option<&crate::river_field::PaintSource>,
     conform: u8,
 ) -> Option<(Vec<u8>, usize, usize)> {
@@ -599,8 +599,8 @@ pub fn synthesize_tile_rgba_rivers_conformed_with_parent(
     col: i32,
     row: i32,
     seed: i32,
-    rivers: Option<&crate::river_stroke::RiverGeometry>,
-    fans: Option<&crate::river_stroke::RiverGeometry>,
+    rivers: Option<&crate::river_stroke_core::RiverGeometry>,
+    fans: Option<&crate::river_stroke_core::RiverGeometry>,
     paint: Option<&crate::river_field::PaintSource>,
     conform: u8,
     parent: Option<(&[u8], usize, usize)>,
@@ -622,8 +622,8 @@ fn synthesize_tile_rgba_with_z_base(
     row: i32,
     seed: i32,
     zb: i32,
-    rivers: Option<&crate::river_stroke::RiverGeometry>,
-    fans: Option<&crate::river_stroke::RiverGeometry>,
+    rivers: Option<&crate::river_stroke_core::RiverGeometry>,
+    fans: Option<&crate::river_stroke_core::RiverGeometry>,
     paint: Option<&crate::river_field::PaintSource>,
     conform: u8,
     parent: Option<(&[u8], usize, usize)>,
@@ -675,8 +675,8 @@ fn colour_tile_heights(
     ctx: &RenderCtx,
     tf: &TileFields,
     t: &TileHeights,
-    rivers: Option<&crate::river_stroke::RiverGeometry>,
-    fans: Option<&crate::river_stroke::RiverGeometry>,
+    rivers: Option<&crate::river_stroke_core::RiverGeometry>,
+    fans: Option<&crate::river_stroke_core::RiverGeometry>,
     paint: Option<&crate::river_field::PaintSource>,
 ) -> Option<Vec<u8>> {
     // The rivers at this tile's own pixels: pixel `x` sits at sample
@@ -686,10 +686,10 @@ fn colour_tile_heights(
     let layer = rivers.map(|g| {
         let cx = t.tb.w / (t.w.max(2) - 1) as f64;
         let cy = t.tb.h / (t.h.max(2) - 1) as f64;
-        let map = crate::river_stroke::RasterMap::tile(t.tb.x, t.tb.y, cx, cy);
+        let map = crate::river_stroke_core::RasterMap::tile(t.tb.x, t.tb.y, cx, cy);
         match paint {
             Some(p) => p.raster(map, t.w, t.h),
-            None => crate::river_stroke::rasterize_with(g, fans, ctx.appearance(), t.w, t.h, map),
+            None => crate::river_stroke_core::rasterize_with(g, fans, ctx.appearance(), t.w, t.h, map),
         }
     });
     let rgba = render::render_biome_tile_rgba_water(ctx, &t.tile, t.water.as_deref(), t.w, t.h, t.pad, t.tb, tf, layer.as_ref());
@@ -745,8 +745,8 @@ pub fn synthesize_tile_rgba_and_relief(
     col: i32,
     row: i32,
     seed: i32,
-    rivers: Option<&crate::river_stroke::RiverGeometry>,
-    fans: Option<&crate::river_stroke::RiverGeometry>,
+    rivers: Option<&crate::river_stroke_core::RiverGeometry>,
+    fans: Option<&crate::river_stroke_core::RiverGeometry>,
     paint: Option<&crate::river_field::PaintSource>,
 ) -> Option<TileRelief> {
     let t = tile_heights(ctx, tf, z, col, row, seed, z_base(), 0, view3d_detail_scale(z))?;
@@ -1999,8 +1999,8 @@ mod tests {
         let (x0, x1) = (bounds.x as f32 - 4.0, (bounds.x + bounds.w) as f32 + 4.0);
         let n = 200usize;
         let pts: Vec<(f32, f32)> = (0..n).map(|i| (x0 + (x1 - x0) * i as f32 / (n - 1) as f32, y)).collect();
-        let g = crate::river_stroke::RiverGeometry {
-            runs: vec![crate::river_stroke::DrawnRun {
+        let g = crate::river_stroke_core::RiverGeometry {
+            runs: vec![crate::river_stroke_core::DrawnRun {
                 pts,
                 widths: vec![3.0; n],
                 colors: vec![[0.1, 0.2, 0.6, 1.0]; n],
@@ -2051,8 +2051,8 @@ mod tests {
         let (x0, x1) = (bounds.x as f32 - 4.0, (bounds.x + bounds.w) as f32 + 4.0);
         let n = 200usize;
         let pts: Vec<(f32, f32)> = (0..n).map(|i| (x0 + (x1 - x0) * i as f32 / (n - 1) as f32, y)).collect();
-        let g = crate::river_stroke::RiverGeometry {
-            runs: vec![crate::river_stroke::DrawnRun {
+        let g = crate::river_stroke_core::RiverGeometry {
+            runs: vec![crate::river_stroke_core::DrawnRun {
                 pts,
                 widths: vec![3.0; n],
                 colors: vec![[0.1, 0.2, 0.6, 1.0]; n],
@@ -2098,15 +2098,15 @@ mod tests {
         let ctx = tw.ctx();
         let n = 126usize;
         let pts: Vec<(f32, f32)> = (0..n).map(|i| (40.5 + i as f32, 150.5)).collect();
-        let g = crate::river_stroke::RiverGeometry {
-            runs: vec![crate::river_stroke::DrawnRun {
+        let g = crate::river_stroke_core::RiverGeometry {
+            runs: vec![crate::river_stroke_core::DrawnRun {
                 pts,
                 widths: vec![3.0; n],
                 colors: vec![[0.1, 0.2, 0.6, 1.0]; n],
                 orders: vec![4; n],
                 discharge: vec![5000.0; n],
                 pieces: vec![(0, n)],
-                reach: vec![(None, Some(crate::river_stroke::ShoreReach::default()))],
+                reach: vec![(None, Some(crate::river_stroke_core::ShoreReach::default()))],
                 ranks: Vec::new(),
                 own_order: 4,
                 turbidity: Vec::new(),
@@ -2114,14 +2114,14 @@ mod tests {
             }],
         };
         let wet = |x: i64, y: i64| x >= 0 && y >= 0 && (x as usize) < gw && (y as usize) < gh && (field[y as usize * gw + x as usize] as f64) < TEST_SEA;
-        let (fans, st) = crate::river_delta::delta_fans(&g, gw, gh, 1.0, crate::river_stroke::start_share(40_075.0), &wet);
+        let (fans, st) = crate::river_delta::delta_fans(&g, gw, gh, 1.0, crate::river_stroke_core::start_share(40_075.0), &wet);
         assert!(st.branches >= 1, "positive control: the mouth fans: {st:?}");
         let tf = tw.fields(&ctx);
         // Tile (2, 2, 2) spans cells 127.5..191.25 on both axes: the apex
         // (x 135.5), the fan and the shore.
         let (net, w, h) = synthesize_tile_rgba_rivers(&ctx, &tf, 2, 2, 2, 1234, Some(&g), None, None).unwrap();
         let (with, _, _) = synthesize_tile_rgba_rivers(&ctx, &tf, 2, 2, 2, 1234, Some(&g), Some(&fans), None).unwrap();
-        let (none, _, _) = synthesize_tile_rgba_rivers(&ctx, &tf, 2, 2, 2, 1234, Some(&g), Some(&crate::river_stroke::RiverGeometry { runs: Vec::new() }), None).unwrap();
+        let (none, _, _) = synthesize_tile_rgba_rivers(&ctx, &tf, 2, 2, 2, 1234, Some(&g), Some(&crate::river_stroke_core::RiverGeometry { runs: Vec::new() }), None).unwrap();
         assert_eq!(none, net, "an empty fan geometry: the network's own tile, byte for byte");
         // Fans with no network to sit on are never drawn (no network).
         let (bare, _, _) = synthesize_tile_rgba_rivers(&ctx, &tf, 2, 2, 2, 1234, None, Some(&fans), None).unwrap();
@@ -3490,12 +3490,12 @@ mod tests {
         );
         // Drawn runs straight through the traced cells' centres: enough to
         // drive the re-cut; the fill needs no run at all.
-        let runs: Vec<crate::river_stroke::DrawnRun> = rivers
+        let runs: Vec<crate::river_stroke_core::DrawnRun> = rivers
             .iter()
             .filter(|r| r.pts.len() >= 2)
             .map(|r| {
                 let n = r.pts.len();
-                crate::river_stroke::DrawnRun {
+                crate::river_stroke_core::DrawnRun {
                     pts: r.pts.iter().map(|&(x, y)| (x as f32 + 0.5, y as f32 + 0.5)).collect(),
                     widths: vec![1.0; n],
                     colors: vec![[0.0, 0.0, 1.0, 1.0]; n],

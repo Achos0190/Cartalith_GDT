@@ -24,7 +24,7 @@
 //!   not detailed, and says so.
 //! * **Mixed** -- Rainfall and River flow: the *value* is interpolated, but the
 //!   coastline / water mask is the amplified height's, so the shore is as fine
-//!   as the terrain's. (A drawn river's own geometry is `river_stroke`'s, not
+//!   as the terrain's. (A drawn river's own geometry is `river_stroke_core`'s, not
 //!   this module's -- Ruling BV, no river changes.)
 //!
 //! Every other view is **deferred** ([`DEFERRED_VIEWS`]): categorical (cannot

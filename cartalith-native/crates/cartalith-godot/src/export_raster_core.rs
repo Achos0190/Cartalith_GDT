@@ -15,7 +15,7 @@ use cartalith_io::{TileManifestOpts, build_tile_manifest, manifest_json};
 
 use crate::export_stream;
 use crate::render::{self, BakeFields, ExportRivers, RasterRect, RenderCtx, TerrainAppearance};
-use crate::river_stroke;
+use crate::river_stroke_core;
 
 /// `bakeRes`' own three options in its own order, plus the two
 /// `LARGE_ITEM_RULINGS.md` ruling 15 un-shelved. Anything else is refused
@@ -38,27 +38,27 @@ use crate::river_stroke;
 ///
 /// **32 768 therefore needs roughly 15 GB free and 16 384 roughly 3.5 GB**,
 /// over and above the ~765 MB the process already holds for a world at that
-/// grid. That is why every export below goes through [`refuse_unaffordable`]
+/// grid. That is why every export goes through `refuse_unaffordable` (`export_raster.rs`)
 /// first: `Vec` allocation failure **aborts** the process rather than
 /// returning an error, so a size the device cannot hold has to be refused
-/// before it is attempted. That is this function's monolithic path;
-/// [`WorldGen::export_image`] renders the same widths through E1's band plan
+/// before it is attempted. That is the monolithic path (`export_raster_png`);
+/// `WorldGen::export_image` renders the same widths through E1's band plan
 /// and E2's streaming writer (`EXPORT_SCOPE.md` §7), whose peak is one band's
 /// and is capped at what an [`UNGATED_MAX_WIDTH`] export holds.
 ///
-/// Both new widths reach [`WorldGen::export_heightmap_png`] too, which is the
+/// Both new widths reach `WorldGen::export_heightmap_png` too, which is the
 /// other consumer of this array; it is gated on its own, much smaller,
 /// [`HEIGHTMAP_PEAK_BYTES_PER_PIXEL`].
 pub(crate) const BAKE_WIDTHS: [i64; 5] = [2048, 4096, 8192, 16384, 32768];
 
-/// The largest width that shipped before ruling 15, and the last one this file
-/// will run on a platform that reports **no** memory budget at all (Godot's
+/// The largest width that shipped before ruling 15, and the last one an
+/// export will run on a platform that reports **no** memory budget at all (Godot's
 /// `OS.get_memory_info()` returns `-1` for entries a platform will not give —
 /// `menus.gd::_refresh_working_set_row` carries the same caveat for
 /// `physical`).
 ///
 /// **Read the name narrowly: this bounds the no-budget arm ONLY.** When the
-/// platform *does* report `available`, [`refuse_unaffordable`] gates **every**
+/// platform *does* report `available`, `refuse_unaffordable` gates **every**
 /// width, the three that shipped before ruling 15 included. **That is a
 /// behaviour change to a previously unconditional path and it is deliberate** —
 /// an 8192 export on a device with 2 GB free aborts the process today, taking
@@ -113,7 +113,7 @@ pub(crate) const TILE_SIZE: usize = 1024;
 /// process holds the raster plus the output — at most ~4.2 B/px, well under 23.
 pub(crate) const PEAK_BYTES_PER_PIXEL: u64 = 3 + 4 + 16;
 
-/// The same figure for [`WorldGen::export_heightmap_png`], which is a
+/// The same figure for `WorldGen::export_heightmap_png`, which is a
 /// completely different shape: no local-contrast pass, one `u16` buffer.
 ///
 /// 2 for `gray`, plus 2 for the copy `image` makes of it. The copy is not an
@@ -291,11 +291,11 @@ pub(crate) fn jpeg_estimate_is_extrapolated(w: usize) -> bool {
 /// cannot be built outside Godot. `WorldGen`'s impl below is one delegation
 /// per method and decides nothing.
 pub(crate) trait ExportRiverSource {
-    /// The vector network an export draws ([`WorldGen::export_river_geometry`]).
-    fn network(&self) -> Option<std::sync::Arc<river_stroke::RiverGeometry>>;
-    /// RIM-4's fans under look `a` ([`WorldGen::export_river_fans`]).
-    fn fans_under(&self, a: &TerrainAppearance) -> Option<std::sync::Arc<river_stroke::RiverGeometry>>;
-    /// RIM-7's paint source under look `a` ([`WorldGen::river_paint_source`]).
+    /// The vector network an export draws (`WorldGen::export_river_geometry`).
+    fn network(&self) -> Option<std::sync::Arc<river_stroke_core::RiverGeometry>>;
+    /// RIM-4's fans under look `a` (`WorldGen::export_river_fans`).
+    fn fans_under(&self, a: &TerrainAppearance) -> Option<std::sync::Arc<river_stroke_core::RiverGeometry>>;
+    /// RIM-7's paint source under look `a` (`WorldGen::river_paint_source`).
     fn paint_under(&self, a: &TerrainAppearance) -> Option<std::sync::Arc<crate::river_field::PaintSource>>;
 }
 
@@ -304,8 +304,8 @@ pub(crate) trait ExportRiverSource {
 /// delta fans stroked before it, `paint` the painted-river source that
 /// replaces the stroke. All `None` is the export with no vector river.
 pub(crate) struct ExportRiverInputs {
-    pub geom: Option<std::sync::Arc<river_stroke::RiverGeometry>>,
-    pub fans: Option<std::sync::Arc<river_stroke::RiverGeometry>>,
+    pub geom: Option<std::sync::Arc<river_stroke_core::RiverGeometry>>,
+    pub fans: Option<std::sync::Arc<river_stroke_core::RiverGeometry>>,
     pub paint: Option<std::sync::Arc<crate::river_field::PaintSource>>,
 }
 
@@ -392,24 +392,24 @@ pub(crate) fn bake_crop(ctx: &RenderCtx<'_>, bf: &BakeFields, rivers: ExportRive
 }
 
 /// **RV-5: hand `run` the [`ExportRivers`] for a world** -- `geom` rasterized
-/// per export rectangle by `river_stroke::rasterize` (the deep-zoom tiles'
+/// per export rectangle by `river_stroke_core::rasterize` (the deep-zoom tiles'
 /// own rasterizer; since 2026-10-18 placed by the WHOLE export image's
 /// `RasterMap::tile(0, 0, ..)` and the rectangle's integer pixel origin --
-/// `river_stroke::rasterize_with_at` -- so a band or a crop draws exactly the
+/// `river_stroke_core::rasterize_with_at` -- so a band or a crop draws exactly the
 /// river pixels the whole image draws there), and `save_flag` as it is. A closure rather
 /// than a returned value because [`render::VectorRivers`] borrows the
 /// rasterizing closure, which has to live somewhere for the call.
 ///
-/// Used by every export here and by the overlay session's snapshot
+/// Used by every export of `export_raster.rs` and by the overlay session's snapshot
 /// (`export_session.rs`), so there is one way an export gets its rivers.
 ///
 /// **RIM-7**: `fans` are RIM-4's delta fans for the export's look
-/// ([`WorldGen::export_river_fans`]), stroked before the network
-/// (`river_stroke::rasterize_with`); `None` is the pre-RIM-7 export exactly,
+/// (`WorldGen::export_river_fans`), stroked before the network
+/// (`river_stroke_core::rasterize_with`); `None` is the pre-RIM-7 export exactly,
 /// and fans with no network are never drawn.
 ///
 /// **RIM-7, the painted river** (2026-10-05): with `paint` (a look that paints
-/// its rivers, [`WorldGen::river_paint_source`] -- built from this `geom` and
+/// its rivers, `WorldGen::river_paint_source` -- built from this `geom` and
 /// these `fans` under the export's own look) every rectangle PAINTS the river
 /// by the screen's law instead (`river_field::PaintSource::raster_at` at the
 /// export's resolution, placed exactly as the stroke is), and the floodplain tint and bank line it carries are drawn
@@ -417,8 +417,8 @@ pub(crate) fn bake_crop(ctx: &RenderCtx<'_>, bf: &BakeFields, rivers: ExportRive
 /// matches the deep-zoom tile at the same scale, which paints with the same
 /// source. `paint` is ignored without a network.
 pub(crate) fn with_export_rivers<T>(
-    geom: Option<&river_stroke::RiverGeometry>,
-    fans: Option<&river_stroke::RiverGeometry>,
+    geom: Option<&river_stroke_core::RiverGeometry>,
+    fans: Option<&river_stroke_core::RiverGeometry>,
     paint: Option<&crate::river_field::PaintSource>,
     save_flag: Option<&[u8]>,
     run: impl FnOnce(ExportRivers<'_>) -> T,
@@ -436,18 +436,18 @@ pub(crate) fn with_export_rivers<T>(
                 // `band_identity_tests` below). `bake_steps` built `bx` as
                 // `x0 * cx`, so the division recovers the integer `x0` to
                 // well under half a pixel at any export width.
-                let map = river_stroke::RasterMap::tile(0.0, 0.0, r.cx, r.cy);
+                let map = river_stroke_core::RasterMap::tile(0.0, 0.0, r.cx, r.cy);
                 let origin = |b: f64, c: f64| if c > 0.0 && b > 0.0 { (b / c).round() as usize } else { 0 };
                 let at = (origin(r.bx, r.cx), origin(r.by, r.cy));
                 // Ruling EQ item 4: "An export uses its own size as its window." The whole image is the map at
                 // 1 / cx pixels a cell, so its own contain fit is that density: an export of the whole map is its own
                 // opening view (the target share), whatever its resolution, and never reads the screen's window.
-                let law = Some(((1.0 / r.cx.max(r.cy)) as f32, river_stroke::scale().1));
+                let law = Some(((1.0 / r.cx.max(r.cy)) as f32, river_stroke_core::scale().1));
                 match paint {
                     Some(p) => p.raster_at_law(map, at, r.w, r.h, law),
                     None => {
-                        let _law = river_stroke::ScaleGuard::hold(law);
-                        river_stroke::rasterize_with_at(g, fans, a, r.w, r.h, map, at)
+                        let _law = river_stroke_core::ScaleGuard::hold(law);
+                        river_stroke_core::rasterize_with_at(g, fans, a, r.w, r.h, map, at)
                     }
                 }
             };
@@ -472,7 +472,7 @@ pub(crate) fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
     cartalith_io::write_atomic(path, bytes).map_err(|e| format!("could not write {}: {e}", path.display()))
 }
 
-/// **Every picture PNG this module writes goes through here** (ET-E1,
+/// **Every picture PNG an export writes goes through here** (ET-E1,
 /// `LARGE_ITEM_RULINGS.md` Ruling CB item 1): `rgb` (`w x h` RGB8, already
 /// encoded in `space`) as a PNG labelled for `space` --
 /// one `sRGB` chunk for [`render::ColorSpace::Srgb`], an embedded Display P3
@@ -829,7 +829,7 @@ mod tests {
 #[cfg(test)]
 mod rv5_parity_tests {
     use crate::render::{self, BakeFields, RenderCtx, TerrainAppearance};
-    use crate::river_stroke::{self, DrawnRun, RasterMap, RiverGeometry};
+    use crate::river_stroke_core::{self, DrawnRun, RasterMap, RiverGeometry};
 
     pub(super) const GW: usize = 64;
     pub(super) const GH: usize = 48;
@@ -943,13 +943,13 @@ mod rv5_parity_tests {
         let sf = render::shore_field_forced(&w.field, &wb.classification, &wb.fill_level, &w.rain, None, GW, GH, SEA, false);
         let q = |c: (f64, f64, f64)| [(c.0.clamp(0.0, 1.0) * 255.0).trunc(), (c.1.clamp(0.0, 1.0) * 255.0).trunc(), (c.2.clamp(0.0, 1.0) * 255.0).trunc()];
         let tex: Vec<[f64; 3]> = (0..GW * GH).map(|i| q(render::cell_color(&ctx, i % GW, i / GW))).collect();
-        let field = river_stroke::rasterize_colour_field(geom, a, GW, GH);
+        let field = river_stroke_core::rasterize_colour_field(geom, a, GW, GH);
         let rtex: Vec<[f64; 3]> = (0..GW * GH).map(|i| q(render::cell_color_river(&ctx, i % GW, i / GW, field.at(i % GW, i / GW)))).collect();
         // Coverage only: the preset's width seam, a white opaque ink.
         let white = TerrainAppearance { river_ink: 1.0, river_ink_r: 255.0, river_ink_g: 255.0, river_ink_b: 255.0, river_opacity: 1.0, ..a.clone() };
         let (ow, oh) = dims();
         let s = 1.0 / K as f64;
-        let cover = river_stroke::rasterize(geom, &white, ow, oh, RasterMap::tile(0.0, 0.0, s, s));
+        let cover = river_stroke_core::rasterize(geom, &white, ow, oh, RasterMap::tile(0.0, 0.0, s, s));
         let mut out = Out { px: Vec::with_capacity(ow * oh), stroke: Vec::new(), water: Vec::new() };
         for py in 0..oh {
             for pxx in 0..ow {
@@ -1147,11 +1147,11 @@ mod rv5_parity_tests {
         // `river()` reaches the sea at its west end; marked as a mouth so the
         // fan rule sees it (an order-3 run, discharge 12 cells >> 2e-4 of 3072).
         let mut net = river();
-        net.runs[0].reach = vec![(None, Some(river_stroke::ShoreReach::default()))];
+        net.runs[0].reach = vec![(None, Some(river_stroke_core::ShoreReach::default()))];
         let wb = cartalith_civ::build_water_bodies(&w.field, GW, GH, SEA, false, Some(&w.rain));
         let cls = wb.classification.clone();
         let wet = move |x: i64, y: i64| x >= 0 && y >= 0 && (x as usize) < GW && (y as usize) < GH && cls[y as usize * GW + x as usize] != 0;
-        let (fans, st) = crate::river_delta::delta_fans(&net, GW, GH, a.river_width as f32, crate::river_stroke::start_share(40_075.0), &wet);
+        let (fans, st) = crate::river_delta::delta_fans(&net, GW, GH, a.river_width as f32, crate::river_stroke_core::start_share(40_075.0), &wet);
         assert!(st.branches >= 1, "positive control: the mouth fans: {st:?}");
         let plain = export(&w, &a, Some(&net), true);
         let with = export_with_fans(&w, &a, Some(&net), Some(&fans), true);
@@ -1198,13 +1198,14 @@ mod rv5_parity_tests {
 /// them. These tests are the only thing that can see the swap: `WorldGen` is
 /// a `GodotClass` and cannot be built here, so the decision is exercised on a
 /// fake world that panics if asked under the session's look, and the crop's
-/// post stage on a hand-built one.
+/// post stage on a hand-built one. That the live methods hand on the look they
+/// were given is guarded by their source: `export_raster::own_look_tests`.
 #[cfg(test)]
 mod own_look_tests {
     use super::rv5_parity_tests::{dims, river, setup, world, GH, GW, K, SEA};
     use super::*;
     use crate::render::{self, BakeFields};
-    use crate::river_stroke::RiverGeometry;
+    use crate::river_stroke_core::RiverGeometry;
     use std::cell::{Cell, RefCell};
     use std::sync::Arc;
 
@@ -1270,7 +1271,7 @@ mod own_look_tests {
         fn paint_under(&self, a: &TerrainAppearance) -> Option<Arc<crate::river_field::PaintSource>> {
             self.note("paint", a);
             let g = self.net.as_ref()?;
-            let colour = Arc::new(river_stroke::rasterize_colour_field_with(g, None, a, GW, GH));
+            let colour = Arc::new(river_stroke_core::rasterize_colour_field_with(g, None, a, GW, GH));
             crate::river_field::PaintSource::new(g, None, GW, GH, a, colour).map(Arc::new)
         }
     }
@@ -1368,7 +1369,7 @@ mod own_look_tests {
         };
 
         let a = look(true, 0.6);
-        let colour = Arc::new(river_stroke::rasterize_colour_field_with(&g, None, &a, GW, GH));
+        let colour = Arc::new(river_stroke_core::rasterize_colour_field_with(&g, None, &a, GW, GH));
         let paint = crate::river_field::PaintSource::new(&g, None, GW, GH, &a, colour).expect("a painting look builds a source");
         let (got, without, with, touched) = crop(&a, Some(&paint));
         assert_eq!(got.len(), win.0 * win.1 * 3);
@@ -1458,7 +1459,7 @@ mod own_look_tests {
         let bf = BakeFields::new(&ctx).with_shore_field(&ctx, sf);
         let cell = render::build_grade_influence(&ctx, ctx.gw, ctx.gh);
         assert!(cell.is_empty(), "premise: a flat grade has no field, so the plain grade is what the oracle applies");
-        let colour = Arc::new(river_stroke::rasterize_colour_field_with(&g, None, &a, GW, GH));
+        let colour = Arc::new(river_stroke_core::rasterize_colour_field_with(&g, None, &a, GW, GH));
         let paint = crate::river_field::PaintSource::new(&g, None, GW, GH, &a, colour).expect("a painting look builds a source");
         let identity = look(true, 0.6);
         assert!(identity.grade_is_identity(), "premise: the control appearance grades nothing");
@@ -1562,7 +1563,7 @@ mod own_look_tests {
             let ctx = setup(&w, a, &wb.classification);
             let sf = render::shore_field_forced(&w.field, &wb.classification, &wb.fill_level, &w.rain, None, GW, GH, SEA, false);
             let bf = BakeFields::new(&ctx).with_shore_field(&ctx, sf);
-            let colour = Arc::new(river_stroke::rasterize_colour_field_with(&g, None, a, GW, GH));
+            let colour = Arc::new(river_stroke_core::rasterize_colour_field_with(&g, None, a, GW, GH));
             let paint = crate::river_field::PaintSource::new(&g, None, GW, GH, a, colour);
             assert_eq!(paint.is_some(), with_paint, "premise: the look decides whether a paint source exists");
             with_export_rivers(Some(&g), None, paint.as_ref(), None, |r| bake_crop(&ctx, &bf, r, a, (ow, oh), at, win))
@@ -1626,7 +1627,7 @@ mod adjust_census_tests {
     use super::rv5_parity_tests::{dims, river, setup, world, World, GH, GW, K, SEA};
     use crate::render::adjust::{AdjustKind, AdjustStack, Adjustment};
     use crate::render::{self, BakeFields, ColorSpace, ExportBandPlan, TerrainAppearance, TileBounds, TileFields};
-    use crate::river_stroke::{self, RasterMap, RiverGeometry};
+    use crate::river_stroke_core::{self, RasterMap, RiverGeometry};
 
     /// FNV-1a 64 (the standard published offset basis and prime), as
     /// `lod_bridge::appearance_fingerprint` uses it; a change detector only.
@@ -1679,7 +1680,7 @@ mod adjust_census_tests {
             let c = render::cell_color(&ctx, i % GW, i / GW);
             bytes[i * 3..i * 3 + 3].copy_from_slice(&[q(c.0), q(c.1), q(c.2)]);
         }
-        let layer = river_stroke::rasterize_colour_field_with(g, None, a, GW, GH);
+        let layer = river_stroke_core::rasterize_colour_field_with(g, None, a, GW, GH);
         let mut rb = bytes.clone();
         for i in 0..GW * GH {
             if let Some(p) = layer.at(i % GW, i / GW) {
@@ -1707,7 +1708,7 @@ mod adjust_census_tests {
         let crop = super::with_export_rivers(Some(g), None, None, None, |r| super::bake_crop(&ctx, &bf, r, a, (ow, oh), CROP_AT, CROP_WIN));
         let crop2 = super::with_export_rivers(Some(g), None, None, None, |r| super::bake_crop(&ctx, &bf, r, a, (ow, oh), CROP2_AT, CROP2_WIN));
         let tf = TileFields::new(&ctx, Some(&bytes));
-        let tl = river_stroke::rasterize(g, a, GW, GH, RasterMap::tile(0.0, 0.0, 1.0, 1.0));
+        let tl = river_stroke_core::rasterize(g, a, GW, GH, RasterMap::tile(0.0, 0.0, 1.0, 1.0));
         let tile = render::render_biome_tile_rgba_rivers(&ctx, &w.field, GW, GH, 0, TileBounds { x: 0.0, y: 0.0, w: (GW - 1) as f64, h: (GH - 1) as f64 }, &tf, Some(&tl));
         let c = Census { screen, river, screen_p3, river_p3, export, banded, crop, crop2, tile };
         for (n, v) in [("screen", &c.screen), ("river", &c.river), ("export", &c.export), ("banded", &c.banded), ("crop", &c.crop), ("crop2", &c.crop2), ("tile", &c.tile)] {
@@ -2046,7 +2047,7 @@ mod adjust_census_tests {
     fn classes(w: &World, g: &RiverGeometry, a: &TerrainAppearance) -> Classes {
         let wb = cartalith_civ::build_water_bodies(&w.field, GW, GH, SEA, false, Some(&w.rain));
         let wet = (0..GW * GH).map(|i| (w.field[i] as f64) < SEA || wb.classification[i] == 2).collect();
-        let layer = river_stroke::rasterize_colour_field_with(g, None, a, GW, GH);
+        let layer = river_stroke_core::rasterize_colour_field_with(g, None, a, GW, GH);
         let river = (0..GW * GH).map(|i| layer.at(i % GW, i / GW).is_some()).collect();
         Classes { wet, river }
     }
@@ -2488,7 +2489,7 @@ mod adjust_census_tests {
 }
 
 /// ET-E1 (`EDITING_TOOLS_SCOPE.md` section 6, `LARGE_ITEM_RULINGS.md` Ruling CB
-/// item 1): every picture PNG this module writes is labelled -- `sRGB` by
+/// item 1): every picture PNG an export writes is labelled -- `sRGB` by
 /// default, an embedded Display P3 profile in P3, never both -- through
 /// [`encode_picture_png`], which `export_raster_png` (single file and tiles),
 /// `export_snapshot_png` and `export_layer_previews` all call. The `#[func]`s
@@ -2563,7 +2564,7 @@ mod ete1_label_tests {
 /// functions). `tests/render_it/export_bands.rs` proves the identity for the terrain
 /// stages with a stand-in river closure; this module drives the REAL river
 /// rasterizers -- `river_field::PaintSource::raster` for a look that paints
-/// its rivers (the shipped default) and `river_stroke::rasterize_with` for
+/// its rivers (the shipped default) and `river_stroke_core::rasterize_with` for
 /// one that strokes them -- through [`with_export_rivers`], the closure every
 /// export uses, into `render::bake_and_finish` (what `export_raster_png`
 /// runs) and `render::bake_export_band` (what `export_image` runs at 16K/32K).
@@ -2582,7 +2583,7 @@ mod band_identity_tests {
     use super::rv5_parity_tests::{river, setup, world, GH, GW, SEA};
     use super::with_export_rivers;
     use crate::render::{self, BakeFields, ColorSpace, ExportBandPlan, TerrainAppearance};
-    use crate::river_stroke;
+    use crate::river_stroke_core;
     use std::sync::Arc;
 
     /// Export width. Judgement: wide enough that pixel rows run past 1 000,
@@ -2607,7 +2608,7 @@ mod band_identity_tests {
         let ctx = setup(&w, a, &wb.classification);
         let sf = render::shore_field_forced(&w.field, &wb.classification, &wb.fill_level, &w.rain, None, GW, GH, SEA, false);
         let bf = BakeFields::new(&ctx).with_shore_field(&ctx, sf);
-        let colour = Arc::new(river_stroke::rasterize_colour_field_with(&g, None, a, GW, GH));
+        let colour = Arc::new(river_stroke_core::rasterize_colour_field_with(&g, None, a, GW, GH));
         let paint = crate::river_field::PaintSource::new(&g, None, GW, GH, a, colour);
         assert_eq!(paint.is_some(), paints, "premise: the look decides whether the river is painted");
         let (ow, oh) = render::bake_dims(OUT_W, GW, GH);
@@ -2636,7 +2637,7 @@ mod band_identity_tests {
 
     /// Protects: the river is placed at the WHOLE image's pixel positions in every band, so a 16K/32K banded export is the
     /// monolithic picture exactly (`_exportoptions_probe.gd` check 4): for the shipped look's painted river, and for a look
-    /// that strokes its rivers (`river_stroke::rasterize_with`), whose mesh and fill must be built at those positions too.
+    /// that strokes its rivers (`river_stroke_core::rasterize_with`), whose mesh and fill must be built at those positions too.
     #[test]
     fn a_painted_and_a_stroked_river_band_identically() {
         for (name, rivers_as_water) in [("painted", true), ("stroked", false)] {
@@ -2656,7 +2657,7 @@ mod band_identity_tests {
 
     /// A long river meandering down the whole `gw x gh` map, so the layer
     /// check sees river texels in every 16K band.
-    fn long_river(gw: usize, gh: usize) -> river_stroke::RiverGeometry {
+    fn long_river(gw: usize, gh: usize) -> river_stroke_core::RiverGeometry {
         let n = 4001;
         let pts: Vec<(f32, f32)> = (0..n)
             .map(|k| {
@@ -2664,8 +2665,8 @@ mod band_identity_tests {
                 (gw as f32 * (0.1 + 0.8 * t) + 40.0 * (t * 37.0).sin(), gh as f32 * (0.03 + 0.94 * t) + 25.0 * (t * 23.0).cos())
             })
             .collect();
-        river_stroke::RiverGeometry {
-            runs: vec![river_stroke::DrawnRun {
+        river_stroke_core::RiverGeometry {
+            runs: vec![river_stroke_core::DrawnRun {
                 pts,
                 widths: vec![1.4; n],
                 colors: vec![[0.22, 0.42, 0.86, 1.0]; n],
@@ -2737,18 +2738,18 @@ mod band_identity_tests {
         let a = TerrainAppearance { smooth_shores: true, rivers_as_water: true, ..TerrainAppearance::default() };
         let (gw, gh) = BIG_GRID;
         let g = Arc::new(long_river(gw, gh));
-        let colour = Arc::new(river_stroke::rasterize_colour_field_with(&g, None, &a, gw, gh));
+        let colour = Arc::new(river_stroke_core::rasterize_colour_field_with(&g, None, &a, gw, gh));
         let paint = crate::river_field::PaintSource::new(&g, None, gw, gh, &a, colour).expect("premise: the look paints");
         let (w, h) = render::bake_dims(LAYER_W, gw, gh);
         let (cx, cy) = ((gw - 1) as f64 / (w - 1) as f64, (gh - 1) as f64 / (h - 1) as f64);
-        let map = river_stroke::RasterMap::tile(0.0, 0.0, cx, cy);
+        let map = river_stroke_core::RasterMap::tile(0.0, 0.0, cx, cy);
         let (river, differ) = layer_mismatch(w, h, |o, n| paint.raster_at(map, o, w, n));
         assert!(river > 10_000, "silent-empty guard: only {river} river texels at 16K");
         assert_eq!(differ, 0, "{differ} of {river} painted-river texels differ between a band and the whole image");
     }
 
     /// Protects: the same for the stroked river's layer
-    /// (`river_stroke::rasterize_with_at`).
+    /// (`river_stroke_core::rasterize_with_at`).
     #[test]
     fn a_stroked_river_layer_is_bit_identical_in_every_16k_band() {
         let a = TerrainAppearance { smooth_shores: true, rivers_as_water: false, ..TerrainAppearance::default() };
@@ -2756,8 +2757,8 @@ mod band_identity_tests {
         let g = long_river(gw, gh);
         let (w, h) = render::bake_dims(LAYER_W, gw, gh);
         let (cx, cy) = ((gw - 1) as f64 / (w - 1) as f64, (gh - 1) as f64 / (h - 1) as f64);
-        let map = river_stroke::RasterMap::tile(0.0, 0.0, cx, cy);
-        let (river, differ) = layer_mismatch(w, h, |o, n| river_stroke::rasterize_with_at(&g, None, &a, w, n, map, o));
+        let map = river_stroke_core::RasterMap::tile(0.0, 0.0, cx, cy);
+        let (river, differ) = layer_mismatch(w, h, |o, n| river_stroke_core::rasterize_with_at(&g, None, &a, w, n, map, o));
         assert!(river > 10_000, "silent-empty guard: only {river} river texels at 16K");
         assert_eq!(differ, 0, "{differ} of {river} stroked-river texels differ between a band and the whole image");
     }

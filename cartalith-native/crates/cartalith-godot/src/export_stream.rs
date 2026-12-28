@@ -190,7 +190,7 @@ pub enum StreamFormat {
     /// `image` 0.25.10's `PngEncoder::new`, whose `CompressionType` default is
     /// **`Fast`**, not `Default` (`#[default] Fast` in `codecs/png.rs`), mapped
     /// to `png::Compression::Fast` (`fdeflate`'s ultra-fast mode) with
-    /// `Filter::Adaptive`. So `export_raster.rs`' fitted file-size model and its
+    /// `Filter::Adaptive`. So `export_raster_core.rs`' fitted file-size model and its
     /// measured timings describe this encoder too.
     Png,
     /// RGB8 BigTIFF, Deflate-compressed with the horizontal predictor.
@@ -805,7 +805,7 @@ fn write_bigtiff<W: Write + Seek>(out: W, w: usize, w32: u32, h32: u32, bands: &
 }
 
 /// ET-E1's test helpers: a PNG chunk walker (lengths, types, CRCs, `IEND`
-/// last) and the Display P3 profile check, shared by `export_raster.rs`'s and
+/// last) and the Display P3 profile check, shared by `export_raster_core.rs`'s and
 /// `export_session.rs`'s unit tests and `tests/render_it/export_stream.rs`. Written
 /// against the PNG and ICC layouts, not against the writers above.
 #[cfg(test)]

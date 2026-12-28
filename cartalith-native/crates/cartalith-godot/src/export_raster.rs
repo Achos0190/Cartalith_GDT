@@ -65,6 +65,12 @@
 //! not checked by ET-E1. A managed viewer shows those inks slightly
 //! oversaturated.
 //!
+//! # What stands here, and what in `export_raster_core.rs`
+//!
+//! Since R2 T3-0 (2026-12-28, `REFACTOR_PLAN.md`): here the `#[func]`s, what they read from the session, the refusals, and the
+//! channel atlas with [`AtlasFields`]; there, Godot-free, the widths and budgets, the rivers of an export, the crop, the PNG
+//! encoder and the tile writer. T3-d moves that file to `cartalith-render`; `AtlasFields` still has to follow it.
+//!
 //! # Why a new module rather than another `lib.rs` block
 //!
 //! `lib.rs` is 10 000 lines and under concurrent edit for most of this
@@ -80,10 +86,10 @@ use godot::prelude::*;
 use cartalith_engine::channel_atlas::{self, Channel, ChannelGroup, ChannelSrc};
 
 use crate::export_options::{self, ExportContent, ExportOptions, ExportStyle, SettlementTier};
-pub(crate) use crate::export_raster_core::{ExportRiverSource, encode_picture_png, export_river_inputs, with_export_rivers, write_tiles};
 use crate::export_raster_core::{
-    BAKE_WIDTHS, ExportRiverInputs, HEIGHTMAP_PEAK_BYTES_PER_PIXEL, PEAK_BYTES_PER_PIXEL, TILE_SIZE, UNGATED_MAX_WIDTH, bake_crop, estimate_file_bytes,
-    estimate_jpeg_file_bytes, jpeg_estimate_is_extrapolated, write_file,
+    BAKE_WIDTHS, ExportRiverInputs, ExportRiverSource, HEIGHTMAP_PEAK_BYTES_PER_PIXEL, PEAK_BYTES_PER_PIXEL, TILE_SIZE, UNGATED_MAX_WIDTH, bake_crop,
+    encode_picture_png, estimate_file_bytes, estimate_jpeg_file_bytes, export_river_inputs, human_bytes, jpeg_estimate_is_extrapolated, with_export_rivers,
+    write_file, write_tiles,
 };
 use crate::export_stream::{self, StreamFormat};
 use crate::render::{self, BakeFields, ExportBandPlan, ExportRivers, RenderCtx, SplatTextures, TerrainAppearance};
@@ -141,14 +147,14 @@ fn refuse_unaffordable(width: i64, peak: u64) -> Option<VarDictionary> {
         Some(avail) if peak > avail => Some(fail(format!(
             "a {width} px export needs about {} of memory and this device reports {} available -- \
              pick a smaller width, or close other applications and try again",
-            crate::bake_bridge::human_bytes(peak),
-            crate::bake_bridge::human_bytes(avail)
+            human_bytes(peak),
+            human_bytes(avail)
         ))),
         Some(_) => None,
         None if width > UNGATED_MAX_WIDTH => Some(fail(format!(
             "a {width} px export needs about {} of memory and this platform does not report how much is available, \
              so it is refused rather than risked -- {UNGATED_MAX_WIDTH} px and below are unaffected",
-            crate::bake_bridge::human_bytes(peak)
+            human_bytes(peak)
         ))),
         None => None,
     }
@@ -657,8 +663,8 @@ impl WorldGen {
             return Err(format!(
                 "a {} px export needs about {} of memory per band and {} is available -- pick a smaller width",
                 o.width,
-                crate::bake_bridge::human_bytes(peak),
-                crate::bake_bridge::human_bytes(limit)
+                human_bytes(peak),
+                human_bytes(limit)
             ));
         }
         Ok(PreparedExport { o, path, w, h, a, plan })
@@ -1888,8 +1894,8 @@ mod own_look_tests {
     /// (`export_render_with`, `export_snapshot_inputs`) and the `WorldGen`
     /// delegation impl of `ExportRiverSource` (which must forward the look it
     /// is handed) must never re-read the
-    /// session's look inside their bodies: the fake-world tests above cannot
-    /// see a call site that hands the decision the wrong look, because the
+    /// session's look inside their bodies: the fake-world tests
+    /// (`export_raster_core::own_look_tests`) cannot see a call site that hands the decision the wrong look, because the
     /// wrong look is the session's, which a unit test cannot construct. It
     /// reads this file's source, so it fails on the call the swap would need,
     /// and on a renamed method (the markers must be found). The end-to-end

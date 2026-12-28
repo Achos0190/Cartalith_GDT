@@ -420,7 +420,7 @@ pub fn stroke_pieces(rp: &[(f64, f64)], u: &[f64], traced_wet: &[bool], wet: imp
 // seen: the deep-zoom tiles colour a water pixel as water whatever the river
 // layer holds (`render::render_biome_tile_rgba_rivers`), and the base view
 // discards the stroke on water pixels (`map_overlay.gd::_draw_rivers`, with
-// [`WorldGen::river_water_mask`]).
+// `WorldGen::river_water_mask`).
 //
 // **Where "on water on every path" is.** The paths draw the shoreline at
 // different sub-cell positions: the base view draws the zero line of RV-4's
@@ -1941,7 +1941,7 @@ fn for_each_span_core(
 /// reaches the rivers like any other map content. **The deep-zoom tiles** draw
 /// their rivers this way, each at its own resolution
 /// (`lod_bridge::synthesize_tile_rgba_rivers`), and so does every export
-/// (`export_raster::with_export_rivers`) -- through [`rasterize_with`] -- for
+/// (`export_raster_core::with_export_rivers`) -- through [`rasterize_with`] -- for
 /// a look that strokes its rivers. A look that paints them
 /// (`river_field::painted`, the shipped default) paints them on the tiles
 /// and in the export too, since RIM-7's second pass (2026-10-05), by
@@ -1974,7 +1974,7 @@ pub fn rasterize(geom: &RiverGeometry, a: &render::TerrainAppearance, w: usize, 
 /// **RIM-7: [`rasterize`] with RIM-4's delta fans** (`fans`,
 /// `river_delta::delta_fans`) -- the raster the deep-zoom tiles
 /// (`lod_bridge::synthesize_tile_rgba_rivers`) and every export
-/// (`export_raster::with_export_rivers`) composite, so a delta drawn on the
+/// (`export_raster_core::with_export_rivers`) composite, so a delta drawn on the
 /// painted screen path is not lost past the deep-zoom switch or in a file.
 ///
 /// The fans' spans are filled **first**, the network's after them, by the
@@ -2001,7 +2001,7 @@ pub fn rasterize_with(geom: &RiverGeometry, fans: Option<&RiverGeometry>, a: &re
 
 /// [`rasterize_with`] for the `w x h` window at pixel `origin` of a whole
 /// image placed by `map` -- an export band or a snapshot crop
-/// (`export_raster::with_export_rivers`). `origin = (0, 0)` is
+/// (`export_raster_core::with_export_rivers`). `origin = (0, 0)` is
 /// [`rasterize_with`] exactly (subtracting `0.0` is exact).
 ///
 /// **Why an origin rather than a window-relative `map`** (2026-10-18,
@@ -2009,7 +2009,7 @@ pub fn rasterize_with(geom: &RiverGeometry, fans: Option<&RiverGeometry>, a: &re
 /// WHOLE image's pixels first, by the arithmetic the whole-image render uses
 /// (centreline, normal and offset alike -- moving the centreline before the
 /// offsets were added was measured still 4 pixels off in
-/// `export_raster::band_identity_tests`), and only then moved into the window
+/// `export_raster_core::band_identity_tests`), and only then moved into the window
 /// by the integer `origin`. A window-relative offset (`RasterMap::tile` at
 /// the band's own origin, as before) rounds each vertex differently from the
 /// whole image, so a band's antialiased edge pixels came out a level off the

@@ -63,7 +63,7 @@ use std::path::PathBuf;
 use cartalith_engine::bake::{FinalizeLock, Mutation};
 use cartalith_io::AtlasStore;
 
-pub use crate::export_raster_core::human_bytes;
+use crate::export_raster_core::human_bytes;
 
 /// The reference's `_lodTile` default (reference line 10656).
 pub const DEFAULT_TILE_SIZE: usize = 1024;

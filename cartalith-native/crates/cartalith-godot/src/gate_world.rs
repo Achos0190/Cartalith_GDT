@@ -24,7 +24,7 @@ use cartalith_engine::WorldState;
 
 use crate::render::{self, QualityTier, TerrainAppearance};
 use crate::river_field::PaintSource;
-use crate::river_stroke::{DrawnRun, RiverGeometry, ShoreReach};
+use crate::river_stroke_core::{DrawnRun, RiverGeometry, ShoreReach};
 use std::sync::Arc;
 
 /// Grid width of the gate world. **Labelled judgement:** the smallest grid on which every one of the eight
@@ -124,7 +124,7 @@ pub(crate) fn non_uniform(b: &[u8]) -> bool {
 // `valley_shade::valley_shade_field`, `river_field::PaintSource`, `render::volcano_index_for`, the shore field. Where
 // it is a method of `WorldGen` (`appearance_rebased`, `export_render_with`'s composition), a `cargo test` cannot call
 // it and the lines are copied here; a change to those methods is not seen by a gate until this copy follows. Taking
-// the composition out into a shared free function is a product change, left to T3-0, which cuts there.
+// the composition out into a shared free function is a product change; R2 T3-0 moved bodies as they stood and left it.
 // ---------------------------------------------------------------------------
 
 /// The appearance a fresh session draws `look` with: `WorldGen::appearance_rebased` with no preset, ramp, layer stack
@@ -167,8 +167,8 @@ pub(crate) fn paint_source(geom: &RiverGeometry, fans: Option<&RiverGeometry>, a
     if !crate::river_field::painted(a, gw, gh) {
         return None;
     }
-    let colour = Arc::new(crate::river_stroke::rasterize_colour_field_with(geom, fans, a, gw, gh));
-    let detail = crate::river_stroke::rasterize_detail_field(geom, fans, a, gw, gh).map(Arc::new);
+    let colour = Arc::new(crate::river_stroke_core::rasterize_colour_field_with(geom, fans, a, gw, gh));
+    let detail = crate::river_stroke_core::rasterize_detail_field(geom, fans, a, gw, gh).map(Arc::new);
     Some(Arc::new(PaintSource::new(geom, fans, gw, gh, a, colour)?.with_detail(detail)))
 }
 
@@ -181,8 +181,8 @@ pub(crate) fn delta_fans_of(geom: &RiverGeometry, water: &[u8], p: &cartalith_en
         return None;
     }
     let wet = |x: i64, y: i64| x >= 0 && y >= 0 && (x as usize) < gw && (y as usize) < gh && water[y as usize * gw + x as usize] != 0;
-    let start = crate::river_stroke::start_share(p.map_width_km as f32);
-    let (fans, _) = crate::river_delta::delta_fans(geom, gw, gh, crate::river_stroke::river_width_factor(a), start, &wet);
+    let start = crate::river_stroke_core::start_share(p.map_width_km as f32);
+    let (fans, _) = crate::river_delta::delta_fans(geom, gw, gh, crate::river_stroke_core::river_width_factor(a), start, &wet);
     Some(Arc::new(fans)).filter(|f| !f.runs.is_empty())
 }
 
@@ -199,7 +199,7 @@ pub(crate) fn delta_run(water: &[u8], p: &cartalith_engine::WorldParams) -> Draw
     let (gw, gh) = (p.gw, p.gh);
     let inside = |x: i64, y: i64| x >= EDGE && y >= EDGE && x < gw as i64 - EDGE && y < gh as i64 - EDGE;
     let wet = |x: i64, y: i64| x >= 0 && y >= 0 && (x as usize) < gw && (y as usize) < gh && water[y as usize * gw + x as usize] != 0;
-    let start = crate::river_stroke::start_share(p.map_width_km as f32);
+    let start = crate::river_stroke_core::start_share(p.map_width_km as f32);
     let q = 10.0 * crate::river_delta::MIN_DISCHARGE_FRAC * (gw * gh) as f32;
     let run = |x: i64, y: i64, dx: i64, dy: i64| DrawnRun {
         pts: (0..PTS as i64).map(|k| ((x + dx * k) as f32, (y + dy * k) as f32)).collect(),

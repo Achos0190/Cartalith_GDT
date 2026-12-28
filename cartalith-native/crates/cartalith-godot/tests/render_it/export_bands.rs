@@ -257,7 +257,7 @@ fn the_identity_is_not_vacuous() {
 #[test]
 fn the_plan_covers_every_row_once_and_the_shipped_sizes_stay_one_band() {
     let a = TerrainAppearance::default();
-    // The app's own 2048 x 1311 grid (`export_raster.rs`'s measured worlds).
+    // The app's own 2048 x 1311 grid (`export_raster_core.rs`'s measured worlds).
     for width in [2048usize, 4096, 8192, 16384, 32768] {
         let (w, h) = render::bake_dims(width, 2048, 1311);
         let whole = (w as u64) * (h as u64);

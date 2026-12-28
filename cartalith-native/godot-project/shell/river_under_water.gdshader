@@ -18,7 +18,7 @@ shader_type canvas_item;
 // river along the smooth coast the map draws, with no river pixel on the
 // water and no gap between the river and the water. The river mouths are
 // carried into the region where all four surrounding cell centres are water
-// (`river_stroke.rs`), which this field reads as water whatever its values.
+// (`river_stroke_core.rs`), which this field reads as water whatever its values.
 //
 // **Without it** (`shore_on` false: an older binary, or the reference look,
 // `TerrainAppearance::smooth_shores` false) the map is the plain nearest-filtered

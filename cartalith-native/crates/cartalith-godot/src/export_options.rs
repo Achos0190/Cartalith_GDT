@@ -437,7 +437,7 @@ pub fn parse_preset_style(text: &str) -> Option<(String, String)> {
 /// The band budget, in output pixels, for a banded export.
 ///
 /// **Derived, not chosen**: a band holds at most `ungated_px` pixels — the
-/// whole raster at `export_raster.rs`'s `UNGATED_MAX_WIDTH`, the largest
+/// whole raster at `export_raster_core.rs`'s `UNGATED_MAX_WIDTH`, the largest
 /// export that has ever shipped with no memory gate. So every width up to and
 /// including it is **one band with no apron** (E1's monolithic path, byte for
 /// byte) and a 16K/32K export costs at most what an 8K one always has. Where

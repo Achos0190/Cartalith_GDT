@@ -3,7 +3,7 @@
 //! and white water, in one place so the screen shader (`map_shore.gdshader`,
 //! which mirrors the zoom-gated parts, held equal by tests that read its text),
 //! the deep-zoom tiles and the export (`river_field::PaintSource`) and the
-//! stroke (`river_stroke::for_each_span_core`) read one definition.
+//! stroke (`river_stroke_core::for_each_span_core`) read one definition.
 //!
 //! **Render only, every term.** Nothing here reads or writes a world field, a
 //! save key or the traced network: the inputs are the drawn runs'
@@ -35,7 +35,7 @@
 /// (`LARGE_ITEM_RULINGS.md` Ruling ES): the comparison frames are in
 /// `cartalith-native/docs/evidence/river-realism-2026-11-12/`. The probe sets
 /// the other value through `WorldGen::set_river_width_max_cells`; a preset's
-/// `river_width` still multiplies (`river_stroke::river_px_width`).
+/// `river_width` still multiplies (`river_stroke_core::river_px_width`).
 pub const W_MAX_CELLS: f64 = 1.0;
 
 /// The downstream hydraulic-geometry exponent `b` of `w = a·Q^b`: **0.5**,
@@ -70,7 +70,7 @@ pub fn network_q_max(q_eff: &[Vec<f32>]) -> Option<f64> {
 
 /// **One run's half-width at every drawn point, in cells (RR-1)**: half of
 /// [`hydraulic_full_width`] of `q_eff` (the run's running-maximum discharge,
-/// pushed down through junctions: `river_stroke::effective_discharge`), the
+/// pushed down through junctions: `river_stroke_core::effective_discharge`), the
 /// replacement for `cartalith_hydrology::river_half_width_profile`'s
 /// `channel_disc` bracket in the drawing (that law stays for the intensity
 /// stamp and the river entities, reference parity).
@@ -101,7 +101,7 @@ pub fn hydraulic_half_width_profile(q_eff: &[f32], own: usize, q_max: f64, w_max
 // RR-2: tone by volume, translucent small water, turbidity, the arid floodplain
 // ---------------------------------------------------------------------------
 
-/// The palette position (`river_stroke::palette_at` over `RIVER_ORDER_RGB`,
+/// The palette position (`river_stroke_core::palette_at` over `RIVER_ORDER_RGB`,
 /// 1 = palest, 8 = darkest) the **largest** river is drawn at (`u = 0`).
 /// **Labelled judgement, tuned on the RR-0 frames**: entry 6 is the
 /// target render's "dark blue-green" trunk without the near-black of entries
@@ -243,7 +243,7 @@ pub fn gate(lo: f32, hi: f32, z: f32) -> f32 {
 }
 
 /// `z` for a raster at `ppc` pixels per cell when the opening view fits at
-/// `fit` (`river_stroke::scale().0`). `0` for a non-positive fit.
+/// `fit` (`river_stroke_core::scale().0`). `0` for a non-positive fit.
 pub fn zoom_of(ppc: f32, fit: f32) -> f32 {
     if fit > 0.0 { ppc.max(0.0) / fit } else { 0.0 }
 }

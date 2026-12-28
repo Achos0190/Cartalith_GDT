@@ -7,7 +7,7 @@ extends Node
 ## draws RV-2's vector stroke textured with `WorldGen::river_color_texture` (the
 ## map with every river composited at full coverage through
 ## `render.rs::land_color`, the Painter styles, the paper and the grade); every
-## deep-zoom tile rasterizes its own (`river_stroke.rs::rasterize`). Each
+## deep-zoom tile rasterizes its own (`river_stroke_core.rs::rasterize`). Each
 ## preset carries a river treatment (`render_workspace.gd::STYLE_PRESETS`'
 ## `river_*` keys). This probe asserts that on a real generated world through
 ## the real shell:
@@ -448,7 +448,7 @@ func _edit_check(samples: Array) -> void:
 ##      count. Protects: the stroke reaching the shoreline pixel.
 ##  M3. z16 at up to MOUTH_VISITS mouths (sea and lake): no pixel the water
 ##      changes lies where all four surrounding cell centres are water -- the
-##      region every drawing path draws as water (`river_stroke.rs`, "River
+##      region every drawing path draws as water (`river_stroke_core.rs`, "River
 ##      mouths") -- and where every pixel within OPEN_WATER_MARGIN_PX of it is
 ##      too, so the one-pixel rim where the picture turns from water to the
 ##      shore (the tile's own lake contour, drawn through a linear filter) is
@@ -571,7 +571,7 @@ func _water(c: Vector2i) -> int:
 
 
 ## Whether all four cell centres around river-space `p` are water: where
-## every drawing path draws water (`river_stroke.rs`, "River mouths").
+## every drawing path draws water (`river_stroke_core.rs`, "River mouths").
 func _open_water(p: Vector2) -> bool:
 	var i := int(floor(p.x - 0.5)); var j := int(floor(p.y - 0.5))
 	return _water(Vector2i(i, j)) > 0 and _water(Vector2i(i + 1, j)) > 0 \
@@ -667,7 +667,7 @@ func _shore_ends(rivers: Array) -> Array:
 
 
 ## How far, in cells of polyline, M2 walks in from a drawn end looking for the shore pixel. **Labelled judgement**: past
-## the carry into the water (`river_stroke.rs::shore_reach` stops once a zero-width cap fits two wet cells across, about
+## the carry into the water (`river_stroke_core.rs::shore_reach` stops once a zero-width cap fits two wet cells across, about
 ## sqrt(2) cells) and the one-cell band the shoreline's sub-cell position varies in, with room to spare.
 const WALK_BACK_CELLS := 6.0
 ## M2: how close to the end, in cells, the shore's land pixel must lie to count. **Labelled judgement**: the end is
@@ -809,7 +809,7 @@ func _app_px_per_cell(g: Vector2i) -> float:
 
 
 ## Does the river's water change a pixel of the 3 x 3 around `c` (more than the control `ctl`)? M2's "the stroke is
-## there": a one-pixel neighbourhood, because the display meander (`river_stroke.rs`, RR-3/RR-4 detail) moves the
+## there": a one-pixel neighbourhood, because the display meander (`river_stroke_core.rs`, RR-3/RR-4 detail) moves the
 ## stroke a fraction of a cell off the end's straight ray, which at the opening view is about a pixel. Wider would
 ## let a stroke that stops a cell or two short of the shore pass.
 func _stroke_within(a: PackedByteArray, b: PackedByteArray, w: int, c: Vector2i, ctl: int) -> bool:
@@ -927,7 +927,7 @@ func _mouth_fit(pname: String, ends: Array, visits: Array) -> void:
 	## M2: the last land pixel before the water, along the stroke's own polyline at each drawn end.
 	##
 	## **Why the polyline and not the end's straight ray** (2026-12-19): an end is carried on into the water until
-	## the centreline stands on open water (`river_stroke.rs::extend_shore_ends`), which can be more than the 1.5 cells
+	## the centreline stands on open water (`river_stroke_core.rs::extend_shore_ends`), which can be more than the 1.5 cells
 	## the old straight walk started back, so 92 of 93 drawn ends began the walk already on water and had no land
 	## pixel to test (measured by counting `nodry` below); and the display meander moves the stroke off the ray.
 	## The walk starts at the end, goes in along `e["path"]` (the traced render points, the data the mesh is built

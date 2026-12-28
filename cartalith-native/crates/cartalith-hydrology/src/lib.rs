@@ -2263,7 +2263,7 @@ fn draw_plan(
 /// The water cell a river ending on dry land runs into, or `None`: **the one
 /// rule** both [`RiverDrawPlan::extension`] (which leaves an end with such a
 /// cell to the renderer) and the renderer's `coast_end` (`cartalith-godot`
-/// `river_stroke.rs`, which carries the stroke on to that cell's shore) read,
+/// `river_stroke_core.rs`, which carries the stroke on to that cell's shore) read,
 /// so the two cannot disagree about which ends meet water.
 ///
 /// - `pts`: the run's drawn points, cell centres, mouth last.

@@ -8,7 +8,7 @@
 //!
 //! - **Identity**: no layer, a hidden layer and a layer whose marks reach
 //!   nothing draw the same bytes on all three paths (the scope's bar 1; the
-//!   literal-hash censuses in `export_raster.rs` hold the absent case against
+//!   literal-hash censuses in `export_raster_core.rs` hold the absent case against
 //!   HEAD).
 //! - **Kilometres**: a hard stroke's edge sits at the same kilometre at two
 //!   tile resolutions and on two grid sizes of one map (bars 2 and 3).

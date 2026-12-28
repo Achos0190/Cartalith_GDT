@@ -1042,7 +1042,7 @@ impl ElevationRamp {
 // resident memory on every redraw — and the export path is where it stops
 // being affordable, because `bake_dims(8192, ...)` on that grid is
 // 8 192 x 5 244 = 42 958 848 px, i.e. **122.9 MiB per buffer, 368.8 MiB for
-// three**, on top of the 23 B/px `export_raster.rs::PEAK_BYTES_PER_PIXEL`
+// three**, on top of the 23 B/px `export_raster_core.rs::PEAK_BYTES_PER_PIXEL`
 // already budgets (**15 B/px when this was written** -- it undercounted
 // `blur_once`, which allocates two buffers, not one, and both live until it
 // returns; the corrected bound was checked against a measured 21.7 B/px). `MEMORY_OPTIMIZATION_SCOPE.md`'s whole premise is that this
@@ -10234,7 +10234,7 @@ pub fn finish_screen_texture(ctx: &RenderCtx, bytes: &mut [u8], river: Option<(&
 /// design named a widened intermediate buffer. Every one of these stages is a
 /// function of its own pixel once local contrast's blurs exist, so a buffer
 /// buys nothing a register does not — and it would cost 12 B/px on top of
-/// `export_raster.rs`'s *measured* 23 B/px peak gate, invalidating the
+/// `export_raster_core.rs`'s *measured* 23 B/px peak gate, invalidating the
 /// measurement that keeps a 32K export from aborting the process.
 ///
 /// **What is kept, deliberately.** Each stage still clamps to `0..=255`
@@ -11506,7 +11506,7 @@ impl BakeFields {
     /// a shore field, and the cell rule's `0`/`1` without one (the same two
     /// tests [`Self::pixel_at`] branches on). Exists so a test can measure
     /// WHERE the export puts a shoreline independently of what colour it
-    /// paints either side (`export_raster.rs`'s RV-5 parity test). Reads only;
+    /// paints either side (`export_raster_core.rs`'s RV-5 parity test). Reads only;
     /// must never be used to classify.
     #[allow(dead_code)]
     pub fn water_cover(&self, ctx: &RenderCtx, gx: f64, gy: f64, step: (f64, f64)) -> f64 {
@@ -12223,7 +12223,7 @@ pub fn bake_rect(ctx: &RenderCtx, bf: &BakeFields, save_flag: Option<&[u8]>, out
 /// painted river's coverage ([`paint_vector_rivers_weighted`]). The weight is
 /// built **after** local contrast's measurement has returned, so its one byte
 /// per pixel (only with a stack that needs it) never coincides with that
-/// stage's blur buffers, which are what `export_raster.rs`'s
+/// stage's blur buffers, which are what `export_raster_core.rs`'s
 /// `PEAK_BYTES_PER_PIXEL` budgets.
 pub fn bake_and_finish(ctx: &RenderCtx, bf: &BakeFields, rivers: ExportRivers<'_>, w: usize, h: usize, influence: &[f32], space: ColorSpace) -> Vec<u8> {
     let mut px = bake_rect(ctx, bf, rivers.save_flag, w, h, 0, 0, w, h);

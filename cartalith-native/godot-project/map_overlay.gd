@@ -488,14 +488,14 @@ const MARKER_OUTLINE := Color(0.101, 0.070, 0.023, 0.85) ## matches PrimaryButto
 const HOVER_RADIUS_PAD := 4.0 ## extra hit-test slack (px) beyond the drawn marker radius
 
 ## Rivers: see `_draw_rivers()`. RV-2's vector strokes (`WorldGen::get_rivers`,
-## `river_stroke.rs`) were drawn here from 2026-09-22 in one fixed palette, so
+## `river_stroke_core.rs`) were drawn here from 2026-09-22 in one fixed palette, so
 ## no style preset reached them (owner, 2026-09-27: *"they're drawn on top of
 ## the style"*). The same stroke is still drawn here below the deep-zoom
 ## switch -- in screen pixels, so it is smooth at every base-view zoom -- but
 ## textured with the map composited at full river coverage through the
 ## preset's river treatment, Painter styles, paper and grade
 ## (`WorldGen::river_color_texture`). Above the switch every tile rasterizes
-## its own (`river_stroke.rs::rasterize`).
+## its own (`river_stroke_core.rs::rasterize`).
 
 ## Sea-lane style: the `sea-lane` arm of the same §2a ladder `WAY_STYLE` above
 ## covers the land types of (reference HTML lines 15511-15514) -- a dark navy

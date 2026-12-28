@@ -13,7 +13,7 @@
 //!   loaded save's river flag and no network;
 //! - the monolithic path `export_raster_png` takes: `render::bake_and_finish`, the frame's `pad_image`, then
 //!   `encode_picture_png`;
-//! - `export_raster::write_tiles` (the tiled layout) on that raster, **wide enough for two tiles**, every tile PNG
+//! - `export_raster_core::write_tiles` (the tiled layout) on that raster, **wide enough for two tiles**, every tile PNG
 //!   and `index.json`, the tile manifest;
 //! - an `ExportSessionCore` overlay session (E4), fed a fixed non-transparent tile pattern, as PNG;
 //! - `print_sheet::build` over the banded JPEG: the PDF.
@@ -36,16 +36,16 @@
 //! embeds `cartalith_engine::APP_VERSION`, so a version bump of the engine crate moves the manifest digest (and
 //! nothing else): that is the manifest changing, not a regression.
 
-use crate::export_raster::{ExportRiverSource, export_river_inputs};
+use crate::export_raster_core::{ExportRiverSource, export_river_inputs};
 use crate::export_stream::{StreamFormat, export_banded};
 use crate::gate_world::{GateWorld, delta_fans_of, delta_run, drawn_water, fnv, gate_world, hand_river, lake_balance, non_uniform, paint_source, planet_world, session_look, valley_shade, volcano_world, young_cone};
 use crate::lod_worker::{LithoSource, SnapshotInputs};
 use crate::render::{self, BakeFields, ColorSpace, ExportBandPlan, ExportRivers, RenderCtx, TerrainAppearance};
-use crate::river_stroke::RiverGeometry;
+use crate::river_stroke_core::RiverGeometry;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-/// Export width in pixels: **a labelled judgement**, above `export_raster`'s 1 024-pixel tile so the tiled layout
+/// Export width in pixels: **a labelled judgement**, above `export_raster_core`'s 1 024-pixel tile so the tiled layout
 /// makes two tiles across (a one-tile manifest would not read the column arithmetic), small enough that eight
 /// renders finish in seconds in release.
 const EXPORT_W: usize = 1200;
@@ -187,7 +187,7 @@ fn with_ctx<T>(w: &GateWorld, appearance: TerrainAppearance, rivers: Rivers, run
     ctx = ctx.with_lakes(lakes).with_water_detail(&wb.fill_level, &wb.playa);
     ctx = ctx.with_map_scale_forced(km, None, volcanoes);
     let bf = BakeFields::new(&ctx).with_shore_field(&ctx, shore);
-    crate::export_raster::with_export_rivers(inputs.geom.as_deref(), inputs.fans.as_deref(), paint.as_deref(), flag, |r| run(&ctx, &bf, r))
+    crate::export_raster_core::with_export_rivers(inputs.geom.as_deref(), inputs.fans.as_deref(), paint.as_deref(), flag, |r| run(&ctx, &bf, r))
 }
 
 /// The overlay session's snapshot inputs for `w` under `appearance`, as `export_snapshot_inputs` leaves them for a
@@ -376,12 +376,12 @@ fn record(w: &GateWorld, prefix: &'static str, dir: &Path) -> Record {
     let (iw, ih) = frame.size();
     let mut padded = frame.pad_image(&raster);
     assert!(iw > 1024, "the picture is {iw} px wide, so the tiled layout would make one column: no manifest arithmetic is read");
-    rec.add("mono_png_antique", &crate::export_raster::encode_picture_png(iw, ih, padded.clone(), ColorSpace::Srgb).expect("png"));
+    rec.add("mono_png_antique", &crate::export_raster_core::encode_picture_png(iw, ih, padded.clone(), ColorSpace::Srgb).expect("png"));
 
     // The tiled layout and its manifest (`export_raster_png`'s `tiled` branch).
     let tiles = dir.join("tiles");
     std::fs::create_dir_all(&tiles).expect("tile folder");
-    crate::export_raster::write_tiles(&tiles, &mut padded, iw, ih, w.p.tect.seed, false, ColorSpace::Srgb).expect("write_tiles");
+    crate::export_raster_core::write_tiles(&tiles, &mut padded, iw, ih, w.p.tect.seed, false, ColorSpace::Srgb).expect("write_tiles");
     let files = dir_files(&tiles);
     let pngs = files.iter().filter(|(n, _)| n.ends_with(".png")).count();
     assert!(pngs >= 2, "the tiled export made {pngs} tile(s); the layout needs at least two to be read");

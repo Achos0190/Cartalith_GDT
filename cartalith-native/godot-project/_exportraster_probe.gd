@@ -131,7 +131,7 @@ func _river_mask(wg: Object, w: int, h: int) -> PackedByteArray:
 ## leaves the smooth shore to that shader on the GPU. So the raw texture and
 ## the export differ along every shoreline by design -- the export matches the
 ## displayed screen there, not the texture underneath it, which
-## `export_raster.rs::rv5_parity_tests` pins in Rust. `STATUS.md`'s RV-5 entry
+## `export_raster_core.rs::rv5_parity_tests` pins in Rust. `STATUS.md`'s RV-5 entry
 ## records a parse check of this probe, not a run; when section 13 first went
 ## red was not bisected -- the attribution to RV-5 rests on the measurement
 ## below (every difference above 1 level sits in the shore band, and excluding
@@ -641,7 +641,7 @@ func _ready() -> void:
 	## the default look, with no stack. Here the same world, the same two masks
 	## and the same bounds (`worst <= 1`, fewer than 1 byte in 10 000 off) under a
 	## water-only, a terrain-only and a two-layer stack -- the stacks
-	## `export_raster.rs`'s `adjust_census_tests` use, as JSON. The screen weights
+	## `export_raster_core.rs`'s `adjust_census_tests` use, as JSON. The screen weights
 	## a stack by whole water cells (`render::grid_water_weight`), the export by
 	## the smooth shore's coverage (`render::bake_water_weight`); outside the
 	## shore band those must agree, and this measures that they do on a real

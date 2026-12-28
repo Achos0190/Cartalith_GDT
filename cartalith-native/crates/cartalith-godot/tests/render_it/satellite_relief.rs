@@ -21,7 +21,7 @@
 //!   one distance field.
 //!
 //! The shipped looks' own bytes are pinned elsewhere and are not restated here:
-//! `export_raster.rs`'s `empty_stacks_render_every_consumer_byte_identical_to_head`
+//! `export_raster_core.rs`'s `empty_stacks_render_every_consumer_byte_identical_to_head`
 //! (four looks, eight consumers, plus the fingerprint), `color_space.rs`'s
 //! `FINISHED_RENDER_FNV1A` and `golden_parity_render.rs`.
 

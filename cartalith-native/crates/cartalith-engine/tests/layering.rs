@@ -985,10 +985,11 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +2: R1.5, the volcano and sea switch-on (2026-12-27): the note of the look census.
     // 2613 - 2313: R2 T3-0 (REFACTOR_PLAN.md), what needs no Godot stands in a file of its own, in place. Left: `AtlasFields` (its water call was T2-a's to
     // change) with its test, and the test that reads this file's source.
-    ("export_raster.rs", 300),
+    // + 6: R2 T3-0's third commit, the module doc says what stands where.
+    ("export_raster.rs", 306),
     // R2 T3-0: 423 more than fell there and in `bake_bridge.rs` (28): the tests of an export's own look, which the old count took for Godot's because one of
-    // them names `godot_api` in a string (that one stayed), and a module doc.
-    ("export_raster_core.rs", 2764),
+    // them names `godot_api` in a string (that one stayed), and a module doc. One line of doc with the callers' commit.
+    ("export_raster_core.rs", 2765),
     // + 16: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the export session.
     // 2128 + 1: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): its tests.
     ("export_session.rs", 2129),

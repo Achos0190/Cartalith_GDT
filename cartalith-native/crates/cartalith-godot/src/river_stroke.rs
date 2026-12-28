@@ -213,7 +213,7 @@ impl WorldGen {
     /// colour texture rather than leaving the two to disagree.
     ///
     /// **RIM-2**: `bank` is the live preset's bank-outline opacity
-    /// ([`render::TerrainAppearance::river_bank`], clamped to 0..1; `0.0` = off,
+    /// ([`crate::render::TerrainAppearance::river_bank`], clamped to 0..1; `0.0` = off,
     /// the default) and `bank_color` its ink, `river_ink_r/g/b` as a 0..1
     /// `Vector3`. Both are read from the current appearance each call, not
     /// from the field's cache key: the outline is a shader-only treatment, so
