@@ -1,0 +1,36 @@
+extends "res://_view3d_quadtree_probe.gd"
+## The census of `../README.md`: small-stream places at x4, x16, x64; 2D once, 3D under each arm. **It needs a scratch
+## copy of the shader with a `uniform int river_mode` around the `m > 0` block** (0 off, 1 flagged, 2 on); against the
+## committed shader all three arms draw the same picture. Run it as `godot-project/s3d_many.gd` (extends the quadtree probe).
+func _leg_b() -> void:
+	var rv: Array = app.bridge.get("world_gen").get_rivers(1)
+	var small: Array = []
+	for r in rv:
+		var p: PackedVector2Array = r["render_points"]
+		if int(r.get("own_order", 0)) == 1 and r.has("widths") and p.size() >= 6:
+			var m := p[p.size() / 2]
+			if m.x > 40.0 and m.x < _grid.x - 40.0 and m.y > 30.0 and m.y < _grid.y - 30.0:
+				small.append(m)
+	print("S3D order-1 runs %d of %d" % [small.size(), rv.size()])
+	var chrome3d := Util.chrome_rects(app, vp)
+	for i in 4:
+		var at: Vector2 = small[int((i + 0.5) * small.size() / 4.0)]
+		for k in [4, 16, 64]:
+			var tag := "s%d_p%d_x%d" % [_seed, i, k]
+			var two := await _two(at, float(k), chrome3d, tag)
+			var expect: Dictionary = two["expect"]
+			var crop: Rect2 = two["crop"]
+			vp.set_3d(true)
+			await _await_placed()
+			v.camera_state().enter_from_2d(expect["centre"], float(expect["px_per_cell"]), float(v.subviewport().size.y), false)
+			v._refresh()
+			await _settle()
+			var in3d := Rect2(crop.position - v.get_global_rect().position * get_viewport().get_final_transform().x.x, crop.size)
+			_q()._mat.set_shader_parameter("snow_shoulder", 0.0)
+			for mode in 3:
+				_q()._mat.set_shader_parameter("river_mode", mode)
+				_crop(await _shot3d(""), in3d).save_png(_out.path_join("m%d_%s.png" % [mode, tag]))
+			_q()._mat.set_shader_parameter("river_mode", 0)
+			_q()._apply_light()
+			print("S3D done %s at %s levels %d..%d lam %.3f" % [tag, at, _q().level_min, _q().level_max, vp._bridge.lod_continuous_level(float(expect["px_per_cell"]))])
+	vp.overlay.visible = true

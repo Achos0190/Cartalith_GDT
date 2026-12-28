@@ -434,6 +434,16 @@ void fragment() {
 	// river, the mix leans to it by its coverage.
 	float ww = mix(w, 1.0, 1.0 - cj.a);
 	vec3 c = mix(cp.rgb, cj.rgb, ww);
+	// **The node's own tile keeps its rivers** where the pixel draws a coarser level than the node's (`m > 0`). The thinnest
+	// streams are in a finer tile only, and 2D draws a tile's rivers at full strength wherever that tile lies, even where
+	// its level weight is 0 (its drawn level is `round(lam)` without the boost, plus promoted tiles one finer). Choosing
+	// the level by pixel alone broke such a stream where `L` fell below the node's level (seed 483920 at x4, 2026-12-28).
+	// Only the river coverage is taken (`1 - alpha`), never the finer tile's ground. 3D may show a thin stream where 2D has
+	// not promoted the finer tile yet; `cartalith-native/docs/evidence/refactor-r1.5-3d-stream-2026-12-28/` has the counts.
+	if (m > 0) {
+		vec4 own = col_at(v_u, 0, inst, bits);
+		c = mix(c, own.rgb, 1.0 - own.a);
+	}
 	// 3D-4's relight (header). Skipped at the map's own sun, so the default
 	// drape is the 2D tile untouched; water (`wtr`) is never relit.
 	// Debug mode 4 is leg M's measurement only: the colour times the

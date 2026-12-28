@@ -14,7 +14,8 @@ extends Node
 ##   debug view's mode 2) equals 2D's `round(L)` on >= 99.9 %; the 3D frame's
 ##   detail (mean luminance step) is >= 2D's at each zoom; the deepest drawn
 ##   level rises with the zoom. Where the 3D view leaves out the added fine
-##   relief (F20) 2D is drawn without it too (`_bare_ground`).
+##   relief (F20) 2D is drawn without it too (`_bare_ground`). At x4 and x16 the water ink of the 2D frame,
+##   thin streams included, is in the 3D frame (`_rivers_missing`: no average above sees one stream missing).
 ## - **C. B2, no cracks.** The background is magenta; a scripted descent with
 ##   a yaw sweep through level changes counts magenta pixels with terrain above
 ##   them in the same column (a hole), every frame: 0.
@@ -605,6 +606,36 @@ func _two(at: Vector2, zoom: float, chrome3d: Array[Rect2], tag: String) -> Dict
 	two.save_png(_out.path_join("b_crop_2d_%s.png" % tag))
 	return {"two": two, "crop": crop, "expect": vp.view_for_3d()}
 
+## Water-blue pixels of a 2D crop needed before their absence in 3D says anything, and the most that may be missing. The
+## bar is a judgement over the measurement of 2026-12-28, seed 483920 at x4: 158 missing with the pixel's level alone
+## choosing the river (desktop), 1 with the node's own rivers kept (`view3d_quadtree.gdshader`).
+const RIVER_SEEN_MIN := 500
+const RIVER_MISSING_MAX := 40
+
+## `(x, y)`: the pixels of `a` (2D) with water ink (blue over red by more than 0.1, which rivers, lakes and sea have and
+## ground does not), and how many of them have no such pixel within 2 px in `b` (3D, the same crop).
+func _rivers_missing(a: Image, b: Image) -> Vector2i:
+	var seen := 0
+	var missing := 0
+	for y in a.get_height():
+		for x in a.get_width():
+			var p := a.get_pixel(x, y)
+			if p.b - p.r <= 0.1:
+				continue
+			seen += 1
+			var found := false
+			for dy in range(-2, 3):
+				for dx in range(-2, 3):
+					var q := b.get_pixel(clampi(x + dx, 0, b.get_width() - 1), clampi(y + dy, 0, b.get_height() - 1))
+					if q.b - q.r > 0.1:
+						found = true
+						break
+				if found:
+					break
+			if not found:
+				missing += 1
+	return Vector2i(seen, missing)
+
 func _leg_b() -> void:
 	## On the highest ground, so the frames carry relief and colour detail
 	## (a first run centred on the land cell nearest the middle framed mostly
@@ -620,6 +651,11 @@ func _leg_b() -> void:
 		var b: Image = pr["three"]
 		var crop: Rect2 = pr["crop"]
 		var expect: Dictionary = pr["expect"]
+		## The detail and colour bars below are averages and do not see one thin stream missing.
+		var river := _rivers_missing(a, b)
+		if k == 4 or river.x >= RIVER_SEEN_MIN:
+			_ok("B1 x%d: the 2D map's water, thin streams included, is in 3D" % k, river.x >= RIVER_SEEN_MIN and river.y <= RIVER_MISSING_MAX,
+				"%d of %d water-blue px in 2D have none within 2 px in 3D (bar %d)" % [river.y, river.x, RIVER_MISSING_MAX])
 		_ok("B x%d: a chrome-free crop of at least 200 x 150 px" % k, crop.size.x >= 200.0 and crop.size.y >= 150.0, str(crop))
 		var lam: float = vp._bridge.lod_continuous_level(float(expect["px_per_cell"]))
 		var gain: float = vp._ef9_gain if ef9 else 0.0
