@@ -745,16 +745,16 @@ pub struct VolcanismParams {
     /// It also holds [`Self::dry_active_craters`] to the crater (`edifice_pits::dry_active_craters`' `crater_only`): lower cones stand in lakes,
     /// and that step made a terrace of a foot a lake lapped on.
     ///
-    /// **`false` here and in the app** until the owner has seen its pictures (Ruling LC item 13); no `PARAMS` row yet (`REFACTOR_PLAN.md` D-2).
-    /// Temporary (Ruling LE).
+    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (Ruling LC items 67 and 71), saved ones included at their
+    /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
     pub height_limit: bool,
     /// **A lava flow keeps to the ground** (the owner's lava check of 2026-12-27; `cartalith_terrain::lava_flows::TraceInput::course`): where its
     /// way leads up it looks all round for the way down and turns there at once, and it is no longer than its length on a planet's coarse grid. Read
     /// by [`Self::lava_bench`]'s trace and, through the look (`Npr::lava_course`), by every drawing of the flows, so the bench stays where the
     /// drawn flow meets the sea.
     ///
-    /// **`false` here and in the app**: it moves drawn flows and a bench now and then, so it waits for the owner's eye; no `PARAMS` row yet
-    /// (`REFACTOR_PLAN.md` D-2). Temporary (Ruling LE).
+    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (Ruling LC item 69): the flows of a stored world are drawn so at
+    /// once, its benches at its next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
     pub lava_course: bool,
 }
 
@@ -1294,8 +1294,8 @@ pub struct CivParams {
     /// placement, the junction hamlets, the villages, and the hamlets a recovery run founds. Never moves or removes a settlement that stands, and
     /// never asks one the user puts down. Needs the volcano table.
     ///
-    /// **`false` here and in the app** until the owner has seen its pictures (Ruling LC item 13); no `PARAMS` row yet (`REFACTOR_PLAN.md` D-2).
-    /// Temporary (Ruling LE).
+    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (Ruling LC item 68), saved ones included at their
+    /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
     pub crater_keep_out: bool,
     /// Owner Ruling FK item 2 (2026-11-16, `LARGE_ITEM_RULINGS.md`): a town is
     /// a port candidate (`civ_is_coastal`'s badge, which the shore nudge and
@@ -1611,8 +1611,8 @@ pub struct WorldParams {
     ///
     /// It says how the next world is made. How a world at hand was made is [`WorldState::sea_floor_settled`], and whatever reads a sea reads that.
     ///
-    /// **`false` here and in the app** until the owner has seen its pictures (Ruling LC item 13); no `PARAMS` row yet (`REFACTOR_PLAN.md` D-2).
-    /// Temporary (Ruling LE).
+    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (Ruling LC item 67), saved ones included at their
+    /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
     pub sea_floor_earth: bool,
     pub map_width_km: f64,
     pub carve_rivers: bool,
@@ -2380,6 +2380,7 @@ impl WorldParams {
             hypsometry_il: false,
             hypsometry_ki: false,
             hypsometry_kq: false,
+            // C-13: off on the parity path (see the field).
             sea_floor_earth: false,
             map_width_km: 800.0,
             carve_rivers: true,
@@ -2569,9 +2570,9 @@ impl WorldParams {
                 age_weathering: false,
                 // C-7: off on the parity path (see the field).
                 young_after_ice: false,
-                // C-11: off, waiting for the owner's eye (see the field).
+                // C-11: off on the parity path (see the field).
                 height_limit: false,
-                // The lava check of 2026-12-27: off, waiting for the owner's eye (see the field).
+                // The lava course: off on the parity path (see the field).
                 lava_course: false,
             },
             // `physical_model: false` HERE and `true` in the shipped app, on
@@ -2672,7 +2673,7 @@ impl WorldParams {
                 map_crossings: false,
                 // C-8: the reference has no rock column.
                 rock_column: false,
-                // C-12: off, waiting for the owner's eye (see the field).
+                // C-12: off on the parity path (see the field).
                 crater_keep_out: false,
                 // Ruling FK item 2: the reference badges ports within its own radius.
                 port_reach: false,

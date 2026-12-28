@@ -1,0 +1,20 @@
+populated_2026-12-21: 51 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w12345: 42 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w2104: 41 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w24601: 41 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w314159: 41 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w404: 41 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w483920: 41 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w5505: 41 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w5507: 41 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w5519: 41 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w707: 42 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w7103: 41 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w7106: 41 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w71077345: 41 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w8: 41 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w9108: 41 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w9137: 41 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w9419: 42 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+w9601: 41 members, 1 differ ['params.json']; settings that differ ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit']; pictures 38 of 38 the same
+== off against nolava: 19 projects; archives equal but for params.json 19; pictures equal 722 of 722; by picture {}

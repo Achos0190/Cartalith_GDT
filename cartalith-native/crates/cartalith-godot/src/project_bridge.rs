@@ -12249,7 +12249,8 @@ mod substrate_tests {
                 integrated_drainage: ws.integrated_drainage,
                 routing_roughness: ws.routing_roughness,
                 basin_routing: ws.basin_routing,
-                sea_floor_settled: false,
+                // The world is made with the app's own settings, which settle the sea floor since 2026-12-27 (R1.5 C-13, Ruling LC item 67).
+                sea_floor_settled: true,
                 channels: true,
                 river_intensity: !ws.channels.as_ref().unwrap().intensity.is_empty(),
                 stream_order: true,

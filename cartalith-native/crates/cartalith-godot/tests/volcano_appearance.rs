@@ -184,7 +184,10 @@ fn the_volcano_stage_is_satellite_relief_only() {
 /// Protects: the ruling's "every other look byte-identical": attaching the
 /// volcano table under every other look moves no byte, nor under Satellite
 /// relief with the stage set to 0.0 -- identity by control flow. Positive
-/// control: under Satellite relief it does move bytes.
+/// control: under Satellite relief it does move bytes. The one thing the table
+/// gives every other look since 2026-12-27, the lava in its own colours
+/// (`lava_style`, owner Ruling LC item 70, tested in `render_it/lava_flows.rs`), is taken
+/// off here: nothing else of the volcanoes may reach them.
 #[test]
 fn every_other_look_is_byte_identical_with_the_table_attached() {
     let w = world();
@@ -198,6 +201,7 @@ fn every_other_look_is_byte_identical_with_the_table_attached() {
         ("Antique Parchment", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE)),
         ("Satellite, stage off", off_sat),
     ] {
+        let a = TerrainAppearance { lava_style: 0.0, ..a };
         assert!(screen(&ctx(&w, a.clone(), Some(&idx))) == screen(&ctx(&w, a, None)), "{name}: the table moved bytes");
     }
     assert!(screen(&ctx(&w, sat(), Some(&idx))) != screen(&ctx(&w, sat(), None)), "positive control: the stage must reach Satellite relief");
@@ -542,9 +546,6 @@ fn an_active_crater_holds_no_lake_and_glows_on_an_app_world() {
     (pools.gw, pools.gh, pools.tect.seed, pools.map_width_km, pools.world_structure) = (1024, 655, 5505, 600.0, p.world_structure.clone());
     cartalith_engine::apply_world_structure_derivation(&mut pools);
     cartalith_engine::resolve_peak(&mut pools);
-    for p in [&mut p, &mut pools] {
-        (p.volc.height_limit, p.volc.lava_course, p.sea_floor_earth) = (true, true, true);
-    }
     // A world, and its lake cells in active, dormant and extinct craters.
     let made = |p: &cartalith_engine::WorldParams| {
         let ws = cartalith_engine::generate_terrain(p);

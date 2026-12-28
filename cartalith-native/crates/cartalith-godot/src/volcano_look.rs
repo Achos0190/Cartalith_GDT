@@ -64,7 +64,7 @@
 //!   only), a volcano table is attached and the map width is known; every
 //!   other look, `default()` and `js_reference()` never reach this module.
 //!   The exception is [`style_lava`], the lava of the other styles, behind
-//!   `TerrainAppearance::lava_style` (off everywhere until the owner has seen it).
+//!   `TerrainAppearance::lava_style` (on in every look, owner Ruling LC item 70).
 //!   The lava flows need `TerrainAppearance::lava_flows > 0` as well, and an
 //!   index built with them (`render::volcano_index_for`).
 //! - Never change world data or generation: it reads the edifice record and

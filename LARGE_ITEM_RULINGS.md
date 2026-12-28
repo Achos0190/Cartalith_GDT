@@ -3581,6 +3581,28 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     (spiky, unnatural)"), which stood in no ruling and which the softer relief of item 65 had narrowed to half for a day. They fade out from
     tile level 4 and are gone from level 7. The 2D map and the exports keep them. What it costs, so that no check asks for it back: a snowy
     summit at 64 times zoom shows hardly any fine detail in 3D.
+67. **The height limit goes live, together with a sea as deep as Earth's** (owner, 2026-12-27; to the pictures of the limit alone,
+    `refactor-r1.5-c11-2026-12-27/`: "Yes, and fix the sea depth too"). Items 67 to 71 go live together, on condition that the last check
+    passed; it passed but for one test, which was mended first (`refactor-r1.5-volcano-golive-2026-12-27/`). Item 61 carried out: a drawn metre of a volcano
+    is what it is on an ordinary map, however high the sea stands, and no volcano stands over the highest of its kind on Earth (scoria
+    cone 424 m, stratocone 4 900 m, shield 10 200 m). The two go on together because the limit alone would sink the islands of maps with
+    a very deep sea: their sea floor lay up to 77 km down. Now the sea has Earth's mean and greatest depth at most, and the "Ocean
+    depth" slider still makes it shallower or deeper. Ordinary maps keep their sea.
+68. **Towns stay 4 km from the rim of a living crater; an extinct one with fertile ground may hold a town** (owner, 2026-12-27). Item 62
+    carried out, as the code has it (`cartalith_civ::crater_zone`): no new settlement in the crater of an active or a dormant volcano
+    (one that last erupted under 500 000 years ago) or within 4 km of its rim, but never on more than the upper half of its flank, so the
+    lower slopes stay open on a small cone too. In the crater of an extinct volcano a settlement may stand where the soil is at least as
+    good as the world's middle land, and round it anywhere. It holds for every settlement the app places, villages and hamlets too; a
+    town the user places and a town that stands are left alone.
+69. **Lava runs downhill** (owner, 2026-12-27): where a flow's way leads up it turns to the lowest ground beside it, and it is no longer
+    than its kind allows. Drawn flows, so existing projects show it at once; a bench of new land at the sea follows at their next
+    Generate.
+70. **Lava in every map style, coloured to the style** (owner, 2026-12-27: "The lava colouring should go with the style"). It was drawn in
+    Satellite relief only. Drawing only, so existing projects show it at once.
+71. **Groups of overlapping volcanoes are limited too** (owner, 2026-12-27: "Yes, limit groups too"): volcanoes that stand on each other
+    share the height their kind may reach.
+72. **Satellite relief's grey deep sea is fine as it is** (owner, 2026-12-27). On island maps whose sea was one flat dark shade the deep
+    sea turns grey with item 67, as that style draws the deep sea of every ordinary map.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 

@@ -1030,7 +1030,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 1: the re-baseline note of `across_date_line` (R1.5 look, second round).
     // 2603 + 4: R1.5, the softer relief (Ruling LC item 65), test-only: the note at a re-recorded row of the census.
     // 2607 + 4: R1.5, the softer relief mended, test-only: the note at the same row, whose look has steep snow's setting now.
-    ("export_raster.rs", 2611),
+    // +2: R1.5, the volcano and sea switch-on (2026-12-27): the note of the look census.
+    ("export_raster.rs", 2613),
     // + 16: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the export session.
     // 2128 + 1: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): its tests.
     ("export_session.rs", 2129),
@@ -1042,12 +1043,14 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +3: R1.5 LC-32 and OG-11 switched on, the note of the planet rows.
     // +3: R1.5 SW-2, the note of the re-record.
     // +3: R1.5 C-7's switch-on, the note of its new pins (a test-only file).
-    ("fh_r2_baseline.rs", 1402),
+    // +3: R1.5, the volcano and sea switch-on (2026-12-27): the note of its new pins.
+    ("fh_r2_baseline.rs", 1405),
     // +8: R1.5 LC-32 and OG-11 switched on, the notes of the planet rows.
     // + 2: FX-10d, the note on its re-recorded hashes.
     // +8: R1.5 SW-2, the notes of the re-record.
     // +7: the same.
-    ("g1_baseline.rs", 1336),
+    // +7: R1.5, the volcano and sea switch-on (2026-12-27): the notes of its new pins.
+    ("g1_baseline.rs", 1343),
     ("gate_world.rs", 73),
     ("gen_watch.rs", 216),
     ("geojson_apply.rs", 893),
@@ -1140,7 +1143,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +4: R1.5 SW-2, its four switches.
     // +1: R1.5 C-4's switch-on.
     // +1: R1.5 C-7's.
-    ("param_catalogue.rs", 444),
+    // +4: R1.5, the volcano and sea switch-on (2026-12-27): the four switches.
+    ("param_catalogue.rs", 448),
     // Raised from 2867 by R1.5: the load rule of its fixes (`R15_FIXES`, `settle_fixes`; `REFACTOR_PLAN.md` D-2).
     // +32: R1.5 SW-1, the three switches' defaults, rows and lists.
     // +15: R1.5 LC-32 and OG-11 switched on, the two switches' defaults, rows and lists.
@@ -1148,7 +1152,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +8: R1.5 C-4's switch-on, its default, row and lists.
     // +9: R1.5 C-7's, the same.
     // 2988 + 10: R1.5 one seed, `DEVICE_CHOICE`: the GPU choice goes with the rules a new world restarts from.
-    ("params.rs", 2998),
+    // +28: R1.5, the volcano and sea switch-on (2026-12-27): the four switches' defaults, rows and lists.
+    ("params.rs", 3026),
     ("peak_refit_harness.rs", 1089),
     ("poi_bridge.rs", 436),
     // R1.5 shell-small (Ruling LC item 43): the empty namespace struct of a new bridge file; the total stays under its ceiling.
@@ -1173,7 +1178,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 19: R1.5 test holes (2026-12-27), a save after a deletion keeps every province: the bound and its test.
     // 10613 + 31: R1.5, the softer relief (Ruling LC item 65), test-only: a saved project and a saved look under it.
     // 10692 + 28: one test, what a saved look and a saved project do with the form in steep snow (Ruling LC item 65).
-    ("project_bridge.rs", 10764),
+    // +1: R1.5, the volcano and sea switch-on (2026-12-27): a test's note.
+    ("project_bridge.rs", 10765),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
@@ -1207,7 +1213,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 16931 + 47: R1.5, the softer relief's two settings (`tile_meso_match`, `zoom_detail_hold`), off.
     // 16978 + 13: R1.5, that relief on in Natural Vibrant and Satellite relief (item 65).
     // 16991 + 97: R1.5, the softer relief mended (Ruling LC item 65): steep snow keeps its form (`snow_form`), with its test.
-    ("render.rs", 17129),
+    // +2: R1.5, the volcano and sea switch-on (2026-12-27): the lava of every style on, and its doc.
+    ("render.rs", 17131),
     ("river_delta.rs", 2101),
     ("river_field.rs", 2001),
     ("river_leg_current_census.rs", 1283),

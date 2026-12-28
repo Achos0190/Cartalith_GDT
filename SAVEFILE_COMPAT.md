@@ -1098,12 +1098,13 @@ a property of *these* grids, not of the parameters (which may since have
 moved).
 
 **`gen.causal_tail`, `crater.own_age`, `volc.age_weathering`, `gen.seam_fit`, `gen.largest_sea_open`, `gen.geology_cover`,
-`gen.rebound_lifts_beds`, `gen.collapse_below_sea`, `civ.rock_column`, `gen.relief_reads_rock`, `volc.young_after_ice`** (booleans in `params.json` → `cartalith`,
-refactor R1.5, 2026-12-23 and, the last two, 2026-12-26 and 2026-12-27). Generation fixes: the order of the last stages, how craters and volcanoes wear, a planet's land at its date line, which
+`gen.rebound_lifts_beds`, `gen.collapse_below_sea`, `civ.rock_column`, `gen.relief_reads_rock`, `volc.young_after_ice`,
+`volc.height_limit`, `volc.lava_course`, `civ.crater_keep_out`, `gen.sea_floor_earth`** (booleans in `params.json` → `cartalith`,
+refactor R1.5, 2026-12-23 and, the last six, 2026-12-26 and 2026-12-27). Generation fixes: the order of the last stages, how craters and volcanoes wear, a planet's land at its date line, which
 sea is open sea on a regional map, the sediments of the continents, the beds under a rebound, calderas below the sea, the rock a civilisation
-is placed on (its own record is `rock_column`, §9), the hills outside the mountain belts, which follow the rock, and the young volcanoes, which stand on what the ice left. **The exception to "an absent key means off":** they are on after
+is placed on (its own record is `rock_column`, §9), the hills outside the mountain belts, which follow the rock, the young volcanoes, which stand on what the ice left, how high a volcano is, which way lava runs, no new town at a living crater, and how deep the sea is. **The exception to "an absent key means off":** they are on after
 opening any project, also one that lacks them or says `false`, and the next save writes `true`. They apply at the next regenerate; opening a project
-never changes its stored land. A stored `true` therefore does not say how that land was made (`geology.volcanoes_aged`, §8.4, does, for the volcanoes; `substrate.sea_floor_settled`, §8.3, for the sea floor; whether a volcano stands over a
+never changes its stored land (its lava is drawn, and so follows `volc.lava_course` at once). A stored `true` therefore does not say how that land was made (`geology.volcanoes_aged`, §8.4, does, for the volcanoes; `substrate.sea_floor_settled`, §8.3, for the sea floor; whether a volcano stands over a
 planet's date line is read from its marks in `volcanic_field`).
 
 **`lake_balance`** (a boolean in `params.json` → `cartalith`, owner Ruling ET,

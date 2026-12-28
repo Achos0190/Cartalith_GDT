@@ -358,7 +358,7 @@ fn io_resave_matches_its_record() {
 
 /// The parameters the app has gained since the populated fixture was saved (2026-12-21): R1.5's fixes (2026-12-23, 26 and 27), which are on after any
 /// project is opened (`params::R15_FIXES`), so its re-save writes them `true`. A step that adds a saved parameter adds it here.
-const KEYS_SINCE_THE_FIXTURE: [&str; 11] = ["gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open", "gen.geology_cover", "gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice"];
+const KEYS_SINCE_THE_FIXTURE: [&str; 15] = ["gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open", "gen.geology_cover", "gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
 
 /// `params.json` of the archive `bytes`, parsed.
 fn params_json(bytes: &[u8]) -> serde_json::Value {

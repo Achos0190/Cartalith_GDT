@@ -150,10 +150,13 @@ fn flow_cells(idx: &VolcanoIndex, min_cov: f64, max_lg: f64) -> Vec<(usize, usiz
     out
 }
 
-/// Protects: `lava_flows` is on in Satellite relief only, and every other
-/// look -- and Satellite relief with the term at 0 -- builds no flows and
+/// Protects: `lava_flows`, the lava of Satellite relief, is on there only, and every other
+/// look -- and Satellite relief with the term at 0 -- builds no flows for it and
 /// draws byte-identically to the look before (identity by control flow).
 /// Positive control: Satellite relief with the flows moves bytes.
+///
+/// Every look of the app but the reference's draws lava in its own colours since 2026-12-27 (`lava_style`, owner Ruling LC item 70). That is another
+/// term with tests of its own below; it is pinned here and then taken off, so that what is left is this one's.
 #[test]
 fn lava_flows_are_satellite_relief_only() {
     let w = world(0.6);
@@ -166,10 +169,11 @@ fn lava_flows_are_satellite_relief_only() {
     ];
     for (name, a) in &looks {
         assert_eq!(a.lava_flows, 0.0, "{name}: lava_flows must be 0.0");
+        assert_eq!(a.lava_style, if *name == "js_reference" { 0.0 } else { 1.0 }, "{name}: the lava of its own style");
         // With the peak altitude known, so only the look's term can be what
         // keeps the flows out.
         let mut a = a.clone();
-        a.npr.peak_m = PEAK_M;
+        (a.npr.peak_m, a.lava_style) = (PEAK_M, 0.0);
         assert!(index_for(&w, 20.0, &a).lava_flows().is_none(), "{name}: traced flows");
     }
     assert_eq!(sat().lava_flows, 1.0);
@@ -181,7 +185,7 @@ fn lava_flows_are_satellite_relief_only() {
     assert!(screen(&ctx(&w, off.clone(), Some(&idx_on))) == screen(&ctx(&w, off, Some(&plain))), "lava_flows 0 with flows traced moved bytes");
     for (name, a) in &looks {
         let mut a = a.clone();
-        a.npr.peak_m = PEAK_M;
+        (a.npr.peak_m, a.lava_style) = (PEAK_M, 0.0);
         let traced = VolcanoIndex::new(&[shield(20.0)], GW, GH).with_lava_flows(TraceInput { field: &w.field, gw: GW, gh: GH, sea_level: SEA, km_per_cell: MAP_KM / GW as f64, m_per_unit: PEAK_M / (1.0 - SEA), course: false });
         assert!(screen(&ctx(&w, a.clone(), Some(&traced))) == screen(&ctx(&w, a, Some(&plain))), "{name}: flows moved bytes");
     }
@@ -424,15 +428,19 @@ fn the_three_agree(w: &World, a: TerrainAppearance) {
 /// when set, so every existing look's document (and the tile-cache
 /// fingerprint built from it) keeps its bytes, and a Satellite relief
 /// document saved before the term (no key) reloads with the flows off --
-/// as it was saved.
+/// as it was saved. The style's own lava (`lava_style`) is the other way round
+/// since it is on in every look (owner Ruling LC item 70, 2026-12-27): it is written
+/// when on, and a document without the key, any saved before that day, draws it.
 #[test]
 fn lava_flows_serialises_only_when_set() {
-    for a in [TerrainAppearance::ramp_off(), TerrainAppearance::js_reference(), TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT)] {
+    for (a, style) in [(TerrainAppearance::ramp_off(), 1.0), (TerrainAppearance::js_reference(), 0.0), (TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 1.0)] {
         assert!(!serde_json::to_string(&a).unwrap().contains("lava_flows"));
-        // The style's own lava (owner, 2026-12-27), in the same words: off in every look, written only when on.
-        assert!(a.lava_style == 0.0 && !serde_json::to_string(&a).unwrap().contains("lava_style"));
-        assert!(serde_json::to_string(&TerrainAppearance { lava_style: 1.0, ..a }).unwrap().contains("\"lava_style\":1.0"));
+        // The style's own lava: on in every look but the reference's, and written only when on.
+        assert_eq!(a.lava_style, style);
+        assert_eq!(serde_json::to_string(&a).unwrap().contains("\"lava_style\":1.0"), style == 1.0);
+        assert!(!serde_json::to_string(&TerrainAppearance { lava_style: 0.0, ..a }).unwrap().contains("lava_style"));
     }
+    assert_eq!(serde_json::from_str::<TerrainAppearance>("{}").unwrap().lava_style, 1.0, "a look saved before the lava of the styles draws it");
     let j = serde_json::to_string(&sat()).unwrap();
     assert!(j.contains("\"lava_flows\":1.0"), "{j}");
     let old = j.replace(",\"lava_flows\":1.0", "").replace("\"lava_flows\":1.0,", "");

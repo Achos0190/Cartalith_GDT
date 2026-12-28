@@ -942,6 +942,8 @@ fn app_params_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> Wo
     p.relief_reads_rock = false;
     // And C-7 (on in the app since 2026-12-27): it needs `causal_tail`, off above; held off by name so that the replay does not hang on that.
     p.volc.young_after_ice = false;
+    // And C-11, the lava's course and C-13 (on in the app since 2026-12-27): the replay knows no height limit and no settled sea floor.
+    (p.volc.height_limit, p.volc.lava_course, p.sea_floor_earth) = (false, false, false);
     // The orogen relief term (Ruling CU item 1, 2026-10-19) stays OFF here:
     // every GF bar in `GEOLOGY_FIRST_SCOPE.md` was measured on the app's
     // smooth-belt world, and this harness's test-side replay of the pipeline

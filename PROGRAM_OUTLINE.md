@@ -106,7 +106,8 @@ Each switch in `params::defaults` carries a comment naming its ruling.
   LA (ap)). The "New mountain ranges (early version)" toggle (Ruling KV) is gone.
 - **The fixes of the refactor, on in the app and hidden** (`params::R15_FIXES`): `gen.causal_tail`, `crater.own_age`,
   `volc.age_weathering`, `gen.seam_fit`, `gen.largest_sea_open`, `gen.geology_cover`, `gen.rebound_lifts_beds`, `gen.collapse_below_sea`,
-  `civ.rock_column`, `gen.relief_reads_rock`, `volc.young_after_ice`. They are the exception to the rule for old saves: they are on after
+  `civ.rock_column`, `gen.relief_reads_rock`, `volc.young_after_ice`, `volc.height_limit`, `volc.lava_course`, `civ.crater_keep_out`,
+  `gen.sea_floor_earth`. They are the exception to the rule for old saves: they are on after
   opening any project, whatever its save says, and act at the next regenerate; opening never moves the stored land.
 - **Built but off in the app** (`params::defaults`): `geology_processes`, `relief_model`, `hypsometry_climate`; `volc.gully_by_kind`
   is documented there as built, not yet switched on.
@@ -250,9 +251,11 @@ The stages, in the order an app world runs them (steps 8 and 9 are `tail_causal`
      `generate_terrain_inner` when belts are drawn in km (empty off the front tier); the sea-level solve
      (`world_sea_level_without`) then leaves those islands out of its pool.
 
-4. **Volcanism and craters.** The `VOLCANISM` tick, then `stages::relief::volcanism` (S8): `cartalith_terrain::stamp_volcanoes_provinces_traced` or
+4. **Volcanism and craters.** With `volc.height_limit` or `gen.sea_floor_earth` (C-11 and C-13, on in the app since 2026-12-27) first `stages::relief::frame_as_drawn` (S6b), which settles the sea level and the land
+   curve on the volcanoes as they were drawn, so that a lower one moves no other ground, and brings the sea floor to Earth's depths (`cartalith_terrain::sea_floor`). The `VOLCANISM` tick, then `stages::relief::volcanism` (S8): `cartalith_terrain::stamp_volcanoes_provinces_traced` or
    `stamp_volcanoes_simple_traced` stamp the edifices (a `VolcanoTrace` records each one when `geology_model` is on). With `volc.age_weathering`
    (C-5) each volcano is lower, rounder, gullied and filled in **by its own years** (`cartalith_terrain::volcano_age`); a lava dome is at most 300 m high.
+   With `volc.height_limit` no volcano stands over the highest of its kind (`cartalith_terrain::height_limit_m`), and overlapping ones share that height (`volcano_piles`).
    Then `relief::craters` (S9): `cartalith_terrain::auto_crater_count` sets the count and `cartalith_engine::stamp_craters_on` stamps them. With `crater.own_age`
    (C-6b, `cartalith_terrain::crater_age`) a crater starts at the measured depth for its size and wears by its own age and the ground it struck, faster in
    a mountain belt. On a planet a volcano or crater over the date line is whole. With `volc.young_after_ice` (C-7, on in the app since 2026-12-27) `relief::land_before_ceiling` (K9) keeps

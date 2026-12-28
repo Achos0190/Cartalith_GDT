@@ -1,0 +1,35 @@
+built on
+ordinary completed  197 s with the wait for the window
+RECT (370.0, 116.0) (950.0, 733.0)
+GOLIVE PASS
+19 checks ok
+planet completed  221 s with the wait for the window
+RECT (370.0, 116.0) (950.0, 733.0)
+GOLIVE PASS
+19 checks ok
+volcanic completed  191 s with the wait for the window
+RECT (370.0, 116.0) (950.0, 733.0)
+GOLIVE PASS
+19 checks ok
+lava_on completed  761 s with the wait for the window
+RECT (370.0, 116.0) (950.0, 733.0)
+GOLIVE PASS
+28 checks ok
+frames PASS
+frames PASS
+frames PASS
+Satellite relief: 5135 px (0.77 %) differ from lava_nolava, in x 163..838 y 51..716, mean colour [109  82  69] against [92 67 57]
+Default: 90687 px (13.54 %) differ from lava_nolava, in x 175..818 y 0..716, mean colour [101  86  68] against [151 141 117]
+Natural Vibrant: 99926 px (14.92 %) differ from lava_nolava, in x 175..818 y 0..716, mean colour [126 101  70] against [185 165 126]
+Antique: 97703 px (14.59 %) differ from lava_nolava, in x 173..818 y 0..716, mean colour [122  96  68] against [187 157 116]
+Ink: 101374 px (15.14 %) differ from lava_nolava, in x 175..818 y 0..716, mean colour [124  99  69] against [182 162 123]
+Atlas: 93676 px (13.99 %) differ from lava_nolava, in x 175..818 y 0..716, mean colour [132 110  76] against [190 176 135]
+Night: 83493 px (12.47 %) differ from lava_nolava, in x 175..819 y 0..716, mean colour [88 59 39] against [33 34 33]
+Nautical: 90441 px (13.51 %) differ from lava_nolava, in x 175..818 y 0..716, mean colour [106  91  70] against [156 147 120]
+Tanaka relief: 100217 px (14.96 %) differ from lava_nolava, in x 167..819 y 0..716, mean colour [98 89 75] against [149 143 123]
+3D Natural Vibrant: 124889 px (18.65 %) differ from lava_nolava, in x 0..933 y 0..716, mean colour [169 145 112] against [198 184 154]
+3D Satellite relief: 16015 px (2.39 %) differ from lava_nolava, in x 0..446 y 3..716, mean colour [125  83  75] against [137  99  88]
+frames PASS
+ok    the 3D view is open and draws the quadtree  -- tier 3
+ok    3D, Natural Vibrant: the view settles, close enough for the fine levels  -- tile levels 8 to 11, 6434 m off
+ok    3D, Satellite relief: the view settles, close enough for the fine levels  -- tile levels 8 to 11, 6434 m off

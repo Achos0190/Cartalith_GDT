@@ -2420,7 +2420,8 @@ pub struct TerrainAppearance {
     /// active craters of every style but Satellite relief, in the style's own colours ([`volcano_look::style_lava`]). Without it those styles draw no lava at
     /// all. Under [`Self::volcano_look`] it does nothing: Satellite relief keeps its own lava.
     ///
-    /// `0.0`, in every look, until the owner has seen its pictures (Ruling LC item 13); no row in [`TerrainAppearance`]'s table of settings before that.
+    /// `1.0` in every look (owner Ruling LC item 70, 2026-12-27), so a stored world shows its lava too; `0.0` in `js_reference()`. Written only when it is not
+    /// `0.0`, and an absent key reads as the default: an off cannot be saved. That matters only once a control offers it.
     #[serde(skip_serializing_if = "is_zero_f64")]
     pub lava_style: f64,
     /// **Ruling CI** (owner order, 2026-10-18: after the square mottle, the
@@ -3021,7 +3022,8 @@ impl Default for TerrainAppearance {
             volcano_look: 0.0,
             // Ruling DA's lava flows: Satellite relief only.
             lava_flows: 0.0,
-            lava_style: 0.0,
+            // Ruling LC item 70's lava of every other style, in the style's colours.
+            lava_style: 1.0,
             // Ruling CI's canopy texture: Satellite relief and (since
             // 2026-10-24) Natural Vibrant; off in the tier's own image.
             canopy_texture: 0.0,
