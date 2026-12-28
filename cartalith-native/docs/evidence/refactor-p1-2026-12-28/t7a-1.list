@@ -5,7 +5,4 @@ name MinHeap -> cartalith-civ/src/lib.rs::MinHeap
 name Mulberry32 -> cartalith-rng/src/lib.rs::Mulberry32
 name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies
 name civ_walk_way_cells -> cartalith-civ/src/lib.rs::civ_walk_way_cells
-name lake_cells -> cartalith-civ/src/tests.rs::lake_cells
-name names -> cartalith-civ/src/tests.rs::names
-name near -> cartalith-civ/src/tests.rs::near
 name territory_influence -> cartalith-civ/src/lib.rs::territory_influence

@@ -22,7 +22,7 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
    - **R2-0:** G0-k: the shell cells of GT-frame (closes with RR-2's reference set) and a quiet GT-time record.
    - **R1.5 C:** FX-15b' (the overlay adjustments through Rust; its row has three notes).
    - **R1.5 D:** nothing more. Should a world change come after all: each world-mover is shown to the owner first (**OG-10**); one with no switch waits on its own branch, unmerged, until then. A ruled bar that fails is **OG-5**; time over the limit is **OG-7**. A change in settlements is accepted once its cause is traced to the terrain (Ruling LC item 30).
-   - **RR:** P-1 wants its check and its merge (`rr-p1-move-check`); P-2 and P-3 (L-08 with the clippy warnings, the gate repairs), then every baseline once, then **RR-4**, our own standard instead of the HTML's (needs T1), and **RR-5**, the HTML path goes, with 18 generation-only switches and `geology_model` (Rulings LE and LC item 50).
+   - **RR:** P-1 failed its first check, is mended and wants its second check and its merge (`rr-p1-move-check`; `clippy_list.tsv` is written anew after P-2 is in); P-2 and P-3 (L-08 with the clippy warnings, the gate repairs), then every baseline once, then **RR-4**, our own standard instead of the HTML's (needs T1), and **RR-5**, the HTML path goes, with 18 generation-only switches and `geology_model` (Rulings LE and LC item 50).
    - **R2** (Fable review 2 at its midpoint; T5 the safe way, its full design last, T5-2), **R3**, **R4** (Fable review 3).
    - **Checks still owed**, each with the step that closes it:
       - lane C's fix round (the `#[func]` shape list) had no second verifier: closes when G0-k reruns GT-func;

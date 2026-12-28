@@ -17,21 +17,28 @@
 //! Example, T1 (`params.rs` to the engine):
 //! ```text
 //! map crate::params => cartalith_engine::params            # callers; a prefix, longest first
+//!                                                         # both sides must be modules or crates of ours
 //! deleted moddoc cartalith-x/src/old.rs::moddoc            # an item without a twin
 //! added fn cartalith-x/src/new.rs::wrapper                 # new code
-//! edited cartalith-engine/tests/layering.rs::the_pins      # changed by hand: not proven here
+//! edited cartalith-engine/tests/layering.rs::the_pins 2 differences  # changed by hand: every one is printed, read them; the names
+//!                                                         # around them are still compared. `rewritten`: nothing was compared
 //! doc cartalith-x/src/new.rs::f                            # its doc comment changed
-//! name lerp -> cartalith-jsmath/src/lib.rs::lerp           # a moved item uses a name the workspace has twice
-//! glob cartalith-civ::journey super                        # `use super::*` in a module that received code
-//! place cartalith-x/src/new.rs::f env!(CARGO_PKG_VERSION)  # its value depends on where it stands
+//! name lerp -> cartalith-jsmath/src/lib.rs::lerp           # a moved item uses a name the workspace has twice (not said when both moved together)
+//! glob cartalith-civ::journey super                        # `use super::*` in a module that received code, or a new glob
+//! glob cartalith-civ::journey - rayon::prelude             # an outside glob that no longer reaches it: is one of its names in the prelude?
+//! trait cartalith-x::new std::io::Write                    # an outside import no item there names: a trait the old place did not have
+//! place cartalith-x/src/new.rs::f env!(CARGO_PKG_VERSION)  # its value depends on where it stands; also `cfg(test)` inside it
 //! static cartalith-x/src/new.rs::CACHE                     # state moved; static-twice: now two copies in one program
 //! cfg cfg(test) => -                                        # the conditions around the moved items; covers every item it prints
 //! home <file> - <program>                                  # a program that included the file no longer does
-//! feature, edition, meaning, notcompiled, visibility               # copied from the output
-//! file cartalith-native/Cargo.lock                         # a changed file the tool cannot judge; a folder under docs/evidence/ may end in `*`
+//! feature, edition, meaning, notcompiled, visibility, profile, depfeatures   # copied from the output
+//! file cartalith-native/Cargo.lock                         # a changed file the tool cannot judge, its changed lines are printed; a folder
+//!                                                         # under docs/evidence/ may end in `*`
 //! self-prefix s                                            # `self.x` became `self.s.x` (T5)
+//! unprefixed cartalith-x/src/new.rs::W::f n                # but here `self.n` stayed, while others read `self.s.n`
 //! test old::name => new::name                              # tests mode; `*` at both ends for a whole module
 //! testcopies some::name 2 => 1                             # a test that ran in two programs runs in one
+//! testprogram cartalith_godot => cartalith_render 120      # so many tests run in another program; each is printed
 //! ```
 //!
 //! **The names for `tests`**, on the parent and on the step, from `cartalith-native/` in Git Bash:
@@ -40,6 +47,8 @@
 //! cargo test --workspace --no-fail-fast -- --list --ignored > ignored.txt 2>&1
 //! ```
 //! **The clippy output for `lint`:** `cargo clippy --workspace --all-targets --keep-going --message-format=json -- --cap-lints warn > clippy.json`
+//! The committed list is exact: one finding more is red, and one fewer too. The step that removes a finding writes the list anew
+//! (`lint clippy.json --write ../clippy_list.tsv`), or the place it leaves would hide the next one.
 //!
 //! **Why Rust and `syn`, not a Python script:** the tokens and the item structure come from the parser the ecosystem uses, and it
 //! refuses what it does not know. **What it cannot see** stands in
@@ -68,9 +77,9 @@ fn git(args: &[&str], input: Option<String>) -> Vec<u8> {
     out.stdout
 }
 
-/// The Rust files and manifests of the crates at a commit.
+/// The Rust files and manifests of the crates at a commit, and the workspace's own manifest.
 fn files_at(top: &str, commit: &str) -> BTreeMap<String, String> {
-    let ls = String::from_utf8(git(&["-C", top, "-c", "core.quotepath=off", "ls-tree", "-r", commit, "--", CRATES], None)).unwrap();
+    let ls = String::from_utf8(git(&["-C", top, "-c", "core.quotepath=off", "ls-tree", "-r", commit, "--", CRATES, compare::ROOT], None)).unwrap();
     let want: Vec<(String, String)> = ls
         .lines()
         .filter_map(|l| l.split_once('\t'))
@@ -96,11 +105,51 @@ fn read(p: &str) -> String {
     std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{p}: {e}"))
 }
 
+/// What changed in a file this tool cannot judge, and the line the list must hold for it.
+fn other_file(top: &str, a: &str, b: &str, f: &str, raw: &[(String, String, String)], rep: &mut compare::Report) {
+    const NONE: &str = "0000000000000000000000000000000000000000";
+    let (x, y) = raw.iter().find(|r| r.2 == f).map(|r| (r.0.as_str(), r.1.as_str())).unwrap();
+    let mut line = format!("file {f}");
+    if x == NONE {
+        // New here: is it one that went elsewhere?
+        let base = |p: &str| p.rsplit('/').next().unwrap().to_string();
+        let gone: Vec<_> = raw.iter().filter(|r| r.1 == NONE).collect();
+        if let Some(g) = gone.iter().find(|r| r.0 == y) {
+            rep.info.push(format!("file {f}: new, byte for byte the deleted {}", g.2));
+            rep.needs.entry(line).or_default();
+            return;
+        }
+        if let Some(g) = gone.iter().find(|r| base(&r.2) == base(f)) {
+            line += &format!(" differs-from {}", g.2);
+        }
+    }
+    rep.needs.entry(line).or_default();
+    if f.starts_with("cartalith-native/docs/evidence/") {
+        return;
+    }
+    const SHOW: usize = 40;
+    let d = String::from_utf8_lossy(&git(&["-C", top, "diff", "--no-renames", "-U0", a, b, "--", f], None)).into_owned();
+    let l: Vec<&str> = d.lines().skip_while(|l| !l.starts_with("@@") && !l.starts_with("Binary")).filter(|l| !l.starts_with("@@")).collect();
+    l.iter().take(SHOW).for_each(|l| rep.info.push(format!("file {f}: {}", l.chars().take(200).collect::<String>())));
+    if l.len() > SHOW {
+        rep.info.push(format!("file {f}: {} more changed lines, NOT SHOWN: read them with git", l.len() - SHOW));
+    }
+}
+
 fn commits(top: &str, a: &str, b: &str, list: &List) -> bool {
     let diff = String::from_utf8(git(&["-C", top, "-c", "core.quotepath=off", "diff", "--no-renames", "--name-only", a, b], None)).unwrap();
     let changed: Vec<String> = diff.lines().map(str::to_string).collect();
     let (old, new) = (Tree::build(files_at(top, a)), Tree::build(files_at(top, b)));
     let mut rep = compare(&old, &new, list, &changed);
+    let raw = String::from_utf8(git(&["-C", top, "-c", "core.quotepath=off", "diff", "--no-renames", "--raw", "--no-abbrev", a, b], None)).unwrap();
+    let raw: Vec<(String, String, String)> = raw
+        .lines()
+        .map(|l| {
+            let (h, p) = l.split_once('\t').unwrap();
+            let h: Vec<&str> = h.split(' ').collect();
+            (h[2].into(), h[3].into(), p.into())
+        })
+        .collect();
     let mut md = 0;
     for f in &changed {
         if f.starts_with(CRATES) && f.ends_with(".rs") {
@@ -109,7 +158,7 @@ fn commits(top: &str, a: &str, b: &str, list: &List) -> bool {
         if f.ends_with(".md") && !f.starts_with(CRATES) {
             md += 1;
         } else {
-            rep.needs.entry(format!("file {f}")).or_default();
+            other_file(top, a, b, f, &raw, &mut rep);
         }
     }
     rep.info.push(format!("{} files changed, {md} of them .md (not judged)", changed.len()));

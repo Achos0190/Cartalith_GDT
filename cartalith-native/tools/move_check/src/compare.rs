@@ -1,6 +1,6 @@
 //! Compares two trees item by item and says what the step list must hold.
 
-use crate::tree::{Item, Meaning, R, Tok, Tree, Vis, comments, crate_of, tok_text, unknown};
+use crate::tree::{Item, Meaning, R, Tok, Tree, Vis, comments, crate_of, deps, tok_text, unknown};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write;
 
@@ -13,9 +13,10 @@ pub struct List {
 }
 impl List {
     pub fn read(text: &str) -> Result<List, String> {
-        const WORDS: [&str; 19] = [
+        const WORDS: [&str; 25] = [
             "deleted", "added", "edited", "doc", "name", "glob", "place", "static", "static-twice", "cfg", "feature", "home", "file",
-            "meaning", "test", "testcopies", "visibility", "notcompiled", "edition",
+            "meaning", "test", "testcopies", "visibility", "notcompiled", "edition", "rewritten",
+            "unprefixed", "profile", "depfeatures", "testprogram", "trait",
         ];
         let mut l = List::default();
         for (n, line) in text.lines().enumerate() {
@@ -64,7 +65,7 @@ impl Report {
         let mut missing = vec![];
         for (n, c) in &self.needs {
             // Items that share one id (twins under opposite cfgs) are counted, so that one entry cannot hide a second.
-            let counted = ["deleted", "added", "edited", "static", "static-twice", "doc", "place", "visibility"].contains(&n.split(' ').next().unwrap());
+            let counted = ["deleted", "added", "edited", "rewritten", "static", "static-twice", "doc", "place", "visibility", "meaning", "unprefixed"].contains(&n.split(' ').next().unwrap());
             let line = if counted && *c > 1 { format!("{n} x{c}") } else { n.clone() };
             // `file cartalith-native/docs/evidence/x/*` covers an evidence folder; nothing else takes a star.
             let star = list.lines.iter().find(|l| {
@@ -88,12 +89,15 @@ impl Report {
     }
 }
 
+/// Pairs of places of the tokens two texts share, and the stretches that differ.
+type Diff = (Vec<(usize, usize)>, Vec<String>);
 struct Align<'a> {
     list: &'a List,
 }
 impl Align<'_> {
     fn mapped(&self, segs: &[String]) -> Option<(usize, Vec<String>)> {
-        self.list.maps.iter().enumerate().find(|(_, (a, _))| segs.starts_with(a)).map(|(k, (a, b))| (k, [&b[..], &segs[a.len()..]].concat()))
+        // A single word is never mapped: it may be a local of the same name as the module.
+        self.list.maps.iter().enumerate().find(|(_, (a, _))| segs.len() > 1 && segs.starts_with(a)).map(|(k, (a, b))| (k, [&b[..], &segs[a.len()..]].concat()))
     }
     /// Ok: the same tokens but for mapped paths (the maps used are returned). Err: the first difference.
     fn tokens(&self, a: &Item, b: &Item) -> Result<Vec<usize>, String> {
@@ -135,6 +139,98 @@ impl Align<'_> {
         }
         Ok(used)
     }
+    fn same(&self, x: &Tok, y: &Tok) -> bool {
+        x == y
+            || match (x, y) {
+                (Tok::P { segs: s, bang: g, look: l }, Tok::P { segs: t, bang: h, look: m }) => g == h && l == m && self.mapped(s).is_some_and(|(_, v)| v == *t),
+                _ => false,
+            }
+    }
+    /// The tokens two texts share, as pairs of places, and every stretch that differs, for reading. `None`: too different to line up.
+    fn diff(&self, a: &Item, b: &Item) -> Option<Diff> {
+        // `self.s.` counts as `self.` on both sides; `unprefixed` looks after the reads that were left out.
+        let view = |t: &[Tok]| -> Vec<usize> {
+            let is = |k: usize, s: &str| matches!(t.get(k), Some(Tok::S(x)) if x == s);
+            let skip = |k: usize| self.list.self_prefix.as_ref().is_some_and(|p| k >= 2 && is(k - 2, "self") && is(k - 1, ".") && is(k, p) && is(k + 1, "."));
+            (0..t.len()).filter(|&k| !skip(k) && !(k > 0 && skip(k - 1))).collect()
+        };
+        let (va, vb) = (view(&a.toks), view(&b.toks));
+        let eq = |i: usize, j: usize| self.same(&a.toks[va[i]], &b.toks[vb[j]]);
+        let (n, m) = (va.len(), vb.len());
+        // Myers: `v[k]` is how far down `a` the best path on diagonal `k` has come after `d` edits.
+        const MOST: usize = 1500;
+        let mid = MOST as isize + 1;
+        let mut v = vec![0usize; 2 * MOST + 3];
+        let mut trace: Vec<Vec<usize>> = vec![];
+        let mut end = None;
+        'out: for d in 0..=MOST as isize {
+            trace.push(v[(mid - d - 1) as usize..=(mid + d + 1) as usize].to_vec());
+            for k in (-d..=d).step_by(2) {
+                let at = |k: isize| v[(mid + k) as usize];
+                let mut i = if k == -d || (k != d && at(k - 1) < at(k + 1)) { at(k + 1) } else { at(k - 1) + 1 };
+                let mut j = i as isize - k;
+                while i < n && j >= 0 && (j as usize) < m && eq(i, j as usize) {
+                    i += 1;
+                    j += 1;
+                }
+                v[(mid + k) as usize] = i;
+                if i >= n && j >= m as isize {
+                    end = Some(d);
+                    break 'out;
+                }
+            }
+        }
+        let mut d = end?;
+        let (mut i, mut j) = (n as isize, m as isize);
+        let mut pairs = vec![];
+        while d >= 0 {
+            let t = &trace[d as usize];
+            let at = |k: isize| t[(k + d + 1) as usize] as isize;
+            let k = i - j;
+            let down = k == -d || (k != d && at(k - 1) < at(k + 1));
+            let (pi, pk) = if d == 0 { (0, 0) } else if down { (at(k + 1), k + 1) } else { (at(k - 1), k - 1) };
+            let pj = pi - pk;
+            while i > pi && j > pj && i > 0 && j > 0 && eq(i as usize - 1, j as usize - 1) {
+                i -= 1;
+                j -= 1;
+                pairs.push((va[i as usize], vb[j as usize]));
+            }
+            (i, j) = (pi, pj);
+            d -= 1;
+        }
+        pairs.reverse();
+        // Differences with fewer than four equal tokens between them are one, for a person.
+        let mut out = vec![];
+        let (mut i, mut j) = (0, 0);
+        let mut open: Option<((usize, usize), (usize, usize))> = None;
+        let near = |t: &[Tok], a: usize, b: usize| t[a.saturating_sub(4)..(b + 4).min(t.len())].iter().map(tok_text).collect::<Vec<_>>().join(" ");
+        for &(x, y) in pairs.iter().chain([&(a.toks.len(), b.toks.len())]) {
+            if x > i || y > j {
+                // Only what the view did not leave out.
+                let real = (i..x).any(|k| va.binary_search(&k).is_ok()) || (j..y).any(|k| vb.binary_search(&k).is_ok());
+                if real {
+                    open = match open {
+                        Some((s, e)) if i - e.0 < 4 => Some((s, (x, y))),
+                        Some((s, e)) => {
+                            out.push(format!("`{}` became `{}`", near(&a.toks, s.0, e.0), near(&b.toks, s.1, e.1)));
+                            Some(((i, j), (x, y)))
+                        }
+                        None => Some(((i, j), (x, y))),
+                    };
+                }
+            }
+            (i, j) = (x + 1, y + 1);
+        }
+        if let Some((s, e)) = open {
+            out.push(format!("`{}` became `{}`", near(&a.toks, s.0, e.0), near(&b.toks, s.1, e.1)));
+        }
+        Some((pairs, out))
+    }
+}
+
+/// Whether `segs` leads to a module or a crate of ours from anywhere in the tree.
+fn is_module(t: &Tree, segs: &[String]) -> bool {
+    (0..t.modules.len()).any(|m| t.module_at(m, segs))
 }
 
 /// Pairs every item with its twin: best evidence first, so that an edited twin is reported as edited and not as lost.
@@ -150,6 +246,7 @@ fn pair(old: &Tree, new: &Tree, al: &Align) -> Vec<Option<usize>> {
     let near = |a: &Item, b: &Item| {
         (a.name == b.name) as usize * 4 + (a.inner.last() == b.inner.last()) as usize * 2 + (a.file.rsplit('/').next() == b.file.rsplit('/').next()) as usize
     };
+    // `tokens` stops at the first difference, so asking it for every pair is cheap.
     for pass in 0..6 {
         for (k, a) in old.items.iter().enumerate() {
             if to[k].is_some() {
@@ -184,6 +281,8 @@ fn pair(old: &Tree, new: &Tree, al: &Align) -> Vec<Option<usize>> {
     to
 }
 
+/// The workspace's own manifest.
+pub const ROOT: &str = "cartalith-native/Cargo.toml";
 /// Standard names every module sees. A workspace item that newly takes one of them over changes the code that uses it.
 const PRELUDE: &str = " Some None Ok Err Option Result Vec String Box Clone Copy Default Iterator From Into Drop Fn FnMut FnOnce ";
 
@@ -204,7 +303,16 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
             rep.red.push(format!("{w}: no items at all"));
         }
     }
+    for (a, b) in &list.maps {
+        for (t, s) in [(old, a), (new, b)] {
+            if !is_module(t, s) {
+                rep.red.push(format!("map {} => {}: `{}` is no module or crate of ours", a.join("::"), b.join("::"), s.join("::")));
+            }
+        }
+    }
     let to = pair(old, new, &al);
+    let mut from: Vec<Option<usize>> = vec![None; new.items.len()];
+    to.iter().enumerate().for_each(|(k, n)| n.iter().for_each(|n| from[*n] = Some(k)));
     let hit: HashSet<usize> = to.iter().flatten().copied().collect();
     let mut used_maps = vec![0; list.maps.len()];
     let mut prefixed = 0;
@@ -265,30 +373,60 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
         if moved {
             *moves.entry((format!("{} {}", a.file, a.inner.join("::")), format!("{} {}", b.file, b.inner.join("::")))).or_default() += 1;
         }
+        // The places of the tokens both texts have; `None`: all of them, one for one.
+        let mut shared: Option<HashMap<usize, usize>> = None;
         match al.tokens(a, b) {
             Ok(u) => {
                 for m in u {
                     if m == usize::MAX { prefixed += 1 } else { used_maps[m] += 1 }
                 }
+                same += 1;
             }
             Err(e) => {
-                rep.need(format!("edited {id}"));
-                rep.info.push(format!("edited {id} (line {}, was {}:{}): {e}", b.line, old.id(k), a.line));
                 edited += 1;
-                continue;
+                let head = format!("{id} (line {}, was {}:{})", b.line, old.id(k), a.line);
+                if let Some((pairs, diffs)) = al.diff(a, b) {
+                    // The number is part of the line: a later edit in the same item does not fit behind it.
+                    rep.need(format!("edited {id} {} difference{}", diffs.len(), if diffs.len() == 1 { "" } else { "s" }));
+                    rep.info.extend(diffs.iter().map(|d| format!("edited {head}: {d}")));
+                    for &(i, j) in &pairs {
+                        if let (Tok::P { segs, .. }, true) = (&a.toks[i], a.toks[i] != b.toks[j])
+                            && let Some((m, _)) = al.mapped(segs)
+                        {
+                            used_maps[m] += 1;
+                        }
+                    }
+                    shared = Some(pairs.into_iter().collect());
+                } else {
+                    rep.need(format!("rewritten {id}"));
+                    rep.info.push(format!("rewritten {head}: too different to compare, read all of it; it starts to differ at {e}"));
+                    shared = Some(HashMap::new());
+                }
             }
         }
-        same += 1;
         if a.docs != b.docs {
             rep.need(format!("doc {id}"));
+            let lines = |i: &Item| i.docs.iter().flat_map(|d| d.lines()).map(|l| l.trim().to_string()).collect::<Vec<_>>();
+            let (x, y) = (lines(a), lines(b));
+            x.iter().filter(|l| !y.contains(l)).for_each(|l| rep.info.push(format!("doc {id}: - {l}")));
+            y.iter().filter(|l| !x.contains(l)).for_each(|l| rep.info.push(format!("doc {id}: + {l}")));
+            if x.iter().all(|l| y.contains(l)) && y.iter().all(|l| x.contains(l)) {
+                rep.info.push(format!("doc {id}: the same lines in another order, number or layout"));
+            }
         }
-        // Visibility: wider only.
-        for (x, y) in a.vis.iter().zip(&b.vis) {
+        // Visibility: wider only. By name: an edit may add a field.
+        for x in &a.vis {
+            let Some(y) = b.vis.iter().find(|y| y.0 == x.0) else { continue };
             let part = if x.0.is_empty() { String::new() } else { format!(" field {}", x.0) };
             if y.1 < x.1 {
                 rep.red.push(format!("visibility narrowed: {id}{part}: {:?} to {:?}", x.1, y.1));
             } else if y.1 > x.1 {
                 rep.info.push(format!("wider: {id}{part}: {:?} to {:?}", x.1, y.1));
+                // An inherent method wins over a trait's as soon as it is seen.
+                if b.kind == "member" && !b.name.starts_with('<') && new.trait_with(&b.bare) {
+                    rep.need(format!("visibility {id}"));
+                    rep.info.push(format!("  and a trait of ours has a `{}` as well: a call that meant the trait's may mean this one now", b.bare));
+                }
             }
             if x.1 == Vis::In && y.1 == Vis::In {
                 rep.need(format!("visibility {id}")); // `pub(in path)`: the path is not compared
@@ -322,21 +460,27 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
             }
             let (na, nb) = (old.names(k, x), new.names(n, y));
             // Its own names come first; those of the macros it calls only line up when it still calls the same ones.
-            let mut upto = na.len();
-            if na.len() != nb.len() {
-                rep.red.push(format!("it calls other macros than before: {id}"));
-                upto = a.toks.iter().filter(|t| matches!(t, Tok::P { look: true, .. })).count();
-            }
-            for ((w, ma), (w2, mb)) in na.iter().zip(&nb).take(upto) {
+            type Named = (Option<usize>, String, Meaning);
+            let own = |v: &[Named]| v.iter().take_while(|x| x.0.is_some()).count();
+            let both: Vec<(&Named, &Named)> = match &shared {
+                None if na.len() == nb.len() => na.iter().zip(&nb).collect(),
+                None => {
+                    rep.red.push(format!("it calls other macros than before: {id}"));
+                    na[..own(&na)].iter().zip(&nb).collect()
+                }
+                // An edited item: the names whose tokens stand in both texts, and what strings, macros and methods name in both.
+                Some(at) => {
+                    let place: HashMap<usize, &Named> = nb[..own(&nb)].iter().map(|x| (x.0.unwrap(), x)).collect();
+                    let word: HashMap<&str, &Named> = nb[own(&nb)..].iter().map(|x| (x.1.as_str(), x)).collect();
+                    let mine = na[..own(&na)].iter().filter_map(|x| Some((x, *place.get(at.get(&x.0?)?)?)));
+                    mine.chain(na[own(&na)..].iter().filter_map(|x| Some((x, *word.get(x.1.as_str())?)))).collect()
+                }
+            };
+            for ((_, w, ma), (_, w2, mb)) in both {
                 let (ca, cb) = (carry(ma), tell(mb));
-                let bare = w.trim_start_matches("(macro) ").trim_matches('"').trim_end_matches(['!', '(', ')']);
+                let bare = w.trim_start_matches("(macro) ").trim_matches('"').trim_end_matches(['!', '(', ')', ':']);
                 if ca != cb {
-                    // A local name: the compiler proves it stays local when nothing else of that name is left, and a function or a
-                    // module cannot take the place of a local binding. A constant can (it turns a pattern into a comparison).
-                    let local = a.bound.contains(bare);
-                    let takes = mb.iter().any(|(r, _)| matches!(r, R::Def(s, _) if ["const", "static", "struct", "enum"].contains(&new.items[*s].kind)));
-                    let local_ok = local && ((ma.is_empty() && !takes) || mb.is_empty());
-                    if !local_ok && said.insert(w.clone()) {
+                    if !stays_local(a, w, bare, (old, ma), (new, mb)) && said.insert(w.clone()) {
                         rep.need(format!("meaning {} {} => {}", w.replace(' ', "_"), show(&ca), show(&cb)));
                         rep.info.push(format!("another meaning: `{w}` in {id} (written {w2}): {} became {}", show(&ca), show(&cb)));
                         if PRELUDE.contains(&format!(" {bare} ")) {
@@ -349,7 +493,9 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
                         if let R::Def(s, _) = r {
                             let leaf = &new.items[*s];
                             let name = if leaf.kind == "macro-call" { last } else { &leaf.bare };
-                            if leaf.kind != "member" && defined.get(name).is_some_and(|c| *c > 1) && said.insert(format!("{name}@{s}")) {
+                            // It came along from the same file: that it is the same one is what `ca == cb` just said.
+                            let along = from[*s].is_some_and(|o| old.items[o].file == a.file) && leaf.file == b.file && a.file != b.file;
+                            if !along && leaf.kind != "member" && defined.get(name).is_some_and(|c| *c > 1) && said.insert(format!("{name}@{s}")) {
                                 rep.needs.entry(format!("name {name} -> {}", new.id(*s))).or_default();
                             }
                         }
@@ -383,6 +529,11 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
         for s in bodies {
             let via = if s == n { String::new() } else { format!(" via {}!", new.items[s].bare) };
             for w in place_words(new, &new.items[s], hb, n) {
+                // `test` is on for one crate at a time: the one whose tests run.
+                let prog = |t: &Tree, h: &crate::tree::Home| (t.targets[h.target].krate.clone(), t.targets[h.target].kind);
+                if w.starts_with("cfg") && prog(old, ha) == prog(new, hb) {
+                    continue;
+                }
                 match w.strip_prefix("feature=") {
                     Some(f) => {
                         let toml = new.files.get(&format!("{}{}/Cargo.toml", crate::tree::CRATES, crate_of(&b.file)));
@@ -402,6 +553,12 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
             }
         }
         if cross {
+            for c in b.homes[0].ctx.iter().filter(|c| c.contains("test") && !["cfg(test)", "test"].contains(&c.as_str())) {
+                rep.need(format!("place {id} {c}"));
+            }
+            if new.files.get(ROOT).is_some_and(|t| t.lines().any(|l| l.starts_with("[profile.") && l.contains(".package."))) {
+                rep.needs.entry(format!("profile {} => {}", crate_of(&a.file), crate_of(&b.file))).or_default();
+            }
             for f in b.homes[0].ctx.iter().filter(|c| c.contains("feature=")) {
                 rep.need(format!("feature {id} {f}"));
             }
@@ -424,15 +581,103 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
     for (n, _) in new.items.iter().enumerate().filter(|(n, _)| !hit.contains(n)) {
         rep.need(format!("added {} {}", new.items[n].kind, new.id(n)));
     }
+    // A type's name holds the place where it stands: who prints one may print another after any move.
+    if !moves.is_empty() {
+        for (n, b) in new.items.iter().enumerate() {
+            let stays = from[n].is_some_and(|o| old.items[o].file == b.file && old.items[o].inner == b.inner);
+            if stays && b.toks.iter().any(|t| matches!(t, Tok::P { segs, look: true, .. } if segs.last().unwrap().starts_with("type_name"))) {
+                rep.need(format!("place {} type_name", new.id(n)));
+            }
+        }
+    }
+    // `self-prefix`: a field that is read through the new one somewhere is read so everywhere in that type.
+    if let Some(p) = &list.self_prefix {
+        let ty = |i: &Item| format!("{} {} {}", i.file, i.inner.join("::"), i.name.rsplit_once("::").map_or("", |x| x.0).trim_start_matches('<').split("_for_").last().unwrap().trim_end_matches('>'));
+        let reads = |i: &Item| -> Vec<(bool, String)> {
+            let s = |k: usize| if let Some(Tok::S(s)) = i.toks.get(k) { s.as_str() } else { "" };
+            (0..i.toks.len())
+                .filter(|&k| s(k) == "self" && s(k + 1) == ".")
+                .map(|k| if s(k + 2) == p && s(k + 3) == "." { (true, k + 4) } else { (false, k + 2) })
+                .map(|(y, k)| (y, format!("{}{}", s(k), if s(k + 1) == "(" { "()" } else { "" })))
+                .collect()
+        };
+        let through: HashSet<(String, String)> = new.items.iter().flat_map(|i| reads(i).into_iter().filter(|r| r.0).map(|r| (ty(i), r.1)).collect::<Vec<_>>()).collect();
+        for (n, i) in new.items.iter().enumerate() {
+            for (y, name) in reads(i) {
+                if !y && through.contains(&(ty(i), name.clone())) {
+                    rep.need(format!("unprefixed {} {name}", new.id(n)));
+                }
+            }
+        }
+    }
+    // Features unify: what one manifest switches on is on for the whole build.
+    let on = |t: &Tree| {
+        let mut m: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        for (f, text) in t.files.iter().filter(|(f, _)| f.ends_with("Cargo.toml")) {
+            for (d, v, kind) in deps(text) {
+                let ours = v.contains("path=") && f != ROOT;
+                let e = m.entry(format!("{kind}{d}")).or_default();
+                match (v.contains("default-features=false"), ours) {
+                    (false, false) => drop(e.insert("default".into())),
+                    (true, true) => drop(e.insert("no-default".into())),
+                    _ => {}
+                }
+                if let Some((_, l)) = v.split_once("features=[") {
+                    e.extend(l.split(']').next().unwrap().split(',').map(|x| x.trim_matches('"').to_string()).filter(|x| !x.is_empty()));
+                }
+            }
+        }
+        m.retain(|_, s| !s.is_empty());
+        m
+    };
+    let (fa, fb) = (on(old), on(new));
+    for d in fa.keys().chain(fb.keys()).collect::<BTreeSet<_>>() {
+        let j = |s: Option<&BTreeSet<String>>| s.map_or("none".into(), |s| s.iter().cloned().collect::<Vec<_>>().join(","));
+        if fa.get(d) != fb.get(d) {
+            rep.need(format!("depfeatures {d} {} => {}", j(fa.get(d)), j(fb.get(d))));
+        }
+    }
     // Glob imports in the modules that received something.
     let mut dest = BTreeSet::new();
+    let mut lost: BTreeSet<String> = BTreeSet::new();
+    let mut places: BTreeSet<(usize, usize)> = BTreeSet::new();
+    let known: HashMap<String, usize> = (0..old.modules.len()).map(|m| (old.module_name(m), m)).collect();
     for (k, a) in old.items.iter().enumerate() {
         if let Some(n) = to[k]
             && (a.file != new.items[n].file || a.inner != new.items[n].inner)
             && let Some(h) = new.first_home(n)
         {
             dest.insert(h.module);
+            // An outside glob it leaves behind: what came from it may be a name of the prelude now (`Result` of `std::fmt`).
+            if let Some(o) = old.first_home(k) {
+                places.insert((o.module, h.module));
+                let (x, y) = (old.globs_from_outside(o.module), new.globs_from_outside(h.module));
+                lost.extend(x.difference(&y).map(|g| format!("glob {} - {g}", new.module_name(h.module))));
+            }
         }
+    }
+    // And in those whose own globs changed, although nothing moved there.
+    for m in 0..new.modules.len() {
+        if let Some(&o) = known.get(&new.module_name(m)) {
+            places.insert((o, m));
+            let g = |t: &Tree, m: usize| t.modules[m].uses.iter().filter(|u| u.glob).map(|u| u.segs.join("::")).collect::<BTreeSet<_>>();
+            let (x, y) = (g(old, o), g(new, m));
+            lost.extend(y.difference(&x).map(|g| format!("glob {} {g}", new.module_name(m))));
+            lost.extend(old.globs_from_outside(o).difference(&new.globs_from_outside(m)).map(|g| format!("glob {} - {g}", new.module_name(m))));
+        }
+    }
+    // An import from outside that no item there names is a trait at work: `write!` means `io::Write` now and meant `fmt::Write`.
+    for (o, m) in places {
+        let was: BTreeSet<String> = old.imports_from_outside(o).into_iter().map(|x| x.0).collect();
+        for (path, alias) in new.imports_from_outside(m).into_iter().filter(|x| !was.contains(&x.0)) {
+            let named = new.items.iter().any(|i| i.homes.iter().any(|h| h.module == m) && i.toks.iter().any(|t| matches!(t, Tok::P { segs, .. } if segs[0] == alias)));
+            if !named {
+                lost.insert(format!("trait {} {path}", new.module_name(m)));
+            }
+        }
+    }
+    for l in lost {
+        rep.needs.entry(l).or_default();
     }
     for m in dest {
         for u in new.modules[m].uses.iter().filter(|u| u.glob) {
@@ -488,6 +733,59 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
     rep
 }
 
+/// The outside globs a name can come from; `None` when it has any other meaning.
+fn outside_globs(m: &Meaning) -> Option<BTreeSet<&str>> {
+    match m.iter().collect::<Vec<_>>()[..] {
+        [] => Some(BTreeSet::new()),
+        [(R::Ext(e), c)] if c.is_empty() => e.strip_suffix("::*").map(|e| e.split("::*or").collect()),
+        _ => None,
+    }
+}
+
+/// Whether a name whose surroundings changed is still the item's own local one. The compiler proves it only where nothing else could
+/// have taken its place without an error: a function, a type or a module that came or went. A constant, a static, a unit struct or a
+/// variant turns a pattern into a comparison when it comes and into a binding that takes everything when it goes; and a call, a name
+/// of the prelude or a name from an outside glob compiles either way. Those are never taken for local.
+fn stays_local(it: &Item, w: &str, bare: &str, (ta, ma): (&Tree, &Meaning), (tb, mb): (&Tree, &Meaning)) -> bool {
+    let small = bare.starts_with(|c: char| c.is_lowercase() || c == '_');
+    let prelude = ["drop", "size_of", "size_of_val", "align_of", "align_of_val"].contains(&bare) || PRELUDE.contains(&format!(" {bare} "));
+    // Only outside globs on both sides, or nothing.
+    if let (Some(x), Some(y)) = (outside_globs(ma), outside_globs(mb))
+        && !prelude
+    {
+        // What an outside glob gave does not compile without it; it can only be another now when another glob came at the same time.
+        // A capitalised name is not so safe: in a pattern it turns into a binding.
+        let swapped = !x.is_subset(&y) && !y.is_subset(&x);
+        let bound = it.bound.contains(bare) && !w.ends_with("()") && !w.starts_with("(macro) ");
+        return if small { bound || !swapped } else { !it.bound.contains(bare) && !x.is_empty() && x.is_subset(&y) };
+    }
+    // `a::*` became `a::Name`, or the other way round.
+    let one = |g: &Meaning, e: &Meaning| {
+        outside_globs(g).is_some_and(|g| e.len() == 1 && matches!(e.first(), Some((R::Ext(e), c)) if c.is_empty() && g.iter().any(|g| *e == format!("{g}::{bare}"))))
+    };
+    if one(ma, mb) || one(mb, ma) {
+        return true;
+    }
+    let glob = |m: &Meaning| m.iter().any(|(r, _)| matches!(r, R::Ext(e) if e.ends_with("::*")));
+    let soft = |t: &Tree, m: &Meaning| {
+        m.iter().all(|(r, _)| match r {
+            R::Def(s, _) => ["fn", "extern", "type", "trait", "union", "macro_rules"].contains(&t.items[*s].kind),
+            R::Mod(_) => true,
+            R::Ext(e) => small && e.ends_with("::*"),
+        })
+    };
+    // Something of ours on one side, on the other nothing. Outside globs count as nothing only while no name of ours is in play: the
+    // `glob` lines tell of them.
+    let nothing = |m: &Meaning, other: &Meaning| m.is_empty() || (glob(m) && (other.is_empty() || glob(other)));
+    it.bound.contains(bare)
+        && !w.starts_with("(macro) ")
+        && !w.ends_with("()")
+        && !prelude
+        && soft(ta, ma)
+        && soft(tb, mb)
+        && (nothing(ma, mb) || nothing(mb, ma))
+}
+
 /// `env!` and its kind, untargeted log calls and features in one item. `caller`: the item whose names are in scope.
 fn place_words(t: &Tree, it: &Item, h: &crate::tree::Home, caller: usize) -> Vec<String> {
     const WORDS: [&str; 13] = [
@@ -496,9 +794,26 @@ fn place_words(t: &Tree, it: &Item, h: &crate::tree::Home, caller: usize) -> Vec
     ];
     let mut out = vec![];
     for (i, tok) in it.toks.iter().enumerate() {
-        let Tok::P { segs, bang, .. } = tok else { continue };
+        let Tok::P { segs, bang, look: true } = tok else { continue };
         let last = segs.last().unwrap().as_str();
         let after = |n: usize| it.toks.get(i + n).map(tok_text).unwrap_or_default();
+        if last == "cfg" || last == "cfg_attr" {
+            let from = i + 1 + *bang as usize;
+            let mut deep = 0;
+            let mut text = String::new();
+            for t in it.toks.iter().skip(from).map(tok_text) {
+                deep += (t == "(") as i32 - (t == ")") as i32;
+                text += &t;
+                if deep == 0 {
+                    break;
+                }
+            }
+            // `cfg_attr(not(test), allow(..))` is a lint, nothing else.
+            let lint = last == "cfg_attr" && [",allow(", ",expect(", ",warn(", ",deny("].iter().any(|l| text.contains(l));
+            if !lint && text.split(|c: char| !c.is_alphanumeric() && c != '_').any(|p| p == "test") {
+                out.push(format!("{last}{text}"));
+            }
+        }
         if *bang {
             // `!`, the bracket, then the first argument.
             if WORDS.contains(&last) {

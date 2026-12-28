@@ -365,3 +365,280 @@ fn clippy_counts() {
     assert!(!lists::lint(&j(2).replace("\"success\":true", "\"success\":false"), list(), None));
     assert!(!lists::lint(&j(0), list(), None));
 }
+
+// ---- the mends after the independent check (docs/evidence/refactor-p1-verify-2026-12-28): each was green or silent before ----
+
+const N1: &str = "pub const LIMIT: i32 = 3;\npub const KEY: &str = \"n\";\npub const W: usize = 4;\npub static ST: i32 = 1;\npub struct Unit;\npub enum Kind { Aa, Bb }\n\
+    pub fn max(a: i32, b: i32) -> i32 { a }\npub trait Scale { const Z: u8; fn scale(self) -> f64; }\n";
+/// `body` in `a/src/m.rs` under the imports `u`, with two modules that hold the same names, and `extra` at the crate root.
+fn world(u: &str, body: &str, extra: &str) -> Files {
+    vec![
+        ("a/src/lib.rs", format!("mod n;\nmod f;\nmod m;\n{extra}")),
+        ("a/src/n.rs", N1.into()),
+        ("a/src/f.rs", N1.replace("= 3", "= 7")),
+        ("a/src/m.rs", format!("{u}\n{body}\n")),
+    ]
+}
+/// The same body under two sets of imports: red with `why`; under the first set twice: green.
+#[track_caller]
+fn swapped(body: &str, u0: &str, u1: &str, why: &str) {
+    let (a, b) = (world(u0, body, ""), world(u1, body, ""));
+    let r = run(&a, &a, "");
+    assert!(r.starts_with("GREEN"), "the control of `{body}`:\n{r}");
+    let r = run(&a, &b, "");
+    assert!(r.starts_with("NOT GREEN") && r.contains(why), "`{body}`, wanted `{why}`:\n{r}");
+}
+#[test]
+fn v01_a_pattern_whose_import_is_gone_binds_everything() {
+    let gone = |body: &str, u: &str, name: &str| {
+        swapped(body, u, "", &format!("NOT LISTED  meaning {name} "));
+        swapped(body, "", u, &format!("NOT LISTED  meaning {name} nothing-of-ours => "));
+    };
+    gone("fn p(v: i32) -> u8 { match v { LIMIT => 1, _ => 2 } }", "use crate::n::LIMIT;", "LIMIT");
+    gone("fn p(v: i32) -> bool { if let Some(LIMIT) = Some(v) { true } else { false } }", "use crate::n::*;", "LIMIT");
+    gone("fn p(v: X) -> bool { let S { LIMIT, .. } = v else { return false }; true }", "use crate::n::LIMIT;", "LIMIT");
+    gone("fn p(v: X) -> u8 { match v { Aa => 1, Bb => 2 } }", "use crate::n::Kind::*;", "Aa");
+    gone("fn p(v: X) -> u8 { match v { Aa => 1, Bb => 2 } }", "use crate::n::Kind::{Aa, Bb};", "Bb");
+    gone("fn p(v: X) -> u8 { match v { Unit => 1 } }", "use crate::n::Unit;", "Unit");
+    gone("fn p(v: X) -> u8 { match v { ST => 1 } }", "use crate::n::ST;", "ST");
+    gone("fn p(v: X) -> u8 { match v { Cc => 1 } }", "use crate::n::LIMIT as Cc;", "Cc");
+    // From outside the workspace: by name, by a lower-case name, and through a glob.
+    gone("fn p(v: f64) -> u8 { match v { E => 1, _ => 2 } }", "use std::f64::consts::E;", "E");
+    gone("fn p(v: f64) -> u8 { match v { eps => 1, _ => 2 } }", "use outer::eps;", "eps");
+    gone("fn p(v: X) -> u8 { match v { Less => 1, _ => 2 } }", "use std::cmp::Ordering::*;", "Less");
+    // A constant that a macro of ours makes: this tool cannot place it, the import still names it.
+    gone("fn p(v: X) -> u8 { match v { MADE => 1, _ => 2 } }", "use crate::n::MADE;", "MADE");
+    // A plain local name beside a function of the same name stays quiet: the compiler proves that one.
+    let body = "fn p(v: i32) -> i32 { let max = v; max + 1 }";
+    let r = run(&world("use crate::n::max;", body, ""), &world("", body, ""), "");
+    assert!(r.starts_with("GREEN"), "{r}");
+}
+#[test]
+fn v02_a_name_both_bound_and_called() {
+    let body = "fn p() -> i32 { let max = max(1, 2); max }";
+    swapped(body, "use crate::n::max;", "use std::cmp::*;", "NOT LISTED  meaning max() ");
+    // Passed on, not called; and a name the prelude has too.
+    swapped("fn p(v: X) -> i32 { let r = v.fold(max); let max = 1; r + max }", "use crate::n::max;", "use std::cmp::*;", "NOT LISTED  meaning max ");
+    swapped("fn p(v: X) { v.each(drop); let drop = 1; }", "use crate::n::max as drop;", "", "NOT LISTED  meaning drop ");
+    // Neither bound nor called: only outside globs know it.
+    swapped("fn p(v: X) -> f64 { v.fold(hypot) }", "use std::f64::*;", "use std::f32::*;", "NOT LISTED  meaning hypot std::f64::* => std::f32::*");
+}
+#[test]
+fn v03_trait_functions_by_path_and_in_macro_bodies() {
+    let (n, f) = ("use crate::n::Scale;", "use crate::f::Scale;");
+    swapped("fn p() -> f64 { f64::scale(2.0) }", n, f, "NOT LISTED  meaning .scale() ");
+    swapped("fn p() -> f64 { <f64>::scale(2.0) }", n, f, "NOT LISTED  meaning .scale() ");
+    swapped("fn p(v: X) -> f64 { v.map(f64::scale) }", n, f, "NOT LISTED  meaning .scale() ");
+    swapped("fn p() -> u8 { f64::Z }", n, f, "NOT LISTED  meaning .Z() ");
+    swapped("macro_rules! sc { ($e:expr) => { $e.scale() }; }\nfn p() -> f64 { sc!(2.0) }", n, f, "NOT LISTED  meaning .scale() ");
+    swapped("macro_rules! sc { () => { format!(\"{KEY}\") }; }\nfn p() -> String { sc!() }", "use crate::n::KEY;", "use crate::f::KEY;", "NOT LISTED  meaning (macro)_\"KEY\" ");
+    // The caller's own binding does not reach into the macro.
+    swapped("macro_rules! sc { ($e:expr) => { match $e { LIMIT => 1, _ => 2 } }; }\nfn p() -> u8 { let LIMIT = 1; sc!(3) }", "use crate::n::LIMIT;", "", "NOT LISTED  meaning ");
+}
+#[test]
+fn v04_a_name_hidden_in_one_block_only() {
+    let (n, f) = ("use crate::n::max;", "use crate::f::max;");
+    swapped("fn p() -> i32 { let a = { fn max(x: i32, y: i32) -> i32 { x } max(1, 2) }; a + max(1, 2) }", n, f, "NOT LISTED  meaning max() ");
+    swapped("fn p() -> i32 { let a = { use std::cmp::max; max(1, 2) }; a + max(1, 2) }", n, f, "NOT LISTED  meaning max() ");
+    swapped("fn p() -> i32 { let a = { const LIMIT: i32 = 1; LIMIT }; a + LIMIT }", "use crate::n::LIMIT;", "use crate::f::LIMIT;", "NOT LISTED  meaning LIMIT ");
+}
+#[test]
+fn v05_a_glob_inside_a_function() {
+    let body = "fn p() -> i32 { use crate::g::*; max(two(), 1) }";
+    let mk = |g: &str| {
+        let mut f = world("use crate::n::max;", body, "mod g;\n");
+        f.push(("a/src/g.rs", format!("pub fn two() -> i32 {{ 2 }}\n{g}")));
+        f
+    };
+    let r = run(&mk(""), &mk("pub fn max(a: i32, b: i32) -> i32 { b }\n"), "added fn a/src/g.rs::max");
+    assert!(r.contains("NOT LISTED  meaning max() "), "{r}");
+}
+#[test]
+fn v06_an_edited_item_shows_every_difference_and_its_names_are_compared() {
+    let mk = |u: &str, x: &str, y: &str| world(u, &format!("fn p() -> i32 {{ let a = {x}; let b = 5; let c = b + b; let d = c + c; let e = {y}; max(a, d) }}"), "");
+    let one = mk("use crate::n::max;", "2", "3");
+    let l = "edited a/src/m.rs::p 1 difference";
+    let r = run(&mk("use crate::n::max;", "1", "3"), &one, l);
+    assert!(r.starts_with("GREEN") && r.contains("let a = 1 ;") && r.contains("let a = 2 ;"), "{r}");
+    // A second edit does not fit behind the written line, and it is shown.
+    let r = run(&mk("use crate::n::max;", "1", "3"), &mk("use crate::n::max;", "2", "4"), l);
+    assert!(r.contains("NOT LISTED  edited a/src/m.rs::p 2 differences") && r.contains("let e = 4 ;"), "{r}");
+    let r = run(&mk("use crate::n::max;", "1", "3"), &mk("use crate::f::max;", "2", "3"), l);
+    assert!(r.contains("NOT LISTED  meaning max() "), "{r}");
+    // What stands around an edited item is still looked at.
+    let v = |vis: &str, n: u8| world("", &format!("/// Doc {n}.\n{vis} fn p() -> u8 {{ {n} }}"), "");
+    let r = run(&v("pub", 1), &v("", 2), "edited a/src/m.rs::p 1 difference");
+    assert!(r.contains("RED  visibility narrowed") && r.contains("NOT LISTED  doc a/src/m.rs::p") && r.contains("Doc 1.") && r.contains("Doc 2."), "{r}");
+}
+#[test]
+fn v07_cfg_test_inside_an_item_that_changes_crate() {
+    for body in ["pub fn p() -> u8 { if cfg!(test) { 1 } else { 2 } }", "pub fn p() -> u8 { #[cfg(not(test))] return 1; 2 }", "#[cfg(not(test))]\npub fn p() -> u8 { 1 }"] {
+        let old: Files = vec![("a/src/lib.rs", body.into()), ("b/src/lib.rs", "pub fn g() {}\n".into())];
+        let new: Files = vec![("a/src/lib.rs", String::new()), ("b/src/lib.rs", format!("pub fn g() {{}}\n{body}"))];
+        let r = run(&old, &new, "");
+        assert!(r.contains("NOT LISTED  place b/src/lib.rs::p cfg(") && r.contains("test"), "{r}");
+    }
+}
+#[test]
+fn v08_a_constant_as_a_macro_key_and_as_a_width() {
+    swapped("fn p() -> X { json!({KEY: 1}) }", "use crate::n::KEY;", "use crate::f::KEY;", "NOT LISTED  meaning KEY: ");
+    swapped("fn p() -> String { format!(\"{:>W$}\", 1) }", "use crate::n::W;", "use crate::f::W;", "NOT LISTED  meaning \"W\" ");
+    swapped("fn p() -> String { format!(\"{0:.W$}\", 1) }", "use crate::n::W;", "use crate::f::W;", "NOT LISTED  meaning \"W\" ");
+    swapped("fn p() -> String { format!(\"{ KEY }\") }", "use crate::n::KEY;", "use crate::f::KEY;", "NOT LISTED  meaning \"KEY\" ");
+}
+#[test]
+fn v09_an_inherent_method_that_becomes_wider_than_a_trait_of_that_name() {
+    let mk = |v: &str| world("", &format!("struct Q;\nimpl Q {{ {v} fn scale(self) -> f64 {{ 1.0 }} {v} fn other(self) {{}} }}"), "");
+    let r = run(&mk(""), &mk("pub"), "");
+    assert!(r.contains("NOT LISTED  visibility a/src/m.rs::Q::scale") && !r.contains("NOT LISTED  visibility a/src/m.rs::Q::other"), "{r}");
+}
+#[test]
+fn v10_a_longer_path_through_an_outside_glob() {
+    swapped("fn p() -> f64 { consts::PI as f64 }", "use std::f64::*;", "use std::f32::*;", "NOT LISTED  meaning consts::PI ");
+    // A glob that comes or goes in a file that receives nothing, and one that the moved item leaves behind.
+    let r = run(&world("", "fn p() {}", ""), &world("use std::io::*;", "fn p() {}", ""), "");
+    assert!(r.contains("NOT LISTED  glob a::m std::io"), "{r}");
+    let r = run(&world("use std::io::*;", "fn p() {}", ""), &world("", "", "fn p() {}"), "");
+    assert!(r.contains("NOT LISTED  glob a - std::io"), "{r}");
+}
+#[test]
+fn v11_the_profile_a_type_name_a_renamed_dependency_and_features() {
+    let (o, n): (Files, Files) = (
+        vec![("a/src/lib.rs", "pub fn p() {}\n".into()), ("b/src/lib.rs", "pub fn g() {}\n".into())],
+        vec![("a/src/lib.rs", String::new()), ("b/src/lib.rs", "pub fn g() {}\npub fn p() {}\n".into())],
+    );
+    let with = |f: &Files, root: &str, b: &str| {
+        let mut t: BTreeMap<String, String> = f.iter().map(|(p, t)| (format!("{CRATES}{p}"), t.clone())).collect();
+        t.insert("cartalith-native/Cargo.toml".into(), root.into());
+        t.insert(format!("{CRATES}a/Cargo.toml"), "[package]\n".into());
+        t.insert(format!("{CRATES}b/Cargo.toml"), format!("[package]\n{b}"));
+        Tree::build(t)
+    };
+    let go = |r0: &str, b0: &str, b1: &str| {
+        let l = List::default();
+        let mut r = compare(&with(&o, r0, b0), &with(&n, r0, b1), &l, &[]);
+        r.close(&l, |_| true);
+        r.text
+    };
+    let r = go("[profile.dev.package.b]\noverflow-checks = false\n", "", "");
+    assert!(r.contains("NOT LISTED  profile a => b"), "{r}");
+    assert!(!go("[profile.dev]\nopt-level = 1\n", "", "").contains("NOT LISTED"));
+    let d = "[dependencies]\nnear = { package = \"far\", path = \"../far\" }\n";
+    assert!(go("", d, d).contains("RED  parent: cartalith-native/crates/b/Cargo.toml: a dependency under another name"));
+    let r = go("", "[dependencies]\nsj = { version = \"1\", features = [\"std\"] }\n", "[dependencies]\nsj = { version = \"1\", features = [\n  \"std\",\n  \"order\",\n] }\n");
+    assert!(r.contains("NOT LISTED  depfeatures sj default,std => default,order,std"), "{r}");
+    // Our own crates' features as well, and a list for tests is another list.
+    let r = go("", "[dependencies]\na = { path = \"../a\" }\n", "[dependencies]\na = { path = \"../a\", features = [\"trace\"] }\n");
+    assert!(r.contains("NOT LISTED  depfeatures a none => trace"), "{r}");
+    let r = go("", "[dev-dependencies]\nsj = \"1\"\n", "[dependencies]\nsj = \"1\"\n");
+    assert!(r.contains("NOT LISTED  depfeatures dev-sj default => none") && r.contains("NOT LISTED  depfeatures sj none => default"), "{r}");
+    // The type moves, the function that prints its name does not.
+    let body = "fn p() -> &'static str { std::any::type_name::<Q>() }";
+    let a = world("use crate::Q;", body, "pub struct Q;\n");
+    let mut b = world("use crate::q::Q;", body, "mod q;\n");
+    b.push(("a/src/q.rs", "pub struct Q;\n".into()));
+    let r = run(&a, &b, "");
+    assert!(r.contains("NOT LISTED  place a/src/m.rs::p type_name"), "{r}");
+}
+#[test]
+fn v12_a_map_names_modules_and_a_prefix_is_whole() {
+    let mk = |b: &str| world("", b, "");
+    let r = run(&mk("fn p() -> f64 { f64::MAX as f64 }"), &mk("fn p() -> f64 { f32::MAX as f64 }"), "map f64 => f32");
+    assert!(r.contains("RED  map f64 => f32: `f64` is no module or crate of ours"), "{r}");
+    let r = run(&mk("fn p(i: u8, j: u8) -> u8 { i }"), &mk("fn p(i: u8, j: u8) -> u8 { j }"), "map i => j");
+    assert!(r.contains("RED  map i => j: `i` is no module"), "{r}");
+    // A module's name is no licence for a local of that name.
+    let r = run(&mk("fn p(n: u8, f: u8) -> u8 { n }"), &mk("fn p(n: u8, f: u8) -> u8 { f }"), "map n => f");
+    assert!(r.contains("NOT LISTED  edited"), "{r}");
+    let w = |b: &str| world("", &format!("struct In {{ n: u8 }}\nstruct Q {{ n: u8, s: In }}\nimpl Q {{ fn p(&self) -> u8 {{ {b} }} }}"), "");
+    let r = run(&w("self.n * 10 + self.n"), &w("self.s.n * 10 + self.n"), "self-prefix s");
+    assert!(r.contains("NOT LISTED  unprefixed a/src/m.rs::Q::p n"), "{r}");
+}
+#[test]
+fn v13_a_meaning_is_counted() {
+    let two = "fn p() -> i32 { max(1, 2) }\nfn q() -> i32 { max(3, 4) }";
+    let r = run(&world("use crate::n::max;", two, ""), &world("use crate::f::max;", two, ""), "meaning max() a/src/n.rs::max => a/src/f.rs::max");
+    assert!(r.contains("NOT LISTED  meaning max() a/src/n.rs::max => a/src/f.rs::max x2"), "{r}");
+}
+#[test]
+fn v14_a_name_that_moves_along_is_not_asked_for() {
+    // `off` stands in both modules; one of them moves with its caller, `lerp` does not.
+    let body = "use crate::near::lerp;\nfn off() -> f32 { 1.0 }\nfn p() -> f32 { lerp(off(), 2.0) }\n";
+    let rest = |m: &str| vec![("a/src/lib.rs", m.to_string()), ("a/src/near.rs", format!("{NEAR}fn off() {{}}\n")), ("a/src/far.rs", FAR.into())];
+    let mut a = rest("mod near;\nmod far;\nmod o;\n");
+    a.push(("a/src/o.rs", body.into()));
+    let mut b = rest("mod near;\nmod far;\nmod m;\n");
+    b.push(("a/src/m.rs", body.into()));
+    let r = run(&a, &b, "name lerp -> a/src/near.rs::lerp");
+    assert!(r.starts_with("GREEN"), "{r}");
+}
+#[test]
+fn v15_ignored_copies_and_the_program_a_test_stands_in() {
+    let prog = |p: &str, n: &[&str]| format!("     Running tests/{p}.rs (target/debug/deps/{p}-0a1b.exe)\n{}\n{} tests, 0 benchmarks\n", n.iter().map(|n| format!("{n}: test\n")).collect::<String>(), n.len());
+    let all = prog("x", &["t", "u"]) + &prog("y", &["t"]);
+    let go = |b: &str, ia: String, ib: String, l: &str| lists::tests(&[all.clone(), b.into(), ia, ib], &List::read(l).unwrap());
+    let (x, y) = (prog("x", &["t"]), prog("y", &["t"]));
+    assert!(go(&all, x.clone(), x.clone(), ""));
+    assert!(!go(&all, x.clone(), x.clone() + &y, ""), "both copies ignored now");
+    assert!(!go(&all, x, y.clone(), ""), "the other copy ignored now");
+    // Lost in one program, new in another.
+    let moved = prog("x", &["t"]) + &prog("y", &["t", "u"]);
+    assert!(!go(&moved, y.clone(), y.clone(), ""));
+    assert!(go(&moved, y.clone(), y, "testprogram x => y 1"));
+}
+#[test]
+fn v16_a_finding_that_went_leaves_no_place() {
+    let j = "{\"reason\":\"compiler-message\",\"message\":{\"message\":\"m\",\"code\":{\"code\":\"clippy::x\"},\"spans\":[{\"file_name\":\"a.rs\",\"line_start\":1,\"column_start\":1,\"is_primary\":true}]}}\n{\"reason\":\"build-finished\",\"success\":true}\n";
+    assert!(lists::lint(j, Some("1\tclippy::x\tm\n".into()), None));
+    assert!(!lists::lint(j, Some("2\tclippy::x\tm\n".into()), None));
+    assert!(!lists::lint(j, Some("1\tclippy::x\tm\n1\tclippy::y\tgone\n".into()), None));
+}
+/// The class the check found, looked for on purpose: a program that still compiles because a name silently became something else.
+#[test]
+fn c01_a_name_that_silently_became_something_else() {
+    // A field in shorthand: the value is a name like any other; the field alone is not.
+    swapped("fn p() -> S { S { LIMIT } }", "use crate::n::LIMIT;", "use crate::f::LIMIT;", "NOT LISTED  meaning LIMIT ");
+    swapped("fn p() -> S { S { max } }", "use crate::n::max;", "use crate::f::max;", "NOT LISTED  meaning max ");
+    let r = run(&world("use crate::n::max;", "fn p() -> S { S { max: 1 } }", ""), &world("", "fn p() -> S { S { max: 1 } }", ""), "");
+    assert!(r.starts_with("GREEN"), "{r}");
+    // The variants of an enum through a glob, in a pattern that this tool does not parse.
+    swapped("fn p(v: X) -> bool { matches!(v, Aa) }", "use crate::n::Kind::*;", "", "NOT LISTED  meaning Aa ");
+    swapped("fn p(v: X) -> bool { matches!(v, Less) }", "use std::cmp::Ordering::*;", "", "NOT LISTED  meaning Less ");
+    // Names the prelude has as well.
+    swapped("fn p(v: X) { drop(v) }", "use crate::n::max as drop;", "", "NOT LISTED  meaning drop() ");
+    swapped("fn p() -> X { Vec::new() }", "use crate::n::Unit as Vec;", "", "NOT LISTED  meaning Vec::new() ");
+    swapped("fn p(v: X) -> bool { match v { None => true, _ => false } }", "use crate::n::ST as None;", "", "NOT LISTED  meaning None ");
+    // A type parameter and an item of that name; a primitive and an item of that name.
+    swapped("fn p<Unit>(v: Unit) {}", "use crate::n::Unit;", "", "NOT LISTED  meaning Unit ");
+    swapped("fn p(v: u8) {}", "use crate::n::Unit as u8;", "", "NOT LISTED  meaning u8 ");
+    // Macros: ours before std's, and one from an outside glob.
+    let body = "fn p() -> X { vec![1] }";
+    let mac = |m: &str| vec![("a/src/lib.rs", format!("{m}mod m;\n")), ("a/src/m.rs", body.to_string())];
+    let r = run(&mac("macro_rules! vec { ($x:expr) => { $x }; }\n"), &mac(""), "deleted macro_rules a/src/lib.rs::vec");
+    assert!(r.contains("NOT LISTED  meaning vec! "), "{r}");
+    swapped("fn p() { hello!() }", "use outer::*;", "use other::*;", "NOT LISTED  meaning hello! ");
+    // Labels and lifetimes are declared inside the item that uses them: they are its tokens.
+    swapped_text("fn p() { 'a: loop { 'b: loop { break 'a; } } }", "break 'a", "break 'b");
+    swapped_text("fn p<'a, 'b>(x: &'a u8, y: &'b u8) -> &'a u8 { x }", "-> &'a", "-> &'b");
+    // A glob inside a function whose crate is another one now.
+    let glob = "fn p() -> u8 { use outer::*; one() }";
+    let r = run(&world("use alpha as outer;", glob, ""), &world("use beta as outer;", glob, ""), "");
+    assert!(r.contains("NOT LISTED  meaning use_outer: alpha => beta"), "{r}");
+    // A module of ours that takes the name of an outside crate.
+    let far = "fn p() -> u8 { outer::one() }";
+    let r = run(&world("", far, ""), &world("use crate::f as outer;", far, ""), "");
+    assert!(r.contains("NOT LISTED  meaning outer::one() "), "{r}");
+}
+#[track_caller]
+fn swapped_text(body: &str, from: &str, to: &str) {
+    let r = run(&world("", body, ""), &world("", &body.replace(from, to), ""), "");
+    assert!(body.contains(from) && r.contains("NOT LISTED  edited a/src/m.rs::p"), "{r}");
+}
+#[test]
+fn c02_a_trait_from_outside_that_only_the_new_place_imports() {
+    let (a, b) = ("use std::fmt::Write;\nuse std::collections::HashMap;", "use std::io::Write;\nuse std::collections::BTreeMap;");
+    let body = "fn p(v: X) { write!(v, \"x\"); }\nfn q(m: BTreeMap<u8, u8>, n: HashMap<u8, u8>) {}";
+    let r = run(&world(a, body, ""), &world(b, body, ""), "");
+    assert!(r.contains("NOT LISTED  trait a::m std::io::Write"), "{r}");
+    assert!(!r.contains("NOT LISTED  trait a::m std::collections"), "used by name, so compared by name:\n{r}");
+}

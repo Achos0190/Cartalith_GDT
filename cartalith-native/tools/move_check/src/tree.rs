@@ -67,7 +67,7 @@ pub struct Item {
     inner_names: HashSet<String>,
     inner_uses: Vec<UseLeaf>,
     pub defs: Vec<Def>,
-    /// For a trait: its methods.
+    /// For a trait: its functions and constants, all that `x.name()` or `X::name` can reach.
     methods: Vec<String>,
 }
 
@@ -154,6 +154,9 @@ pub struct Tree {
     memo: RefCell<HashMap<(usize, String, Ns, usize), Meaning>>,
     trait_memo: RefCell<HashMap<usize, BTreeSet<usize>>>,
     active: RefCell<HashSet<(usize, usize)>>,
+    glob_memo: RefCell<HashMap<usize, Rc<BTreeSet<String>>>>,
+    /// Per crate: the crates its manifest names, as Rust writes them.
+    known: HashMap<String, BTreeSet<String>>,
 }
 
 const OPS: [&str; 25] = [
@@ -526,12 +529,18 @@ impl Tree {
         }
         for (f, text) in &t.files {
             // Targets are found by cargo's folder rules only; a manifest that says otherwise would be misread.
+            if f.ends_with("Cargo.toml") && deps(text).iter().any(|d| d.1.contains("package=")) {
+                t.errors.push(format!("{f}: a dependency under another name (`package =`); this tool takes a crate's name from its folder"));
+            }
             if f.ends_with("Cargo.toml") && text.lines().any(|l| l.starts_with("[[") || l.starts_with("auto") || l.starts_with("path =")) {
                 t.errors.push(format!("{f}: names its own targets; this tool only knows cargo's default places"));
             }
         }
         for k in 0..t.targets.len() {
             let file = t.targets[k].file.clone();
+            let krate = t.targets[k].krate.clone();
+            let names = t.files.get(&format!("{CRATES}{krate}/Cargo.toml")).map_or(BTreeSet::new(), |x| deps(x).into_iter().map(|d| d.0.replace('-', "_")).collect());
+            t.known.insert(krate, names);
             let root = t.new_module(k, vec![], None, Vis::Pub);
             t.targets[k].root = root;
             if t.targets[k].kind == "lib" {
@@ -767,7 +776,15 @@ impl Tree {
                     let (name, kind, v, variants) = def_of(&it).ok_or(format!("line {line}: unknown item"))?;
                     let exported = matches!(&it, syn::Item::Macro(m) if m.attrs.iter().any(|a| a.path().is_ident("macro_export")));
                     let methods = match &it {
-                        syn::Item::Trait(t) => t.items.iter().filter_map(|i| if let syn::TraitItem::Fn(f) = i { Some(f.sig.ident.to_string()) } else { None }).collect(),
+                        syn::Item::Trait(t) => t
+                            .items
+                            .iter()
+                            .filter_map(|i| match i {
+                                syn::TraitItem::Fn(f) => Some(f.sig.ident.to_string()),
+                                syn::TraitItem::Const(c) => Some(c.ident.to_string()),
+                                _ => None,
+                            })
+                            .collect(),
                         _ => vec![],
                     };
                     let vis = strip_vis(&mut it);
@@ -1007,13 +1024,24 @@ impl Tree {
         cur
     }
 
+    /// Whether `segs`, written in module `m`, is a module or a crate of ours.
+    pub fn module_at(&self, m: usize, segs: &[String]) -> bool {
+        self.resolve(m, segs, Ns::All, m).iter().any(|(r, _)| matches!(r, R::Mod(_)))
+    }
+
+    /// Whether a trait of ours has something of that name.
+    pub fn trait_with(&self, name: &str) -> bool {
+        self.items.iter().any(|i| i.methods.iter().any(|m| m == name))
+    }
+
     pub fn module_name(&self, m: usize) -> String {
         let t = &self.targets[self.modules[m].target];
         let root = if t.kind == "lib" { t.krate.clone() } else { t.file.strip_prefix(CRATES).unwrap_or(&t.file).to_string() };
         [vec![root], self.modules[m].path.clone()].concat().join("::")
     }
 
-    /// What `segs` means inside item `it`, compiled at `h`.
+    /// What `segs` means inside item `it`, compiled at `h`: every definition in reach, from inside the item and from around it. Which
+    /// of them wins depends on the block a name stands in, which is not tracked: a change of any of them is reported.
     fn mean(&self, it: &Item, h: &Home, segs: &[String], bang: bool) -> Meaning {
         if bang && segs.len() == 1 {
             let r: Meaning = h.macros.iter().filter(|(n, _)| *n == segs[0]).enumerate().map(|(i, (_, s))| (R::Def(*s, format!("#{i}")), String::new())).collect();
@@ -1021,21 +1049,15 @@ impl Tree {
                 return r;
             }
         }
-        if it.inner_names.contains(&segs[0]) {
-            return Meaning::from([(R::Ext(format!("(inside) {}", segs.join("::"))), String::new())]);
-        }
         let ns = if bang { Ns::Macro } else { Ns::Any };
         let mut out = Meaning::new();
+        if it.inner_names.contains(&segs[0]) {
+            out.insert((R::Ext(format!("(inside) {}", segs.join("::"))), String::new()));
+        }
         for u in it.inner_uses.iter().filter(|u| !u.glob && u.alias == segs[0] && u.segs != segs) {
             out.extend(self.resolve(h.module, &[&u.segs[..], &segs[1..]].concat(), if segs.len() == 1 { Ns::All } else { ns }, h.module).into_iter().filter(|(r, _)| self.fits(r, ns)));
         }
-        if !out.is_empty() {
-            return out;
-        }
-        let plain = self.resolve(h.module, segs, ns, h.module);
-        if !plain.is_empty() && !matches!(plain.first(), Some((R::Ext(_), _))) {
-            return plain;
-        }
+        out.extend(self.resolve(h.module, segs, ns, h.module));
         for u in it.inner_uses.iter().filter(|u| u.glob) {
             for (r, _) in self.resolve(h.module, &u.segs, Ns::All, h.module) {
                 match r {
@@ -1052,38 +1074,41 @@ impl Tree {
                 }
             }
         }
-        if out.is_empty() { plain } else { out }
+        out
     }
 
     /// Every name item `k` uses at home `h`, with its meaning, in token order: its own, those in strings, those in the bodies of
     /// the workspace macros it calls (they resolve where the call stands), and the traits its method calls could come from.
-    pub fn names(&self, k: usize, h: &Home) -> Vec<(String, Meaning)> {
+    /// The number is the place of an own name among the item's tokens; the others have none.
+    pub fn names(&self, k: usize, h: &Home) -> Vec<(Option<usize>, String, Meaning)> {
         let it = &self.items[k];
         let mut out = vec![];
         if it.kind == "macro_rules" {
             // Its other names resolve where it is called; `$crate` is the crate it stands in.
             let root = self.targets[h.target].root;
-            for t in &it.toks {
+            for (i, t) in it.toks.iter().enumerate() {
                 if let P { segs, bang, .. } = t
                     && segs[0] == "$crate"
                 {
-                    out.push((segs.join("::"), self.resolve(root, segs, if *bang { Ns::Macro } else { Ns::Any }, root)));
+                    out.push((Some(i), segs.join("::"), self.resolve(root, segs, if *bang { Ns::Macro } else { Ns::Any }, root)));
                 }
             }
             return out;
         }
         self.names_in(it, h, &it.toks, &mut out, true);
         for c in &it.caps {
-            out.push((format!("\"{}\"", c.join("::")), self.mean(it, h, c, false)));
+            out.push((None, format!("\"{}\"", c.join("::")), self.mean(it, h, c, false)));
         }
+        let mut methods = BTreeSet::new();
+        reached_by_trait(&it.toks, &mut methods);
         for m in self.called_macros(k, h) {
             let body = &self.items[m];
             self.names_in(it, h, &body.toks, &mut out, false);
+            for c in &body.caps {
+                out.push((None, format!("(macro) \"{}\"", c.join("::")), self.mean(it, h, c, false)));
+            }
+            reached_by_trait(&body.toks, &mut methods);
         }
-        let methods: BTreeSet<&String> = it.toks.windows(3).filter_map(|w| match w {
-            [S(d), S(n), S(p)] if d == "." && (p == "(" || p == "::") => Some(n),
-            _ => None,
-        }).collect();
         let mut traits = self.traits_in(h.module);
         for u in &it.inner_uses {
             for (r, _) in self.resolve(h.module, &u.segs, Ns::All, h.module) {
@@ -1095,13 +1120,43 @@ impl Tree {
             }
         }
         for n in methods {
-            let from: Meaning = traits.iter().filter(|t| self.items[**t].methods.contains(n)).map(|t| (R::Def(*t, String::new()), String::new())).collect();
-            out.push((format!(".{n}()"), from));
+            let from: Meaning = traits.iter().filter(|t| self.items[**t].methods.contains(&n)).map(|t| (R::Def(*t, String::new()), String::new())).collect();
+            out.push((None, format!(".{n}()"), from));
         }
         out
     }
 
     /// The outside modules whose whole content reaches module `m` through globs.
+    pub fn globs_from_outside(&self, m: usize) -> Rc<BTreeSet<String>> {
+        if let Some(g) = self.glob_memo.borrow().get(&m) {
+            return g.clone();
+        }
+        let mut out = BTreeSet::new();
+        self.outer_globs(m, &mut BTreeSet::new(), &mut out);
+        let out = Rc::new(out);
+        self.glob_memo.borrow_mut().insert(m, out.clone());
+        out
+    }
+    /// What module `m` imports by name from outside, itself or through a glob of a module of ours: path and name. Capitalised ones
+    /// only: a trait can be one of them, and a trait works without being named.
+    pub fn imports_from_outside(&self, m: usize) -> BTreeSet<(String, String)> {
+        let (mut out, mut seen, mut todo) = (BTreeSet::new(), BTreeSet::new(), vec![m]);
+        while let Some(m) = todo.pop() {
+            if !seen.insert(m) {
+                continue;
+            }
+            for u in &self.modules[m].uses {
+                for (r, _) in self.resolve(m, &u.segs, Ns::All, m) {
+                    match r {
+                        R::Mod(b) if u.glob => todo.push(b),
+                        R::Ext(e) if !u.glob && !e.starts_with('?') && e.rsplit("::").next().unwrap().starts_with(char::is_uppercase) => drop(out.insert((e, u.alias.clone()))),
+                        _ => {}
+                    }
+                }
+            }
+        }
+        out
+    }
     fn outer_globs(&self, m: usize, seen: &mut BTreeSet<usize>, out: &mut BTreeSet<String>) {
         if !seen.insert(m) {
             return;
@@ -1121,23 +1176,65 @@ impl Tree {
         self.mean(&self.items[k], h, segs, true)
     }
 
-    fn names_in(&self, it: &Item, h: &Home, toks: &[Tok], out: &mut Vec<(String, Meaning)>, own: bool) {
+    fn names_in(&self, it: &Item, h: &Home, toks: &[Tok], out: &mut Vec<(Option<usize>, String, Meaning)>, own: bool) {
+        let globs = self.globs_from_outside(h.module);
+        let mark = |r: &str| Meaning::from([(R::Ext(format!("{r}{}::*", globs.iter().cloned().collect::<Vec<_>>().join("::*or"))), String::new())]);
+        // Crates it may name without an import, as far as the manifest tells.
+        let known = &self.known[&self.targets[h.target].krate];
+        // Inside `#[...]` a small word is an attribute's, not a name of ours.
+        let mut attr_end = 0;
         for (i, t) in toks.iter().enumerate() {
+            if *t == S("#".into()) && i >= attr_end {
+                let mut deep = 0;
+                for (j, x) in toks.iter().enumerate().skip(i + 1) {
+                    match x {
+                        S(x) if x == "[" => deep += 1,
+                        S(x) if x == "]" => deep -= 1,
+                        S(x) if x == "!" => continue,
+                        _ => {}
+                    }
+                    if deep == 0 {
+                        attr_end = j;
+                        break;
+                    }
+                }
+            }
+            if let P { segs, bang: false, look: false } = t
+                && i > 0
+                && toks[i - 1] == S("use".into())
+            {
+                // `use x::*` inside the item: what stands behind it. A module of ours may be renamed; its names are compared.
+                let mut r = self.resolve(h.module, segs, Ns::All, h.module);
+                r.retain(|(r, _)| !matches!(r, R::Mod(_)));
+                out.push((own.then_some(i), format!("use {}:", segs.join("::")), r));
+            } else if let P { segs, bang: false, look: false } = t
+                && toks.get(i + 1) == Some(&S(":".into()))
+            {
+                // A field, a parameter or a bound, and nothing to resolve; or a constant that is a key in a macro's own language.
+                let mut r = self.mean(it, h, segs, false);
+                r.retain(|(r, _)| match r {
+                    R::Def(s, _) => ["const", "static", "macro-call"].contains(&self.items[*s].kind),
+                    R::Mod(_) => false,
+                    R::Ext(_) => true,
+                });
+                out.push((own.then_some(i), format!("{}{}:", if own { "" } else { "(macro) " }, segs.join("::")), r));
+            }
             if let P { segs, bang, look: true } = t {
                 let called = !bang && toks.get(i + 1) == Some(&S("(".into()));
                 // A macro of a library names its own crate, wherever it is called.
                 let mut r = if segs[0] == "$crate" { Meaning::new() } else { self.mean(it, h, segs, *bang) };
                 let w = format!("{}{}{}", if own { "" } else { "(macro) " }, segs.join("::"), if *bang { "!" } else if called { "()" } else { "" });
-                if r.is_empty() && segs[0] != "$crate" && unknown(&w, it) {
-                    // It can only come through a glob import of an outside crate: say which.
-                    let mut seen = BTreeSet::new();
-                    let mut globs = BTreeSet::new();
-                    self.outer_globs(h.module, &mut seen, &mut globs);
-                    if !globs.is_empty() {
-                        r.insert((R::Ext(format!("{}::*", globs.into_iter().collect::<Vec<_>>().join("::*or"))), String::new()));
-                    }
+                // What no import names can only come through a glob import of an outside crate: say which. A path too, when its first
+                // part is no crate.
+                let small = segs[0].starts_with(|c: char| c.is_lowercase());
+                let variant = it.defs.iter().any(|d| d.variants.contains(&segs[0]));
+                if globs.is_empty() || variant || segs[0] == "$crate" || PRIMITIVES.contains(&segs[0].as_str()) || is_known(&segs[0], *bang || (called && segs.len() == 1)) || (i < attr_end && small) {
+                } else if r.is_empty() {
+                    r = mark("");
+                } else if segs.len() > 1 && r == Meaning::from([(R::Ext(segs.join("::")), String::new())]) && !["std", "core", "alloc", ""].contains(&segs[0].as_str()) && !known.contains(&segs[0]) {
+                    r = mark(&format!("{} of ", segs.join("::")));
                 }
-                out.push((w, r));
+                out.push((own.then_some(i), w, r));
             }
         }
     }
@@ -1189,7 +1286,7 @@ impl Tree {
         let (mut ours, mut outside, mut blind) = (0, 0, BTreeMap::new());
         for (k, it) in self.items.iter().enumerate() {
             let Some(h) = self.first_home(k) else { continue };
-            for (w, m) in self.names(k, h) {
+            for (_, w, m) in self.names(k, h) {
                 match m.first() {
                     Some((R::Ext(e), _)) if e.starts_with('?') => *blind.entry(e.clone()).or_default() += 1,
                     Some((R::Ext(_), _)) => outside += 1,
@@ -1234,20 +1331,85 @@ impl Tree {
     }
 }
 
+const PRIMITIVES: [&str; 17] = ["bool", "char", "str", "f32", "f64", "i8", "i16", "i32", "i64", "i128", "isize", "u8", "u16", "u32", "u64", "u128", "usize"];
+
+/// Names of the language and its prelude. `call`: the ones that count only as a macro or a call too.
+fn is_known(name: &str, call: bool) -> bool {
+    const KNOWN: &str = " Some None Ok Err Option Result Vec String Box Clone Copy Default Iterator IntoIterator DoubleEndedIterator \
+        ExactSizeIterator Extend From Into TryFrom TryInto FromIterator Drop Fn FnMut FnOnce Send Sync Sized Unpin AsRef AsMut ToOwned \
+        ToString PartialEq Eq PartialOrd Ord Debug Hash Self drop size_of size_of_val align_of align_of_val vec format println print \
+        eprintln eprint panic assert assert_eq \
+        assert_ne debug_assert debug_assert_eq debug_assert_ne matches write writeln unreachable unimplemented todo env option_env concat \
+        include include_str include_bytes module_path file line column stringify thread_local macro_rules cfg compile_error dbg ";
+    const ATTRS: &str = " cfg cfg_attr derive allow expect repr any all not deprecated serde should_panic tag content rename target_feature warn deny ";
+    let listed = |l: &str| l.contains(&format!(" {name} "));
+    // `line` and `file` are macros of the prelude and ordinary names as well.
+    let small = name.starts_with(|c: char| c.is_lowercase());
+    (!small || call) && (listed(KNOWN) || listed(ATTRS))
+}
+
 /// True for a name that must mean something and that this tool cannot place: called, a macro, or capitalised, and neither
 /// bound in the item nor known from the language and its prelude.
 pub fn unknown(w: &str, it: &Item) -> bool {
-    const KNOWN: &str = " Some None Ok Err Option Result Vec String Box Clone Copy Default Iterator IntoIterator DoubleEndedIterator \
-        ExactSizeIterator Extend From Into TryFrom TryInto FromIterator Drop Fn FnMut FnOnce Send Sync Sized Unpin AsRef AsMut ToOwned \
-        ToString PartialEq Eq PartialOrd Ord Debug Hash Self drop vec format println print eprintln eprint panic assert assert_eq \
-        assert_ne debug_assert debug_assert_eq debug_assert_ne matches write writeln unreachable unimplemented todo env option_env concat \
-        include include_str include_bytes module_path file line column stringify thread_local macro_rules cfg compile_error dbg ";
-    const ATTRS: &str = " cfg cfg_attr derive allow expect repr any all not deprecated serde should_panic tag content rename target_feature warn deny size_of size_of_val align_of ";
     let own = w.trim_start_matches("(macro) ");
     let name = own.trim_end_matches(['!', '(', ')']);
     let must = own != name || name.starts_with(|c: char| c.is_uppercase());
-    let listed = |l: &str| l.contains(&format!(" {name} "));
-    must && !it.defs.iter().any(|d| d.variants.iter().any(|v| v == name)) && !name.starts_with(['.', '"', '$']) && !it.bound.contains(name) && !listed(KNOWN) && !(own.ends_with("()") && listed(ATTRS))
+    // A binding of the caller is not seen by the macro it calls.
+    let bound = own == w && it.bound.contains(name);
+    must && !name.ends_with(':') && !it.defs.iter().any(|d| d.variants.iter().any(|v| v == name)) && !name.starts_with(['.', '"', '$']) && !bound && !is_known(name, own != name)
+}
+
+/// The names that a trait in scope can give a meaning: `x.name(`, `X::name`, `<X>::name`.
+fn reached_by_trait(toks: &[Tok], out: &mut BTreeSet<String>) {
+    for (i, t) in toks.iter().enumerate() {
+        match t {
+            S(n) if i > 0 && n.starts_with(|c: char| c.is_alphabetic() || c == '_') => {
+                let before = &toks[i - 1];
+                let call = matches!(toks.get(i + 1), Some(S(p)) if p == "(" || p == "::");
+                if *before == S("::".into()) || (*before == S(".".into()) && call) {
+                    out.insert(n.clone());
+                }
+            }
+            P { segs, bang: false, .. } if segs.len() > 1 => drop(out.insert(segs.last().unwrap().clone())),
+            _ => {}
+        }
+    }
+}
+
+/// The dependencies a manifest names: the crate, its whole value without spaces, and the kind of list it stands in (`` for the plain
+/// one, `dev-`, `target.'...'.`). `x.workspace = true` is `x` with `workspace=true`.
+pub fn deps(toml: &str) -> Vec<(String, String, String)> {
+    let mut out: Vec<(String, String, String)> = vec![];
+    let mut kind = String::new();
+    // `on`: in a list of dependencies. `one`: in the section of a single one.
+    let (mut on, mut one, mut open) = (false, false, 0i32);
+    for l in toml.lines() {
+        let l = l.split(" #").next().unwrap().trim();
+        if l.is_empty() || l.starts_with('#') {
+            continue;
+        }
+        if open == 0 && l.starts_with('[') {
+            let h = l.trim_matches(['[', ']']);
+            on = h.ends_with("dependencies");
+            kind = h.split("dependencies").next().unwrap().replace(' ', "");
+            one = h.contains("dependencies.");
+            // `[dependencies.x]`: what follows are the keys of `x`.
+            if let Some((_, n)) = h.rsplit_once("dependencies.") {
+                out.push((n.into(), String::new(), kind.clone()));
+            }
+            continue;
+        }
+        let text = l.replace(' ', "");
+        if on && open == 0 {
+            let (n, v) = text.split_once('=').unwrap_or((&text, ""));
+            let (n, v) = n.split_once('.').map_or((n, v.to_string()), |(n, k)| (n, format!("{k}={v}")));
+            out.push((n.trim_matches('"').into(), v, kind.clone()));
+        } else if let Some(d) = out.last_mut().filter(|_| on || one) {
+            d.1 += &text;
+        }
+        open += l.matches(['[', '{']).count() as i32 - l.matches([']', '}']).count() as i32;
+    }
+    out
 }
 
 /// Names inside string literals that reach code: `{name}` in a format string, and the paths in `#[serde(...)]`.
@@ -1266,9 +1428,19 @@ fn captures(toks: &[Tok]) -> Vec<Vec<String>> {
             out.push(s.trim_matches('"').split("::").map(str::to_string).collect());
         }
         for part in s.split('{').skip(1) {
-            let n: String = part.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
-            if n.starts_with(|c: char| c.is_alphabetic() || c == '_') && part[n.len()..].starts_with([':', '}']) {
+            let part = part.trim_start();
+            let word = |s: &str| s.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect::<String>();
+            let name = |n: &str| n.starts_with(|c: char| c.is_alphabetic() || c == '_');
+            let n = word(part);
+            if name(&n) && part[n.len()..].trim_start().starts_with([':', '}']) {
                 out.push(vec![n]);
+            }
+            // A width or a precision: `{x:>W$.P$}`.
+            for s in part.split('}').next().unwrap().split('$').rev().skip(1) {
+                let n: String = s.chars().rev().take_while(|c| c.is_alphanumeric() || *c == '_').collect::<Vec<_>>().into_iter().rev().collect();
+                if name(&n) {
+                    out.push(vec![n]);
+                }
             }
         }
     }

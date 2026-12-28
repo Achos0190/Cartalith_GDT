@@ -100,8 +100,8 @@ note  named as text: p1-t7a:cartalith-native/godot-project/shell/right_dock.gd:4
 note  named as text: p1-t7a:cartalith-native/godot-project/shell/right_dock.gd:4904:## negative)"* (`cartalith-civ/src/lib.rs`). So a full bar means "this axis is
 note  named as text: p1-t7a:cartalith-native/godot-project/shell/workspaces/civilization_workspace.gd:4208:## and the zero is faithful rather than missing -- `cartalith-civ/src/lib.rs`
 listed  added moddoc cartalith-civ/src/journey.rs::moddoc
+listed  glob cartalith-civ journey
 listed  glob cartalith-civ::journey super
 listed  name REACH_KM -> cartalith-civ/src/river_class.rs::REACH_KM
-listed  name civ_walk_way_cells -> cartalith-civ/src/journey.rs::civ_walk_way_cells
 listed  name slope_at -> cartalith-civ/src/lib.rs::slope_at
 GREEN

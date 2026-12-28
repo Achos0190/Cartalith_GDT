@@ -1,3 +1,11 @@
+note  doc cartalith-engine/src/params.rs::moddoc: - `cartalith_engine::WorldParams` and its eight sub-structs.
+note  doc cartalith-engine/src/params.rs::moddoc: + `crate::WorldParams` and its eight sub-structs.
+note  doc cartalith-engine/src/params.rs::world_key_state: - (see [`cartalith_engine::CivParams`]), so hashing it would invalidate a
+note  doc cartalith-engine/src/params.rs::world_key_state: + (see [`crate::CivParams`]), so hashing it would invalidate a
+note  doc cartalith-engine/src/params.rs::invalidates: - [`cartalith_engine::staleness::pipeline_stage_graph`] a moved dial has to
+note  doc cartalith-engine/src/params.rs::invalidates: - - [`cartalith_engine::refresh_climate`] — the whole of what
+note  doc cartalith-engine/src/params.rs::invalidates: + [`crate::staleness::pipeline_stage_graph`] a moved dial has to
+note  doc cartalith-engine/src/params.rs::invalidates: + - [`crate::refresh_climate`] — the whole of what
 note  edited cartalith-godot/tests/gui_text_words.rs::no_rust_text_for_the_screen_holds_a_developer_word (line 172, was cartalith-godot/tests/gui_text_words.rs::no_rust_text_for_the_screen_holds_a_developer_word:172): `, include_str ! ( "../src/params.rs" ) , "pub const PARAMS" ,` became `, include_str ! ( "../../cartalith-engine/src/params.rs" ) , "pub const PARAMS" ,`
 note  comment line gone (1x): // (see `cartalith_engine::CivParams`); their consumer is
 note  comment line gone (1x): // Owner Ruling GL / F29 (2026-11-22): peak altitude from tectonics (`cartalith_engine::derived_peak_m`),
@@ -6,15 +14,13 @@ note  comment line gone (1x): // `cartalith_engine::climate_base_shift_c`). Off 
 note  comment lines new: 4
 note  map cartalith_engine => crate: used 7 times
 note  moved 35: cartalith-native/crates/cartalith-godot/src/params.rs  -> cartalith-native/crates/cartalith-engine/src/params.rs 
-note  items: 28265 before, 28257 after; 28256 with equal tokens (35 moved), 1 edited (NOT proven by this tool)
+note  items: 28264 before, 28256 after; 28255 with equal tokens (35 moved), 1 edited (NOT proven by this tool)
 note  14 files changed, 0 of them .md (not judged)
 note  named as text: p1-t1:cartalith-native/crates/cartalith-civ/tests/civ_it/gf6_carve.rs:26:// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 note  named as text: p1-t1:cartalith-native/crates/cartalith-civ/tests/civ_it/gf6_identity_hashes.rs:17:// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 note  named as text: p1-t1:cartalith-native/crates/cartalith-civ/tests/civ_it/gf6_karst_landmarks.rs:24:// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 note  named as text: p1-t1:cartalith-native/crates/cartalith-civ/tests/civ_it/gf6_rock_landmarks.rs:19:// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
-note  named as text: p1-t1:cartalith-native/crates/cartalith-civ/tests/civ_it/main.rs:9:/// `params.rs`, compiled once here and shared by the modules below (they `use crate::params;`).
 note  named as text: p1-t1:cartalith-native/crates/cartalith-civ/tests/civ_it/volcano_cx_bars.rs:38:// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
-note  named as text: p1-t1:cartalith-native/crates/cartalith-civ/tests/no_platform_maths.rs:34:/// `params.rs`, the app's own settings (`params::defaults`), compiled in as `civ_it` does.
 note  named as text: p1-t1:cartalith-native/crates/cartalith-engine/src/lib.rs:1178:    /// (`cartalith-godot`'s `params.rs` special-cases
 note  named as text: p1-t1:cartalith-native/crates/cartalith-engine/src/lib.rs:2589:            // lives at the app boundary (`params.rs`'s `crater.physical_model`,
 note  named as text: p1-t1:cartalith-native/crates/cartalith-engine/src/lib.rs:2774:    /// entry point (`params.rs`'s `ParamSpec`, and the World-Structure
@@ -65,7 +71,6 @@ note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/params_
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/params_it/llm9_corpus.rs:51://! Godot-free: `params.rs` and `param_catalogue.rs` are included by path (the
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/params_it/llm9_corpus.rs:55:// Ruling KH: `params` is compiled once, in this binary's main.rs, from src/params.rs.
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/params_it/main.rs:1://! One test binary for every `cartalith-godot` test file that compiles `src/params.rs` (or the knowledge, catalogue,
-note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/params_it/main.rs:13:/// `params.rs`, compiled once here and shared by the modules below (they `use crate::params;`).
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/params_it/nwprev_cost.rs:41:// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/params_it/param_catalogue.rs:10:// Ruling KH: `params` is compiled once, in this binary's main.rs, from src/params.rs.
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/params_it/param_catalogue.rs:192:/// tagged advanced (thirteen-plus by `params.rs`'s own count; asserted against an
@@ -88,8 +93,7 @@ note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/params_
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/params_mapping.rs:1://! Unit tests for the generation-parameter table (`src/params.rs`) — the
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/params_mapping.rs:6://! `cdylib`, and `params.rs` is deliberately `godot`-free precisely so this
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/params_mapping.rs:9://! `dead_code`: this target compiles `params.rs` alone, so the `ParamSpec`
-note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/params_mapping.rs:13:/// `src/params.rs` compiled straight into this test target (see the module header), so its
-note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/params_mapping.rs:602:/// `state.erosion` is the documented omission (see `params.rs`'s own note):
+note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/params_mapping.rs:600:/// `state.erosion` is the documented omission (see `params.rs`'s own note):
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/render_it/co2_volcano_gullies.rs:25:// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/render_it/colour_paint_frames.rs:22:// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/render_it/gf6_rock_ladder.rs:37:// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
@@ -103,7 +107,6 @@ note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/render_
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/render_it/lava_flows.rs:31:// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/render_it/lod_d4_ice_and_snow.rs:56:/// a copy of the divergence list. `params.rs` is `godot`-free for exactly this.
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/render_it/lod_d4_ice_and_snow.rs:57:// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
-note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/render_it/main.rs:38:/// `params.rs`, compiled once here and shared by the modules below (they `use crate::params;`).
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/render_it/river_lake_followup_measurement.rs:27:// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/render_it/terrain_streak_spike.rs:77:// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 note  named as text: p1-t1:cartalith-native/crates/cartalith-godot/tests/render_it/zoom_detail_ladder.rs:50:// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
@@ -142,6 +145,9 @@ note  named as text: p1-t1:cartalith-native/godot-project/shell/workspaces/world
 note  named as text: p1-t1:cartalith-native/godot-project/shell/workspaces/world_workspace.gd:2137:	## `params.rs` ships -- "6.5°C/km" (Lapse rate) measures 63 px unclipped,
 note  named as text: p1-t1:cartalith-native/godot-project/shell/workspaces/world_workspace.gd:2481:## `params.rs` puts `geo.age` first in the `erosion` group, so `_build_param_row`
 note  named as text: p1-t1:cartalith-native/tools/city_states_section_mutant.py:13:    "hy": (R / "crates/cartalith-godot/src/params.rs",
+note  named as text: p1-t1:cartalith-native/tools/move_check/src/main.rs:17://! Example, T1 (`params.rs` to the engine):
+note  named as text: p1-t1:cartalith-native/tools/move_check/src/tests.rs:305:    // Nothing links the app crate, and it is half of all the text; three programs of civ include its `params.rs`.
+note  named as text: p1-t1:cartalith-native/tools/move_check/src/tests.rs:306:    let get = |c| crate::files_at(top.trim(), c).into_iter().filter(|(p, _)| !p.contains("/cartalith-godot/") || p.ends_with("/src/params.rs"))
 note  named as text: p1-t1:design/mobile-shell-2026-10-31/source/build/d_params.js:2:const PARAMS = [{"key": "world", "label": "Whole world (wrap in longitude)", "kind": "tog", "int": false, "min": null, "max": null, "ste
 listed  deleted moddoc cartalith-civ/examples/_memlane_peak.rs::params::moddoc
 listed  deleted moddoc cartalith-civ/tests/civ_it/main.rs::params::moddoc
@@ -154,7 +160,7 @@ listed  deleted moddoc cartalith-godot/tests/render_it/main.rs::params::moddoc
 listed  doc cartalith-engine/src/params.rs::invalidates
 listed  doc cartalith-engine/src/params.rs::moddoc
 listed  doc cartalith-engine/src/params.rs::world_key_state
-listed  edited cartalith-godot/tests/gui_text_words.rs::no_rust_text_for_the_screen_holds_a_developer_word
+listed  edited cartalith-godot/tests/gui_text_words.rs::no_rust_text_for_the_screen_holds_a_developer_word 1 difference
 listed  home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-civ/examples/_memlane_peak.rs
 listed  home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-civ/tests/civ_it/main.rs
 listed  home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-civ/tests/no_platform_maths.rs
@@ -164,8 +170,4 @@ listed  home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-
 listed  home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/params_mapping.rs
 listed  home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
 listed  home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/switch_dump.rs
-listed  name Kind -> cartalith-engine/src/params.rs::Kind
-listed  name Outcome -> cartalith-engine/src/params.rs::Outcome
-listed  name put -> cartalith-engine/src/params.rs::put
-listed  name set -> cartalith-engine/src/params.rs::set
 GREEN

@@ -1,6 +1,6 @@
 # Rehearsal T7-a, commit 2: the journey planner to src/journey.rs.
 added moddoc cartalith-civ/src/journey.rs::moddoc
 glob cartalith-civ::journey super                   # the planner reads the rest of lib.rs
+glob cartalith-civ journey                          # the crate gives the planner on, under its old names
 name REACH_KM -> cartalith-civ/src/river_class.rs::REACH_KM
-name civ_walk_way_cells -> cartalith-civ/src/journey.rs::civ_walk_way_cells
 name slope_at -> cartalith-civ/src/lib.rs::slope_at

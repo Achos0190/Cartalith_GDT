@@ -3,10 +3,15 @@
 use crate::compare::List;
 use std::collections::{BTreeMap, BTreeSet};
 
-type Counts = BTreeMap<String, usize>;
+/// Name, then program, then how many copies.
+type Counts = BTreeMap<String, BTreeMap<String, usize>>;
+fn all(m: Option<&BTreeMap<String, usize>>) -> usize {
+    m.map_or(0, |m| m.values().sum())
+}
 
 /// Reads `cargo test -- --list`. Every program must have printed its own total, and it must equal the names read:
-/// a build that broke off half way must not look like a short list.
+/// a build that broke off half way must not look like a short list. A program is known by its own name without the hash; cargo does
+/// not print the crate of a test program, so two programs of one name count as one.
 fn names(text: &str, what: &str) -> Result<Counts, String> {
     let mut out = Counts::new();
     let mut open: Option<(String, usize)> = None;
@@ -17,7 +22,9 @@ fn names(text: &str, what: &str) -> Result<Counts, String> {
             if let Some((p, _)) = open {
                 return Err(format!("{what}: {p} printed no total"));
             }
-            open = Some((p.to_string(), 0));
+            let file = p.rsplit(['/', '\\']).next().unwrap().trim_end_matches(')').trim_end_matches(".exe");
+            let name = if t.starts_with("Doc") { format!("doc:{p}") } else { file.rsplit_once('-').map_or(file, |x| x.0).to_string() };
+            open = Some((name, 0));
             programs += 1;
         } else if let Some(n) = t.strip_suffix(": test") {
             let o = open.as_mut().ok_or(format!("{what}: `{n}` stands under no program"))?;
@@ -27,7 +34,7 @@ fn names(text: &str, what: &str) -> Result<Counts, String> {
                 Some((_, d)) => format!("doctest {}", d.split(" (line").next().unwrap()),
                 None => n.to_string(),
             };
-            *out.entry(n).or_default() += 1;
+            *out.entry(n).or_default().entry(o.0.clone()).or_default() += 1;
         } else if t.ends_with("benchmarks") && t.contains(" test") {
             let (p, n) = open.take().ok_or(format!("{what}: a total under no program"))?;
             if t.split(' ').next() != Some(&n.to_string()) {
@@ -40,7 +47,7 @@ fn names(text: &str, what: &str) -> Result<Counts, String> {
     if let Some((p, _)) = open {
         return Err(format!("{what}: {p} printed no total"));
     }
-    println!("note  {what}: {} names, {} with copies, {programs} programs", out.len(), out.values().sum::<usize>());
+    println!("note  {what}: {} names, {} with copies, {programs} programs", out.len(), out.values().map(|m| all(Some(m))).sum::<usize>());
     if out.is_empty() { Err(format!("{what}: no test names")) } else { Ok(out) }
 }
 
@@ -58,7 +65,9 @@ fn rename(c: Counts, list: &List) -> (Counts, BTreeSet<String>) {
             unused.remove(*l);
             t
         });
-        *out.entry(n).or_default() += k;
+        for (p, c) in k {
+            *out.entry(n.clone()).or_default().entry(p).or_default() += c;
+        }
     }
     (out, unused)
 }
@@ -77,17 +86,19 @@ pub fn tests(t: &[String; 4], list: &List) -> bool {
     }
     let [a, b, ia, ib]: [Counts; 4] = read.try_into().unwrap();
     let mut red: Vec<String> = vec![];
-    for (all, ign, w) in [(&a, &ia, "parent"), (&b, &ib, "step")] {
-        red.extend(ign.iter().filter(|(n, k)| all.get(*n).unwrap_or(&0) < k).map(|(n, _)| format!("{w}: ignored test {n} is not among its names")));
-        if ign == all {
+    for (names, ign, w) in [(&a, &ia, "parent"), (&b, &ib, "step")] {
+        red.extend(ign.iter().filter(|(n, k)| k.iter().any(|(p, c)| names.get(*n).and_then(|m| m.get(p)).unwrap_or(&0) < c)).map(|(n, _)| format!("{w}: ignored test {n} is not among its names")));
+        if ign == names {
             red.push(format!("{w}: every test is ignored: is that really the ignored list?"));
         }
     }
     let ((a, unused), (ia, _)) = (rename(a, list), rename(ia, list));
     red.extend(unused.iter().map(|l| format!("stale list entry: {l}")));
-    let mut copies: BTreeSet<&String> = list.lines.iter().filter(|l| l.starts_with("testcopies ")).collect();
-    for (n, k) in &a {
-        match *b.get(n).unwrap_or(&0) {
+    let mut copies: BTreeSet<&String> = list.lines.iter().filter(|l| l.starts_with("testcopies ") || l.starts_with("testprogram ")).collect();
+    let mut programs: BTreeMap<String, Vec<&String>> = BTreeMap::new();
+    for (n, pa) in &a {
+        let k = &all(Some(pa));
+        match all(b.get(n)) {
             0 => red.push(format!("test lost: {n}")),
             m if m == *k => {}
             m => {
@@ -98,9 +109,28 @@ pub fn tests(t: &[String; 4], list: &List) -> bool {
                 }
             }
         }
-        let (x, y) = (ia.contains_key(n), ib.contains_key(n));
-        if x != y && b.contains_key(n) {
-            red.push(format!("test {} ignored: {n}", if y { "is now" } else { "is no longer" }));
+        let Some(pb) = b.get(n) else { continue };
+        let set = |x: &BTreeMap<String, usize>, y: &BTreeMap<String, usize>| x.iter().filter(|(p, c)| y.get(*p).unwrap_or(&0) < c).map(|x| x.0.clone()).collect::<Vec<_>>().join("+");
+        let (gone, came) = (set(pa, pb), set(pb, pa));
+        if !gone.is_empty() && !came.is_empty() {
+            programs.entry(format!("testprogram {gone} => {came}")).or_default().push(n);
+        }
+        // How many of its copies are ignored: in all, and in every program that has it before and after.
+        let (xs, ys) = (ia.get(n), ib.get(n));
+        let (x, y, m) = (all(xs), all(ys), all(Some(pb)));
+        let same = if *k == m { x == y } else { (x == 0) == (y == 0) && (x == *k) == (y == m) };
+        let at = |s: Option<&BTreeMap<String, usize>>, p: &String| s.and_then(|s| s.get(p)).copied().unwrap_or(0);
+        let there = pa.iter().filter(|(p, c)| pb.get(*p) == Some(c)).find(|(p, _)| at(xs, p) != at(ys, p));
+        if !same || there.is_some() {
+            red.push(format!("ignored copies of {n}: {x} of {k} before, {y} of {m} now{}", there.map_or(String::new(), |p| format!("; in {}", p.0))));
+        }
+    }
+    for (l, n) in &programs {
+        let line = format!("{l} {}", n.len());
+        n.iter().for_each(|n| println!("note  {l}: {n}"));
+        match list.lines.get(&line) {
+            Some(l) => drop(copies.remove(l)),
+            None => red.push(format!("not listed: {line}")),
         }
     }
     red.extend(copies.iter().map(|l| format!("stale list entry: {l}")));
@@ -169,7 +199,13 @@ pub fn lint(json: &str, against: Option<String>, write: Option<String>) -> bool 
             println!("RED  {} of {}: {} (the list has {n}); at {}", places.len(), k.0, k.1, places.iter().cloned().collect::<Vec<_>>().join(", "));
         }
     }
-    let gone: usize = have.iter().map(|(k, n)| n.saturating_sub(f.get(k).map_or(0, BTreeSet::len))).sum();
-    println!("note  {gone} findings of the list are gone");
+    // A finding that went must leave the list as well, or its place hides the next one of that text.
+    for (k, n) in &have {
+        let now = f.get(k).map_or(0, BTreeSet::len);
+        if now < *n {
+            ok = false;
+            println!("RED  {} of {}: {}: only {now} are left. Write the list anew in this step (`lint <clippy json> --write ../clippy_list.tsv`) and commit it", n, k.0, k.1);
+        }
+    }
     ok
 }
