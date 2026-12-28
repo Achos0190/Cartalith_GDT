@@ -3950,7 +3950,7 @@ func carve_fjords() -> Dictionary:
 ## (`cartalith-engine/src/erode_op.rs`) is a separate struct from
 ## `WorldParams` on purpose -- droplet erosion is an op over the finished
 ## field, not a generation stage -- so its five exposed keys are not rows in
-## `cartalith-godot/src/params.rs`' `PARAMS` table and `param_default()`
+## `cartalith-engine/src/params.rs`' `PARAMS` table and `param_default()`
 ## returns `null` for them. There is no engine-side getter for them either.
 ## A wrapper guarded on `_has("erode_defaults")` would therefore push the
 ## stale-library warning above on every boot, telling the reader to rebuild

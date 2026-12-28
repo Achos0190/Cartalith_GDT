@@ -522,7 +522,7 @@ estuary:   cut_i × ρ(exposed_i)^c
 
 The coastal pass is **off at both boundaries** today. Rock-aware cliff
 retreat, and BG's sea stacks, need it on in the app. **Ruling BJ confirms the
-default of §9 Q7: GF-4 turns it on in `cartalith_godot::params::defaults()`**
+default of §9 Q7: GF-4 turns it on in `cartalith_engine::params::defaults()`**
 (`p.passes.coastal = true`), in the same change that makes cliff retreat read
 rock, so hard headlands and soft bays follow the geology. It stays off in
 `WorldParams::defaults`, like glacial under Ruling AU. Its measured cost is
@@ -1107,7 +1107,7 @@ climate refresh; passes (glacial + its rebound, …)                            
 ```
 
 **The switch.** `WorldParams::relief_model`, off in `WorldParams::defaults`
-and in `cartalith_godot::params::defaults()` until GF-13 decides; a
+and in `cartalith_engine::params::defaults()` until GF-13 decides; a
 `PARAMS` and `JS_PATHS` row; a save without the key reloads off; no GUI
 control (like `geology_processes`). It acts only when `geology_model` **and**
 `geology_processes` are on too. With it off, every call is today's by control
@@ -1134,7 +1134,7 @@ pulls in by `#[path]`, as `params_mapping.rs` does. The commands are in §5.4.
 - **Seeds:** 483920, 24601 and 71077345, which are `_riverzoom_probe` (since deleted)'s and
   the RV-1 measurement's. Plus 12345 and 314159, the golden seeds.
 - **Extents:** 80, 800 and 8 000 km at the app's default grid.
-- **Parameters:** `cartalith_godot::params::defaults`.
+- **Parameters:** `cartalith_engine::params::defaults`.
 
 **Two arms, on one binary.**
 - **Control.** The geology stage runs and the column is stored, but every
@@ -1505,7 +1505,7 @@ themselves.
 ### 6.1 During the build (GF-1 to GF-8)
 
 - The model ships behind a switch. It is **false** in
-  `WorldParams::defaults` and **true** in `cartalith_godot::params::defaults`.
+  `WorldParams::defaults` and **true** in `cartalith_engine::params::defaults`.
   That is `MISTAKES.md`'s standing convention for a change to generated output.
 - No JS-parity golden moves mid-build, and GF-0's two arms run on one binary.
 - The switch gets **no GUI control**. There is no user-facing legacy mode
@@ -1559,7 +1559,7 @@ generate a world and then test a civ port against a reference capture:
 - `cartalith-engine/tests/engine_it/golden_parity_carve.rs`'s port-versus-port field
   hashes (RV-1 already records its old and new pairs in the file).
 - `cartalith-engine/tests/engine_it/world_structure_orogeny.rs`'s generated-world hashes.
-- Any test that runs `cartalith_godot::params::defaults` with a value
+- Any test that runs `cartalith_engine::params::defaults` with a value
   assertion. GF-9 opens each candidate and classifies it:
   - `lod_d4_ice_and_snow.rs`
   - `pass_relief_measure.rs`
@@ -1604,7 +1604,7 @@ Ruling BM: *"They re-baseline app worlds when switched on, with disclosure."*
   and `stream_power_kernel_bounded` are untouched, as GF-2 left them.
 - **GF-13 is the switch-on**, and it is where app worlds move. It turns
   `geology_processes` and `relief_model` on in
-  `cartalith_godot::params::defaults()` only if every bar of §7's GF-13 entry
+  `cartalith_engine::params::defaults()` only if every bar of §7's GF-13 entry
   passes. It records old → new for every figure other documents quote from an
   app world, the same list §6.2 gives (RV-1's `_riverzoom_probe` (since deleted) numbers, the
   LOD-D4 bars, `PERFORMANCE_BENCHMARKS.md`'s generation times,
@@ -1807,7 +1807,7 @@ compute_affordance_fields` always calls `build_lithology`); `DECISIONS.md`
 has no stage-order entry; `tect.dynamic_lithology` still has its `PARAMS` and
 `JS_PATHS` (`tect.dynamicLithology`) rows and its readers in
 `generate_terrain`; and every switch is still there. In
-`cartalith_godot::params::defaults()`, `geology_model` is on, while
+`cartalith_engine::params::defaults()`, `geology_model` is on, while
 `geology_processes`, `relief_model`, `geology_karst` and `geology_carve` are
 all off.
 
@@ -2004,7 +2004,7 @@ they are design, not status:*
   answer: do caps stand as plateaus behind scarps, do weak-rock lowlands open,
   and do active belts read steeper on strong rock?
 - If every GF-12 bar holds, `geology_processes` and `relief_model` go on in
-  `cartalith_godot::params::defaults()`, with §6.3's disclosure; if any bar
+  `cartalith_engine::params::defaults()`, with §6.3's disclosure; if any bar
   fails, they stay off and the finding goes to the owner.
 - The weathered mantle (§5.8's open contradiction) is wired under the switch
   if §9 Q19 is answered that way.

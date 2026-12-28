@@ -14,7 +14,6 @@
 //!
 //! `cargo test -j 2 --release -p cartalith-civ --test civ_it gf6_identity_hashes:: -- --ignored --nocapture`
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_civ::landmark::{self, LandmarkInputs, LandmarkSettings};

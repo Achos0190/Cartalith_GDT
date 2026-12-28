@@ -31,7 +31,6 @@
 //! the world's digest is unchanged after each row through the real panel.
 #![allow(dead_code)]
 
-// Ruling KH: `params` is compiled once, in this binary's main.rs, from src/params.rs.
 use crate::params;
 // Ruling KH: `param_catalogue` is compiled once, in this binary's main.rs, from src/param_catalogue.rs.
 use crate::param_catalogue;

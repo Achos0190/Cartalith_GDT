@@ -54,7 +54,6 @@ use crate::render;
 
 /// For `measure_the_glacial_default` only: the shipped app's own defaults, not
 /// a copy of the divergence list. `params.rs` is `godot`-free for exactly this.
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use render::{RenderCtx, TerrainAppearance, TileBounds, TileCryo, TileFields};

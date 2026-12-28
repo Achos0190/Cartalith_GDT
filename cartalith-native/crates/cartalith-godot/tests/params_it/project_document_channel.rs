@@ -26,15 +26,13 @@
 //! sort those members and drop that whitespace, and the test asserts that it
 //! would, so a revert cannot pass quietly.
 //!
-//! `params.rs` comes in by `#[path]` for the reason `project_round_trip.rs`
-//! gives: this crate is a `cdylib`, so there is no rlib to link against. The
+//! This crate is a `cdylib`, so there is no rlib to link against. The
 //! Godot boundary itself (`project_read_document`, and the engine-owned
 //! refusal it shares with the writer) cannot be reached from an integration
 //! test for the same reason; its own unit tests in `project_bridge.rs` cover
 //! the refusal, and everything below the boundary is exercised here.
 #![allow(dead_code)]
 
-// Ruling KH: `params` is compiled once, in this binary's main.rs, from src/params.rs.
 use crate::params;
 
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};

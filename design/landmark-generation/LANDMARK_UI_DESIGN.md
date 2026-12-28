@@ -648,7 +648,7 @@ All engine claims were verified by reading `cartalith-native/crates/` directly.
 ### 9.2 The one data-shape recommendation
 
 **Make the 49 caps `ParamSpec`-shaped rows.**
-`cartalith-godot/src/params.rs` is a flat, dotted-key table over
+`cartalith-engine/src/params.rs` is a flat, dotted-key table over
 `WorldParams`, and its own header argues the case better than this document
 can: emitting one `#[func]` per field *"would make the GDScript side hardcode 58
 names, 58 ranges, 58 steps and 58 labels a second time — the exact duplication

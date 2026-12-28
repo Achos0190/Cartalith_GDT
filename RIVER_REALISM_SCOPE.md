@@ -422,7 +422,7 @@ are the answer to these eight frames; RR-4 to what none of them has.
 
 Each proposal says what it changes, whether it is render-only or moves generated output
 (`DECISIONS.md` §7p: a generation change ships `false` in `cartalith_engine::WorldParams::defaults()`,
-`true` in `cartalith_godot::params::defaults()`, with `PARAMS` and `JS_PATHS` rows, and a change that
+`true` in `cartalith_engine::params::defaults()`, with `PARAMS` and `JS_PATHS` rows, and a change that
 moves the network or the water classification needs an owner ruling and a disclosed re-baseline), its
 bar at x1, x4, x16 and x64 on the owner world (fit 0.46 px per cell) and on the probe's 1024×656 worlds
 (the owner's hard rule: zoom gains detail at every level), and its cost. Bars are measured by

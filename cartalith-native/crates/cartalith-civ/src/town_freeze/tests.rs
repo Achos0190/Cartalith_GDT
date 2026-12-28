@@ -72,7 +72,7 @@ fn settlement(tid: u64, x: usize, y: usize, pop: u32) -> NamedSettlement {
     }
 }
 
-/// The app's switch values as literals (`cartalith_godot::params::defaults`, 2026-11-22), so a default flipping
+/// The app's switch values as literals (`cartalith_engine::params::defaults`, 2026-11-22), so a default flipping
 /// there does not move these fixtures: everything on except burgage and parallel streets; no drawn river curve.
 fn app_switches<'a>() -> PlaceOverrides<'a> {
     PlaceOverrides {

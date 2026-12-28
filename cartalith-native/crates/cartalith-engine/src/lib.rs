@@ -485,7 +485,7 @@ pub struct VolcanismParams {
     /// the arc pool and 32% of the rift pool sit on transform boundaries
     /// (`cartalith-terrain/tests/terrain_it/volcano_transform_boundaries.rs`).
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**, the
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**, the
     /// same split `crater.physical_model` uses and for the same reason. Turning
     /// it on moves the height field, and therefore lithology, biomes, carrying
     /// capacity, settlements, roads and sea routes — so it ships at the app
@@ -510,7 +510,7 @@ pub struct VolcanismParams {
     /// already exists one frame up, in `placeProvinceVolcanoes`, and is
     /// discarded there. See `cartalith_terrain::EdificeModel`.
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`.**
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`.**
     /// Changing an edifice's shape moves the height field, and therefore
     /// lithology, biomes, carrying capacity, settlements, roads and sea routes;
     /// §7l's authorisation was **for craters**, so this needed its own — which
@@ -540,7 +540,7 @@ pub struct VolcanismParams {
     /// `geology_processes` on, the raised metres are not booked as regolith
     /// (no process runs after this step to read it).
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**, the
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**, the
     /// same split as the flag above: it moves every app world's height in
     /// those hollows, so it ships at the app boundary as a disclosed
     /// re-baseline (`DECISIONS.md` §7p) and this function stays the parity
@@ -554,7 +554,7 @@ pub struct VolcanismParams {
     /// stratocone but a minority a summit crater instead of the caldera
     /// (`cartalith_terrain::EdificeModel::Morphometric`). No RNG draw moves.
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**
     /// (owner Ruling CX item 1, 2026-10-24, after VA-5's measured numbers in
     /// `cartalith-native/docs/STATUS.md`): it moves the height field of every
     /// app world's volcanoes, so it ships at the app boundary as a disclosed
@@ -574,7 +574,7 @@ pub struct VolcanismParams {
     /// 0.061-0.120 → 0.132-0.167 against the cited 0.15-0.21, mean flank
     /// slope 12-22° → 25-30° (cited fresh 30-33°).
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**:
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**:
     /// it moves the height field of every app world's scoria cones, so it
     /// ships at the app boundary as a disclosed re-baseline (`DECISIONS.md`
     /// §7p). A save without the key reloads `false`.
@@ -588,7 +588,7 @@ pub struct VolcanismParams {
     /// closed hollow. No RNG draw moves. Measured in `STATUS.md` (2026-12-01,
     /// Ruling CO item 2).
     ///
-    /// **`false` here and, for now, in `cartalith_godot::params::defaults`
+    /// **`false` here and, for now, in `cartalith_engine::params::defaults`
     /// too**: measured, it doubled the closed hollows on one of four census
     /// seeds' edifices, so switching it on (a disclosed re-baseline of every
     /// app world's volcano flanks, `DECISIONS.md` §7p) waits for the owner.
@@ -604,7 +604,7 @@ pub struct VolcanismParams {
     /// mark, colour) and every RNG draw; it adds no height and no
     /// `volcanic_field` claim.
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**: it
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**: it
     /// moves the height field of world-extent app worlds (a disclosed
     /// re-baseline, `DECISIONS.md` §7p). A save without the key reloads
     /// `false`. Hidden (`params::NOT_OFFERED`).
@@ -620,7 +620,7 @@ pub struct VolcanismParams {
     /// geology model). Moves only `field` in active summit zones (flow,
     /// channels and climate are computed before it).
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**: it
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**: it
     /// moves the height field of every app world's active craters, a
     /// disclosed re-baseline (`DECISIONS.md` §7p). A save without the key
     /// reloads `false`.
@@ -634,7 +634,7 @@ pub struct VolcanismParams {
     /// like `dry_active_craters` it moves only `field` (flow, channels and
     /// climate are computed before it). Needs the volcano table.
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**
     /// once its bars passed (`STATUS.md`, Ruling DB item 2): it moves the
     /// land mask at a few coasts, a disclosed re-baseline (`DECISIONS.md`
     /// §7p). A save without the key reloads `false`.
@@ -647,7 +647,7 @@ pub struct VolcanismParams {
     /// Needs [`Self::morphometry`] and the volcano table. Applied after the
     /// sea level is settled, so the sea level is unchanged by construction.
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**
     /// since owner Ruling DJ item 1 (2026-10-25) accepted the age rule as a
     /// disclosed re-baseline that moves settlements, outlets and small lakes
     /// near the old stratocones (`DECISIONS.md` §7p; the moves and the
@@ -658,7 +658,7 @@ pub struct VolcanismParams {
     /// stratocone (`volcano_kinds::late_kinds`), stamped on the finished
     /// field off river cells; one volcano-table row each (kind `dome`).
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**:
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**:
     /// every bar held on the six census worlds (`STATUS.md`, 2026-10-25), so
     /// it ships at the app boundary as a disclosed re-baseline (`DECISIONS.md`
     /// §7p). A save without the key reloads `false`.
@@ -683,7 +683,7 @@ pub struct VolcanismParams {
     /// record_supervolcano`: the youngest continental hotspot edifice's row,
     /// at least 631 ka, never an active vent).
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**:
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**:
     /// the owner exempted this one rare feature from Ruling CX's bars; its
     /// local effects are measured in `STATUS.md`. A save without the key
     /// reloads `false`.
@@ -695,7 +695,7 @@ pub struct VolcanismParams {
     /// dark basalt plateau with trap steps; it never moves the height field
     /// (the terraced prototype, which failed every bar, is gone).
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**. A
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**. A
     /// save without the key reloads `false`.
     pub kind_flood_basalt: bool,
     /// Measurement only (the VA-6 census): place the supervolcano at the
@@ -709,7 +709,7 @@ pub struct VolcanismParams {
     /// the exact ellipse, so its caldera lake's shore is no longer an
     /// ellipse. Inert without `kind_supervolcano`.
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**
     /// (`DECISIONS.md` §7p). A save without the key reloads `false`. Hidden
     /// (`params::NOT_OFFERED`).
     pub super_scalloped_rim: bool,
@@ -722,7 +722,7 @@ pub struct VolcanismParams {
     /// `volcano_kinds::MAAR_WATER_KM` as well as on the earlier rain or
     /// coast rule (`volcano_kinds::late_kinds`). Inert without `kind_maar`.
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**
     /// (`DECISIONS.md` §7p). A save without the key reloads `false`. Hidden
     /// (`params::NOT_OFFERED`).
     pub maar_water_sites: bool,
@@ -1186,7 +1186,7 @@ pub struct CivParams {
     /// struct** -- `cartalith-godot`'s `civ_military_bridge.rs` reads it
     /// fresh every time a garrison is asked for, never cached, so there is
     /// nothing to invalidate and moving this dial re-generates nothing
-    /// (`cartalith-godot`'s `params.rs` special-cases
+    /// (`cartalith-engine`'s `params.rs` special-cases
     /// `"civ.garrison_exposure_scale"` in `invalidates()` for exactly that
     /// reason, rather than the wildcard every other `civ.*` row gets).
     ///
@@ -2151,7 +2151,7 @@ pub struct WorldParams {
     /// clock's sweep (§5.8) found no age at which B1, B2 or B4 pass, and B8
     /// failing at every age above 1. It stays off until the main loop decides
     /// on that measurement. Must never be turned on in
-    /// `cartalith_godot::params::defaults()` without that decision.
+    /// `cartalith_engine::params::defaults()` without that decision.
     ///
     /// A save without the key reloads with it off (`params::apply_saved_state`),
     /// as `geology_model` does.

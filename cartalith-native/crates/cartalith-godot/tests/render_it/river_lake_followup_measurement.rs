@@ -24,7 +24,6 @@
 //! ```
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 /// The renderer, included by path so the harness builds the lake classification the map draws.
 // Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.

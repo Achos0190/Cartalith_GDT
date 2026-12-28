@@ -5,8 +5,7 @@
 //!
 //! # What is measured, on a world generated at the **app's own parameters**
 //!
-//! `cartalith_godot::params::defaults()` (pulled in by `#[path]`, as
-//! `gf0_geology_harness.rs` and `params_mapping.rs` do), with
+//! `cartalith_engine::params::defaults()`, with
 //! `integrate_drainage` asserted ON -- the row's two competing explanations
 //! are exactly "the routing is off" and "the routing is on and the gap is
 //! somewhere else", so the harness refuses to run in the first state.
@@ -60,7 +59,6 @@
 //! smoke run. An unparsable value panics rather than falling back.
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_engine::{WorldState, generate_terrain};

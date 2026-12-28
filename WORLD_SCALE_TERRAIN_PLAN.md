@@ -173,7 +173,7 @@ Rough total for a 32k world down to about 1 km detail, land only: a few GB.
 
 **Provenance (Ruling GV).** The rules version follows `ZOOM_REFINEMENT_SCOPE.md` §4.3's pattern for
 `generate_terrain`: a literal beside a committed hash of a fixture world, both bumped together, and a mutant of the
-version alone must go red. The switch rows (`cartalith_godot::params::LOADS_WHEN_ABSENT`, Ruling EV) cover switched
+version alone must go red. The switch rows (`cartalith_engine::params::LOADS_WHEN_ABSENT`, Ruling EV) cover switched
 changes only; the version covers the rest (Ruling EZ item 3's GPU-world change kept no switch). A regenerate compares
 version, rules hash and digest before it claims to reproduce a world. `world.region_source` is a MAY, additive member
 of `project.json` with no `format_version` bump (`SAVEFILE_COMPAT.md` §6.3, §7). Today `generator` is
@@ -384,7 +384,7 @@ Each item names what the plan lacks today.
 central cut-out was compared.
 
 **Harness.** A scratch binary in `C:/cw/wsreview` (removed after). It called `cartalith_engine::generate_terrain` on
-`cartalith_godot::params::defaults()`, the app's own parameters, included by path as `nwprev_cost.rs` does. The
+`cartalith_engine::params::defaults()`, the app's own parameters. The
 settings:
 
 - `use_gpu` off;

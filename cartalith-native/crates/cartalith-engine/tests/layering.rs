@@ -753,23 +753,6 @@ const KNOWN_PATH_INCLUDES: &[(&str, &str)] = &[
     ("cartalith-gpu/tests/multi_gpu.rs", "cartalith-gpu/src/timing_harness.rs"),
 ];
 
-/// The gate-harness test files of `REFACTOR_PLAN.md` R2-0 (G0-a, G0-d), which land in another lane after this
-/// one and may `#[path]`-include `cartalith-godot`'s own `src/` files (the switch dump includes `params.rs`). G0-b's
-/// GT-world harness is not here: `cartalith-godot` is cdylib-only, so it landed as the `#[cfg(test)]` module
-/// `src/world_digest.rs` and includes nothing (its lines are pinned in [`GODOT_FREE_CEILING`] instead).
-/// Their includes are allowed, reported, and counted separately; T1 and the T5 steps rewrite them with the others,
-/// and this list is deleted with them. **Why an allowance and not a pin:** this test cannot know which source
-/// files three yet-unwritten tests will include, and a red test at the merge of those lanes would be a defect of
-/// the order the lanes land in, not of the tree.
-///
-/// `cartalith-civ/tests/no_platform_maths.rs` joined on 2026-12-24: the guard of "one seed, one world on every device" (Ruling LE) makes its world
-/// at the app's own settings (`params.rs`), as the switch dump does, and must be a program of its own. T1 moves `params.rs` and removes the include.
-const GATE_HARNESS_TESTS: &[&str] = &[
-    "cartalith-godot/tests/switch_dump.rs",
-    "cartalith-godot/tests/resave_gate.rs",
-    "cartalith-civ/tests/no_platform_maths.rs",
-];
-
 /// `path` with `.` and `..` resolved lexically (the files exist, but a canonical path would add `\\?\` on Windows).
 fn normalise(path: &Path) -> PathBuf {
     let mut out = PathBuf::new();
@@ -879,22 +862,20 @@ fn a_same_line_path_include_is_seen_and_a_comment_is_not() {
 
 /// Protects: rule 8's pending state. The test targets include exactly the 13 known source files, in every form
 /// (cross-crate too), none new and none stale; every included file exists; the count is printed as the
-/// number the steps lower. Includes from the R2-0 gate-harness tests ([`GATE_HARNESS_TESTS`]) are allowed and listed.
+/// number the steps lower.
 #[test]
 fn path_includes_are_the_known_ones() {
-    let found = scan_path_includes();
-    let (harness, rest): (Vec<_>, Vec<_>) = found.into_iter().partition(|(f, _)| GATE_HARNESS_TESTS.contains(&f.as_str()));
     let known: BTreeSet<(String, String)> = KNOWN_PATH_INCLUDES.iter().map(|&(a, b)| (a.to_string(), b.to_string())).collect();
-    let seen: BTreeSet<(String, String)> = rest.iter().cloned().collect();
+    let seen: BTreeSet<(String, String)> = scan_path_includes().into_iter().collect();
     assert_eq!(known.len(), 13, "KNOWN_PATH_INCLUDES must list the 13 of REFACTOR_PLAN.md §4.4 until a step removes some");
     let (added, stale) = include_diff(&seen, &known);
     assert!(added.is_empty(), "new `#[path]` includes of another target's source (rule 8; none may be added): {added:?}");
     assert!(stale.is_empty(), "includes listed in KNOWN_PATH_INCLUDES that no longer exist: delete these lines (the list only shrinks): {stale:?}");
-    for (_, target) in seen.iter().cloned().chain(harness.iter().cloned()) {
-        assert!(workspace_root().join("crates").join(&target).is_file(), "an include names {target}, which is not a file");
+    for (_, target) in &seen {
+        assert!(workspace_root().join("crates").join(target).is_file(), "an include names {target}, which is not a file");
     }
     let cross = seen.iter().filter(|(f, t)| f.split('/').next() != t.split('/').next()).count();
-    println!("PENDING rule 8 (T2): {} `#[path]` includes in {} test files ({cross} cross-crate); gate-harness includes allowed: {}", seen.len(), seen.iter().map(|(f, _)| f).collect::<BTreeSet<_>>().len(), harness.len());
+    println!("PENDING rule 8 (T2): {} `#[path]` includes in {} test files ({cross} cross-crate)", seen.len(), seen.iter().map(|(f, _)| f).collect::<BTreeSet<_>>().len());
 }
 
 // ---------------------------------------------------------------------------
@@ -1219,8 +1200,7 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // Test-only: C-8's wiring, the keep rule and the guard against a second rock.
     // 167 + 1: P-2 (2026-12-28), test-only: the row for the gates' copy of the screen's grid raster (`gate_world.rs`).
     ("rock_column_tests.rs", 168),
-    // R1.5, the tick boxes of the newer rules before Generate (owner, 2026-12-24). Here because it reads `params.rs`, still this crate's; it moves with
-    // it (T1).
+    // R1.5, the tick boxes of the newer rules before Generate (owner, 2026-12-24). Here because it holds a `#[godot_api]` block; T1 left it.
     // 324 + 3: the rules in doubt, for the card (its check, 2026-12-24).
     ("rules_question.rs", 327),
     // + 72: R1.5 C-8 (as `lib.rs`): the panel and the layers read the civilisation's rock, the wildlife cache hashes it, and their tests.

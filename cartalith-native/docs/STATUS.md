@@ -60,7 +60,7 @@
 
 ## Switches on in the app
 
-Read from `cartalith-native/crates/cartalith-godot/src/params.rs` `defaults()` on 2026-11-29. Every key below is **on in
+Read from `cartalith-native/crates/cartalith-engine/src/params.rs` `defaults()` on 2026-11-29. Every key below is **on in
 the app and off in `WorldParams::defaults`** unless marked. This is the one list of them; an area block names a switch only where it explains a feature.
 
 - **Terrain and geology:** `crater.physical_model`, `volc.exclude_transform`, `volc.edifice_model`, `peak_auto`,

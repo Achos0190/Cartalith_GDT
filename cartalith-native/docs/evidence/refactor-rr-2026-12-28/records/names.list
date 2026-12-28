@@ -1,0 +1,3 @@
+# The tests that were renamed or moved since RR-1's record, step by step; `rr_gates.py names` reads it. A step adds its own lines.
+# T1 (refactor-r2-t1-2026-12-28): the name held the count of the includes, which went from 18 to 13.
+test path_includes_are_the_known_18 => path_includes_are_the_known_ones

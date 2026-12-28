@@ -16,7 +16,6 @@
 //! (`GF6_GW` overrides the grid width, default 2048; `GF6_SEEDS` the seeds).
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_civ::landmark::{self, rock_view, LandmarkInputs, LandmarkLimit, LandmarkResult, LandmarkSettings, RockAbsent, RockView};

@@ -27,7 +27,6 @@
 //! panics rather than falling back.
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_engine::{WorldState, generate_terrain};

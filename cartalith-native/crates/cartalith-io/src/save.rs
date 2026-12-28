@@ -56,7 +56,7 @@
 //!
 //! This crate deliberately has no `WorldParams` (it cannot: `cartalith-io`
 //! sits *below* `cartalith-engine`, which depends on it). The generation
-//! parameters are the caller's to shape — `cartalith-godot`'s `params.rs`
+//! parameters are the caller's to shape — `cartalith-engine`'s `params.rs`
 //! owns that vocabulary and builds the object — and this module only
 //! guarantees the four keys above and the container around it.
 

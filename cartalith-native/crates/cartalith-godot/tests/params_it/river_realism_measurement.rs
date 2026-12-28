@@ -35,7 +35,6 @@
 //! `RR_FAST=1` skips the owner world (2048x1311).
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 /// The river-realism terms, included by path from the product source, so the harness measures the app's own formulas.
 // Ruling KH (test trim): `river_realism` is compiled once, in this binary's main.rs, from `river_realism.rs`.

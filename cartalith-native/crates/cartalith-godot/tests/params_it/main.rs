@@ -1,5 +1,5 @@
-//! One test binary for every `cartalith-godot` test file that compiles `src/params.rs` (or the knowledge, catalogue,
-//! substrate, river modules that read it) and not `render.rs`, run-by-default or `#[ignore]`d measurement harness (Ruling KH
+//! One test binary for every `cartalith-godot` test file that reads `cartalith_engine::params` (or compiles the knowledge,
+//! catalogue, substrate, river modules of `src/`) and not `render.rs`, run-by-default or `#[ignore]`d measurement harness (Ruling KH
 //! item 4, extended by the owner 2026-12-14; `render_it/main.rs` says why).
 //!
 //! Each test file is a module (`tests/params_it/<file>.rs`) beginning `use crate::params;` (or the module it

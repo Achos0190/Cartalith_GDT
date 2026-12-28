@@ -3,11 +3,10 @@
 //! `params::PARAMS` and `param_catalogue.rs`'s side tables exactly as the bridge
 //! builds it, and the validator run over it.
 //!
-//! Pulled in by `#[path]`, the `tests/params_mapping.rs` pattern: both files are
+//! `param_catalogue.rs` is pulled in by `#[path]` (`cartalith-godot` is a `cdylib`): it is
 //! godot-free, so this runs under a plain `cargo test` with no engine process.
 #![allow(dead_code)]
 
-// Ruling KH: `params` is compiled once, in this binary's main.rs, from src/params.rs.
 use crate::params;
 // Ruling KH: `param_catalogue` is compiled once, in this binary's main.rs, from src/param_catalogue.rs.
 use crate::param_catalogue;

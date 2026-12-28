@@ -26,7 +26,6 @@
 //! owner's world (seed 246371, 2048x1311, 40 075 km, density 1.55).
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use std::collections::HashMap;

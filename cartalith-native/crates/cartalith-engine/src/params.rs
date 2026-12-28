@@ -2,9 +2,9 @@
 //! `crate::WorldParams` and its eight sub-structs.
 //!
 //! Deliberately **free of any `godot` dependency** so it can be unit-tested
-//! the same way `render.rs` is (`tests/params_mapping.rs` pulls it in via
-//! `#[path = "../src/params.rs"]`) — `lib.rs` owns the thin
-//! `Variant` <-> [`Value`] conversion and nothing else.
+//! under a plain `cargo test` (`cartalith-godot/tests/params_mapping.rs`) —
+//! `cartalith-godot`'s `lib.rs` owns the thin `Variant` <-> [`Value`]
+//! conversion and nothing else.
 //!
 //! ## Why one flat table rather than ~58 individual `#[func]` setters
 //!
@@ -649,7 +649,7 @@ pub fn defaults() -> WorldParams {
 
 /// `p` with the four call-argument fields of a generation filled in -- the body
 /// `WorldGen::call_params` always had, lifted out so the New World preview
-/// ([`preview_world_params`]) fills them **the same way** without a `WorldGen`.
+/// (`cartalith-godot`'s `preview_world_params`) fills them **the same way** without a `WorldGen`.
 /// `width_km <= 0` becomes 800 km, as it always has for `generate()`; changing
 /// that here changes it for both.
 pub fn with_call_args(mut p: WorldParams, seed: i32, width_km: f64, gw: usize, gh: usize) -> WorldParams {

@@ -406,7 +406,7 @@ confirms what is drawn at each one.
 
 - **`urban_coastal_setback`** and **`urban_floodplain_setback`**:
   - **`false`** in `cartalith_engine::WorldParams::defaults()`;
-  - **`true`** in `cartalith_godot::params::defaults()` once ruled;
+  - **`true`** in `cartalith_engine::params::defaults()` once ruled;
   - **off on load** when the key is absent (`params::LOADS_WHEN_ABSENT`).
 - Each needs `PARAMS` and `JS_PATHS` rows, a `GENERATION_PARAMETERS.md` row and
   a `town_freeze::switch_record` field.
