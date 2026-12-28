@@ -593,7 +593,7 @@ and twelve whose type is in a glue file. Where §4 says that a method or "sessio
 
 | Id | What | Model | Gate | Moves |
 |---|---|---|---|---|
-| R3-1 | The serial floor (Ruling FL item 3), now addressable per stage after T8. One identity candidate from DUP: keep `trace_river_polylines`' result (O-07), after reading it again on the causal order. O-11 is dropped: S18 runs only on worlds that do not carve, so the app gains nothing | Opus high / Opus high | GT-world identity; GT-bench, GT-time faster or equal | time only |
+| R3-1 | The serial floor (Ruling FL item 3), now addressable per stage after T8. One identity candidate from DUP: keep `trace_river_polylines`' result (O-07), after reading it again on the causal order. **First lead (Ruling LC item 77):** S6b, `relief::frame_as_drawn`, makes the volcanoes, craters and sea level a second time on a copy: about 0.6 s of `world40k`'s 1.2 s since 2026-12-21, not measured apart; civilisation is the other 0.4 s (`refactor-r2-t2f-2026-12-28/README.md`). O-11 is dropped: S18 runs only on worlds that do not carve, so the app gains nothing | Opus high / Opus high | GT-world identity; GT-bench, GT-time faster or equal | time only |
 | R3-2 | `lod_worker` | Opus high / Opus high | GT-lod; frame byte part | time only |
 | R3-3 | Data-layout review: a report, and steps only after the owner's go | Opus high | — | nothing |
 
@@ -1135,7 +1135,7 @@ Every step also follows Ruling BK annotation for new and changed code, and runs 
 | OG-4 | FR-1, FR-2, FR-3 | the Fable report | the next phase waits. **FR-1 answered** (item 22): go ahead |
 | OG-5 | any switch-on | a ruled bar that fails: HIT or NOT HIT | the switch stays off |
 | OG-6 | FX-09a | no published zip version clears all eight advisories | **does not apply**: 9.0.5 and later clear all eight |
-| OG-7 | any step | TOTAL median more than 10 % over R0's maximum (Ruling LC item 7, Q-2) | the step stops |
+| OG-7 | any step | TOTAL median more than 10 % over R0's maximum (Ruling LC item 7, Q-2) | the step stops. Ruling LC item 77 (2026-12-28): the +18 % of `world40k` from R1.5's world changes waits for R3; a step is judged against its own parent |
 | OG-10 | every change that moves a world or a frame (Ruling LC items 13 and 18) | its §5 frames, before and after at x1, x4, x16 and x64, side by side, with its ruler's numbers. Approved so far: S-04 (item 24), LC-24a (item 25), OG-11a (item 26), C-2 (item 31; to be switched on, item 38), the seam fixes (item 32), LC-25's second version (item 33), C-6b's variant A (item 34), C-5 with NQ-6 (item 35), FX-10b and the first half of FX-10c (item 37), FX-08b's screens (item 40), LC-31 (item 41), SW-1, LC-32, FX-08c and LC-42 (item 43), OG-11b and OG-11c (item 44), LC-46 whole, coast edge included (items 46 to 48), FX-10d's town plans, and C-10 with C-8 once its checks have passed (item 49) | the switch stays off. An item with no switch waits on its own branch, unmerged (Ruling LC item 19) |
 | OG-11 | after the duplicate audit and its Fable review (Ruling LC items 15 and 16) | each near-duplicate: what differs, which behaviour Fable judges right and why | **answered** (item 18): OG-11a to OG-11d, S-02 in FX-13, S-03 to S-05, X-08 in FU-01, L-08 in RR-1; the rest stay (D-9) |
 | OG-8 | RX-06 | `sea0` and `sea_for_scale` against the final sea level | **answered by the measurement:** within 0.05 %, no change |
