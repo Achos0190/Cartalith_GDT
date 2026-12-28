@@ -269,7 +269,8 @@ mod tests {
     /// Protects what a zoom tile will build on (Ruling LF item 6): the head run again, with nothing after it, hands down the very land, rock, volcanoes, sea and climate
     /// the world itself was made from, and the six kept values are what the stages that use them up were given. Three small worlds as the app makes them: a region with
     /// its mountain belt, a planet, and a Classic region, the one of them whose land S12 levels; each has a young volcano and a caldera under the sea.
-    /// The kept values are held against S4 to S6b run by hand here, not against a second head run.
+    /// The belt's record, the cover, the weight and the held curve are compared with S4 to S6b run by hand here; the land's curve with the held one, on which S12 lays
+    /// the land; the floors with the world's own run.
     /// MUTATIONS, each a value taken for the copy before its last stage has read it: the belt's record before S6, its weight before S12, the cover before S14, the
     /// floors before the tail; and the land curve kept as it was before S12; red.
     #[test]
