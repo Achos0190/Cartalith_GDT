@@ -32,11 +32,6 @@ extends SceneTree
 ##       --presub <project_pre_substrate_2026-09-24.zip> --legacy <legacy_records_seed24601.zip>
 ## Exit: 0 every step held, 1 a step was refused, 2 bad arguments.
 
-## `params::R15_FIXES`: the fixes that are on in every world, saved ones too, and so move an old project's ground at its next
-## regenerate. One missing here turns the gate's `plain_again` leg red.
-const R15_FIXES := ["gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open", "gen.geology_cover",
-	"gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice"]
-
 ## The world: seed, width in km, grid. Small enough to generate in a second or two, large enough for some forty towns.
 const SEED := 24601
 const KM := 800.0
@@ -126,11 +121,14 @@ func _init() -> void:
 	# The same without the R1.5 fixes: the ground is then the one the fixture was saved on, so every place must fit.
 	var p := WorldGen.new()
 	_step("open the old fixture again", bool(p.project_open(old).get("ok", false)))
+	# The engine names them (`params::R15_FIXES`): a list of the probe's own missed the four switched on on 2026-12-27, and nothing went red.
+	var info: Dictionary = p.get_param_info()
 	var off := {}
-	for k in R15_FIXES:
-		off[k] = false
+	for k: String in info:
+		if info[k]["fix"]:
+			off[k] = false
 	p.set_params(off)
-	_step("its ground's fixes are off", R15_FIXES.all(func(k: String) -> bool: return p.get_params()[k] == false))
+	_step("its ground's fixes are off", not off.is_empty() and off.keys().all(func(k: String) -> bool: return p.get_params()[k] == false), off.keys())
 	p.civ_goto_year(40)
 	_save(p, out.path_join("plain_before.ctl"))
 	_regenerate(p, "plain_again", out)

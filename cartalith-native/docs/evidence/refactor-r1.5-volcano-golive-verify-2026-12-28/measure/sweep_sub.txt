@@ -1,0 +1,79 @@
+M|61000 classic 300 km |on: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|61037 classic 500 km |on: living 3 raised 1 beyond 0 most 45 m walls 0 flat 0 lakes in crater 0/0 ring [83, 0, 0, 85, 0]|sub: living 3 raised 1 beyond 0 most 45 m walls 0 flat 0 lakes in crater 0/0 ring [83, 0, 0, 85, 0]
+M|61074 classic 800 km |on: living 7 raised 4 beyond 0 most 39 m walls 1 flat 0 lakes in crater 0/0 ring [146, 1, 0, 106, 0]|sub: living 7 raised 4 beyond 0 most 39 m walls 1 flat 0 lakes in crater 0/0 ring [146, 1, 0, 106, 0]
+M|61111 classic 800 km |on: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [25, 0, 0, 57, 0]|sub: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [25, 0, 0, 57, 0]
+M|61148 classic 1200 km |on: living 2 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [404, 0, 0, 594, 0]|sub: living 2 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [404, 0, 0, 594, 0]
+M|61185 classic 2000 km |on: living 2 raised 1 beyond 0 most 63 m walls 0 flat 0 lakes in crater 0/0 ring [54, 0, 0, 36, 0]|sub: living 2 raised 1 beyond 0 most 63 m walls 0 flat 0 lakes in crater 0/0 ring [54, 0, 0, 36, 0]
+M|61222 classic 3000 km |on: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|61259 classic 300 km |on: living 1 raised 4 beyond 0 most 91 m walls 0 flat 0 lakes in crater 0/0 ring [3485, 0, 0, 339, 0]|sub: living 1 raised 4 beyond 0 most 91 m walls 0 flat 0 lakes in crater 0/0 ring [3485, 0, 0, 339, 0]
+M|61296 classic 500 km |on: living 4 raised 5 beyond 0 most 131 m walls 1 flat 0 lakes in crater 0/0 ring [3004, 3, 1, 1338, 0]|sub: living 4 raised 5 beyond 0 most 131 m walls 1 flat 0 lakes in crater 0/0 ring [3004, 3, 1, 1338, 0]
+M|61333 classic 800 km |on: living 1 raised 1 beyond 0 most 79 m walls 0 flat 0 lakes in crater 0/0 ring [417, 0, 1, 113, 0]|sub: living 1 raised 1 beyond 0 most 79 m walls 0 flat 0 lakes in crater 0/0 ring [417, 0, 1, 113, 0]
+M|61370 classic 800 km |on: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|61407 classic 1200 km |on: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [26, 0, 0, 20, 1]|sub: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [26, 0, 0, 20, 1]
+M|61444 classic 2000 km |on: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [153, 0, 0, 353, 0]|sub: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [153, 0, 0, 353, 0]
+M|61481 classic 3000 km |on: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|62000 volcanic 250 km |on: living 5 raised 9 beyond 0 most 177 m walls 0 flat 5 lakes in crater 0/0 ring [167, 0, 0, 12, 0]|sub: living 5 raised 9 beyond 0 most 177 m walls 0 flat 5 lakes in crater 0/0 ring [167, 0, 0, 12, 0]
+M|62041 volcanic 400 km |on: living 4 raised 2 beyond 0 most 61 m walls 0 flat 0 lakes in crater 14/9 ring [1685, 79, 0, 127, 0]|sub: living 4 raised 16 beyond 0 most 632 m walls 27 flat 10 lakes in crater 0/0 ring [1684, 78, 0, 126, 0]
+M|62082 volcanic 600 km |on: living 3 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 3 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|62123 volcanic 800 km |on: living 8 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [414, 0, 1, 57, 0]|sub: living 8 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [414, 0, 1, 57, 0]
+M|62164 volcanic 1000 km |on: living 5 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [20, 0, 0, 23, 0]|sub: living 5 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [20, 0, 0, 23, 0]
+M|62205 volcanic 1500 km |on: living 3 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [10, 0, 0, 43, 0]|sub: living 3 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [10, 0, 0, 43, 0]
+M|62246 volcanic 2500 km |on: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|62287 volcanic 250 km |on: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|62328 volcanic 400 km |on: living 10 raised 2 beyond 0 most 37 m walls 0 flat 0 lakes in crater 2/5 ring [2765, 3, 1, 390, 0]|sub: living 10 raised 4 beyond 0 most 353 m walls 10 flat 0 lakes in crater 0/3 ring [2767, 3, 1, 389, 0]
+M|62369 volcanic 600 km |on: living 5 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [418, 1, 1, 245, 0]|sub: living 5 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [418, 1, 1, 245, 0]
+M|62410 volcanic 800 km |on: living 3 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 3 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|62451 volcanic 1000 km |on: living 5 raised 1 beyond 0 most 116 m walls 1 flat 0 lakes in crater 0/0 ring [498, 8, 0, 506, 1]|sub: living 5 raised 1 beyond 0 most 116 m walls 1 flat 0 lakes in crater 0/0 ring [498, 8, 0, 506, 1]
+M|62492 volcanic 1500 km |on: living 4 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 4 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|62533 volcanic 2500 km |on: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|63000 archipelago 500 km |on: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|63043 rift 800 km |on: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|63086 earth 1400 km |on: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|63129 supercontinent 500 km |on: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [28, 0, 0, 3, 0]|sub: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [28, 0, 0, 3, 0]
+M|63172 archipelago 800 km |on: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [26, 0, 0, 49, 0]|sub: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [26, 0, 0, 49, 0]
+M|63215 rift 1400 km |on: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|63258 earth 500 km |on: living 2 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [28, 0, 0, 0, 0]|sub: living 2 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [28, 0, 0, 0, 0]
+M|63301 supercontinent 800 km |on: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|63344 archipelago 1400 km |on: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [1, 0, 0, 3, 0]|sub: living 1 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [1, 0, 0, 3, 0]
+M|63387 rift 500 km |on: living 4 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [457, 0, 0, 471, 0]|sub: living 4 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [457, 0, 0, 471, 0]
+M|64000 volcanic 40075 km planet|on: living 3 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 3 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|64047 volcanic 20000 km planet|on: living 3 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [25, 0, 0, 84, 0]|sub: living 3 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [25, 0, 0, 84, 0]
+M|64094 earth 10000 km planet|on: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|64141 earth 5000 km planet|on: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|64188 classic 40075 km planet|on: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|64235 classic 20000 km planet|on: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|64282 archipelago 10000 km planet|on: living 2 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [8, 0, 0, 38, 0]|sub: living 2 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [8, 0, 0, 38, 0]
+M|64329 archipelago 5000 km planet|on: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 0 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|65000 volcanic 800 km |on: living 6 raised 17 beyond 0 most 150 m walls 0 flat 6 lakes in crater 0/0 ring [2680, 0, 3, 75, 0]|sub: living 6 raised 17 beyond 0 most 150 m walls 0 flat 6 lakes in crater 0/0 ring [2680, 0, 3, 75, 0]
+M|65053 archipelago 800 km |on: living 2 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [10, 0, 0, 14, 0]|sub: living 2 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [10, 0, 0, 14, 0]
+M|65106 volcanic 800 km |on: living 2 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]|sub: living 2 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [0, 0, 0, 0, 0]
+M|65159 archipelago 800 km |on: living 2 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [27, 0, 0, 39, 0]|sub: living 2 raised 0 beyond 0 most 0 m walls 0 flat 0 lakes in crater 0/0 ring [27, 0, 0, 39, 0]
+MS|flat | on|11
+MS|flat | sub|21
+MS|lake cells in a living crater, by owner | on|16
+MS|lake cells in a living crater, by owner | sub|0
+MS|living | on|111
+MS|living | sub|111
+MS|raised beyond the crater | on|0
+MS|raised beyond the crater | sub|0
+MS|raised | on|47
+MS|raised | sub|63
+MS|ring cells | on|17064
+MS|ring cells | sub|17065
+MS|ring climbs | on|2
+MS|ring climbs | sub|2
+MS|ring lakes | on|95
+MS|ring lakes | sub|94
+MS|ring pits | on|8
+MS|ring pits | sub|8
+MS|ring steps | on|5220
+MS|ring steps | sub|5218
+MS|the same by distance to the rim | on|14
+MS|the same by distance to the rim | sub|3
+MS|walls | on|3
+MS|walls | sub|40
+MS|worlds with a lake in a living crater | on|2
+MS|worlds with a lake in a living crater | sub|1
+MS|worlds with a raised cell | on|11
+MS|worlds with a raised cell | sub|11
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1749 filtered out; finished in 540.57s

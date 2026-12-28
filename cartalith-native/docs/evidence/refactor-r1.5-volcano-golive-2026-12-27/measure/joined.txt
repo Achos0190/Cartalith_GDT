@@ -1,0 +1,92 @@
+
+running 1 test
+test crater::crater ... 
+H|62041 on|ede6981d41127105
+
+M|C 62041 volcanic 400 km 1024 |on: living 4 raised 0 most 0 m plugs 0 walls 0 steep 83 wet 0/0 top 7736 land 41359 moved 0 by 0
+
+H|62328 on|8bc3e783ceed0583
+
+B|62328 on|lake of 368 cells, bed -260 to 17, lowest shore 17|["5.4 cells from a vent (rim 1.6)"]|its cells in calderas ["24 Strato h 4589 534595 years: 368", "25 Strato h 4566 575430 years: 368"]
+
+K|C 62328 on|volcano 44 Strato h 4292 r 45.2|2 cells raised by up to 110 m, floor 1976 to 2086, middle of the rim 2239, the crater is 152 m deep
+
+M|C 62328 volcanic 400 km 1024 |on: living 10 raised 2 most 110 m plugs 1 walls 0 steep 163 wet 0/0 top 4452 land 36432 moved 0 by 0
+
+H|71183 on|4ef074c08a3f8c34
+
+K|N 71183 on|volcano 21 Strato h 4900 r 78.6|7 cells raised by up to 138 m, floor -91 to 46, middle of the rim 204, the crater is 157 m deep
+
+K|N 71183 on|volcano 40 Strato h 4525 r 43.6|2 cells raised by up to 68 m, floor 935 to 1003, middle of the rim 1266, the crater is 263 m deep
+
+M|N 71183 volcanic 400 km 1024 |on: living 5 raised 9 most 138 m plugs 6 walls 0 steep 148 wet 0/0 top 6894 land 35571 moved 0 by 0
+
+H|71549 on|77eb2b496c3e4368
+
+K|N 71549 on|volcano 0 Strato h 4444 r 39.5|4 cells raised by up to 274 m, floor 784 to 1058, middle of the rim 1136, the crater is 78 m deep
+
+K|N 71549 on|volcano 2 Strato h 4900 r 78.6|9 cells raised by up to 198 m, floor 4403 to 4601, middle of the rim 4762, the crater is 161 m deep
+
+K|N 71549 on|volcano 7 Strato h 4900 r 78.6|12 cells raised by up to 405 m, floor 653 to 1058, middle of the rim 1133, the crater is 75 m deep
+
+K|N 71549 on|volcano 51 Strato h 3042 r 48.8|3 cells raised by up to 54 m, floor 747 to 801, middle of the rim 910, the crater is 109 m deep
+
+K|N 71549 on|volcano 53 Strato h 3303 r 57.7|1 cells raised by up to 69 m, floor 972 to 1041, middle of the rim 1053, the crater is 12 m deep
+
+M|N 71549 volcanic 300 km 1024 |on: living 7 raised 29 most 405 m plugs 22 walls 1 steep 272 wet 0/0 top 7203 land 37298 moved 0 by 0
+
+H|75213 on|a9e1c8ecdd9858d8
+
+B|75213 on|lake of 21 cells, bed 445 to 546, lowest shore 555|["3.9 cells from a vent (rim 2.9)"]|its cells in calderas ["32 Strato h 3880 503029 years: 21"]
+
+K|N 75213 on|volcano 2 Strato h 2149 r 95.6|12 cells raised by up to 79 m, floor 132 to 211, middle of the rim 276, the crater is 65 m deep
+
+K|N 75213 on|volcano 13 Strato h 4250 r 62.8|6 cells raised by up to 208 m, floor -89 to 118, middle of the rim 221, the crater is 103 m deep
+
+K|N 75213 on|volcano 49 Strato h 4372 r 95.3|16 cells raised by up to 239 m, floor 350 to 588, middle of the rim 687, the crater is 99 m deep
+
+M|N 75213 volcanic 600 km 2048 |on: living 6 raised 34 most 239 m plugs 15 walls 0 steep 148 wet 0/0 top 7304 land 157948 moved 0 by 0
+
+S|C on             lake cells|583
+
+S|C on             lake cells in a living crater, by owner|0
+
+S|C on             living|14
+
+S|C on             raised|2
+
+S|C on             raised over 100 m|1
+
+S|C on             steep|246
+
+S|C on             steps over 100 m the drying makes|0
+
+S|C on             the same by distance to the rim|0
+
+S|C on             worlds moved|0
+
+S|C on             worlds with one|0
+
+S|N on             lake cells|765
+
+S|N on             lake cells in a living crater, by owner|0
+
+S|N on             living|18
+
+S|N on             raised|72
+
+S|N on             raised over 100 m|43
+
+S|N on             steep|568
+
+S|N on             steps over 100 m the drying makes|1
+
+S|N on             the same by distance to the rim|0
+
+S|N on             worlds moved|0
+
+S|N on             worlds with one|0
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1747 filtered out; finished in 44.01s
+

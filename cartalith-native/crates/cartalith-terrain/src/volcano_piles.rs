@@ -27,17 +27,29 @@
 //!
 //! # Craters
 //!
-//! What is joined is the volcano with its crater filled to the rim; the hollows are joined by the same rule and cut out of the whole. So a caldera cuts whatever cone it lies in, an older neighbour
-//! cannot fill a crater, a cone in a caldera stands on its floor, and since each hollow is less deep than its own cone is high, no cut reaches the ground the pile stands on.
+//! What is joined is the volcano with its crater filled to the rim, and the hollows are cut out of the whole. So a caldera cuts whatever older cone it lies in, an older neighbour
+//! cannot fill a crater, and since each hollow is less deep than its own cone is high, no cut reaches the ground the pile stands on.
+//!
+//! **Of the hollows of old volcanoes on a cell the deepest alone counts.** Collapses do add up under the ground, but between two of them lavas and domes fill the hole: some 5 km in 550 000 years at
+//! Okataina, New Zealand, rifting included, and no such hole at the surface ("The integrated history of repeated caldera formation and infill at the Okataina Volcanic Centre", *J. Volcanol. Geotherm.
+//! Res.* 2022, S0377027322000865). The hollows of young ones are joined by the rule of the cones, and with that one.
+//!
+//! **A young volcano stands on the floor of an old caldera and fills it by its share of the room**, as it fills all the rest of the room: old hollows are open by `1 - b / R` under `b` of young ones
+//! ([`Part::under`]). Young is under [`CALDERA_MIN_YEARS`], too young for a caldera; an old one's collapse is older than that, so it cannot have cut a young cone.
+//!
+//! Both since 2026-12-28. Until then all hollows were joined and cut old and young alike: two or three calderas in one another made one hole of 2.7 to 2.9 km, its floor under the sea, and
+//! a living cone in it had its crater down there too, in a lake (seeds 62041, 62328 and 75213), where Ruling CX item 6 keeps a living crater dry. (Without the height limit a cone laid down after
+//! the ice, C-7, always stood whole on the floor.)
 //!
 //! # What it must never do
 //!
-//! - Depend on the order of the rows: the rule is the same whichever cone comes first (but for the rounding of an `f64`). Age needs no part in it.
+//! - Depend on the order of the rows: the rule is the same whichever cone comes first (but for the rounding of an `f64`). Age has a part in the hollows only, by the volcanoes' own years.
 //! - Limit the ground: only what the volcanoes add over the land they stand on. A volcano on a range may stand as high over the sea as the two together.
 //! - Move a row, a mark (`volcanic_field`) or a draw.
 
 use crate::volcano_age::weathering_of;
-use crate::volcano_kinds::{column, stamped_shape};
+use crate::volcano_attr::years;
+use crate::volcano_kinds::{column, stamped_shape, CALDERA_MIN_YEARS};
 use crate::{stamped_edifice, Edifice, EdificeKind, EdificeModel, PlacedEdifice, HIGHEST_CINDER_M, HIGHEST_SHIELD_M, HIGHEST_STRATO_M};
 use cartalith_jsmath::{js_atan2, js_hypot};
 
@@ -70,6 +82,13 @@ pub(crate) struct Cone {
     pub(crate) cy: f64,
     pub(crate) r: f64,
     pub(crate) profile: Edifice,
+    /// Whether its hollow is an old one ([`is_old`]).
+    pub(crate) old: bool,
+}
+
+/// Whether the hollow of a volcano of `years` counts as an old one (the module's *Craters*): from the age on at which a stratocone has its caldera.
+pub(crate) fn is_old(years: f64) -> bool {
+    years >= CALDERA_MIN_YEARS
 }
 
 impl Cone {
@@ -78,7 +97,7 @@ impl Cone {
     pub(crate) fn of(e: &PlacedEdifice, aged: bool, gully_cell_km: Option<f64>) -> Option<Cone> {
         let (kind, shape) = (e.kind?, stamped_shape(e)?);
         let worn = weathering_of(e).filter(|_| aged);
-        Some(Cone { kind, cx: e.cx, cy: e.cy, r: e.r, profile: stamped_edifice(shape, kind, worn, gully_cell_km, e.h, e.r, e.cx, e.cy, e.age) })
+        Some(Cone { kind, cx: e.cx, cy: e.cy, r: e.r, old: is_old(years(e)), profile: stamped_edifice(shape, kind, worn, gully_cell_km, e.h, e.r, e.cx, e.cy, e.age) })
     }
 
     /// The cells of the disc in row `y`: the column, its place as the disc sees it (past the map's edge where a planet goes on) and its distance from the centre as a share of
@@ -98,16 +117,23 @@ impl Cone {
     }
 }
 
-/// The volcanoes of one kind on one cell, joined: their height with the craters filled, and the hollow the craters make.
+/// The volcanoes of one kind on one cell, joined: their height with the craters filled, all of them and the young ones alone, and the hollows of the young and of the old.
 #[derive(Clone, Copy, Default)]
 struct Part {
     filled: f64,
-    hollow: f64,
+    built: f64,
+    young: f64,
+    old: f64,
 }
 
 impl Part {
     fn join(self, o: Part, room: f64) -> Part {
-        Part { filled: join(self.filled, o.filled, room), hollow: join(self.hollow, o.hollow, room) }
+        Part { filled: join(self.filled, o.filled, room), built: join(self.built, o.built, room), young: join(self.young, o.young, room), old: self.old.max(o.old) }
+    }
+
+    /// What the young ones of `over` leave open of the old hollow: they stand on its floor and fill it by their share of the `room`, as they fill all the rest of it ([`join`]).
+    fn under(self, over: Part, room: f64) -> Part {
+        Part { old: self.old * (1.0 - over.built / room), ..self }
     }
 }
 
@@ -123,14 +149,16 @@ struct Pile {
 }
 
 impl Pile {
-    fn add(&mut self, kind: EdificeKind, (thick, hollow): (f64, f64), room: &Room) {
-        let (part, room) = match kind {
+    /// One volcano more: `c`, which has this thickness here and this hollow ([`Cone::at`]).
+    fn add(&mut self, c: &Cone, (thick, hollow): (f64, f64), room: &Room) {
+        let (part, room) = match c.kind {
             EdificeKind::Cinder => (&mut self.cinder, room.cinder),
             EdificeKind::Strato => (&mut self.strato, room.strato),
             // S8 stamps no other kind.
             _ => (&mut self.shield, room.shield),
         };
-        *part = part.join(Part { filled: thick + hollow, hollow }, room);
+        let filled = thick + hollow;
+        *part = part.join(if c.old { Part { filled, old: hollow, ..Part::default() } } else { Part { filled, built: filled, young: hollow, old: 0.0 } }, room);
         (self.cones, self.alone) = (self.cones + 1, thick);
     }
 
@@ -139,12 +167,15 @@ impl Pile {
         if self.cones < 2 {
             return self.alone;
         }
-        let big = self.strato.join(self.shield, room.shield);
-        big.filled - big.hollow + self.cinder.filled - self.cinder.hollow
+        self.strato.join(self.shield, room.shield).filled + self.cinder.filled - self.hollow(room)
     }
 
-    fn hollow(&self) -> f64 {
-        self.cinder.hollow + self.strato.hollow + self.shield.hollow
+    /// How deep all the hollows on the cell cut together.
+    fn hollow(&self, room: &Room) -> f64 {
+        let strato = self.strato.under(self.strato, room.strato).under(self.shield, room.shield);
+        let shield = self.shield.under(self.shield, room.shield).under(self.strato, room.shield);
+        let (big, cinder) = (strato.join(shield, room.shield), self.cinder.under(self.cinder, room.cinder));
+        join(big.old, big.young, room.shield) + join(cinder.old, cinder.young, room.cinder)
     }
 }
 
@@ -160,20 +191,20 @@ pub(crate) fn change(gw: usize, gh: usize, wrap: bool, room: Room, stay: &[Cone]
     for y in 0..gh {
         for (side, cones) in [before, after].into_iter().enumerate() {
             for c in cones {
-                c.row(y, gw, wrap).for_each(|(x, at, t)| row[x][side].add(c.kind, c.at(at, y, t), &room));
+                c.row(y, gw, wrap).for_each(|(x, at, t)| row[x][side].add(c, c.at(at, y, t), &room));
             }
         }
         for c in stay {
             for (x, at, t) in c.row(y, gw, wrap) {
                 if touched(&row[x]) {
                     let one = c.at(at, y, t);
-                    row[x].iter_mut().for_each(|p| p.add(c.kind, one, &room));
+                    row[x].iter_mut().for_each(|p| p.add(c, one, &room));
                 }
             }
         }
         for (x, cell) in row.iter_mut().enumerate().filter(|(_, c)| touched(c)) {
             let [b, a] = std::mem::take(cell);
-            f(y * gw + x, a.height(&room) - b.height(&room), a.hollow() > b.hollow());
+            f(y * gw + x, a.height(&room) - b.height(&room), a.hollow(&room) > b.hollow(&room));
         }
     }
 }
@@ -266,7 +297,7 @@ mod tests {
     fn a_volcano_alone_keeps_every_bit() {
         let room = Room::of(MODEL).expect("the limit");
         let mut one = Pile::default();
-        one.add(S, (0.1, 0.7), &room);
+        one.add(&cone(S, (0.0, 0.0, 9.0), 0.04, 5e4, true), (0.1, 0.7), &room);
         assert!(0.1 + 0.7 - 0.7 != 0.1 && one.height(&room) == 0.1);
         for kind in [S, H, C] {
             let two = [cone(kind, (30.3, 45.0, 22.0), 0.04, 5e4, true), cone(kind, (90.0, 45.0, 22.0), 0.03, 500.0, false)];
@@ -324,6 +355,72 @@ mod tests {
                 assert_eq!(open[i] < without[i], caldera, "the floor at {} and the flank at {}", open[i], without[i]);
             }
         }
+    }
+
+    /// Protects the module's rule for old hollows: where the calderas of three old stratocones lie in one another the hole is as deep as the deepest of them on every cell, not deeper;
+    /// scoria cones' and shields' old craters likewise. MUTATIONS: `self.old.max(o.old)` as `join(self.old, o.old, room)`, and as `o.old` (the last one's); red.
+    #[test]
+    fn old_calderas_in_one_another_do_not_add_up() {
+        for (kind, h) in [(S, 0.45), (H, 0.9), (C, 0.07)] {
+            let cones = || [((60.0, 45.0, 40.0), h, 6e5), ((58.0, 46.0, 33.0), 0.8 * h, 1.4e5), ((61.0, 43.0, 26.0), 0.6 * h, 5e5)].map(|(at, h, years)| cone(kind, at, h, years, true));
+            let (open, full) = (pile(&cones()), pile(&cones().map(filled)));
+            let mut deepest = [[0.0f64; 2]; GW * GH];
+            for c in cones() {
+                (0..GH).for_each(|y| c.row(y, GW, false).for_each(|(x, at, t)| {
+                    let (own, d) = (c.at(at, y, t).1, &mut deepest[y * GW + x]);
+                    *d = [d[0].max(own), d[1] + own];
+                }));
+            }
+            assert!(deepest.iter().any(|d| d[1] > 1.5 * d[0]), "premise: {kind:?}, they lie in one another");
+            for (i, d) in deepest.iter().enumerate() {
+                assert!((full[i] - open[i] - d[0]).abs() < 1e-12, "{kind:?}, cell {i}: {} deep, the deepest is {}", full[i] - open[i], d[0]);
+            }
+        }
+    }
+
+    /// Protects the module's rule for a young cone in an old caldera: it rises from the caldera's floor by its own height less the share of the room that the old volcano has taken, a young
+    /// stratocone or shield in either's and a scoria cone in another's crater, while an old cone in one is cut by it. MUTATIONS, in `Pile::hollow`: any of the five `under` left out; `room.strato` as
+    /// `room.shield`; `1.0 - over.built / room` as `1.0 - over.filled / room` in `under`; red.
+    #[test]
+    fn a_young_cone_stands_on_the_floor_of_an_old_caldera() {
+        for (old, h, young, own, r) in [(S, 0.4, S, 0.3, 0.49), (H, 0.9, S, 0.3, 1.02), (S, 0.4, H, 0.6, 1.02), (H, 0.9, H, 0.6, 1.02), (C, 0.06, C, 0.045, 0.0424)] {
+            // Not much older than a caldera has to be: a scoria cone's crater is all but gone at 500 000 years.
+            let under = || cone(old, (60.0, 45.0, 40.0), h, 2e4, true);
+            let on = |years| filled(cone(young, (62.0, 45.0, 30.0), own, years, false));
+            let (floor, both, buried) = (pile(&[under()]), pile(&[under(), on(100.0)]), pile(&[under(), on(2e4)]));
+            let vent = 45 * GW + 60;
+            assert!(pile(&[filled(under())])[vent] - floor[vent] > 0.02 * h, "premise: a caldera");
+            for (y, (x, at, t)) in (0..GH).flat_map(|y| on(100.0).row(y, GW, false).map(move |c| (y, c)).collect::<Vec<_>>()) {
+                let (i, alone) = (y * GW + x, on(100.0).at(at, y, t).0);
+                assert!((both[i] - floor[i] - alone * (1.0 - floor[i] / r)).abs() < 1e-12, "{young:?} on {old:?}, cell {i}: {} on a floor of {}", both[i], floor[i]);
+            }
+            assert!(buried[vent] < both[vent] - 0.01 * h, "{young:?} on {old:?}: an old one stands {} high, a young one {}", buried[vent], both[vent]);
+        }
+    }
+
+    /// Protects Ruling CX item 6 on the group that broke it (seed 62041 at half its size): on a sea floor 2 800 m deep three old stratocones with calderas, one in the other, and two young
+    /// ones on them. The crater of the living one stands over the sea with all its cells, so no water can close over it, and it is still a crater, not drowned in the caldera's floor.
+    /// MUTATIONS: `self.old.max(o.old)` as `join(self.old, o.old, room)` and `under` as `self`: a floor under the sea; `years >= CALDERA_MIN_YEARS` as `years >= 0.0`: no crater; red.
+    #[test]
+    fn a_living_cone_in_old_calderas_has_its_crater_over_the_sea() {
+        const SEA: f64 = 0.28;
+        let group = |living: fn(Cone) -> Cone| {
+            pile(&[
+                cone(S, (65.0, 46.0, 39.0), 0.4521, 653_614.0, true),
+                cone(S, (57.5, 47.5, 32.0), 0.3727, 139_194.0, true),
+                cone(S, (58.0, 40.5, 26.0), 0.2650, 547_764.0, true),
+                cone(S, (64.0, 40.0, 33.0), 0.2579, 60.0, false),
+                living(cone(S, (60.0, 45.0, 30.0), 0.1679, 30.0, false)),
+            ])
+        };
+        let (open, full) = (group(|c| c), group(filled));
+        // Its rim lies at a tenth of its radius, 3 cells from its vent.
+        let crater = (0..GW * GH).filter(|i| js_hypot((i % GW) as f64 - 60.0, (i / GW) as f64 - 45.0) < 3.0);
+        let low = crater.map(|i| open[i]).fold(f64::MAX, f64::min);
+        assert!(low > SEA, "the crater's floor lies {} m over the sea", (low - SEA) * 1e4);
+        // 0.08 of its height, 134 m, less the share of the room that the caldera under it has taken.
+        let vent = 45 * GW + 60;
+        assert!((0.009..0.01343).contains(&(full[vent] - open[vent])), "its crater is {} m deep", (full[vent] - open[vent]) * 1e4);
     }
 
     /// Protects scoria cones: on stratocones or shields near their limit one rises by its own thickness, crater and all. MUTATION: the scoria cones joined with the others in the shields' room; red.

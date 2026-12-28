@@ -1,0 +1,19 @@
+(2088, 2382)
+62041 Natural map: pixels that differ 92.4 %, by over 30 steps 23.1 %; mean colour before [18. 47. 55.] after [26. 63. 69.]; one-colour pictures False
+62041 Natural close257: pixels that differ 100.0 %, by over 30 steps 84.2 %; mean colour before [59. 83. 87.] after [52. 92. 86.]; one-colour pictures False
+62041 Natural close499: pixels that differ 99.8 %, by over 30 steps 46.4 %; mean colour before [10. 39. 53.] after [22. 64. 77.]; one-colour pictures False
+62041 Satellite map: pixels that differ 39.8 %, by over 30 steps 6.0 %; mean colour before [ 6. 46. 74.] after [ 7. 50. 77.]; one-colour pictures False
+62041 Satellite close257: pixels that differ 83.1 %, by over 30 steps 22.1 %; mean colour before [ 40.  96. 120.] after [ 35.  96. 110.]; one-colour pictures False
+62041 Satellite close499: pixels that differ 93.8 %, by over 30 steps 24.0 %; mean colour before [ 1. 43. 78.] after [ 4. 58. 93.]; one-colour pictures False
+61259 Natural map: pixels that differ 27.4 %, by over 30 steps 0.6 %; mean colour before [108. 126.  89.] after [108. 126.  89.]; one-colour pictures False
+61259 Natural close689: pixels that differ 30.6 %, by over 30 steps 1.4 %; mean colour before [ 98. 127.  99.] after [ 98. 127.  99.]; one-colour pictures False
+61259 Natural close217: pixels that differ 23.7 %, by over 30 steps 0.1 %; mean colour before [144. 143.  97.] after [144. 143.  97.]; one-colour pictures False
+61259 Satellite map: pixels that differ 32.7 %, by over 30 steps 0.4 %; mean colour before [ 77. 107.  77.] after [ 77. 107.  77.]; one-colour pictures False
+61259 Satellite close689: pixels that differ 37.1 %, by over 30 steps 0.9 %; mean colour before [ 65. 102.  87.] after [ 65. 102.  87.]; one-colour pictures False
+61259 Satellite close217: pixels that differ 31.1 %, by over 30 steps 0.1 %; mean colour before [119. 131.  89.] after [118. 131.  89.]; one-colour pictures False
+63086 Natural map: pixels that differ 88.4 %, by over 30 steps 15.0 %; mean colour before [62. 83. 76.] after [66. 92. 85.]; one-colour pictures False
+63086 Natural close268: pixels that differ 96.0 %, by over 30 steps 17.1 %; mean colour before [54. 85. 72.] after [59. 96. 82.]; one-colour pictures False
+63086 Natural close183: pixels that differ 86.8 %, by over 30 steps 14.5 %; mean colour before [146. 161. 128.] after [145. 160. 125.]; one-colour pictures False
+63086 Satellite map: pixels that differ 32.4 %, by over 30 steps 0.6 %; mean colour before [44. 73. 80.] after [43. 73. 80.]; one-colour pictures False
+63086 Satellite close268: pixels that differ 63.3 %, by over 30 steps 3.3 %; mean colour before [30. 83. 82.] after [29. 83. 81.]; one-colour pictures False
+63086 Satellite close183: pixels that differ 82.5 %, by over 30 steps 15.6 %; mean colour before [ 98. 127. 101.] after [100. 131. 103.]; one-colour pictures False

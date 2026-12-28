@@ -10041,7 +10041,9 @@ impl WorldGen {
     ///   exposed it (see `GENERATION_PARAMETERS.md` — such a parameter is a
     ///   deliberate superset, not a parity claim),
     /// - `offered` (bool) — `false` for an internal switch no surface may
-    ///   offer (`params::NOT_OFFERED`, Ruling IB).
+    ///   offer (`params::NOT_OFFERED`, Ruling IB),
+    /// - `fix` (bool) — `true` for a switch that opening a save puts on
+    ///   (`params::R15_FIXES`). For the probes, which turn them off by it.
     ///
     /// `min`/`max`/`step` for every parameter the reference *does* expose are
     /// that control's real reachable range, converted through its own mapping
@@ -10064,6 +10066,7 @@ impl WorldGen {
                 "reference_control" => s.reference_control,
                 // Ruling IB: an internal switch has no user control (`params::NOT_OFFERED`).
                 "offered" => !params::NOT_OFFERED.contains(&s.key),
+                "fix" => params::R15_FIXES.contains(&s.key),
             };
             out.set(s.key, &d);
         }

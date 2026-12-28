@@ -292,7 +292,8 @@ mod tests {
 
     /// Protects the two halves where the volcanoes are joined and not added up (`crate::volcano_piles`): lifted off, the land is that of the old ones alone, to a millionth; laid down again on it, the land is what was
     /// stamped, craters that cut into an old cone and all. Over a planet's date line, on ground under what the world's top squeezes. And the marks and the rows are those of the sums.
-    /// MUTATIONS: `take_off` or `lay_down` cone by cone as without the rule; the older volcanoes left out of `joined`; the crater held up at the old flank in `lay_down`; red.
+    /// MUTATIONS: `take_off` or `lay_down` cone by cone as without the rule; the older volcanoes left out of `joined`; the crater held up at the old flank in `lay_down`; `is_old(years)` as
+    /// `is_old(0.0)` in `stamp_one_volcano`; red.
     #[test]
     #[allow(clippy::type_complexity)] // a row a cone, as in the test above
     fn joined_cones_come_off_and_go_on_whole() {
@@ -300,7 +301,7 @@ mod tests {
         let (s, room) = (map(true, joined), Room::of(joined));
         let plan = |(cx, cy, rad_cells, height_m, age, kind, crater): (f64, f64, f64, f64, f64, EdificeKind, Option<(f64, f64, f64)>)| PlannedVolcano { cx, cy, rad_cells, height_m, age, kind: Some(kind), crater, setting: VolcanicSetting::Arc, gully_cell_km: None, bare: false, aged: true };
         // The last young one is a scoria cone in the crater of an older one: its own crater cuts into that.
-        let old = [(85.0, 60.0, 28.0, 5000.0, 0.7, EdificeKind::Strato, None), (100.0, 55.0, 20.0, 4000.0, 0.9, EdificeKind::Shield, None), (3.0, 40.0, 24.0, 5000.0, 0.6, EdificeKind::Strato, None), (130.0, 30.0, 9.0, 800.0, 0.2, EdificeKind::Cinder, None)];
+        let old = [(85.0, 60.0, 28.0, 5000.0, 0.7, EdificeKind::Strato, None), (88.0, 58.0, 22.0, 4000.0, 0.65, EdificeKind::Strato, None), (100.0, 55.0, 20.0, 4000.0, 0.9, EdificeKind::Shield, None), (3.0, 40.0, 24.0, 5000.0, 0.6, EdificeKind::Strato, None), (130.0, 30.0, 9.0, 800.0, 0.2, EdificeKind::Cinder, None)];
         let young = [(80.0, 55.0, 24.5, 5400.0, 0.01, EdificeKind::Strato, Some((0.03, 0.07, crate::STRATO_CRATER_DEPTH))), (155.0, 47.5, 15.0, 2500.0, 0.05, EdificeKind::Strato, None), (131.0, 31.0, 8.0, 800.0, 0.03, EdificeKind::Cinder, None)];
         let ground = vec![0.2f32; GW * GH];
         let stamped = |cones: &[(f64, f64, f64, f64, f64, EdificeKind, Option<(f64, f64, f64)>)], room| {
@@ -320,6 +321,10 @@ mod tests {
         let off = |a: &[f32], b: &[f32]| a.iter().zip(b).map(|(a, b)| (a - b).abs()).fold(0.0, f32::max);
         assert!(off(&f, &without) < 1e-6, "{} left", off(&f, &without));
         assert!(whole.iter().zip(&without).filter(|(w, o)| **w < **o - 1e-3).count() > 3, "premise: a crater cuts into an older cone");
+        // All of them off, two old calderas in one another too: the bare ground, so the rows say what the stamp knew.
+        let mut bare = whole.clone();
+        take_off(&mut bare, &t.edifices, &(0..all.len()).collect::<Vec<_>>(), &s);
+        assert!(off(&bare, &ground) < 1e-6, "{} left of all of them", off(&bare, &ground));
         // A rough foot that dips under the ground stays off it: at most a cone's lumps.
         lay_down(&mut f, &t.edifices, &waiting, &s);
         assert!(off(&f, &whole) < 0.003, "{} off what was stamped", off(&f, &whole));

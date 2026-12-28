@@ -266,8 +266,8 @@ pub fn zones(e: &PlacedEdifice) -> Option<(f64, f64)> {
 /// The summit zone of an edifice, as a fraction of its radius: the region
 /// owner Ruling CO's flank-pit fill leaves alone (`edifice_pits::SUMMIT_T`)
 /// or the crater rim with a quarter's margin, whichever is wider. Read by
-/// owner Ruling CX item 5's crater-lake colour and by
-/// `edifice_pits::dry_active_craters` in a world without the height limit.
+/// `edifice_pits::dry_active_craters` in a world without the height limit, and by
+/// the domes, which stay clear of it (`volcano_kinds`).
 /// **It is not the crater** ([`crater_t`]): on a stratocone or a shield most
 /// of it is slope. `None` without a morphology. The margin is a judgement: a
 /// crater lake's shore sits on the inner wall, just outside the rim radius

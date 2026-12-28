@@ -1,0 +1,37 @@
+== off
+test a_window_coast_is_rough_at_every_scale ... seed 12345: coast dimension 1.101
+seed 4242: coast dimension 1.113
+seed 71077345: coast dimension 1.017
+seed 314159: coast dimension 1.119
+seed 61001: coast dimension 1.166
+seed 61002: coast dimension 1.102
+seed 61003: coast dimension 1.106
+seed 61004: coast dimension 1.146
+== live
+test a_window_coast_is_rough_at_every_scale ... seed 12345: coast dimension 1.096
+seed 4242: coast dimension 1.110
+seed 71077345: coast dimension 1.019
+seed 314159: coast dimension 1.129
+seed 61001: coast dimension 1.164
+seed 61002: coast dimension 1.101
+seed 61003: coast dimension 1.104
+seed 61004: coast dimension 1.136
+== all
+test a_window_coast_is_rough_at_every_scale ... seed 12345: coast dimension 1.054
+seed 4242: coast dimension 1.095
+seed 71077345: coast dimension 1.015
+seed 314159: coast dimension 1.132
+seed 61001: coast dimension 1.140
+seed 61002: coast dimension 1.078
+seed 61003: coast dimension 1.099
+seed 61004: coast dimension 1.104
+== the app's belts, the four off
+seed 12345: coast dimension 1.059
+seed 4242: coast dimension 1.098
+seed 61002: coast dimension 1.080
+seed 61003: coast dimension 1.116
+== the four on
+seed 12345: coast dimension 1.054
+seed 4242: coast dimension 1.095
+seed 61002: coast dimension 1.078
+seed 61003: coast dimension 1.099

@@ -1038,13 +1038,15 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +3: R1.5 SW-2, the note of the re-record.
     // +3: R1.5 C-7's switch-on, the note of its new pins (a test-only file).
     // +3: R1.5, the volcano and sea switch-on (2026-12-27): the note of its new pins.
-    ("fh_r2_baseline.rs", 1405),
+    // +2: R1.5, the crater mend (2026-12-28): the same.
+    ("fh_r2_baseline.rs", 1407),
     // +8: R1.5 LC-32 and OG-11 switched on, the notes of the planet rows.
     // + 2: FX-10d, the note on its re-recorded hashes.
     // +8: R1.5 SW-2, the notes of the re-record.
     // +7: the same.
     // +7: R1.5, the volcano and sea switch-on (2026-12-27): the notes of its new pins.
-    ("g1_baseline.rs", 1343),
+    // +4: R1.5, the crater mend (2026-12-28): the same.
+    ("g1_baseline.rs", 1347),
     ("gate_world.rs", 73),
     ("gen_watch.rs", 216),
     ("geojson_apply.rs", 893),
@@ -1260,7 +1262,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("vault_saf.rs", 167),
     // 1252 + 93: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): `style_lava`, most of it documentation.
     // 1345 + 41: R1.5: lava made clear in Night, Tanaka relief and the other ramps (the check of 2026-12-27), most of it documentation.
-    ("volcano_look.rs", 1386),
+    // 1386 + 9: R1.5, acid water in a crater only (2026-12-28): the reason, and its test.
+    ("volcano_look.rs", 1395),
     // Test-only: the screen's and the direct export's volcano table, private to `lib.rs` (the check of 2026-12-27).
     // +13: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): the test of who reads it.
     ("volcano_wire_tests.rs", 59),

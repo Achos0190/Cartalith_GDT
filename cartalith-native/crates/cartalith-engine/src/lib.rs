@@ -743,7 +743,7 @@ pub struct VolcanismParams {
     /// the other radii and every draw stay. **Groups too** (owner, 2026-12-27): volcanoes that overlap are joined and not added up, so together they stay under
     /// the highest of their kind over the land they stand on (`cartalith_terrain::volcano_piles`). Acts with `edifice_model` and `morphometry`; inert without them.
     /// It also holds [`Self::dry_active_craters`] to the crater (`edifice_pits::dry_active_craters`' `crater_only`): lower cones stand in lakes,
-    /// and that step made a terrace of a foot a lake lapped on.
+    /// and that step made a terrace of a foot a lake lapped on. And it has the step dry a crater whose floor the lower cone leaves under the sea.
     ///
     /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (Ruling LC items 67 and 71), saved ones included at their
     /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).

@@ -1,0 +1,30 @@
+== base
+test a_dial_moved_and_put_back_loses_nothing ... ok
+test a_regenerate_with_nothing_changed_gives_back_every_member ... ok
+test a_save_from_before_the_record_keeps_its_data ... ok
+test a_save_without_its_hydrology_keeps_its_data ... ok
+test auto_populate_keeps_the_edits_too ... ok
+test every_kind_is_in_the_edited_world ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+== shipped
+test a_dial_moved_and_put_back_loses_nothing ... ok
+test a_regenerate_with_nothing_changed_gives_back_every_member ... ok
+test a_save_from_before_the_record_keeps_its_data ... ok
+test a_save_without_its_hydrology_keeps_its_data ... ok
+test auto_populate_keeps_the_edits_too ... ok
+test every_kind_is_in_the_edited_world ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+== mended
+test a_dial_moved_and_put_back_loses_nothing ... ok
+test a_regenerate_with_nothing_changed_gives_back_every_member ... ok
+test a_save_from_before_the_record_keeps_its_data ... ok
+test a_save_without_its_hydrology_keeps_its_data ... ok
+test auto_populate_keeps_the_edits_too ... ok
+test every_kind_is_in_the_edited_world ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+

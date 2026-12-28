@@ -3003,7 +3003,7 @@ fn stamp_one_volcano(
             volcanic_field[i] = vv as f32;
         }
     }
-    edifice.zip(kind).map(|(profile, kind)| volcano_piles::Cone { kind, cx, cy, r, profile })
+    edifice.zip(kind).map(|(profile, kind)| volcano_piles::Cone { kind, cx, cy, r, profile, old: volcano_piles::is_old(years) })
 }
 
 /// Raises cell `i` by `add`, stored and then clipped as [`stamp_one_volcano`] says: at 0, and at 1 without `soft_top`.

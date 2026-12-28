@@ -250,7 +250,8 @@ pub(crate) fn flood_basalt_row(
 
 /// **S23d, dry active craters** (Ruling CX item 6): raises an active volcano's pooled crater to a dry floor. DERIVES.
 ///
-/// Reads `sea_level` and `volcanoes`; writes `field`, summit zones of active edifices only (with `volc.height_limit` their craters only).
+/// Reads `sea_level` and `volcanoes`; writes `field`, summit zones of active edifices only (with `volc.height_limit` their craters only, and those
+/// whose floor lies under the sea too).
 /// After every stage that can pool a crater again. Its flood knows the sea by the map's edge rows, and with OG-11c's rule by `open_sea` ([`largest_is_open`]).
 pub(crate) fn dry_active_craters(
     p: &WorldParams,
