@@ -1,0 +1,7 @@
+mutant of the move: const JP_SURFACE_GAIN_ANIMAL: f64 = 0.36;
+NOT LISTED  edited cartalith-civ/src/journey.rs::JP_SURFACE_GAIN_ANIMAL 1 difference b7cb4e47
+NOT GREEN
+    tests::calc_land_haste_bypasses_the_soft_modifiers_and_sleds_glide_on_snow
+    tests::jp_surface_gain_damped_for_animal_paced_above_one
+test result: FAILED. 1274 passed; 2 failed; 5 ignored; 0 measured; 0 filtered out; finished in 28.99s
+restored

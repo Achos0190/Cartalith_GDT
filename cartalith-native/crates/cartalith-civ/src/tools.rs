@@ -2127,7 +2127,7 @@ mod tests {
         // combined the way `civ_enhanced_travel_cost` combines them), not a
         // second derivation of their own formula (see
         // `civ_swamp_penalty_and_river_crossing_cost_match_the_reference_
-        // formula` in `lib.rs` for that).
+        // formula` in `src/tests.rs` for that).
         let expect = |i: usize, base: f64| -> f32 {
             (base * civ_swamp_penalty(wet.flow, flow_thresh, field[i] as f64, sea, i)
                 + civ_river_crossing_cost(wet.flow, flow_thresh, wet.river_order, i))

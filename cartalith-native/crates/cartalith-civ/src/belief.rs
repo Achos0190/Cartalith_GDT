@@ -38,7 +38,7 @@
 //! claim it was cited for is real and is quoted above — so the argument
 //! stands unchanged and only the kind of thing being cited is corrected.
 //! `civ_continents_names_a_landmass_in_its_plurality_factions_culture` in
-//! lib.rs is a second, in-crate witness to the same index dependency.
+//! `src/tests.rs` is a second, in-crate witness to the same index dependency.
 //!
 //! ## The discipline that governs every number below
 //!
@@ -218,7 +218,7 @@ pub const COMPAT_WEIGHTS: [Option<f64>; COMPAT_COMPONENTS] = [None, Some(1.0), N
 ///
 /// Returns `None` for an unknown key, matching
 /// [`crate::civ_culture_terrain_fit`]'s already-pinned behaviour
-/// (`culture_terrain_fit_gives_no_verdict_without_a_terrain_key` in lib.rs).
+/// (`culture_terrain_fit_gives_no_verdict_without_a_terrain_key` in `src/tests.rs`).
 pub fn culture_domain(culture_key: &str) -> Option<&'static str> {
     crate::CIV_CULTURE_TERRAIN_KEY
         .iter()
