@@ -3060,60 +3060,29 @@ mod tests {
         assert_ne!(s.lithology, "—");
     }
 
-    /// Protects: empty stress/resistance/flow rasters reading `None` rather than `0.0` or panicking, with
-    /// lithology and soil still computed.
-    ///
-    /// A world whose `stress_field`/`resistance_field`/`flow_discharge` are
-    /// genuinely absent (`Vec::new()`, the real shape on some `WorldState`
-    /// construction paths -- `elevation.rs`/`erode_op.rs`'s default states)
-    /// reads `None`, never `0.0`. The old code indexed `resistance_field[i]`
-    /// directly inside the lithology build, which would have panicked here
-    /// before this fixture existed; `lithology`/`soil` must still come out
-    /// real, since they are strictly per-cell and do not depend on any of
-    /// the three.
+    /// Protects: a stress, resistance or flow raster that is genuinely absent (`Vec::new()`,
+    /// the real shape on some `WorldState` construction paths -- `elevation.rs`/`erode_op.rs`'s
+    /// default states) reads `None`, never `0.0`, each on its own and all three together. The
+    /// lithology build once indexed the resistance raster directly and would have panicked
+    /// here; `lithology`, `soil` and the elevation are per cell and stay real.
     #[test]
-    fn short_substrate_fields_read_as_absent_not_zero() {
-        let mut o = owned(8, 8);
-        o.stress.clear();
-        o.resist.clear();
-        o.flow.clear();
-        let s = sample_cell(&view(&o, true), 4, 4).unwrap();
-        assert!(s.stress.is_none());
-        assert!(s.resistance.is_none());
-        assert!(s.drainage.is_none());
-        // Unrelated fields, including the ones lithology's one-element call
-        // reads a resistance value for internally, are unaffected.
-        assert_ne!(s.lithology, "—");
-        assert!(s.soil.is_some());
-        assert!(s.elevation > 0.0);
-    }
-
-    /// Protects: each of the stress, resistance and drainage absences being independent of the other two.
-    ///
-    /// Each of the three can be short independently -- this is not one flag
-    /// that clears all three together.
-    #[test]
-    fn each_short_substrate_field_is_independently_absent() {
-        let mut stress_only = owned(8, 8);
-        stress_only.stress.clear();
-        let s = sample_cell(&view(&stress_only, true), 4, 4).unwrap();
-        assert!(s.stress.is_none());
-        assert!(s.resistance.is_some());
-        assert!(s.drainage.is_some());
-
-        let mut resist_only = owned(8, 8);
-        resist_only.resist.clear();
-        let s = sample_cell(&view(&resist_only, true), 4, 4).unwrap();
-        assert!(s.stress.is_some());
-        assert!(s.resistance.is_none());
-        assert!(s.drainage.is_some());
-
-        let mut flow_only = owned(8, 8);
-        flow_only.flow.clear();
-        let s = sample_cell(&view(&flow_only, true), 4, 4).unwrap();
-        assert!(s.stress.is_some());
-        assert!(s.resistance.is_some());
-        assert!(s.drainage.is_none());
+    fn a_short_substrate_field_reads_as_absent_and_touches_no_other() {
+        for (stress, resistance, drainage) in
+            [(false, true, true), (true, false, true), (true, true, false), (false, false, false)]
+        {
+            let mut o = owned(8, 8);
+            for (there, field) in [(stress, &mut o.stress), (resistance, &mut o.resist), (drainage, &mut o.flow)] {
+                if !there {
+                    field.clear();
+                }
+            }
+            let s = sample_cell(&view(&o, true), 4, 4).unwrap();
+            let got = (s.stress.is_some(), s.resistance.is_some(), s.drainage.is_some());
+            assert_eq!(got, (stress, resistance, drainage));
+            assert_ne!(s.lithology, "—");
+            assert!(s.soil.is_some());
+            assert!(s.elevation > 0.0);
+        }
     }
 
     /// Protects: full-length stress, resistance and flow rasters never being spuriously reported absent.

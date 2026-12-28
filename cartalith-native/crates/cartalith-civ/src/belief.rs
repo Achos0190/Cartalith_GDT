@@ -218,7 +218,7 @@ pub const COMPAT_WEIGHTS: [Option<f64>; COMPAT_COMPONENTS] = [None, Some(1.0), N
 ///
 /// Returns `None` for an unknown key, matching
 /// [`crate::civ_culture_terrain_fit`]'s already-pinned behaviour
-/// (`culture_terrain_fit_unknown_key_returns_none` in lib.rs).
+/// (`culture_terrain_fit_gives_no_verdict_without_a_terrain_key` in lib.rs).
 pub fn culture_domain(culture_key: &str) -> Option<&'static str> {
     crate::CIV_CULTURE_TERRAIN_KEY
         .iter()

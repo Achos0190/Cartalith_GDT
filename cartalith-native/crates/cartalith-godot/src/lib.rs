@@ -4497,44 +4497,25 @@ mod civ_timeline_tests {
         );
     }
 
-    /// Protects: removing the active year moves the cursor to the earliest remaining year, not the
-    /// next one, as the reference does.
+    /// Protects: removing the active year moves the cursor to the earliest remaining year (not
+    /// the next one) and to year 0 when none is left, as the reference's `next?next.year:0`
+    /// does; removing a year that was never recorded changes neither timeline nor cursor.
     #[test]
-    fn remove_year_falls_back_to_the_earliest_remaining_year() {
-        let mut civ = empty_civ(vec![mk_settlement(1, 5, "Alpha")], vec![0, 0, 0]);
-        civ.civ_add_year(0);
-        civ.civ_add_year(100);
-        civ.civ_add_year(200);
-        assert_eq!(civ.year, 200);
-        civ.civ_remove_year(200); // removing the ACTIVE year
-        assert_eq!(
-            civ.year, 0,
-            "must fall back to the earliest remaining year, not the next one"
-        );
-        assert_eq!(civ.timeline.len(), 2);
-    }
-
-    /// Protects: removing the only recorded year leaves an empty timeline and a cursor at year 0
-    /// (the reference's `next?next.year:0`).
-    #[test]
-    fn remove_year_falls_back_to_zero_when_none_remain() {
-        let mut civ = empty_civ(vec![mk_settlement(1, 5, "Alpha")], vec![0, 0, 0]);
-        civ.civ_add_year(50);
-        civ.civ_remove_year(50);
-        assert_eq!(civ.year, 0, "reference: `next?next.year:0`");
-        assert!(civ.timeline.is_empty());
-    }
-
-    /// Protects: `civ_remove_year` on a year that was never recorded changes neither the timeline
-    /// nor the cursor.
-    #[test]
-    fn remove_year_on_an_unrecorded_year_is_a_no_op() {
-        let mut civ = empty_civ(vec![mk_settlement(1, 5, "Alpha")], vec![0, 0, 0]);
-        civ.civ_add_year(50);
-        let cursor_before = civ.year;
-        civ.civ_remove_year(9999);
-        assert_eq!(civ.year, cursor_before);
-        assert_eq!(civ.timeline.len(), 1);
+    fn removing_the_active_year_moves_the_cursor_to_the_earliest_left() {
+        // (recorded years, the last one active; the year removed; the cursor after; years left)
+        for (years, removed, cursor, left) in [
+            (&[0, 100, 200][..], 200, 0, 2),
+            (&[50], 50, 0, 0),
+            (&[50], 9999, 50, 1),
+        ] {
+            let mut civ = empty_civ(vec![mk_settlement(1, 5, "Alpha")], vec![0, 0, 0]);
+            for &y in years {
+                civ.civ_add_year(y);
+            }
+            assert_eq!(Some(&civ.year), years.last());
+            civ.civ_remove_year(removed);
+            assert_eq!((civ.year, civ.timeline.len()), (cursor, left), "{removed} out of {years:?}");
+        }
     }
 
     // ---- RELIGION_DIFFUSION_SCOPE.md milestone 1, boundary half ----

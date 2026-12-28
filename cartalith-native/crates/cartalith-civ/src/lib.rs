@@ -20896,73 +20896,44 @@ mod tests {
         assert!(out2.exports.is_empty() && out2.imports.is_empty());
     }
 
-    /// Protects: where the world mean is at or below 0.002 a key is exported only if
-    /// the faction's own mean is above 0.05, never on the ratio.
+    /// Protects: the trade verdict of one resource, a row per branch. Every row states both
+    /// lists in full, so a key that must not trade is checked too.
     #[test]
-    fn trade_balance_world_essentially_absent_exports_only_above_absolute_floor() {
-        // world=0.001 (<=0.002): mine=0.06>0.05 -> export; mine=0.03 -> nothing (not >0.05).
-        let mean = tb_map(&[("gems", 0.06), ("obsidian", 0.03)]);
-        let world = tb_map(&[("gems", 0.001), ("obsidian", 0.001)]);
-        let out = civ_resource_trade_balance(&mean, &world);
-        assert_eq!(out.exports, vec!["gems"]);
-        assert!(out.imports.is_empty());
-    }
-
-    /// Protects: an export needs both `mine/world > 1.35` and `mine > 0.02`; a ratio
-    /// that clears the first test cannot export when the absolute floor fails.
-    #[test]
-    fn trade_balance_export_needs_both_ratio_and_absolute_floor() {
-        // ratio = 0.015/0.01 = 1.5 > 1.35 (clears the ratio test), but
-        // mine=0.015 is NOT > 0.02 -- the absolute floor must still gate
-        // the export even once the ratio alone would qualify.
-        let mean = tb_map(&[("gold", 0.015)]);
-        let world = tb_map(&[("gold", 0.01)]);
-        let out = civ_resource_trade_balance(&mean, &world);
-        assert!(
-            out.exports.is_empty(),
-            "ratio clears threshold but absolute mine>0.02 floor must still gate the export"
-        );
-    }
-
-    /// Protects: the ordinary export case: a ratio of 2.0 and a mean above the floor
-    /// exports the key and imports nothing.
-    #[test]
-    fn trade_balance_real_export_case() {
-        // ratio = 0.20/0.10 = 2.0 > 1.35, mine=0.20 > 0.02 -> export.
-        let mean = tb_map(&[("copper", 0.20)]);
-        let world = tb_map(&[("copper", 0.10)]);
-        let out = civ_resource_trade_balance(&mean, &world);
-        assert_eq!(out.exports, vec!["copper"]);
-        assert!(out.imports.is_empty());
-    }
-
-    /// Protects: a scarce key is imported only if it is in the consumed set; a scarce
-    /// key outside it (gems) never appears as an import.
-    #[test]
-    fn trade_balance_import_only_for_consumed_resources() {
-        // ratio = 0.03/0.10 = 0.3 < 0.65 for both -- iron IS consumed, gems is NOT.
-        let mean = tb_map(&[("iron", 0.03), ("gems", 0.03)]);
-        let world = tb_map(&[("iron", 0.10), ("gems", 0.10)]);
-        let out = civ_resource_trade_balance(&mean, &world);
-        assert_eq!(
-            out.imports,
-            vec!["iron"],
-            "gems is scarce locally too, but it's not a CONSUMED resource so it can never be an import"
-        );
-        assert!(out.exports.is_empty());
-    }
-
-    /// Protects: a key whose faction mean is 0 reads as a ratio of 0 and, being
-    /// consumed, is imported (the reference's `|| 0` fallback).
-    #[test]
-    fn trade_balance_missing_key_treated_as_zero() {
-        // a key present in world_mean but absent from mean (or vice versa) reads as 0.0,
-        // matching the reference's `mean[k]||0` / `worldMean[k]||0` fallback.
-        let mean = tb_map(&[("salt", 0.0)]);
-        let world = tb_map(&[("salt", 0.10)]);
-        let out = civ_resource_trade_balance(&mean, &world);
-        // ratio = 0/0.10 = 0 < 0.65, salt IS consumed -> import
-        assert_eq!(out.imports, vec!["salt"]);
+    fn trade_balance_exports_a_surplus_and_imports_a_consumed_shortage() {
+        // (what the row protects, own means, world means, exports, imports)
+        type Pairs = &'static [(&'static str, f64)];
+        type Row = (&'static str, Pairs, Pairs, &'static [&'static str], &'static [&'static str]);
+        let rows: [Row; 6] = [
+            // World 0.001 is at or below 0.002, so only the absolute floor of 0.05 counts, never the ratio.
+            (
+                "absent worldwide",
+                &[("gems", 0.06), ("obsidian", 0.03)],
+                &[("gems", 0.001), ("obsidian", 0.001)],
+                &["gems"],
+                &[],
+            ),
+            // Ratio 1.5 clears 1.35, but 0.015 is not above the floor of 0.02.
+            ("ratio without the floor", &[("gold", 0.015)], &[("gold", 0.01)], &[], &[]),
+            // Ratio 2.0 and 0.20 above the floor.
+            ("a plain surplus", &[("copper", 0.20)], &[("copper", 0.10)], &["copper"], &[]),
+            // Ratio 0.3 is below 0.65 for both; iron is a consumed resource, gems is not.
+            (
+                "only a consumed key is imported",
+                &[("iron", 0.03), ("gems", 0.03)],
+                &[("iron", 0.10), ("gems", 0.10)],
+                &[],
+                &["iron"],
+            ),
+            // Ratio 0: a consumed key the faction has none of is imported.
+            ("none of its own", &[("salt", 0.0)], &[("salt", 0.10)], &[], &["salt"]),
+            // The reference's `mean[k]||0`: a key missing from the own means reads as 0.
+            ("missing from its own means", &[("gems", 0.10)], &[("gems", 0.10), ("salt", 0.10)], &[], &["salt"]),
+        ];
+        for (what, mean, world, exports, imports) in rows {
+            let out = civ_resource_trade_balance(&tb_map(mean), &tb_map(world));
+            assert_eq!(out.exports, exports, "{what}: exports");
+            assert_eq!(out.imports, imports, "{what}: imports");
+        }
     }
 
     /// Protects: `CIV_RESOURCE_KEYS` has the 15 reference keys, first `copper` and
@@ -21054,84 +21025,37 @@ mod tests {
         assert_eq!(mean["copper"], 0.0);
     }
 
-    /// Protects: `common` and `imperial` are not themed on any terrain, so they get
-    /// `None`, never an invented verdict.
+    /// Protects: the identity cultures (`common`, `imperial`) and an unknown key have no
+    /// favoured terrain, so the fit is `None`, never an invented verdict.
     #[test]
-    fn culture_terrain_fit_identity_cultures_get_no_verdict() {
-        let mix = std::collections::HashMap::new();
-        let world = std::collections::HashMap::new();
-        assert_eq!(civ_culture_terrain_fit("common", &mix, &world), None);
-        assert_eq!(civ_culture_terrain_fit("imperial", &mix, &world), None);
+    fn culture_terrain_fit_gives_no_verdict_without_a_terrain_key() {
+        let none = tb_map(&[]);
+        for key in ["common", "imperial", "nonexistent"] {
+            assert_eq!(civ_culture_terrain_fit(key, &none, &none), None, "{key}");
+        }
     }
 
-    /// Protects: an unknown culture key returns `None`.
+    /// Protects: the verdict follows the faction's terrain share over the world mean
+    /// (`match` from 1.15, `mismatch` to 0.85, `typical` between), and each culture reports
+    /// its own terrain key. With no world mean the reference's own branch gives ratio 2 (and
+    /// so a fabricated `match`) for any presence and ratio 1 for none; the port keeps both.
     #[test]
-    fn culture_terrain_fit_unknown_key_returns_none() {
-        let mix = std::collections::HashMap::new();
-        let world = std::collections::HashMap::new();
-        assert_eq!(civ_culture_terrain_fit("nonexistent", &mix, &world), None);
-    }
-
-    /// Protects: a culture whose terrain share is twice the world mean (ratio 2.0) is
-    /// a `match`, with the terrain key `hills` reported.
-    #[test]
-    fn culture_terrain_fit_match_when_well_above_world_mean() {
-        let mut mix = std::collections::HashMap::new();
-        mix.insert("hills", 0.6);
-        let mut world = std::collections::HashMap::new();
-        world.insert("hills", 0.3);
-        let fit = civ_culture_terrain_fit("highland", &mix, &world).unwrap();
-        assert_eq!(fit.key, "hills");
-        assert!((fit.ratio - 2.0).abs() < 1e-9);
-        assert_eq!(fit.verdict, "match");
-    }
-
-    /// Protects: a terrain share well below the world mean (0.05 against 0.3) is a
-    /// `mismatch`.
-    #[test]
-    fn culture_terrain_fit_mismatch_when_well_below_world_mean() {
-        let mut mix = std::collections::HashMap::new();
-        mix.insert("arid", 0.05);
-        let mut world = std::collections::HashMap::new();
-        world.insert("arid", 0.3);
-        let fit = civ_culture_terrain_fit("desert", &mix, &world).unwrap();
-        assert_eq!(fit.verdict, "mismatch");
-    }
-
-    /// Protects: a ratio of 1.0 falls inside the 0.85 to 1.15 band and is `typical`.
-    #[test]
-    fn culture_terrain_fit_typical_in_the_middle_band() {
-        let mut mix = std::collections::HashMap::new();
-        mix.insert("river", 0.3);
-        let mut world = std::collections::HashMap::new();
-        world.insert("river", 0.3);
-        let fit = civ_culture_terrain_fit("riverlands", &mix, &world).unwrap();
-        assert_eq!(fit.verdict, "typical"); // ratio == 1.0, inside [0.85, 1.15]
-    }
-
-    /// Protects: the reference's own branch: with no world mean but some presence the
-    /// ratio is 2 and the verdict `match`. The name calls that a fabricated match;
-    /// the port keeps it for parity.
-    #[test]
-    fn culture_terrain_fit_zero_world_mean_present_value_is_a_fabricated_match() {
-        // world essentially absent but the faction has some presence -> ratio=2 (reference's own branch).
-        let mut mix = std::collections::HashMap::new();
-        mix.insert("forest", 0.1);
-        let world = std::collections::HashMap::new(); // no "forest" key -> world_mean=0.0
-        let fit = civ_culture_terrain_fit("sylvan", &mix, &world).unwrap();
-        assert!((fit.ratio - 2.0).abs() < 1e-9);
-        assert_eq!(fit.verdict, "match");
-    }
-
-    /// Protects: with neither world mean nor faction presence the ratio is 1 and the
-    /// verdict `typical`, not `match`.
-    #[test]
-    fn culture_terrain_fit_zero_world_mean_zero_value_is_typical_not_match() {
-        let mix = std::collections::HashMap::new(); // no "coast" key -> value=0.0
-        let world = std::collections::HashMap::new(); // no "coast" key -> world_mean=0.0
-        let fit = civ_culture_terrain_fit("maritime", &mix, &world).unwrap();
-        assert!((fit.ratio - 1.0).abs() < 1e-9);
-        assert_eq!(fit.verdict, "typical");
+    fn culture_terrain_fit_judges_the_share_against_the_world_mean() {
+        // (culture, its terrain, own share, world mean, ratio, verdict); `None` = the key is absent.
+        let rows = [
+            ("highland", "hills", Some(0.6), Some(0.3), 2.0, "match"),
+            ("desert", "arid", Some(0.05), Some(0.3), 1.0 / 6.0, "mismatch"),
+            ("riverlands", "river", Some(0.3), Some(0.3), 1.0, "typical"),
+            ("sylvan", "forest", Some(0.1), None, 2.0, "match"),
+            ("maritime", "coast", None, None, 1.0, "typical"),
+        ];
+        for (culture, terrain, own, mean, ratio, verdict) in rows {
+            let map = |v: Option<f64>| v.map(|v| (terrain, v)).into_iter().collect();
+            let fit = civ_culture_terrain_fit(culture, &map(own), &map(mean)).unwrap();
+            assert_eq!(fit.key, terrain, "{culture}");
+            assert!((fit.ratio - ratio).abs() < 1e-9, "{culture}: ratio {}", fit.ratio);
+            assert_eq!(fit.verdict, verdict, "{culture}");
+        }
     }
 
     /// Protects: the catchment areas by settlement kind (6, 25, 150, 800 and 1400
@@ -21145,24 +21069,13 @@ mod tests {
         assert_eq!(civ_catchment_km2(SettlementKind::Capital), 1400.0);
     }
 
-    /// Protects: a tiny catchment on a very coarse grid rounds to 0 cells and is
-    /// floored to 1.
+    /// Protects: the catchment radius is `sqrt(km2 / pi)` in cells, rounded, and never below 1.
     #[test]
-    fn catchment_radius_cells_at_least_one() {
-        // A tiny catchment on a very coarse grid (cell_km=400) -> raw radius
-        // (~0.0035 cells) rounds to 0, floored to 1.
-        let r = civ_catchment_radius_cells(6.0, 800.0, 2);
-        assert_eq!(r, 1);
-    }
-
-    /// Protects: a real-scale case: a 1400 km2 capital catchment on 800 km over 512
-    /// cells (1.5625 km a cell) rounds to a radius of 14 cells.
-    #[test]
-    fn catchment_radius_cells_real_scale() {
-        // capital: 1400 km^2 catchment, 800km map / 512 cells = 1.5625 km/cell.
-        // radius_km = sqrt(1400/pi) = 21.1..., radius_cells = 21.1/1.5625 ~= 13.5 -> 14 (round).
-        let r = civ_catchment_radius_cells(1400.0, 800.0, 512);
-        assert_eq!(r, 14);
+    fn catchment_radius_cells_rounds_and_is_at_least_one() {
+        // A capital's 1400 km2 on 800 km over 512 cells (1.5625 km a cell): 21.1 km = 13.5 cells -> 14.
+        assert_eq!(civ_catchment_radius_cells(1400.0, 800.0, 512), 14);
+        // A hamlet's 6 km2 on 400 km cells: 0.0035 cells rounds to 0 and is floored to 1.
+        assert_eq!(civ_catchment_radius_cells(6.0, 800.0, 2), 1);
     }
 
     /// Protects: the resource context averages only cells inside the settlement's
@@ -21236,33 +21149,19 @@ mod tests {
         assert_eq!(got[one..], [5, 3, 6, 5], "thick sediment, thin sediment, uncut cap, cut cap");
     }
 
-    /// Protects: a cell on oceanic crust (crust value below 0) gets lithology 1,
-    /// basalt.
+    /// Protects: the order of the rock tests. Oceanic crust is basalt (1) before anything
+    /// else, and volcanism above 0.35 (2) is checked before hard basement.
     #[test]
-    fn build_lithology_oceanic_crust_is_basalt() {
-        let field = [0.2f32];
-        let age = [0.5f32];
-        let volc = [0.0f32];
-        let crust = [-1.0f32];
-        let resist = [0.1f32];
-        let rain = [0.5f32];
-        let out = build_lithology(&field, &age, &volc, &crust, &resist, &rain, 0.4);
-        assert_eq!(out[0], 1);
-    }
-
-    /// Protects: the volcanic test (volcanism above 0.35) is checked before the
-    /// hard-basement test, so a cell with both is lithology 2.
-    #[test]
-    fn build_lithology_volcanic_beats_hard_basement() {
-        // volc > 0.35 must win even when resist > 0.55 too (checked second in JS).
-        let field = [0.6f32];
-        let age = [0.9f32];
-        let volc = [0.9f32];
-        let crust = [1.0f32];
-        let resist = [0.9f32];
-        let rain = [0.5f32];
-        let out = build_lithology(&field, &age, &volc, &crust, &resist, &rain, 0.4);
-        assert_eq!(out[0], 2);
+    fn build_lithology_tests_crust_then_volcanism_then_basement() {
+        // (field, age, volcanism, crust, resistance, rock)
+        for (field, age, volc, crust, resist, rock) in [
+            (0.2f32, 0.5f32, 0.0f32, -1.0f32, 0.1f32, 1),
+            // Volcanic and hard basement at once: volcanic wins, as in the reference's order.
+            (0.6, 0.9, 0.9, 1.0, 0.9, 2),
+        ] {
+            let out = build_lithology(&[field], &[age], &[volc], &[crust], &[resist], &[0.5], 0.4);
+            assert_eq!(out, [rock], "volcanism {volc}, crust {crust}, resistance {resist}");
+        }
     }
 
     /// Protects: a low-lying cell splits by rainfall into the three sedimentary
@@ -21405,47 +21304,21 @@ mod tests {
         }
     }
 
-    /// Protects: a below-sea component touching the real left edge is ocean (class 1)
-    /// and land stays 0. Old and new rules agree here, so it does not separate
-    /// them.
+    /// Protects: Ruling Q: on a bounded map every below-sea component that touches the
+    /// boundary is ocean (1), whatever its size, and land stays 0. The 3-cell body alone
+    /// reads the same under the old size rule; the 1-cell body beside it was a lake (2)
+    /// before the ruling and is what separates the two rules.
     #[test]
-    fn build_water_bodies_boundary_touching_component_is_ocean() {
-        // 4x1: three connected below-sea cells touching x=0 (the real, non-
-        // wrapped left edge). Unchanged by Ruling Q: this component was
-        // already the largest AND boundary-touching, so old and new rules
-        // agree here -- this test alone cannot tell them apart (see the
-        // discriminating tests below for that).
-        let field = [0.1f32, 0.1, 0.1, 0.9];
-        let wb = build_water_bodies(&field, 4, 1, 0.4, false, None);
-        assert_eq!(wb.classification[0], 1);
-        assert_eq!(wb.classification[1], 1);
-        assert_eq!(wb.classification[2], 1);
-        assert_eq!(wb.classification[3], 0); // land, unaffected
-    }
-
-    /// Protects: Ruling Q: a small below-sea component that touches the boundary is
-    /// ocean, not lake (cell 4 moved from lake to ocean).
-    #[test]
-    fn build_water_bodies_small_boundary_touching_component_is_now_ocean_not_lake() {
-        // RE-BASELINED (Ruling Q). Was `..._smaller_below_sea_component_is_lake`:
-        // a 3-cell below-sea component touching x=0, a 1-cell land gap, a
-        // 1-cell below-sea component touching x=gw-1=4. Under the OLD
-        // size-primary rule cell 4 was classification[4] == 2 (lake, because
-        // it was the smaller component). Under the NEW topology-primary
-        // rule BOTH components touch the grid's real boundary (x=0 and
-        // x=gw-1 both count when `world` is false), so BOTH become ocean:
-        // classification[4] moves 2 -> 1. This is Ruling Q's failure mode 2
-        // fixed directly -- "a genuinely marine body ... that is not the
-        // largest component" no longer becomes a lake.
-        let field = [0.1f32, 0.1, 0.1, 0.9, 0.1];
-        let wb = build_water_bodies(&field, 5, 1, 0.4, false, None);
-        assert_eq!(wb.classification[0], 1);
-        assert_eq!(wb.classification[1], 1);
-        assert_eq!(wb.classification[2], 1);
-        assert_eq!(
-            wb.classification[4], 1,
-            "moved 2 -> 1: a small but boundary-touching component is ocean, not lake"
-        );
+    fn build_water_bodies_every_component_on_the_boundary_is_ocean() {
+        for (field, want) in [
+            // Touches x = 0 only.
+            (&[0.1f32, 0.1, 0.1, 0.9][..], &[1u8, 1, 1, 0][..]),
+            // A second body, one cell, on the far edge.
+            (&[0.1, 0.1, 0.1, 0.9, 0.1], &[1, 1, 1, 0, 1]),
+        ] {
+            let wb = build_water_bodies(field, field.len(), 1, 0.4, false, None);
+            assert_eq!(wb.classification, want, "{field:?}");
+        }
     }
 
     /// Protects: Ruling Q's first failure mode: a large interior basin is a lake even
@@ -21534,66 +21407,24 @@ mod tests {
     // x=0/x=gw-1, so it can't wrap-connect to anything either).
     // Row 2: all land.
 
-    /// Protects: Ruling T: on a wrapped world the largest component is ocean and a
-    /// smaller pole-touching one is a lake, as before Ruling Q.
+    /// Protects: Ruling T against Ruling Q on one shape. On a wrapped map the largest
+    /// component is ocean and the smaller one at the pole a lake, as before Ruling Q; on a
+    /// bounded map the cell at the edge is ocean and the larger interior body a lake.
     #[test]
-    fn build_water_bodies_wrapped_world_pole_touching_minority_component_is_lake_ruling_t() {
-        // world=true: Ruling T applies, so the pole-touching component does
-        // NOT automatically win ocean just for touching a pole -- the
-        // largest component does, exactly the reference's pre-Ruling-Q
-        // rule. If Ruling Q's uniform rule still applied here, the pole-
-        // touching 1-cell component would be OCEAN; it is not.
+    fn build_water_bodies_a_wrapped_map_goes_by_size_and_a_bounded_one_by_its_edge() {
         #[rustfmt::skip]
         let field = [
             0.1f32, 0.9, 0.9, 0.9, 0.9,
             0.9,    0.1, 0.1, 0.1, 0.9,
             0.9,    0.9, 0.9, 0.9, 0.9,
         ];
-        let wb = build_water_bodies(&field, 5, 3, 0.4, true, None);
-        assert_eq!(
-            wb.classification[0], 2,
-            "1-cell pole-touching component is the MINORITY component -> lake under \
-             Ruling T's size-primary rule, not ocean"
-        );
-        for i in [6usize, 7, 8] {
-            assert_eq!(
-                wb.classification[i], 1,
-                "3-cell interior component is the LARGEST -> ocean under Ruling T, \
-                 even though it touches no edge at all"
-            );
-        }
-    }
-
-    /// Protects: the control for Ruling T: the same shape on a bounded map still
-    /// follows Ruling Q (the boundary-touching cell is ocean, the larger interior
-    /// body a lake).
-    #[test]
-    fn build_water_bodies_bounded_control_same_shape_still_ruling_q() {
-        // Same shape, world=false: this is the control proving the branch
-        // did not also revert the bounded case. Under Ruling Q, y=0 is
-        // always a real boundary (wrapped or not), so the 1-cell component
-        // at x=0 touches it and is ocean regardless of size; the 3-cell
-        // interior component touches no boundary at all (x=1..3, and
-        // `!world` now also makes x=0/x=gw-1 real edges, which it still
-        // doesn't reach) and is lake despite being three times larger --
-        // unchanged from Ruling Q's own behaviour.
-        #[rustfmt::skip]
-        let field = [
-            0.1f32, 0.9, 0.9, 0.9, 0.9,
-            0.9,    0.1, 0.1, 0.1, 0.9,
-            0.9,    0.9, 0.9, 0.9, 0.9,
-        ];
-        let wb = build_water_bodies(&field, 5, 3, 0.4, false, None);
-        assert_eq!(
-            wb.classification[0], 1,
-            "pole/boundary-touching 1-cell component is ocean under Ruling Q, unchanged"
-        );
-        for i in [6usize, 7, 8] {
-            assert_eq!(
-                wb.classification[i], 2,
-                "boundary-untouched 3-cell interior component is lake under Ruling Q, \
-                 unchanged, despite being the larger component"
-            );
+        // (world, class of the 1-cell body at the pole, class of the 3-cell interior body)
+        for (world, pole, interior) in [(true, 2, 1), (false, 1, 2)] {
+            let wb = build_water_bodies(&field, 5, 3, 0.4, world, None);
+            assert_eq!(wb.classification[0], pole, "world {world}: the body at the pole");
+            for i in [6usize, 7, 8] {
+                assert_eq!(wb.classification[i], interior, "world {world}: interior cell {i}");
+            }
         }
     }
 
@@ -21649,23 +21480,18 @@ mod tests {
         assert_eq!(wb.classification[0], 0, "unforced cells are untouched");
     }
 
-    /// Protects: an all-zero force mask changes nothing.
+    /// Protects: forcing a lake is unconditional, as in the reference's `out[i]=2`: a masked
+    /// cell becomes a lake whether it was land or ocean, and an unmasked cell never changes.
     #[test]
-    fn apply_force_lake_is_a_no_op_on_an_empty_mask() {
-        let mut c = vec![0u8, 1, 2, 0];
-        apply_force_lake(&mut c, &[0, 0, 0, 0]);
-        assert_eq!(c, vec![0, 1, 2, 0]);
-    }
-
-    /// Protects: forcing a lake is unconditional, as in the reference's `out[i]=2`:
-    /// it overwrites an ocean cell as well as land.
-    #[test]
-    fn apply_force_lake_overrides_ocean_too() {
-        // The reference's `out[i]=2` is unconditional -- it overwrites an
-        // existing ocean(1) classification, not just land(0).
-        let mut c = vec![1u8, 1, 0];
-        apply_force_lake(&mut c, &[1, 0, 1]);
-        assert_eq!(c, vec![2, 1, 2]);
+    fn apply_force_lake_floods_exactly_the_masked_cells() {
+        for (before, mask, after) in [
+            ([0u8, 1, 2, 0], [0u8, 0, 0, 0], [0u8, 1, 2, 0]),
+            ([1, 1, 0, 0], [1, 0, 1, 0], [2, 1, 2, 0]),
+        ] {
+            let mut c = before;
+            apply_force_lake(&mut c, &mask);
+            assert_eq!(c, after, "mask {mask:?}");
+        }
     }
 
     /// A dome for the lake-floor fixtures: `0.5 + 0.01 * d`, `d` the cell's
@@ -21933,7 +21759,7 @@ mod tests {
         // `build_water_bodies_smaller_below_sea_component_is_lake` and
         // asserted one ocean body + one lake body. That fixture now
         // classifies BOTH components ocean (see
-        // `build_water_bodies_small_boundary_touching_component_is_now_ocean_not_lake`),
+        // `build_water_bodies_every_component_on_the_boundary_is_ocean`),
         // so `water_body_topology` -- which only re-derives facts from the
         // raster's own output -- now reports TWO physically disconnected
         // bodies that are both `kind == 1` / `ocean_connected`. This is the
@@ -22225,43 +22051,30 @@ mod tests {
         }
     }
 
-    /// Protects: the cold temperature bands of `classify_biome`: ice, tundra, and the
-    /// boreal split at moisture 0.20.
+    /// Protects: `classify_biome`'s table: the temperature band first (ice, tundra, boreal,
+    /// then the mild, warm and hot bands), and inside a band its own moisture thresholds.
     #[test]
-    fn classify_biome_temperature_bands() {
-        assert_eq!(classify_biome(-10.0, 0.5), BIOME_ICE);
-        assert_eq!(classify_biome(-3.0, 0.5), BIOME_TUNDRA);
-        assert_eq!(classify_biome(2.0, 0.1), BIOME_TUNDRA); // t<5, m<0.20
-        assert_eq!(classify_biome(2.0, 0.5), BIOME_BOREAL); // t<5, m>=0.20
-    }
-
-    /// Protects: the mid-temperature moisture thresholds: grass, conifer and
-    /// temperate rainforest.
-    #[test]
-    fn classify_biome_mid_temperature_moisture_thresholds() {
-        assert_eq!(classify_biome(8.0, 0.1), BIOME_GRASS);
-        assert_eq!(classify_biome(8.0, 0.4), BIOME_CONIFER);
-        assert_eq!(classify_biome(8.0, 0.9), BIOME_TEMP_RAIN);
-    }
-
-    /// Protects: the warm-temperature moisture thresholds: desert, shrub, temperate
-    /// forest and temperate rainforest.
-    #[test]
-    fn classify_biome_warm_temperature_moisture_thresholds() {
-        assert_eq!(classify_biome(15.0, 0.05), BIOME_DESERT);
-        assert_eq!(classify_biome(15.0, 0.2), BIOME_SHRUB);
-        assert_eq!(classify_biome(15.0, 0.4), BIOME_TEMP_FOREST);
-        assert_eq!(classify_biome(15.0, 0.9), BIOME_TEMP_RAIN);
-    }
-
-    /// Protects: the hot-temperature moisture thresholds: desert, savanna, tropical
-    /// dry and tropical wet.
-    #[test]
-    fn classify_biome_hot_temperature_moisture_thresholds() {
-        assert_eq!(classify_biome(25.0, 0.05), BIOME_DESERT);
-        assert_eq!(classify_biome(25.0, 0.2), BIOME_SAVANNA);
-        assert_eq!(classify_biome(25.0, 0.4), BIOME_TROP_DRY);
-        assert_eq!(classify_biome(25.0, 0.9), BIOME_TROP_WET);
+    fn classify_biome_reads_the_temperature_band_then_its_moisture_thresholds() {
+        for (t, m, biome) in [
+            (-10.0, 0.5, BIOME_ICE),
+            (-3.0, 0.5, BIOME_TUNDRA),
+            // Below 5 degrees: split at moisture 0.20.
+            (2.0, 0.1, BIOME_TUNDRA),
+            (2.0, 0.5, BIOME_BOREAL),
+            (8.0, 0.1, BIOME_GRASS),
+            (8.0, 0.4, BIOME_CONIFER),
+            (8.0, 0.9, BIOME_TEMP_RAIN),
+            (15.0, 0.05, BIOME_DESERT),
+            (15.0, 0.2, BIOME_SHRUB),
+            (15.0, 0.4, BIOME_TEMP_FOREST),
+            (15.0, 0.9, BIOME_TEMP_RAIN),
+            (25.0, 0.05, BIOME_DESERT),
+            (25.0, 0.2, BIOME_SAVANNA),
+            (25.0, 0.4, BIOME_TROP_DRY),
+            (25.0, 0.9, BIOME_TROP_WET),
+        ] {
+            assert_eq!(classify_biome(t, m), biome, "{t} degrees, moisture {m}");
+        }
     }
 
     /// Protects: water bodies override climate in the biome raster: an ocean cell is
@@ -22964,62 +22777,31 @@ Isle {name},1
         assert!(civ_continents(&lq, 8, 8, 1, None).is_empty());
     }
 
-    /// Protects: land labelling is 4-connected: two cells touching only at a corner
-    /// are separate components, unlike the 8-connected fill in
-    /// `build_landmass_quality`.
+    /// Protects: land labelling is 4-connected: cells sharing a side are one component, two
+    /// touching only at a corner are two, unlike the 8-connected fill in
+    /// `build_landmass_quality` (which is why that fill is not reused here).
     #[test]
-    fn label_land_components_separates_diagonal_only_touching_islands() {
-        // 3x3 grid, sea=0.5: two land cells touching only at a corner (diagonal)
-        // must NOT merge under 4-connectivity, unlike build_landmass_quality's
-        // 8-connected fill -- this is the whole reason milestone 8 doesn't reuse
-        // that function's flood fill.
-        //   L . .
-        //   . L .
-        //   . . .
-        let field = vec![0.9f32, 0.1, 0.1, 0.1, 0.9, 0.1, 0.1, 0.1, 0.1];
-        let comp = label_land_components(&field, 3, 3, 0.5, false);
-        assert_eq!(comp[0], 0);
-        assert_eq!(
-            comp[4], 1,
-            "diagonal-only neighbour must be a separate 4-connected component"
-        );
+    fn label_land_components_joins_sides_and_never_corners() {
+        // 3x3 at sea 0.5, land 0.9: (field, the second land cell, its component).
+        for (field, second, comp) in [
+            ([0.9f32, 0.9, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1], 1, 0),
+            ([0.9, 0.1, 0.1, 0.1, 0.9, 0.1, 0.1, 0.1, 0.1], 4, 1),
+        ] {
+            let got = label_land_components(&field, 3, 3, 0.5, false);
+            assert_eq!((got[0], got[second]), (0, comp), "land at 0 and {second}");
+        }
     }
 
-    /// Protects: orthogonally adjacent land cells share one component label.
+    /// Protects: a site on dry land is returned unchanged (no ring search starts), and one on
+    /// a wet cell moves to the nearest dry cell of the outward ring search.
     #[test]
-    fn label_land_components_merges_orthogonal_neighbours_into_one() {
-        let field = vec![0.9f32, 0.9, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1];
-        let comp = label_land_components(&field, 3, 3, 0.5, false);
-        assert_eq!(
-            comp[0], comp[1],
-            "orthogonally-adjacent land cells share one component"
-        );
-    }
-
-    /// Protects: a candidate already on dry land is returned unchanged (no spiral
-    /// search is started).
-    #[test]
-    fn civ_snap_land_returns_self_when_already_dry() {
-        let field = vec![0.9f32; 9];
-        let wb = vec![0u8; 9];
-        let lake_fill = vec![0f32; 9];
-        assert_eq!(
-            civ_snap_land(1, 1, 6, &field, &wb, &lake_fill, 3, 3, 0.5),
-            Some((1, 1))
-        );
-    }
-
-    /// Protects: a candidate on a wet cell is moved to the nearest dry cell found by
-    /// the outward ring search.
-    #[test]
-    fn civ_snap_land_spirals_outward_to_nearest_dry_ring() {
-        // Center cell (1,1) is wet; the only dry cell is (2,1), one ring out.
-        let mut field = vec![0.1f32; 9];
-        field[2 * 3 + 1] = 0.9; // (x=1,y=2)
-        let wb = vec![0u8; 9];
-        let lake_fill = vec![0f32; 9];
-        let snapped = civ_snap_land(1, 1, 6, &field, &wb, &lake_fill, 3, 3, 0.5);
-        assert_eq!(snapped, Some((1, 2)));
+    fn civ_snap_land_keeps_a_dry_site_and_moves_a_wet_one_to_the_nearest_dry_ring() {
+        let mut wet = vec![0.1f32; 9];
+        wet[2 * 3 + 1] = 0.9; // the only dry cell, one ring out from the centre
+        for (field, want) in [(vec![0.9f32; 9], (1, 1)), (wet, (1, 2))] {
+            let got = civ_snap_land(1, 1, 6, &field, &[0u8; 9], &[0f32; 9], 3, 3, 0.5);
+            assert_eq!(got, Some(want), "{field:?}");
+        }
     }
 
     /// Protects: [`place_settlements`] is kept as the pre-snap reference and has no
@@ -23107,155 +22889,45 @@ Isle {name},1
         (field, wb)
     }
 
-    /// Protects: reference case A: a plain candidate snaps to the ocean edge cell the
-    /// reference's own scan order picks, (1, 4).
+    /// Protects: reference case A's three queries, checked against the extracted JS. The
+    /// scan (rows then columns, ties inside 0.5 cells kept by the first found) is
+    /// load-bearing: from (8,4) it lands on (1,2), distance 7.28, not on the nearer (1,4),
+    /// because the row scan walks (1,2) and (1,3) into the tie window before it reaches row 4
+    /// and nothing displaces them without a suitability. A site already on the water returns
+    /// `None`, so a repeat call cannot walk it along the shore.
     #[test]
-    fn civ_snap_to_water_edge_matches_reference_plain_ocean_snap() {
-        // Reference case A: candidate (4,4), no suit field. The real
-        // reference's own scan-order tie-breaking (row-then-column,
-        // ties within 0.5 cells resolved by whichever was found first,
-        // not strict nearest) picks (1,4) here -- verified directly
-        // against the extracted JS, not derived from the Rust formula.
+    fn civ_snap_to_water_edge_picks_the_references_edge_cell_without_a_suitability() {
         let (field, wb) = water_snap_fixture_field_wb();
         let lake_fill = vec![0f32; 81];
-        let got = civ_snap_to_water_edge(
-            4, 4, &field, &wb, &lake_fill, None, None, 0.0, 9, 9, 0.4, None, 12.0, 1.0, 0.80,
-        );
-        assert_eq!(got, Some((1, 4)));
+        for (x, want) in [(4, Some((1, 4))), (1, None), (8, Some((1, 2)))] {
+            let got = civ_snap_to_water_edge(
+                x, 4, &field, &wb, &lake_fill, None, None, 0.0, 9, 9, 0.4, None, 12.0, 1.0, 0.80,
+            );
+            assert_eq!(got, want, "from ({x}, 4)");
+        }
     }
 
-    /// Protects: a settlement already touching the water returns `None`, so a repeat
-    /// call cannot walk it along the shore.
+    /// Protects: the snap is a bounded trade. The edge cell (1,4) must score at least the
+    /// tolerance fraction of the site's own 1.0, else the site stays (`None`); the sea-near
+    /// branch's wider distance and looser tolerance do not make it unconditional.
     #[test]
-    fn civ_snap_to_water_edge_is_idempotent_already_on_edge() {
-        // Reference case A, second query: (1,4) already touches the ocean
-        // column -- must return None (a settlement already on the water
-        // must not be walked further along the shore on a repeat call).
+    fn civ_snap_to_water_edge_moves_only_within_the_suitability_tolerance() {
         let (field, wb) = water_snap_fixture_field_wb();
         let lake_fill = vec![0f32; 81];
-        let got = civ_snap_to_water_edge(
-            1, 4, &field, &wb, &lake_fill, None, None, 0.0, 9, 9, 0.4, None, 12.0, 1.0, 0.80,
-        );
-        assert_eq!(got, None);
-    }
-
-    /// Protects: the row-then-column scan order is load-bearing: from the far side
-    /// the reference lands on (1, 2), not the nearer (1, 4), and the port
-    /// reproduces it.
-    #[test]
-    fn civ_snap_to_water_edge_matches_reference_far_side_scan_order() {
-        // Reference case A, third query: (8,4) -- the real reference
-        // returns (1,2), not the naively-nearest (1,4) (d=7.0 vs d=7.28),
-        // because (1,3)..(1,2) land inside the tie-break's 0.5-cell
-        // window as the row scan (y ascending) walks past them before it
-        // ever reaches row 4, and with no suit field to discriminate
-        // (sv=0 for every candidate) the first cell inside that window
-        // wins and is never displaced. A faithful port must reproduce
-        // this exactly, which is why the loop order (dy outer, dx inner,
-        // both ascending) is load-bearing, not incidental.
-        let (field, wb) = water_snap_fixture_field_wb();
-        let lake_fill = vec![0f32; 81];
-        let got = civ_snap_to_water_edge(
-            8, 4, &field, &wb, &lake_fill, None, None, 0.0, 9, 9, 0.4, None, 12.0, 1.0, 0.80,
-        );
-        assert_eq!(got, Some((1, 2)));
-    }
-
-    /// Protects: reference case B: an edge cell scoring below the tolerance fraction
-    /// of the candidate's own suitability is refused (`None`).
-    #[test]
-    fn civ_snap_to_water_edge_rejects_a_materially_worse_site() {
-        // Reference case B: the water-edge cell (1,4) scores 0.1 against
-        // the candidate's own 1.0 -- below the default 0.80 tolerance, so
-        // the reference (and this port) refuse the move and return None.
-        let (field, wb) = water_snap_fixture_field_wb();
-        let lake_fill = vec![0f32; 81];
-        let mut suit = vec![0.5f32; 81];
-        suit[4 * 9 + 4] = 1.0;
-        suit[4 * 9 + 1] = 0.1;
-        let got = civ_snap_to_water_edge(
-            4,
-            4,
-            &field,
-            &wb,
-            &lake_fill,
-            None,
-            None,
-            0.0,
-            9,
-            9,
-            0.4,
-            Some(&suit),
-            12.0,
-            1.0,
-            0.80,
-        );
-        assert_eq!(got, None);
-    }
-
-    /// Protects: reference case F: an edge cell scoring at least the tolerance
-    /// fraction of the candidate's suitability is accepted.
-    #[test]
-    fn civ_snap_to_water_edge_accepts_a_site_within_tolerance() {
-        // Reference case F: same setup as the rejection case but the
-        // water-edge cell now scores 0.9 (>= 1.0*0.80) -- accepted.
-        let (field, wb) = water_snap_fixture_field_wb();
-        let lake_fill = vec![0f32; 81];
-        let mut suit = vec![0.5f32; 81];
-        suit[4 * 9 + 4] = 1.0;
-        suit[4 * 9 + 1] = 0.9;
-        let got = civ_snap_to_water_edge(
-            4,
-            4,
-            &field,
-            &wb,
-            &lake_fill,
-            None,
-            None,
-            0.0,
-            9,
-            9,
-            0.4,
-            Some(&suit),
-            12.0,
-            1.0,
-            0.80,
-        );
-        assert_eq!(got, Some((1, 4)));
-    }
-
-    /// Protects: reference case E: the sea-near branch's wider distance budget and
-    /// looser tolerance do not make the snap unconditional; a site that is still
-    /// too poor is rejected.
-    #[test]
-    fn civ_snap_to_water_edge_sea_near_widened_tolerance_still_rejects() {
-        // Reference case E: the seaNear branch widens maxKm to 30 and
-        // loosens tolerance to SETTLE_COAST_SWAP_TOLERANCE (0.60), but
-        // 0.5 < 1.0*0.60 still fails -- a wider budget is not an
-        // unconditional snap, it is still a bounded trade.
-        let (field, wb) = water_snap_fixture_field_wb();
-        let lake_fill = vec![0f32; 81];
-        let mut suit = vec![0.5f32; 81];
-        suit[4 * 9 + 4] = 1.0;
-        suit[4 * 9 + 1] = 0.5;
-        let got = civ_snap_to_water_edge(
-            4,
-            4,
-            &field,
-            &wb,
-            &lake_fill,
-            None,
-            None,
-            0.0,
-            9,
-            9,
-            0.4,
-            Some(&suit),
-            30.0,
-            1.0,
-            SETTLE_COAST_SWAP_TOLERANCE,
-        );
-        assert_eq!(got, None);
+        // (reference case, the edge cell's score, distance budget in km, tolerance, result)
+        for (case, edge, max_km, tolerance, want) in [
+            ("B", 0.1f32, 12.0, 0.80, None),
+            ("F", 0.9, 12.0, 0.80, Some((1, 4))),
+            ("E", 0.5, 30.0, SETTLE_COAST_SWAP_TOLERANCE, None), // 0.5 < 0.60
+        ] {
+            let mut suit = vec![0.5f32; 81];
+            suit[4 * 9 + 4] = 1.0;
+            suit[4 * 9 + 1] = edge;
+            let got = civ_snap_to_water_edge(
+                4, 4, &field, &wb, &lake_fill, None, None, 0.0, 9, 9, 0.4, Some(&suit), max_km, 1.0, tolerance,
+            );
+            assert_eq!(got, want, "reference case {case}");
+        }
     }
 
     /// Protects: reference case C: with no ocean, a high-flow river column counts as
@@ -24616,73 +24288,20 @@ Isle {name},1
         assert_eq!(suppression_radius_cells(10.0, 800, 800.0), 10.0);
     }
 
-    /// Protects: a candidate on a road is always accepted (probability 1), however
-    /// poor its suitability, because the acceptance is the maximum of the road and
-    /// suitability terms.
+    /// Protects: the acceptance is the larger of the road term and the suitability term. On a
+    /// road the worst site is certain, at the suitability ceiling so is one with no road near,
+    /// with both at the bottom it is nil, and for a middling site a nearer road never lowers
+    /// it (the reference's "can only ever RAISE a candidate's odds").
     #[test]
-    fn village_accept_prob_at_the_road_is_always_one() {
-        // roadDist=0 -> roadProb=exp(0)=1 -> max(1, anything) = 1, regardless of how bad the site is.
-        let p = civ_village_accept_prob(
-            0.0,
-            VILLAGE_SUIT_THRESH,
-            10.0,
-            VILLAGE_SUIT_THRESH,
-            SETTLE_SEED_THRESH,
-        );
-        assert!((p - 1.0).abs() < 1e-12);
-    }
-
-    /// Protects: a candidate at the suitability ceiling is always accepted even with
-    /// no road anywhere near.
-    #[test]
-    fn village_accept_prob_at_the_suit_ceiling_is_always_one_even_far_from_any_road() {
-        // suitScore == suitHi -> suitProb=1 -> max(anything, 1) = 1, even with roadDist effectively infinite.
-        let p = civ_village_accept_prob(
-            1e6,
-            SETTLE_SEED_THRESH,
-            10.0,
-            VILLAGE_SUIT_THRESH,
-            SETTLE_SEED_THRESH,
-        );
-        assert!((p - 1.0).abs() < 1e-12);
-    }
-
-    /// Protects: when both signals bottom out (suitability at the floor, road very
-    /// far) the acceptance probability is effectively zero.
-    #[test]
-    fn village_accept_prob_at_the_suit_floor_and_far_from_road_is_near_zero() {
-        // Both signals bottom out: suitScore == suitLo -> suitProb=0; roadDist huge -> roadProb~0.
-        let p = civ_village_accept_prob(
-            1e6,
-            VILLAGE_SUIT_THRESH,
-            10.0,
-            VILLAGE_SUIT_THRESH,
-            SETTLE_SEED_THRESH,
-        );
-        assert!(p < 1e-6, "expected near-zero accept probability, got {p}");
-    }
-
-    /// Protects: moving a candidate closer to a road never lowers its acceptance
-    /// probability (the maximum semantics the reference states).
-    #[test]
-    fn village_accept_prob_road_proximity_only_ever_raises_never_lowers() {
-        // Fix a mediocre suitability (so suitProb is some middle value), then confirm moving closer to
-        // a road never DECREASES the accept probability -- max() semantics, per the reference's own
-        // comment ("road proximity can only ever RAISE a candidate's odds, never lower it").
-        let suit_mid = (VILLAGE_SUIT_THRESH + SETTLE_SEED_THRESH) / 2.0;
-        let far = civ_village_accept_prob(
-            100.0,
-            suit_mid,
-            10.0,
-            VILLAGE_SUIT_THRESH,
-            SETTLE_SEED_THRESH,
-        );
-        let near =
-            civ_village_accept_prob(1.0, suit_mid, 10.0, VILLAGE_SUIT_THRESH, SETTLE_SEED_THRESH);
-        assert!(
-            near >= far,
-            "closer to a road ({near}) should never score below farther away ({far})"
-        );
+    fn village_accept_prob_is_the_better_of_its_road_and_its_site() {
+        let (lo, hi) = (VILLAGE_SUIT_THRESH, SETTLE_SEED_THRESH);
+        let p = |road_dist, suit| civ_village_accept_prob(road_dist, suit, 10.0, lo, hi);
+        // (distance to a road, suitability, probability, tolerance)
+        for (road, suit, want, tol) in [(0.0, lo, 1.0, 1e-12), (1e6, hi, 1.0, 1e-12), (1e6, lo, 0.0, 1e-6)] {
+            assert!((p(road, suit) - want).abs() < tol, "road {road}, suitability {suit}: {}", p(road, suit));
+        }
+        let mid = (lo + hi) / 2.0;
+        assert!(p(1.0, mid) >= p(100.0, mid), "near {} below far {}", p(1.0, mid), p(100.0, mid));
     }
 
     /// Protects: an index built from no roads answers infinity for any query rather
@@ -24901,142 +24520,75 @@ Isle {name},1
         assert!(jp_can_use_wheels("Mountain Pass")); // NOT wheel-blocked, distinct from "Mountain Trails"
     }
 
-    /// Protects: the season advances every 91 days through Spring, Summer, Autumn,
-    /// Winter and wraps at both ends of the order.
+    /// Protects: the season advances every 91 days through Spring, Summer, Autumn, Winter and
+    /// wraps; a negative offset counts as 0, so it never runs backwards; a start season the
+    /// calendar does not know (a wet or dry label) is returned as given.
     #[test]
-    fn jp_season_at_walks_the_calendar_forward() {
-        assert_eq!(jp_season_at("Spring", 0.0), "Spring");
-        assert_eq!(jp_season_at("Spring", 91.0), "Summer");
-        assert_eq!(jp_season_at("Spring", 182.0), "Autumn");
-        assert_eq!(jp_season_at("Spring", 364.0), "Spring"); // wraps after 4 seasons
-        assert_eq!(jp_season_at("Winter", 91.0), "Spring"); // wraps from the end of the order
+    fn jp_season_at_walks_the_calendar_forward_only() {
+        for (start, days, want) in [
+            ("Spring", 0.0, "Spring"),
+            ("Spring", 91.0, "Summer"),
+            ("Spring", 182.0, "Autumn"),
+            ("Spring", 364.0, "Spring"),
+            ("Winter", 91.0, "Spring"),
+            ("Summer", -50.0, "Summer"),
+            ("Wet", 100.0, "Wet"),
+        ] {
+            assert_eq!(jp_season_at(start, days), want, "{start} + {days} days");
+        }
     }
 
-    /// Protects: an unrecognised start season (for example a wet/dry label) is
-    /// returned as given, not mapped into the four-season calendar.
+    /// Protects: the rest days of a trip, a row per branch: none without travel days (and it
+    /// says so), a named cadence over the automatic one, none when pressing on, none on an
+    /// automatic trip under six days, and every 5 days tightening to every 4 only for
+    /// animal-paced travel over 20 days.
     #[test]
-    fn jp_season_at_unknown_start_passes_through() {
-        assert_eq!(jp_season_at("Wet", 100.0), "Wet");
+    fn jp_rest_days_follow_the_cadence_and_the_length_of_the_trip() {
+        // (travel days, cadence, animal-paced, rest days, every, basis)
+        for (days, cadence, animal, rest, every, basis) in [
+            (0.0, None, false, 0, 0, "no travel days"),
+            (21.0, Some("Standard — 1 in 5"), false, 4, 5, "Standard — 1 in 5"),
+            (30.0, Some("None — press on"), false, 0, 0, "None — press on"),
+            (5.0, None, false, 0, 0, "under 6 days — no rest day scheduled"),
+            (25.0, None, false, 5, 5, "auto — 1 rest day per 5 travel days"),
+            (25.0, None, true, 6, 4, "auto — 1 rest day per 4 travel days"),
+        ] {
+            let want = RestDays { rest_days: rest, every, basis: basis.to_string() };
+            assert_eq!(jp_rest_days(days, cadence, animal), want, "{days} days, {cadence:?}");
+        }
     }
 
-    /// Protects: a negative day offset is clamped to 0, so the season never runs
-    /// backwards.
+    /// Protects: a mountain pass in a mountain biome is closed by snow in winter while
+    /// seasonal closure is on, and taking away any one of the four conditions opens it.
     #[test]
-    fn jp_season_at_negative_offset_clamped_to_zero() {
-        assert_eq!(jp_season_at("Summer", -50.0), "Summer");
+    fn jp_seasonal_closure_needs_winter_the_switch_a_pass_and_a_mountain_biome() {
+        let closed = jp_seasonal_closure("Mountain Pass", "Mountain Highland", "Winter", true);
+        assert!(closed.is_some_and(|m| m.contains("closed by snow")));
+        for (terrain, biome, season, on) in [
+            ("Mountain Pass", "Mountain Highland", "Summer", true),
+            ("Mountain Pass", "Mountain Highland", "Winter", false),
+            ("Mountain Pass", "Temperate Forest", "Winter", true),
+            ("Plains", "Mountain Highland", "Winter", true),
+        ] {
+            let got = jp_seasonal_closure(terrain, biome, season, on);
+            assert_eq!(got, None, "{terrain}, {biome}, {season}, switch {on}");
+        }
     }
 
-    /// Protects: a trip of no travel days has no rest days and says so in its basis
-    /// text.
+    /// Protects: open sea is closed to shipping in winter while seasonal closure is on;
+    /// outside winter, with the switch off, or in coastal waters (the historical cabotage
+    /// distinction) it stays open.
     #[test]
-    fn jp_rest_days_none_under_zero_travel_days() {
-        let r = jp_rest_days(0.0, None, false);
-        assert_eq!(r.rest_days, 0);
-        assert_eq!(r.basis, "no travel days");
-    }
-
-    /// Protects: an explicit rest cadence (one in five) overrides the automatic rule:
-    /// floor(21 / 5) = 4 rest days.
-    #[test]
-    fn jp_rest_days_fixed_cadence_overrides_auto() {
-        let r = jp_rest_days(21.0, Some("Standard — 1 in 5"), false);
-        assert_eq!(r.rest_days, 4); // floor(21/5)
-        assert_eq!(r.every, 5);
-    }
-
-    /// Protects: the "press on" cadence schedules no rest days and has an interval of
-    /// 0.
-    #[test]
-    fn jp_rest_days_press_on_cadence_is_zero() {
-        let r = jp_rest_days(30.0, Some("None — press on"), false);
-        assert_eq!(r.rest_days, 0);
-        assert_eq!(r.every, 0);
-    }
-
-    /// Protects: the automatic rule schedules no rest day on a trip shorter than six
-    /// days.
-    #[test]
-    fn jp_rest_days_auto_under_minimum_trip_length_is_zero() {
-        let r = jp_rest_days(5.0, None, false);
-        assert_eq!(r.rest_days, 0);
-        assert_eq!(r.basis, "under 6 days — no rest day scheduled");
-    }
-
-    /// Protects: the automatic cadence tightens from every 5 to every 4 days only for
-    /// animal-paced travel on a trip over 20 days.
-    #[test]
-    fn jp_rest_days_auto_long_haul_tightens_for_animal_paced() {
-        let foot = jp_rest_days(25.0, None, false);
-        assert_eq!(foot.every, 5); // travel_days>20 but not animal-paced -> stays 5
-        let animal = jp_rest_days(25.0, None, true);
-        assert_eq!(animal.every, 4); // animal-paced AND >20 days -> tightens to 4
-    }
-
-    /// Protects: a mountain pass in a mountain biome is reported closed by snow in
-    /// winter when seasonal closure is on.
-    #[test]
-    fn jp_seasonal_closure_mountain_pass_closed_in_winter() {
-        let msg = jp_seasonal_closure("Mountain Pass", "Mountain Highland", "Winter", true);
-        assert!(msg.is_some());
-        assert!(msg.unwrap().contains("closed by snow"));
-    }
-
-    /// Protects: the same pass is open outside winter.
-    #[test]
-    fn jp_seasonal_closure_open_outside_winter() {
-        assert_eq!(
-            jp_seasonal_closure("Mountain Pass", "Mountain Highland", "Summer", true),
-            None
-        );
-    }
-
-    /// Protects: with seasonal closure switched off the pass is never closed.
-    #[test]
-    fn jp_seasonal_closure_disabled_flag_always_open() {
-        assert_eq!(
-            jp_seasonal_closure("Mountain Pass", "Mountain Highland", "Winter", false),
-            None
-        );
-    }
-
-    /// Protects: closure needs both a closing terrain and a closing biome; either
-    /// alone leaves the route open.
-    #[test]
-    fn jp_seasonal_closure_needs_both_terrain_and_biome_match() {
-        // Mountain Pass terrain but wrong biome -> not closed.
-        assert_eq!(
-            jp_seasonal_closure("Mountain Pass", "Temperate Forest", "Winter", true),
-            None
-        );
-        // Right biome but non-closing terrain -> not closed.
-        assert_eq!(
-            jp_seasonal_closure("Plains", "Mountain Highland", "Winter", true),
-            None
-        );
-    }
-
-    /// Protects: open sea is closed to shipping in winter when seasonal closure is
-    /// on.
-    #[test]
-    fn jp_sea_closure_open_sea_closed_in_winter() {
-        let msg = jp_sea_closure("Open Sea", "Winter", true);
-        assert!(msg.is_some());
-        assert!(msg.unwrap().contains("closed to shipping"));
-    }
-
-    /// Protects: coastal waters are not in the winter-closed water set and stay open
-    /// year-round (the historical cabotage distinction).
-    #[test]
-    fn jp_sea_closure_coastal_cabotage_stays_open() {
-        // Not in JP_WINTER_CLOSED_WATER -> open year-round, the historical cabotage distinction.
-        assert_eq!(jp_sea_closure("Coastal Waters", "Winter", true), None);
-    }
-
-    /// Protects: open sea is open when closure is off and open outside winter.
-    #[test]
-    fn jp_sea_closure_disabled_flag_and_non_winter_both_stay_open() {
-        assert_eq!(jp_sea_closure("Open Sea", "Winter", false), None);
-        assert_eq!(jp_sea_closure("Open Sea", "Summer", true), None);
+    fn jp_sea_closure_needs_winter_the_switch_and_open_water() {
+        let closed = jp_sea_closure("Open Sea", "Winter", true);
+        assert!(closed.is_some_and(|m| m.contains("closed to shipping")));
+        for (water, season, on) in [
+            ("Coastal Waters", "Winter", true),
+            ("Open Sea", "Winter", false),
+            ("Open Sea", "Summer", true),
+        ] {
+            assert_eq!(jp_sea_closure(water, season, on), None, "{water}, {season}, switch {on}");
+        }
     }
 
     // --- Ruling N: the river term's real geometry ---------------------
