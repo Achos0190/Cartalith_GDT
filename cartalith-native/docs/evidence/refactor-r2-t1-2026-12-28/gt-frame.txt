@@ -1,0 +1,108 @@
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+civilcensus desktop           1      0    0          0        0       65          0  PASS
+civilcensus phone             1      0    0          0        0       68          0  PASS
+ctxphone phone                0     22    0       7130       27      131          0  PASS
+      i INFO cell, pixels never fail: leaked in 2 of 4 held-out runs: ref 24 px in 1 frame(s); B 18 px in 1 frame(s)
+      i info: ctxphone_fr_half_unclaimed_land.png: 24 px outside the mask, bbox x1072..1079 y1924..1928 (frame 1080x2340)
+      i info: ctxphone_fr_roster.png: 3 px outside the mask, bbox x201..201 y1095..1106 (frame 1080x2340)
+declutter desktop             2      2    1        358        0       70          0  PASS
+declutter phone               2      2    1        618        0       70          0  PASS
+declutter tablet              2      2    1        502        0       70          0  PASS
+exportdialog desktop          0      5    0       2332      316       60          0  PASS
+      i INFO cell, pixels never fail: leaked in 2 of 4 held-out runs: B 137 px in 4 frame(s); C 113 px in 4 frame(s)
+      i info: _exportdialog_desktop.png: 79 px outside the mask, bbox x116..273 y580..765 (frame 1600x900)
+      i info: _exportdialog_jpeg_desktop.png: 79 px outside the mask, bbox x116..273 y580..765 (frame 1600x900)
+      i info: _exportdialog_look_desktop.png: 79 px outside the mask, bbox x116..273 y580..765 (frame 1600x900)
+      i info: _exportdialog_overwrite_desktop.png: 79 px outside the mask, bbox x116..273 y580..765 (frame 1600x900)
+exportdialog phone            0      5    0          0        0       60          0  PASS
+exportdialog tablet           0      5    0       1020        0       60          0  PASS
+factionhub desktop            0     28    0       2184       84      574          0  PASS
+      i INFO cell, pixels never fail: leaked in 2 of 4 held-out runs: ref 31 px in 3 frame(s); B 78 px in 3 frame(s)
+      i info: factionhub_desktop_history.png: 28 px outside the mask, bbox x269..273 y685..691 (frame 1600x900)
+      i info: factionhub_desktop_identity.png: 28 px outside the mask, bbox x269..273 y685..691 (frame 1600x900)
+      i info: factionhub_desktop_settlements.png: 28 px outside the mask, bbox x269..273 y685..691 (frame 1600x900)
+factionhub phone              0     29    0       4544        0      619          0  PASS
+factionhub tablet             0     28    0       4752        0      575          0  PASS
+fgui2_walk desktop            0      0    0          0        0        3          0  PASS
+fgui2_walk phone              0      0    0          0        0        3          0  PASS
+fgui2_walk tablet             0      0    0          0        0        3          0  PASS
+func_shape desktop            1      0    0          0        0        1          0  PASS
+llmpanel desktop              0     12    0      34569     2436      106          0  PASS
+      i INFO cell, pixels never fail: leaked in 2 of 4 held-out runs: ref 116 px in 1 frame(s); B 59 px in 12 frame(s)
+      i info: llm3_desktop_1_off.png: 203 px outside the mask, bbox x115..295 y580..841 (frame 1600x900)
+      i info: llm3_desktop_2_ready.png: 203 px outside the mask, bbox x115..295 y580..841 (frame 1600x900)
+      i info: llm3_desktop_3_streaming.png: 203 px outside the mask, bbox x115..295 y580..841 (frame 1600x900)
+      i info: llm3_desktop_4_reply.png: 203 px outside the mask, bbox x115..295 y580..841 (frame 1600x900)
+      i info: llm3_desktop_5_saved.png: 203 px outside the mask, bbox x115..295 y580..841 (frame 1600x900)
+      i info: llm3_desktop_6_conflict.png: 203 px outside the mask, bbox x115..295 y580..841 (frame 1600x900)
+      i info: llm3_desktop_7_stopped.png: 203 px outside the mask, bbox x115..295 y580..841 (frame 1600x900)
+      i info: llm3_desktop_8_note_task.png: 203 px outside the mask, bbox x115..295 y580..841 (frame 1600x900)
+      i info: llm3_desktop_9_layout.png: 203 px outside the mask, bbox x115..295 y580..841 (frame 1600x900)
+      i info: llm4_desktop_10_counter.png: 203 px outside the mask, bbox x115..295 y580..841 (frame 1600x900)
+      i info: llm4_desktop_11_cap_reached.png: 203 px outside the mask, bbox x115..295 y580..841 (frame 1600x900)
+      i info: llm4_desktop_12_retry.png: 203 px outside the mask, bbox x115..295 y580..841 (frame 1600x900)
+llmpanel phone                0     12    0       5639        0      112          0  PASS
+llmpanel tablet               0     12    0      65587        0      115          0  PASS
+lmglyph desktop               0      4    0        552        0       21          0  PASS
+newproj desktop               0      0    2          0        0        1          0  PASS
+newworld_sync desktop         0      0    0          0        0      134          0  PASS
+newworld_sync phone           0      0    0          0        0      134          0  PASS
+newworld_sync tablet          0      0    0          0        0      134          0  PASS
+packclip desktop              0     13    4       1243        0       34          0  PASS
+pc1roster desktop             0      0    0          0        0        8          0  PASS
+pc1roster tablet              0      0    0          0        0        8          0  PASS
+plateframe desktop            0     13    2     166971    71827       65          0  PASS
+      i INFO cell, pixels never fail: 3 runs of this picture, 4 held-out runs are needed to prove its pixels; the x4 captures race the map's marker redraw: without the markers (7315 ink px) or with them (39547); a 2 s wait before the capture gave 39547 in 3 of 3 runs
+      i info: edge_town_plan.png: 308 px outside the mask, bbox x115..273 y625..840 (frame 1600x900)
+      i info: edge_town_selected.png: 69671 px outside the mask, bbox x115..1319 y206..848 (frame 1600x900)
+      i info: first_row_pin.png: 308 px outside the mask, bbox x115..273 y625..840 (frame 1600x900)
+      i info: fit.png: 308 px outside the mask, bbox x115..273 y625..840 (frame 1600x900)
+      i info: fit_border0.png: 308 px outside the mask, bbox x115..273 y625..840 (frame 1600x900)
+      i info: ink_x16_west_noclip.png: 308 px outside the mask, bbox x115..273 y625..840 (frame 1600x900)
+      i info: ink_zoomed_out.png: 308 px outside the mask, bbox x115..273 y625..840 (frame 1600x900)
+      i info: zoomed_out.png: 308 px outside the mask, bbox x115..273 y625..840 (frame 1600x900)
+plateframe phone              0     13    2     178621   169327       64          0  PASS
+      i INFO cell, pixels never fail: 3 runs of this picture, 4 held-out runs are needed to prove its pixels
+      i info: edge_town_selected.png: 169327 px outside the mask, bbox x319..1079 y289..1378 (frame 1080x2340)
+regenflow desktop             1     12    0       1376      114      583          0  PASS
+      = 10 save(s) compared member by member (GT-save's rule; the archive's clock is not read)
+      i INFO cell, pixels never fail: 2 runs of this picture, 4 held-out runs are needed to prove its pixels
+      i info: desktop_1_before_a_regenerate.png: 31 px outside the mask, bbox x278..282 y730..736 (frame 1600x900)
+      i info: desktop_9_in_3d.png: 83 px outside the mask, bbox x128..273 y653..839 (frame 1600x900)
+regenflow phone               1     11    0       7292        0      656          0  PASS
+      = 10 save(s) compared member by member (GT-save's rule; the archive's clock is not read)
+regenflow tablet              1     12    0      13804    24453      675          0  PASS
+      = 10 save(s) compared member by member (GT-save's rule; the archive's clock is not read)
+      i INFO cell, pixels never fail: 2 runs of this picture, 4 held-out runs are needed to prove its pixels
+      i info: tablet_2_waiting_list_refused.png: 24452 px outside the mask, bbox x368..959 y265..646 (frame 1280x800)
+      i info: tablet_8_a_town_placed.png: 1 px outside the mask, bbox x1140..1140 y774..774 (frame 1280x800)
+regenflow_shots phone         1     12    0     574237   127741      181          0  PASS
+      = 4 save(s) compared member by member (GT-save's rule; the archive's clock is not read)
+      i INFO cell, pixels never fail: 2 runs of this picture, 4 held-out runs are needed to prove its pixels; deep-zoom tiles are still streaming when the probe takes its frames
+      i info: phone_2_waiting_list.png: 15180 px outside the mask, bbox x0..742 y911..1038 (frame 1080x2340)
+      i info: phone_3_after_a_failed_run.png: 3 px outside the mask, bbox x538..538 y80..87 (frame 1080x2340)
+      i info: phone_7_a_place_shown.png: 112558 px outside the mask, bbox x0..1079 y84..1121 (frame 1080x2340)
+savereopen headless           0      0    0          0        0        1          0  PASS
+townpins desktop              0      4    4        532        0      106          0  PASS
+townpins phone                0      0    8          0        0      106          0  PASS
+vault desktop                 0      0    0          0        0       57          0  PASS
+view3d_quadtree desktop       0     57   21       4450    13507       75          0  PASS
+      i INFO cell, pixels never fail: 2 runs of this picture, 4 held-out runs are needed to prove its pixels; frames c_path_* and a_entry differ between runs of one shell (c_path_12 has two pictures, both seen over 15 runs, lane S1-a1), and so does any frame that shows the WORLD dock's stage times
+      i info: a_entry.png: 923 px outside the mask, bbox x119..647 y185..840 (frame 1600x900)
+      i info: b_2d_b6_x16.png: 78 px outside the mask, bbox x119..282 y655..840 (frame 1600x900)
+      i info: b_2d_b6_x64.png: 78 px outside the mask, bbox x119..282 y655..840 (frame 1600x900)
+      i info: b_2d_bare_x16_slope.png: 78 px outside the mask, bbox x119..282 y655..840 (frame 1600x900)
+      i info: b_2d_bare_x16_summit.png: 78 px outside the mask, bbox x119..282 y655..840 (frame 1600x900)
+      i info: b_2d_bare_x64_slope.png: 78 px outside the mask, bbox x119..282 y655..840 (frame 1600x900)
+      i info: b_2d_bare_x64_summit.png: 78 px outside the mask, bbox x119..282 y655..840 (frame 1600x900)
+      i info: b_2d_x16.png: 78 px outside the mask, bbox x119..282 y655..840 (frame 1600x900)
+      i info: b_2d_x16_slope.png: 78 px outside the mask, bbox x119..282 y655..840 (frame 1600x900)
+      i info: b_2d_x64.png: 78 px outside the mask, bbox x119..282 y655..840 (frame 1600x900)
+      i info: b_2d_x64_slope.png: 78 px outside the mask, bbox x119..282 y655..840 (frame 1600x900)
+      i info: c_path_24.png: 11570 px outside the mask, bbox x500..949 y675..732 (frame 950x733)
+      i info: h_2d_after.png: 78 px outside the mask, bbox x119..282 y655..840 (frame 1600x900)
+      i info: h_2d_before.png: 78 px outside the mask, bbox x119..282 y655..840 (frame 1600x900)
+      i info: k_docks_open.png: 78 px outside the mask, bbox x119..282 y655..840 (frame 1600x900)
+viewerframe desktop           5      0    0          0        0       11          0  PASS
+viewkeep desktop              0      0    0          0        0       69          0  PASS
+40 cells, 367 frames and saves compared, 5888 reference check lines, 0 cell(s) failed -> PASS
