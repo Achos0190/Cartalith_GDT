@@ -3256,8 +3256,8 @@ var _mid_running_stage := ""   ## The one currently running; not yet resolved.
 ## is wholly synchronous GDScript: it pulls the colour, territory and province
 ## textures off the bridge, pushes the civ roster, roads, sea routes and manual
 ## routes into `MapOverlay`, re-reads faction colours and settlement traits,
-## sets the grid on the tool overlay, recomputes `_zoom_max`, and calls
-## `reset_view()` and `refresh_annotations()`. Every one of those has returned
+## sets the grid on the tool overlay, recomputes `_zoom_max`, redraws the deep-zoom tiles (framing the map first for a
+## new world) and calls `refresh_annotations()`. Every one of those has returned
 ## by the time the call returns, so the wall time IS attributable -- there is
 ## no async tail to miss.
 ##
@@ -8346,9 +8346,8 @@ func _refresh_undo_ui() -> void:
 ## ED-01. Pops one committed height field back off the engine's bounded stack.
 ##
 ## Repaints by writing `map_view.texture` directly rather than calling
-## `ViewportHost.refresh()`, which would also reset the camera to fit: undoing
-## an edit should leave you looking at exactly where you were looking. That is
-## the same reasoning (and the same two lines) `world_workspace.gd`'s
+## `ViewportHost.refresh()`, which re-reads every layer as well: an undone edit
+## moved only these. The same two lines `world_workspace.gd`'s
 ## `_on_sculpt_commit` already uses for the commit this reverses.
 ##
 ## The engine deliberately does not re-run flow, rivers or climate here -- see
@@ -8455,8 +8454,8 @@ func _undo_last_impl() -> void:
 
 ## LLM-5: undo (`undo_side`) or redo the top grouped change in one step, then
 ## repaint what its members moved, with the same lines the single-step paths
-## use: the map texture written directly (not `ViewportHost.refresh()`, which
-## resets the camera) when a height step moved, the way views when a way step
+## use: the map texture written directly (lighter than `ViewportHost.refresh()`)
+## when a height step moved, the way views when a way step
 ## moved, the History panel always. Look and paint members refresh their own
 ## editors inside the group (`_restore_look`, the paint tool's step). A
 ## refused group changes nothing and says why. Never regenerates: a group
@@ -8535,7 +8534,7 @@ func notify_ways_changed() -> void:
 ## The mirror of `undo_last()`, and the destination the menu bar's `↷` square
 ## calls (`DccShell._menu_bar_redo()`). Same two lines of repaint, same reason:
 ## write `map_view.texture` directly rather than calling `ViewportHost.refresh()`,
-## which would also reset the camera.
+## which re-reads every layer as well.
 ##
 ## Guarded on the binding rather than assumed present, exactly as `menus.gd`'s
 ## own `Redo` row is: `EngineBridge.redo_last()` answers `false` on a cdylib that

@@ -12448,8 +12448,7 @@ func _phone_undo_row(index: int, entry: Variant) -> Control:
 
 ## The phone half of `right_dock.gd::_do_revert()`, and the same two lines of
 ## repaint for the same reason: write `map_view.texture` directly rather than
-## calling `ViewportHost.refresh()`, which would also reset the camera. Rolling
-## back should leave you looking at exactly where you were looking.
+## calling `ViewportHost.refresh()`, which re-reads every layer as well.
 ##
 ## No confirmation dialog in front of it, unlike the desktop's: §6.2 states the
 ## interaction as a single tap that "reverts every entry above index i", and a
