@@ -33,8 +33,8 @@ fn treated(p: &WorldParams) -> cartalith_engine::WorldState {
 }
 
 /// The control: the same world with the processes off -- GF-1's inert column.
-fn inert(p: &WorldParams) -> cartalith_engine::WorldState {
-    generate_terrain(&WorldParams { geology_processes: false, ..p.clone() })
+fn inert(p: &WorldParams) -> &'static cartalith_engine::WorldState {
+    crate::shared_world(&WorldParams { geology_processes: false, ..p.clone() })
 }
 use cartalith_terrain::geology::NO_LAYER;
 
@@ -123,7 +123,7 @@ fn with_the_switch_on_the_world_changes() {
     // later pass (evolve cycles + sediment fill).
     let mut p = app_params(483920);
     p.geology_model = true;
-    let treated = generate_terrain(&p);
+    let treated = crate::shared_world(&p);
     let control = inert(&p);
     let moved = treated.field.iter().zip(control.field.iter()).filter(|(a, b)| a.to_bits() != b.to_bits()).count();
     assert!(moved > GW * GH / 10, "GF-2 moved only {moved} of {} cells", GW * GH);
@@ -312,7 +312,7 @@ fn the_evolved_column_stays_well_formed() {
     for seed in [483920, 24601, 71077345, 12345, 314159] {
         let mut p = app_params(seed);
         p.geology_model = true;
-        let t = generate_terrain(&p);
+        let t = crate::shared_world(&p);
         let c = inert(&p);
         let (tc, cc) = (t.geology.column().unwrap(), c.geology.column().unwrap());
         assert_eq!(tc.rock_top, cc.rock_top, "seed {seed}: processes must not re-derive the rock");

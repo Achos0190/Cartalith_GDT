@@ -37,9 +37,9 @@ fn lowlands_keep_their_warmth_and_height_still_cools() {
     let (po, pii, pij) = (params(false, false), params(true, false), params(true, true));
     assert_eq!(climate_base_shift_c(&params(false, true)), 0.0, "no shift without the remap");
     assert_eq!(climate_base_shift_c(&pii), 0.0, "no shift with the switch off");
-    let off = generate_terrain(&po);
+    let off = crate::shared_world(&po);
     assert_eq!(off.temperature, generate_terrain(&params(false, true)).temperature, "hypsometry_climate moved a world without the remap");
-    let ii = generate_terrain(&pii);
+    let ii = crate::shared_world(&pii);
     let ij = generate_terrain(&pij);
     let shift = climate_base_shift_c(&pij);
     let (m_off, m_ii, m_ij) = (metres(&off, &po), metres(&ii, &pii), metres(&ij, &pij));

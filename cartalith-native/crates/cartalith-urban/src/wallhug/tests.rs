@@ -49,10 +49,11 @@ fn refit(t: &Town) -> bool {
     matches!(t.wall_hug, Some(HugOutcome::Refit { .. }))
 }
 
-/// Every case, off and on, generated once per test run is cheap (under 2 s), so
-/// each test regenerates rather than sharing a static.
-fn pairs() -> Vec<((u32, f64, &'static str), Town, Town)> {
-    CASES.iter().map(|&c| (c, town(c.0, c.1, c.2, false), town(c.0, c.1, c.2, true))).collect()
+/// Every case, off and on, laid out once per test run and shared: nine tests read the same towns (about 4 s of layouts
+/// each before 2026-12-28). None of them may change a town.
+fn pairs() -> &'static [((u32, f64, &'static str), Town, Town)] {
+    static PAIRS: std::sync::OnceLock<Vec<((u32, f64, &'static str), Town, Town)>> = std::sync::OnceLock::new();
+    PAIRS.get_or_init(|| CASES.iter().map(|&c| (c, town(c.0, c.1, c.2, false), town(c.0, c.1, c.2, true))).collect())
 }
 
 /// Protects: the switch's off position being the reference circuit and its

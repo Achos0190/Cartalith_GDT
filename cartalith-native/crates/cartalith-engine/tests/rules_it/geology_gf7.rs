@@ -69,14 +69,14 @@ fn with_the_processes_off_age_changes_nothing() {
     // the world bit for bit, at either end of its range, on an app-like world
     // and on the bare parity baseline.
     for seed in [12345, 483920] {
-        let base = generate_terrain(&app_params(seed, false, 1.0));
+        let base = crate::shared_world(&app_params(seed, false, 1.0));
         for age in [0.25, 4.0] {
             assert_same(&base, &generate_terrain(&app_params(seed, false, age)), &format!("seed {seed} age {age}"));
         }
     }
     let parity = WorldParams::defaults(GW, GH, 7);
     let old = generate_terrain(&WorldParams { geo_age: 4.0, ..parity.clone() });
-    let new = generate_terrain(&parity);
+    let new = crate::shared_world(&parity);
     assert_eq!(bits(&old.field), bits(&new.field), "parity baseline: geo_age has no effect without the model");
 }
 
@@ -93,10 +93,10 @@ fn with_the_processes_on_older_worlds_are_more_eroded() {
     let mut pre_p = app_params(seed, true, 1.0);
     pre_p.carve_rivers = false;
     pre_p.passes = cartalith_engine::ErosionPassParams::off();
-    let pre = generate_terrain(&pre_p);
+    let pre = crate::shared_world(&pre_p);
     let sea = pre.sea_level as f32;
     let lowering = |age: f64| {
-        let ws = generate_terrain(&app_params(seed, true, age));
+        let ws = crate::shared_world(&app_params(seed, true, age));
         let (mut sum, mut n) = (0.0f64, 0usize);
         for (a, b) in pre.field.iter().zip(ws.field.iter()) {
             if *a > sea {

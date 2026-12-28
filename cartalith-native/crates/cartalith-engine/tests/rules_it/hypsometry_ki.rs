@@ -50,9 +50,9 @@ fn frozen_land(ws: &WorldState, m: &[f64]) -> f64 {
 #[test]
 fn bounded_lift_lowers_the_uplands_between_ii_and_il() {
     assert!(!WorldParams::defaults(64, 64, 1).hypsometry_ki, "the parity baseline has no Ruling KI bound");
-    let off = generate_terrain(&params(false, false, false));
+    let off = crate::shared_world(&params(false, false, false));
     assert_eq!(off.field, generate_terrain(&params(false, false, true)).field, "hypsometry_ki moved a world without the remap");
-    let ii = generate_terrain(&params(true, false, false));
+    let ii = crate::shared_world(&params(true, false, false));
     assert_eq!(ii.field, generate_terrain(&params(true, false, true)).field, "hypsometry_ki moved a world without Ruling IL's share");
     let (pil, pki) = (params(true, true, false), params(true, true, true));
     let (il, ki) = (generate_terrain(&pil), generate_terrain(&pki));

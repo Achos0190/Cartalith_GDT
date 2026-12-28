@@ -85,14 +85,14 @@ fn structural(seed: i32) -> WorldState {
 #[test]
 fn the_switch_is_inert_without_the_rock_gate() {
     for seed in [12345, 483920] {
-        let app = generate_terrain(&app_params(seed, false, false, 1.0));
+        let app = crate::shared_world(&app_params(seed, false, false, 1.0));
         assert_same(&app, &generate_terrain(&app_params(seed, false, true, 1.0)), &format!("seed {seed}: processes off"));
         let col = app.geology.column().expect("the model is on");
         assert_eq!(col.construction, Construction::Off, "no construction was requested");
     }
     let parity = WorldParams::defaults(GW, GH, 7);
     let on = generate_terrain(&WorldParams { relief_model: true, geology_processes: true, ..parity.clone() });
-    assert_eq!(bits(&on.field), bits(&generate_terrain(&parity).field), "parity baseline: no column, so no construction");
+    assert_eq!(bits(&on.field), bits(&crate::shared_world(&parity).field), "parity baseline: no column, so no construction");
 }
 
 /// Protects: the stage runs, in §4.16's place, and records what it should.
@@ -106,7 +106,7 @@ fn the_switch_is_inert_without_the_rock_gate() {
 fn the_stage_runs_and_records_the_structural_surface() {
     for seed in [12345, 483920] {
         let s = structural(seed);
-        let proc_on = generate_terrain(&app_params(seed, true, false, 1.0));
+        let proc_on = crate::shared_world(&app_params(seed, true, false, 1.0));
         let relief = generate_terrain(&app_params(seed, true, true, 1.0));
         assert_ne!(bits(&relief.field), bits(&proc_on.field), "seed {seed}: construction must move the world");
         let col = relief.geology.column().expect("column");
@@ -136,7 +136,7 @@ fn the_stage_runs_and_records_the_structural_surface() {
 fn the_clock_scales_the_budget() {
     let seed = 483920;
     let s = structural(seed);
-    let one = generate_terrain(&app_params(seed, true, true, 1.0));
+    let one = crate::shared_world(&app_params(seed, true, true, 1.0));
     let two = generate_terrain(&app_params(seed, true, true, 2.0));
     assert_ne!(bits(&one.field), bits(&two.field), "tau must move a constructed world");
     let sea = one.sea_level;

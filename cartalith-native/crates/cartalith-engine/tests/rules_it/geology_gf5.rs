@@ -78,7 +78,7 @@ fn with_the_processes_off_the_karst_switch_still_acts_and_without_a_column_chang
     let mut moved_any = false;
     for (gw, gh) in [(GW, GH), (512, 328)] {
         for seed in [12345, 483920] {
-            let off = generate_terrain(&WorldParams { gw, gh, ..app_params(seed, false, false) });
+            let off = crate::shared_world(&WorldParams { gw, gh, ..app_params(seed, false, false) });
             let on = generate_terrain(&WorldParams { gw, gh, ..app_params(seed, false, true) });
             moved_any |= bits(&off.field) != bits(&on.field) || off.stream_order != on.stream_order;
         }
@@ -86,7 +86,7 @@ fn with_the_processes_off_the_karst_switch_still_acts_and_without_a_column_chang
     assert!(moved_any, "geology_karst on with the processes off moved no world (re-gated on the processes?)");
     let parity = WorldParams::defaults(GW, GH, 7);
     let with = generate_terrain(&WorldParams { geology_karst: true, ..parity.clone() });
-    assert_same(&generate_terrain(&parity), &with, "parity baseline");
+    assert_same(&crate::shared_world(&parity), &with, "parity baseline");
 }
 
 /// Processes on: the switch moves the world on at least one of two seeds
@@ -98,7 +98,7 @@ fn with_the_processes_on_the_karst_switch_moves_the_world() {
     // seeding the network), not an inert knob; and determinism with it on.
     let mut moved_any = false;
     for seed in [12345, 483920] {
-        let off = generate_terrain(&app_params(seed, true, false));
+        let off = crate::shared_world(&app_params(seed, true, false));
         let on = generate_terrain(&app_params(seed, true, true));
         let moved = bits(&off.field) != bits(&on.field) || off.stream_order != on.stream_order;
         moved_any |= moved;
@@ -126,8 +126,8 @@ fn dissolution_lowers_limestone_and_permeable_rock_loses_channels() {
     let (gw, gh) = (512usize, 328usize);
     for seed in [12345, 483920, 24601] {
         let p = WorldParams { gw, gh, ..app_params(seed, true, false) };
-        let off = generate_terrain(&p);
-        let on = generate_terrain(&WorldParams { geology_karst: true, ..p.clone() });
+        let off = crate::shared_world(&p);
+        let on = crate::shared_world(&WorldParams { geology_karst: true, ..p.clone() });
         let sea = off.sea_level;
         let mpu = p.peak_m / (1.0 - sea);
         let r = m_to_norm(R_EXPOSE_M, sea, p.peak_m) as f32;

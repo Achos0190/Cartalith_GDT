@@ -101,8 +101,8 @@ fn geology_stage_leaves_every_other_array_bit_identical() {
         let off = params(seed, app);
         let mut on = off.clone();
         on.geology_model = true;
-        let a = generate_terrain(&off);
-        let b = generate_terrain(&on);
+        let a = crate::shared_world(&off);
+        let b = crate::shared_world(&on);
         assert!(matches!(a.geology, Geology::Absent(GeologyAbsent::ModelOff)), "off must store no column");
         assert_eq!(column(&b).len(), GW * GH, "the column must cover the grid");
         assert_same_world(&a, &b, &format!("seed {seed} app {app}"));
@@ -147,8 +147,8 @@ fn the_column_does_not_depend_on_erosion_or_climate() {
     // the finished terrain or climate (checked directly, not assumed).
     let mut base = params(483920, true);
     base.geology_model = true;
-    let ref_ws = generate_terrain(&base);
-    let ref_live = generate_terrain(&WorldParams { geology_processes: true, ..base.clone() });
+    let ref_ws = crate::shared_world(&base);
+    let ref_live = crate::shared_world(&WorldParams { geology_processes: true, ..base.clone() });
     let reference = column(&ref_ws);
 
     let mut no_erosion = base.clone();
@@ -206,7 +206,7 @@ fn real_worlds_have_a_live_consistent_column() {
         p.geology_model = true;
         // The column as derived (GF-1's regolith = 0 everywhere; processes
         // off). GF-2's evolved column is checked in `geology_gf2.rs`.
-        let ws = generate_terrain(&p);
+        let ws = crate::shared_world(&p);
         let c = column(&ws);
         let n = GW * GH;
         let sea = ws.sea_level as f32;

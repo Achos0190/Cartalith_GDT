@@ -90,7 +90,16 @@ fn app_switches<'a>() -> PlaceOverrides<'a> {
 
 /// The fixture towns of scope §4.1: a hamlet, a walled landlocked town, a fortified city, a coastal town, a
 /// river town and a stretched river town, and since rules v2 (Ruling HM) a river town laid round the drawn edge. Each as `(name, layout)`.
-fn fixtures() -> Vec<(&'static str, UrbanLayout)> {
+///
+/// Laid out once per test run and shared: ten tests read the same nineteen towns. A test that changes a town takes its
+/// own from [`lay_fixtures`].
+fn fixtures() -> &'static [(&'static str, UrbanLayout)] {
+    static LAID: std::sync::OnceLock<Vec<(&'static str, UrbanLayout)>> = std::sync::OnceLock::new();
+    LAID.get_or_init(lay_fixtures)
+}
+
+/// Lays out [`fixtures`]' towns.
+fn lay_fixtures() -> Vec<(&'static str, UrbanLayout)> {
     let w = World::new();
     let uw = w.world();
     let others = [(21.0, 38.0, 6_000.0), (50.0, 8.0, 200.0)];
@@ -396,7 +405,7 @@ fn the_rules_version_and_fixture_hashes_are_pinned() {
 #[test]
 fn the_fixtures_span_the_site_kinds_and_are_not_empty() {
     let f = fixtures();
-    for (n, l) in &f {
+    for (n, l) in f {
         assert!(!l.edges.is_empty() && !l.buildings.is_empty(), "{n} is empty");
     }
     let kinds: std::collections::BTreeSet<&str> = f.iter().map(|(_, l)| l.site_kind.as_str()).collect();
@@ -463,7 +472,7 @@ fn decode_of_encode_re_encodes_identically_and_within_half_a_quantum() {
 /// Protects: the fingerprint: moving one building vertex by one quantum moves the hash; the hash is 16 hex digits.
 #[test]
 fn layout_hash_moves_on_one_vertex() {
-    let (_, l) = fixtures().remove(1);
+    let (_, l) = &fixtures()[1];
     let h = layout_hash(&encode(&l));
     assert_eq!(h.len(), 16);
     let mut l2 = decode(&encode(&l)).expect("decodes");
@@ -475,7 +484,7 @@ fn layout_hash_moves_on_one_vertex() {
 /// by a metre fails; a changed string fails.
 #[test]
 fn within_rounding_accepts_a_flip_and_refuses_a_move() {
-    let (_, l) = fixtures().remove(1);
+    let (_, l) = &fixtures()[1];
     let a = encode(&l);
     assert!(within_rounding(&a, &a));
     let mut flip = decode(&a).expect("decodes");
@@ -587,7 +596,7 @@ fn switch_record_and_absent_as_off() {
 /// out of range each decode to an error, never a panic or a partial town.
 #[test]
 fn damaged_geometry_is_an_error_not_a_town() {
-    let (_, l) = fixtures().remove(0);
+    let (_, l) = &fixtures()[0];
     let e = encode(&l);
     let mut a = e.clone();
     a.as_object_mut().expect("object").remove("buildings");
@@ -606,7 +615,7 @@ fn damaged_geometry_is_an_error_not_a_town() {
 /// re-attaches; a pin on a street keeps its position along the street.
 #[test]
 fn anchors_round_trip_and_reattach_to_the_same_town() {
-    let (_, l) = fixtures().remove(1);
+    let (_, l) = &fixtures()[1];
     let b = &l.buildings[7];
     let p = Vec2 { x: centroid(&b.poly).x + 0.3, y: centroid(&b.poly).y - 0.2 };
     let a = choose_anchor(&l, p);
@@ -631,7 +640,7 @@ fn anchors_round_trip_and_reattach_to_the_same_town() {
 /// gate rotated 40 degrees about the market does not.
 #[test]
 fn gates_reattach_by_bearing() {
-    let l = fixtures().into_iter().find(|(_, l)| l.wall.gates.len() >= 2).map(|(_, l)| l).expect("a walled fixture with gates");
+    let l = fixtures().iter().find(|(_, l)| l.wall.gates.len() >= 2).map(|(_, l)| l).expect("a walled fixture with gates");
     let g = l.wall.gates[0].pt;
     let a = choose_anchor(&l, g);
     assert_eq!(a.kind, FeatKind::Gate);
@@ -1001,7 +1010,7 @@ fn a_hamlet_on_an_islet_lays_a_small_plan_there() {
 /// before Ruling JA reads back as it was. A dropped key in either direction turns this red.
 #[test]
 fn a_sea_quay_survives_the_freeze() {
-    let (_, mut l) = fixtures().into_iter().find(|(n, _)| *n == "river town").expect("the river town fixture");
+    let (_, mut l) = lay_fixtures().into_iter().find(|(n, _)| *n == "river town").expect("the river town fixture");
     let mut s = l.harbour.clone().expect("premise: the river town has a harbour");
     for p in &mut s.piers {
         p.a.x += 100.0;
@@ -1030,7 +1039,7 @@ fn a_sea_quay_survives_the_freeze() {
 /// half-written row turns this red.
 #[test]
 fn a_drawn_river_survives_the_freeze() {
-    let (_, mut l) = fixtures().into_iter().find(|(n, _)| *n == "river town").expect("the river town fixture");
+    let (_, mut l) = lay_fixtures().into_iter().find(|(n, _)| *n == "river town").expect("the river town fixture");
     assert!(l.drawn_river.is_empty(), "premise: the fixture's switches leave no drawn river");
     assert!(!encode(&l).to_string().contains("drawn_river"), "no drawn river, no key");
     let want = vec![(Vec2::new(10.0, 20.0), Vec2::new(500.0, 620.0), 140.0), (Vec2::new(500.0, 620.0), Vec2::new(900.0, 700.0), 96.4)];

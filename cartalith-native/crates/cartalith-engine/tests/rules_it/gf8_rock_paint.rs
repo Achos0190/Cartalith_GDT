@@ -123,7 +123,7 @@ fn b11_painting_the_rock_already_there_moves_nothing() {
     // `painted`, which now flags exactly the painted cells.
     for seed in SEEDS {
         let p = params(seed);
-        let ws0 = generate_terrain(&p);
+        let ws0 = crate::shared_world(&p);
         let (cx, cy) = granite_interior(&ws0).unwrap_or_else(|| panic!("seed {seed}: no granite interior"));
         let cells = disc(cx, cy);
         let col0 = ws0.geology.column().unwrap().clone();
@@ -152,7 +152,7 @@ fn b11_shale_into_granite_lowers_the_patch_locally() {
     // Protects: B11's local half -- the response, its window and its ring.
     for seed in SEEDS {
         let p = params(seed);
-        let ws0 = generate_terrain(&p);
+        let ws0 = crate::shared_world(&p);
         let (cx, cy) = granite_interior(&ws0).unwrap_or_else(|| panic!("seed {seed}: no granite interior"));
         let cells = disc(cx, cy);
         let top = top_paint(&cells, |_| Rock::Shale as u8 + 1);
@@ -203,7 +203,7 @@ fn b11_shale_into_granite_lowers_the_patch_locally() {
 fn a_rock_paint_commit_is_deterministic() {
     // Protects: the commit is a pure function of the world and the paint.
     let p = params(SEEDS[0]);
-    let ws0 = generate_terrain(&p);
+    let ws0 = crate::shared_world(&p);
     let (cx, cy) = granite_interior(&ws0).expect("granite interior");
     let top = top_paint(&disc(cx, cy), |_| Rock::Shale as u8 + 1);
     let (mut a, mut b) = (generate_terrain(&p), generate_terrain(&p));
@@ -223,7 +223,7 @@ fn with_the_processes_off_the_bake_stands_and_nothing_erodes() {
     let mut p = params(SEEDS[0]);
     p.geology_processes = false;
     p.geology_karst = false;
-    let ws0 = generate_terrain(&p);
+    let ws0 = crate::shared_world(&p);
     let (cx, cy) = granite_interior(&ws0).expect("granite interior");
     let cells = disc(cx, cy);
     let mut ws = generate_terrain(&p); // `WorldState` is not `Clone`; generation is deterministic

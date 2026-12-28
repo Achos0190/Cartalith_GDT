@@ -23,3 +23,30 @@ mod hypsometry_ii;
 mod hypsometry_il;
 mod hypsometry_ki;
 mod world_structure_orogeny;
+
+use cartalith_engine::{WorldParams, WorldState};
+use std::sync::{Mutex, OnceLock};
+
+/// The world of `p`, generated once per test run and shared: the reference worlds of these files (no processes, or one
+/// switch off) were generated again by up to eight tests each, 124 s of 342 s of generation (measured 2026-12-28).
+///
+/// Only for a world a test READS, beside one it generates itself. Never for either side of a determinism test, nor for a
+/// world the test changes: those call `generate_terrain`. Kept until the process ends, so a world only one test asks for
+/// should be generated, not shared.
+fn shared_world(p: &WorldParams) -> &'static WorldState {
+    type Slot = (WorldParams, &'static OnceLock<WorldState>);
+    static WORLDS: Mutex<Vec<Slot>> = Mutex::new(Vec::new());
+    let slot = {
+        let mut all = WORLDS.lock().unwrap();
+        match all.iter().find(|(q, _)| q == p) {
+            Some((_, slot)) => *slot,
+            None => {
+                let slot: &'static OnceLock<WorldState> = Box::leak(Box::default());
+                all.push((p.clone(), slot));
+                slot
+            }
+        }
+    };
+    // Generated outside the lock, so tests that want different worlds do not wait for each other.
+    slot.get_or_init(|| cartalith_engine::generate_terrain(p))
+}

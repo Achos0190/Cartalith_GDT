@@ -77,7 +77,7 @@ fn with_the_processes_off_the_carve_switch_still_acts_and_without_a_column_chang
     let mut moved_any = false;
     for (gw, gh) in [(GW, GH), (512, 328)] {
         for seed in [12345, 483920] {
-            let off = generate_terrain(&WorldParams { gw, gh, ..app_params(seed, false, false) });
+            let off = crate::shared_world(&WorldParams { gw, gh, ..app_params(seed, false, false) });
             let on = generate_terrain(&WorldParams { gw, gh, ..app_params(seed, false, true) });
             moved_any |= bits(&off.field) != bits(&on.field) || off.stream_order != on.stream_order;
         }
@@ -85,7 +85,7 @@ fn with_the_processes_off_the_carve_switch_still_acts_and_without_a_column_chang
     assert!(moved_any, "geology_carve on with the processes off moved no world (re-gated on the processes?)");
     let parity = WorldParams::defaults(GW, GH, 7);
     let with = generate_terrain(&WorldParams { geology_carve: true, ..parity.clone() });
-    assert_same(&generate_terrain(&parity), &with, "parity baseline");
+    assert_same(&crate::shared_world(&parity), &with, "parity baseline");
 }
 
 /// Processes on: carved cells (`river_mask`) on weak rock grow and on strong
@@ -102,7 +102,7 @@ fn with_the_processes_on_valleys_widen_in_weak_rock_and_narrow_in_strong() {
     let (mut weak_off, mut weak_on, mut strong_off, mut strong_on) = (0usize, 0usize, 0usize, 0usize);
     for seed in [12345, 483920] {
         let p = WorldParams { gw, gh, ..app_params(seed, true, false) };
-        let off = generate_terrain(&p);
+        let off = crate::shared_world(&p);
         let on = generate_terrain(&WorldParams { geology_carve: true, ..p.clone() });
         let again = generate_terrain(&WorldParams { geology_carve: true, ..p.clone() });
         assert_same(&on, &again, &format!("seed {seed}, carve on twice"));

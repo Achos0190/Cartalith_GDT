@@ -41,10 +41,10 @@ fn median_land(m: &[f64]) -> f64 {
 fn gentler_remap_keeps_more_height_and_the_coast() {
     assert!(!WorldParams::defaults(64, 64, 1).hypsometry_il, "the parity baseline has no Ruling IL remap");
     let (po, pii, pil) = (params(false, false), params(true, false), params(true, true));
-    let off = generate_terrain(&po);
+    let off = crate::shared_world(&po);
     assert_eq!(off.field, generate_terrain(&params(false, true)).field, "hypsometry_il moved a world without the remap");
-    let ii = generate_terrain(&pii);
-    let il = generate_terrain(&pil);
+    let ii = crate::shared_world(&pii);
+    let il = crate::shared_world(&pil);
     let (m_off, m_ii, m_il) = (metres(&off, &po), metres(&ii, &pii), metres(&il, &pil));
     let (med_off, med_ii, med_il) = (median_land(&m_off), median_land(&m_ii), median_land(&m_il));
     eprintln!("median land m: off {med_off:.0} ii {med_ii:.0} il {med_il:.0}");

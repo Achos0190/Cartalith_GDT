@@ -42,11 +42,11 @@ fn metres(ws: &WorldState, p: &WorldParams) -> Vec<f64> {
 fn basins_kept_skirt_softened_plateaus_held() {
     assert!(!WorldParams::defaults(64, 64, 1).hypsometry_ii, "the parity baseline has no Ruling II remap");
     let (po, pi, pii) = (params(false, false), params(true, false), params(true, true));
-    let off = generate_terrain(&po);
+    let off = crate::shared_world(&po);
     // With the remap itself off the follow-up has nothing to act on.
     assert_eq!(off.field, generate_terrain(&params(false, true)).field, "hypsometry_ii moved a world without the remap");
-    let ih = generate_terrain(&pi);
-    let ii = generate_terrain(&pii);
+    let ih = crate::shared_world(&pi);
+    let ii = crate::shared_world(&pii);
     let (d_off, d_ih, d_ii) = (deep_pooled(&off, &po), deep_pooled(&ih, &pi), deep_pooled(&ii, &pii));
     eprintln!("deep pooled cells: off {d_off} ih {d_ih} ii {d_ii}");
     // Measured 2026-11-29: off 627, Ruling IH 54, Ruling II 610.
