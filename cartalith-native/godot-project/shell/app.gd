@@ -1598,7 +1598,7 @@ func reset_context_panel() -> void:
 	_write_context_arrangement(d)
 	open_context_tab("inspect")
 	if _right_dock_scroll != null:
-		_right_dock_scroll.scroll_vertical = 0
+		_reset_dock_scroll(_right_dock_scroll)
 	set_status("hint", "Context panel reset: %s." % " · ".join(Array(d).map(func(k): return String(k).capitalize())), "text_dim")
 
 # -- PC-10: bookmarks, saved in the world file (Ruling DY: "In the world file") ---------------------
@@ -3256,8 +3256,8 @@ var _mid_running_stage := ""   ## The one currently running; not yet resolved.
 ## is wholly synchronous GDScript: it pulls the colour, territory and province
 ## textures off the bridge, pushes the civ roster, roads, sea routes and manual
 ## routes into `MapOverlay`, re-reads faction colours and settlement traits,
-## sets the grid on the tool overlay, recomputes `_zoom_max`, and calls
-## `reset_view()` and `refresh_annotations()`. Every one of those has returned
+## sets the grid on the tool overlay, recomputes `_zoom_max`, redraws the deep-zoom tiles (framing the map first for a
+## new world) and calls `refresh_annotations()`. Every one of those has returned
 ## by the time the call returns, so the wall time IS attributable -- there is
 ## no async tail to miss.
 ##
@@ -5593,6 +5593,9 @@ func _do_center_landmasses() -> void:
 	if int(r.get("offset", 0)) == 0:
 		set_status("hint", "The map is centered already: its edge runs through the emptiest part.", "text_ghost")
 		return
+	## The map turned sideways under the camera, and the repaint keeps the view (`ViewportHost.refresh()`), which would
+	## now show other land: frame the whole map. The 2D fit only, so the 3D camera is left alone while 3D shows.
+	viewport._reset_view_2d()
 	set_status("hint", "The map is centered. Settlements come back when you regenerate the world.", "text_ghost")
 	RegenerateCards.centered(self, r.get("not_turned", []), _world_workspace()._regenerate_live)
 
@@ -8346,9 +8349,8 @@ func _refresh_undo_ui() -> void:
 ## ED-01. Pops one committed height field back off the engine's bounded stack.
 ##
 ## Repaints by writing `map_view.texture` directly rather than calling
-## `ViewportHost.refresh()`, which would also reset the camera to fit: undoing
-## an edit should leave you looking at exactly where you were looking. That is
-## the same reasoning (and the same two lines) `world_workspace.gd`'s
+## `ViewportHost.refresh()`, which re-reads every layer as well: an undone edit
+## moved only these. The same two lines `world_workspace.gd`'s
 ## `_on_sculpt_commit` already uses for the commit this reverses.
 ##
 ## The engine deliberately does not re-run flow, rivers or climate here -- see
@@ -8455,8 +8457,8 @@ func _undo_last_impl() -> void:
 
 ## LLM-5: undo (`undo_side`) or redo the top grouped change in one step, then
 ## repaint what its members moved, with the same lines the single-step paths
-## use: the map texture written directly (not `ViewportHost.refresh()`, which
-## resets the camera) when a height step moved, the way views when a way step
+## use: the map texture written directly (lighter than `ViewportHost.refresh()`)
+## when a height step moved, the way views when a way step
 ## moved, the History panel always. Look and paint members refresh their own
 ## editors inside the group (`_restore_look`, the paint tool's step). A
 ## refused group changes nothing and says why. Never regenerates: a group
@@ -8535,7 +8537,7 @@ func notify_ways_changed() -> void:
 ## The mirror of `undo_last()`, and the destination the menu bar's `↷` square
 ## calls (`DccShell._menu_bar_redo()`). Same two lines of repaint, same reason:
 ## write `map_view.texture` directly rather than calling `ViewportHost.refresh()`,
-## which would also reset the camera.
+## which re-reads every layer as well.
 ##
 ## Guarded on the binding rather than assumed present, exactly as `menus.gd`'s
 ## own `Redo` row is: `EngineBridge.redo_last()` answers `false` on a cdylib that

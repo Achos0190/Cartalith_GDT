@@ -1986,10 +1986,9 @@ func _settlement_click(gx: float, gy: float) -> void:
 
 ## Repopulates `map_overlay.gd`'s settlement layer without the full
 ## `ViewportHost.refresh()` this same data normally goes through after a
-## generate -- that call also runs `reset_view()` (recentres/rezooms the
-## camera), which would be actively hostile here and worse for Territory
-## (`_commit_territory` below calls this too, and a camera snap on every
-## paint commit would be disorienting mid-session). `viewport.overlay` is a
+## generate -- that call re-reads every layer, textures and tiles included,
+## which a settlement edit or a Territory paint commit (`_commit_territory`
+## below calls this too) does not need. `viewport.overlay` is a
 ## public field (`ViewportHost.overlay: Control`) for exactly this -- the
 ## same call `refresh()` itself makes for civ data, just without the camera
 ## reset wrapped around it.

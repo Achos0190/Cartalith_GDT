@@ -1923,7 +1923,7 @@ func _run_erode() -> void:
 	## `build_color_texture()` reads the live field fresh on every call, so
 	## writing `map_view.texture` directly is enough -- the same reason
 	## `_on_sculpt_commit` does it this way rather than calling
-	## `ViewportHost.refresh()`, which would also reset the camera to fit.
+	## `ViewportHost.refresh()`, which re-reads every layer as well.
 	app.viewport.map_view.texture = bridge.color_texture()
 	## Same reason `_on_sculpt_commit` also calls this: an already-built LOD
 	## tile keeps its OWN synthesized texture and a shader reference to the
@@ -3720,7 +3720,7 @@ func _on_force_lake() -> void:
 
 ## Commit to map: `bridge.sculpt_commit("sculpt")`, then re-fetches the colour
 ## texture, invalidates LOD tiles, clears the preview and rebuilds the panel.
-## Must never reset the camera (hence no `ViewportHost.refresh()`).
+## Must never reset the camera. Lighter than `ViewportHost.refresh()`: only the picture moved.
 func _on_sculpt_commit() -> void:
 	## G2: the Commit button stays enabled over a live draft while a Generate runs, and the
 	## commit bakes into the heightfield the worker is building -- refuse, don't panic.
@@ -3728,18 +3728,15 @@ func _on_sculpt_commit() -> void:
 		return
 	bridge.sculpt_commit("sculpt")
 	## `build_color_texture()` reads the live (now-baked) field fresh on every
-	## call, so setting it directly is enough -- `ViewportHost.refresh()`
-	## would also reset the camera to fit, an unwanted side effect of every
-	## Commit that this avoids by writing the public `map_view` field instead.
+	## call, so setting it directly is enough; `ViewportHost.refresh()` would
+	## re-read every layer as well.
 	app.viewport.map_view.texture = bridge.color_texture()
 	## The line above is not enough on its own once the deep-zoom pyramid is
 	## up: an already-built LOD tile keeps its OWN synthesized texture and a
 	## shader reference to the OLD `map_view.texture`, and nothing about
 	## reassigning that field tells `ViewportHost` to rebuild a tile it
 	## already has (`OUTSTANDING_WORK.md`, "the in-session tile cache is not
-	## invalidated by a sculpt"). `invalidate_lod_tiles()` is the same
-	## camera-preserving trade as the line above -- it does not call
-	## `reset_view()` either -- so Commit still never moves the camera.
+	## invalidated by a sculpt"). `invalidate_lod_tiles()` moves no camera.
 	app.viewport.invalidate_lod_tiles()
 	app.viewport.set_preview_texture(null)
 	_build_sculpt(_sculpt_body)

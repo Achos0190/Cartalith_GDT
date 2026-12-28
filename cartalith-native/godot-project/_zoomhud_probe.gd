@@ -147,17 +147,22 @@ func _ready() -> void:
 		str(DccTheme.is_touch()), str(DccTheme.is_phone())])
 
 	# -- A. The rest view -----------------------------------------------------
-	## **`_zoom` is NOT 1.0 at rest, and this probe's first draft asserted that
-	## it was.** `reset_view()` sets `_zoom = cover`, `clampf(max(size.x/rect.x,
-	## size.y/rect.y), 1.0, _zoom_max)` -- its own comment says `_zoom == 1` is
-	## the *letterbox-fit* rect and that the owner ruled on 2026-08-23 that reset
-	## covers instead. Measured 1.0831 at 1920x1080 over a 256x192 grid, so the
-	## corner reads `zoom 108%`. Recorded here because the readout's doc comment
-	## had the same wrong number in it until this run.
+	## **`_zoom` is NOT 1.0 at rest.** `reset_view()` covers the view with the
+	## **plate**, the map plus its frame (owner 2026-08-23: reset covers; Ruling
+	## LA (a), `b211ff46f`, 2026-12-20: the frame lies outside the map), so the
+	## zoom may be just under 1 (0.9275 at 1920x1080 over a 256x192 grid). The
+	## two checks below read where the camera put the plate, with the frame's
+	## width from the engine, and not `_reset_view_2d()`'s own expression.
 	print("-- A. rest view (ENV:913: equirect · zoom NN% · field)")
 	_assert_line(vh, "rest")
 	var z0: float = vh.zoom()
-	_ok("rest zoom is reset_view()'s cover, >= the fit rect", z0 >= 1.0, true)
+	var fit_rect: Rect2 = vh.overlay.displayed_rect()
+	var margin: int = bridge.plate_margin_cells()
+	var plate := fit_rect.grow(margin * fit_rect.size.x / bridge.grid_size().x)
+	var on := Rect2(vh._camera.position + plate.position * z0, plate.size * z0)
+	_ok("control: the world has a plate frame", margin > 0, true)
+	_ok("rest: the plate covers the view", on.grow(0.5).encloses(Rect2(Vector2.ZERO, vh.size)), true)
+	_ok("rest: and only just, tight on one axis", minf(on.size.x - vh.size.x, on.size.y - vh.size.y) < 0.5, true)
 
 	# -- B. A non-integral zoom, where rounding is the whole claim -------------
 	## `zoom_step` is `clampf(_zoom * factor, …)`, so the oracle is z0-relative.

@@ -81,4 +81,55 @@ func _init() -> void:
 	if placed_fail < 5:
 		printerr("FAIL positive control: only %d placed polygons fail, the hazard is not reproduced" % placed_fail)
 		bad += 1
+	bad += await _body_section(rng)
 	quit(1 if bad > 0 else 0)
+
+
+## Counts the engine's own "triangulation failed", which is all a polygon that was not drawn leaves behind.
+class Fails extends Logger:
+	var n := 0
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String, _editor_notify: bool,
+			_error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if (code + rationale).contains("triangulation failed"):
+			n += 1
+
+
+## Section 3: the pin's teardrop BODY is drawn at any place and scale, so a settlement pin keeps its fill at deep zoom
+## (24 failures were seen at the plate-frame probe's edge town, 2026-12-28). `PinMarker.draw` itself runs inside a real
+## draw pass. 400 pins: places over a 950 x 900 map rect, head radius 0.02..3 map units (a pin of some 10 screen px at
+## zooms 3 to 500), half of them tilted. Positive control, drawn first: the same teardrops handed to
+## `draw_colored_polygon` in map coordinates do fail, so the errors it prints are expected.
+func _body_section(rng: RandomNumberGenerator) -> int:
+	var places: Array = []
+	for i in 400:
+		places.append([Vector2(rng.randf() * 950.0, rng.randf() * 900.0), lerpf(0.02, 3.0, pow(rng.randf(), 3.0)),
+			0.0 if i % 2 == 0 else rng.randf_range(-1.0, 1.0)])
+	var fails := Fails.new()
+	OS.add_logger(fails)
+	var ci := Node2D.new()
+	root.add_child(ci)
+	var raw := [true]
+	ci.draw.connect(func():
+		for q in places:
+			if raw[0]:
+				ci.draw_colored_polygon(Pin.geometry(q[0], q[1], q[2])["poly"], Color.RED)
+			else:
+				Pin.draw(ci, q[0], q[1], "hamlet", false, 1.0, 1.0, Pin.INK, q[2]))
+	var seen: Array = []
+	for pass_raw in [true, false]:
+		raw[0] = pass_raw
+		fails.n = 0
+		ci.queue_redraw()
+		await process_frame
+		await process_frame
+		seen.append(fails.n)
+	OS.remove_logger(fails)
+	print("zoomfan: 400 pin bodies: %d fail at map coordinates (control), %d fail as `draw` draws them" % seen)
+	var out := 0
+	if seen[0] < 5:
+		printerr("FAIL positive control: only %d bodies fail at map coordinates, the hazard is not reproduced" % seen[0])
+		out += 1
+	if seen[1] > 0:
+		printerr("FAIL %d of 400 pins drew no body" % seen[1])
+		out += 1
+	return out

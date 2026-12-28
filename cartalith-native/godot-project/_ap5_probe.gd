@@ -16,9 +16,12 @@ extends Node
 ## the walk's point, the screen distance between the 10 % and 90 % crossings
 ## of the sprite's "magenta-ness" `t = clamp((min(R, B) - G) / 255)` rising
 ## from the ground (t ~ 0) to the rim (t = 1). Median over the rows, with the
-## min..max. Bar AP-5(b): <= 2 px for painted sprites and <= 1.0 px for line
-## art at x16 and x64 (Ruling CR's tightening). The `t` measure is palette-
-## free (no terrain is magenta; `MISTAKES.md`, "Assert on pixels").
+## min..max. Bar AP-5(b): <= 2 px for painted sprites at x16 and <= 1.0 px for
+## line art at x16 and x64 (Ruling CR's tightening). Painted art is magnified
+## past its 256² source at x64 and, by Ruling CS item 1 (2026-10-19, no alpha
+## sharpening), its soft edge widens with it: its x64 bar is 2 texels of the
+## art on screen (`_texel_px`). The `t` measure is palette-free (no terrain is
+## magenta; `MISTAKES.md`, "Assert on pixels").
 ##
 ## Each pack is also walked with the deep-zoom tiles off (`*_nolod`), which
 ## shows the baked raster itself magnified. When the binary has AP-5's switch (`EngineBridge.feature_icon_overlay`),
@@ -210,9 +213,11 @@ static func _edge(img: Image, p: Vector2, half: int, reach: int) -> Array:
 ## all, the fraction differing by more than 16 levels in some channel, and
 ## that last count restricted to pixels OUTSIDE every sprite's edge band (a
 ## pixel is in the band when, in either frame, its 5x5 neighbourhood holds
-## both t < 0.5 and t >= 0.5). Big differences outside the band would mean a
-## sprite moved, changed size or changed colour; inside it they are the two
-## paths' different filtering of the same edge.
+## both t < 0.5 and t >= 0.5) and not sprite ink in both frames (t >= 0.45:
+## the art's two inks are t = 1 and t = 0.5, and the two paths blend that inner
+## edge differently: 1 275 of the 1 388 pixels of a red run on 2026-12-28, with
+## no sprite missing). What is left would mean a sprite moved, changed size or
+## changed colour.
 static func _diff_frac(a: Image, b: Image, area: Rect2i) -> Array:
 	var da := a.get_data()
 	var db := b.get_data()
@@ -232,6 +237,8 @@ static func _diff_frac(a: Image, b: Image, area: Rect2i) -> Array:
 			if m <= 16:
 				continue
 			big += 1
+			if _t(da, w, x, y) >= 0.45 and _t(db, w, x, y) >= 0.45:
+				continue
 			var lo_a := false
 			var hi_a := false
 			var lo_b := false
@@ -314,6 +321,27 @@ func _build_pack(style: String) -> String:
 	z.close_file()
 	z.close()
 	return ProjectSettings.globalize_path(path)
+
+
+## Screen pixels per source texel, at magnification `z` over the fit view on screen now, of the sprite seen at `p` (its
+## left rim): the last-drawn painted disc (radius 100 of 256 texels about the quad's centre) that covers the pixel just
+## inside `p`. The quads are the overlay's own (`_feature_list`), so call it only with the switch on. 0 when none covers
+## it, which leaves the caller's 2 px bar.
+func _texel_px(p: Vector2, z: float) -> float:
+	var ov: Control = app.viewport.overlay
+	var list: Dictionary = ov.get("_feature_list")
+	var fit: Rect2 = ov.call("_displayed_rect")
+	var xf := ov.get_global_transform_with_canvas()
+	var rects: PackedFloat32Array = list["rects"]
+	var sx := fit.size.x / float(list["gw"])
+	var sy := fit.size.y / float(list["gh"])
+	var at := (xf.affine_inverse() * (p + Vector2(1.0, 0.0)) - fit.position) / Vector2(sx, sy)
+	var width := 0.0
+	for i in rects.size() / 4:
+		var half := Vector2(rects[4 * i + 2], rects[4 * i + 3]) * 0.5
+		if ((at - Vector2(rects[4 * i], rects[4 * i + 1]) - half) / (half * 100.0 / 128.0)).length() <= 1.0:
+			width = rects[4 * i + 2] * sx * xf.get_scale().x
+	return width * z / 256.0
 
 
 ## Walks fit -> x64 about `p` (a SubViewport point) and measures each frame.
@@ -493,11 +521,17 @@ func _ready() -> void:
 			if mode == "on":
 				## AP-5(b): painted <= 2 px by its own 10-90 wording; line art
 				## <= 1.0 px by Ruling CR's tightening, in the research's
-				## transition-pixel measure its figures use.
+				## transition-pixel measure its figures use. Painted at x64:
+				## 2 texels of the art (its supersampled
+				## edge is 1 texel, bilinear adds at most 1; 1.5 measured), which the baked raster
+				## magnified (59 px) and a coarser mip both miss.
+				app.viewport.reset_view()
+				await _settle()
+				var texel := _texel_px(target, 64.0) if style == "painted" else 0.0
 				for zz in [16, 64]:
 					var e: Array = res.get(zz, [])
 					var lineart: bool = style == "lineart"
-					var bar := 1.0 if lineart else 2.0
+					var bar := 1.0 if lineart else (maxf(2.0, 2.0 * texel) if zz == 64 else 2.0)
 					var v := -1.0 if e.is_empty() else (float(e[4]) if lineart else float(e[0]))
 					_ok(v >= 0.0 and v <= bar, "%s x%d: icon edge %.2f px <= %.1f (AP-5(b), %s)" % [style, zz, v, bar,
 						"transition px" if lineart else "10-90"])
