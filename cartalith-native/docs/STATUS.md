@@ -1479,6 +1479,10 @@ RR and the first ten R2 steps were re-read at `0025ffd60` with a builder brief e
 link it instead; `layering.rs` pins 13 includes, from 18, and none of them reaches into another crate any more. `with_call_args` and `reference_grid_h` followed into the same module
 (T1-b); `lib.rs` imports them, so none of their users changed.
 
+**R2, step T9 (2026-12-28, branch `r2-t1`).** No crate depends on one above it, not even in its tests: `cartalith-gpu` lost its
+dev-dependencies on the engine and on civ. `tests/affordance.rs` and the two graphics-card examples are `cartalith-civ`'s, and the one test
+of `multi_gpu.rs` that generates a world is `cartalith-engine/tests/integrated_gpu_8192.rs`. `layering.rs` rule 3 has no exception any more.
+
 **RR-1, the engine records of the clean-up: taken (2026-12-28, branch `rr1-records`; evidence and the builder's table `evidence/refactor-rr-2026-12-28/README.md`).** Every engine gate of `REFACTOR_PLAN.md` §2 ran twice with equal values (GT-base's two differences were a seconds figure and print order), and from here R2 is compared with `records/` there, by `tools/rr_gates.py <run folder> <gate>...` (new; it compares the values, which `gate_check.py` does not). Suite: 7,712 passed, 0 failed, 259 ignored, 61 binaries. `tools/clippy_list.tsv` written again (1,055 findings to 1,050, none new). No product code changed. **Found:** GT-coast's 90 digests did not move since 2026-12-23 because its harness holds C-4, C-7, the height limit, the lava's course and the sea depth off, so it does not see them; the planet's generation took 8.5 to 8.9 s against 6.36 s on 2026-12-21, on a PC where another lane ran windows at times, so it is not a proven-quiet record. **Not taken here:** GT-frame (RR-2).
 
 **P-2 and P-3, two of RR's proof tools: finished and checked (2026-12-28, branch `rr-p2-p3-gates`, merged in `74e6ea24d`).** The first independent check (`evidence/refactor-p2-p3-verify-2026-12-28/`) failed three points; the recheck of the mend passed all three and named smaller gaps, closed by the last commit below, which has had no check of its own. Evidence `cartalith-native/docs/evidence/refactor-p2-p3-2026-12-28/`.

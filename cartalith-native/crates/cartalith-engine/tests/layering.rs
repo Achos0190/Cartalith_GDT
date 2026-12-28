@@ -16,10 +16,8 @@
 //! `CRATE_GRAPH_TARGET.md` §4: where this and that document disagree, this is right):
 //! 1. every workspace crate is ranked (and the directory name is the package name);
 //! 2. a normal or build dependency on a workspace crate goes strictly down in rank;
-//! 3. a dev-dependency goes strictly down too, **except the two edges in [`ALLOWED_UPWARD_DEV`]**
-//!    (`cartalith-gpu` to `cartalith-engine` and `cartalith-civ`, the cycle step T9 removes). Each allowance must
-//!    still be needed: a stale one is a failure, so removing the cycle forces removing the allowance, which turns
-//!    the rule fully on;
+//! 3. a dev-dependency goes strictly down too (T9 removed the last two that did not, `cartalith-gpu` to
+//!    `cartalith-engine` and `cartalith-civ`);
 //! 4. `cartalith-jsmath`, `cartalith-noise` and `cartalith-rng` have no workspace dependency;
 //! 5. only `cartalith-godot` depends on the `godot` crate;
 //! 6. only `cartalith-gpu` depends on `wgpu`;
@@ -80,11 +78,6 @@ const RANKS: &[(&str, u8)] = &[
 
 /// The crates that depend on no workspace crate (rule 4): `CRATE_GRAPH_TARGET.md` §4 item 4.
 const LEAVES: &[&str] = &["cartalith-jsmath", "cartalith-noise", "cartalith-rng"];
-
-/// The two dev-dependency edges that point up today (`CRATE_GRAPH_TARGET.md` §1 item 1): `(crate, dependency,
-/// step that removes it)`. `cartalith-gpu`'s manifest calls the cycle deliberate; T9 moves its two tests and two
-/// examples to `cartalith-civ`. Each entry must still exist (see [`check`]).
-const ALLOWED_UPWARD_DEV: &[(&str, &str, &str)] = &[("cartalith-gpu", "cartalith-engine", "T9"), ("cartalith-gpu", "cartalith-civ", "T9")];
 
 /// The export codecs rule 7 reserves for `cartalith-render` (`CRATE_GRAPH_TARGET.md` §4 item 7; `image` stays in
 /// assets and vault). Reported, not enforced, until T3.
@@ -423,7 +416,6 @@ fn check(manifests: &[(String, String)]) -> Vec<String> {
 fn check_in(manifests: &[(String, String)], root: Option<&str>) -> Vec<String> {
     let root_deps = root.and_then(|t| parse_manifest(t).ok()).map(|m| m.deps).unwrap_or_default();
     let mut v = Vec::new();
-    let mut used_allowance = BTreeSet::new();
     for (dir, text) in manifests {
         let mut m = match parse_manifest(text) {
             Ok(m) => m,
@@ -453,12 +445,7 @@ fn check_in(manifests: &[(String, String)], root: Option<&str>) -> Vec<String> {
                                 v.push(format!("rule 2: {dir} (rank {my}) depends on {} (rank {theirs}), not strictly down", d.pkg))
                             }
                             Kind::Dev if !down => {
-                                if let Some(&(c, dep, step)) = ALLOWED_UPWARD_DEV.iter().find(|&&(c, dep, _)| c == dir && dep == d.pkg) {
-                                    used_allowance.insert((c, dep));
-                                    let _ = step;
-                                } else {
-                                    v.push(format!("rule 3: {dir} (rank {my}) dev-depends on {} (rank {theirs}), not strictly down", d.pkg))
-                                }
+                                v.push(format!("rule 3: {dir} (rank {my}) dev-depends on {} (rank {theirs}), not strictly down", d.pkg))
                             }
                             _ => {}
                         }
@@ -498,13 +485,6 @@ fn check_in(manifests: &[(String, String)], root: Option<&str>) -> Vec<String> {
                     todo.push(item.clone());
                 }
             }
-        }
-    }
-    // An allowance for an edge that no longer exists must be removed: that is what turns rule 3 fully on at T9.
-    let present: BTreeSet<&str> = manifests.iter().map(|(d, _)| d.as_str()).collect();
-    for &(c, dep, step) in ALLOWED_UPWARD_DEV {
-        if present.contains(c) && !used_allowance.contains(&(c, dep)) {
-            v.push(format!("rule 3: the allowance {c} dev-depends on {dep} ({step}) is stale: remove it from ALLOWED_UPWARD_DEV"));
         }
     }
     v
@@ -566,7 +546,7 @@ fn workspace_layering_holds() {
     let parsed: BTreeMap<&str, Manifest> = ms.iter().map(|(d, t)| (d.as_str(), parse_manifest(t).expect("parses"))).collect();
     let has = |c: &str, kind: Kind, pkg: &str| parsed[c].deps.iter().any(|d| d.kind == kind && d.pkg == pkg);
     assert!(has("cartalith-engine", Kind::Normal, "cartalith-terrain"));
-    assert!(has("cartalith-gpu", Kind::Dev, "cartalith-engine"), "the T9 cycle edge must be seen, or rule 3 reads nothing");
+    assert!(has("cartalith-civ", Kind::Dev, "cartalith-gpu"), "a dev edge must be seen, or rule 3 reads nothing");
     assert!(has("cartalith-gpu", Kind::Normal, "wgpu"));
     assert!(has("cartalith-godot", Kind::Normal, "godot"));
     // `[target.'cfg(windows)'.dependencies]` is read: windows-sys is declared there.
@@ -653,19 +633,16 @@ fn an_inherited_workspace_rename_is_resolved_to_its_package() {
     assert!(down.is_empty(), "a rename to a lower rank must stay green: {down:?}");
 }
 
-/// Protects: rule 3. A new upward dev-dependency fails (not covered by the two T9 allowances), the same edge as
-/// the allowed one from another crate fails, and removing an allowed edge turns the stale-allowance check red.
+/// Protects: rule 3. A new upward dev-dependency fails, in a crate that has dev-dependencies and in one that has none,
+/// and so does the cycle T9 removed.
 #[test]
-fn an_upward_dev_edge_fails_and_a_stale_allowance_fails() {
+fn an_upward_dev_edge_fails() {
     let up = check_with("cartalith-terrain", |t| mutated(t, "[dev-dependencies]", "[dev-dependencies]\ncartalith-engine = { path = \"../cartalith-engine\" }"));
     assert!(has_msg(&up, &["rule 3", "cartalith-terrain", "cartalith-engine"]), "{up:?}");
     let other = check_with("cartalith-hydrology", |t| format!("{t}\n[dev-dependencies]\ncartalith-civ = {{ path = \"../cartalith-civ\" }}\n"));
-    assert!(has_msg(&other, &["rule 3", "cartalith-hydrology"]), "an allowance for gpu must not cover hydrology: {other:?}");
-    // Remove gpu's dev edge on civ (a line of its `[dev-dependencies]`, written as the T9 step would): the allowance goes stale.
-    let gpu = read_manifests().into_iter().find(|(d, _)| d == "cartalith-gpu").expect("gpu").1;
-    let civ_line = gpu.lines().find(|l| l.trim_start().starts_with("cartalith-civ")).expect("gpu names civ in its dev-dependencies").to_string();
-    let stale = check_with("cartalith-gpu", |t| mutated(t, &civ_line, ""));
-    assert!(has_msg(&stale, &["rule 3", "stale", "cartalith-civ"]), "{stale:?}");
+    assert!(has_msg(&other, &["rule 3", "cartalith-hydrology"]), "{other:?}");
+    let cycle = check_with("cartalith-gpu", |t| mutated(t, "[dev-dependencies]", "[dev-dependencies]\ncartalith-civ = { path = \"../cartalith-civ\" }"));
+    assert!(has_msg(&cycle, &["rule 3", "cartalith-gpu", "cartalith-civ"]), "{cycle:?}");
 }
 
 /// Protects: rule 4 (a leaf gaining any workspace dependency, here the same-rank `cartalith-rng`, so rule 2 also

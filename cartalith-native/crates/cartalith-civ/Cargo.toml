@@ -41,6 +41,8 @@ rayon = "1"
 # PaintStamp::ungated rather than a second disc implementation. The library
 # itself takes a plain `&[u8]` override, so this is not a real dependency.
 cartalith-spatial = { path = "../cartalith-spatial" }
+# `tests/affordance.rs` and the two graphics-card examples compare this crate's own functions with their kernels.
+cartalith-gpu = { path = "../cartalith-gpu" }
 # The wildlife fixture is a whole 48x32 world (five input grids plus every
 # region record), so it is held as JSON under `tests/fixtures/` rather than
 # as source literals -- the same reason `cartalith-climate` and
