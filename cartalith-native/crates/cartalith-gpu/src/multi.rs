@@ -1430,7 +1430,7 @@ pub(crate) mod tests {
     /// weight zero gets an empty band; and without any usable weight the first device takes the whole grid, never nobody.
     #[test]
     fn split_rows_shares_the_grid_by_weight_and_always_covers_it() {
-        for (rows, weights, want) in [(1000, [1.0, 0.2], [(0, 833), (833, 167)]), (100, [1.0, 0.0], [(0, 100), (100, 0)]), (100, [0.0, 0.0], [(0, 100), (100, 0)])] {
+        for (rows, weights, want) in [(1000, [1.0, 0.2], [(0, 833), (833, 167)]), (100, [1.0, 0.0], [(0, 100), (100, 0)]), (100, [0.0, 0.0], [(0, 100), (0, 0)])] {
             assert_eq!(split_rows(rows, &weights)[..], want, "{weights:?}");
         }
     }

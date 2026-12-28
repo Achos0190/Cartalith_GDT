@@ -591,7 +591,7 @@ mod tests {
         for bad in climbs.into_iter().chain(windows) {
             assert!(!is_safe_relative_path(bad), "{bad} must be unsafe");
         }
-        for good in ["Locations/Nareth.md", "Notes/Time 10:30.md", "a/./b.md", "v1.2 notes.md", "\u{c5}renfell.md"] {
+        for good in ["Locations/Nareth.md", "Notes/Time 10:30.md", "a/./b.md", "v1.2 notes.md", "\u{c6}renfell.md"] {
             assert!(is_safe_relative_path(good), "{good} must be safe");
         }
     }
