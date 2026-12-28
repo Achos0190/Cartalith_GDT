@@ -43,7 +43,6 @@
 //! the GPU stages. `floor_tilt_against_breadth_on_the_final_field` (same flags) compares the two fill tilts on one field.
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 /// The river-straightness measures, included by path from the product source, so the harness scores the app's own definition.
 // Ruling KH (test trim): `river_straight` is compiled once, in this binary's main.rs, from `river_straight.rs`.

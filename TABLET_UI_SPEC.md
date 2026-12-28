@@ -468,7 +468,7 @@ open owner question in `OUTSTANDING_WORK.md` section 3.1.*
 
 The canvas's one-slider-per-stage model (`stageFields`, `SF`) is a
 *reduction*: the WORLD dock draws the engine's own parameter table
-(`crates/cartalith-godot/src/params.rs`, `PARAMS`), grouped by stage, and under
+(`crates/cartalith-engine/src/params.rs`, `PARAMS`), grouped by stage, and under
 DS-03 none of it leaves.
 
 **(b) `ldSculpt` — WORLD ▸ SCULPT** (lines 189–244). Root form: a

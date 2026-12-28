@@ -1,5 +1,5 @@
-//! The four Phase 2 affordance kernels (`src/affordance.rs`) against the real
-//! `cartalith-civ` functions, on real generated worlds. Skips when this
+//! The four Phase 2 affordance kernels (`cartalith-gpu`'s `src/affordance.rs`) against this
+//! crate's real functions, on real generated worlds. Skips when this
 //! machine opens no GPU. A non-multiple-of-4 cell count is included on
 //! purpose: every u8 field is packed four cells to a word, and the tail word
 //! is where a packing bug would live.

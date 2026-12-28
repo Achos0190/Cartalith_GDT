@@ -41,7 +41,6 @@
 //! what the 2026-11-12 figures were made under).
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_civ::lake_balance::{RUNOFF_SHARE, RUNOFF_SHARE_FILL, lake_pools};

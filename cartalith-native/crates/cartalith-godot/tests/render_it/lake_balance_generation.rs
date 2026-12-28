@@ -18,8 +18,7 @@
 
 // Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
-/// The product's parameter table, included by path so the test generates the app's own default world without a crate dependency.
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
+/// The product's parameter table, so the test generates the app's own default world.
 use crate::params;
 
 use cartalith_civ::lake_balance::lake_pools;

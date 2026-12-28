@@ -113,11 +113,15 @@ lost `#[ignore]` sits in a file the move does not touch, because T7-a's tests ha
 **Random edits:** 50 one-line edits (a digit, an operator, a line gone, doubled or swapped) in the planner move, in memory: 50 red, 4 of them
 because the file no longer parsed. The unedited move is asserted green first; without that control a first run had been red for
 another reason (`random_edits_in_a_real_move`, ignored; about seven minutes). `cargo test --workspace` does not reach this tool:
-run `cargo test` in its folder after changing it (53 tests).
+run `cargo test` in its folder after changing it (57 tests since the three rules below).
 
 **The names mode** on real lists of `cartalith-civ` (parent and T7-a): 1,639 names, 33 ignored, green; a renamed test red; an ignored list
 with one line cut out red. The verifier ran it on the whole workspace's lists; after the mends
 it is green on the lists of civ, engine and jsmath before and after T7-a (2,144 names, 46 ignored, 15 programs), and red when one ignored test is another one.
+
+**Red until listed, since the check of T7-a** (branch `rr-surface-gate`): a `wider` visibility, a changed `mod` line (`mod -` / `mod +`, so a
+`mod` made `pub`, which opens everything under it) and a lost `//` line (`comment-gone <sum>`; a line that turns up in another changed
+file cancels out). Each list line gives its reason after ` #`. All three had passed green on real mutants of T7-a.
 
 ## What it cannot see, and which gate must
 
@@ -133,7 +137,9 @@ it is green on the lists of civ, engine and jsmath before and after T7-a (2,144 
 | Inlining and code layout across crates: speed, never a result by Rust's rules | GT-time in X1, T2-a, T2-d and H1; GT-lod's times in T3-a to T3-c (the release profile has `lto = "fat"`, one unit) |
 | Tests that share a process, a working directory or a relative file path and move to another program | GT-par on the whole suite. **Not** for a test that returns early when its file is missing (`n41`): none in the tree today, a row in `OUTSTANDING_WORK.md` |
 | Tests and scripts that read source text: files that lost items are searched as text and printed, not failed | the rows in `std_maths_ban.rs`, `gui_text_words.rs`; GT-has |
-| `//` comments: lines that vanished are printed, not failed | reading |
+| `//` comments: a lost line wants its own list line, but a line rewritten under a list line is not read, and a comment that moved to the wrong item cancels out | reading |
+| The public surface of a crate as its users see it: a `use` made `pub use`, a glob that now passes on more, a re-export that went. Only the `use` and `glob` lines say so | `tools/rr_gates.py <run> surface --parent <commit>` |
+| What `surface` itself does not see: `#[func]`s (`cartalith-godot` has no public Rust item), items under a `cfg` off the host (Android), a type swapped for another of the same last name, a `pub(crate)` item, and docs | GT-func, GT-android, the compiler, reading |
 | `file!`, `line!` and panic places inside `assert!` and `unwrap` change with every move | nothing depends on them |
 | Targets other than by cargo's folder rules, `cfg_attr(path)`, a `mod` in a function: refused | the refusal |
 | One `cfg` line in the list covers every item with that change; the items are printed | reading them |

@@ -12,15 +12,12 @@
 //! describes, so this asserts the strongest available statement: the
 //! restored parameters regenerate the same world bit-for-bit.
 //!
-//! `params.rs` comes in by `#[path]` — this crate is a `cdylib`, so there
-//! is no rlib to link — the same pattern `save_round_trip.rs`,
-//! `params_mapping.rs` and `golden_parity_render.rs` already use. The split
+//! The parameter table is the engine's (`cartalith_engine::params`). The split
 //! itself is written out again here rather than called, because
 //! `project_bridge.rs` is `godot`-dependent throughout; `project_save`'s
 //! own body is the one place it has to match.
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 // The world substrate (`SAVEFILE_COMPAT.md` §8.3) -- free of `godot`, so it

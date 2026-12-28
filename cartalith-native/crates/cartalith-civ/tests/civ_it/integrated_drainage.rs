@@ -278,10 +278,10 @@ fn report(name: &str, mut p: WorldParams) {
     );
 }
 
-/// The shell's own starting parameters (`cartalith_godot::params::defaults`)
+/// The shell's own starting parameters (`cartalith_engine::params::defaults`)
 /// without depending on the cdylib: the parity baseline plus the three
 /// generation divergences that ship on.
-/// The shell's starting parameters (`cartalith_godot::params::defaults`)
+/// The shell's starting parameters (`cartalith_engine::params::defaults`)
 /// rebuilt without depending on that cdylib: the parity baseline plus the
 /// three generation divergences that ship on (`crater.physical_model`,
 /// `volc.exclude_transform`, `volc.edifice_model`), at the given grid, seed

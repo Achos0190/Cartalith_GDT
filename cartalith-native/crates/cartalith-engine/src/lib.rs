@@ -212,6 +212,10 @@ pub mod preview;
 /// FX-15a (`REFACTOR_PLAN.md` §3.3). No production caller until T6.
 pub mod plates;
 
+/// The app's parameter table: every setting's key, range, default and save rule, and the app's own `defaults`
+/// (`REFACTOR_PLAN.md` T1 brought it here from `cartalith-godot`).
+pub mod params;
+
 /// The generation stages `generate_terrain_inner` calls (`REFACTOR_PLAN.md` T8): one function per stage, each declaring
 /// what it reads and writes. Private: nothing outside generation may run a stage on its own.
 mod stages;
@@ -287,7 +291,7 @@ pub struct TectonicParams {
     /// Blur the plate-base field with [`PLATE_BASE_BLUR_K`] (source v2.57)
     /// rather than [`PLATE_BASE_BLUR_K_V2_10`] -- see [`plate_base_blur_r`].
     ///
-    /// **`false` here and `true` in the shipped app** (`cartalith-godot`'s
+    /// **`false` here and `true` in the shipped app** (the app's
     /// `params::defaults`), the same split as `integrate_drainage`: this
     /// function is the goldens' parity baseline, captured from the v2.10/v2.11
     /// reference, which blurred at 0.35. `DECISIONS.md` §7n registers v2.57
@@ -318,7 +322,7 @@ pub struct TectonicParams {
     /// ([`cartalith_terrain::orogen::OrogenInputs::irregular`]), so the ribs stop
     /// drawing a regular comb. Reads only with [`Self::orogen_relief`] on; a no-op
     /// wherever the clamp does not bind. A hidden key: **`false` here**, `true`
-    /// in `cartalith-godot`'s `params::defaults`, `false` when a save lacks it.
+    /// in the app's `params::defaults`, `false` when a save lacks it.
     /// `DECISIONS.md` §7p.
     pub orogen_gully_irregular: bool,
     /// **The crossing-number junction predicate** (source v2.35,
@@ -333,7 +337,7 @@ pub struct TectonicParams {
     ///
     /// Reaches terrain only with World Structure on (the only caller of the
     /// orogeny field). A hidden key: **`false` here**, `true` in
-    /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks it.
+    /// the app's `params::defaults`, `false` when a save lacks it.
     /// `DECISIONS.md` §7p.
     pub boundary_crossing_number: bool,
     /// **A region is a window onto a planet's plates** (BR-1, owner Ruling KC
@@ -344,7 +348,7 @@ pub struct TectonicParams {
     /// [`cartalith_terrain::planet_window`] instead of `build_plates` and
     /// `assign_plates` on its own grid, so an 800 km map sees one or two margins
     /// instead of a planet's network. World maps and Classic worlds never read
-    /// it. A hidden key: **`false` here**, `true` in `cartalith-godot`'s
+    /// it. A hidden key: **`false` here**, `true` in the app's
     /// `params::defaults`, `false` when a save lacks it. `DECISIONS.md` §7p.
     pub planet_window: bool,
     /// **Mountain belts as zones in kilometres** (BR-2 and LB-2, owner Rulings
@@ -356,7 +360,7 @@ pub struct TectonicParams {
     /// side the plates decide, shaped by the margin's convergence and its
     /// foreland column) instead of `build_orogeny_field`'s cell-unit stamps.
     /// Classic worlds and World Structure regions without a window never read
-    /// it. A hidden key: **`false` here**, `true` in `cartalith-godot`'s
+    /// it. A hidden key: **`false` here**, `true` in the app's
     /// `params::defaults` since owner Ruling KF (2026-12-13), whose gate
     /// (`belt::belts_on`) draws the belts on the planet, on windows of 3 200 km
     /// and wider, and below that only where the window shows a long enough
@@ -370,7 +374,7 @@ pub struct TectonicParams {
     /// under oblique convergence ([`cartalith_terrain::belt::FOLD_PER_COMPETENT`]
     /// and its neighbours). Separate from `belt_zones` so a world saved with
     /// BR-2's belts before the folds existed regenerates as it was saved. A
-    /// hidden key: **`false` here**, `true` in `cartalith-godot`'s
+    /// hidden key: **`false` here**, `true` in the app's
     /// `params::defaults`, `false` when a save lacks it. `DECISIONS.md` §7p.
     pub belt_folds: bool,
     /// **The causal mountain-belt pipeline** (owner Rulings KK and KM,
@@ -382,7 +386,7 @@ pub struct TectonicParams {
     /// basement arches; no lift on any drawn zone), and the late breach
     /// (`orogen::breach_belt_pits`) reaches every zone cell, not only the
     /// dissected belt. A hidden key: **`false` here (the JS parity boundary),
-    /// `true` in `cartalith-godot`'s `params::defaults` since CB-9** (Ruling KM,
+    /// `true` in the app's `params::defaults` since CB-9** (Ruling KM,
     /// O4: one switch-on at the end, so no world is saved on a half-built
     /// pipeline; done 2026-12-21, `915e264f`, and it moves with
     /// [`Self::belt_sheets`] and [`Self::belt_rock`], Ruling LA (ap)); `false`
@@ -397,7 +401,7 @@ pub struct TectonicParams {
     /// [`Self::belt_causal`] and [`Self::belt_folds`] on, imbricate thrust sheets on the outer half of every bare flank
     /// at least 110 km wide (`cartalith_terrain::belt::structure::SHEET_W0_KM`), as a subaerial accretionary prism where
     /// that flank is forearc (Ruling LA (p)). Read only under both switches. A hidden key: **`false` here (the JS parity boundary),
-    /// `true` in `cartalith-godot`'s `params::defaults` since CB-9** (2026-12-21, moving with [`Self::belt_causal`], Ruling LA
+    /// `true` in the app's `params::defaults` since CB-9** (2026-12-21, moving with [`Self::belt_causal`], Ruling LA
     /// (ap)); `false` when a save lacks it. `DECISIONS.md` §7p.
     pub belt_sheets: bool,
     /// **CB-7, rock types** (`MOUNTAIN_BELT_REALISM_STUDY.md` section 11.11; owner Ruling LA (r), (v), (w), (y), (z),
@@ -406,7 +410,7 @@ pub struct TectonicParams {
     /// erodibility scaling CB-8's erosion, the folds' vergence by their detachment, forearc sheets only where the trench
     /// carries sediment, the competent member 1.3 times as thick, a schist band round each collision core, and the belt's
     /// zones, `E` and rock lookups read through one warp so no zone edge or contact runs as a ruled line. Read only under
-    /// both switches. A hidden key: **`false` here (the JS parity boundary), `true` in `cartalith-godot`'s
+    /// both switches. A hidden key: **`false` here (the JS parity boundary), `true` in the app's
     /// `params::defaults` since CB-9** (2026-12-21, moving with [`Self::belt_causal`], Ruling LA (ap)); `false` when a save
     /// lacks it. `DECISIONS.md` §7p.
     pub belt_rock: bool,
@@ -481,7 +485,7 @@ pub struct VolcanismParams {
     /// the arc pool and 32% of the rift pool sit on transform boundaries
     /// (`cartalith-terrain/tests/terrain_it/volcano_transform_boundaries.rs`).
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**, the
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**, the
     /// same split `crater.physical_model` uses and for the same reason. Turning
     /// it on moves the height field, and therefore lithology, biomes, carrying
     /// capacity, settlements, roads and sea routes — so it ships at the app
@@ -506,7 +510,7 @@ pub struct VolcanismParams {
     /// already exists one frame up, in `placeProvinceVolcanoes`, and is
     /// discarded there. See `cartalith_terrain::EdificeModel`.
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`.**
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`.**
     /// Changing an edifice's shape moves the height field, and therefore
     /// lithology, biomes, carrying capacity, settlements, roads and sea routes;
     /// §7l's authorisation was **for craters**, so this needed its own — which
@@ -536,7 +540,7 @@ pub struct VolcanismParams {
     /// `geology_processes` on, the raised metres are not booked as regolith
     /// (no process runs after this step to read it).
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**, the
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**, the
     /// same split as the flag above: it moves every app world's height in
     /// those hollows, so it ships at the app boundary as a disclosed
     /// re-baseline (`DECISIONS.md` §7p) and this function stays the parity
@@ -550,7 +554,7 @@ pub struct VolcanismParams {
     /// stratocone but a minority a summit crater instead of the caldera
     /// (`cartalith_terrain::EdificeModel::Morphometric`). No RNG draw moves.
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**
     /// (owner Ruling CX item 1, 2026-10-24, after VA-5's measured numbers in
     /// `cartalith-native/docs/STATUS.md`): it moves the height field of every
     /// app world's volcanoes, so it ships at the app boundary as a disclosed
@@ -570,7 +574,7 @@ pub struct VolcanismParams {
     /// 0.061-0.120 → 0.132-0.167 against the cited 0.15-0.21, mean flank
     /// slope 12-22° → 25-30° (cited fresh 30-33°).
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**:
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**:
     /// it moves the height field of every app world's scoria cones, so it
     /// ships at the app boundary as a disclosed re-baseline (`DECISIONS.md`
     /// §7p). A save without the key reloads `false`.
@@ -584,7 +588,7 @@ pub struct VolcanismParams {
     /// closed hollow. No RNG draw moves. Measured in `STATUS.md` (2026-12-01,
     /// Ruling CO item 2).
     ///
-    /// **`false` here and, for now, in `cartalith_godot::params::defaults`
+    /// **`false` here and, for now, in `cartalith_engine::params::defaults`
     /// too**: measured, it doubled the closed hollows on one of four census
     /// seeds' edifices, so switching it on (a disclosed re-baseline of every
     /// app world's volcano flanks, `DECISIONS.md` §7p) waits for the owner.
@@ -600,7 +604,7 @@ pub struct VolcanismParams {
     /// mark, colour) and every RNG draw; it adds no height and no
     /// `volcanic_field` claim.
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**: it
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**: it
     /// moves the height field of world-extent app worlds (a disclosed
     /// re-baseline, `DECISIONS.md` §7p). A save without the key reloads
     /// `false`. Hidden (`params::NOT_OFFERED`).
@@ -616,7 +620,7 @@ pub struct VolcanismParams {
     /// geology model). Moves only `field` in active summit zones (flow,
     /// channels and climate are computed before it).
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**: it
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**: it
     /// moves the height field of every app world's active craters, a
     /// disclosed re-baseline (`DECISIONS.md` §7p). A save without the key
     /// reloads `false`.
@@ -630,7 +634,7 @@ pub struct VolcanismParams {
     /// like `dry_active_craters` it moves only `field` (flow, channels and
     /// climate are computed before it). Needs the volcano table.
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**
     /// once its bars passed (`STATUS.md`, Ruling DB item 2): it moves the
     /// land mask at a few coasts, a disclosed re-baseline (`DECISIONS.md`
     /// §7p). A save without the key reloads `false`.
@@ -643,7 +647,7 @@ pub struct VolcanismParams {
     /// Needs [`Self::morphometry`] and the volcano table. Applied after the
     /// sea level is settled, so the sea level is unchanged by construction.
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**
     /// since owner Ruling DJ item 1 (2026-10-25) accepted the age rule as a
     /// disclosed re-baseline that moves settlements, outlets and small lakes
     /// near the old stratocones (`DECISIONS.md` §7p; the moves and the
@@ -654,7 +658,7 @@ pub struct VolcanismParams {
     /// stratocone (`volcano_kinds::late_kinds`), stamped on the finished
     /// field off river cells; one volcano-table row each (kind `dome`).
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**:
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**:
     /// every bar held on the six census worlds (`STATUS.md`, 2026-10-25), so
     /// it ships at the app boundary as a disclosed re-baseline (`DECISIONS.md`
     /// §7p). A save without the key reloads `false`.
@@ -679,7 +683,7 @@ pub struct VolcanismParams {
     /// record_supervolcano`: the youngest continental hotspot edifice's row,
     /// at least 631 ka, never an active vent).
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**:
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**:
     /// the owner exempted this one rare feature from Ruling CX's bars; its
     /// local effects are measured in `STATUS.md`. A save without the key
     /// reloads `false`.
@@ -691,7 +695,7 @@ pub struct VolcanismParams {
     /// dark basalt plateau with trap steps; it never moves the height field
     /// (the terraced prototype, which failed every bar, is gone).
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**. A
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**. A
     /// save without the key reloads `false`.
     pub kind_flood_basalt: bool,
     /// Measurement only (the VA-6 census): place the supervolcano at the
@@ -705,7 +709,7 @@ pub struct VolcanismParams {
     /// the exact ellipse, so its caldera lake's shore is no longer an
     /// ellipse. Inert without `kind_supervolcano`.
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**
     /// (`DECISIONS.md` §7p). A save without the key reloads `false`. Hidden
     /// (`params::NOT_OFFERED`).
     pub super_scalloped_rim: bool,
@@ -718,7 +722,7 @@ pub struct VolcanismParams {
     /// `volcano_kinds::MAAR_WATER_KM` as well as on the earlier rain or
     /// coast rule (`volcano_kinds::late_kinds`). Inert without `kind_maar`.
     ///
-    /// **`false` here and `true` in `cartalith_godot::params::defaults`**
+    /// **`false` here and `true` in `cartalith_engine::params::defaults`**
     /// (`DECISIONS.md` §7p). A save without the key reloads `false`. Hidden
     /// (`params::NOT_OFFERED`).
     pub maar_water_sites: bool,
@@ -974,7 +978,7 @@ pub struct ErosionPassParams {
     /// latitude, [`cartalith_erosion::ela_m_at_latitude`], in metres, so the
     /// ice line falls toward the poles and no longer follows the peak;
     /// `glacial_snowline` is then not read. The kernel's own `temp < 0` gate
-    /// stays. A hidden key: **`false` here**, `true` in `cartalith-godot`'s
+    /// stays. A hidden key: **`false` here**, `true` in the app's
     /// `params::defaults`, `false` when a save lacks it. `DECISIONS.md` §7p.
     pub glacial_ela: bool,
     /// `state.glacial.uFactor`, trough-wall share. Default `0.6`.
@@ -1116,7 +1120,7 @@ pub struct WorldStructureParams {
 /// `cartalith-godot`'s `compute_civilisation` — the civ layer is built above
 /// this crate (`ARCHITECTURE.md`: `cartalith-civ` is stateless, the
 /// orchestration lives in the Godot bridge), so there is no `cartalith-engine`
-/// stage to read it. It lives here anyway because `cartalith-godot`'s
+/// stage to read it. It lives here anyway because the app's
 /// `params::PARAMS` table is keyed on `WorldParams` field paths, and the
 /// alternative — a second parameter table beside it — is exactly the
 /// duplication that table exists to prevent. Adding a field here costs
@@ -1182,7 +1186,7 @@ pub struct CivParams {
     /// struct** -- `cartalith-godot`'s `civ_military_bridge.rs` reads it
     /// fresh every time a garrison is asked for, never cached, so there is
     /// nothing to invalidate and moving this dial re-generates nothing
-    /// (`cartalith-godot`'s `params.rs` special-cases
+    /// (`cartalith-engine`'s `params.rs` special-cases
     /// `"civ.garrison_exposure_scale"` in `invalidates()` for exactly that
     /// reason, rather than the wildcard every other `civ.*` row gets).
     ///
@@ -1204,7 +1208,7 @@ pub struct CivParams {
     /// unchanged; only each edge's cells, the per-cell usage count and so the
     /// drawn ways move.
     ///
-    /// **`false` here, `true` in the shipped app** (`cartalith-godot`'s
+    /// **`false` here, `true` in the shipped app** (the app's
     /// `params::defaults`), the `DECISIONS.md` §7p split: the reference has no
     /// such pass, so every golden keeps the reference's network. A save without
     /// the key loads it off (`params::apply_saved_state`), so a Recompute or
@@ -1224,7 +1228,7 @@ pub struct CivParams {
     /// ranking still choosing where on the river (Ruling N). Until then this
     /// doc said "never a gate or a snap"; the owner lifted that restraint.
     ///
-    /// **`false` here, `true` in the shipped app** (`cartalith-godot`'s
+    /// **`false` here, `true` in the shipped app** (the app's
     /// `params::defaults`), the `DECISIONS.md` §7p split: the reference has no
     /// such term, so every golden keeps the reference's placements. A save
     /// without the key loads it off (`params::apply_saved_state`), so a
@@ -1454,7 +1458,7 @@ pub struct CivParams {
     /// with factions, which changes their garrison readout (and a siege's
     /// garrison) from none to a figure.
     ///
-    /// **`false` here, `true` in the shipped app** (`cartalith-godot`'s
+    /// **`false` here, `true` in the shipped app** (the app's
     /// `params::defaults`), the `DECISIONS.md` §7p split: off is the MM-6 rule
     /// every earlier world was read with. A save without the key loads it off
     /// (`params::LOADS_WHEN_ABSENT`). Read fresh by `civ_military_bridge.rs` at
@@ -1522,7 +1526,7 @@ pub struct WorldParams {
     /// is the user's override (the 4 000 m default was a cap that ignored the plates).
     /// `generate_terrain` itself never reads this: it takes `peak_m` as given, so every
     /// direct caller (tests, goldens, tools) is unchanged. **`false` here** (the
-    /// goldens' baseline), `true` in `cartalith-godot`'s `params::defaults`, and
+    /// goldens' baseline), `true` in the app's `params::defaults`, and
     /// `false` when a save lacks the key (`LOADS_WHEN_ABSENT`). `DECISIONS.md` §7p.
     pub peak_auto: bool,
     /// **Ruling IE: Earth-summit peaks with the cones capped** (owner, 2026-11-29). On,
@@ -1533,7 +1537,7 @@ pub struct WorldParams {
     /// tops out near 1.3x `peak_m`) instead of twice it. Inert for a typed peak's law (the cap
     /// still applies) and for the cap without `tect.high_ceiling`. A hidden key
     /// (`params::NOT_OFFERED`): **`false` here** (the goldens' baseline), `true` in
-    /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never move
+    /// the app's `params::defaults`, `false` when a save lacks the key. Must never move
     /// a world generated with it off. `DECISIONS.md` §7p.
     pub peak_earth: bool,
     /// **Ruling IH: land heights toward Earth's hypsometric curve** (owner, 2026-11-29;
@@ -1544,7 +1548,7 @@ pub struct WorldParams {
     /// (`tect.orogen_relief`'s belt weight) protected by a blend, so high plateaus inside ranges stay
     /// high. No climate term: plateaus follow the climate simulation at their real height (Ruling
     /// IH). A hidden key (`params::NOT_OFFERED`): **`false` here** (the goldens' baseline), `true` in
-    /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never move a
+    /// the app's `params::defaults`, `false` when a save lacks the key. Must never move a
     /// world generated with it off. `DECISIONS.md` §7p.
     pub hypsometry_earth: bool,
     /// **Ruling II: the hypsometry remap's two follow-ups** (owner, 2026-11-29). Read only with
@@ -1556,7 +1560,7 @@ pub struct WorldParams {
     /// protection is spread outward over `hypsometry::SKIRT_KM`
     /// (`cartalith_terrain::hypsometry::soften_belt_skirt`), never lowered, so belt plateaus keep
     /// their height. A hidden key (`params::NOT_OFFERED`): **`false` here**, `true` in
-    /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never move a
+    /// the app's `params::defaults`, `false` when a save lacks the key. Must never move a
     /// world generated with it off, or with `hypsometry_earth` off. `DECISIONS.md` §7p.
     pub hypsometry_ii: bool,
     /// **Ruling IJ: the climate's sea-level base re-anchored to the remapped land** (owner,
@@ -1569,7 +1573,7 @@ pub struct WorldParams {
     /// at the same lapse (high ground colder than before). Every climate output -- temperature,
     /// snow, glacier, rain, biome, currents -- is still the simulation's, everywhere; there is no
     /// per-cell or per-biome term (owner: *"climate should follow the models"*). A hidden key
-    /// (`params::NOT_OFFERED`): **`false` here**, `true` in `cartalith-godot`'s
+    /// (`params::NOT_OFFERED`): **`false` here**, `true` in the app's
     /// `params::defaults`, `false` when a save lacks the key. Must never move a world generated
     /// with it off, or with `hypsometry_earth` off. `DECISIONS.md` §7p.
     pub hypsometry_climate: bool,
@@ -1581,8 +1585,8 @@ pub struct WorldParams {
     /// [`cartalith_terrain::hypsometry::IL_KEEP_SHARE`] of its own height above the sea on top of the
     /// curve's (`remap_land_heights`' `keep`), so the lowland keeps a quarter of its old height and
     /// spread and its climate comes out of the unchanged model at that height; the app turns Ruling
-    /// IJ's base shift off with it (`cartalith-godot`'s `params::defaults`). A hidden key
-    /// (`params::NOT_OFFERED`): **`false` here**, `true` in `cartalith-godot`'s `params::defaults`,
+    /// IJ's base shift off with it (the app's `params::defaults`). A hidden key
+    /// (`params::NOT_OFFERED`): **`false` here**, `true` in the app's `params::defaults`,
     /// `false` when a save lacks the key. Must never move a world generated with it off, or with
     /// `hypsometry_earth` off. `DECISIONS.md` §7p.
     pub hypsometry_il: bool,
@@ -1596,7 +1600,7 @@ pub struct WorldParams {
     /// [`cartalith_terrain::hypsometry::KI_LIFT_CAP_M`] (`remap_land_heights`' `lift_cap_m`,
     /// [`cartalith_terrain::hypsometry::ki_lift_knee`]). The climate is the unchanged model at those heights
     /// (Ruling IN item 1). A hidden key (`params::NOT_OFFERED`): **`false` here**, `true` in
-    /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never move a world
+    /// the app's `params::defaults`, `false` when a save lacks the key. Must never move a world
     /// generated with it off, or with `hypsometry_earth` or `hypsometry_il` off. `DECISIONS.md` §7p.
     pub hypsometry_ki: bool,
     /// **Ruling KQ (d): a world its belts mostly protect keeps its lakes** (owner, 2026-12-15). Read only with
@@ -1606,7 +1610,7 @@ pub struct WorldParams {
     /// 1 lake cell of 1 177). On, such a world is fitted over the land the curve can move (`remap_land_heights`'
     /// `refit_free`). Classic worlds, shut gates, reachable medians and the causal belts' own levelling
     /// (`tect.belt_causal`, no protection) are bit-identical either way. A hidden key (`params::NOT_OFFERED`):
-    /// **`false` here**, `true` in `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never
+    /// **`false` here**, `true` in the app's `params::defaults`, `false` when a save lacks the key. Must never
     /// move a world generated with it off. `DECISIONS.md` §7p.
     pub hypsometry_kq: bool,
     /// **The sea floor lies as deep as Earth's** (`REFACTOR_PLAN.md` C-13; the owner, 2026-12-27: "Yes, and fix the sea depth too"). One unit of
@@ -1633,7 +1637,7 @@ pub struct WorldParams {
     /// terminates the water that reaches it. The heightmap itself keeps its
     /// pits; only routing sees them filled.
     ///
-    /// **`false` here and `true` in the shipped app** (`cartalith-godot`'s
+    /// **`false` here and `true` in the shipped app** (the app's
     /// `params::defaults`), the same split as `crater.physical_model`: this
     /// function is the goldens' parity baseline and the v2.10/v2.11 reference
     /// they were captured from has no fill. The source itself shipped the fill
@@ -2147,7 +2151,7 @@ pub struct WorldParams {
     /// clock's sweep (§5.8) found no age at which B1, B2 or B4 pass, and B8
     /// failing at every age above 1. It stays off until the main loop decides
     /// on that measurement. Must never be turned on in
-    /// `cartalith_godot::params::defaults()` without that decision.
+    /// `cartalith_engine::params::defaults()` without that decision.
     ///
     /// A save without the key reloads with it off (`params::apply_saved_state`),
     /// as `geology_model` does.
@@ -2196,7 +2200,7 @@ pub struct WorldParams {
     /// failed theirs.
     ///
     /// **`false` here** (the goldens' baseline), **`true` in the shipped app**
-    /// (`cartalith-godot`'s `params::defaults`, owner Ruling IU item 1,
+    /// (the app's `params::defaults`, owner Ruling IU item 1,
     /// 2026-12-05, after its bars held processes-off; `DECISIONS.md` §7p). Its
     /// own switch so that a world without it stays the pre-GF-5 world, and
     /// GF-5's bars compare the two on one binary. A save without the key
@@ -2215,7 +2219,7 @@ pub struct WorldParams {
     /// [`Self::geology_processes`].
     ///
     /// **`false` here** (the goldens' baseline), **`true` in the shipped app**
-    /// (`cartalith-godot`'s `params::defaults`, owner Ruling IU item 1,
+    /// (the app's `params::defaults`, owner Ruling IU item 1,
     /// 2026-12-05, after its bars held processes-off; `DECISIONS.md` §7p). Its
     /// own switch so that a world without it stays the pre-GF-6 world, and
     /// GF-6's bars compare the two on one binary. A save without the key
@@ -2316,7 +2320,7 @@ pub struct WorldParams {
     /// The terrain-streak measurement spike's two remaining ablation switches
     /// (`TERRAIN_STREAK_SPIKE_2026-10-18.md`; owner, 2026-10-18, "measure a fix
     /// first"). **Both off at both boundaries** -- here and in
-    /// `cartalith-godot`'s `params::defaults()` -- so no golden, no shipped
+    /// the app's `params::defaults()` -- so no golden, no shipped
     /// world and no save moves. See [`StreakSpikeParams`] for each switch and
     /// why it has no `PARAMS` row.
     pub streak: StreakSpikeParams,
@@ -2634,7 +2638,7 @@ impl WorldParams {
                 current_k: 1.0,
                 // The reference's bilinear `bilC`: this is the goldens' parity
                 // baseline. The app turns the B-spline on (Ruling CM,
-                // `cartalith-godot`'s `params::defaults()`).
+                // the app's `params::defaults()`).
                 rain_bspline: false,
             },
             stream: StreamParams { uplift: 0.0, k: 0.012, iters: 15, deposit: 0.3, climate_k: 0.5 },
@@ -5793,7 +5797,7 @@ mod tests {
     }
 
     /// **The app's world at 800 km** (`seed`, 1 024 x 656 cells): the height flags of Rulings IE to KI and the relief stage,
-    /// restated here because this crate cannot read `cartalith-godot`'s `params::defaults`, with World Structure 0.30 land
+    /// restated as literals, so that a change of the app's `params::defaults` does not move this world, with World Structure 0.30 land
     /// derived; `tect.belt_causal` is left off for the caller to set. The world the late-breach test and the B13a bar's
     /// app-flag row read.
     fn app_flag_window(seed: i32) -> WorldParams {

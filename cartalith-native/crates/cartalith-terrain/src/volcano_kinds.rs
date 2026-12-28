@@ -38,7 +38,7 @@
 //! floor; the supervolcano ships, exempted from the bars as a rare feature;
 //! the flood basalt ships as a render-only trap plateau (the terraced
 //! height-field prototype, which failed every bar, is gone). Each is on in
-//! `cartalith_godot::params::defaults` and off in `WorldParams::defaults`.
+//! `cartalith_engine::params::defaults` and off in `WorldParams::defaults`.
 //!
 //! # Why the steps sit where they sit in `generate_terrain`
 //!

@@ -142,7 +142,6 @@
 1	dead_code	function `fdbg` is never used
 1	dead_code	function `fnv` is never used
 1	dead_code	function `grain_lattice` is never used
-1	dead_code	function `is_new_world_rule` is never used
 1	dead_code	function `lake_color` is never used
 1	dead_code	function `land_grain` is never used
 1	dead_code	function `legend` is never used

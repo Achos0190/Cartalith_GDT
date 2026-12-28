@@ -24,7 +24,7 @@ const GW: usize = 256;
 /// Fixture grid height, paired with [`GW`]. Same provenance.
 const GH: usize = 164;
 
-/// An app-like world (`cartalith-godot`'s `params::defaults` divergences,
+/// An app-like world (the app's `params::defaults` divergences,
 /// the list `geology_gf7.rs` keeps) with the model on and the processes and
 /// carve switches as given.
 fn app_params(seed: i32, processes: bool, carve: bool) -> WorldParams {

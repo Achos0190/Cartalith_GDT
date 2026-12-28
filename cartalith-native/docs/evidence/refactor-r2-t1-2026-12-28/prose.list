@@ -1,0 +1,53 @@
+# The prose of T1 and T1-b, and the empty allowance of `layering.rs`. Parent ed405adc7.
+deleted const cartalith-engine/tests/layering.rs::GATE_HARNESS_TESTS  # no gate harness includes a `src/` file any more
+doc cartalith-civ/src/town_freeze/tests.rs::app_switches  # prose: where the table stands, or why a program included it
+doc cartalith-civ/tests/civ_it/gf6_karst_landmarks.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-civ/tests/civ_it/integrated_drainage.rs::app_params  # prose: where the table stands, or why a program included it
+doc cartalith-engine/src/gpu_divergence_bench.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-engine/src/lib.rs::CivParams  # prose: where the table stands, or why a program included it
+doc cartalith-engine/src/lib.rs::VolcanismParams  # prose: where the table stands, or why a program included it
+doc cartalith-engine/src/lib.rs::WorldParams  # prose: where the table stands, or why a program included it
+doc cartalith-engine/src/params.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-engine/src/params.rs::with_call_args  # prose: where the table stands, or why a program included it
+doc cartalith-engine/src/staleness.rs::tests::a_passes_zero_erode_leaves_a_shipped_default_world_bit_identical  # prose: where the table stands, or why a program included it
+doc cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones  # prose: where the table stands, or why a program included it
+doc cartalith-engine/tests/stage_reference.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/src/civ_military_bridge.rs::GARRISON_EXPOSURE_SCALE_MIN  # prose: where the table stands, or why a program included it
+doc cartalith-godot/src/landmark_bridge.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/src/param_catalogue.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/src/sculpt_bridge.rs::Outcome  # prose: where the table stands, or why a program included it
+doc cartalith-godot/src/sculpt_bridge.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/tests/params_it/ac2_actions.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/tests/params_it/gf0_geology_harness.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/tests/params_it/llm9_corpus.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/tests/params_it/main.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/tests/params_it/nwprev_cost.rs::grid_h  # prose: where the table stands, or why a program included it
+doc cartalith-godot/tests/params_it/param_catalogue.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/tests/params_it/project_document_channel.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/tests/params_it/project_round_trip.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/tests/params_it/river_gap_harness.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/tests/params_it/rk7_knowledge_hardening.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/tests/params_it/save_round_trip.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/tests/params_it/world_summary.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/tests/params_mapping.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-godot/tests/switch_dump.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-hydrology/src/lib.rs::build_channels_routed  # prose: where the table stands, or why a program included it
+doc cartalith-io/src/save.rs::moddoc  # prose: where the table stands, or why a program included it
+doc cartalith-terrain/src/lib.rs::EdificeModel  # prose: where the table stands, or why a program included it
+doc cartalith-terrain/src/lib.rs::assign_plates  # prose: where the table stands, or why a program included it
+doc cartalith-terrain/src/volcano_kinds.rs::moddoc  # prose: where the table stands, or why a program included it
+edited cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones 6 differences 9f33e024  # read: the allowance's half goes, the same scan and the same three assertions stay
+edited cartalith-godot/tests/params_it/gf0_geology_harness.rs::gf0_bars 1 difference dcbc51b7  # read: a printed heading names the new path
+file cartalith-native/crates/cartalith-godot/Cargo.toml  # read: a comment
+file cartalith-native/docs/evidence/refactor-rr-2026-12-28/records/names.list  # the renames since the record, read by `rr_gates.py names`
+file cartalith-native/godot-project/shell/engine_bridge.gd  # read: comments
+file cartalith-native/godot-project/shell/workspaces/world_workspace.gd  # read: comments
+file cartalith-native/tools/rr_gates.py  # read: `names` passes `names.list` to `move_check tests`
+file cartalith-native/tools/clippy_list.tsv  # read: one line fewer, `is_new_world_rule` is never used
+file cartalith-native/docs/evidence/refactor-r2-t1-2026-12-28/*  # this evidence
+# Added 2026-12-28 (branch rr-surface-gate): the tool now asks for `comment-gone` lines.
+comment-gone 1f33a723 x42  # the note on each module of a shared test program: `params` is the engine's now, not compiled in main.rs
+comment-gone d6f7a9b5 x7  # the same note, its other wording
+comment-gone 9be79dcb  # reworded in `layering.rs`: why `rules_question.rs` stayed, first half
+comment-gone e067d060  # reworded in `layering.rs`: the same, second half
+comment-gone a00a421f  # reworded in `stage_reference.rs`: `reference_grid_h` is in `cartalith_engine::params`

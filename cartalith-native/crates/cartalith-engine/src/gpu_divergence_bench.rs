@@ -19,7 +19,7 @@
 //! and re-running them on a new device is how that list is re-checked.
 //!
 //! **Not the harness world.** This runs `WorldParams::defaults()` (the golden
-//! path) at the harness's grid and seed, not `cartalith_godot::params::defaults()`,
+//! path) at the harness's grid and seed, not `cartalith_engine::params::defaults()`,
 //! because the kernels are reached here through crate-private functions. The
 //! kernels and their arithmetic are the same either way; only their inputs
 //! differ.

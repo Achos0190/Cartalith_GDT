@@ -1,5 +1,5 @@
 //! Refactor gate harness (R0 baseline, 2026-12-21): dumps every field of the app's parameter table
-//! (`cartalith_godot::params::defaults()`) and of the engine's own `WorldParams::defaults()` as `key=value` lines, plus every
+//! (`cartalith_engine::params::defaults()`) and of the engine's own `WorldParams::defaults()` as `key=value` lines, plus every
 //! `params::PARAMS` key read back through `params::get`, plus `NOT_OFFERED`. It protects the proof gate "every Sec.7p switch
 //! reads the same": a refactor step must leave the three dumps byte-identical. It asserts nothing about any value (a dump, not
 //! a pin); the only assertion is that the dumps are non-empty and every PARAMS key has a getter (never a silently empty dump).
@@ -8,14 +8,12 @@
 //! `DUMPN|` (NOT_OFFERED). Filter with `grep '^DUMP'` and compare the files with diff.
 //!
 //! Landed as gate GT-switch at `REFACTOR_PLAN.md` step G0-a (R2-0, 2026-12-21), byte for byte the R0 scratch test
-//! (`docs/evidence/refactor-r0-2026-12-21/baseline/switch_dump_test.rs.txt`) plus this paragraph. The gate: for each tag,
+//! (`docs/evidence/refactor-r0-2026-12-21/baseline/switch_dump_test.rs.txt`) plus this paragraph, until T1 (2026-12-28) made the table a module of the engine. The gate: for each tag,
 //! `grep -o 'DUMPA|.*' log | sed 's/^DUMPA|//' | sha256sum` (LF line ends; `grep -o` because libtest prints the first
 //! line after `test switch_dump ... `) must equal that folder's `6_dump_sha256.txt` (A = app defaults, E = engine
 //! defaults, N = not-offered, K = the table). In R1.5's block D only the step's own new switch key may differ.
-#![allow(dead_code)]
 
-#[path = "../src/params.rs"]
-mod params;
+use cartalith_engine::params;
 
 /// Debug of a struct with `{:#?}` is multi-line; flatten it to `path=value` lines by tracking nesting, so a diff names the field.
 fn flatten(tag: &str, dbg: &str) {

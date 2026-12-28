@@ -21,7 +21,7 @@
 //! would also swap the noise, plate assignment and weather kernels, and the resulting settlement
 //! differences would say nothing about flow accumulation specifically.
 //!
-//! Run with:  cargo run --release -p cartalith-gpu --example flow_downstream_settlements
+//! Run with:  cargo run --release -p cartalith-civ --example flow_downstream_settlements
 
 use cartalith_civ as civ;
 use cartalith_engine::{WorldParams, WorldState};

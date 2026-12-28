@@ -19,10 +19,7 @@
 //! ws_tile_timing run <window file> <routings> <jobs> <threads> <reps> [sustain seconds]
 //! ```
 
-/// The app's parameter table, included by path (the crate is a `cdylib`, so an example cannot link it).
-#[allow(dead_code)]
-#[path = "../src/params.rs"]
-mod params;
+use cartalith_engine::params;
 
 use cartalith_erosion::{
     glacial_kernel_rows, stream_power_kernel_pinned_refreshed, GlacialParams, StreamPowerParams,

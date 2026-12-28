@@ -257,7 +257,7 @@ A leg's km, its stage chunking and its drawn dash must come from **one line: the
 ## 5. The §7p switch plan
 
 - **One hidden switch, `jp_river_current_im`** (name a judgement), in `params::NOT_OFFERED` and
-  `param_catalogue::EXCLUDED`: on in `cartalith_godot::params::defaults()`, off in `cartalith_engine::WorldParams::defaults()`,
+  `param_catalogue::EXCLUDED`: on in `cartalith_engine::params::defaults()`, off in `cartalith_engine::WorldParams::defaults()`,
   off when absent on load. It reaches the planner as a `JpWorld` flag beside `measure_slope`, so `cartalith-civ`'s planner
   tests and every JS golden see it off by construction.
 - **New journeys only.** The flag is also written **into each saved journey** (`JpPlan`, a new optional field; absent =

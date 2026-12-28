@@ -73,7 +73,6 @@
 //! both candidates and counted separately.
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_civ::{LAKE_DEPTH, LAKE_RAIN, build_water_bodies};

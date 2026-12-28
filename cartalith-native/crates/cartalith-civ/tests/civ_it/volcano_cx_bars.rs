@@ -35,7 +35,6 @@
 //! that each world has river cells to walk, settlements and a volcano table.
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_civ::landmark::{self, LandmarkInputs, LandmarkSettings};

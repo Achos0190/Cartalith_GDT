@@ -441,7 +441,7 @@ breaking along aspect and slope, rock on steep faces, vegetation in valleys.
 **Superseded 2026-09-24 by owner Ruling AU: a default new world now runs the glacial
 pass.** The 2026-09-13 note here said a default world had no glacial troughs, because
 `WorldParams::defaults` sets `passes: ErosionPassParams::off()` and the shell's
-`cartalith_godot::params::defaults()` did not override it. It now does (question 3);
+`cartalith_engine::params::defaults()` did not override it. It now does (question 3);
 `WorldParams::defaults` and every golden are unchanged. Two things measured on
 2026-09-24 (`tests/render_it/lod_d4_ice_and_snow.rs::measure_the_glacial_default`, 2048×1311,
 the shipped defaults, seeds 24601 / 1337 / 987654) correct what this note implied:
@@ -729,7 +729,7 @@ it must not overlap a GUI verifier's tree.
    does the save slot stay off until D3?
    *Default:* producer id v2, slot off by default, the new size shown at save.
 3. **Glaciation.** **Answered 2026-09-24, owner Ruling AU: new worlds turn it on.**
-   `cartalith_godot::params::defaults()` sets `passes.glacial = true` (an app-default
+   `cartalith_engine::params::defaults()` sets `passes.glacial = true` (an app-default
    divergence, on the roster in `tests/params_mapping.rs::exactly_the_ruled_divergences_
    ship_at_the_app_boundary`); `WorldParams::defaults` keeps `ErosionPassParams::off()`
    and no golden moves. A save without the `passes.glacial` key (a reference export)

@@ -843,7 +843,7 @@ the comparison isolates flow accumulation):
   channel receivers and 0 Strahler-order cells differing.**
 - **Settlements: zero difference.** The full `compute_civilisation`
   suitability chain run twice with only `flow_discharge` differing
-  (`examples/flow_downstream_settlements`): the suitability raster differs
+  (`cartalith-civ/examples/flow_downstream_settlements.rs`): the suitability raster differs
   in its last `f32` digits (max 2.7e-6 at 512², 1.3e-5 at 1024²), and
   **`find_settlement_seeds` returns the same count and positions — 104/104
   at 512², 125/125 at 1024², zero seeds moved.**
@@ -1042,8 +1042,8 @@ measured biome raster (bit-identical to CPU) and carrying capacity as
 cheap to pay for upload, dispatch and readback — so those two were built
 and deliberately not wired. The two wired kernels are principled
 equivalence (`DECISIONS.md` §7a) under `RESOURCES_TOLERANCE` and
-`SUITABILITY_TOLERANCE`, not bit-identity. Evidence: `tests/affordance.rs`;
-`examples/affordance_gpu_compare.rs` prints the timing table the
+`SUITABILITY_TOLERANCE`, not bit-identity. Evidence: `cartalith-civ/tests/affordance.rs`;
+`cartalith-civ/examples/affordance_gpu_compare.rs` prints the timing table the
 "don't wire biome/carrying" call rests on; probe `_civgpu_probe.tscn` (removed
 2026-11-15 with the wiring: since Ruling EZ item 3 the two wired kernels are
 off the generation path, because they gave a different civilisation on the

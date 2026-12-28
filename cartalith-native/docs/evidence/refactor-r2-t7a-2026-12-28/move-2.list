@@ -5,3 +5,12 @@ glob cartalith-civ journey                          # `pub use journey::*`: the 
 glob cartalith-civ::journey - rayon::prelude        # the root's rayon glob no longer reaches the planner: it runs nothing in parallel (no `par_` in the file)
 name REACH_KM -> cartalith-civ/src/river_class.rs::REACH_KM  # written as `river_class::REACH_KM`, and `river_class` is the same module
 name slope_at -> cartalith-civ/src/lib.rs::slope_at  # the root's own, imported by name; not erosion's, climate's or render's
+# Added 2026-12-28 (branch rr-surface-gate): the tool now asks for `mod`, `wider` and `comment-gone` lines.
+mod + cartalith-civ::journey Private  # the new module, private: the root gives its items on under their old names
+wider cartalith-civ/src/journey.rs::JP_COLUMN_FLOOR: Private to Crate  # `src/tests.rs` reads it
+wider cartalith-civ/src/journey.rs::JP_COST_CREW_DAY: Private to Crate  # `river_stretch.rs` reads it
+wider cartalith-civ/src/journey.rs::JP_COST_PER_TKM_RIVER: Private to Crate  # `river_stretch.rs` reads it
+wider cartalith-civ/src/journey.rs::JP_COST_WAGE_DAY: Private to Crate  # `river_stretch.rs` reads it
+wider cartalith-civ/src/journey.rs::JpWorld<'a>::cell_km: Private to Crate  # `river_stretch.rs` calls it
+wider cartalith-civ/src/journey.rs::JpWorld<'a>::river_inputs: Private to Crate  # `river_stretch.rs` calls it
+wider cartalith-civ/src/journey.rs::JpWorld<'a>::wrap_dx: Private to Crate  # `river_stretch.rs` calls it

@@ -231,7 +231,7 @@ fn bil_c(a: &[f32], fx: f64, fy: f64, ww: usize, wh: usize, wrap_x: bool) -> f64
 ///
 /// **Who picks which (owner Ruling CM, 2026-10-18).** The shipped app runs
 /// [`CoarseUpsample::CubicBSpline`] (`cartalith_engine::ClimateInputParams::
-/// rain_bspline`, on in `cartalith-godot`'s `params::defaults()`); the parity
+/// rain_bspline`, on in `cartalith-engine`'s `params::defaults()`); the parity
 /// baseline (`WorldParams::defaults`, `js_reference`) and every JS golden run
 /// [`CoarseUpsample::Bilinear`].
 ///

@@ -31,14 +31,13 @@
 //!    result, no pack and no request body, in each of the seven ways a note can be marked private; the
 //!    same note without the marker IS found (a positive control: the check can fail).
 //!
-//! Godot-free: `knowledge_service.rs`, `params.rs` and `param_catalogue.rs` are included by path.
+//! Godot-free: `knowledge_service.rs` and `param_catalogue.rs` are included by path.
 #![allow(dead_code)]
 
 // Ruling KH: `knowledge_service` is compiled once, in this binary's main.rs, from src/knowledge_service.rs.
 use crate::knowledge_service;
 // Ruling KH: `param_catalogue` is compiled once, in this binary's main.rs, from src/param_catalogue.rs.
 use crate::param_catalogue;
-// Ruling KH: `params` is compiled once, in this binary's main.rs, from src/params.rs.
 use crate::params;
 
 use std::path::{Path, PathBuf};

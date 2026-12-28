@@ -11,3 +11,24 @@ doc cartalith-godot/src/lib.rs::forced_lake_tests::the_sample_biome_word_lets_li
 file cartalith-native/godot-project/_jpunits_probe.gd              # one printed text
 file cartalith-native/godot-project/_tracekeys_probe.gd            # comment
 file cartalith-native/godot-project/shell/journey_planner_view.gd  # comment
+# Added 2026-12-28 (branch rr-surface-gate): the tool now asks for `mod`, `wider` and `comment-gone` lines.
+comment-gone 43a2a81d x2  # the planner's old section banner, a build history that no longer holds: its two rules
+comment-gone 897ff84a  # the planner's old section banner, a build history that no longer holds: title; the reference lines are in the module comment now
+comment-gone 649058cb  # the planner's old section banner, a build history that no longer holds: its size against the roadmap
+comment-gone 37a6bdb5  # the planner's old section banner, a build history that no longer holds: its size against the roadmap
+comment-gone 977d5b2f  # the planner's old section banner, a build history that no longer holds: its scope document, named in the module comment now
+comment-gone e5c3dd18  # the planner's old section banner, a build history that no longer holds: `this first slice`
+comment-gone ac5edbf3  # the planner's old section banner, a build history that no longer holds: `this first slice`
+comment-gone 7b5c3b1c  # the planner's old section banner, a build history that no longer holds: `this first slice`
+comment-gone 6ae59336  # the planner's old section banner, a build history that no longer holds: `this first slice`
+comment-gone ad29acf6  # the planner's old section banner, a build history that no longer holds: `no caller yet`
+comment-gone 390c37d7  # the planner's old section banner, a build history that no longer holds: `no caller yet`
+comment-gone 30433dd9  # the planner's old section banner, a build history that no longer holds: `no caller yet`
+comment-gone ef3695ee  # the planner's old section banner, a build history that no longer holds: `no caller yet`
+comment-gone d0f82928  # reworded: the tests are in `src/tests.rs`, not below
+comment-gone 78377842  # reworded: the tests are in `src/tests.rs`, not below
+comment-gone 48ea3e28  # reworded: the goldens are in `src/tests.rs`, not below
+comment-gone e95c50bb  # reworded: `jp_compute` is the app crate's `lib.rs`, no longer this file's crate root
+comment-gone 7550d30d  # reworded in `tools.rs`: the test is in `src/tests.rs`
+comment-gone 2ca7e654  # reworded in `travel_library.rs`: the caller is in `journey.rs`
+comment-gone e045bdbc  # reworded in `trade/tests.rs`: the tests are in `src/tests.rs`

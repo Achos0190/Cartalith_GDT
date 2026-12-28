@@ -289,7 +289,7 @@ canvas's figures, not this build's — the build floors them (§1.11).
 
 ### 1.6 The canvas's fields against this engine's parameter table
 
-`_genFieldDefs()` in full, against `crates/cartalith-godot/src/params.rs`'s
+`_genFieldDefs()` in full, against `crates/cartalith-engine/src/params.rs`'s
 `PARAMS` (99 rows in 9 groups, counted 2026-09-23 — `grep -c 'key: "'`).
 
 | Canvas group | Canvas field | Canvas range | Engine key | Engine range | Verdict |

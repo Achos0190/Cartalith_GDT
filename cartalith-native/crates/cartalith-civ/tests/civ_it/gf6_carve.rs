@@ -23,7 +23,6 @@
 //! `cargo test -j 2 --release -p cartalith-civ --test civ_it gf6_carve::gf6_carve_identity_hashes -- --ignored --nocapture`
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};

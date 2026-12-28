@@ -18,7 +18,8 @@ fn tree(f: &Files) -> Tree {
 
 /// The report's text, first line `GREEN` or `NOT GREEN`.
 fn run(old: &Files, new: &Files, list: &str) -> String {
-    let changed: Vec<String> = new.iter().chain(old).map(|(p, _)| format!("{CRATES}{p}")).collect();
+    // Once each, as `git diff` names them: a file counted twice would double its comments.
+    let changed: Vec<String> = new.iter().chain(old).map(|(p, _)| format!("{CRATES}{p}")).collect::<std::collections::BTreeSet<_>>().into_iter().collect();
     let list = List::read(list).unwrap();
     let mut r = compare(&tree(old), &tree(new), &list, &changed);
     let ok = r.close(&list, |_| true);
@@ -36,6 +37,7 @@ macro_rules! twice { ($x:expr) => { $x * 2.0 }; }
 pub(crate) fn mix(a: f32, b: f32) -> f32 {
     let c = a - b;
     let c = twice!(c);
+    // The order is the result.
     lerp(c, 1.25)
 }
 fn version() -> &'static str { env!("CARGO_PKG_VERSION") }
@@ -48,7 +50,8 @@ mod tests {
 }
 "#;
 const LIST: &str = "name lerp -> a/src/near.rs::lerp # near's, as before\nstatic a/src/new.rs::HITS\n\
-    place a/src/new.rs::version env!(CARGO_PKG_VERSION)\nglob a::new::tests super\n";
+    place a/src/new.rs::version env!(CARGO_PKG_VERSION)\nglob a::new::tests super\n\
+    mod + a::new Private # the new file\nmod + a::new::tests Private # the tests went with their items\nmod - a::tests Private # the same\n";
 
 fn before() -> Files {
     vec![("a/src/lib.rs", format!("{LIB}{MOVED}")), ("a/src/near.rs", NEAR.into()), ("a/src/far.rs", FAR.into())]
@@ -161,6 +164,42 @@ fn m12_a_renamed_test() {
     assert!(!names(NAMES, IGNORED, "test tests::quick => new::tests::quick"));
 }
 
+// ---- the edges no item's tokens show (found by T7-a's check): each is red until the list names it, with its reason ----
+#[test]
+fn e01_a_wider_visibility() {
+    let f = after("pub(crate) fn mix", "pub fn mix");
+    red(&f, LIST, "NOT LISTED  wider a/src/new.rs::mix: Crate to Pub");
+    let r = run(&before(), &f, &format!("{LIST}wider a/src/new.rs::mix: Crate to Pub # meant\n"));
+    assert!(r.starts_with("GREEN"), "{r}");
+}
+#[test]
+fn e02_a_mod_line_made_pub() {
+    let mut f = after("a - b", "a - b");
+    f[0].1 = f[0].1.replace("mod new;", "pub mod new;");
+    red(&f, LIST, "NOT LISTED  mod + a::new Pub");
+    // A module that was there before and only changed its word.
+    let mut f = after("a - b", "a - b");
+    f[0].1 = f[0].1.replace("mod far;", "pub(crate) mod far;");
+    red(&f, LIST, "NOT LISTED  mod + a::far Crate");
+    red(&f, LIST, "NOT LISTED  mod - a::far Private");
+}
+#[test]
+fn e03_a_lost_comment() {
+    let f = after("    // The order is the result.\n", "");
+    red(&f, LIST, "NOT LISTED  comment-gone ");
+    // The line the report asks for makes it green.
+    let want = run(&before(), &f, LIST).lines().find_map(|l| l.strip_prefix("NOT LISTED  ").map(str::to_string)).unwrap();
+    let r = run(&before(), &f, &format!("{LIST}{want} # meant\n"));
+    assert!(r.starts_with("GREEN"), "{r}");
+}
+#[test]
+fn e04_the_three_words_want_their_reason() {
+    for l in ["wider a/src/new.rs::mix: Crate to Pub", "mod + a::new Pub", "comment-gone 0123abcd", "mod + a::new Pub #", "mod + a::new Pub #  "] {
+        assert!(List::read(l).is_err(), "`{l}` was taken without a reason");
+        assert!(List::read(&format!("{} # why", l.trim_end_matches([' ', '#']))).is_ok(), "{l}");
+    }
+}
+
 // ---- what the twelve do not reach ----
 #[test]
 fn the_test_lists() {
@@ -195,7 +234,7 @@ fn paths_change_only_by_the_map() {
     let new: Files = vec![("a/src/lib.rs", "pub fn f() -> u8 { b::p::one() }\n".into()), ("b/src/lib.rs", "pub mod p;\n".into()), ("b/src/p.rs", "pub fn one() -> u8 { 1 }\n".into())];
     let r = run(&old, &new, "");
     assert!(r.contains("NOT LISTED  edited a/src/lib.rs::f"), "{r}");
-    let r = run(&old, &new, "map crate::p => b::p");
+    let r = run(&old, &new, "map crate::p => b::p\nmod + b::p Pub # moved\nmod - a::p Pub # moved\n");
     assert!(r.starts_with("GREEN"), "{r}");
     // The map alone is no proof: the same words may lead elsewhere.
     let mut bad = new;
@@ -259,7 +298,7 @@ fn log_calls_and_type_names() {
     let (o, n) = ("a/src/o.rs", "a/src/n.rs");
     let r = run(&mk(o, "mod o;", ""), &mk(n, "mod n;", ""), "");
     assert!(r.contains("NOT LISTED  place a/src/n.rs::f info!-without-target"), "{r}");
-    let r = run(&mk(o, "mod o;", "target: \"t\", "), &mk(n, "mod n;", "target: \"t\", "), "");
+    let r = run(&mk(o, "mod o;", "target: \"t\", "), &mk(n, "mod n;", "target: \"t\", "), "mod + a::n Private # moved\nmod - a::o Private # moved\n");
     assert!(r.starts_with("GREEN"), "{r}");
 }
 #[test]
@@ -569,7 +608,7 @@ fn v14_a_name_that_moves_along_is_not_asked_for() {
     a.push(("a/src/o.rs", body.into()));
     let mut b = rest("mod near;\nmod far;\nmod m;\n");
     b.push(("a/src/m.rs", body.into()));
-    let r = run(&a, &b, "name lerp -> a/src/near.rs::lerp");
+    let r = run(&a, &b, "name lerp -> a/src/near.rs::lerp\nmod + a::m Private # moved\nmod - a::o Private # moved\n");
     assert!(r.starts_with("GREEN"), "{r}");
 }
 #[test]
@@ -584,7 +623,10 @@ fn v15_ignored_copies_and_the_program_a_test_stands_in() {
     // Lost in one program, new in another.
     let moved = prog("x", &["t"]) + &prog("y", &["t", "u"]);
     assert!(!go(&moved, y.clone(), y.clone(), ""));
-    assert!(go(&moved, y.clone(), y, "testprogram x => y 1"));
+    assert!(go(&moved, y.clone(), y.clone(), "testprogram x => y 1"));
+    // A record's form, without the folder, reads the same.
+    let cut = |s: &str| s.replace("target/debug/deps/", "");
+    assert!(lists::tests(&[cut(&all), cut(&moved), cut(&y), y], &List::read("testprogram x => y 1").unwrap()));
 }
 #[test]
 fn v16_a_finding_that_went_leaves_no_place() {

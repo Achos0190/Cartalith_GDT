@@ -1,0 +1,12 @@
+# The prose of T9. Parent: the commit of T9.
+doc cartalith-civ/examples/affordance_gpu_compare.rs::ROUNDS  # prose: where a test or an example stands
+doc cartalith-civ/examples/affordance_gpu_compare.rs::moddoc  # prose: where a test or an example stands
+doc cartalith-civ/examples/flow_downstream_settlements.rs::moddoc  # prose: where a test or an example stands
+doc cartalith-civ/tests/affordance.rs::moddoc  # prose: where a test or an example stands
+doc cartalith-engine/tests/integrated_gpu_8192.rs::a_full_8192_generation_on_the_integrated_gpu_completes_or_falls_back  # prose: where a test or an example stands
+doc cartalith-gpu/src/affordance.rs::CARRYING_TOLERANCE  # prose: where a test or an example stands
+doc cartalith-gpu/src/affordance.rs::biome_raster_grid_gpu_with  # prose: where a test or an example stands
+doc cartalith-gpu/src/affordance.rs::moddoc  # prose: where a test or an example stands
+doc cartalith-gpu/src/lib.rs::FLOW_TOLERANCE  # prose: where a test or an example stands
+doc cartalith-gpu/src/multi.rs::init_gpu_device_set  # prose: where a test or an example stands
+file cartalith-native/tools/par_test.py  # read: the seed time follows the slow test to its new program; it only orders the runs

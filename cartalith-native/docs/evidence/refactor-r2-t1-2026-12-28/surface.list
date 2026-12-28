@@ -1,0 +1,2 @@
+# GT surface, parent 6b98b6683 against the tree with T7-a, T1, T1-b and T9 (`rr_gates.py surface`).
+new cartalith_engine::params  # T1 and T1-b: the table and its two helpers; in the app crate they were private, so no old path goes

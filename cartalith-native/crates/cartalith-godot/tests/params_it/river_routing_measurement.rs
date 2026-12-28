@@ -53,7 +53,6 @@
 //! `RR_WORLDS=owner,483920,912345` (default all three) picks the worlds.
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 /// The river-straightness measures, included by path from the product source, so the harness scores the app's own definition.
 // Ruling KH (test trim): `river_straight` is compiled once, in this binary's main.rs, from `river_straight.rs`.

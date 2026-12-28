@@ -125,6 +125,17 @@ const REPLACED_IN_CAUSAL: [(&str, &str); 4] = [
 /// The one line that reads `WorldParams::causal_tail` ([`the_tail_switch_is_read_once`]).
 const DISPATCH: &str = "let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };";
 
+/// The lines of the parameter table (`src/params.rs`) that name `causal_tail`, in their order: the app's default, the list of hidden
+/// keys, the row, its (empty) reference path and the list of the refactor's fixes ([`the_tail_switch_is_read_once`]).
+const TABLE_LINES: [&str; 6] = [
+    "p.causal_tail = true;",
+    "pub const NOT_OFFERED",
+    "ParamSpec { key: \"gen.causal_tail\", group: \"world\", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,",
+    "get_fn: |p| Value::Bool(p.causal_tail), set_fn: |p, v| p.causal_tail = v != 0.0 },",
+    "(\"gen.causal_tail\", \"\"),",
+    "pub const R15_FIXES",
+];
+
 /// The conditions a driver may put a stage call under: these and no other, so that a driver stays a list. A stage tests its own
 /// toggle; a process with two places takes a [`PLACED`] value. Any other `if`, loop, `match` or closure is read as one plain
 /// statement, so the stages in it vanish from the graph and the statement is on nobody's list.
@@ -770,11 +781,14 @@ fn the_order_rules_hold() {
 }
 
 /// Protects the switch: `causal_tail` is declared, defaulted off and read in `lib.rs`'s [`DISPATCH`], and named nowhere else in this
-/// crate, so no stage and no driver can branch on the order it runs in. MUTATION: `if p.causal_tail {` in a stage; red.
+/// crate but on the parameter table's own lines ([`TABLE_LINES`]), so no stage and no driver can branch on the order it runs in,
+/// nor ask a helper beside the table. MUTATIONS, each red: `if p.causal_tail {` in a stage; in `params.rs` a function that returns
+/// `p.causal_tail`, called from `stages/carve.rs`.
 #[test]
 fn the_tail_switch_is_read_once() {
     let mut found = Vec::new();
-    let mut dirs = vec![std::path::PathBuf::from(format!("{ROOT}/src"))];
+    let src = std::path::PathBuf::from(format!("{ROOT}/src"));
+    let mut dirs = vec![src];
     while let Some(d) = dirs.pop() {
         for e in std::fs::read_dir(d).expect("this crate's sources") {
             let path = e.expect("an entry").path();
@@ -785,13 +799,17 @@ fn the_tail_switch_is_read_once() {
             let text = std::fs::read_to_string(&path).expect("a source file");
             for l in text.lines().map(|l| l.split("//").next().unwrap_or("").trim()) {
                 if l.split(|c| !ident(c)).any(|w| w == "causal_tail") {
+                    // A list of keys on one line grows with every key: its name is enough.
+                    let l = if l.ends_with("];") { l.split_once(": &[&str] = &[").map_or(l, |(name, _)| name) } else { l };
                     found.push((path.file_name().expect("a name").to_string_lossy().into_owned(), l.to_string()));
                 }
             }
         }
     }
-    let want = ["pub causal_tail: bool,", "causal_tail: false,", DISPATCH].map(|l| ("lib.rs".to_string(), l.to_string()));
-    assert_eq!(found, want);
+    found.sort_by(|a, b| a.0.cmp(&b.0)); // by file, each file's lines in their order: a folder is not read in the same order everywhere
+    let own = ["pub causal_tail: bool,", "causal_tail: false,", DISPATCH].map(|l| ("lib.rs".to_string(), l.to_string()));
+    let table = TABLE_LINES.map(|l| ("params.rs".to_string(), l.to_string()));
+    assert_eq!(found, [&own[..], &table[..]].concat());
 }
 
 /// Protects the causal order against losing a process: every stage of the reference's tail runs in it too, unless

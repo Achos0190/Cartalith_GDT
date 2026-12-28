@@ -60,7 +60,7 @@
 
 ## Switches on in the app
 
-Read from `cartalith-native/crates/cartalith-godot/src/params.rs` `defaults()` on 2026-11-29. Every key below is **on in
+Read from `cartalith-native/crates/cartalith-engine/src/params.rs` `defaults()` on 2026-11-29. Every key below is **on in
 the app and off in `WorldParams::defaults`** unless marked. This is the one list of them; an area block names a switch only where it explains a feature.
 
 - **Terrain and geology:** `crater.physical_model`, `volc.exclude_transform`, `volc.edifice_model`, `peak_auto`,
@@ -1439,17 +1439,17 @@ checked: an independent verifier, or a merged-tree check: `refactor-merge-verify
 | Duplicate audit (Ruling LC items 15, 16) | done, read-only: 85 rows, 24 true, 29 separate, 32 near | `8d651a2f`, `4d053a8b`; merge `0d2915b7` | `refactor-dup-audit-2026-12-21/` |
 | Fable review of the near-duplicates (OG-11) | done, read-only; answered by Ruling LC item 18. Fixes: the second table | `a2778ae9`, `8807923c`; merge `45a63329` | same, `FABLE_REVIEW.md` |
 
-**How many steps, 2026-12-28: 138 steps (the joint row of C-11, C-12 and C-13 is new), 101 merged, 2 finished on their branch, 35 open.** Basis: a step is a table row in `REFACTOR_PLAN.md` §3.1 to §3.7 that is
-neither an owner-gate row (OG-2, OG-3, "OG-3 answer") nor withdrawn (FX-05, T2-e, T3-e, T5-f), read from the file by script (144 rows less 7); merged means in the merge of `r2-s1a1`.
+**How many steps, 2026-12-28: 138 steps (the joint row of C-11, C-12 and C-13 is new), 103 merged, 0 finished on their branch, 35 open.** Basis: a step is a table row in `REFACTOR_PLAN.md` §3.1 to §3.7 that is
+neither an owner-gate row (OG-2, OG-3, "OG-3 answer") nor withdrawn (FX-05, T2-e, T3-e, T5-f), read from the file by script (144 rows less 7); merged means in the merge of `r2-t1`.
 The tick boxes, the Religions layer, the New world repairs and the small items of the fourth go-live are not plan steps and are not counted.
 
 | | Steps | Which |
 |---|---|---|
-| **Merged** | **101** | R2-0 12 (G0-a to G0-j); T8 4 (T8-a, T8-b, T8-c, FR-1); block A 6; block B 16 (all); block C 23 (all but FX-15b'); block D 34 (all); RR 4 (P-1, P-2, P-3, RR-1); R2 2 (T7-a, S1-a1) |
-| **Finished, not merged** | **2** | T1 with T1-b, and T9 (`r2-t1`), being checked |
+| **Merged** | **103** | R2-0 12 (G0-a to G0-j); T8 4 (T8-a, T8-b, T8-c, FR-1); block A 6; block B 16 (all); block C 23 (all but FX-15b'); block D 34 (all); RR 4 (P-1, P-2, P-3, RR-1); R2 4 (T7-a, S1-a1, T1 with T1-b, T9) |
+| **Finished, not merged** | **0** | GT-frame is still owed for T7-a, T1 and T9 (run on the merged tree against RR-2's reference); `main` does not move before it |
 | **Open** | **35** | R2-0 1 (G0-k, part done); block C 1 (FX-15b'); RR 4; R2 22; R3 3; R4 4 (R4-4: the builds are made in `C:/cw/c6b`, whose template is 4.8; the main checkout still reads 4.7.2) |
 
-101 + 2 + 35 = 138. The last world change (`r1.5-volcano-groups`) is merged (`ef3f0e3cb`), so RR and R2 may go on (Ruling LC item 50).
+103 + 0 + 35 = 138. The last world change (`r1.5-volcano-groups`) is merged (`ef3f0e3cb`), so RR and R2 may go on (Ruling LC item 50).
 RR and the first ten R2 steps were re-read at `0025ffd60` with a builder brief each: `refactor-rr-prep-2026-12-27/`.
 
 **Running at this cut** (`git log 391a68b49..<branch>` is newer than this table):
@@ -1475,7 +1475,22 @@ RR and the first ten R2 steps were re-read at `0025ffd60` with a builder brief e
 - **22 unused functions of the shell are gone** (2026-12-28, R2 step S1-a1, branch `r2-s1a1`, GDScript only, no behaviour changed): `pin_marker.gd::fan_lifts`, `llm_assistant_window.gd::_entity_fields`, `colour_paint_tool.gd::_simplify`, `dcc_settings.gd::all_roots` and `::pressure_mapping_text`, `DccWidgets.stale_mark`, `llm_profile_switch.gd::selected_id`, `markdown_editor.gd::insert_note_link`, `workspace.gd::_not_built`, `map_overlay.gd::set_selected_label` and `::get_overlay_adjust`, `adjust_panel.gd::current_layer`, `busy_overlay.gd::message_tier`, `::solid_extent` and `::engine_kind`, `context_card.gd::in_submenu`, `info_tiles.gd::tile_at`, `pen_link.gd::device_name`, `phone_menu.gd::peek_grab_rect`, `right_dock.gd::note_dirty`, `view3d_quadtree.gd::node_cap` and `::patch_triangles`. Each name was searched again in every tracked text file, and as a name built from parts; only comments named them, and those are mended. **Left without a reader, not removed:** `busy_overlay.gd::_tier` and `::_engine_kind`, `pen_link.gd::_name` (written, never read), `markdown_editor.gd::note_link` (only `_mdedit_probe.gd` calls it). Checks: a parse check of the 19 touched scripts and `app.gd` (red when a removed function is still called), the tests that read the shell's source, and twelve probe cells of `run_probe.py`, parent against step: 11 pass, and the 3D cell's red frames are printed times and tiles still landing, seen without the step too. The full suite was not run (no Rust changed). Evidence `evidence/refactor-r2-s1a1-2026-12-28/`.
 - **RR-2 rehearsed, not recorded** (2026-12-28): all 36 cells of `tools/run_probe.py` ran (63 minutes of window time a pass), 33 green; `_func_shape_list.txt` gained the row for `choose_new_world_rule`. The gate tools are mended for the recording (same day): saves compared member by member, `newworld_sync` gates, five probes added (40 cells, about 54 minutes a pass), readings that differ between runs replaced; the recording itself is not made. The one real fault it found is mended: on a phone at its own density the waiting list's rows now become pressable in 3D (`view3d.gd::card_rect_changed`). Evidence `evidence/refactor-rr2-dry-2026-12-28/`; the rows are in `OUTSTANDING_WORK.md`, "Small finds of the refactor's lanes".
 
+**R2, step T1 with T1-b (2026-12-28, branch `r2-t1`).** The app's parameter table stands in the engine: `cartalith_engine::params`
+(`crates/cartalith-engine/src/params.rs`, by `git mv`), and `cartalith-godot` keeps `use cartalith_engine::params;`, so every
+`crate::params::` path still works. The nine programs that compiled the file by `#[path]` (seven test programs, two examples)
+link it instead; `layering.rs` pins 13 includes, from 18, and none of them reaches into another crate any more. `with_call_args` and `reference_grid_h` followed into the same module
+(T1-b); `lib.rs` imports them, so none of their users changed. The independent check passed it; its points are mended (`evidence/refactor-r2-t1-2026-12-28/`,
+`check.md` and the README's last sections): the test that keeps `causal_tail` out of the stages pins the table's lines and skips no file, and the
+floor of `reference_grid_h` and the zero test of `with_call_args` have a guard each.
+
+**R2, step T9 (2026-12-28, branch `r2-t1`).** No crate depends on one above it, not even in its tests: `cartalith-gpu` lost its
+dev-dependencies on the engine and on civ. `tests/affordance.rs` and the two graphics-card examples are `cartalith-civ`'s, and the one test
+of `multi_gpu.rs` that generates a world is `cartalith-engine/tests/integrated_gpu_8192.rs`. `layering.rs` rule 3 has no exception any more.
+Checked with T1. That test finds the integrated card by its printed name; `multi_gpu.rs::the_integrated_card_prints_its_name` pins it, and the test is red on such a card under another name.
+
 **RR-1, the engine records of the clean-up: taken (2026-12-28, branch `rr1-records`; evidence and the builder's table `evidence/refactor-rr-2026-12-28/README.md`).** Every engine gate of `REFACTOR_PLAN.md` §2 ran twice with equal values (GT-base's two differences were a seconds figure and print order), and from here R2 is compared with `records/` there, by `tools/rr_gates.py <run folder> <gate>...` (new; it compares the values, which `gate_check.py` does not). Suite: 7,712 passed, 0 failed, 259 ignored, 61 binaries. `tools/clippy_list.tsv` written again (1,055 findings to 1,050, none new). No product code changed. **Found:** GT-coast's 90 digests did not move since 2026-12-23 because its harness holds C-4, C-7, the height limit, the lava's course and the sea depth off, so it does not see them; the planet's generation took 8.5 to 8.9 s against 6.36 s on 2026-12-21, on a PC where another lane ran windows at times, so it is not a proven-quiet record. **Not taken here:** GT-frame (RR-2).
+
+**Two holes of the move proof closed (2026-12-28, branch `rr-surface-gate`; not checked apart; in `r2-t1`).** The check of T7-a found that a `mod` made `pub` (908 new public paths), a private item made `pub` and a lost `//` line all passed `move_check` green. All three are red until the step's list names them with a reason (`wider`, `mod -`/`mod +`, `comment-gone`; self-tests red before), and the lists of T7-a, T1, T1-b and T9 are written up to it. `tools/rr_gates.py` has a gate `surface`: the public surface of the 20 library crates by rustdoc JSON, `--parent` against the tree, with a list for what a step moves; 24 s warm, 78 s cold (`REFACTOR_PLAN.md` §2; blind spots in `evidence/refactor-p1-2026-12-28/README.md`). Its list for T1/T1-b/T9 is `evidence/refactor-r2-t1-2026-12-28/surface.list`.
 
 **P-2 and P-3, two of RR's proof tools: finished and checked (2026-12-28, branch `rr-p2-p3-gates`, merged in `74e6ea24d`).** The first independent check (`evidence/refactor-p2-p3-verify-2026-12-28/`) failed three points; the recheck of the mend passed all three and named smaller gaps, closed by the last commit below, which has had no check of its own. Evidence `cartalith-native/docs/evidence/refactor-p2-p3-2026-12-28/`.
 

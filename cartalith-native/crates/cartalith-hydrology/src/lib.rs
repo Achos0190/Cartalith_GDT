@@ -855,7 +855,7 @@ pub fn build_channels_with_threshold(
 /// `integrated` is the world's own `WorldState::integrated_drainage` (the
 /// `integrate_drainage` divergence flag: `false` in
 /// `cartalith_engine::WorldParams::defaults()`, `true` in the app's
-/// `cartalith_godot::params::defaults()`). When it is `true` and
+/// `cartalith_engine::params::defaults()`). When it is `true` and
 /// `river_density != 1`, a cell channelizes when its discharge exceeds
 /// `thresh / density` — [`channel_threshold`] **without** its
 /// `(1 + 8·slope_n)^(-|ln density|)` factor. When it is `false`, or at

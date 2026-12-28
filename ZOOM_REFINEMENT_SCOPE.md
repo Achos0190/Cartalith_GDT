@@ -319,7 +319,7 @@ about `2 · (H + 2)` texels of that level, which is ~36 base cells at H = 16. Th
 ### 4.3 The switch and the rule version (§7p)
 
 - **Switch** `zoom_refine`: `false` in `cartalith_engine::WorldParams::defaults()` (every golden and parity path
-  byte-identical by control flow), `true` in `cartalith_godot::params::defaults()` once ZR-7's bars pass, with its
+  byte-identical by control flow), `true` in `cartalith_engine::params::defaults()` once ZR-7's bars pass, with its
   `PARAMS` and `JS_PATHS` rows (the MISTAKES row for changing generated output). It is a presentation input, so it is
   **not** in `world_key_state`; it is in the refined-tile namespace (§4.4).
 - **`ZR_RULES_VERSION`**, a literal beside a committed **golden hash of a fixture tile** at that version. Any change

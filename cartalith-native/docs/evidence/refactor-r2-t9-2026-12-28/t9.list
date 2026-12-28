@@ -1,0 +1,20 @@
+# T9: the tests and examples of cartalith-gpu that need the engine or civ (REFACTOR_PLAN.md §3.5). Parent: the prose commit of T1.
+added fn cartalith-engine/tests/integrated_gpu_8192.rs::real_devices  # a copy of `multi_gpu.rs`'s helper, which that file still uses
+added fn cartalith-engine/tests/layering.rs::an_upward_dev_edge_fails  # one test, renamed: the half about a stale allowance went with the allowance, and the removed cycle is its third case
+added moddoc cartalith-engine/tests/integrated_gpu_8192.rs::moddoc  # the head of the new program
+deleted const cartalith-engine/tests/layering.rs::ALLOWED_UPWARD_DEV  # both edges are gone
+deleted fn cartalith-engine/tests/layering.rs::an_upward_dev_edge_fails_and_a_stale_allowance_fails  # one test, renamed: the half about a stale allowance went with the allowance, and the removed cycle is its third case
+doc cartalith-engine/tests/layering.rs::moddoc  # rule 3 without its exception
+edited cartalith-engine/tests/integrated_gpu_8192.rs::a_full_8192_generation_on_the_integrated_gpu_completes_or_falls_back 2 differences 4377ca0c  # read: the device type is compared by its printed name, and the lock is not needed in a program of one test
+edited cartalith-engine/tests/layering.rs::check_in 4 differences 32801dc0  # read: the allowance's look-up and its stale check go; the rule's own line stays
+edited cartalith-engine/tests/layering.rs::workspace_layering_holds 1 difference 40de0e10  # read: the dev edge that must be seen is now civ to gpu
+file cartalith-native/Cargo.lock  # read: gpu loses engine and civ, civ gains gpu, all in `[dev-dependencies]`
+file cartalith-native/crates/cartalith-civ/Cargo.toml  # read: gpu loses engine and civ, civ gains gpu, all in `[dev-dependencies]`
+file cartalith-native/crates/cartalith-gpu/Cargo.toml  # read: gpu loses engine and civ, civ gains gpu, all in `[dev-dependencies]`
+file cartalith-native/docs/evidence/refactor-rr-2026-12-28/records/names.list  # the two lines of this step
+meaning real_devices() cartalith-gpu/tests/multi_gpu.rs::real_devices => cartalith-engine/tests/integrated_gpu_8192.rs::real_devices  # the copy
+name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies  # the example says `civ::build_water_bodies`, before and after
+value cartalith-engine/tests/layering.rs::workspace_layering_holds pkg: & str | parsed [ c ] . deps . iter ( ) . any ( | d | d . kind == kind && d . pkg == pkg ) ; assert ! ( has ( "cartalith-... 5ad6a530 => & str | parsed [ c ] . deps . iter ( ) . any ( | d | d . kind == kind && d . pkg == pkg ) ; assert ! ( has ( "cartalith-... 2ede67ee  # read: the dev edge that must be seen is now civ to gpu
+# Added 2026-12-28 (branch rr-surface-gate): the tool now asks for `comment-gone` lines.
+comment-gone 7ac79587  # `layering.rs`: the comment on the stale-allowance check, which went with the allowance
+comment-gone 1308f61a  # `layering.rs`: the step comment of the renamed test's stale half, which went

@@ -13,8 +13,8 @@
 //! `cartalith_llm::catalogue::Catalogue` on **every request**; nothing about a
 //! parameter's type, range or label is written a second time here.
 //!
-//! Godot-free on purpose, like `params.rs`, so the test target can include both
-//! by `#[path]` and check the REAL rows under a plain `cargo test`.
+//! Godot-free on purpose, like the engine's `params.rs`, so the test target can include
+//! it by `#[path]` and check the REAL rows under a plain `cargo test`.
 //!
 //! **How the descriptions were written.** Each is one sentence pair, at most 160
 //! characters: `Raise: <what raising does>. Lower: <what lowering does>.` for a

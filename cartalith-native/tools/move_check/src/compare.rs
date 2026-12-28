@@ -13,14 +13,16 @@ pub struct List {
 }
 impl List {
     pub fn read(text: &str) -> Result<List, String> {
-        const WORDS: [&str; 29] = [
+        const WORDS: [&str; 32] = [
             "deleted", "added", "edited", "doc", "name", "glob", "place", "static", "static-twice", "cfg", "feature", "home", "file",
             "meaning", "test", "testcopies", "visibility", "notcompiled", "edition", "rewritten",
             "unprefixed", "profile", "depfeatures", "testprogram", "trait", "value", "othertype", "two-places", "notests",
+            "wider", "mod", "comment-gone",
         ];
         let mut l = List::default();
         for (n, line) in text.lines().enumerate() {
-            let line = line.split(" #").next().unwrap().trim();
+            let (line, why) = line.split_once(" #").unwrap_or((line, ""));
+            let line = line.trim();
             if line.is_empty() || line.starts_with('#') {
                 continue;
             }
@@ -33,6 +35,10 @@ impl List {
                 }
                 "self-prefix" => l.self_prefix = Some(rest.trim().into()),
                 w if WORDS.contains(&w) => {
+                    // No item's tokens show these three: each line must say why it is meant.
+                    if ["wider", "mod", "comment-gone"].contains(&w) && why.trim().is_empty() {
+                        return Err(format!("list line {}: `{w}` needs its reason after ` #`", n + 1));
+                    }
                     if !l.lines.insert(line.to_string()) {
                         return Err(format!("list line {}: `{line}` stands twice", n + 1));
                     }
@@ -75,7 +81,7 @@ impl Report {
         let mut missing = vec![];
         for (n, c) in &self.needs {
             // Items that share one id (twins under opposite cfgs) are counted, so that one entry cannot hide a second.
-            let counted = ["deleted", "added", "edited", "rewritten", "static", "static-twice", "doc", "place", "visibility", "meaning", "unprefixed", "value", "othertype"].contains(&n.split(' ').next().unwrap());
+            let counted = ["deleted", "added", "edited", "rewritten", "static", "static-twice", "doc", "place", "visibility", "meaning", "unprefixed", "value", "othertype", "wider", "comment-gone"].contains(&n.split(' ').next().unwrap());
             let line = if counted && *c > 1 { format!("{n} x{c}") } else { n.clone() };
             // `file cartalith-native/docs/evidence/x/*` covers an evidence folder; nothing else takes a star.
             let star = list.lines.iter().find(|l| {
@@ -429,7 +435,7 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
             if y.1 < x.1 {
                 rep.red.push(format!("visibility narrowed: {id}{part}: {:?} to {:?}", x.1, y.1));
             } else if y.1 > x.1 {
-                rep.info.push(format!("wider: {id}{part}: {:?} to {:?}", x.1, y.1));
+                rep.need(format!("wider {id}{part}: {:?} to {:?}", x.1, y.1));
                 // An inherent method wins over a trait's as soon as it is seen.
                 if b.kind == "member" && !b.name.starts_with('<') && new.trait_with(&b.bare) {
                     rep.need(format!("visibility {id}"));
@@ -727,7 +733,14 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
             b.difference(a).for_each(|t| rep.need(format!("home {f} + {t}")));
         }
     }
-    // Comments are no tokens. Report what went and came in the changed files.
+    // A `mod` line that came, went or changed its word: `pub` opens new paths, and no item's text shows it. A crate or
+    // test program's root has no `mod` line.
+    let mods = |t: &Tree| (0..t.modules.len()).filter(|&m| !t.modules[m].path.is_empty()).map(|m| format!("{} {:?}", t.module_name(m), t.modules[m].vis)).collect::<BTreeSet<_>>();
+    let (x, y) = (mods(old), mods(new));
+    x.difference(&y).for_each(|m| rep.need(format!("mod - {m}")));
+    y.difference(&x).for_each(|m| rep.need(format!("mod + {m}")));
+    // Comments are no tokens. What went from the changed files wants a line each, by the sum of its text (a comment may
+    // itself hold ` #`, which ends a list line). A line that stands elsewhere in the changed files cancels out.
     let count = |t: &Tree| {
         let mut m: BTreeMap<String, i64> = BTreeMap::new();
         for f in changed.iter().filter_map(|c| t.files.get(c).filter(|_| c.ends_with(".rs"))) {
@@ -739,7 +752,9 @@ pub fn compare(old: &Tree, new: &Tree, list: &List, changed: &[String]) -> Repor
     for (l, n) in &ca {
         let d = n - cb.get(l).unwrap_or(&0);
         if d > 0 {
-            rep.info.push(format!("comment line gone ({d}x): {l}"));
+            let sum = fnv(l);
+            rep.info.push(format!("comment line gone ({d}x) {sum}: {l}"));
+            (0..d).for_each(|_| rep.need(format!("comment-gone {sum}")));
         }
     }
     let came: i64 = cb.iter().map(|(l, n)| (n - ca.get(l).unwrap_or(&0)).max(0)).sum();

@@ -2,9 +2,8 @@
 //! reads GF-5's dissolution, *spring* reads GF-5's spring line, both through
 //! `cartalith_civ::landmark::KarstView`.
 //!
-//! Every world here is the app's own parameters (`cartalith-godot`'s
-//! `params::defaults()`, included by path as `cartalith-godot/tests/params_it/gf5_karst.rs`
-//! does) at 800 km, with `geology_processes` on and `relief_model` off, the
+//! Every world here is the app's own parameters (`cartalith_engine::params::defaults()`,
+//! as in `cartalith-godot/tests/params_it/gf5_karst.rs`) at 800 km, with `geology_processes` on and `relief_model` off, the
 //! world GF-5 was measured on. **Control:** `geology_karst` off. **Treatment:**
 //! `geology_karst` on.
 //!
@@ -21,7 +20,6 @@
 //! `GF6_GW` overrides the grid width (default 2048), `GF6_SEEDS` the seeds.
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `params` is compiled once, in this binary's main.rs, from `params.rs`.
 use crate::params;
 
 use cartalith_civ::landmark::{self, KarstAbsent, KarstView, LandmarkInputs, LandmarkLimit, LandmarkResult, LandmarkSettings};

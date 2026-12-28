@@ -25,11 +25,9 @@ layer converts at the edge.
 ## Crate layout: one crate per subsystem
 
 A Cargo workspace of small crates, each independently compilable and testable.
-Dependencies run one way, roughly in pipeline order. The one exception is
-deliberate and test-only: `cartalith-gpu`'s dev-dependencies on
-`cartalith-engine` and `cartalith-civ` close a **dev-dependency cycle**
-(civ → engine → gpu → civ), which Cargo permits; `cartalith-gpu`'s
-`Cargo.toml` says why. Its normal `[dependencies]` stay acyclic.
+Dependencies run one way, roughly in pipeline order, dev-dependencies
+included; `cartalith-engine/tests/layering.rs` holds the ranks and fails on
+an edge that points up.
 
 ```
 cartalith-native/                 (workspace root, new repository)

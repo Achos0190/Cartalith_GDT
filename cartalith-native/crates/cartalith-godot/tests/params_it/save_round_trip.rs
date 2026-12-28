@@ -11,9 +11,7 @@
 //! extraction is the code between the two verified halves, so it is what
 //! this file covers.
 //!
-//! `params.rs` comes in by `#[path]` (this crate is a `cdylib`, so there is
-//! no rlib to link) — the same pattern `params_mapping.rs` and
-//! `golden_parity_render.rs` already use. The field extraction is written
+//! The parameter table is the engine's (`cartalith_engine::params`). The field extraction is written
 //! out again here rather than called: `lib.rs` cannot be pulled in this way
 //! (it is `godot`-dependent throughout), so this asserts the *shape* the
 //! binding must produce, and `save_project`'s own body is the one place it
@@ -21,7 +19,6 @@
 //! reopened, which is the manual check this milestone also ran.
 #![allow(dead_code)]
 
-// Ruling KH: `params` is compiled once, in this binary's main.rs, from src/params.rs.
 use crate::params;
 
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};

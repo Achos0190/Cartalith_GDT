@@ -1,19 +1,10 @@
-//! Unit tests for the generation-parameter table (`src/params.rs`) — the
+//! Unit tests for the generation-parameter table (`cartalith_engine::params`) — the
 //! Dictionary-to-`WorldParams` mapping layer `WorldGen::set_params` sits on.
 //!
-//! Pulled in by `#[path]` rather than through the crate, matching
-//! `golden_parity_render.rs`'s own pattern: `cartalith-godot` is a
-//! `cdylib`, and `params.rs` is deliberately `godot`-free precisely so this
-//! can run under a plain `cargo test` with no engine process.
-//!
-//! `dead_code`: this target compiles `params.rs` alone, so the `ParamSpec`
-//! fields only `lib.rs`'s Godot layer reads look unused from in here.
-#![allow(dead_code)]
+//! The table is deliberately `godot`-free precisely so this can run under a
+//! plain `cargo test` with no engine process.
 
-/// `src/params.rs` compiled straight into this test target (see the module header), so its
-/// godot-free API is testable without an engine process.
-#[path = "../src/params.rs"]
-mod params;
+use cartalith_engine::params;
 
 use params::{Kind, Outcome, Value};
 
@@ -131,6 +122,21 @@ fn unknown_key_is_rejected_and_writes_nothing() {
     assert_eq!(params::set(&mut p, "", Value::Num(1.0)), Outcome::Rejected);
     assert_eq!(params::set(&mut p, "climate", Value::Num(1.0)), Outcome::Rejected);
     assert_eq!(p, params::defaults());
+}
+
+/// Protects: `reference_grid_h`'s floor of 4 rows (`generate_sized`'s own minimum), on widths whose share rounds to less: 4 x 0.64
+/// is 3 rows and 4 x 0.5 is 2. At 10 the share itself counts.
+#[test]
+fn reference_grid_h_keeps_at_least_four_rows() {
+    assert_eq!([(4, false), (4, true), (1, true), (10, false), (10, true)].map(|(gw, world)| params::reference_grid_h(gw, world)), [4, 4, 4, 6, 5]);
+}
+
+/// Protects: `with_call_args` takes a width only when it is above zero. A negative one or a NaN becomes 800 km, not itself; zero is
+/// `with_call_args_keeps_the_800_km_fallback`'s, in `cartalith-godot`'s `lib.rs`.
+#[test]
+fn with_call_args_refuses_a_width_below_zero() {
+    let km = |w| params::with_call_args(params::defaults(), 9, w, 64, 41).map_width_km;
+    assert_eq!([-250.0, f64::NAN, 0.5].map(km), [800.0, 800.0, 0.5]);
 }
 
 /// Protects: the absence of truthiness coercion in `set`: a number for a checkbox row and a
