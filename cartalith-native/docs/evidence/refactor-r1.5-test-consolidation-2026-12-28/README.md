@@ -131,5 +131,9 @@ caught all 72. Two merged tests are stronger than what they replace:
 **One world per run, `engine_it`:** 798 worlds are made, 710 of them different; the repeats cost 21 of 248 s and half of them are determinism
 tests. Nothing more to share there.
 
-**Run so far:** each merged test before its commit, all of `engine_it` (132 passed, 4 ignored) after the move, and `layering` (13). **Not yet:** the full suite,
-the ledger of this round (`ledger.tsv` and the `after` files are round one's; `round2_plan.tsv` has the new names) and the gates. They follow once, after the crater-lake mend.
+**The crater-lake mend** (`e8619066b`) and `claude/codebase-refactor` (`db34aa796`) were merged in after that, without a conflict. Source: 8 017 tests on the
+mend, **7 850** here. `names2.py e8619066b`: 158 tests changed or added by that branch, none missing, none different; the mend's five new and four edited ones among them.
+
+**Run so far:** each merged test before its commit, all of `engine_it` (132 passed, 4 ignored) after the move, and `layering` (13). With the mend in: `layering`, all of
+`cartalith-terrain`, the libs of civ, engine, godot and gpu, `civ_it`, `engine_it`, `params_it` and `render_it`: 5 168 passed, 0 failed, 232 ignored. **Not yet:** the full suite,
+the ledger of this round (`ledger.tsv` and the `after` files are round one's; `round2_plan.tsv` has the new names) and the gates. They follow once, when the mend's check has passed; `tools/gates.sh` holds the values to expect.
