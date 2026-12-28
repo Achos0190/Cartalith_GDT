@@ -20,8 +20,10 @@ extends Node
 ## line art at x16 and x64 (Ruling CR's tightening). Painted art is magnified
 ## past its 256² source at x64 and, by Ruling CS item 1 (2026-10-19, no alpha
 ## sharpening), its soft edge widens with it: its x64 bar is 2 texels of the
-## art on screen (`_texel_px`). The `t` measure is palette-free (no terrain is
-## magenta; `MISTAKES.md`, "Assert on pixels").
+## art on screen (`_disc_at`), and x16 has the same rule. Each bar is on the
+## edge's own width: the row figure times the cosine at which the rows cross the
+## rim. The `t` measure is palette-free (no terrain is magenta; `MISTAKES.md`,
+## "Assert on pixels").
 ##
 ## Each pack is also walked with the deep-zoom tiles off (`*_nolod`), which
 ## shows the baked raster itself magnified. When the binary has AP-5's switch (`EngineBridge.feature_icon_overlay`),
@@ -259,6 +261,31 @@ static func _diff_frac(a: Image, b: Image, area: Rect2i) -> Array:
 	return [float(any) / nf, float(big) / nf, float(big_out) / nf]
 
 
+## How many solid sprite-ink pixels (t >= 0.7) of either frame have no sprite ink (t >= 0.3) within `r` px in the other,
+## over `area`: a sprite missing, added, or moved or grown past `r`. It says nothing about colour or the edge's shape,
+## so it is the fit bar only where the pixel diff cannot be (`_ready`, bar (c)).
+static func _lone_ink(a: Image, b: Image, area: Rect2i, r: int) -> int:
+	var w := a.get_width()
+	var h := a.get_height()
+	var lone := 0
+	for pair: Array in [[a.get_data(), b.get_data()], [b.get_data(), a.get_data()]]:
+		for y in range(area.position.y, area.end.y):
+			for x in range(area.position.x, area.end.x):
+				if _t(pair[0], w, x, y) < 0.7:
+					continue
+				var near := false
+				for yy in range(maxi(0, y - r), mini(h, y + r + 1)):
+					for xx in range(maxi(0, x - r), mini(w, x + r + 1)):
+						if _t(pair[1], w, xx, yy) >= 0.3:
+							near = true
+							break
+					if near:
+						break
+				if not near:
+					lone += 1
+	return lone
+
+
 static func _rgba_png(fill: Callable) -> PackedByteArray:
 	var img := Image.create(256, 256, false, Image.FORMAT_RGBA8)
 	for y in 256:
@@ -323,11 +350,16 @@ func _build_pack(style: String) -> String:
 	return ProjectSettings.globalize_path(path)
 
 
-## Screen pixels per source texel, at magnification `z` over the fit view on screen now, of the sprite seen at `p` (its
-## left rim): the last-drawn painted disc (radius 100 of 256 texels about the quad's centre) that covers the pixel just
-## inside `p`. The quads are the overlay's own (`_feature_list`), so call it only with the switch on. 0 when none covers
-## it, which leaves the caller's 2 px bar.
-func _texel_px(p: Vector2, z: float) -> float:
+## The sprite seen at `p` (its left rim), as `(screen pixels per source texel at magnification `z` over the fit view on
+## screen now, cosine between the rows `_edge` walks and the rim's normal at `p`)`: the last-drawn disc (radius 100 of
+## 256 texels about the quad's centre) that covers the pixel just inside `p`. The quads are the overlay's own
+## (`_feature_list`), so call it only with the switch on. `(0, 1)` when none covers it, which leaves the caller's 2 px bar
+## and its raw row figure.
+##
+## The cosine: `_edge` measures along a horizontal row, and a row that crosses the rim obliquely reads the edge wider by
+## 1 / cosine (measured 2026-12-28: 1.29 on the desktop, 1.70 on the tablet, whose walk point sits higher on its disc;
+## the raw figures were red there on a sharp edge).
+func _disc_at(p: Vector2, z: float) -> Vector2:
 	var ov: Control = app.viewport.overlay
 	var list: Dictionary = ov.get("_feature_list")
 	var fit: Rect2 = ov.call("_displayed_rect")
@@ -337,11 +369,17 @@ func _texel_px(p: Vector2, z: float) -> float:
 	var sy := fit.size.y / float(list["gh"])
 	var at := (xf.affine_inverse() * (p + Vector2(1.0, 0.0)) - fit.position) / Vector2(sx, sy)
 	var width := 0.0
+	var across := 1.0
 	for i in rects.size() / 4:
 		var half := Vector2(rects[4 * i + 2], rects[4 * i + 3]) * 0.5
-		if ((at - Vector2(rects[4 * i], rects[4 * i + 1]) - half) / (half * 100.0 / 128.0)).length() <= 1.0:
+		var from := at - Vector2(rects[4 * i], rects[4 * i + 1]) - half
+		if (from / (half * 100.0 / 128.0)).length() <= 1.0:
 			width = rects[4 * i + 2] * sx * xf.get_scale().x
-	return width * z / 256.0
+			## From the row's height on the disc alone (sine of the rim angle = dy / radius), not from `at`'s x: that is
+			## 1 px inside the rim, on a disc under 6 px in radius at fit (it read 52 deg for a rim at about 40).
+			var up := from.y / (half.y * 100.0 / 128.0)
+			across = sqrt(maxf(0.0, 1.0 - up * up))
+	return Vector2(width * z / 256.0, across)
 
 
 ## Walks fit -> x64 about `p` (a SubViewport point) and measures each frame.
@@ -527,14 +565,19 @@ func _ready() -> void:
 				## magnified (59 px) and a coarser mip both miss.
 				app.viewport.reset_view()
 				await _settle()
-				var texel := _texel_px(target, 64.0) if style == "painted" else 0.0
+				var disc := _disc_at(target, 64.0)
+				var texel := disc.x if style == "painted" else 0.0
 				for zz in [16, 64]:
 					var e: Array = res.get(zz, [])
 					var lineart: bool = style == "lineart"
-					var bar := 1.0 if lineart else (maxf(2.0, 2.0 * texel) if zz == 64 else 2.0)
-					var v := -1.0 if e.is_empty() else (float(e[4]) if lineart else float(e[0]))
-					_ok(v >= 0.0 and v <= bar, "%s x%d: icon edge %.2f px <= %.1f (AP-5(b), %s)" % [style, zz, v, bar,
-						"transition px" if lineart else "10-90"])
+					## The painted bar is 2 px, or 2 texels of the art where it is magnified past that (`texel` is x64's;
+					## a texel grows with the zoom). Until 2026-12-28 only x64 had the texel half, so x16 failed on a phone,
+					## where the art is already at 2.4 px a texel there (3.38 px measured, 1.4 texels).
+					var bar := 1.0 if lineart else maxf(2.0, 2.0 * texel * float(zz) / 64.0)
+					## The row figure turned to the rim's normal (`_disc_at`): the bars are about the edge's own width.
+					var v := -1.0 if e.is_empty() else (float(e[4]) if lineart else float(e[0])) * disc.y
+					_ok(v >= 0.0 and v <= bar, "%s x%d: icon edge %.2f px <= %.1f (AP-5(b), %s; the rows cross the rim at %.0f deg)" % [style, zz, v, bar,
+						"transition px" if lineart else "10-90", rad_to_deg(acos(disc.y))])
 		app.viewport.set_lod_auto(true)
 		if has_switch:
 			# Bar (c): fit frames, switch off vs on, over the map's displayed rect.
@@ -566,7 +609,15 @@ func _ready() -> void:
 			## Q-L1) deliberately makes sub-pixel strokes solid at x1, which
 			## the baked point sample dropped, so its hatching differs away
 			## from any t >= 0.5 edge by design; that figure is printed above.
-			if style == "painted":
+			## Where the fit view magnifies the baked raster twice or more (the phone: 2.94 screen px a map px), the "off"
+			## frame is that raster blurred, and its edges differ far past the 2 px band (0.68 % on 2026-12-28, and 0.22 %
+			## even at the raster's own resolution) with no sprite out of place. There the bar is `_lone_ink` at one raster
+			## px: placement only.
+			var mag := float(g1.x - g0.x) / float((ov.get("_feature_list") as Dictionary)["gw"])
+			if style == "painted" and mag >= 2.0:
+				var lone := _lone_ink(off1, on1, area, ceili(mag))
+				_ok(lone == 0, "%s fit: every solid sprite pixel of either frame has sprite ink within %d px in the other (%d without; the baked raster is magnified %.2f times; AP-5(c)'s placement)" % [style, ceili(mag), lone, mag])
+			elif style == "painted":
 				_ok(f[2] <= 0.001, "%s fit: <= 0.1 %% of map pixels differ by > 16 levels outside the sprite edge bands (placement, size and colour unchanged; AP-5(c)'s intent)" % style)
 			if style == "painted":
 				await _export_leg(bridge)

@@ -554,8 +554,8 @@ var _dock_in_sheet := false
 var _phone_dom_on := false
 ## MS-3: the rows the domain sheet carries above the dock's own pieces, built lazily on first need (so the
 ## `_on_phone_node_added()` hook that fits them is the real path, not a build-time accident):
-## CIVIL's door to STORY > Journeys, and the MAP sheet's row. (WORLD's "back to the three columns" row went
-## with the columns, Ruling EH item 1.)
+## CIVIL's door to STORY > Journeys (the first row INSIDE the dock's scroller, `_ensure_dom_rows()`), and the MAP
+## sheet's row. (WORLD's "back to the three columns" row went with the columns, Ruling EH item 1.)
 var _phone_dom_journeys_row: Control
 var _phone_map_row: Control
 ## MS-3: the MAP sheet's scrolling body (`_refresh_phone_map_row()`), and its switches by layer id.
@@ -1143,6 +1143,8 @@ func _unmount_composition() -> void:
 	_left_dock_scroll = null
 	_right_dock_scroll = null
 	_scroll_keep.clear()
+	_domain_scroll_seq += 1   ## a write still owed was for the scrollers going away
+	_domain_scroll_due.clear()
 	_left_dock_mode_switch = null
 	_left_dock_col = null
 	_dock_in_sheet = false
@@ -1226,7 +1228,8 @@ func _unmount_composition() -> void:
 # written by `_capture_shell_state()` just before the unmount and read by `_restore_dock_state()` (before the
 # mount: the build reads the widths) and `_restore_view_state()` (after it). It is **per class** wherever the
 # class decides what the value means: WI-04's dragged widths and the dock collapse flags (a 232 px portrait
-# dock width is not a 400 px landscape one), the scroll offsets (the phone's sheet is not a dock) and the phone
+# dock width is not a 400 px landscape one), the scroll offsets (the phone's sheet is not a dock; the docks' are kept
+# per domain too, in `_domain_scroll`) and the phone
 # sheet's detent and tab (a desktop has neither). Capture writes only the keys the OLD class can express and
 # leaves the others untouched, so desktop -> phone -> desktop finds the desktop's widths where the user left
 # them. Nothing here is saved to disk: a restart is a cold boot (`DccSettings` holds what persists).
@@ -1243,7 +1246,8 @@ func class_key() -> String:
 
 ## Captures what the composition of the CURRENT class holds that the user set and that the unmount would lose:
 ## the dock widths and collapse flags, the scroll offsets of the docks (tablet, desktop) or of the phone's sheet
-## (the dock's scroller is the one the sheet shows, so `scroll_left` carries it), and on the phone the sheet's detent and tab. Called before `_unmount_composition()`.
+## (the dock's scroller is the one the sheet shows, so the left side carries it; all into `_domain_scroll`), and on the
+## phone the sheet's detent and tab. Called before `_unmount_composition()`.
 ## Reads only; never changes a node.
 func _capture_shell_state() -> void:
 	var key := class_key()
@@ -1261,8 +1265,7 @@ func _capture_shell_state() -> void:
 		m["detent"] = _phone_detent
 		m["tab"] = _phone_tab
 		m["scroll_tool"] = _phone_tool_scroll.scroll_vertical if _phone_tool_scroll != null and is_instance_valid(_phone_tool_scroll) else 0
-	m["scroll_left"] = _asked_scroll(_left_dock_scroll) if _left_dock_scroll != null and is_instance_valid(_left_dock_scroll) else 0
-	m["scroll_right"] = _asked_scroll(_right_dock_scroll) if _right_dock_scroll != null and is_instance_valid(_right_dock_scroll) else 0
+	_remember_domain_scrolls()   ## the docks' offsets, per domain: the domain may change while another class is up
 	_class_memory[key] = m
 
 ## The dock scroll the user asked for, kept over a resize: Godot clamps `scroll_vertical` when the content fits and
@@ -1272,8 +1275,71 @@ func _capture_shell_state() -> void:
 var _scroll_keep: Dictionary = {}
 var _scroll_hold_pending := false
 
+## Each dock's scroll per domain, for the session: `{"<class>:<domain>:<side>": px}` (2026-12-28). One ScrollContainer a
+## dock serves all three domains (the left one holds their three panels and is also the phone's domain sheet; the
+## Context panel adds CARTO's Layers list under the same page), so without this one domain's offset showed the next one
+## part-way down. A domain not yet visited starts at the top. Per class, as `_class_memory` is: an offset is a figure
+## for one layout. Never saved to disk, and emptied for another world (`forget_domain_scrolls()`).
+var _domain_scroll: Dictionary = {}
+## `{ScrollContainer: px}` a domain change has still to write: `_asked_scroll()` answers it meanwhile, so a second
+## change or a resize inside those two frames does not keep the previous domain's figure.
+var _domain_scroll_due: Dictionary = {}
+var _domain_scroll_seq := 0
+
+## The built docks' scrollers by side.
+func _dock_scrollers() -> Dictionary:
+	var out := {}
+	for pair in [["left", _left_dock_scroll], ["right", _right_dock_scroll]]:
+		if pair[1] != null and is_instance_valid(pair[1]):
+			out[pair[0]] = pair[1]
+	return out
+
+## The key of `_domain_scroll` for `side` in the class and domain shown now.
+func _domain_scroll_key(side: String) -> String:
+	return "%s:%s:%s" % [class_key(), _active_domain, side]
+
+## Puts both docks' offsets away under the domain shown now. Reads only.
+func _remember_domain_scrolls() -> void:
+	var docks := _dock_scrollers()
+	for side in docks:
+		_domain_scroll[_domain_scroll_key(side)] = _asked_scroll(docks[side])
+
+## Writes the shown domain's offsets two frames later, when what was just shown has been laid out. MUST NEVER write in
+## the frame of the change: a `scroll_vertical` set while the panels are being swapped left the scroller's range on the
+## old content for good (measured: CARTO could not be scrolled, CIVIL scrolled into blank; `_domscroll_probe.gd`). Only
+## the latest change writes. A scroll asked for in those frames by a later two-frame wait (`RightDock.focus_section()`)
+## runs after this and wins.
+func _show_domain_scrolls() -> void:
+	if not is_inside_tree():
+		return
+	_domain_scroll_seq += 1
+	var seq := _domain_scroll_seq
+	_domain_scroll_due.clear()
+	var docks := _dock_scrollers()
+	for side in docks:
+		var sc: ScrollContainer = docks[side]
+		_domain_scroll_due[sc] = int(_domain_scroll.get(_domain_scroll_key(side), 0))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if seq != _domain_scroll_seq:
+		return
+	var due := _domain_scroll_due.duplicate()
+	_domain_scroll_due.clear()
+	for sc in due:
+		if is_instance_valid(sc):
+			_put_scroll(sc, due[sc])
+
+## Another world is on screen (New World, an import, a region, an opened or a closed project; `app.gd`): every domain
+## starts at the top again, the shown one now. A regenerate of the same world must never call it.
+func forget_domain_scrolls() -> void:
+	_domain_scroll.clear()
+	_reset_dock_scroll(_left_dock_scroll)
+	_reset_dock_scroll(_right_dock_scroll)
+
 ## `sc`'s scroll as asked for: the kept one while nothing has scrolled it since, else what it reads now.
 func _asked_scroll(sc: ScrollContainer) -> int:
+	if _domain_scroll_due.has(sc):
+		return int(_domain_scroll_due[sc])
 	var k: Dictionary = _scroll_keep.get(sc, {})
 	if not k.is_empty() and (_scroll_hold_pending or sc.scroll_vertical == int(k["left"])):
 		return int(k["asked"])
@@ -1350,11 +1416,12 @@ func _restore_view_state() -> void:
 			_set_phone_detent(String(m["detent"]), false)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	for pair in [[_left_dock_scroll, "scroll_left"], [_right_dock_scroll, "scroll_right"],
-			[_phone_tool_scroll, "scroll_tool"]]:
-		var sc = pair[0]
-		if sc != null and is_instance_valid(sc) and m.has(pair[1]):
-			_put_scroll(sc, int(m[pair[1]]))
+	## A dock's offset is the shown domain's, which may not be the one this class last showed.
+	var docks := _dock_scrollers()
+	for side in docks:
+		_put_scroll(docks[side], int(_domain_scroll.get(_domain_scroll_key(side), 0)))
+	if _phone_tool_scroll != null and is_instance_valid(_phone_tool_scroll) and m.has("scroll_tool"):
+		_put_scroll(_phone_tool_scroll, int(m["scroll_tool"]))
 
 ## Republishes the class for a swap to the one the host's size and `touch` name, exactly as a cold boot decides
 ## it: `_layout` is cleared (a boot has no previous classification to be hysteretic about), the classification
@@ -5644,7 +5711,9 @@ func _select_domain(id: String) -> void:
 	## domain, its mode and the rail exactly as they were.
 	if _session_refuses(id):
 		return
-	if id != _active_domain:
+	var domain_changed := id != _active_domain
+	if domain_changed:
+		_remember_domain_scrolls()   ## before anything of the new domain is shown
 		_scroll_keep.clear()   ## another domain's content: the kept scroll was not asked for in it
 	_active_domain = id
 	LagLog.step_begin("domain_inks")
@@ -5755,6 +5824,8 @@ func _select_domain(id: String) -> void:
 		workspace_changed.emit(id)
 		_hold_dock_rebuilds(false)
 		LagLog.step_end()
+	if domain_changed:
+		_show_domain_scrolls()
 
 ## Hook for `DccApp`: holds (`true`) or releases (`false`) the right dock's rebuilds around a `workspace_changed` emit. The shell
 ## alone has no right dock, so this does nothing here.
@@ -10014,7 +10085,7 @@ func _sync_dom_host_visible() -> void:
 	## Reads `_phone_sheet_peeked()`, which now holds in both orientations (see that function).
 	_phone_dom_host.visible = _dock_in_sheet and _phone_dom_on and not _phone_sheet_peeked()
 
-## Builds (once) and shows or hides the door row above the mounted dock for the CURRENT domain. Split out of
+## Builds (once) and shows or hides the door row of the mounted dock for the CURRENT domain. Split out of
 ## `_mount_dock_in_sheet()` by Ruling EH item 1: WORLD now mounts the dock too, so a domain change from WORLD to
 ## CIVIL happens with the dock already mounted, `_mount_dock_in_sheet()` returns early on `on == _dock_in_sheet`,
 ## and the Journeys row was never built (found by `_ms3b_probe`). Called by `_refresh_phone_sheet_body()` on every
@@ -10025,9 +10096,12 @@ func _sync_dom_rows(on: bool) -> void:
 	if _phone_dom_journeys_row != null:
 		_phone_dom_journeys_row.get_parent().visible = on and _active_domain == "civilization"
 
-## MS-3: builds, once, the row that sits above the dock's pieces inside `_phone_dom_host` and moves it to the
-## front (`reparent()` appended the dock's pieces first). A plain `DccWidgets.action()` button, so
-## `phone_fit()` (through `_on_phone_node_added()`'s `_phone_dom_host` clause) sizes it to the 44 dp floor like
+## MS-3: builds, once, the door row and puts it at the front of `left_dock_body`, so it is the first row INSIDE
+## the dock's scroller and scrolls away with the categories (owner, 2026-12-28). It stood above the scroller until
+## then and cost CIVIL's half sheet 52 of its list's 160 dp (`_ms3_probe`: 108 against a floor of 120). Because it
+## now lives in the dock's own body it travels back to the left dock with it, so `_sync_dom_rows(false)` must hide
+## it there. A plain `DccWidgets.action()` button, so `phone_fit()` (through `_on_phone_node_added()`'s
+## `_phone_dom_host` clause, the scroller being inside the host) sizes it to the 44 dp floor like
 ## every dock control. It is a door, not a copy: CIVIL's journeys row opens STORY > Journeys
 ## (`PhoneMenu.open_story("JOURNEYS")`), the proposal's "CIVIL > Journeys opens STORY > Journeys rather than a
 ## second planner". WORLD's "Back to Pipeline - Sculpt - Paint" row is gone with the columns it returned to
@@ -10035,8 +10109,8 @@ func _sync_dom_rows(on: bool) -> void:
 func _ensure_dom_rows() -> void:
 	if _phone_dom_journeys_row == null:
 		## **Inset and spaced like the tool palette above it** (6T 2026-12-14, `g00_mapsheet.jpg`: the pill ran edge to edge
-		## and touched the first dock row, so a row scrolled up under the scroller's top edge read as a row drawn under the
-		## pill). `_pscale(10)` at the sides and `_pscale(4)` above and below are the palette pad's own figures
+		## and touched the first dock row, so the two read as one; it scrolls with that row since 2026-12-28).
+		## `_pscale(10)` at the sides and `_pscale(4)` above and below are the palette pad's own figures
 		## (`DccApp._sync_phone_tool_palette`). The pad is the node that is shown and hidden (`_sync_dom_rows`); the
 		## button stays `_phone_dom_journeys_row`, which `_ms3b_probe` reads as a `Button`.
 		var pad := MarginContainer.new()
@@ -10045,13 +10119,13 @@ func _ensure_dom_rows() -> void:
 			pad.add_theme_constant_override("margin_" + side, _pscale(10))
 		pad.add_theme_constant_override("margin_top", _pscale(4))
 		pad.add_theme_constant_override("margin_bottom", _pscale(4))
-		_phone_dom_host.add_child(pad)
+		left_dock_body.add_child(pad)
 		_phone_dom_journeys_row = DccWidgets.action(pad, "Journeys ▸ planner, saved journeys (STORY)", func():
 			_pick_phone_tab("story")
 			if _phone_menu != null:
 				_phone_menu.open_story("JOURNEYS"))
 		_phone_dom_journeys_row.name = "DomJourneysRow"
-		_phone_dom_host.move_child(pad, 0)
+		left_dock_body.move_child(pad, 0)
 
 ## MS-3 (rewritten 2026-11-13, owner on the OnePlus 6T: *"The drawer for map on mobile is empty"*): the MAP sheet's
 ## own body, `MOBILE_SHELL_PROPOSAL.md` section 2.1's MAP row: the view (Fit world, 2D / 3D), the view field with
@@ -13520,6 +13594,7 @@ func _reset_dock_scroll(scroll: ScrollContainer) -> void:
 	if scroll == null:
 		return
 	_scroll_keep.erase(scroll)   ## a sheet opens at its top, whatever was asked before
+	_domain_scroll_due.erase(scroll)   ## and a domain's offset still owed to it is dropped
 	scroll.scroll_vertical = 0
 	scroll.call_deferred("set", "scroll_vertical", 0)
 

@@ -861,6 +861,21 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-test-consolidation-2026-12-28/`). What waits for the file split and RR-4 stands in their rows of `REFACTOR_PLAN.md` (T3-f, RR-4). The row read:
     > - **Test consolidation, second round, once `r1.5-volcano-groups` has landed:** `volcano_appearance.rs` into `render_it` (61 second runs, about 33 s of compiling), `rules_it` into `engine_it`, and at most 63 near twins in the files that branch changes (`cartalith-civ/src/lib.rs` 33); perhaps a third of those are one rule. What is left after that waits for T1, T3 to T5 and RR-4. `refactor-r1.5-test-consolidation-2026-12-28/README.md`, section 6.
 
+## 2026-12-28 (refactor R1.5, gui-small4: the Journeys door scrolls, pack symbols stop at the map's edge)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small4-2026-12-28/`):
+    > - **Pack feature sprites at the map's edge draw over the plate frame** (S; an owner look call): `map_overlay.gd::_rebuild_feature_icons` draws each quad whole, so a mountain on the top row reaches onto the frame, where the baked path (switch off) stops at the raster. Clip that layer to the map's rect, or leave it (`cartalith-native/docs/evidence/refactor-r1.5-gui-small3-2026-12-28/README.md`).
+    > - **The phone's CIVIL sheet at half height leaves its categories 108 dp** (S, owner picks a layout): on an 832 dp screen the half sheet is 325 dp, and above the categories stand the tool palette (104 dp, two rows; `app.gd::_sync_phone_tool_palette`, Ruling FL) and the Journeys door (52 dp; `dcc_shell.gd::_ensure_dom_rows`). `_ms3_probe` phone, 1080 x 2340 at 2.8125, stays red on its 120 dp floor. Options: (a) the Journeys door scrolls with the categories: their scroller 108 to 160 dp, sheet unchanged; (b) CIVIL's palette is one side-scrolling row (55 dp, as CARTO's): 157 dp, some tools off screen until swiped; (c) CIVIL's half sheet is 13 dp taller (325 to 338 dp): 121 dp, the map 13 dp smaller. `refactor-r1.5-gui-small2-2026-12-28/README.md`.
+    > - From the 6T row and the probe row: `_ms3_probe`'s 120 dp floor, red on CIVIL at densities 2.625 and 2.8125 (now 171 and 160 dp).
+
+## 2026-12-28 (refactor R1.5, gui-small5: each domain keeps its own dock scroll)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small4-2026-12-28/`, its follow-up section). The row read:
+    > - **The phone's dock scroll position carries from one domain to the next** (S): after scrolling WORLD to its end CIVIL opens 619 dp down, with its first rows and the Journeys door above the view (`dcc_shell.gd::_select_domain` clears the kept scroll but not the scroller's own). Same README.
+- **Closed with it**, the `_ap5_probe` reds (all five were check faults; the pin clip in the second row is real and has its own open row). The rows read:
+    > - **`_ap5_probe` phone form: the painted fit diff is red** (S, probe; 0.86 % against 0.1 %, 2.42 % when AP-5 landed): the phone's fit magnifies the baked raster 2.86 times, so the baked side of the comparison is blurred; no sprite is on one side only. The bar needs a phone form of its own. Same README.
+    > - **`_ap5_probe` edge widths and `_plateframe_probe`'s first-row pin are red off the desktop** (S, probes, not triaged; identical on `db34aa796`): tablet 1280 x 800 painted x16 2.41 px (bar 2), painted x64 5.41 (bar 5.1), line art x64 1.18 (bar 1.0); phone 1080 x 2340 painted x16 3.38 (bar 2); `_plateframe` tablet 1280 x 800, the first-row pin's head strip has 64 of 76 px of ink (`cartalith-native/docs/evidence/refactor-r1.5-gui-small4-2026-12-28/README.md`).
+
 ## 2026-12-28 (refactor RR: P-1, the move checker, branch `rr-p1-move-check`)
 
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-p1-2026-12-28/`). Its part of the row read:
