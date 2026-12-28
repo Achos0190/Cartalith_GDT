@@ -1446,7 +1446,7 @@ The tick boxes, the Religions layer, the New world repairs and the small items o
 | | Steps | Which |
 |---|---|---|
 | **Merged** | **100** | R2-0 12 (G0-a to G0-j); T8 4 (T8-a, T8-b, T8-c, FR-1); block A 6; block B 16 (all); block C 23 (all but FX-15b'); block D 34 (all); RR 4 (P-1, P-2, P-3, RR-1); R2 1 (T7-a) |
-| **Finished, not merged** | **2** | T1 with T1-b, and T9 (`r2-t1`), being checked |
+| **Finished, not merged** | **2** | T1 with T1-b, and T9 (`r2-t1`): checked, the check's four points mended, GT-frame still to run (it needs RR-2's reference) |
 | **Open** | **36** | R2-0 1 (G0-k, part done); block C 1 (FX-15b'); RR 4; R2 23; R3 3; R4 4 (R4-4: the builds are made in `C:/cw/c6b`, whose template is 4.8; the main checkout still reads 4.7.2) |
 
 100 + 2 + 36 = 138. The last world change (`r1.5-volcano-groups`) is merged (`ef3f0e3cb`), so RR and R2 may go on (Ruling LC item 50).
@@ -1478,15 +1478,18 @@ RR and the first ten R2 steps were re-read at `0025ffd60` with a builder brief e
 (`crates/cartalith-engine/src/params.rs`, by `git mv`), and `cartalith-godot` keeps `use cartalith_engine::params;`, so every
 `crate::params::` path still works. The nine programs that compiled the file by `#[path]` (seven test programs, two examples)
 link it instead; `layering.rs` pins 13 includes, from 18, and none of them reaches into another crate any more. `with_call_args` and `reference_grid_h` followed into the same module
-(T1-b); `lib.rs` imports them, so none of their users changed.
+(T1-b); `lib.rs` imports them, so none of their users changed. The independent check passed it; its points are mended (`evidence/refactor-r2-t1-2026-12-28/`,
+`check.md` and the README's last sections): the test that keeps `causal_tail` out of the stages pins the table's lines and skips no file, and the
+floor of `reference_grid_h` and the zero test of `with_call_args` have a guard each.
 
 **R2, step T9 (2026-12-28, branch `r2-t1`).** No crate depends on one above it, not even in its tests: `cartalith-gpu` lost its
 dev-dependencies on the engine and on civ. `tests/affordance.rs` and the two graphics-card examples are `cartalith-civ`'s, and the one test
 of `multi_gpu.rs` that generates a world is `cartalith-engine/tests/integrated_gpu_8192.rs`. `layering.rs` rule 3 has no exception any more.
+Checked with T1. That test finds the integrated card by its printed name; `multi_gpu.rs::the_integrated_card_prints_its_name` pins it, and the test is red on such a card under another name.
 
 **RR-1, the engine records of the clean-up: taken (2026-12-28, branch `rr1-records`; evidence and the builder's table `evidence/refactor-rr-2026-12-28/README.md`).** Every engine gate of `REFACTOR_PLAN.md` §2 ran twice with equal values (GT-base's two differences were a seconds figure and print order), and from here R2 is compared with `records/` there, by `tools/rr_gates.py <run folder> <gate>...` (new; it compares the values, which `gate_check.py` does not). Suite: 7,712 passed, 0 failed, 259 ignored, 61 binaries. `tools/clippy_list.tsv` written again (1,055 findings to 1,050, none new). No product code changed. **Found:** GT-coast's 90 digests did not move since 2026-12-23 because its harness holds C-4, C-7, the height limit, the lava's course and the sea depth off, so it does not see them; the planet's generation took 8.5 to 8.9 s against 6.36 s on 2026-12-21, on a PC where another lane ran windows at times, so it is not a proven-quiet record. **Not taken here:** GT-frame (RR-2).
 
-**Two holes of the move proof closed (2026-12-28, branch `rr-surface-gate`; not checked apart, not merged).** The check of T7-a found that a `mod` made `pub` (908 new public paths), a private item made `pub` and a lost `//` line all passed `move_check` green. All three are red until the step's list names them with a reason (`wider`, `mod -`/`mod +`, `comment-gone`; self-tests red before), and the lists of T7-a, T1, T1-b and T9 are written up to it. `tools/rr_gates.py` has a gate `surface`: the public surface of the 20 library crates by rustdoc JSON, `--parent` against the tree, with a list for what a step moves; 24 s warm, 78 s cold (`REFACTOR_PLAN.md` §2; blind spots in `evidence/refactor-p1-2026-12-28/README.md`). Its list for T1/T1-b/T9 is `evidence/refactor-r2-t1-2026-12-28/surface.list`.
+**Two holes of the move proof closed (2026-12-28, branch `rr-surface-gate`; not checked apart; in `r2-t1`).** The check of T7-a found that a `mod` made `pub` (908 new public paths), a private item made `pub` and a lost `//` line all passed `move_check` green. All three are red until the step's list names them with a reason (`wider`, `mod -`/`mod +`, `comment-gone`; self-tests red before), and the lists of T7-a, T1, T1-b and T9 are written up to it. `tools/rr_gates.py` has a gate `surface`: the public surface of the 20 library crates by rustdoc JSON, `--parent` against the tree, with a list for what a step moves; 24 s warm, 78 s cold (`REFACTOR_PLAN.md` §2; blind spots in `evidence/refactor-p1-2026-12-28/README.md`). Its list for T1/T1-b/T9 is `evidence/refactor-r2-t1-2026-12-28/surface.list`.
 
 **P-2 and P-3, two of RR's proof tools: finished and checked (2026-12-28, branch `rr-p2-p3-gates`, merged in `74e6ea24d`).** The first independent check (`evidence/refactor-p2-p3-verify-2026-12-28/`) failed three points; the recheck of the mend passed all three and named smaller gaps, closed by the last commit below, which has had no check of its own. Evidence `cartalith-native/docs/evidence/refactor-p2-p3-2026-12-28/`.
 

@@ -51,3 +51,19 @@ red (2 lines gone, 2 new, `WorldParams.lake_balance`). Restored.
 - **Two guards that were missing before T1 too**, in `cartalith-godot/tests/params_mapping.rs`: `reference_grid_h_keeps_at_least_four_rows` (mutant: the
   floor 4 to 3, red) and `with_call_args_refuses_a_width_below_zero` (mutant: `width_km > 0.0` to `!= 0.0`, red).
 - **The two plan rules** (`REFACTOR_PLAN.md`): an `include_str!` stops the build; a second rename edits the standing line.
+
+## On the merged tree (T7-a, T1, T1-b, T9, the mend and the surface gate)
+
+`570e55720` is the mend, `89af785bc` the merge of T7-a, `0f9e8ab5d` the merge of the surface gate. Compared with RR-1's records:
+
+| Gate | Result |
+|---|---|
+| `move_check`, with its three new needs | the five lists here and in the T9 folder, T7-a's three and `mend.list`: 9 of 9 GREEN |
+| `par` | 7,715 passed (RR-1's 7,712 and the three new tests), 0 failed, 259 ignored, 62 programs |
+| `names`, `layer`, `lint`, `world`, `switch`, `bench` | OK |
+| `surface`, parent `6b98b6683`, `surface.list` | OK: 21,832 lines to 21,899, all of them under `cartalith_engine::params` |
+| `func`, `has`, `save-app` (owed for T7-a too) | OK, on the debug library of this tree and a copy of the project |
+| Parse check: `shell/app.gd` and T7-a's three `.gd` files | no error |
+
+The `mod`, `wider` and `comment-gone` lines that the surface lane wrote into `t1.list`, `t1b.list`, `prose.list` and `t9.list`, and `surface.list`, were
+read against the commits: each reason is true. **Not run: GT-frame**, which needs RR-2's reference.
