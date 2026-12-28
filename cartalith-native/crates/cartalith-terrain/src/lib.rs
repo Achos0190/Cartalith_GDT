@@ -781,12 +781,20 @@ fn box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {
 /// same `acc += src[i] as f64 - src[o] as f64` in the same `y` order. Lanes
 /// never mix, so every output is the old output bit for bit
 /// (`blur_tests::box_v_matches_the_column_at_a_time_form`); only which task
-/// computes which column, and in what memory order, changed. The scratch is
-/// block-major (`block * BOX_V_BLOCK * h + y * BOX_V_BLOCK + lane`) and is
-/// copied back one destination row per task, in parallel, with `f32` moves
-/// and no arithmetic. Measured about 8 times faster on the whole three-pass
-/// blur at 2048 wide; the figures are in
+/// computes which column, and in what memory order, changed. Measured about 8
+/// times faster on the whole three-pass blur at 2048 wide; the figures are in
 /// `evidence/perf-jp-landed-2026-12-07/README.md`.
+///
+/// **[`BOX_V_BAND`] rows at a time** (`REFACTOR_PLAN.md` step X1). The blocks
+/// write into a scratch that holds one band (block-major:
+/// `(block * rows + y) * BOX_V_BLOCK + lane`), which is copied into `dst` one
+/// row per task before the next band starts; the running sums live on from
+/// band to band, so no addition moves. Until X1 the scratch held the whole
+/// grid, 4 bytes a cell: the map renderer, which joined this blur then, runs
+/// it over export rasters and budgets their memory without a scratch
+/// (`export_raster.rs::PEAK_BYTES_PER_PIXEL` in `cartalith-godot`). Must never
+/// seed the sums again for a later band: a fresh sum rounds otherwise than a
+/// running one.
 ///
 /// Must never mix lanes (a shared accumulator would reorder the additions),
 /// and must handle a last block narrower than [`BOX_V_BLOCK`] (`bw`).
@@ -794,11 +802,11 @@ fn box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
     let norm = 1.0 / (2.0 * r as f64 + 1.0);
     let hi = h as i64;
     let nb = w.div_ceil(BOX_V_BLOCK);
-    let mut scratch = vec![0f32; nb * BOX_V_BLOCK * h];
-    scratch.par_chunks_mut(BOX_V_BLOCK * h).enumerate().for_each(|(bi, blk)| {
+    let rows = BOX_V_BAND.min(h);
+    let mut sums = vec![[0f64; BOX_V_BLOCK]; nb];
+    sums.par_iter_mut().enumerate().for_each(|(bi, acc)| {
         let x0 = bi * BOX_V_BLOCK;
         let bw = BOX_V_BLOCK.min(w - x0);
-        let mut acc = [0f64; BOX_V_BLOCK];
         for k in -r..=r {
             let idx = k.clamp(0, hi - 1) as usize;
             let row = &src[idx * w + x0..idx * w + x0 + bw];
@@ -806,29 +814,38 @@ fn box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
                 *a += v as f64;
             }
         }
-        for y in 0..h {
-            let out = &mut blk[y * BOX_V_BLOCK..y * BOX_V_BLOCK + bw];
-            for (o, &a) in out.iter_mut().zip(&acc) {
-                *o = (a * norm) as f32;
-            }
-            let yi = y as i64;
-            let o = (yi - r).clamp(0, hi - 1) as usize;
-            let i = (yi + r + 1).clamp(0, hi - 1) as usize;
-            let row_in = &src[i * w + x0..i * w + x0 + bw];
-            let row_out = &src[o * w + x0..o * w + x0 + bw];
-            for ((a, &vi), &vo) in acc.iter_mut().zip(row_in).zip(row_out) {
-                *a += vi as f64 - vo as f64;
-            }
-        }
     });
-    dst[..w * h].par_chunks_mut(w).enumerate().for_each(|(y, drow)| {
-        for bi in 0..nb {
+    let mut scratch = vec![0f32; nb * BOX_V_BLOCK * rows];
+    for (band, drows) in dst[..w * h].chunks_mut(w * rows).enumerate() {
+        let y0 = band * rows;
+        let band_rows = drows.len() / w;
+        scratch.par_chunks_mut(BOX_V_BLOCK * rows).zip(&mut sums).enumerate().for_each(|(bi, (blk, acc))| {
             let x0 = bi * BOX_V_BLOCK;
             let bw = BOX_V_BLOCK.min(w - x0);
-            let from = bi * BOX_V_BLOCK * h + y * BOX_V_BLOCK;
-            drow[x0..x0 + bw].copy_from_slice(&scratch[from..from + bw]);
-        }
-    });
+            for y in 0..band_rows {
+                let out = &mut blk[y * BOX_V_BLOCK..y * BOX_V_BLOCK + bw];
+                for (o, &a) in out.iter_mut().zip(acc.iter()) {
+                    *o = (a * norm) as f32;
+                }
+                let yi = (y0 + y) as i64;
+                let o = (yi - r).clamp(0, hi - 1) as usize;
+                let i = (yi + r + 1).clamp(0, hi - 1) as usize;
+                let row_in = &src[i * w + x0..i * w + x0 + bw];
+                let row_out = &src[o * w + x0..o * w + x0 + bw];
+                for ((a, &vi), &vo) in acc.iter_mut().zip(row_in).zip(row_out) {
+                    *a += vi as f64 - vo as f64;
+                }
+            }
+        });
+        drows.par_chunks_mut(w).enumerate().for_each(|(y, drow)| {
+            for bi in 0..nb {
+                let x0 = bi * BOX_V_BLOCK;
+                let bw = BOX_V_BLOCK.min(w - x0);
+                let from = (bi * rows + y) * BOX_V_BLOCK;
+                drow[x0..x0 + bw].copy_from_slice(&scratch[from..from + bw]);
+            }
+        });
+    }
 }
 
 /// Columns one [`box_v`] task blurs together: 16 `f32` is one 64-byte cache
@@ -836,6 +853,13 @@ fn box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
 /// micro-benchmark of `PERFORMANCE_TECHNIQUES_RESEARCH.md` section 7.2
 /// (a measurement, not a derivation); it changes speed only, never a value.
 const BOX_V_BLOCK: usize = 16;
+
+/// Rows [`box_v`] blurs before it copies them into place, so its scratch is
+/// this many rows and not the whole grid. 64 from a measurement of 32, 64, 128
+/// and 256 at 2048 x 1311 and 8192 x 5244 (`evidence/refactor-r2-x1-2026-12-28/`):
+/// the quickest or level with it at both, 2 MiB of scratch at the larger where
+/// the whole grid took 164. It changes speed and memory only, never a value.
+const BOX_V_BAND: usize = 64;
 
 /// `gaussBlur()` (reference HTML line 2513), the CPU/golden-parity path —
 /// JS's own reference falls back to exactly this code when its GPU path is
@@ -6236,9 +6260,11 @@ mod blur_tests {
     }
 
     /// Shapes that matter to the blocking: narrower than a block, exactly one
-    /// block, a ragged last block, a height below the radius, and a width
-    /// below it (the wrap's far path).
-    const SHAPES: [(usize, usize); 8] = [(1, 1), (5, 3), (15, 9), (16, 16), (17, 9), (33, 40), (64, 7), (97, 61)];
+    /// block, a ragged last block, a height below the radius, a width
+    /// below it (the wrap's far path), one whole band of [`BOX_V_BAND`] rows,
+    /// one row more, and three bands with a short last one.
+    const SHAPES: [(usize, usize); 11] =
+        [(1, 1), (5, 3), (15, 9), (16, 16), (17, 9), (33, 40), (64, 7), (97, 61), (17, 64), (5, 65), (33, 150)];
 
     /// Protects: `box_v` (blocked) writes the old column-at-a-time `box_v`'s
     /// bits on every shape and radius, including a last block narrower than 16
