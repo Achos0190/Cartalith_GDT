@@ -140,7 +140,7 @@ var _label := ""
 var _category := "init"
 ## The line of wit currently drawn.
 var _message := ""
-## The tier of the current message entry ("cat" until `pick_entry` returns one); exposed by `message_tier()`.
+## The tier of the current message entry ("cat" until `pick_entry` returns one).
 var _tier := "cat"
 ## RNG for message picks; seeded from the clock in `_init` and carried across runs so no line repeats back to back. A probe re-seeds it.
 var _msg_rng := RandomNumberGenerator.new()
@@ -314,10 +314,6 @@ func message() -> String:
 func message_category() -> String:
 	return _category
 
-## `"cat"`, `"rare"` or `"xrare"`: which tier the current line came from.
-func message_tier() -> String:
-	return _tier
-
 ## The engine stage index shown (`-1` before the first tick or for an unstaged run).
 func stage_index() -> int:
 	return _stage_index
@@ -325,14 +321,6 @@ func stage_index() -> int:
 ## The engine's own name for the stage shown (empty before the first tick).
 func stage_name() -> String:
 	return _stage_name
-
-## Completed stages as a fraction of the range: the SOLID trace. Monotonic within one run.
-func solid_extent() -> float:
-	return _solid
-
-## What kind of engine run holds the overlay (`bridge.busy_kind` at acquire time), or "".
-func engine_kind() -> String:
-	return _engine_kind
 
 ## The laid-out geometry `_draw` uses, for layout probes: `card`, `bar`, `title_rect`, `stage_rect`,
 ## `message_rect`, `foot_rect` (Rect2, overlay-local), `scale`, `message_lines` and `inner_w`.

@@ -280,10 +280,6 @@ static func detail_verts(tier_n: int, detail: int) -> int:
 func patch_verts() -> int:
 	return _n
 
-## How many nodes can be drawn at once (the tier's instance capacity).
-func node_cap() -> int:
-	return _cap_nodes
-
 ## How many tile layers (texture-array slices) the quadtree was bound with.
 func layer_cap() -> int:
 	return _cap_layers
@@ -356,10 +352,6 @@ static func make_patch(n: int) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return mesh
-
-## Triangles per patch: the surface's and the skirt's (the probe pins it).
-static func patch_triangles(n: int) -> int:
-	return 2 * (n - 1) * (n - 1) + 2 * 4 * (n - 1)
 
 ## True when the engine can serve tiles to this quadtree: an engine object, a live readable-gate callable that answers
 ## true, and the engine's `view3d_request_tile`. Asks the gate each time, because the world can become unreadable (a

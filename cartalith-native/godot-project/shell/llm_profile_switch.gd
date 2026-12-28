@@ -115,12 +115,6 @@ func refresh() -> void:
 	_filling = false
 
 
-## The profile id of the dropdown's selected row ("" for the Custom row).
-func selected_id() -> String:
-	var i := option.selected
-	return String(option.get_item_metadata(i)) if i >= 0 and i < option.item_count else ""
-
-
 ## A profile was chosen: switches to it. A refusal, or a switch to a profile that cannot send yet, is said in words in
 ## the note. Ignored while the dropdown is being filled, and a row with no id just redraws.
 func _on_item_selected(index: int) -> void:

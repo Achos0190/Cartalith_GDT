@@ -3047,10 +3047,6 @@ func set_selected_labels(keys: PackedStringArray) -> void:
 				_refresh_layer(name, false)
 	queue_redraw()
 
-## One label selected by `key` (see `_sel_label_keys` for the forms), `""` for none: the single-label entry point.
-func set_selected_label(key: String) -> void:
-	set_selected_labels(PackedStringArray([key]) if key != "" else PackedStringArray())
-
 ## Is the generated name `key` selected? `""` (a row with no key) never is.
 func _label_key_selected(key: String) -> bool:
 	return key != "" and _sel_label_keys.has(key)
@@ -4794,12 +4790,6 @@ func set_overlay_adjust(json: String) -> Dictionary:
 		_sync_overlay_adjust()
 		queue_redraw()
 	return r
-
-
-## The overlay stack in saved form (`{"entries":[]}` when empty) -- the read-back ET-C4
-## persists.
-func get_overlay_adjust() -> String:
-	return _OA.get_stack_json()
 
 
 ## True when the overlay stack OR the Display P3 encode (ET-E4) would change at least one ink.
