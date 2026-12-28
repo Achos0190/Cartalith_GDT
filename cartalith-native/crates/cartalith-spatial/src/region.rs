@@ -159,118 +159,43 @@ pub fn tile_dims(sel: &Region, cols: usize, rows: usize, ts: usize) -> TileDims 
 mod tests {
     use super::*;
 
-    /// Protects: norm_region() on already-ordered, in-bounds corners
-    /// producing the expected rect with no clamping applied.
+    /// Protects: every rule of `norm_region()`, one named row each, on a 64 x 48 grid. The rows give the whole rectangle, worked
+    /// out by hand from the rule. The clamp order is the row to watch: the minimum size comes before the far-edge clamp, so a
+    /// drag at the edge slides back and keeps its size. `Some(0)` means 8, as `minW || 8` does in the reference.
     #[test]
-    fn ordered_corners_pass_through() {
-        assert_eq!(norm_region(3.0, 4.0, 20.0, 18.0, 64, 48, None, None),
-                   Region { x: 3, y: 4, w: 17, h: 14 });
+    fn a_drag_becomes_a_rectangle_inside_the_grid() {
+        let cases = [
+            // (rule, x0, y0, x1, y1, minimum, x, y, w, h)
+            ("ordered corners pass through", 3.0, 4.0, 20.0, 18.0, None, 3, 4, 17, 14),
+            ("the corner order does not matter", 20.0, 18.0, 3.0, 4.0, None, 3, 4, 17, 14),
+            ("a negative overshoot clamps to the origin", -9.0, -4.0, 12.0, 9.0, None, 0, 0, 21, 13),
+            ("a tap still yields the minimum size", 5.0, 5.0, 5.0, 5.0, None, 5, 5, 8, 8),
+            ("an explicit zero minimum means eight", 5.0, 5.0, 5.0, 5.0, Some(0), 5, 5, 8, 8),
+            ("a selection wider than the grid is clipped", 0.0, 0.0, 200.0, 200.0, None, 0, 0, 64, 48),
+            ("the minimum slides the rectangle back", 63.0, 47.0, 64.0, 48.0, Some(16), 48, 32, 16, 16),
+            // ceil(9.4 - 1.7) = 8; ceil(8.9 - 2.2) = 7, raised to the minimum of 8.
+            ("fractions floor the origin and ceil the extent", 1.7, 2.2, 9.4, 8.9, None, 1, 2, 8, 8),
+        ];
+        for (rule, x0, y0, x1, y1, min, x, y, w, h) in cases {
+            assert_eq!(norm_region(x0, y0, x1, y1, 64, 48, min, min), Region { x, y, w, h }, "{rule}");
+        }
     }
 
-    /// Protects: norm_region() giving the same rect whichever of the two
-    /// drag corners is passed first.
+    /// Protects: `tile_dims()` puts the tile size on the longer coarse edge, whichever axis that is, scales the other to match,
+    /// and never lets that one fall under 2 pixels (the amplify pass divides by it). A square takes the `aspect >= 1.0` branch.
     #[test]
-    fn corner_order_does_not_matter() {
-        let a = norm_region(3.0, 4.0, 20.0, 18.0, 64, 48, None, None);
-        let b = norm_region(20.0, 18.0, 3.0, 4.0, 64, 48, None, None);
-        assert_eq!(a, b);
-    }
-
-    /// Protects: norm_region() clamping a negative origin to 0 rather
-    /// than keeping the overshoot or panicking on the cast.
-    #[test]
-    fn negative_overshoot_clamps_to_the_origin() {
-        let r = norm_region(-9.0, -4.0, 12.0, 9.0, 64, 48, None, None);
-        assert_eq!(r.x, 0);
-        assert_eq!(r.y, 0);
-    }
-
-    /// Protects: norm_region() on a zero-size drag (a tap) still
-    /// yielding the default 8x8 minimum, not a zero-size region.
-    #[test]
-    fn a_tap_still_yields_the_minimum_size() {
-        let r = norm_region(5.0, 5.0, 5.0, 5.0, 64, 48, None, None);
-        assert_eq!(r.w, 8);
-        assert_eq!(r.h, 8);
-    }
-
-    /// Protects: norm_region() treating an explicit `Some(0)` minimum
-    /// the same as `None` -- the reference's `minW || 8` falsy-zero
-    /// behaviour, reproduced rather than "fixed".
-    #[test]
-    fn an_explicit_zero_minimum_means_eight_like_the_reference() {
-        // `minW = minW || 8` -- 0 is falsy in JS.
-        let with_zero = norm_region(5.0, 5.0, 5.0, 5.0, 64, 48, Some(0), Some(0));
-        let with_none = norm_region(5.0, 5.0, 5.0, 5.0, 64, 48, None, None);
-        assert_eq!(with_zero, with_none);
-        assert_eq!(with_zero.w, 8);
-    }
-
-    /// Protects: norm_region() clipping a selection that overshoots the
-    /// far edge back to the full grid extent.
-    #[test]
-    fn a_selection_wider_than_the_grid_is_clipped_to_it() {
-        let r = norm_region(0.0, 0.0, 200.0, 200.0, 64, 48, None, None);
-        assert_eq!(r, Region { x: 0, y: 0, w: 64, h: 48 });
-    }
-
-    /// Protects: norm_region()'s load-bearing clamp order -- the minimum
-    /// size is applied before the far-edge clamp, so an at-the-edge
-    /// drag slides the rect back rather than shrinking it below the
-    /// requested minimum.
-    #[test]
-    fn the_minimum_slides_the_rect_back_rather_than_shrinking_it() {
-        // Dragged 1x1 at the far corner: min 16 does not fit past the edge, so
-        // x slides back to 64-16 and the width is kept -- not clipped to 1.
-        let r = norm_region(63.0, 47.0, 64.0, 48.0, 64, 48, Some(16), Some(16));
-        assert_eq!(r.w, 16);
-        assert_eq!(r.x, 64 - 16);
-    }
-
-    /// Protects: norm_region() flooring the fractional origin and
-    /// ceiling the fractional extent, matching the reference's rounding
-    /// exactly (not, say, rounding both the same way).
-    #[test]
-    fn fractional_corners_floor_the_origin_and_ceil_the_extent() {
-        let r = norm_region(1.7, 2.2, 9.4, 8.9, 64, 48, None, None);
-        assert_eq!(r.x, 1);
-        assert_eq!(r.y, 2);
-        assert_eq!(r.w, 8); // ceil(7.7) = 8
-        assert_eq!(r.h, 8); // ceil(6.7) = 7, raised to the 8 minimum
-    }
-
-    /// Protects: tile_dims() pinning the tile size on the selection's
-    /// longer coarse edge, whichever axis (wide or tall) that is, and
-    /// scaling the shorter edge down to match.
-    #[test]
-    fn tile_dims_keeps_the_long_coarse_edge_at_the_tile_size() {
-        let wide = tile_dims(&Region { x: 0, y: 0, w: 100, h: 20 }, 2, 1, 1024);
-        assert_eq!(wide.w, 1024);
-        assert!(wide.h < 1024);
-        let tall = tile_dims(&Region { x: 0, y: 0, w: 20, h: 100 }, 1, 2, 1024);
-        assert_eq!(tall.h, 1024);
-        assert!(tall.w < 1024);
-    }
-
-    /// Protects: `tile_dims()`'s `max(2, ...)` floor on the scaled-down short edge: a 1000x3 and a
-    /// 3x1000 selection at tile size 8 both get a short edge of 2.
-    #[test]
-    fn tile_dims_floors_the_short_edge_at_two_pixels() {
-        // Protects: tile_dims()'s `max(2, ...)` floor on the scaled-down
-        // short edge, which is why the amplify path never hits a
-        // division-by-zero on an extreme-aspect selection.
-        let d = tile_dims(&Region { x: 0, y: 0, w: 1000, h: 3 }, 1, 1, 8);
-        assert_eq!(d.h, 2);
-        let d2 = tile_dims(&Region { x: 0, y: 0, w: 3, h: 1000 }, 1, 1, 8);
-        assert_eq!(d2.w, 2);
-    }
-
-    /// Protects: tile_dims() on an exactly-square selection taking the
-    /// `aspect >= 1.0` branch and producing a square tile.
-    #[test]
-    fn a_square_selection_takes_the_aspect_ge_one_branch() {
-        let d = tile_dims(&Region { x: 0, y: 0, w: 33, h: 33 }, 3, 3, 256);
-        assert_eq!(d, TileDims { w: 256, h: 256 });
+    fn a_tile_keeps_the_shape_of_its_part_of_the_selection() {
+        let cases = [
+            // (rule, selection w, h, columns, rows, tile size, tile w, h); short edge = size x (short / long), rounded
+            ("wide: 50 x 20 cells a tile", 100, 20, 2, 1, 1024, 1024, 410),
+            ("tall: 20 x 50 cells a tile", 20, 100, 1, 2, 1024, 410, 1024),
+            ("a very wide one keeps two pixels", 1000, 3, 1, 1, 8, 8, 2),
+            ("a very tall one keeps two pixels", 3, 1000, 1, 1, 8, 2, 8),
+            ("a square stays square", 33, 33, 3, 3, 256, 256, 256),
+        ];
+        for (rule, sw, sh, cols, rows, size, w, h) in cases {
+            assert_eq!(tile_dims(&Region { x: 0, y: 0, w: sw, h: sh }, cols, rows, size), TileDims { w, h }, "{rule}");
+        }
     }
 
     /// Protects: Region::to_float() widening each field to f64 without

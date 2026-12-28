@@ -769,12 +769,29 @@ mod tests {
         assert_eq!(names, vec!["A", "B"]);
     }
 
-    /// Protects: an unclosed ` ```chronos ` fence reads as CommonMark
-    /// reads it -- to the end of the document, not zero events.
+    /// Protects: which lines of a note are a Chronos block, as (blocks, events, skipped lines).
     #[test]
-    fn an_unclosed_fence_runs_to_the_end_of_the_note() {
-        let c = parse("```chronos\n- [1] A\n- [2] B");
-        assert_eq!(c.events.len(), 2);
+    fn a_chronos_block_begins_and_ends_where_its_fence_does() {
+        let cases = [
+            // CommonMark: a fence that never closes runs to the end of the document.
+            ("no closing fence", "```chronos\n- [1] A\n- [2] B", (1, 2, 0)),
+            ("no closing fence, prose between", "```chronos\n- [1] A\nnot an item\n- [2] B\n", (1, 2, 1)),
+            // U+FEFF is not content, and `trim` does not remove it.
+            ("a byte order mark before the fence", "\u{feff}```chronos\n- [1] A\n```\n", (1, 1, 0)),
+            // The first word of the info string decides, and it is exactly `chronos`.
+            ("more words after chronos", "```chronos title=x\n- [1] A\n```\n", (1, 1, 0)),
+            ("a capital letter", "```Chronos\n- [1] A\n```\n", (0, 0, 0)),
+            ("a longer word", "```chronosx\n- [1] A\n```\n", (0, 0, 0)),
+            ("a backtick in the info string is inline code", "```chronos x`y\n- [1] A\n", (0, 0, 0)),
+            // The quote markers go, so `> > ORDERBY` is a flag and no skipped line; the block ends with the quote.
+            ("in a callout", "> [!note] History\n> ```chronos\n> > ORDERBY: time\n> - [1] A\n> @ [2~3] B\n> ```\n- [9] out\n", (1, 2, 0)),
+            ("in a quote, no closing fence", "> ```chronos\n> - [1] A\n\n- [2] not in the quote\n", (1, 1, 0)),
+            ("a chronos fence that is the text of another", "````md\n```chronos\n- [1] A\n```\n````\n", (0, 0, 0)),
+        ];
+        for (what, note, want) in cases {
+            let c = parse(note);
+            assert_eq!((c.blocks, c.events.len(), c.skipped.len()), want, "{what}");
+        }
     }
 
     /// Builds an [`Event`] with every optional part set explicitly, for the
@@ -1083,45 +1100,6 @@ mod tests {
         assert_eq!((c.blocks, names), (1, vec!["A", "B", "C"]));
         let c = parse("```chronos\n- [1] A\n~~~\n- [2] B\n```\n");
         assert_eq!(c.events.len(), 2);
-    }
-
-    /// Protects: a note that begins with a BOM and a fence on its first line is read (U+FEFF is not
-    /// content and `trim` does not remove it).
-    #[test]
-    fn a_bom_before_a_first_line_fence_is_ignored() {
-        assert_eq!(parse("\u{feff}```chronos\n- [1] A\n```\n").events.len(), 1);
-    }
-
-    /// Protects: the info string. The first word decides (` ```chronos title=x ` is a block); `Chronos`
-    /// and `chronosx` are not; a backtick fence whose info string holds a backtick is inline code, not a
-    /// fence.
-    #[test]
-    fn the_first_word_of_the_info_string_must_be_exactly_chronos() {
-        assert_eq!(parse("```chronos title=x\n- [1] A\n```\n").events.len(), 1);
-        assert_eq!(parse("```Chronos\n- [1] A\n```\n").blocks, 0);
-        assert_eq!(parse("```chronosx\n- [1] A\n```\n").blocks, 0);
-        assert_eq!(parse("```chronos x`y\n- [1] A\n").blocks, 0);
-    }
-
-    /// Protects: a block in a callout or quote is read, with the quote markers removed (so a flag written
-    /// `> > ORDERBY` is a flag, not a skipped line), and it ends at the first line outside the quote even
-    /// with no closer; text after it is not read.
-    #[test]
-    fn a_block_inside_a_callout_is_read_and_ends_with_the_quote() {
-        let c = parse("> [!note] History\n> ```chronos\n> > ORDERBY: time\n> - [1] A\n> @ [2~3] B\n> ```\n- [9] out\n");
-        assert_eq!((c.blocks, c.events.len(), c.skipped.len()), (1, 2, 0));
-        let c = parse("> ```chronos\n> - [1] A\n\n- [2] not in the quote\n");
-        assert_eq!((c.blocks, c.events.len()), (1, 1));
-    }
-
-    /// Protects: an unclosed fence runs to the end (also behind trailing prose), and every other fence is
-    /// tracked: a ```chronos line inside a ````md example is the example's text, not a block.
-    #[test]
-    fn other_fences_swallow_a_chronos_line_and_an_unclosed_one_runs_on() {
-        let c = parse("````md\n```chronos\n- [1] A\n```\n````\n");
-        assert_eq!((c.blocks, c.events.len()), (0, 0));
-        let c = parse("```chronos\n- [1] A\nnot an item\n- [2] B\n");
-        assert_eq!((c.events.len(), c.skipped.len()), (2, 1));
     }
 
     /// Protects: `append_line` finds the same blocks as `parse`: it lands inside a tilde block, behind a

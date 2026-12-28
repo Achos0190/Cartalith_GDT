@@ -73,7 +73,7 @@ fn assert_btw_close(actual: &[f64], expected: &[f64], label: &str) {
 /// iteration order, and stable sort keeps it first -- so the 1-2 edge only
 /// exists because node 2's own pass adds it symmetrically), giving the path
 /// 0-1-2. Hand-derived betweenness (`timeline.rs`'s own
-/// `betweenness_on_a_3_node_path_matches_hand_derivation` unit test derives
+/// `betweenness_counts_the_paths_through_a_node_and_never_crosses_a_gap` unit test derives
 /// this from Brandes by hand in comments): every shortest path between the
 /// two endpoints, counted in both directions (the reference never divides
 /// by 2), passes through node 1 -- raw betweenness `[0, 2, 0]`.

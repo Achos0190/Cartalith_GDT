@@ -2069,29 +2069,15 @@ mod tests {
         assert_eq!(label_font_size(&lb, &env), 9.0);
     }
 
-    /// Protects: an empty name's box side is the text height times its padding (16 * 1.3 * 1.25),
-    /// not zero.
+    /// Protects: `label_box()`'s side is the measured width of the name times its padding (1.25), but never less than the text
+    /// height gives (16 x 1.3 x 1.25, so an empty name has a box); and the default mapping puts it on the centre of its cell.
     #[test]
-    fn the_box_never_narrows_past_the_text_height() {
-        let lb = MapLabel::new(0.0, 0.0, "");
-        let b = label_box(&lb, &LabelViewEnv::default(), 0.0);
-        assert_eq!(b.side, 16.0 * 1.3 * 1.25);
-    }
-
-    /// Protects: a measured name width 400 widens the box side to 500 (width * 1.25).
-    #[test]
-    fn a_wide_name_widens_the_box() {
-        let lb = MapLabel::new(0.0, 0.0, "a very long region name");
-        let b = label_box(&lb, &LabelViewEnv::default(), 400.0);
-        assert_eq!(b.side, 500.0);
-    }
-
-    /// Protects: the default screen mapping puts a label at its cell centre (+0.5, +0.5).
-    #[test]
-    fn the_default_screen_mapping_is_the_cell_centre() {
-        let lb = MapLabel::new(10.0, 8.0, "A");
-        let b = label_box(&lb, &LabelViewEnv::default(), 10.0);
-        assert_eq!((b.px, b.py), (10.5, 8.5));
+    fn a_label_box_fits_its_name_and_stands_on_the_cell_centre() {
+        let least = 16.0 * 1.3 * 1.25;
+        for (name, x, y, width, side) in [("", 0.0, 0.0, 0.0, least), ("a very long region name", 0.0, 0.0, 400.0, 500.0), ("A", 10.0, 8.0, 10.0, least)] {
+            let b = label_box(&MapLabel::new(x, y, name), &LabelViewEnv::default(), width);
+            assert_eq!((b.side, b.px, b.py), (side, x + 0.5, y + 0.5), "{name:?}");
+        }
     }
 
     /// `n` 4-unit square boxes 10 apart along y = 0, so none overlap.

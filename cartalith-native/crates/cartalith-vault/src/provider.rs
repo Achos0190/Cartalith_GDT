@@ -580,17 +580,20 @@ mod tests {
         p
     }
 
-    /// Same fixtures `resolve`'s own test uses, checked directly against the
-    /// helper it now delegates to — proof the extraction changed nothing.
+    /// Protects: `is_safe_relative_path`, the rule `resolve` and every write rest on (§30), refuses each shape that could
+    /// leave the vault: a climb, an absolute path, a drive, and the Windows shapes (a backslash climb, a UNC name with either
+    /// slash, a drive-relative `C:x.md`, a backslash root) on every platform, Linux too. A colon or a `.` later in a path does
+    /// not leave the vault and is accepted.
     #[test]
-    fn is_safe_relative_path_matches_resolves_own_boundary() {
-        // Protects: `is_safe_relative_path` itself rejects every escape
-        // shape §30 cares about (`..`, an absolute path, a Windows drive)
-        // and accepts an ordinary relative path.
-        for bad in ["..", "../x.md", "a/../../b.md", "/etc/passwd", "C:/Windows/x.md", ""] {
+    fn no_path_that_could_leave_the_vault_is_safe_on_any_platform() {
+        let climbs = ["..", "../x.md", "a/../../b.md", "/etc/passwd", "C:/Windows/x.md", "", "a/..", "./x.md"];
+        let windows = ["..\\x.md", "a\\..\\..\\b.md", "\\\\server\\share\\x.md", "//server/share/x.md", "C:x.md", "c:\\x.md", "\\x.md"];
+        for bad in climbs.into_iter().chain(windows) {
             assert!(!is_safe_relative_path(bad), "{bad} must be unsafe");
         }
-        assert!(is_safe_relative_path("Locations/Nareth.md"));
+        for good in ["Locations/Nareth.md", "Notes/Time 10:30.md", "a/./b.md", "v1.2 notes.md", "\u{c5}renfell.md"] {
+            assert!(is_safe_relative_path(good), "{good} must be safe");
+        }
     }
 
     /// Protects: `FsVault::resolve`'s own containment check, over the
@@ -603,21 +606,6 @@ mod tests {
             assert!(v.resolve(bad).is_err(), "{bad} must be refused");
         }
         assert!(v.resolve("Locations/Nareth.md").is_ok());
-    }
-
-    /// Protects: the containment rule is the same on every host -- the
-    /// Windows-only escape shapes (a backslash climb, a UNC prefix in either
-    /// slash, a drive-relative `C:x.md`, a backslash root) are refused on
-    /// Linux too -- while a colon or a `.` later in a path is not refused,
-    /// since neither leaves the vault.
-    #[test]
-    fn the_containment_rule_is_the_same_on_every_platform() {
-        for bad in ["..\\x.md", "a\\..\\..\\b.md", "\\\\server\\share\\x.md", "//server/share/x.md", "C:x.md", "c:\\x.md", "\\x.md", "a/..", "./x.md"] {
-            assert!(!is_safe_relative_path(bad), "{bad} must be unsafe");
-        }
-        for good in ["Notes/Time 10:30.md", "a/./b.md", "v1.2 notes.md", "Ærenfell.md"] {
-            assert!(is_safe_relative_path(good), "{good} must be safe");
-        }
     }
 
     /// Protects: `move_file` moves a note into a folder it creates; refuses

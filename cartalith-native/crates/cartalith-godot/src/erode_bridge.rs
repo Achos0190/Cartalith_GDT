@@ -591,57 +591,29 @@ mod tests {
         assert_eq!(d1, d2, "drainage/rainfall/temperature must not depend on history either");
     }
 
-    /// The reference's own `if(force[i]) out[i]=2` — ocean and land alike
-    /// become lake, and the count reports only the cells that moved.
-    /// Protects: `force_lakes` turns every masked cell into a lake whatever it was, counts only cells that actually changed, and reports the total lake cells afterwards.
+    /// The reference's own `if(force[i]) out[i]=2`: ocean and land alike become lake.
+    ///
+    /// Protects: `force_lakes` makes every masked cell a lake whatever it was, counts only the cells that changed, and reports
+    /// all lake cells afterwards. A mask shorter than the classification leaves the tail alone (the Godot op refuses a length
+    /// mismatch before calling it); an empty one, the state before the first Lake stamp, changes nothing and does not panic.
+    /// And a second press with the same mask changes nothing and counts nothing, so it cannot raise the status line's number.
     #[test]
-    fn forcing_reclassifies_land_and_ocean_and_counts_only_changes() {
-        //            land ocean lake land
-        let mut cls = [0u8, 1, 2, 0];
-        let mask = [1u8, 1, 1, 0];
-        let (forced, lakes) = force_lakes(&mut cls, &mask);
-        assert_eq!(cls, [2, 2, 2, 0], "every masked cell is a lake, whatever it was");
-        assert_eq!(forced, 2, "cell 2 was already a lake; cell 3 is unmasked");
-        assert_eq!(lakes, 3);
-    }
-
-    /// Idempotent: pressing the button twice is not two changes.
-    /// Protects: forcing is idempotent: a second call with the same mask changes nothing and reports zero newly forced cells, so a repeated press cannot inflate the status-line count.
-    #[test]
-    fn a_second_call_forces_nothing_new() {
-        let mut cls = [0u8, 0, 1, 1];
-        let mask = [1u8, 0, 1, 0];
-        let (first, _) = force_lakes(&mut cls, &mask);
-        let snapshot = cls;
-        let (second, lakes) = force_lakes(&mut cls, &mask);
-        assert_eq!(first, 2);
-        assert_eq!(second, 0, "nothing left to force");
-        assert_eq!(cls, snapshot, "and nothing left to change");
-        assert_eq!(lakes, 2);
-    }
-
-    /// `apply_force_lake`'s own documented tolerance: a mask shorter than the
-    /// classification simply does not force the tail, exactly as the
-    /// reference's `if(force[i])` on a short `Uint8Array` does not.
-    /// Protects: a mask shorter than the classification forces only the cells it covers and leaves the tail untouched (the underlying `apply_force_lake` zip truncates; the Godot op refuses a length mismatch before calling it).
-    #[test]
-    fn a_short_mask_leaves_the_tail_alone() {
-        let mut cls = [0u8, 0, 0, 0];
-        let mask = [1u8, 1];
-        let (forced, lakes) = force_lakes(&mut cls, &mask);
-        assert_eq!(cls, [2, 2, 0, 0]);
-        assert_eq!((forced, lakes), (2, 2));
-    }
-
-    /// An empty mask is the state before the first Lake stamp is committed,
-    /// and it must be a clean no-op rather than a panic.
-    /// Protects: an empty mask changes nothing and forces zero cells, while the lake count still reports the existing lake.
-    #[test]
-    fn an_empty_mask_is_a_no_op() {
-        let mut cls = [0u8, 1, 2];
-        let (forced, lakes) = force_lakes(&mut cls, &[]);
-        assert_eq!(cls, [0, 1, 2]);
-        assert_eq!((forced, lakes), (0, 1));
+    fn forcing_lakes_counts_only_what_changed_and_only_once() {
+        // Cells: 0 land, 1 ocean, 2 lake.
+        let cases: [(&str, &[u8], &[u8], &[u8], i64, i64); 4] = [
+            // (what, cells, mask, cells after, forced, lakes)
+            ("land, ocean, a lake, an unmasked cell", &[0, 1, 2, 0], &[1, 1, 1, 0], &[2, 2, 2, 0], 2, 3),
+            ("every other cell", &[0, 0, 1, 1], &[1, 0, 1, 0], &[2, 0, 2, 1], 2, 2),
+            ("a short mask", &[0, 0, 0, 0], &[1, 1], &[2, 2, 0, 0], 2, 2),
+            ("an empty mask", &[0, 1, 2], &[], &[0, 1, 2], 0, 1),
+        ];
+        for (what, before, mask, after, forced, lakes) in cases {
+            let mut cls = before.to_vec();
+            assert_eq!(force_lakes(&mut cls, mask), (forced, lakes), "{what}");
+            assert_eq!(cls, after, "{what}");
+            assert_eq!(force_lakes(&mut cls, mask), (0, lakes), "{what}, pressed again");
+            assert_eq!(cls, after, "{what}, pressed again");
+        }
     }
 
     /// **The regression this pass exists to stop.** `apply_force_lake` edits

@@ -1777,27 +1777,19 @@ mod tests {
         assert_eq!(civ_place_pick_weight(SettlementKind::Capital), 8.0);
     }
 
-    /// Protects: v1.88's whole point: prominence weighting, not nearest-pixel.
+    /// Protects: v1.88's rule: a click picks by prominence, not by the nearest pixel, and prominence never stretches the reach.
+    /// A hamlet weighs 4 and a capital 8, both squared against the distance: 2 cells from the hamlet (4 / 16 = 0.25) and 6 from
+    /// the capital (36 / 64 = 0.5625) is the hamlet's; 4 and 2 cells (1.0 against 0.0625) is the capital's; so is 3.5 and 4.5
+    /// (0.766 against 0.316), where the hamlet is nearer (added in the merge: the old cases never let the farther place win).
     #[test]
-    fn a_bigger_settlement_outcompetes_a_closer_small_one() {
-        // Protects: v1.88 prominence weighting: a capital 6 cells away beats a hamlet 2
-        // cells away, and the order reverses when the click moves close to the capital.
-        let places = vec![settlement(12, 10, SettlementKind::Hamlet), settlement(4, 10, SettlementKind::Capital)];
-        // Hamlet is 2 away (d2=4, w=4 -> 0.25); capital is 6 away
-        // (d2=36, w=8 -> 0.5625). Nearest-pixel would pick the hamlet.
-        assert_eq!(civ_pick_place_at(&places, 10.0, 10.0, 20.0), Some(0));
-        // Move in a little: hamlet 4 away (16/16 = 1.0), capital 2 away
-        // (4/64 = 0.0625).
-        assert_eq!(civ_pick_place_at(&places, 6.0, 10.0, 20.0), Some(1));
-    }
-
-    /// Protects: prominence weights the ranking only; a settlement outside the absolute
-    /// pick radius never wins however large it is.
-    #[test]
-    fn the_absolute_pick_radius_is_not_weighted() {
-        let places = vec![settlement(30, 10, SettlementKind::Capital)];
-        assert_eq!(civ_pick_place_at(&places, 10.0, 10.0, 5.0), None, "a prominent settlement outside the radius still does not win");
-        assert_eq!(civ_pick_place_at(&places, 10.0, 10.0, 25.0), Some(0));
+    fn a_click_picks_the_more_prominent_place_within_its_reach() {
+        let two = [settlement(12, 10, SettlementKind::Hamlet), settlement(4, 10, SettlementKind::Capital)];
+        let far = [settlement(30, 10, SettlementKind::Capital)];
+        assert_eq!(civ_pick_place_at(&two, 10.0, 10.0, 20.0), Some(0));
+        assert_eq!(civ_pick_place_at(&two, 6.0, 10.0, 20.0), Some(1));
+        assert_eq!(civ_pick_place_at(&two, 8.5, 10.0, 20.0), Some(1));
+        assert_eq!(civ_pick_place_at(&far, 10.0, 10.0, 5.0), None, "a capital outside the radius does not win");
+        assert_eq!(civ_pick_place_at(&far, 10.0, 10.0, 25.0), Some(0));
     }
 
     /// Protects: the pick/snap radius formulas (20 cells at 1000/1400 px, the max(5, ..)

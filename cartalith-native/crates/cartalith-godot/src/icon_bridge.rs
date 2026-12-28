@@ -970,34 +970,26 @@ mod tests {
         assert_eq!(resolve_variant(ManualIconFamily::Poi, 0).as_deref(), Some("ruin"));
     }
 
-    /// Protects: an out-of-range or negative variant resolves to `None`, never a wrapped or clamped slot.
+    /// Protects: a variant past the end or below zero resolves to `None`, never to a wrapped or clamped slot; and the `Custom`
+    /// family has no slot a number could name.
     #[test]
-    fn resolve_variant_rejects_out_of_range_and_negative() {
+    fn resolve_variant_refuses_a_number_without_a_slot() {
         assert_eq!(resolve_variant(ManualIconFamily::Feature, 999), None);
         assert_eq!(resolve_variant(ManualIconFamily::Feature, -1), None);
-    }
-
-    /// Protects: `Custom` is never addressable by a single index.
-    #[test]
-    fn resolve_variant_rejects_custom_entirely() {
         assert_eq!(resolve_variant(ManualIconFamily::Custom, 0), None);
     }
 
     // ---- arm / disarm ----
 
-    /// Protects: an unknown family key is rejected and leaves nothing armed.
+    /// Protects: an unknown family key and `custom` (an open list, so no number names one of its icons) are both refused, and
+    /// nothing is armed after either.
     #[test]
-    fn arm_with_an_unknown_family_key_fails_and_changes_nothing() {
-        let mut e = IconEditor::new();
-        assert!(!e.arm("nope", 0, 1.0, 0.0, 0.0));
-        assert!(e.armed.is_none());
-    }
-
-    /// Protects: `arm` refuses the `custom` family key (open vocabulary).
-    #[test]
-    fn arm_with_custom_fails() {
-        let mut e = IconEditor::new();
-        assert!(!e.arm("custom", 0, 1.0, 0.0, 0.0));
+    fn arm_refuses_a_family_it_cannot_place_and_arms_nothing() {
+        for family in ["nope", "custom"] {
+            let mut e = IconEditor::new();
+            assert!(!e.arm(family, 0, 1.0, 0.0, 0.0), "{family}");
+            assert!(e.armed.is_none(), "{family}");
+        }
     }
 
     /// Protects: a rejected arm call keeps the previous armed selection.
@@ -1315,45 +1307,25 @@ mod tests {
         e
     }
 
-    /// Protects: a Replace-mode hit selects only the hit icon, as before selection sets existed.
+    /// Protects: the three hit modes on a row of three icons. A plain hit selects only the icon hit, as before selection sets
+    /// existed; a toggle adds one and makes it primary, so it owns the handle; the same toggle again removes it and the one
+    /// before becomes primary; an extend takes the range from the anchor.
     #[test]
-    fn a_plain_hit_replaces_the_selection_the_way_it_always_did() {
+    fn each_kind_of_hit_changes_the_selection_its_own_way() {
         let mut e = three_icons();
         assert_eq!(e.selected(), Some(2), "place selects what it placed");
-        assert_eq!(e.hit_test(2.5, 2.5, &env(), SelectMode::Replace), Some(0));
-        assert_eq!(e.selection.sorted(), vec![0]);
-        assert_eq!(e.selected(), Some(0));
-    }
-
-    /// Protects: a Toggle hit adds an icon to the set and makes it primary.
-    #[test]
-    fn a_toggle_hit_adds_a_second_icon_and_makes_it_primary() {
-        let mut e = three_icons();
-        e.hit_test(2.5, 2.5, &env(), SelectMode::Replace);
-        assert_eq!(e.hit_test(10.5, 2.5, &env(), SelectMode::Toggle), Some(1));
-        assert_eq!(e.selection.sorted(), vec![0, 1]);
-        assert_eq!(e.selected(), Some(1), "the just-toggled icon owns the handle");
-    }
-
-    /// Protects: toggling a selected icon off removes it and promotes the earlier member.
-    #[test]
-    fn a_toggle_hit_on_a_selected_icon_removes_it_and_promotes_the_one_before() {
-        let mut e = three_icons();
-        e.hit_test(2.5, 2.5, &env(), SelectMode::Replace);
-        e.hit_test(10.5, 2.5, &env(), SelectMode::Toggle);
-        assert_eq!(e.hit_test(10.5, 2.5, &env(), SelectMode::Toggle), Some(1));
-        assert_eq!(e.selection.sorted(), vec![0]);
-        assert_eq!(e.selected(), Some(0));
-    }
-
-    /// Protects: an Extend hit selects the range from the anchor.
-    #[test]
-    fn an_extend_hit_covers_the_range_from_the_anchor() {
-        let mut e = three_icons();
-        e.hit_test(2.5, 2.5, &env(), SelectMode::Replace);
-        assert_eq!(e.hit_test(18.5, 2.5, &env(), SelectMode::Extend), Some(2));
-        assert_eq!(e.selection.sorted(), vec![0, 1, 2]);
-        assert_eq!(e.selected(), Some(2));
+        let steps: [(&str, f64, SelectMode, usize, &[usize], usize); 4] = [
+            // (what, x, mode, icon hit, selection, primary)
+            ("a plain hit", 2.5, SelectMode::Replace, 0, &[0], 0),
+            ("a toggle adds", 10.5, SelectMode::Toggle, 1, &[0, 1], 1),
+            ("the same toggle removes", 10.5, SelectMode::Toggle, 1, &[0], 0),
+            ("an extend takes the range", 18.5, SelectMode::Extend, 2, &[0, 1, 2], 2),
+        ];
+        for (what, x, mode, hit, set, primary) in steps {
+            assert_eq!(e.hit_test(x, 2.5, &env(), mode), Some(hit), "{what}");
+            assert_eq!(e.selection.sorted(), set, "{what}");
+            assert_eq!(e.selected(), Some(primary), "{what}");
+        }
     }
 
     /// Protects: a miss never changes a multi-selection in any select mode.

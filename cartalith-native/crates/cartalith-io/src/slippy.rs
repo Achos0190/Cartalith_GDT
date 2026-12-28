@@ -263,22 +263,23 @@ map.fitBounds(bounds);
 mod tests {
     use super::*;
 
-    /// Protects: XYZ's path is bare {z}/{col}/{row}, row 0 at the top --
-    /// no flip, unlike TMS below.
+    /// Protects: `tile_path()` for each scheme. XYZ is z/column/row with row 0 at the top; TMS counts the row from the bottom
+    /// (level 3 has 8 rows, so row 1 is row 6; the one tile of level 0 is its own flip); WMTS is set/z/row/column. A denser tile
+    /// is an `@Nx` suffix for XYZ and TMS and another tile set for WMTS, which has no suffix (module doc).
     #[test]
-    fn xyz_is_z_x_y_with_the_row_counted_from_the_top() {
-        assert_eq!(tile_path(TileScheme::Xyz, ChunkId::new(3, 5, 1), 1, "png"), "3/5/1.png");
-    }
-
-    /// Protects: TMS's row is counted from the bottom (y = 2^z - 1 -
-    /// row), including the degenerate level-0 case where a tile is its
-    /// own flip.
-    #[test]
-    fn tms_flips_the_row_about_the_level() {
-        // Level 3 is 8 rows: row 1 from the top is row 6 from the bottom.
-        assert_eq!(tile_path(TileScheme::Tms, ChunkId::new(3, 5, 1), 1, "png"), "3/5/6.png");
-        // The root is its own flip.
-        assert_eq!(tile_path(TileScheme::Tms, ChunkId::new(0, 0, 0), 1, "png"), "0/0/0.png");
+    fn each_scheme_names_a_tile_its_own_way() {
+        let cases = [
+            (TileScheme::Xyz, (3, 5, 1), 1, "3/5/1.png"),
+            (TileScheme::Tms, (3, 5, 1), 1, "3/5/6.png"),
+            (TileScheme::Tms, (0, 0, 0), 1, "0/0/0.png"),
+            (TileScheme::Wmts, (3, 5, 1), 1, "cartalith/3/1/5.png"),
+            (TileScheme::Xyz, (2, 1, 3), 2, "2/1/3@2x.png"),
+            (TileScheme::Tms, (2, 1, 3), 3, "2/1/0@3x.png"),
+            (TileScheme::Wmts, (2, 1, 3), 2, "cartalith@2x/2/3/1.png"),
+        ];
+        for (scheme, (z, col, row), density, want) in cases {
+            assert_eq!(tile_path(scheme, ChunkId::new(z, col, row), density, "png"), want, "{scheme:?} {z}/{col}/{row} @{density}");
+        }
     }
 
     /// Protects: the row flip holds across every row of a whole level,
@@ -290,24 +291,6 @@ mod tests {
             let p = tile_path(TileScheme::Tms, ChunkId::new(3, 0, row), 1, "png");
             assert_eq!(p, format!("3/0/{flipped}.png"));
         }
-    }
-
-    /// Protects: WMTS's own axis order (set/matrix/TileRow/TileCol) is
-    /// different from XYZ/TMS's col-then-row, and there is no flip.
-    #[test]
-    fn wmts_puts_the_row_before_the_column() {
-        assert_eq!(tile_path(TileScheme::Wmts, ChunkId::new(3, 5, 1), 1, "png"), "cartalith/3/1/5.png");
-    }
-
-    /// Protects: the `@Nx` retina convention lands as a filename suffix
-    /// for XYZ/TMS but as a different TileMatrixSet name for WMTS,
-    /// matching the module doc's "WMTS has no suffix convention" note.
-    #[test]
-    fn retina_is_a_suffix_for_xyz_and_tms_and_a_set_for_wmts() {
-        let id = ChunkId::new(2, 1, 3);
-        assert_eq!(tile_path(TileScheme::Xyz, id, 2, "png"), "2/1/3@2x.png");
-        assert_eq!(tile_path(TileScheme::Tms, id, 3, "png"), "2/1/0@3x.png");
-        assert_eq!(tile_path(TileScheme::Wmts, id, 2, "png"), "cartalith@2x/2/3/1.png");
     }
 
     /// Protects: `tile_path`'s documented panic -- a row past the level

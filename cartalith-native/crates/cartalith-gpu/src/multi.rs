@@ -1426,31 +1426,13 @@ pub(crate) mod tests {
         }
     }
 
-    /// Protects: the exact row counts split_rows assigns for a concrete
-    /// weight ratio, so a change to the cumulative-sum arithmetic is caught.
+    /// Protects: the exact bands of `split_rows()` for a weight ratio, so a change of the cumulative sum shows; a device of
+    /// weight zero gets an empty band; and without any usable weight the first device takes the whole grid, never nobody.
     #[test]
-    fn split_rows_is_proportional_to_the_weights() {
-        let bands = split_rows(1000, &[1.0, 0.2]);
-        assert_eq!(bands[0], (0, 833));
-        assert_eq!(bands[1], (833, 167));
-    }
-
-    /// Protects: a zero-weight device receiving an empty band rather than
-    /// a share of the grid.
-    #[test]
-    fn split_rows_gives_a_zero_weight_device_nothing() {
-        let bands = split_rows(100, &[1.0, 0.0]);
-        assert_eq!(bands[0], (0, 100));
-        assert_eq!(bands[1], (100, 0));
-    }
-
-    /// Protects: all-zero weights still dispatching the whole grid (to the
-    /// first device) instead of dispatching nothing anywhere.
-    #[test]
-    fn split_rows_with_no_usable_weight_still_covers_the_grid() {
-        let bands = split_rows(100, &[0.0, 0.0]);
-        assert_eq!(bands[0], (0, 100));
-        assert_eq!(bands[1], (0, 0));
+    fn split_rows_shares_the_grid_by_weight_and_always_covers_it() {
+        for (rows, weights, want) in [(1000, [1.0, 0.2], [(0, 833), (833, 167)]), (100, [1.0, 0.0], [(0, 100), (100, 0)]), (100, [0.0, 0.0], [(0, 100), (100, 0)])] {
+            assert_eq!(split_rows(rows, &weights)[..], want, "{weights:?}");
+        }
     }
 
     /// Protects: every MultiGpuMode/VramFallback variant's as_str/parse

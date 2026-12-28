@@ -656,36 +656,21 @@ mod tests {
         }
     }
 
-    /// Protects: a well-formed but unrelated JSON document is refused
-    /// with a specific reason (no "type" member), never silently
-    /// returning an empty/nothing result.
+    /// Protects: a file that parses but is another kind of document says so and never comes back as an empty result; a lone
+    /// Feature or geometry is refused by its name; a `type` that is not a text counts as no `type`.
     #[test]
-    fn valid_json_that_is_not_geojson_says_so_rather_than_returning_nothing() {
-        // The case the backlog row names explicitly: a file that parses cleanly
-        // and is simply a different kind of document.
-        let e = refusal(r#"{"name":"config","values":[1,2,3]}"#);
-        assert!(e.contains("no \"type\" member"), "{e}");
-        assert_eq!(
-            parse_geojson(r#"{"name":"config"}"#),
-            Err(GeoJsonError::NotAFeatureCollection(String::new()))
-        );
-    }
-
-    /// Protects: a lone Feature or a lone geometry at the top level
-    /// (instead of a FeatureCollection wrapping one) is refused and the
-    /// message names what it actually found; a non-string `type` reads
-    /// the same as no `type` at all.
-    #[test]
-    fn a_bare_feature_or_geometry_is_refused_and_named() {
-        let e = refusal(r#"{"type":"Feature","geometry":null}"#);
-        assert!(e.contains("is a \"Feature\", not a \"FeatureCollection\""), "{e}");
-        let e = refusal(r#"{"type":"Point","coordinates":[1,2]}"#);
-        assert!(e.contains("is a \"Point\""), "{e}");
-        // A non-string `type` is the same absence as no `type` at all.
-        assert_eq!(
-            parse_geojson(r#"{"type":7,"features":[]}"#),
-            Err(GeoJsonError::NotAFeatureCollection(String::new()))
-        );
+    fn a_top_level_that_is_not_a_feature_collection_is_refused_and_named() {
+        for (text, says) in [
+            (r#"{"name":"config","values":[1,2,3]}"#, "no \"type\" member"),
+            (r#"{"type":"Feature","geometry":null}"#, "is a \"Feature\", not a \"FeatureCollection\""),
+            (r#"{"type":"Point","coordinates":[1,2]}"#, "is a \"Point\""),
+        ] {
+            let e = refusal(text);
+            assert!(e.contains(says), "{text}: {e}");
+        }
+        for text in [r#"{"name":"config"}"#, r#"{"type":7,"features":[]}"#] {
+            assert_eq!(parse_geojson(text), Err(GeoJsonError::NotAFeatureCollection(String::new())), "{text}");
+        }
     }
 
     /// Protects: a missing or non-array `features` is refused (RFC 7946
@@ -707,17 +692,65 @@ mod tests {
         assert_eq!(empty.bounds(), None, "no positions, so no extent -- not a zeroed box");
     }
 
-    /// Protects: a top-level `crs` member of ANY kind is refused, naming
-    /// what it said, rather than silently reprojecting or misreading it.
+    /// Protects: every refusal below the collection level names the place and the reason, so the user can mend the file. Each
+    /// row is one document and the words its message must hold; a row in [`Is`](Says::Is) pins the whole message. The ones that
+    /// matter most: a declared `crs` (degrees read as kilometres would put a whole world inside one cell), and a text, null or
+    /// object where a number belongs (never read as a number, always refused at its own index). `1e400` is legal JSON without a finite
+    /// `f64`; serde_json refuses it before `read_position`'s own `is_finite` guard, which is therefore documented as unreachable.
     #[test]
-    fn a_declared_coordinate_reference_system_is_refused_rather_than_read_as_kilometres() {
-        // The whole point of the module: degrees silently read as kilometres
-        // would put an entire world inside one cell.
-        let text = r#"{"type":"FeatureCollection","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[]}"#;
-        let e = refusal(text);
-        assert!(e.contains("declares a coordinate reference system"), "{e}");
-        assert!(e.contains("urn:ogc:def:crs:OGC:1.3:CRS84"), "the message names it: {e}");
-        assert!(e.contains("cannot reproject"), "{e}");
+    fn a_document_that_cannot_be_placed_is_refused_and_says_where_and_why() {
+        /// What a message must say: the whole of it, or each of these parts.
+        enum Says {
+            Is(&'static str),
+            Has(&'static [&'static str]),
+        }
+        use Says::{Has, Is};
+        let g = |geometry: &str| doc(&feat(geometry));
+        let crs = r#"{"type":"FeatureCollection","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[]}"#;
+        let cases = [
+            ("a declared crs", crs.to_string(), Has(&["declares a coordinate reference system", "urn:ogc:def:crs:OGC:1.3:CRS84", "cannot reproject"])),
+            ("a number for a feature", doc("7"), Has(&["may only hold Feature objects"])),
+            ("a geometry for a feature", doc(r#"{"type":"Point","coordinates":[1,2]}"#), Has(&["feature 0 at type: is \"Point\", not \"Feature\""])),
+            ("a feature without a type", doc(r#"{"geometry":{"type":"Point","coordinates":[1,2]}}"#), Has(&["type: is missing"])),
+            ("a GeometryCollection", g(r#"{"type":"GeometryCollection","geometries":[]}"#), Has(&["\"GeometryCollection\"", "one Feature per geometry"])),
+            ("an unknown geometry", g(r#"{"type":"Sphere","coordinates":[1,2]}"#), Has(&["is \"Sphere\", which is not a GeoJSON geometry", "MultiPolygon"])),
+            ("a text for a number", g(r#"{"type":"Point","coordinates":["12",3]}"#), Is("feature 0 at geometry.coordinates[0]: is \"12\", not a number")),
+            ("a null for a number", g(r#"{"type":"Point","coordinates":[12,null]}"#), Is("feature 0 at geometry.coordinates[1]: is null, not a number")),
+            (
+                "an object for a number, one level down",
+                g(r#"{"type":"LineString","coordinates":[[0,0],[1,{"x":2}]]}"#),
+                Is("feature 0 at geometry.coordinates[1][1]: is {\"x\":2}, not a number"),
+            ),
+            ("one coordinate", g(r#"{"type":"Point","coordinates":[12]}"#), Has(&["a position needs at least an east and a north value, found 1"])),
+            ("no coordinate", g(r#"{"type":"Point","coordinates":[]}"#), Has(&["found 0"])),
+            ("a number for a position", g(r#"{"type":"Point","coordinates":7}"#), Has(&["is 7, not an array"])),
+            ("a number too large", g(r#"{"type":"Point","coordinates":[1e400,0]}"#), Is("not JSON: number out of range at line 1 column 105")),
+            ("a line of one point (RFC 7946 3.1.4)", g(r#"{"type":"LineString","coordinates":[[0,0]]}"#), Has(&["a LineString needs two or more positions, found 1"])),
+            (
+                "the same inside a MultiLineString, by its part",
+                g(r#"{"type":"MultiLineString","coordinates":[[[0,0],[1,1]],[[2,2]]]}"#),
+                Has(&["geometry.coordinates[1]: a LineString needs two or more"]),
+            ),
+            (
+                "an open ring, both ends quoted",
+                g(r#"{"type":"Polygon","coordinates":[[[0,0],[4,0],[4,4],[0,4]]]}"#),
+                Is("feature 0 at geometry.coordinates[0]: a linear ring must close: it starts at [0,0] and ends at [0,4]"),
+            ),
+            ("a ring of three", g(r#"{"type":"Polygon","coordinates":[[[0,0],[4,0],[0,0]]]}"#), Has(&["needs four or more positions, found 3", "3.1.6"])),
+            ("a polygon without a ring", g(r#"{"type":"Polygon","coordinates":[]}"#), Has(&["needs an exterior ring"])),
+            (
+                "the same inside a MultiPolygon",
+                g(r#"{"type":"MultiPolygon","coordinates":[[]]}"#),
+                Is("feature 0 at geometry.coordinates[0]: a Polygon needs an exterior ring; this one has no rings at all"),
+            ),
+        ];
+        for (what, text, says) in cases {
+            let e = refusal(&text);
+            match says {
+                Is(whole) => assert_eq!(e, whole, "{what}"),
+                Has(parts) => parts.iter().for_each(|p| assert!(e.contains(p), "{what}: {p:?} is not in {e:?}")),
+            }
+        }
     }
 
     /// Protects: only the exact CRS_NOTE string yields PlanarKm; every
@@ -752,127 +785,6 @@ mod tests {
             assert!(e.contains("cannot be placed on a map"), "{e}");
             assert!(e.contains("rather than dropping it silently"), "{e}");
         }
-    }
-
-    /// Protects: a non-object, a wrong-typed object, and an object with
-    /// no `type` member all refuse inside the features array, each with
-    /// its own reason.
-    #[test]
-    fn a_features_array_holding_something_other_than_a_feature_is_refused() {
-        assert!(refusal(&doc("7")).contains("may only hold Feature objects"));
-        let e = refusal(&doc(r#"{"type":"Point","coordinates":[1,2]}"#));
-        assert!(e.contains("feature 0 at type: is \"Point\", not \"Feature\""), "{e}");
-        let e = refusal(&doc(r#"{"geometry":{"type":"Point","coordinates":[1,2]}}"#));
-        assert!(e.contains("type: is missing"), "{e}");
-    }
-
-    /// Protects: `GeometryCollection` is refused by name with the
-    /// suggested workaround, not treated as an unknown-type error.
-    #[test]
-    fn a_geometry_collection_is_refused_by_name_with_a_way_forward() {
-        let e = refusal(&doc(&feat(r#"{"type":"GeometryCollection","geometries":[]}"#)));
-        assert!(e.contains("\"GeometryCollection\""), "{e}");
-        assert!(e.contains("one Feature per geometry"), "{e}");
-    }
-
-    /// Protects: an unrecognised geometry `type` names itself and lists
-    /// the accepted kinds, so the message is actionable.
-    #[test]
-    fn an_unknown_geometry_type_lists_the_ones_that_would_work() {
-        let e = refusal(&doc(&feat(r#"{"type":"Sphere","coordinates":[1,2]}"#)));
-        assert!(e.contains("is \"Sphere\", which is not a GeoJSON geometry"), "{e}");
-        assert!(e.contains("MultiPolygon"), "{e}");
-    }
-
-    /// Protects: a string, null, or object in coordinate position is
-    /// refused at its exact index/nesting -- a string "12" reads as text,
-    /// not silently coerced to the number 12.
-    #[test]
-    fn a_coordinate_that_is_not_a_number_is_refused_at_its_own_index() {
-        let e = refusal(&doc(&feat(r#"{"type":"Point","coordinates":["12",3]}"#)));
-        assert_eq!(e, "feature 0 at geometry.coordinates[0]: is \"12\", not a number");
-        let e = refusal(&doc(&feat(r#"{"type":"Point","coordinates":[12,null]}"#)));
-        assert_eq!(e, "feature 0 at geometry.coordinates[1]: is null, not a number");
-        let e = refusal(&doc(&feat(r#"{"type":"LineString","coordinates":[[0,0],[1,{"x":2}]]}"#)));
-        assert_eq!(e, "feature 0 at geometry.coordinates[1][1]: is {\"x\":2}, not a number");
-    }
-
-    /// Protects: a position with fewer than two numbers is refused and
-    /// names how many it actually had, including zero and a non-array.
-    #[test]
-    fn a_short_position_is_refused_with_its_length() {
-        let e = refusal(&doc(&feat(r#"{"type":"Point","coordinates":[12]}"#)));
-        assert!(e.contains("a position needs at least an east and a north value, found 1"), "{e}");
-        let e = refusal(&doc(&feat(r#"{"type":"Point","coordinates":[]}"#)));
-        assert!(e.contains("found 0"), "{e}");
-        let e = refusal(&doc(&feat(r#"{"type":"Point","coordinates":7}"#)));
-        assert!(e.contains("is 7, not an array"), "{e}");
-    }
-
-    /// Protects: a coordinate literal with no finite f64 representation
-    /// never reaches a caller as an infinite position -- refused, here
-    /// by serde_json itself before this module's own guard runs.
-    #[test]
-    fn a_non_finite_coordinate_is_refused_rather_than_carried_as_infinity() {
-        // `1e400` is legal JSON syntax and has no finite f64. Whatever the JSON
-        // layer makes of it, it must not reach a caller as a position.
-        // Measured, not assumed: serde_json refuses the literal outright, so
-        // the fault surfaces as a JSON error and not as a position fault. That
-        // is why `read_position`'s own `is_finite` guard is documented as
-        // unreachable rather than as the thing that catches this.
-        let e = refusal(&doc(&feat(r#"{"type":"Point","coordinates":[1e400,0]}"#)));
-        assert_eq!(e, "not JSON: number out of range at line 1 column 105");
-    }
-
-    /// Protects: a LineString of fewer than two positions is refused
-    /// (RFC 7946 §3.1.4), including one nested inside a MultiLineString,
-    /// named by its part index.
-    #[test]
-    fn a_one_point_linestring_is_refused() {
-        let e = refusal(&doc(&feat(r#"{"type":"LineString","coordinates":[[0,0]]}"#)));
-        assert!(e.contains("a LineString needs two or more positions, found 1"), "{e}");
-        // And inside a MultiLineString, named by part.
-        let e = refusal(&doc(&feat(
-            r#"{"type":"MultiLineString","coordinates":[[[0,0],[1,1]],[[2,2]]]}"#,
-        )));
-        assert!(e.contains("geometry.coordinates[1]: a LineString needs two or more"), "{e}");
-    }
-
-    /// Protects: a ring whose first and last positions differ is refused
-    /// with both endpoints quoted in the message.
-    #[test]
-    fn a_ring_that_does_not_close_is_refused_and_both_ends_are_quoted() {
-        let e =
-            refusal(&doc(&feat(r#"{"type":"Polygon","coordinates":[[[0,0],[4,0],[4,4],[0,4]]]}"#)));
-        assert_eq!(
-            e,
-            "feature 0 at geometry.coordinates[0]: a linear ring must close: it starts at [0,0] and ends at [0,4]"
-        );
-    }
-
-    /// Protects: a ring shorter than four positions is refused and cites
-    /// RFC 7946 §3.1.6.
-    #[test]
-    fn a_ring_of_fewer_than_four_positions_is_refused() {
-        let e = refusal(&doc(&feat(r#"{"type":"Polygon","coordinates":[[[0,0],[4,0],[0,0]]]}"#)));
-        assert!(e.contains("needs four or more positions, found 3"), "{e}");
-        assert!(e.contains("3.1.6"), "the message cites the rule: {e}");
-    }
-
-    /// Protects: a Polygon with zero rings is refused both standalone
-    /// and nested inside a MultiPolygon -- distinguished from the
-    /// legal-empty-multi-part case the next test covers.
-    #[test]
-    fn a_polygon_with_no_rings_is_refused_wherever_it_appears() {
-        let e = refusal(&doc(&feat(r#"{"type":"Polygon","coordinates":[]}"#)));
-        assert!(e.contains("needs an exterior ring"), "{e}");
-        // The case the backlog row names: a MultiPolygon holding one ringless
-        // polygon.
-        let e = refusal(&doc(&feat(r#"{"type":"MultiPolygon","coordinates":[[]]}"#)));
-        assert_eq!(
-            e,
-            "feature 0 at geometry.coordinates[0]: a Polygon needs an exterior ring; this one has no rings at all"
-        );
     }
 
     /// Protects: an empty coordinate array at the top of a

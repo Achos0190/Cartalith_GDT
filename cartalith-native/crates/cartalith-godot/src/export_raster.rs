@@ -4476,31 +4476,19 @@ mod band_identity_tests {
         a.chunks_exact(3).zip(b.chunks_exact(3)).filter(|(p, q)| p != q).count()
     }
 
-    /// Protects: the shipped look's painted river is placed at the WHOLE
-    /// image's pixel positions in every band, so a 16K/32K banded export is
-    /// the monolithic picture exactly (`_exportoptions_probe.gd` check 4).
+    /// Protects: the river is placed at the WHOLE image's pixel positions in every band, so a 16K/32K banded export is the
+    /// monolithic picture exactly (`_exportoptions_probe.gd` check 4): for the shipped look's painted river, and for a look
+    /// that strokes its rivers (`river_stroke::rasterize_with`), whose mesh and fill must be built at those positions too.
     #[test]
-    fn a_painted_river_bands_identically() {
-        let a = TerrainAppearance { smooth_shores: true, rivers_as_water: true, ..TerrainAppearance::default() };
-        let (mono, banded, no_river) = renders(&a, true);
-        assert!(differing_px(&mono, &no_river) > 1_000, "silent-empty guard: the painted river must reach the raster");
-        for (rows, b) in BAND_ROWS.iter().zip(&banded) {
-            assert_eq!(b.len(), mono.len());
-            assert_eq!(differing_px(&mono, b), 0, "{rows}-row bands differ from the monolithic export");
-        }
-    }
-
-    /// Protects: the same for a look that strokes its rivers
-    /// (`river_stroke::rasterize_with`), whose mesh and fill must also be
-    /// built at the whole image's pixel positions.
-    #[test]
-    fn a_stroked_river_bands_identically() {
-        let a = TerrainAppearance { smooth_shores: true, rivers_as_water: false, ..TerrainAppearance::default() };
-        let (mono, banded, no_river) = renders(&a, false);
-        assert!(differing_px(&mono, &no_river) > 1_000, "silent-empty guard: the stroked river must reach the raster");
-        for (rows, b) in BAND_ROWS.iter().zip(&banded) {
-            assert_eq!(b.len(), mono.len());
-            assert_eq!(differing_px(&mono, b), 0, "{rows}-row bands differ from the monolithic export");
+    fn a_painted_and_a_stroked_river_band_identically() {
+        for (name, rivers_as_water) in [("painted", true), ("stroked", false)] {
+            let a = TerrainAppearance { smooth_shores: true, rivers_as_water, ..TerrainAppearance::default() };
+            let (mono, banded, no_river) = renders(&a, rivers_as_water);
+            assert!(differing_px(&mono, &no_river) > 1_000, "silent-empty guard: the {name} river must reach the raster");
+            for (rows, b) in BAND_ROWS.iter().zip(&banded) {
+                assert_eq!(b.len(), mono.len(), "{name}");
+                assert_eq!(differing_px(&mono, b), 0, "{name}: {rows}-row bands differ from the monolithic export");
+            }
         }
     }
 

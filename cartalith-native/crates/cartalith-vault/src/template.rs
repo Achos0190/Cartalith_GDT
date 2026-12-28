@@ -1055,43 +1055,32 @@ mod tests {
         assert_eq!(fill(t, &f), "# Kel Var\ncreated 14.02.2010 at 15:25\nSunday 2010 Kel Var 14.02.2010\n");
     }
 
-    /// Protects: `[Name]` and any `{{...Name}}` token fill with the
-    /// entity's name, while `[If applicable]`, an unknown token, an empty
-    /// format and an unclosed token all survive verbatim.
+    /// Protects: what `fill()` replaces and what it must leave alone. `[Name]` and any `{{...Name}}` become the entity's name;
+    /// `[If applicable]`, an unknown token, an empty format and a token that never closes survive as written. Templater's
+    /// `<% ... %>` and `<%* ... %>` are copied, never run, even one that holds a `{{date}}`. It walks by character, so text of
+    /// more than one byte beside a token survives, and an empty template is an empty text.
     #[test]
-    fn the_owners_name_tokens_still_fill_and_everything_else_survives() {
+    fn fill_replaces_its_own_tokens_and_leaves_the_rest_as_written() {
         let cfg = Config::fallback();
         let f = Fill { title: "Kel-Var", name: "Kel/Var", now: moment_doc_instant(), cfg: &cfg };
-        let t = "## Settlement Profile: [Name]\n**Former Names:** [If applicable]\n# {{Landmark_Name}} {{Region_Name}}\n\
-                 {{date}} {{unknown}} {{date:}} {{title\n";
-        assert_eq!(
-            fill(t, &f),
-            "## Settlement Profile: Kel/Var\n**Former Names:** [If applicable]\n# Kel/Var Kel/Var\n\
-             2010-02-14 {{unknown}} {{date:}} {{title\n"
-        );
-    }
-
-    /// Protects: `<% ... %>` and `<%* ... %>` blocks are copied verbatim
-    /// (never executed or imitated), even one containing a `{{date}}`
-    /// that would otherwise be a placeholder.
-    #[test]
-    fn templater_commands_are_left_verbatim() {
-        let cfg = Config::fallback();
-        let f = Fill { title: "T", name: "N", now: moment_doc_instant(), cfg: &cfg };
-        let t = "<% tp.date.now(\"{{date}}\") %> {{date}} <%* tR += tp.file.title %> <% unclosed {{title}}";
-        assert_eq!(fill(t, &f), "<% tp.date.now(\"{{date}}\") %> 2010-02-14 <%* tR += tp.file.title %> <% unclosed T");
-    }
-
-    /// Protects: fill() advances by char, not byte, around multibyte
-    /// text, and an unclosed `{{` and an empty template are left/returned
-    /// as-is rather than panicking.
-    #[test]
-    fn fill_handles_multibyte_and_unclosed_tokens() {
-        let cfg = Config::fallback();
-        let f = Fill { title: "T", name: "X", now: moment_doc_instant(), cfg: &cfg };
-        assert_eq!(fill("Ré{{Name}}ém", &f), "RéXém");
-        assert_eq!(fill("{{Name", &f), "{{Name");
-        assert_eq!(fill("", &f), "");
+        let cases = [
+            (
+                "## Settlement Profile: [Name]\n**Former Names:** [If applicable]\n# {{Landmark_Name}} {{Region_Name}}\n\
+                 {{date}} {{unknown}} {{date:}} {{title\n",
+                "## Settlement Profile: Kel/Var\n**Former Names:** [If applicable]\n# Kel/Var Kel/Var\n\
+                 2010-02-14 {{unknown}} {{date:}} {{title\n",
+            ),
+            (
+                "<% tp.date.now(\"{{date}}\") %> {{date}} <%* tR += tp.file.title %> <% unclosed {{title}}",
+                "<% tp.date.now(\"{{date}}\") %> 2010-02-14 <%* tR += tp.file.title %> <% unclosed Kel-Var",
+            ),
+            ("R\u{e9}{{Name}}\u{e9}m", "R\u{e9}Kel/Var\u{e9}m"),
+            ("{{Name", "{{Name"),
+            ("", ""),
+        ];
+        for (template, want) in cases {
+            assert_eq!(fill(template, &f), want);
+        }
     }
 
     /// Protects: title_of strips any extension case-insensitively and

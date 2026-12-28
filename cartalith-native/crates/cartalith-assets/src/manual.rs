@@ -1029,29 +1029,15 @@ mod tests {
                          &ScatterRule::default(), &field, 48, 32, 0.42, 20.0, 10.0, &mut rng) == 1
     }
 
-    /// Protects: the `3.0` spacing constant, invisible to the golden
-    /// fixtures (see the section note above).
-    /// At density 1.0 the spacing is exactly 3.0 / sqrt(1) = 3.0. A dart
-    /// 2.95 from an existing icon collides; 3.05 does not. A spacing
-    /// constant of 2.9 would accept the 2.95 case.
+    /// Protects: the two constants of `max(1.2, 3 / sqrt(density))`, which no golden fixture can see (section note above). At
+    /// density 1 the distance is exactly 3.0; a constant of 2.9 would accept the dart 2.95 away. The floor of 1.2
+    /// (`ICON_BRUSH_MIN_SPACING`) binds only over a density of 6.25, past the 0..1 of the reference's slider, so it is driven
+    /// out of range here: at density 100 a floor of 1.3 would refuse the dart 1.25 away.
     #[test]
-    fn the_spacing_constant_decides_a_rejection_at_a_known_separation() {
-        assert!(!one_dart_against((17.05, 10.0), 0.0, 10.0, 1.0), "2.95 apart must collide at 3.0");
-        assert!(one_dart_against((16.95, 10.0), 0.0, 10.0, 1.0), "3.05 apart must not");
-    }
-
-    /// Protects: ICON_BRUSH_MIN_SPACING, unreachable within the shipped
-    /// 0..1 density range and so invisible to the golden fixtures.
-    /// `max(1.2, 3/sqrt(d))` reaches its floor only at d > 6.25, which the
-    /// reference's own 0..1 density slider cannot reach -- so inside the
-    /// shipped parameter range the floor is unobservable and no golden can
-    /// see it. Driven out of range here: at d = 100 the spacing is 1.2, so
-    /// 1.25 away is accepted and 1.15 away is not. A floor of 1.3 would
-    /// reject the 1.25 case.
-    #[test]
-    fn the_spacing_floor_binds_only_above_a_density_of_625_percent() {
-        assert!(one_dart_against((18.75, 10.0), 0.0, 10.0, 100.0), "1.25 apart must be accepted at 1.2");
-        assert!(!one_dart_against((18.85, 10.0), 0.0, 10.0, 100.0), "1.15 apart must not be");
+    fn a_dart_keeps_its_distance_and_the_distance_has_a_floor() {
+        for (apart, x, density, lands) in [(2.95, 17.05, 1.0, false), (3.05, 16.95, 1.0, true), (1.25, 18.75, 100.0, true), (1.15, 18.85, 100.0, false)] {
+            assert_eq!(one_dart_against((x, 10.0), 0.0, 10.0, density), lands, "{apart} apart at density {density}");
+        }
     }
 
     /// Protects: the `* 2` oversample and the 1500 cap in the attempts

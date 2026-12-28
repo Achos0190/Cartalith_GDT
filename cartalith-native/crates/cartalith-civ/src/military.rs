@@ -192,25 +192,30 @@ mod tests {
         }
     }
 
-    /// Protects: `walls_override` short-circuits `um_wall_spec` before any
-    /// rung is evaluated, in both directions, regardless of tier or population.
+    /// Protects: the rungs of `um_wall_spec` that one condition decides, in their order: a user's own answer beats every rung in
+    /// both directions; a garrison beats the tier (stone from 1 200 souls, a palisade below); City, Capital and Metropolis are
+    /// always stone; a threatened Village gets a palisade and a threatened Hamlet a ditch; an ordinary Hamlet gets nothing. And
+    /// `um_infer_walls` says walled for every answer but "none". The Town rung and the commanding Village have tests of their own.
     #[test]
-    fn override_wins_over_every_rung() {
-        let mut p = place(SettlementKind::Hamlet, 10.0);
-        p.walls_override = Some(true);
-        assert_eq!(um_wall_spec(&p), "stone");
-        let mut p = place(SettlementKind::Metropolis, 900_000.0);
-        p.walls_override = Some(false);
-        assert_eq!(um_wall_spec(&p), "none");
-        assert!(!um_infer_walls(&p));
-    }
-
-    /// Protects: `rank >= 3` (City, Capital, Metropolis) always returns
-    /// "stone", with no other condition needed.
-    #[test]
-    fn rank_three_and_above_is_always_stone() {
-        for k in [SettlementKind::City, SettlementKind::Capital, SettlementKind::Metropolis] {
-            assert_eq!(um_wall_spec(&place(k, 1.0)), "stone", "{k:?}");
+    fn each_rung_of_the_wall_ladder_gives_its_own_wall() {
+        use SettlementKind::{Capital, City, Hamlet, Metropolis, Village};
+        let cases = [
+            // (rung, tier, souls, the user's answer, garrison, threatened, wall)
+            ("the user says yes", Hamlet, 10.0, Some(true), false, false, "stone"),
+            ("the user says no", Metropolis, 900_000.0, Some(false), false, false, "none"),
+            ("a city", City, 1.0, None, false, false, "stone"),
+            ("a capital", Capital, 1.0, None, false, false, "stone"),
+            ("a metropolis", Metropolis, 1.0, None, false, false, "stone"),
+            ("a garrison at 1 200", Hamlet, 1200.0, None, true, false, "stone"),
+            ("a garrison under 1 200", Hamlet, 1199.0, None, true, false, "palisade"),
+            ("a threatened village", Village, 50.0, None, false, true, "palisade"),
+            ("a threatened hamlet", Hamlet, 50.0, None, false, true, "ditch"),
+            ("an ordinary hamlet", Hamlet, 40.0, None, false, false, "none"),
+        ];
+        for (rung, kind, pop, own, garrison, threatened, wall) in cases {
+            let p = WallPlace { walls_override: own, specialisation: garrison.then_some("garrison"), fortified_trait: threatened, ..place(kind, pop) };
+            assert_eq!(um_wall_spec(&p), wall, "{rung}");
+            assert_eq!(um_infer_walls(&p), wall != "none", "{rung}");
         }
     }
 
@@ -246,31 +251,6 @@ mod tests {
         nearly.pop = 1199.0;
         nearly.age_override = Some(259.0);
         assert_eq!(um_wall_spec(&nearly), "palisade");
-    }
-
-    /// Protects: `specialisation == Some("garrison")` overrides the tier
-    /// ladder entirely (checked before `rank`), returning "stone" at
-    /// pop >= 1200 and "palisade" below it even for a Hamlet.
-    #[test]
-    fn garrison_specialisation_outranks_tier() {
-        let mut p = place(SettlementKind::Hamlet, 1200.0);
-        p.specialisation = Some("garrison");
-        assert_eq!(um_wall_spec(&p), "stone");
-        p.pop = 1199.0;
-        assert_eq!(um_wall_spec(&p), "palisade");
-    }
-
-    /// Protects: with `fortified_trait` set and `rank < 2`, a Village
-    /// (rank 1) gets "palisade" and a Hamlet (rank 0) gets "ditch" — the
-    /// `rank >= 1` branch inside the `fortified` case.
-    #[test]
-    fn threatened_village_palisades_and_threatened_hamlet_ditches() {
-        let mut v = place(SettlementKind::Village, 50.0);
-        v.fortified_trait = true;
-        assert_eq!(um_wall_spec(&v), "palisade");
-        let mut h = place(SettlementKind::Hamlet, 50.0);
-        h.fortified_trait = true;
-        assert_eq!(um_wall_spec(&h), "ditch");
     }
 
     /// The commanding-village rung needs all three of rank 1, `terrainD>0.9`
@@ -312,15 +292,6 @@ mod tests {
         assert_eq!(um_wall_spec(&v), "none");
         v.relative_elevation = 0.35 - 0.0251;
         assert_eq!(um_wall_spec(&v), "none");
-    }
-
-    /// Protects: a plain Hamlet with no override, trait, garrison
-    /// specialisation or commanding ground gets "none", and
-    /// `um_infer_walls` reads that as unwalled.
-    #[test]
-    fn ordinary_hamlet_has_nothing() {
-        assert_eq!(um_wall_spec(&place(SettlementKind::Hamlet, 40.0)), "none");
-        assert!(!um_infer_walls(&place(SettlementKind::Hamlet, 40.0)));
     }
 
     /// Protects: `civ_place_defensibility` at four literal points: mild upland (0.35) is 0.6

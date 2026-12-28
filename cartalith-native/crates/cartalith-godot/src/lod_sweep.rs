@@ -835,45 +835,23 @@ mod tests {
 
     // ── metric 1b · the pop rule ────────────────────────────────────────────
 
-    /// Both clauses are load-bearing, asserted against literals so mutating
-    /// either constant turns this red.
-    /// Protects: the pop rule fires only when a frame is over both the median multiple and the L\* floor, and reports the first window as unjudged.
+    /// Protects: a frame is a pop only when it is over the L\* floor **and** over `POP_MEDIAN_FACTOR` times the median, asserted
+    /// against literals so a change of either constant is red. The factor is bracketed from both sides: 2.5 times is no pop, 3.5
+    /// times is one (a factor of 2.0 once passed every other test here). The first window's 15 frames carry no verdict.
     #[test]
-    fn the_pop_rule_needs_both_of_its_clauses() {
-        // A quiet series with one 30x spike well above 1.0 L*.
-        let mut s = vec![0.4f64; 40];
-        s[30] = 12.0;
-        let (hits, judged, unjudged) = pops(&s);
-        assert_eq!(hits, vec![30]);
-        assert_eq!(unjudged, 15, "the first window's frames carry no verdict");
-        assert_eq!(judged, 25);
-
-        // 30x its median but only 0.006 L* — below the floor, so not a pop.
-        let mut tiny = vec![0.0002f64; 40];
-        tiny[30] = 0.006;
-        assert!(pops(&tiny).0.is_empty(), "the L* floor must veto a tiny spike");
-
-        // 3.0 L* on a busy series whose median is 2.0 — over the floor but only
-        // 1.5x the median, so not a pop.
-        let mut busy = vec![2.0f64; 40];
-        busy[30] = 3.0;
-        assert!(pops(&busy).0.is_empty(), "the median multiple must veto it");
-    }
-
-    /// The multiple is **3**, bracketed from both sides. A 2.5× spike is not a
-    /// pop and a 3.5× one is — which is what makes the constant load-bearing
-    /// rather than merely present. (Mutating it to 2.0 survived every other
-    /// test in this module; this is the one that kills it.)
-    /// Protects: `POP_MEDIAN_FACTOR` is 3: a 2.5x spike is not a pop and a 3.5x one is.
-    #[test]
-    fn the_median_multiple_is_three_not_two_or_four() {
-        let mut just_under = vec![1.0f64; 40];
-        just_under[30] = 2.5; // > the 1.0 L* floor, 2.5× the median
-        assert!(pops(&just_under).0.is_empty(), "2.5× must not be a pop at a 3× rule");
-
-        let mut just_over = vec![1.0f64; 40];
-        just_over[30] = 3.5;
-        assert_eq!(pops(&just_over).0, vec![30], "3.5× must be a pop at a 3× rule");
+    fn a_pop_is_over_the_floor_and_over_three_times_the_median() {
+        // 40 frames of the quiet value, with the spike at frame 30.
+        for (what, quiet, spike, hits) in [
+            ("30 times the median and well over the floor", 0.4, 12.0, vec![30]),
+            ("30 times the median, under the floor", 0.0002, 0.006, vec![]),
+            ("over the floor, 1.5 times the median", 2.0, 3.0, vec![]),
+            ("over the floor, 2.5 times the median", 1.0, 2.5, vec![]),
+            ("over the floor, 3.5 times the median", 1.0, 3.5, vec![30]),
+        ] {
+            let mut s = vec![quiet; 40];
+            s[30] = spike;
+            assert_eq!(pops(&s), (hits, 25, 15), "{what}");
+        }
     }
 
     /// The window is trailing, and its length is exactly [`POP_WINDOW`]: a

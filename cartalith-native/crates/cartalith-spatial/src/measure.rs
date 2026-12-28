@@ -230,101 +230,41 @@ mod tests {
         assert_eq!(cell_km(4000.0, 512), 4000.0 / 512.0);
     }
 
-    /// Protects: measure() converting a cell-space distance to km via
-    /// cell_km(), and reporting no wrap in flat mode.
+    /// Protects: `measure()` on a 512-cell map of 4 000 km (7.8125 km a cell). Kilometres come from the map's width; two equal
+    /// points measure 0; only a world map takes the short way over the date line, only in x, and only for a span of strictly
+    /// more than half the grid (`>`, as `civ_smooth_path`'s seam test).
     #[test]
-    fn a_horizontal_span_measures_its_share_of_the_map_width() {
-        // Half the grid across == half the map width, by construction.
-        let m = measure((0.0, 10.0), (256.0, 10.0), 512, 4000.0, false);
-        assert_eq!(m.cells, 256.0);
-        assert_eq!(m.km, 2000.0);
-        assert!(!m.wrapped);
+    fn a_span_is_measured_the_short_way_and_only_a_world_map_wraps() {
+        let cases = [
+            // (rule, from, to, world map, cells, dx, wrapped)
+            ("half the grid is half the map width", (0.0, 10.0), (256.0, 10.0), false, 256.0, 256.0, false),
+            ("no length is zero, not an error", (7.0, 7.0), (7.0, 7.0), false, 0.0, 0.0, false),
+            ("a flat map never wraps", (1.0, 0.0), (511.0, 0.0), false, 510.0, 510.0, false),
+            ("a world map takes the short way: 1, 0, 511", (1.0, 0.0), (511.0, 0.0), true, 2.0, -2.0, true),
+            ("a world map leaves a short span alone", (10.0, 0.0), (20.0, 0.0), true, 10.0, 10.0, false),
+            ("exactly half the grid does not wrap", (0.0, 0.0), (256.0, 0.0), true, 256.0, 256.0, false),
+            ("y never wraps", (0.0, 1.0), (0.0, 400.0), true, 399.0, 0.0, false),
+        ];
+        for (rule, a, b, world, cells, dx, wrapped) in cases {
+            let m = measure(a, b, 512, 4000.0, world);
+            assert_eq!((m.cells, m.km, m.dx, m.wrapped), (cells, cells * 7.8125, dx, wrapped), "{rule}");
+        }
     }
 
-    /// Protects: measure() on two coincident points returning zero
-    /// rather than panicking or dividing by a zero span.
+    /// Protects: `measure_path()` sums the legs (not first to last), reads 0 for a chain still being built, and reports a wrap
+    /// when any leg crosses the date line. 1 km a cell, so km and cells are the same number.
     #[test]
-    fn a_zero_length_measurement_is_zero_not_an_error() {
-        let m = measure((7.0, 7.0), (7.0, 7.0), 512, 4000.0, false);
-        assert_eq!(m.cells, 0.0);
-        assert_eq!(m.km, 0.0);
-    }
-
-    /// Protects: measure() with `world = false` never taking the seam
-    /// shortcut, even when the raw separation exceeds half the grid.
-    #[test]
-    fn flat_mode_never_wraps_however_far_apart_the_points_are() {
-        let m = measure((1.0, 0.0), (511.0, 0.0), 512, 4000.0, false);
-        assert_eq!(m.cells, 510.0);
-        assert!(!m.wrapped);
-    }
-
-    /// Protects: measure() with `world = true` splitting a >GW/2 raw
-    /// separation across the antimeridian, matching civ_smooth_path's
-    /// own seam test.
-    #[test]
-    fn world_mode_takes_the_short_way_round_the_seam() {
-        let m = measure((1.0, 0.0), (511.0, 0.0), 512, 4000.0, true);
-        assert!(m.wrapped);
-        assert_eq!(m.cells, 2.0); // 1 -> 0 -> 511, not 510 the long way
-        assert_eq!(m.dx, -2.0);
-    }
-
-    /// Protects: measure() with `world = true` not wrapping a separation
-    /// that is already the short way round.
-    #[test]
-    fn world_mode_leaves_a_short_span_alone() {
-        let m = measure((10.0, 0.0), (20.0, 0.0), 512, 4000.0, true);
-        assert!(!m.wrapped);
-        assert_eq!(m.cells, 10.0);
-    }
-
-    /// Protects: measure()'s seam test being strict `>`, not `>=` --
-    /// exactly half the grid apart does not wrap.
-    #[test]
-    fn exactly_half_the_grid_apart_does_not_wrap() {
-        // The test is `> gw/2`, not `>=`, matching civ_smooth_path's seam split.
-        let m = measure((0.0, 0.0), (256.0, 0.0), 512, 4000.0, true);
-        assert!(!m.wrapped);
-        assert_eq!(m.cells, 256.0);
-    }
-
-    /// Protects: measure() never applying the seam wrap to the y axis --
-    /// the map is a cylinder, not a torus, even in world mode.
-    #[test]
-    fn y_never_wraps_even_in_world_mode() {
-        let m = measure((0.0, 1.0), (0.0, 400.0), 512, 4000.0, true);
-        assert!(!m.wrapped);
-        assert_eq!(m.cells, 399.0);
-    }
-
-    /// Protects: measure_path() summing each leg's cells/km rather than
-    /// measuring only the first-to-last endpoints.
-    #[test]
-    fn a_chain_sums_its_legs() {
-        let pts = [(0.0, 0.0), (3.0, 4.0), (3.0, 8.0)];
-        let m = measure_path(&pts, 512, 512.0, false);
-        assert_eq!(m.cells, 9.0); // 5 + 4
-        assert_eq!(m.km, 9.0); // 1 km per cell here
-    }
-
-    /// Protects: measure_path() returning 0.0 for an empty or
-    /// single-point chain rather than erroring on a chain still being
-    /// built.
-    #[test]
-    fn a_chain_under_two_points_measures_zero() {
-        assert_eq!(measure_path(&[], 512, 4000.0, false).cells, 0.0);
-        assert_eq!(measure_path(&[(1.0, 1.0)], 512, 4000.0, false).cells, 0.0);
-    }
-
-    /// Protects: measure_path()'s `wrapped` flag being the OR of every
-    /// leg's own wrap, not just the last leg's.
-    #[test]
-    fn a_chain_reports_wrapped_when_any_leg_crosses_the_seam() {
-        let pts = [(10.0, 0.0), (20.0, 0.0), (500.0, 0.0)];
-        let m = measure_path(&pts, 512, 512.0, true);
-        assert!(m.wrapped);
-        assert_eq!(m.cells, 10.0 + 32.0);
+    fn a_chain_sums_its_legs_and_tells_of_any_wrap() {
+        let cases: [(&str, &[(f64, f64)], bool, f64, bool); 4] = [
+            ("5 + 4", &[(0.0, 0.0), (3.0, 4.0), (3.0, 8.0)], false, 9.0, false),
+            ("no point", &[], false, 0.0, false),
+            ("one point", &[(1.0, 1.0)], false, 0.0, false),
+            ("10, then 20 to 500 over the line", &[(10.0, 0.0), (20.0, 0.0), (500.0, 0.0)], true, 10.0 + 32.0, true),
+        ];
+        for (rule, pts, world, cells, wrapped) in cases {
+            let m = measure_path(pts, 512, 512.0, world);
+            assert_eq!((m.cells, m.km, m.wrapped), (cells, cells, wrapped), "{rule}");
+        }
     }
 
     /// Protects: measure()'s km scale being bit-identical to
@@ -457,19 +397,13 @@ mod tests {
         }
     }
 
-    /// Protects: polygon_perimeter_km() closing the ring back to its
-    /// first point and summing all four legs via measure()'s km scale.
+    /// Protects: `polygon_perimeter_km()` closes the ring back to its first point, and reads 0 for no point or one, as
+    /// `measure_path()` does. 1 km a cell here (512 km over 512 cells).
     #[test]
-    fn a_rectangles_perimeter_sums_all_four_sides_including_the_closing_one() {
-        // 1 km per cell here (512 km over 512 cells), so cells == km.
-        assert_eq!(polygon_perimeter_km(&RECT, 512, 512.0, false), 20.0);
+    fn a_perimeter_sums_every_side_with_the_closing_one() {
+        assert_eq!(polygon_perimeter_km(&RECT, 512, 512.0, false), 20.0, "all four sides");
+        assert_eq!(polygon_perimeter_km(&[], 512, 512.0, false), 0.0, "no point");
+        assert_eq!(polygon_perimeter_km(&[(1.0, 1.0)], 512, 512.0, false), 0.0, "one point");
     }
 
-    /// Protects: polygon_perimeter_km() on 0/1-point input returning
-    /// 0.0, matching measure_path()'s own convention.
-    #[test]
-    fn a_perimeter_under_two_points_measures_zero() {
-        assert_eq!(polygon_perimeter_km(&[], 512, 512.0, false), 0.0);
-        assert_eq!(polygon_perimeter_km(&[(1.0, 1.0)], 512, 512.0, false), 0.0);
-    }
 }

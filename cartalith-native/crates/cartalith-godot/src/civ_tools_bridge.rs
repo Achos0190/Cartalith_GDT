@@ -599,29 +599,22 @@ mod tests {
         (field, wb)
     }
 
-    /// Protects: F37: a click in the strip's dry interior (x=9 of 6..12) snaps to the
-    /// nearest shore cell (x=11, 2 away; the other shore is 3 away), not stays put as the old nearest-land rule did.
+    /// Protects: where `nearest_water_edge_cell()` sends a click on a strip of land in the water. F37: a click in the dry
+    /// inside of 6..12 at x=9 goes to the nearest shore cell (x=11 is 2 away, the other shore 3) and does not stay put, as the
+    /// old nearest-land rule had it. A click on the shore stays. A click on the water lands on the nearest shore cell. With
+    /// nothing in range the answer is `None`, so the caller keeps the click (land) or refuses it (water).
     #[test]
-    fn nearest_water_edge_cell_moves_a_dry_click_to_the_shore() {
-        let (field, wb) = strip_world(16, 16, 6..12);
+    fn a_click_moves_to_the_nearest_shore_cell_in_range() {
         let flow = vec![0.0f32; 256];
-        assert_eq!(nearest_water_edge_cell(9, 8, 16, 16, &field, &wb, &flow, 5.0, 0.42, 5.0), Some((11, 8)));
-    }
-
-    /// Protects: a click already on the shore stays put.
-    #[test]
-    fn nearest_water_edge_cell_keeps_a_shore_click() {
-        let (field, wb) = strip_world(16, 16, 6..10);
-        let flow = vec![0.0f32; 256];
-        assert_eq!(nearest_water_edge_cell(6, 8, 16, 16, &field, &wb, &flow, 5.0, 0.42, 5.0), Some((6, 8)));
-    }
-
-    /// Protects: a water click within range lands on the nearest shore cell (the old rescue).
-    #[test]
-    fn nearest_water_edge_cell_finds_the_closest_shore_cell() {
-        let (field, wb) = strip_world(16, 16, 6..10);
-        let flow = vec![0.0f32; 256];
-        assert_eq!(nearest_water_edge_cell(2, 8, 16, 16, &field, &wb, &flow, 5.0, 0.42, 10.0), Some((6, 8)));
+        for (what, land, (gx, gy), max_r, want) in [
+            ("a dry click", 6..12, (9, 8), 5.0, Some((11, 8))),
+            ("a shore click", 6..10, (6, 8), 5.0, Some((6, 8))),
+            ("a water click", 6..10, (2, 8), 10.0, Some((6, 8))),
+            ("nothing in range", 6..10, (0, 0), 2.0, None),
+        ] {
+            let (field, wb) = strip_world(16, 16, land);
+            assert_eq!(nearest_water_edge_cell(gx, gy, 16, 16, &field, &wb, &flow, 5.0, 0.42, max_r), want, "{what}");
+        }
     }
 
     /// Protects: a river counts as water. All land, one river column at x=12 (flow 9 > 5):
@@ -636,14 +629,6 @@ mod tests {
             flow[y * w + 12] = 9.0;
         }
         assert_eq!(nearest_water_edge_cell(8, 8, w, h, &field, &wb, &flow, 5.0, 0.42, 5.0), Some((11, 8)));
-    }
-
-    /// Protects: nothing in range returns `None`, so the caller keeps the click (land) or refuses (water).
-    #[test]
-    fn nearest_water_edge_cell_returns_none_when_nothing_is_in_range() {
-        let (field, wb) = strip_world(16, 16, 6..10);
-        let flow = vec![0.0f32; 256];
-        assert_eq!(nearest_water_edge_cell(0, 0, 16, 16, &field, &wb, &flow, 5.0, 0.42, 2.0), None);
     }
 
     // ---------- manual naming / population ----------
@@ -755,29 +740,14 @@ mod tests {
 
     // ---------- contested_cell_count ----------
 
-    /// Protects: a claimed cell counts only when 4-adjacent to a different faction's claimed cell.
+    /// Protects: a claimed cell counts only when a 4-neighbour is claimed by a different faction. Open ground between two cells
+    /// of one faction is no border, and faction 0 (unclaimed) always answers 0, not the count of cells that border claims.
     #[test]
-    fn contested_counts_only_cells_bordering_a_different_faction() {
-        // 3x1: faction 1, faction 2, unclaimed.
-        let territory = vec![1i32, 2, 0];
-        assert_eq!(contested_cell_count(&territory, 1, 3, 1), 1);
-        assert_eq!(contested_cell_count(&territory, 2, 3, 1), 1);
-    }
-
-    /// Protects: open ground between two cells of one faction is not a border.
-    #[test]
-    fn contested_ignores_unclaimed_neighbours() {
-        // 3x1: faction 1, unclaimed, faction 1 -- neither claimed cell
-        // touches a *different* faction, only open ground.
-        let territory = vec![1i32, 0, 1];
-        assert_eq!(contested_cell_count(&territory, 1, 3, 1), 0);
-    }
-
-    /// Protects: faction `0` (unclaimed) always answers `0`, never a count of the cells that border claims.
-    #[test]
-    fn contested_cell_count_of_an_unclaimed_faction_id_is_zero() {
-        let territory = vec![1i32, 2, 3, 0];
-        assert_eq!(contested_cell_count(&territory, 0, 4, 1), 0);
+    fn only_a_cell_beside_another_faction_is_contested() {
+        let cases: [(&[i32], i32, usize); 4] = [(&[1, 2, 0], 1, 1), (&[1, 2, 0], 2, 1), (&[1, 0, 1], 1, 0), (&[1, 2, 3, 0], 0, 0)];
+        for (row, faction, want) in cases {
+            assert_eq!(contested_cell_count(row, faction, row.len(), 1), want, "faction {faction} in {row:?}");
+        }
     }
 
     // ---------- CivTools: territory draft/commit/discard ----------
@@ -859,22 +829,21 @@ mod tests {
         assert_eq!(cells_of(&edge, 5), vec![(3, 0), (4, 0), (3, 1), (4, 1)]);
     }
 
-    /// Protects: a sub-cell ring takes a cell only if it encloses that cell's centre.
+    /// Protects: a ring smaller than a cell takes it only when it holds that cell's centre; and fewer than three points, a ring
+    /// without an area, a NaN coordinate and an empty ring all give an empty mask.
     #[test]
-    fn lasso_smaller_than_a_cell_takes_the_one_centre_it_holds_or_none() {
-        let one = polygon_cell_mask(&[(1.3, 1.3), (1.7, 1.3), (1.5, 1.7)], 4, 4);
-        assert_eq!(cells_of(&one, 4), vec![(1, 1)]);
-        let none = polygon_cell_mask(&[(1.1, 1.1), (1.4, 1.1), (1.4, 1.4)], 4, 4);
-        assert!(cells_of(&none, 4).is_empty());
-    }
-
-    /// Protects: fewer than three points, a collinear (zero-area) ring, a NaN coordinate and an empty ring all give an empty mask.
-    #[test]
-    fn lasso_degenerate_rings_fill_nothing() {
-        assert!(cells_of(&polygon_cell_mask(&[(0.0, 0.0), (4.0, 4.0)], 4, 4), 4).is_empty());
-        assert!(cells_of(&polygon_cell_mask(&[(0.0, 0.0), (2.0, 2.0), (4.0, 4.0)], 4, 4), 4).is_empty());
-        assert!(cells_of(&polygon_cell_mask(&[(0.0, 0.0), (f64::NAN, 3.0), (3.0, 3.0)], 4, 4), 4).is_empty());
-        assert!(cells_of(&polygon_cell_mask(&[], 4, 4), 4).is_empty());
+    fn lasso_takes_a_cell_only_with_its_centre_and_a_broken_ring_takes_none() {
+        let cases: [(&str, &[(f64, f64)], &[(usize, usize)]); 6] = [
+            ("holds the centre of (1, 1)", &[(1.3, 1.3), (1.7, 1.3), (1.5, 1.7)], &[(1, 1)]),
+            ("holds no centre", &[(1.1, 1.1), (1.4, 1.1), (1.4, 1.4)], &[]),
+            ("two points", &[(0.0, 0.0), (4.0, 4.0)], &[]),
+            ("three on one line", &[(0.0, 0.0), (2.0, 2.0), (4.0, 4.0)], &[]),
+            ("a NaN", &[(0.0, 0.0), (f64::NAN, 3.0), (3.0, 3.0)], &[]),
+            ("no point", &[], &[]),
+        ];
+        for (what, ring, want) in cases {
+            assert_eq!(cells_of(&polygon_cell_mask(ring, 4, 4), 4), want, "{what}");
+        }
     }
 
     /// Protects: half-open edge crossings: a vertex exactly on a row's centre line counts once, so the row's span does not collapse.

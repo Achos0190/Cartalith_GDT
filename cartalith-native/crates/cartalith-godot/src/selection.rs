@@ -316,22 +316,16 @@ mod tests {
         assert_eq!(SelectMode::from_i64(-1), SelectMode::Replace);
     }
 
-    /// Protects: `set_from` keeps in-range indices sorted, drops those at or past `len`, and returns false when any was dropped.
+    /// Protects: `set_from` replaces the set by the indices in range, sorted and each once, and answers false when it dropped one.
     #[test]
-    fn set_from_drops_out_of_range_and_reports_it() {
+    fn set_from_keeps_each_index_in_range_once() {
         let mut s = SelectionSet::new();
-        assert!(s.set_from([2, 0, 1], 3));
-        assert_eq!(s.sorted(), vec![0, 1, 2]);
-        assert!(!s.set_from([1, 9], 3), "9 is past the end");
-        assert_eq!(s.sorted(), vec![1]);
-    }
-
-    /// Protects: `set_from` removes duplicate indices so the set never holds one twice.
-    #[test]
-    fn set_from_dedupes() {
-        let mut s = SelectionSet::new();
-        assert!(s.set_from([2, 2, 1, 1, 1], 4));
-        assert_eq!(s.sorted(), vec![1, 2]);
+        let cases: [(&[usize], usize, bool, &[usize]); 3] =
+            [(&[2, 0, 1], 3, true, &[0, 1, 2]), (&[1, 9], 3, false, &[1]), (&[2, 2, 1, 1, 1], 4, true, &[1, 2])];
+        for (from, len, all, want) in cases {
+            assert_eq!(s.set_from(from.iter().copied(), len), all, "{from:?} of {len}");
+            assert_eq!(s.sorted(), want, "{from:?} of {len}");
+        }
     }
 
     /// Protects: `select_all(n)` selects 0..n ascending and `select_all(0)` selects nothing.

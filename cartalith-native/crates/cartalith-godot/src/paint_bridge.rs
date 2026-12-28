@@ -1495,24 +1495,16 @@ mod tests {
         assert_eq!(e.layer, PaintTarget::Splat);
     }
 
-    /// Protects: a brush value legal for Biome (13) is reset to 1 on switching to Splat
-    /// (6 slots), never left as an index Splat's palette cannot explain.
+    /// Protects: a brush value the new layer has no slot for goes back to 1 and never persists silently (13 is legal for Biome,
+    /// Splat has 6 slots); a value it does have survives the switch (4, Biome to Terrain's 13).
     #[test]
-    fn set_layer_clamps_a_value_that_would_be_illegal_in_the_new_layer() {
-        let mut e = PaintEditor::new(16, 12, land_mask(16 * 12));
-        e.set_brush(13, 6.0, 1.0, 0.0, false, true); // legal for Biome's 13 slots
-        e.set_layer(PaintTarget::Splat); // only 6 slots
-        assert_eq!(e.brush.value, 1, "an out-of-range value must reset, not persist silently");
-    }
-
-    /// Protects: a value still legal in the new layer (4, switching Biome to Terrain) survives
-    /// the switch unchanged: the clamp resets only out-of-range values.
-    #[test]
-    fn set_layer_leaves_an_in_range_value_untouched() {
-        let mut e = PaintEditor::new(16, 12, land_mask(16 * 12));
-        e.set_brush(4, 6.0, 1.0, 0.0, false, true);
-        e.set_layer(PaintTarget::Terrain); // 13 slots, 4 still legal
-        assert_eq!(e.brush.value, 4);
+    fn set_layer_resets_only_a_value_the_new_layer_does_not_have() {
+        for (value, layer, want) in [(13, PaintTarget::Splat, 1), (4, PaintTarget::Terrain, 4)] {
+            let mut e = PaintEditor::new(16, 12, land_mask(16 * 12));
+            e.set_brush(value, 6.0, 1.0, 0.0, false, true);
+            e.set_layer(layer);
+            assert_eq!(e.brush.value, want, "from {value}");
+        }
     }
 
     // ---- set_brush ----
@@ -1588,36 +1580,21 @@ mod tests {
         assert_eq!(scratch[8 * 16 + 8], 0);
     }
 
-    /// Protects: with `land_only` on, a cell the captured water mask marks as water stays
-    /// unpainted even when the dab's centre is on it.
+    /// Protects: with `land_only` on, a cell the captured water mask calls water stays unpainted even at the centre of the dab;
+    /// with it off the same cell is painted, so the switch really goes past the mask.
     #[test]
-    fn land_only_gates_against_the_captured_water_mask() {
+    fn land_only_keeps_a_dab_off_the_water_and_off_means_off() {
         let n = 16 * 12;
         let mut mask = vec![0u8; n];
-        mask[8 * 16 + 8] = 2; // lake at the dab's own centre
-        let mut e = PaintEditor::new(16, 12, mask.into());
-        e.set_brush(5, 0.0, 1.0, 0.0, false, true); // clamps up to radius 1.0; only the centre is masked
-        e.stroke_at(8.0, 8.0);
-        let base = vec![0u8; n];
-        let mut scratch = vec![0u8; n];
-        e.draft_biome.preview_into(&base, &mut scratch);
-        assert_eq!(scratch[8 * 16 + 8], 0, "gated cell must stay unpainted");
-    }
-
-    /// Protects: with `land_only` off, the same masked cell is painted: the toggle really
-    /// bypasses the mask.
-    #[test]
-    fn land_only_off_paints_straight_through_the_water_mask() {
-        let n = 16 * 12;
-        let mut mask = vec![0u8; n];
-        mask[8 * 16 + 8] = 2;
-        let mut e = PaintEditor::new(16, 12, mask.into());
-        e.set_brush(5, 0.0, 1.0, 0.0, false, false);
-        e.stroke_at(8.0, 8.0);
-        let base = vec![0u8; n];
-        let mut scratch = vec![0u8; n];
-        e.draft_biome.preview_into(&base, &mut scratch);
-        assert_eq!(scratch[8 * 16 + 8], 5, "the ungated affordance really does bypass the mask");
+        mask[8 * 16 + 8] = 2; // a lake at the centre of the dab
+        for (land_only, want) in [(true, 0), (false, 5)] {
+            let mut e = PaintEditor::new(16, 12, mask.clone().into());
+            e.set_brush(5, 0.0, 1.0, 0.0, false, land_only); // the radius clamps up to 1.0
+            e.stroke_at(8.0, 8.0);
+            let mut scratch = vec![0u8; n];
+            e.draft_biome.preview_into(&vec![0u8; n], &mut scratch);
+            assert_eq!(scratch[8 * 16 + 8], want, "land_only {land_only}");
+        }
     }
 
     // ---- brush falloff (`DECISIONS.md` §7k) ----
@@ -1627,70 +1604,32 @@ mod tests {
     // claims through the real public surface `stroke_at` actually is, using
     // `Brush`'s own `hardness`/`softness` names end to end.
 
-    /// Protects: `DECISIONS.md` §7k's bit-identity promise: the default brush (hardness 1.0,
-    /// softness 0.0) paints exactly `PaintStamp`'s own hard disc.
+    /// Protects: `DECISIONS.md` §7k's promise that the default brush (hardness 1.0, softness 0.0) paints exactly `PaintStamp`'s
+    /// own hard disc; that the hardness `set_brush` stores is what the next `stroke_at` hands to `PaintStamp::with_falloff`, not
+    /// a copy that could drift; and that a hardness of 0.4 only drops cells of the disc, never adds one, and still paints.
     #[test]
-    fn stroke_at_with_the_default_brush_paints_the_historical_hard_disc() {
-        // hardness=1.0, softness=0.0 is `Brush::default()`'s own pair --
-        // the exact claim `DECISIONS.md` §7k rests its bit-identity promise
-        // on. A big enough grid/radius that the falloff test below can
-        // reuse the same shape.
+    fn a_dab_is_the_stamp_its_hardness_and_softness_describe() {
         let n = 40 * 40;
-        let mut e = PaintEditor::new(40, 40, land_mask(n));
-        e.set_brush(5, 20.0, 1.0, 0.0, false, false);
-        e.stroke_at(20.0, 20.0);
-        let base = vec![0u8; n];
-        let mut got = vec![0u8; n];
-        e.draft_biome.preview_into(&base, &mut got);
+        let painted = |hardness: f64| {
+            let mut e = PaintEditor::new(40, 40, land_mask(n));
+            e.set_brush(5, 20.0, hardness, 0.0, false, false);
+            e.stroke_at(20.0, 20.0);
+            let mut got = vec![0u8; n];
+            e.draft_biome.preview_into(&vec![0u8; n], &mut got);
+            got
+        };
+        let mut disc = vec![0u8; n];
+        PaintStamp::ungated(20, 20, 20.0, 5).apply(&mut disc, 40, 40);
+        assert_eq!(painted(1.0), disc, "an untouched brush paints the hard disc exactly");
 
-        let mut want = vec![0u8; n];
-        PaintStamp::ungated(20, 20, 20.0, 5).apply(&mut want, 40, 40);
-        assert_eq!(got, want, "an untouched brush must reproduce PaintStamp's own hard disc exactly");
-    }
-
-    /// Protects: hardness 0.4 paints a strictly different, strictly smaller set of cells than
-    /// the hard disc (a feather only drops cells, never adds them), while the interior
-    /// still paints.
-    #[test]
-    fn stroke_at_with_hardness_below_one_measurably_feathers_the_edge() {
-        let n = 40 * 40;
-        let mut e = PaintEditor::new(40, 40, land_mask(n));
-        e.set_brush(5, 20.0, 0.4, 0.0, false, false);
-        e.stroke_at(20.0, 20.0);
-        let base = vec![0u8; n];
-        let mut soft = vec![0u8; n];
-        e.draft_biome.preview_into(&base, &mut soft);
-
-        let mut hard = vec![0u8; n];
-        PaintStamp::ungated(20, 20, 20.0, 5).apply(&mut hard, 40, 40);
-
-        assert_ne!(soft, hard, "hardness=0.4 must paint a different set than the hard disc");
-        let soft_count = soft.iter().filter(|&&v| v != 0).count();
-        let hard_count = hard.iter().filter(|&&v| v != 0).count();
-        assert!(soft_count < hard_count, "a feathered edge only ever drops cells, never adds them");
-        assert!(soft_count > 0, "the disc's interior must still paint something");
-    }
-
-    /// Protects: the hardness/softness `set_brush` stores are what the following `stroke_at`
-    /// hands to `PaintStamp::with_falloff`: the editor path equals building that stamp
-    /// directly.
-    #[test]
-    fn set_brush_round_trips_hardness_and_softness_into_the_next_stamp() {
-        // `set_brush` and `stroke_at` are two calls, not one -- this pins
-        // that the value `set_brush` stores is really what the following
-        // `stroke_at` hands to `PaintStamp::with_falloff`, not a separate
-        // copy that could drift.
-        let n = 40 * 40;
-        let mut e = PaintEditor::new(40, 40, land_mask(n));
-        e.set_brush(5, 20.0, 0.4, 0.0, false, false);
-        e.stroke_at(20.0, 20.0);
-        let base = vec![0u8; n];
-        let mut via_editor = vec![0u8; n];
-        e.draft_biome.preview_into(&base, &mut via_editor);
-
-        let mut via_stamp = vec![0u8; n];
-        PaintStamp::ungated(20, 20, 20.0, 5).with_falloff(0.4, 0.0).apply(&mut via_stamp, 40, 40);
-        assert_eq!(via_editor, via_stamp);
+        let soft = painted(0.4);
+        let mut stamp = vec![0u8; n];
+        PaintStamp::ungated(20, 20, 20.0, 5).with_falloff(0.4, 0.0).apply(&mut stamp, 40, 40);
+        assert_eq!(soft, stamp, "the editor paints the stamp it was told");
+        let count = |cells: &[u8]| cells.iter().filter(|&&v| v != 0).count();
+        assert!(count(&soft) < count(&disc), "a feathered edge drops cells");
+        assert!(soft.iter().zip(&disc).all(|(s, d)| *s == 0 || *d != 0), "and adds none");
+        assert!(count(&soft) > 0, "the inside of the disc still paints");
     }
 
     // ---- painted_counts ----

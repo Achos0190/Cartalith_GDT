@@ -618,35 +618,17 @@ mod tests {
         assert!(decode_png(b"not a png").is_err());
     }
 
-    /// Protects: identical pixels hash identically -- the property
-    /// `duplicate_groups`/`slot_has_dupe` in `library.rs` depend on.
+    /// Protects: what `duplicate_groups` and `slot_has_dupe` in `library.rs` rest on: the same pixels give the same hash, other
+    /// pixels another, and the same content in another size never collides, because the hash ends in `-{w}x{h}` as in the
+    /// reference, whatever the pixel half computes.
     #[test]
-    fn item_hash_is_deterministic_for_identical_pixels() {
-        let a = solid(40, 40, [10, 20, 30, 255]);
-        let b = solid(40, 40, [10, 20, 30, 255]);
-        assert_eq!(item_hash(&a), item_hash(&b));
-    }
-
-    /// Protects: different pixel content changes the hash.
-    #[test]
-    fn item_hash_differs_for_different_pixels() {
-        let a = solid(40, 40, [10, 20, 30, 255]);
-        let b = solid(40, 40, [200, 20, 30, 255]);
-        assert_ne!(item_hash(&a), item_hash(&b));
-    }
-
-    /// Protects: the `-{w}x{h}` suffix, so same-content-different-size
-    /// items never collide regardless of what the pixel hash half computes.
-    #[test]
-    fn item_hash_differs_for_different_dimensions_even_with_identical_downsample() {
-        // The `-{w}x{h}` suffix means same-content-different-size items never
-        // collide, exactly as the reference's own string concatenation
-        // guarantees regardless of what the pixel hash half computes.
-        let a = solid(32, 32, [5, 5, 5, 255]);
-        let b = solid(64, 64, [5, 5, 5, 255]);
-        assert_ne!(item_hash(&a), item_hash(&b));
-        assert!(item_hash(&a).ends_with("-32x32"));
-        assert!(item_hash(&b).ends_with("-64x64"));
+    fn two_items_share_a_hash_only_with_the_same_pixels_and_size() {
+        let hash = |side, r| item_hash(&solid(side, side, [r, 20, 30, 255]));
+        assert_eq!(hash(40, 10), hash(40, 10));
+        assert_ne!(hash(40, 10), hash(40, 200));
+        assert_ne!(hash(32, 5), hash(64, 5));
+        assert!(hash(32, 5).ends_with("-32x32"));
+        assert!(hash(64, 5).ends_with("-64x64"));
     }
 
     /// Protects: the output canvas is always exactly `size`x`size`,
@@ -660,25 +642,15 @@ mod tests {
         assert_eq!(out.rgba.len(), 64 * 64 * 4);
     }
 
-    /// Protects: `opaque=true` fills the area outside the scaled sprite
-    /// with solid black, not transparent.
+    /// Protects: the area outside the scaled item is solid black with `opaque` and fully transparent without it. The item is
+    /// a tenth of the canvas, so the first pixel is backdrop.
     #[test]
-    fn render_item_opaque_fills_the_backdrop_black() {
+    fn render_item_backs_the_item_with_black_only_when_opaque() {
         let src = solid(4, 4, [255, 255, 255, 255]);
         let t = ItemTransform { scale: 0.1, pan_x: 0.0, pan_y: 0.0 };
-        let out = render_item(&src, &t, 32, true);
-        // Far corner is outside the tiny scaled sprite -> the opaque backdrop.
-        assert_eq!(&out.rgba[0..4], &[0, 0, 0, 255]);
-    }
-
-    /// Protects: `opaque=false` leaves the area outside the scaled sprite
-    /// fully transparent (alpha 0), the counterpart to the opaque case above.
-    #[test]
-    fn render_item_transparent_leaves_the_backdrop_empty() {
-        let src = solid(4, 4, [255, 255, 255, 255]);
-        let t = ItemTransform { scale: 0.1, pan_x: 0.0, pan_y: 0.0 };
-        let out = render_item(&src, &t, 32, false);
-        assert_eq!(&out.rgba[0..4], &[0, 0, 0, 0]);
+        for (opaque, want) in [(true, [0, 0, 0, 255]), (false, [0, 0, 0, 0])] {
+            assert_eq!(render_item(&src, &t, 32, opaque).rgba[0..4], want, "opaque {opaque}");
+        }
     }
 
     /// Protects: a square item at the default transform (scale 1, no pan)

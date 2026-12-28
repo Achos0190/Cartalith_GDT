@@ -3158,61 +3158,25 @@ mod tests {
         assert!((FOOD_BASE_SURPLUS_RATIO - general_formula).abs() > 1e-3);
     }
 
-    /// Protects: land whose yield cannot feed its own farmers, boundary included, has
-    /// surplus ratio exactly 0.
+    /// Protects: `food_surplus_ratio` at its limits. Land that only feeds its own farmers has no surplus, the boundary
+    /// `y == ySub` included (the guard is `!(y > ySub)`). At the default farmers per townsman, rich soil against a poor world is
+    /// capped at `FOOD_SURPLUS_RATIO_MAX`. Any other value takes the general `1 / (fpu + 1)` with its own cap, min(0.95, 0.5 x 3.15):
+    /// at 1.0 and average soil that is exactly 0.5, above the traditional ceiling. A negative value counts as 0. A NaN one
+    /// gives 0.0 and no NaN ratio: `!(y > ySub)` catches it where `y <= ySub` would not (`cartalith-rust-conventions`).
     #[test]
-    fn food_surplus_ratio_is_zero_on_land_too_marginal_to_feed_its_own_farmers() {
-        // Soil far below the reference: y <= ySub, the "feeds its own
-        // farmers and no one else" branch.
-        assert_eq!(food_surplus_ratio(0.02, 0.5, FARMERS_PER_URBANITE), 0.0);
-        // The boundary itself: y == ySub exactly must also read zero (the
-        // guard is `!(y>ySub)`, inclusive of equality).
-        let ratio = food_surplus_ratio(0.5 * (1.0 - FOOD_BASE_SURPLUS_RATIO), 0.5, FARMERS_PER_URBANITE);
-        assert_eq!(ratio, 0.0);
-    }
-
-    /// Protects: at the default farmers-per-urbanite the ratio is capped at
-    /// `FOOD_SURPLUS_RATIO_MAX`.
-    #[test]
-    fn food_surplus_ratio_caps_rich_soil_at_the_default_ceiling() {
-        // Best possible soil against a poor world median: the raw ratio
-        // would be far above 0.35, so the default-path cap must bind.
-        let got = food_surplus_ratio(1.0, 0.05, FARMERS_PER_URBANITE);
-        assert_eq!(got, FOOD_SURPLUS_RATIO_MAX);
-    }
-
-    /// Protects: a non-default fpu uses the general 1/(fpu+1) formula with its own cap,
-    /// so advanced agriculture can exceed the traditional-level ceiling.
-    #[test]
-    fn food_surplus_ratio_off_the_default_fpu_uses_the_general_formula_and_its_own_cap() {
-        // fpu=1.0 ("mastered the plow"), soil==refSoil: base_ratio =
-        // 1/(1+1) = 0.5 exactly (both operands exact in f64), cap =
-        // min(0.95, 0.5*3.15=1.575) = 0.95, and the ratio itself is exactly
-        // 0.5 (uncapped) -- far above the default level's 1/9.
-        let got = food_surplus_ratio(0.5, 0.5, 1.0);
-        assert_eq!(got, 0.5);
-        assert!(got > FOOD_SURPLUS_RATIO_MAX, "advanced ag-tech clears the traditional-level cap entirely");
-    }
-
-    /// Protects: a negative fpu is clamped to 0 (same answer as fpu 0), and a NaN fpu gives
-    /// 0.0 through the negated `!(y>ySub)` form rather than a NaN ratio.
-    #[test]
-    fn food_surplus_ratio_clamps_negative_fpu_and_absorbs_nan_fpu_to_zero() {
-        // js_max(0, negative) == 0 -- same answer as fpu=0 outright.
-        let neg = food_surplus_ratio(0.5, 0.5, -5.0);
-        let zero = food_surplus_ratio(0.5, 0.5, 0.0);
-        assert_eq!(neg, zero);
-
-        // A NaN fpu is a defensive case (no real roster value), not a real
-        // soil input, so `grain_yield_kg_ha`'s own `js_num_or_zero` cannot
-        // absorb it -- it reaches `base_ratio`/`ySub` as NaN instead. The
-        // reference's negated `!(y>ySub)` form is what still collapses this
-        // to a clean `0.0` rather than propagating NaN as a "surplus
-        // ratio" (`cartalith-rust-conventions`: NaN compares differently in
-        // Rust than JS, and `y<=ySub` would NOT catch this, since
-        // `500.0<=NaN` is also `false` in Rust).
-        let ratio = food_surplus_ratio(0.5, 0.5, f64::NAN);
-        assert_eq!(ratio, 0.0);
+    fn the_food_surplus_ratio_at_each_of_its_limits() {
+        let cases = [
+            ("soil far below the reference", 0.02, 0.5, FARMERS_PER_URBANITE, 0.0),
+            ("the boundary itself", 0.5 * (1.0 - FOOD_BASE_SURPLUS_RATIO), 0.5, FARMERS_PER_URBANITE, 0.0),
+            ("rich soil at the default", 1.0, 0.05, FARMERS_PER_URBANITE, FOOD_SURPLUS_RATIO_MAX),
+            ("one farmer a townsman", 0.5, 0.5, 1.0, 0.5),
+            ("no number", 0.5, 0.5, f64::NAN, 0.0),
+        ];
+        for (what, soil, world, fpu, want) in cases {
+            assert_eq!(food_surplus_ratio(soil, world, fpu), want, "{what}");
+        }
+        assert!(food_surplus_ratio(0.5, 0.5, 1.0) > FOOD_SURPLUS_RATIO_MAX, "advanced farming clears the traditional ceiling");
+        assert_eq!(food_surplus_ratio(0.5, 0.5, -5.0), food_surplus_ratio(0.5, 0.5, 0.0), "a negative value counts as 0");
     }
 
     /// Protects: the place food-surplus record matches the closed form (ceiling 250,
@@ -3555,29 +3519,13 @@ mod tests {
         assert_eq!(civ_betweenness_from_adjacency(&adj), vec![0.0, 0.0, 0.0]);
     }
 
-    /// Protects: a 3-node path gives raw (un-halved) betweenness [0, 2, 0].
+    /// Protects: the raw (un-halved) betweenness of two graphs worked out by hand. On the path 0-1-2 both directions between the
+    /// ends pass through node 1, so it reads 2 (`tests/civ_it/golden_parity_timeline_graph.rs` checks the same path against the
+    /// reference). On two separate edges no path has a node between its ends, so nothing is counted across the gap.
     #[test]
-    fn betweenness_on_a_3_node_path_matches_hand_derivation() {
-        // 0-1-2: every shortest path between the two endpoints (both
-        // directions) passes through node 1, and only node 1 -- raw
-        // (un-halved) betweenness is 2, matching this module's own hand
-        // derivation (also cross-checked against the reference directly in
-        // `tests/civ_it/golden_parity_timeline_graph.rs::path_graph_3_matches_the_
-        // reference_and_a_hand_derivation`).
-        let adj = vec![vec![1], vec![0, 2], vec![1]];
-        assert_eq!(civ_betweenness_from_adjacency(&adj), vec![0.0, 2.0, 0.0]);
-    }
-
-    /// Protects: betweenness never counts a path across disconnected components.
-    #[test]
-    fn betweenness_on_disconnected_components_never_crosses_them() {
-        // {0,1} and {2,3} are two disjoint edges -- no path between the
-        // components exists, so nothing is ever an intermediate node.
-        let adj = vec![vec![1], vec![0], vec![3], vec![2]];
-        assert_eq!(
-            civ_betweenness_from_adjacency(&adj),
-            vec![0.0, 0.0, 0.0, 0.0]
-        );
+    fn betweenness_counts_the_paths_through_a_node_and_never_crosses_a_gap() {
+        assert_eq!(civ_betweenness_from_adjacency(&[vec![1], vec![0, 2], vec![1]]), vec![0.0, 2.0, 0.0], "0-1-2");
+        assert_eq!(civ_betweenness_from_adjacency(&[vec![1], vec![0], vec![3], vec![2]]), vec![0.0; 4], "0-1 and 2-3");
     }
 
     // ---------- milestone 3: collapse/recovery step functions ----------

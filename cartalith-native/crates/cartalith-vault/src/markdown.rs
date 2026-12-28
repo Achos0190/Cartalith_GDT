@@ -541,23 +541,14 @@ mod tests {
         assert!(DOC[top.body.clone()].contains("Grain"));
     }
 
-    /// Protects: `fence_marker`'s tracking -- a `#` line inside a fenced
-    /// code block is not read as a heading.
+    /// Protects: a `#` line inside a fenced block is no heading (`fence_marker`), and neither is an Obsidian tag like
+    /// `#worldbuilding`: a heading needs a space after its hashes (`atx_heading`).
     #[test]
-    fn a_hash_inside_a_fence_is_not_a_heading() {
-        let doc = "# Title\n\n```sh\n# not a heading\n```\n\n## Real\n\nx\n";
-        let titles: Vec<String> = sections(doc).into_iter().map(|s| s.title).collect();
-        assert_eq!(titles, ["Title", "Real"]);
-    }
-
-    /// Protects: `atx_heading`'s space-after-hashes rule -- an Obsidian
-    /// tag (`#worldbuilding`) is not read as a heading.
-    /// `#worldbuilding` is an Obsidian tag; a space is required.
-    #[test]
-    fn a_tag_is_not_a_heading() {
-        let doc = "#worldbuilding\n\n# Real\n\nx\n";
-        let titles: Vec<String> = sections(doc).into_iter().map(|s| s.title).collect();
-        assert_eq!(titles, ["Real"]);
+    fn a_hash_in_a_fence_or_a_tag_is_not_a_heading() {
+        for (doc, want) in [("# Title\n\n```sh\n# not a heading\n```\n\n## Real\n\nx\n", vec!["Title", "Real"]), ("#worldbuilding\n\n# Real\n\nx\n", vec!["Real"])] {
+            let titles: Vec<String> = sections(doc).into_iter().map(|s| s.title).collect();
+            assert_eq!(titles, want);
+        }
     }
 
     /// Protects: a real frontmatter block's `#` line is not a heading and

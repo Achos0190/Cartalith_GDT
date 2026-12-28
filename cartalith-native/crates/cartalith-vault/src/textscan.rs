@@ -237,13 +237,14 @@ mod tests {
         code_ranges(text).into_iter().map(|r| &text[r]).collect()
     }
 
-    /// Protects: a fenced block (backtick and tilde) and an inline span are
-    /// both code, a fence that never closes runs to the end of the note, and
-    /// a tilde fence is not closed by a backtick fence.
+    /// Protects: a fenced block (backticks and tildes) and an inline span are code, a fence that never closes runs to the end of
+    /// the note, and a backtick fence does not close a tilde one. A fence line inside the frontmatter opens nothing: the scan
+    /// starts after it.
     #[test]
-    fn fences_and_inline_spans_are_code() {
+    fn fences_and_spans_are_code_and_frontmatter_never_is() {
         let t = "a `[[x]]` b\n```\n[[y]]\n```\nc\n~~~\n```\n[[z]]\n";
         assert_eq!(code_text(t), vec!["`[[x]]`", "```\n[[y]]\n```", "~~~\n```\n[[z]]\n"]);
+        assert_eq!(code_text("---\nnote: ```\n---\n`code`\n"), vec!["`code`"]);
     }
 
     /// Protects: CommonMark's inline rules -- a double-backtick span may hold
@@ -257,14 +258,6 @@ mod tests {
         assert!(code_text("not \\`code` here").is_empty(), "{:?}", code_text("not \\`code` here"));
         assert!(code_text("a `b\n\nc` d").is_empty(), "a blank line ends the paragraph");
         assert_eq!(code_text("a `b\nc` d"), vec!["`b\nc`"], "one line break does not");
-    }
-
-    /// Protects: frontmatter is never code -- a fence line inside it opens
-    /// nothing, and scanning starts after it.
-    #[test]
-    fn frontmatter_is_not_scanned() {
-        let t = "---\nnote: ```\n---\n`code`\n";
-        assert_eq!(code_text(t), vec!["`code`"]);
     }
 
     /// Protects: `overlaps`/`containing` against the sorted ranges, at both

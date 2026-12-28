@@ -419,32 +419,15 @@ mod tests {
         assert_eq!(p[7], 255);
     }
 
-    /// Protects: the unit range's endpoints hit the 16-bit endpoints
-    /// (0 and 65535) exactly, not off by a rounding ulp.
+    /// Protects: `pack_height16()` at the ends of its range. 0 and 1 hit 0 and 65535 exactly; a height outside 0..1 saturates
+    /// and does not wrap to a plausible one; NaN gives 0, as the reference's own coercion does. The two last bytes are 0 and 255.
     #[test]
-    fn zero_and_one_pack_to_the_ends_of_the_range() {
-        let p = pack_height16(&[0.0, 1.0], 2);
-        assert_eq!(&p[0..2], &[0, 0]);
-        assert_eq!(&p[4..6], &[255, 255]);
-    }
-
-    /// Protects: `v<0?0:v>1?1:v`'s clamp, not a modulo wrap -- an
-    /// out-of-range height must saturate, not alias to a plausible
-    /// in-range value.
-    #[test]
-    fn values_outside_the_unit_range_are_clamped_not_wrapped() {
-        let p = pack_height16(&[-0.25, 1.75], 2);
-        assert_eq!(&p[0..2], &[0, 0]);
-        assert_eq!(&p[4..6], &[255, 255]);
-    }
-
-    /// Protects: NaN's ported coercion path -- clamp passes it through,
-    /// Math.round's NaN survives, and the final ToInt32 gives 0, matching
-    /// what the reference itself would have written.
-    #[test]
-    fn nan_packs_to_zero_the_way_js_coerces_it() {
-        let p = pack_height16(&[f32::NAN], 1);
-        assert_eq!(&p[0..4], &[0, 0, 0, 255]);
+    fn a_height_packs_into_sixteen_bits_and_never_wraps() {
+        for (v, want) in [(0.0, [0, 0, 0, 255]), (1.0, [255, 255, 0, 255]), (-0.25, [0, 0, 0, 255]), (1.75, [255, 255, 0, 255]), (f32::NAN, [0, 0, 0, 255])] {
+            // Two cells, the value in the second, so a wrong stride shows too.
+            assert_eq!(pack_height16(&[0.0, v], 2)[4..8], want, "{v}");
+        }
+        assert_eq!(pack_height16(&[1.0], 1)[..4], [255, 255, 0, 255], "the first cell");
     }
 
     /// Protects: pack then unpack recovers every source value to within
@@ -509,20 +492,12 @@ mod tests {
         assert!(m.tiles[0].coarse.is_none());
     }
 
-    /// Protects: an explicit `cols: 0`/`rows: 0` still falls back to 1,
-    /// the same JS `||` behaviour as the all-defaults case, not a
-    /// zero-column manifest.
+    /// Protects: the fallback of each manifest option is its own, as `||` is in the reference: no columns or rows mean one, and
+    /// a tile width or height of 0 takes the caller's `tile_size`, not the general default of 1024.
     #[test]
-    fn a_zero_column_count_means_one_column_like_the_js_or_fallback() {
+    fn a_zero_option_takes_its_own_fallback() {
         let m = build_tile_manifest(&TileManifestOpts { cols: 0, rows: 0, ..opts() }, None);
         assert_eq!((m.cols, m.rows), (1, 1));
-    }
-
-    /// Protects: `tile_w`/`tile_h` of 0 fall back to the (non-default)
-    /// `tile_size`, not to the 1024 default -- the fallback chain is
-    /// per-field, not "any zero anywhere means the global default".
-    #[test]
-    fn tile_dims_fall_back_to_the_tile_size_when_absent() {
         let m = build_tile_manifest(&TileManifestOpts { tile_size: 256, ..opts() }, None);
         assert_eq!((m.tile_w, m.tile_h), (256, 256));
     }
@@ -563,33 +538,14 @@ mod tests {
         assert_eq!(m.tiles[1].file, "tiles/refined_0_1.png");
     }
 
-    /// Protects: `js_num`'s whole point -- an integral f64 (including 0
-    /// and a negative) renders as `Number.prototype.toString` would,
-    /// never as serde's `16.0`.
+    /// Protects: `js_num()` writes what the reference's `JSON.stringify` writes: a whole number without a decimal point (never
+    /// serde's `16.0`), a fraction in its shortest form that reads back the same, and NaN or infinity as `null`.
     #[test]
-    fn integral_numbers_render_without_a_decimal_point() {
-        assert_eq!(js_num(16.0), "16");
-        assert_eq!(js_num(0.0), "0");
-        assert_eq!(js_num(-3.0), "-3");
-    }
-
-    /// Protects: a non-integral value (including one with a long
-    /// repeating decimal, the common `bounds.w / cols` case) falls
-    /// through to Rust's own `Display`, which matches JS's shortest
-    /// round-trip form for these values.
-    #[test]
-    fn fractional_numbers_keep_their_shortest_round_trip_form() {
-        assert_eq!(js_num(0.5), "0.5");
-        assert_eq!(js_num(30.0 / 7.0), "4.285714285714286");
-    }
-
-    /// Protects: NaN and Infinity both render as `null`, matching
-    /// `JSON.stringify`'s own coercion, rather than serde's error or a
-    /// literal `NaN`/`Infinity` token that is not valid JSON.
-    #[test]
-    fn non_finite_numbers_render_as_null_like_json_stringify() {
-        assert_eq!(js_num(f64::NAN), "null");
-        assert_eq!(js_num(f64::INFINITY), "null");
+    fn a_number_is_written_the_way_javascript_writes_it() {
+        let cases = [(16.0, "16"), (0.0, "0"), (-3.0, "-3"), (0.5, "0.5"), (30.0 / 7.0, "4.285714285714286"), (f64::NAN, "null"), (f64::INFINITY, "null")];
+        for (v, want) in cases {
+            assert_eq!(js_num(v), want, "{v}");
+        }
     }
 
     /// Protects: `indent: None` produces genuinely compact JSON (no
