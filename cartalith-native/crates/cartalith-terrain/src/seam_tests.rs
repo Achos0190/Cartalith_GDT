@@ -238,7 +238,7 @@ fn a_crater_over_the_date_line_is_dried_whole() {
     }).collect();
     let dried = |f: &[f32], cx: f64, wrap| {
         let mut f = f.to_vec();
-        let r = edifice_pits::dry_active_craters(GW, GH, true, wrap, &mut f, 0.42, None, &[cone(cx, 15.0)]);
+        let r = edifice_pits::dry_active_craters(GW, GH, true, wrap, &mut f, 0.42, None, false, &[cone(cx, 15.0)]);
         (f, r.cells)
     };
     let (a, b, old) = (dried(&inland, 50.0, true), dried(&cut(&inland, 48), 2.0, true), dried(&cut(&inland, 48), 2.0, false));
@@ -290,7 +290,7 @@ fn a_crater_is_dried_to_its_own_rim_where_the_ocean_misses_the_poles() {
     assert!(open.iter().any(|&o| o) && (0..GW).all(|x| !open[x] && !open[(GH - 1) * GW + x]), "premise: an ocean that misses the poles");
     let centre = |sea: Option<&[bool]>| {
         let mut g = f.clone();
-        edifice_pits::dry_active_craters(GW, GH, true, true, &mut g, 0.42, sea, &[cone(50.0, 15.0)]);
+        edifice_pits::dry_active_craters(GW, GH, true, true, &mut g, 0.42, sea, false, &[cone(50.0, 15.0)]);
         g[24 * GW + 50]
     };
     let (old, new) = (centre(None), centre(Some(&open)));

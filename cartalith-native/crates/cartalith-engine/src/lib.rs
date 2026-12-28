@@ -742,6 +742,8 @@ pub struct VolcanismParams {
     /// its kind on Earth (`cartalith_terrain::height_limit_m`). It only lowers. Craters, calderas and a scoria cone's width follow the height;
     /// the other radii and every draw stay. **Groups too** (owner, 2026-12-27): volcanoes that overlap are joined and not added up, so together they stay under
     /// the highest of their kind over the land they stand on (`cartalith_terrain::volcano_piles`). Acts with `edifice_model` and `morphometry`; inert without them.
+    /// It also holds [`Self::dry_active_craters`] to the crater (`edifice_pits::dry_active_craters`' `crater_only`): lower cones stand in lakes,
+    /// and that step made a terrace of a foot a lake lapped on.
     ///
     /// **`false` here and in the app** until the owner has seen its pictures (Ruling LC item 13); no `PARAMS` row yet (`REFACTOR_PLAN.md` D-2).
     /// Temporary (Ruling LE).

@@ -250,8 +250,8 @@ pub(crate) fn flood_basalt_row(
 
 /// **S23d, dry active craters** (Ruling CX item 6): raises an active volcano's pooled crater to a dry floor. DERIVES.
 ///
-/// Reads `sea_level` and `volcanoes`; writes `field`, summit zones of active edifices only. After every stage that can pool a
-/// crater again. Its flood knows the sea by the map's edge rows, and with OG-11c's rule by `open_sea` ([`largest_is_open`]).
+/// Reads `sea_level` and `volcanoes`; writes `field`, summit zones of active edifices only (with `volc.height_limit` their craters only).
+/// After every stage that can pool a crater again. Its flood knows the sea by the map's edge rows, and with OG-11c's rule by `open_sea` ([`largest_is_open`]).
 pub(crate) fn dry_active_craters(
     p: &WorldParams,
     sea_level: f64,
@@ -269,7 +269,7 @@ pub(crate) fn dry_active_craters(
     if p.volc.dry_active_craters
         && let Some(v) = volcanoes
     {
-        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, world, world && p.seam_fit, field, sea_level, open_sea.filter(|_| largest_is_open(p)), v);
+        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, world, world && p.seam_fit, field, sea_level, open_sea.filter(|_| largest_is_open(p)), p.volc.height_limit, v);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S23d dry active craters", "field" => field);
 }
@@ -414,6 +414,23 @@ mod tests {
         (f, m, vec![e])
     }
 
+    /// Protects: with the height limit S23d keeps to the crater, and without it to the summit zone, as a world made before the limit has it. A hollow five
+    /// cells from the vent lies between the two (0.30 and 0.40 of 14 cells). MUTATION: `p.volc.height_limit, v` in `dry_active_craters` as `false, v`, or `true, v`.
+    #[test]
+    fn the_height_limit_keeps_the_dry_step_to_the_crater() {
+        let (mut f, _, table) = ground();
+        let hollow = 29 * GW + 1;
+        f[hollow] = 0.45;
+        for limit in [false, true] {
+            let mut p = params((true, true, false));
+            p.volc.height_limit = limit;
+            let mut got = f.clone();
+            dry_active_craters(&p, SEA, Some(&Arc::new(table.clone())), None, &mut got);
+            assert!(got[24 * GW + 1] > f[24 * GW + 1], "limit {limit}: the crater is dried");
+            assert_eq!(got[hollow] > f[hollow], !limit, "limit {limit}: the hollow on the slope");
+        }
+    }
+
     /// Protects: a planet's repairs go over the date line with `seam_fit` and only with it; the open sea follows OG-11c's rule on a planet with
     /// `seam_fit` and on a regional map with `largest_sea_open`; nothing else changes any of them. MUTATIONS: `p.world && p.seam_fit` as `p.world` or
     /// as `p.seam_fit` in any of the four stages; `largest_is_open` as either of its arms, `true` or `false`; `open_sea.filter(..)` left out.
@@ -460,7 +477,7 @@ mod tests {
 
             let (mut got, mut want) = (f.clone(), f.clone());
             dry_active_craters(&p, SEA, Some(&Arc::new(table.clone())), Some(&open), &mut got);
-            edifice_pits::dry_active_craters(GW, GH, world, wrap, &mut want, SEA, largest.then_some(&open), &table);
+            edifice_pits::dry_active_craters(GW, GH, world, wrap, &mut want, SEA, largest.then_some(&open), false, &table);
             assert!(got == want, "{map:?}: the crater");
             seen.insert(("crater", bits(&got)));
         }

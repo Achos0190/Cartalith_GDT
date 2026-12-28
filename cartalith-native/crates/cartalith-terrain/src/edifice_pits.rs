@@ -392,6 +392,12 @@ pub struct DryCraters {
 /// active edifice's summit zone, or raise a cell to or above its pool level
 /// (it stays a closed depression, so no new drainage is opened or closed).
 ///
+/// `crater_only` (`VolcanismParams::height_limit`): the zone is the crater itself (`volcano_attr::crater_t`) and not the whole summit
+/// zone. On a stratocone or a shield that zone reaches 0.4 of the radius, mostly slope, and there a pool is no crater's: a lake that
+/// lapped on the foot of a cone made it a flat terrace 600 m above the lake's bed (seed 24601's archipelago, 2026-12-27). The lower
+/// cones of the height limit stand in such lakes. `false` keeps a world made without the limit to the bit; it moved 45 cells on 3 of
+/// 51 worlds.
+///
 /// `wrap` (LC-32, `WorldParams::seam_fit`; a planet only): the edifices were stamped across the date line, so a crater there is
 /// dried on both sides.
 ///
@@ -407,9 +413,10 @@ pub fn dry_active_craters(
     field: &mut [f32],
     sea_level: f64,
     open_sea: Option<&[bool]>,
+    crater_only: bool,
     edifices: &[crate::PlacedEdifice],
 ) -> DryCraters {
-    use crate::volcano_attr::{activity, summit_zone_t, Activity, VolcanoIndex};
+    use crate::volcano_attr::{activity, crater_t, summit_zone_t, Activity, VolcanoIndex};
     let n = gw * gh;
     assert!(field.len() >= n, "dry_active_craters: short field");
     // VA-6's domes have no crater and a maar's crater is a phreatomagmatic
@@ -485,7 +492,7 @@ pub fn dry_active_craters(
     let mut dried = vec![false; edifices.len()];
     for &k in &active {
         let e = &edifices[k];
-        let Some(zt) = summit_zone_t(e) else { continue };
+        let Some(zt) = (if crater_only { crater_t(e) } else { summit_zone_t(e) }) else { continue };
         let rr = e.r * zt;
         let (y0, y1) = ((e.cy - rr).floor().max(0.0) as usize, ((e.cy + rr).ceil().max(0.0) as usize).min(gh - 1));
         for y in y0..=y1 {
