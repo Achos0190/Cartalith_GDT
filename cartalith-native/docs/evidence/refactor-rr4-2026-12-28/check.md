@@ -56,3 +56,32 @@ To mend: an app world in the record with a crater over a region's edge, or the t
 - **Neither, so nothing lost, but nobody holds them:** ore counted just under the sea; outline of a small label (1.0 to 1.1); `CIV_MIGRATE_BETA` 1.5 to 1.6; a migrant's way round the planet; the plate count's upper bound (40 to 39);
   old volcano kinds that wrap on a region. The unit tests beside the code were not run for these.
 - The wide run had three tests red without any mutant: one reads the frozen HTML, which the scratch tree lacks, one counts the `old_*` programs' includes, and one reads the shell's words there (not looked into; it is green in `par` on the worktree). They are left out of the table.
+
+## Re-check (2026-12-29)
+
+Checked: the mend `f9494931c` and the merge `e85a1e2d3`, only what changed. **PASS.** Both lost protections are back.
+The mutants ran in the builder's scratch tree, equal to the merged tree file by file but for the `old_*` programs; every one is taken back.
+
+| My own edits, repeated | Red by |
+|---|---|
+| `volc.kind_dome` / `kind_maar` swapped; `tect.orogen_relief` / `high_ceiling`; `urban_wall_hug` / `urban_riverbank`; `relief_model` reaches `geology_processes` | `a_save_without_a_switch_reloads_as_it_was_made`, alone in its program (47 tests) |
+| A crater goes round a region | `seam_fit::nothing_on_a_region_reaches_round_it`; the record of the app's worlds stays green |
+| Ore just under the sea counts for a smelter (`trade.rs`, not the edit the builder rebuilt) | `trade::tests::smelting_counts_a_cell_exactly_at_sea_level`, a unit test that was there before |
+| A small label's outline, 1.0 to 1.1 | `labels::tests::the_halo_stroke_never_goes_below_one_pixel` |
+| `CIV_MIGRATE_BETA` 1.6; a migrant's way round the planet one cell too long | `gravity_migration_matches_the_record_in_every_case`, both |
+| The plate count's upper bound, 39 | `the_plate_count_matches_the_record_at_both_ends` |
+| `wrap` in `old_volcano_kinds` on a region | **Nothing**, not in 2,866 tests of `cartalith-engine` and `cartalith-godot` either. The old test did not see it. It only feeds `calderas_below_the_sea`, which lists cells a collapse lowered under the sea, so on a region it takes two calderas at opposite edges to show. No loss |
+
+Six more, where the old region test also passed through `seam_fit`. A caldera or a supervolcano round a region: red by the new region test (the old one missed the caldera).
+The late drain: red by the record. The pit fill: red by the record (the old one missed it). The dry craters and the open sea: red by `stages::late::tests::the_repairs_follow_their_switches`
+only. **RR-5 must keep that test's region maps** (`sorting.tsv` has it in class (a), stays).
+
+- **The save table.** All 28 rows name the field of their key. `set` must give the app's settings with that one field written, compared as whole
+  structs (`PartialEq` is derived, so every field counts), for both values, and `get` must read it back.
+- **The region test.** It needs no switch: at RR-5 only the lines that set `seam_fit` and `geology_model` go, and the control (a planet) stays. It is not empty
+  today: its 12 regions hold 135,538 crater, 60,204 volcano and 28,835 caldera cells and a supervolcano each; 81 craters and 12 volcanoes lie over an edge, 9 supervolcanoes touch the west or the east one.
+  It does not assert that. With every crater taken off a region it stays green, and the record goes red instead. Wanted, not needed: assert hits above 0 on the region too.
+- **The merge.** 7,857 tests by file and name, the sum of both parents' changes, none missing and none extra. Against git's own merge only the settled
+  conflicts, the two records, this folder's README and gates list and four lines of `seam_fit.rs` (one `let` written shorter) differ. No product line differs from `5fa049aca`: beside
+  `tests/`, only test modules and one comment in `rr_gates.py`. So the window gates were left out.
+- **Gates on the merged tree:** deny, info, export, lod, switch, bench, world, save, base, android, has, coast, surface (against `5fa049aca`, no list): all OK.
