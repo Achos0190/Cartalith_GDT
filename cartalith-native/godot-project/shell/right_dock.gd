@@ -8581,7 +8581,7 @@ func _build_ramp_bar(parent: Control, stops: Array, mode: String) -> void:
 	if stops.is_empty():
 		return
 	var bar: Control = preload("res://shell/ramp_bar.gd").new()
-	bar.setup(bridge, _on_ramp_bar_edited, _ramp_metres, _look_begin)
+	bar.setup(bridge, _on_ramp_bar_edited, bridge.ramp_metres, _look_begin)
 	parent.add_child(bar)
 	bar.set_stops(stops, mode, _stops_selected)
 	_stops_bar = bar
@@ -8668,7 +8668,7 @@ func _stops_row(parent: Control, idx: int, stops: Array) -> void:
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(l)
 	_stops_row_lbl[idx] = l
-	row.add_child(DccTheme.mono_label("%d m" % int(round(_ramp_metres(float(pair[0])))), "text_dim", fs))
+	row.add_child(DccTheme.mono_label("%d m" % int(round(bridge.ramp_metres(float(pair[0])))), "text_dim", fs))
 	var sel := Button.new()
 	sel.text = "selected" if idx == _stops_selected else "select"
 	sel.disabled = idx == _stops_selected
@@ -8722,7 +8722,7 @@ func _build_selected_stop(body: Control, idx: int, stops: Array) -> void:
 	_stops_head_lbl = DccTheme.mono_label("#%s" % col.to_html(false).to_upper(), "text", DccTheme.FS_SMALL)
 	head.add_child(_stops_head_lbl)
 	head.add_child(DccTheme.spacer())
-	head.add_child(DccTheme.mono_label("%d m" % int(round(_ramp_metres(float(pair[0])))), "accent",
+	head.add_child(DccTheme.mono_label("%d m" % int(round(bridge.ramp_metres(float(pair[0])))), "accent",
 		DccTheme.role_px("fs_readout") if DccTheme.is_tablet() else DccTheme.FS_SMALL))
 	sec.add_child(head)
 
@@ -8745,11 +8745,11 @@ func _build_selected_stop(body: Control, idx: int, stops: Array) -> void:
 	pos_slider.custom_minimum_size.y = 14
 	pos_slider.focus_mode = Control.FOCUS_NONE
 	pos_row.add_child(pos_slider)
-	var pos_readout := DccTheme.mono_label("%d m" % int(round(_ramp_metres(float(pair[0])))), "text", DccTheme.FS_SMALL)
+	var pos_readout := DccTheme.mono_label("%d m" % int(round(bridge.ramp_metres(float(pair[0])))), "text", DccTheme.FS_SMALL)
 	pos_readout.custom_minimum_size.x = 56
 	pos_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	pos_row.add_child(pos_readout)
-	pos_slider.value_changed.connect(func(v: float): pos_readout.text = "%d m" % int(round(_ramp_metres(v))))
+	pos_slider.value_changed.connect(func(v: float): pos_readout.text = "%d m" % int(round(bridge.ramp_metres(v))))
 	pos_slider.drag_started.connect(_look_begin)
 	pos_slider.drag_ended.connect(func(_c: bool): _on_stop_position_committed(idx, pos_slider.value))
 	sec.add_child(pos_row)
@@ -8758,17 +8758,6 @@ func _build_selected_stop(body: Control, idx: int, stops: Array) -> void:
 	del.disabled = stops.size() <= 1
 	if stops.size() <= 1:
 		del.tooltip_text = "A ramp needs at least two stops."
-
-## Metres above sea level a relative ramp position stands for on THIS world --
-## the same formula `render_workspace.gd::_ramp_metres` uses, duplicated for
-## the same "no shared home for a two-line helper" reason `_build_ramp_bar`
-## gives. `0` before parameters are read, which reads as `0 m` honestly
-## rather than a metre figure derived from a peak nobody has measured yet.
-func _ramp_metres(at: float) -> float:
-	if not bridge.params_available():
-		return 0.0
-	var peak = bridge.param_get("peak_m")
-	return at * (float(peak) if peak != null else 0.0)
 
 ## Re-finds a stop by the position it should now have, after any edit that
 ## can change `get_color_ramp()`'s own sort order (a moved stop crossing a

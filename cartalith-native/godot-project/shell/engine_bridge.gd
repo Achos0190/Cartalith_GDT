@@ -873,6 +873,15 @@ func param_get(key: String):
 	_params_cache = values
 	return values.get(key)
 
+## Metres above sea level a relative ramp position `at` (0 to 1) stands for on THIS world: `at` times `peak_m`.
+## `0` before the parameter table is read, which reads as `0 m` honestly rather than as a figure from a peak nobody has
+## measured yet. The metre labels of both ramp editors (the right dock's and the render workspace's) come from here.
+func ramp_metres(at: float) -> float:
+	if not params_available():
+		return 0.0
+	var peak = param_get("peak_m")
+	return at * (float(peak) if peak != null else 0.0)
+
 ## The value of `key` a **New World** would generate with now (Ruling EV, 2026-11-13):
 ## `WorldGen.get_new_world_params()`, which is `get_params()` with the generation rules an
 ## opened older save turned off put back to the app's (`restore_new_world_rules`, read-only
