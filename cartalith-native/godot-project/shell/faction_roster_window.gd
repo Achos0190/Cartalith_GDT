@@ -3272,7 +3272,7 @@ func _refresh_currency_example() -> void:
 ## `OUTSTANDING_WORK.md`'s "Tariffs have no control": the rate THIS faction,
 ## as importer, levies on goods arriving from every other faction --
 ## `cartalith_civ::trade::Tariff` is directional and stored on the
-## *importer's* row (`civ_roster_bridge.rs::FactionEntry::tariffs`), so the
+## *importer's* row (`faction_roster.rs::FactionEntry::tariffs`), so the
 ## importer's own inspector pane is the natural home: one row per possible
 ## exporter, in the Currency block's own label-column shape, right below it
 ## -- both are a faction's own economic policy over the trade match.

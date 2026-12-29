@@ -5,7 +5,7 @@
 //! economy."*
 //!
 //! So this module is conversion and nothing else. It holds no state (the
-//! rates live on the roster, `cartalith-godot`'s `civ_roster_bridge.rs`),
+//! rates live on the roster, [`crate::faction_roster`]),
 //! derives no rate, and nothing in the simulation reads it: the trade match
 //! ([`crate::trade::trade_flows`]) prices every good in Ruling AB's world
 //! scarcity index and is untouched by any rate. A rate changes what a

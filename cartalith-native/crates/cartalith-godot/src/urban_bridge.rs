@@ -1484,8 +1484,8 @@ impl WorldGen {
     /// source from the one `urban_adapter.rs`'s own module doc calls
     /// absent: that note is about `cartalith_civ::NamedSettlement`, the pure
     /// engine type, which indeed carries no such field
-    /// (`civ_roster_bridge.rs`'s own module doc says why it never will) —
-    /// `place_extras` is `cartalith-godot`'s
+    /// (`cartalith_civ::faction_roster`'s own module doc says why it never will) —
+    /// `place_extras` is `CivData`'s
     /// own sidecar for exactly the data that type has no room for, and it is
     /// real the moment a player sets one. Until then it is genuinely `""`,
     /// the reference's own `'none'` default, which the shell should dash

@@ -3295,7 +3295,7 @@ pub fn civ_place_resource_context(
 // 2026-09-03.** `_umInferWalls` is [`crate::military::um_infer_walls`] -- in
 // this crate, a hundred lines of Rust away, golden-verified -- and
 // `p.specialisation` is a real per-settlement field in `cartalith-godot`'s
-// `civ_roster_bridge::PlaceExtrasTable`, written by the ED-03 place editor and
+// `faction_roster::PlaceExtrasTable`, written by the ED-03 place editor and
 // persisted across a save. `civ_military_bridge::defences` composes both into
 // its `FactionPlace` rows today, which is exactly what the reference's own
 // aggregate pass does (`if(_umInferWalls(p)) b.fortifiedCount++`).
@@ -3426,7 +3426,7 @@ pub const CIV_TERRAIN_MIX_KEYS: [&str; 5] = ["river", "coast", "arid", "forest",
 /// `trade_volume`/`economic_importance` have no producer in this port;
 /// `specialisation` and `fortified` **do** -- `cartalith-godot`'s
 /// `civ_military_bridge::defences` fills both off
-/// `civ_roster_bridge::PlaceExtrasTable` plus
+/// `faction_roster::PlaceExtrasTable` plus
 /// [`crate::military::um_infer_walls`]. See this section's own header comment.
 /// The zero/`None`/`false` defaults reproduce the reference's behaviour for a
 /// place that lacks the fields, which is what `from_settlement` builds -- a

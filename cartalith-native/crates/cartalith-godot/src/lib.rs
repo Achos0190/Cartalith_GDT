@@ -3409,12 +3409,8 @@ fn religion_shares(
         .collect()
 }
 
-/// `TIMELINE_SCOPE.md` §7 success criterion 2: `civ_add_year`/`civ_goto_year`/
-/// `civ_remove_year` must reproduce the reference's own snapshot semantics.
-/// Runs under plain `cargo test -p cartalith-godot` with no Godot runtime
-/// involved -- `CivData` itself has no `godot` type anywhere in it, matching
-/// `journey_bridge.rs`'s own precedent for testing Godot-adjacent state
-/// without a live engine.
+/// The custom religions through `civ_merge`, and `religion_shares`. The tests of the timeline years and of the belief layer on
+/// `CivData` alone are `cartalith_civ::pipeline`'s. Runs under plain `cargo test -p cartalith-godot` with no Godot runtime.
 #[cfg(test)]
 mod civ_timeline_tests {
     use super::CivData;

@@ -185,9 +185,9 @@ fn removing_the_active_year_moves_the_cursor_to_the_earliest_left() {
     }
 }
 
-// ---- RELIGION_DIFFUSION_SCOPE.md milestone 1, boundary half ----
+// ---- RELIGION_DIFFUSION_SCOPE.md milestone 1, the half on `CivData` ----
 //
-// The engine half is tested in `cartalith_civ::belief`. What can only be
+// The model is tested in `cartalith_civ::belief`. What is
 // tested here is the wiring: that the roster's two per-faction strings
 // reach the model, that the layer is recognised as stale when the
 // settlement list changes under it, and that "no layer" and "the model

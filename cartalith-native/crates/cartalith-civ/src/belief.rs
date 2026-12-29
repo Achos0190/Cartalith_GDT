@@ -518,7 +518,7 @@ pub fn compat_value(religion_key: &str, culture_key: &str) -> f64 {
 //
 // 1. **An all-`none` roster has no religion in it at all.** Until
 //    2026-09-23 that was every freshly generated world:
-//    `civ_roster_bridge::FactionEntry::default_for` set `religion: "none"`
+//    `faction_roster::FactionEntry::default_for` set `religion: "none"`
 //    for every faction. **Since 2026-09-23 it does not** — `default_for`
 //    calls `crate::roster::civ_default_religion` for every faction but
 //    Unclaimed (index 0), so a fresh world seeds real faith (pinned by
@@ -1581,7 +1581,7 @@ pub fn belief_step_in(
 ///
 /// # What a fresh roster seeds (corrected 2026-10-12, FH-R2 R2-0)
 ///
-/// This used to say that `civ_roster_bridge::FactionEntry::default_for` sets
+/// This used to say that `faction_roster::FactionEntry::default_for` sets
 /// `religion: "none"` for **every** faction, so a freshly generated world
 /// seeds 100 % unaffiliated and the layer does nothing until a faction is
 /// given a religion by hand. **That stopped being true on 2026-09-23**:
@@ -2385,7 +2385,7 @@ mod diffusion_tests {
         }
         assert!(
             !belief_any_faith(&states),
-            "civ_roster_bridge::FactionEntry::default_for sets religion \"none\" for every \
+            "faction_roster::FactionEntry::default_for sets religion \"none\" for every \
              faction, generation included. If this now passes, either the roster default \
              changed (say where, and why) or somebody fabricated a per-faction religion -- \
              which CIV_RELIGION_DOMAIN's own doc refuses"

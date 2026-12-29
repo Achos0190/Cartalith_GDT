@@ -1,16 +1,16 @@
 //! The mutable civ **roster** state — `PARITY_AUDIT.md` §5 items 2, 3, 7, 9
 //! and 10, and `GUI_GAP_REGISTER.md` CV-07/MS-13/ED-03.
 //!
-//! Deliberately **free of any `godot` dependency**, the same isolation
-//! `civ_tools_bridge.rs` and `sculpt_bridge.rs` argue for: `lib.rs` owns
-//! the thin `Variant` conversion and the `#[func]` surface, this module
-//! owns the state and the pure helpers, with its own `#[cfg(test)]` suite
-//! exercised by `cargo test -p cartalith-godot`.
+//! `cartalith-godot`'s `lib.rs` owns the conversion for the shell and the
+//! `#[func]` surface (it calls this module `faction_roster`, its name
+//! until T2-c); this module owns the state and the pure helpers, with its
+//! own `#[cfg(test)]` suite.
 //!
-//! ## Why the roster lives here and not in `cartalith-civ`
+//! ## Why the roster is a value the caller holds
 //!
-//! Because `cartalith-civ` is stateless (`ARCHITECTURE.md`), exactly as
-//! `next_tid` and `CivTools::territory_base` already are. The reference
+//! This crate keeps no state of its own between calls: the roster is a field
+//! of [`crate::pipeline::CivData`], as `next_tid` is, and the engine
+//! functions take what they read of it as plain slices. The reference
 //! keeps six parallel arrays — `CIV_FACTIONS`, `civFactionNames`,
 //! `civFactionCulture`, `civFactionReligion`, `civFactionGovernment`,
 //! `civFactionAgTech` — all mutated in place by `_civAddFaction` /
@@ -70,14 +70,14 @@ pub struct FactionEntry {
     pub culture: String,
     /// `civFactionReligion[i]`. The reference always seeds `"none"`; this
     /// port instead assigns a real default via
-    /// [`cartalith_civ::roster::civ_default_religion`] for every index but
+    /// [`crate::roster::civ_default_religion`] for every index but
     /// `0` ("Unclaimed" stays `"none"`), authorised 2026-09-23 — see
     /// [`FactionEntry::default_for`].
     pub religion: String,
     /// `civFactionGovernment[i]`. The reference seeds index 0 `"none"` and
     /// every other index `"monarchy"` (line 14805); this port instead
     /// spreads a real default across [`CIV_GOVERNMENTS`] via
-    /// [`cartalith_civ::roster::civ_default_government`] for every index but
+    /// [`crate::roster::civ_default_government`] for every index but
     /// `0`, authorised 2026-09-23 — see [`FactionEntry::default_for`].
     pub government: String,
     /// `civFactionAgTech[i]`, default `"traditionalAgrarian"`.
@@ -90,9 +90,9 @@ pub struct FactionEntry {
     /// "whatever the palette rule gives it" — `GUI_GAP_REGISTER.md`
     /// **CV-21**, and v3's CIVIL-owns-the-colour half.
     ///
-    /// **Why this is a second field rather than a write into [`color`]
+    /// **Why this is a second field rather than a write into `color`
     /// above.** `color` is the *reference's* table, and this port does not
-    /// render in it: `lib.rs`'s `FACTION_RGB` (Okabe-Ito, colourblind-safe)
+    /// render in it: `pipeline`'s `FACTION_RGB` (Okabe-Ito, colourblind-safe)
     /// is what territory and the political-control field actually draw,
     /// a divergence that predates this module and is disclosed at both
     /// ends. Overwriting `color` would silently make the reference table
@@ -117,7 +117,7 @@ pub struct FactionEntry {
     /// [`FactionCurrency`] for what an unset member means.
     pub currency: FactionCurrency,
     /// FH-R2 R2-6: this faction's religious policy, a
-    /// [`cartalith_civ::religious_policy::CIV_RELIGIOUS_POLICIES`] key.
+    /// [`crate::religious_policy::CIV_RELIGIOUS_POLICIES`] key.
     /// `"plural"` (the neutral default, `FH_R2_PLAN.md` Q7's default) for
     /// every row a fresh world or a pre-R2-6 archive makes. Kept as the
     /// stored string, like `religion`: a key this build does not know (a
@@ -199,8 +199,8 @@ impl FactionEntry {
     /// **Wired 2026-09-23** (owner: "Should this go live? — Yes, wire it in
     /// now"), replacing the reference's own uniform `religion: "none"` /
     /// `government: "monarchy"` seed for index >= 1 with
-    /// [`cartalith_civ::roster::civ_default_religion`] and
-    /// [`cartalith_civ::roster::civ_default_government`] — both pure,
+    /// [`crate::roster::civ_default_religion`] and
+    /// [`crate::roster::civ_default_government`] — both pure,
     /// RNG-free functions of `culture`/`i` that were built and golden-tested
     /// against `belief::compat` before this call was added (see their own
     /// doc comments in `cartalith_civ::roster` for the culture-fit and
@@ -251,7 +251,7 @@ impl FactionRoster {
     }
 
     /// [`Self::seeded`], with every real faction (index 1 and up) starting at the agricultural-technology level
-    /// `base_ag_tech` -- an index into [`cartalith_civ::roster::AG_TECH_LEVELS`], the `civ.base_ag_tech` parameter
+    /// `base_ag_tech` -- an index into [`crate::roster::AG_TECH_LEVELS`], the `civ.base_ag_tech` parameter
     /// (owner request 2026-11-13: a world-wide base tech level in New World). Index 0 ("Unclaimed") is not a faction and
     /// keeps the reference default, like its religion and government.
     ///
@@ -278,7 +278,7 @@ impl FactionRoster {
 
     /// Every faction's ag-tech and government keys, indexed by faction id (so
     /// index 0 is the "Unclaimed" row and the index IS the id) -- the roster half of a
-    /// year's [`cartalith_civ::timeline::YearRecord`] (`MILITARY_MANPOWER_SCOPE.md`
+    /// year's [`crate::timeline::YearRecord`] (`MILITARY_MANPOWER_SCOPE.md`
     /// §5.7). Keys are copied verbatim, never validated or defaulted here.
     pub fn institutions_record(&self) -> Vec<crate::timeline::YearFactionInstitutions> {
         self.0
@@ -394,7 +394,7 @@ impl FactionRoster {
     /// Returns `false`, changing nothing, for faction `0` (Unclaimed has no
     /// government to issue a currency; flows into it read in index units),
     /// an unknown faction, an unknown key, and a rate that is not a number
-    /// or fails [`cartalith_civ::currency::valid_rate`] (zero, negative,
+    /// or fails [`crate::currency::valid_rate`] (zero, negative,
     /// `NaN`, infinite) -- refused, never stored and never replaced by `1`.
     /// A symbol longer than [`CURRENCY_SYMBOL_MAX`] characters is refused
     /// too: it is drawn beside every amount.
@@ -702,7 +702,7 @@ impl PlaceExtrasTable {
         self.0.get(&tid).cloned().unwrap_or_default()
     }
 
-    /// The place-editor half of a year's [`cartalith_civ::timeline::YearRecord`]: the
+    /// The place-editor half of a year's [`crate::timeline::YearRecord`]: the
     /// military-relevant overrides ([`PlaceExtras`]' `walls`, `age`, `traits`,
     /// `specialisation`) of every settlement in `tids` that has any non-default one.
     /// A settlement with none is left out, and within the recorded map that absence means

@@ -19,8 +19,8 @@
 //! shell shows that text rather than inventing its own reason. Before any
 //! `generate()` there is no civilisation layer and every call refuses.
 //!
-//! The logic sits in the pure `CivData` methods below so `cargo test` can
-//! reach it; a `#[func]` cannot run without a live engine (`lib.rs`'s
+//! The logic sits in the pure `CivData` methods of `cartalith_civ::pipeline` so
+//! `cargo test` can reach it; a `#[func]` cannot run without a live engine (`lib.rs`'s
 //! `civ_merge_tests` states why).
 
 use godot::prelude::*;

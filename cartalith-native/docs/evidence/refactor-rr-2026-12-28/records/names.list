@@ -35,6 +35,30 @@ test export_raster::tests::a_degenerate_estimate_is_zero_rather_than_a_plausible
 test export_raster::tests::the_peak_budgets_bracket_what_was_measured => export_raster_core::tests::the_peak_budgets_bracket_what_was_measured
 test export_raster::tests::the_ladder_is_the_five_ruled_widths => export_raster_core::tests::the_ladder_is_the_five_ruled_widths
 test bake_bridge::tests::human_bytes_reads_like_a_status_line => export_raster_core::tests::human_bytes_reads_like_a_status_line
+# T2-c (refactor-r2-t2c-2026-12-29): the tests of the roster, of `CivData` and of the rules over a regenerate went to cartalith-civ with what they test.
+test civ_roster_bridge::tests::* => faction_roster::tests::*
+test civ_timeline_tests::add_year_on_an_empty_timeline_seeds_it_with_the_live_state_and_jumps_to_it => pipeline::tests::add_year_on_an_empty_timeline_seeds_it_with_the_live_state_and_jumps_to_it
+test civ_timeline_tests::add_year_never_loses_the_currently_active_years_live_edits => pipeline::tests::add_year_never_loses_the_currently_active_years_live_edits
+test civ_timeline_tests::add_year_carries_forward_from_the_nearest_earlier_recorded_year => pipeline::tests::add_year_carries_forward_from_the_nearest_earlier_recorded_year
+test civ_timeline_tests::recording_a_year_keeps_its_institutions_and_later_edits_do_not_rewrite_them => pipeline::tests::recording_a_year_keeps_its_institutions_and_later_edits_do_not_rewrite_them
+test civ_timeline_tests::add_year_on_an_already_recorded_year_does_not_duplicate_or_move_the_cursor => pipeline::tests::add_year_on_an_already_recorded_year_does_not_duplicate_or_move_the_cursor
+test civ_timeline_tests::goto_year_never_mutates_settlements_or_ways_only_territory => pipeline::tests::goto_year_never_mutates_settlements_or_ways_only_territory
+test civ_timeline_tests::removing_the_active_year_moves_the_cursor_to_the_earliest_left => pipeline::tests::removing_the_active_year_moves_the_cursor_to_the_earliest_left
+test civ_timeline_tests::belief_is_absent_until_it_is_run_and_never_defaults => pipeline::tests::belief_is_absent_until_it_is_run_and_never_defaults
+test civ_timeline_tests::the_shipped_roster_now_seeds_real_faith_from_its_wired_default => pipeline::tests::the_shipped_roster_now_seeds_real_faith_from_its_wired_default
+test civ_timeline_tests::an_all_none_roster_still_reports_no_faith_rather_than_an_empty_result => pipeline::tests::an_all_none_roster_still_reports_no_faith_rather_than_an_empty_result
+test civ_timeline_tests::a_hand_set_faction_religion_reaches_the_model_and_spreads_down_a_road => pipeline::tests::a_hand_set_faction_religion_reaches_the_model_and_spreads_down_a_road
+test civ_timeline_tests::a_custom_religion_behaves_exactly_as_its_base_religion => pipeline::tests::a_custom_religion_behaves_exactly_as_its_base_religion
+test civ_timeline_tests::a_dangling_custom_religion_behaves_as_none_and_does_not_panic => pipeline::tests::a_dangling_custom_religion_behaves_as_none_and_does_not_panic
+test civ_timeline_tests::the_ruler_of_a_settlement_reports_a_custom_religions_own_name => pipeline::tests::the_ruler_of_a_settlement_reports_a_custom_religions_own_name
+test civ_timeline_tests::changing_a_factions_religion_after_a_run_re_seeds_the_layer => pipeline::tests::changing_a_factions_religion_after_a_run_re_seeds_the_layer
+test civ_timeline_tests::editing_the_settlement_list_invalidates_a_finished_run => pipeline::tests::editing_the_settlement_list_invalidates_a_finished_run
+test civ_timeline_tests::a_second_run_continues_rather_than_restarting => pipeline::tests::a_second_run_continues_rather_than_restarting
+test civ_religion_bridge::display_tests::only_a_resolving_custom_key_has_a_custom_name => pipeline::tests::display_tests::only_a_resolving_custom_key_has_a_custom_name
+test civ_religion_bridge::axes_tests::an_edit_with_axes_is_all_or_nothing => pipeline::tests::axes_tests::an_edit_with_axes_is_all_or_nothing
+test civ_religion_bridge::regime_tests::the_regime_maps_only_a_belief_reading_override => pipeline::tests::regime_tests::the_regime_maps_only_a_belief_reading_override
+test civ_religion_bridge::regime_tests::a_policy_maps_its_faction_and_plural_maps_nothing => pipeline::tests::regime_tests::a_policy_maps_its_faction_and_plural_maps_nothing
+testprogram cartalith_godot => cartalith_civ 76
 # RR-4 (refactor-rr4-2026-12-28): tests of one shape are one test over a list of cases, which prints the case it is at. Every old test's inputs
 # and values stand in the test it points to.
 test golden_parity_affordance::affordance_fields_case_0_region => golden_parity_affordance::affordance_fields_match_the_record_on_both_worlds

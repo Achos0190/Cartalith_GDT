@@ -254,7 +254,7 @@ pub type JourneyEnd = (u64, bool, u64);
 pub struct GivenNames {
     /// The seat's id, the name.
     pub provinces: Vec<(u64, String)>,
-    /// The landmass' shape ([`shape`]), the name.
+    /// The landmass' shape (`shape`), the name.
     pub continents: Vec<([usize; 5], String)>,
 }
 
@@ -268,7 +268,7 @@ pub struct GivenNames {
 pub struct AwayRegions {
     /// The province's id, its seat's settlement id.
     pub provinces: Vec<(i32, u64)>,
-    /// The landmass' id, its shape ([`shape`]).
+    /// The landmass' id, its shape (`shape`).
     pub continents: Vec<(i32, [usize; 5])>,
 }
 

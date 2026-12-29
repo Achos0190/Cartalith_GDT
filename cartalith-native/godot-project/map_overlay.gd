@@ -16,7 +16,7 @@ extends Control
 
 ## Okabe-Ito colourblind-safe qualitative palette (Okabe & Ito, 2008) --
 ## 6 mutually distinct hues, matching `CIV_FACTION_COUNT` in
-## `cartalith-godot` exactly (faction ids are 1-based, index with `- 1`).
+## `cartalith-civ` exactly (faction ids are 1-based, index with `- 1`).
 ## Chosen deliberately independent of the UI's own light-parchment theme:
 ## this is data-driven map content (which faction owns this settlement),
 ## not UI chrome -- the same reasoning the terrain renderer's own biome
@@ -24,7 +24,7 @@ extends Control
 ## entries).
 ##
 ## **This is the fallback now, not the authority** (2026-09-01). It matched
-## `lib.rs`'s `FACTION_RGB` byte for byte, and the engine stopped indexing
+## `cartalith_civ::pipeline`'s `FACTION_RGB` byte for byte, and the engine stopped indexing
 ## that table directly: `CivData::faction_rgb` consults the roster's own
 ## `color_override` first (`GUI_GAP_REGISTER.md` CV-21) and falls through to
 ## `faction_rgb_default`, whose rule past the sixth faction is
@@ -7541,7 +7541,7 @@ func _settlement_draw_order() -> Array:
 # from `get_settlements()`, which emits {x, y, name, population, kind,
 # faction, capital, coastal, tid} -- plus the three belief columns when
 # a belief layer exists -- and no `traits` field: a settlement's
-# traits live in `civ_roster_bridge::PlaceExtrasTable`, a side table
+# traits live in `faction_roster::PlaceExtrasTable`, a side table
 # keyed by `tid`, and reach the shell through `civ_settlement_details()`.
 # `ViewportHost` joins the two and pushes the result here.
 #

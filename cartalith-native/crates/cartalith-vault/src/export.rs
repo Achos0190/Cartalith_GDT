@@ -147,7 +147,7 @@ pub const FIELDS: &[ExportField] = &[
     ExportField { key: "elevation", group: "Geography", label: "Elevation", kinds: S },
     // **A separate key from `elevation` above, and the unit is the whole
     // reason.** A settlement's `elevation` is the normalised `0..1` field
-    // value `cartalith_godot`'s `SettlementExplanation` carries
+    // value `cartalith_civ`'s `SettlementExplanation` carries
     // (`elevation: ws.field[i]`, the raw height raster), formatted `{:.3}`;
     // a landmark's
     // `Landmark::elevation` is documented as **metres above sea level**.

@@ -1,5 +1,5 @@
 //! FX-08a: **a same-seed regenerate that keeps the user's own data** (`REFACTOR_PLAN.md` §4.5; owner Ruling LC items 3,
-//! 10 and 12). The rules are `regen_keep.rs`; this file takes the live editors out of `WorldGen`, runs the ordinary
+//! 10 and 12). The rules are `regen_keep.rs` and `cartalith_civ::regen_keep`; this file takes the live editors out of `WorldGen`, runs the ordinary
 //! generate, and puts them into the new world.
 //!
 //! ## The order, and where sculpting enters
