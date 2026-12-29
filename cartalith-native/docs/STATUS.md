@@ -50,7 +50,7 @@
   BLUETOOTH_CONNECT, 737 entries (v.26.12.24-001's 735 plus `religion_wash.gd`'s two), manifest names equal; the only `ERROR` line is 4.8's harmless `shutdown_adb_on_exit`, and the
   export ended by itself. **Not done:** nothing installed or run on any device; no File > Save click in the exported app, no tablet or phone form of it, the Religions layer's
   picture not looked at; no installer (the v.26.12.09-001 installer is still the one in the folder). Builds are made only when the owner asks.
-- **Tests.** Latest recorded full runs, both 0 failed: T3-a's check, on its branch with RR-4 merged in, 7,439 passed (`71f6bd0ea`; the renderer's 61 tests that ran in two programs run in one since); T2-c's branch, which did not hold T3-a, 7,504 passed (`918ae7576`). The joined tree `9cee3fd61` has no recorded full run. Older totals are in `cartalith-native/docs/evidence/`.
+- **Tests.** Latest full run, on the joined tree `9cee3fd61` (T3-a and T2-c in it, 2026-12-29): 7,443 passed, 0 failed, 259 ignored in 64 programs, 1 doctest passed. That is T3-a's 7,439 and T2-c's four new tests. Older totals are in `cartalith-native/docs/evidence/`.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
   yet (held: no HTML work).
