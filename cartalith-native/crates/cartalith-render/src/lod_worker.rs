@@ -2100,7 +2100,7 @@ impl LodWorker {
     /// needed — never by a cache hit. A probe reading this before and after
     /// a call is the "rebuilt, not just happened to match" signal that
     /// `_glaciallodkey_probe.gd` needs and no `#[func]` otherwise exposes;
-    /// exposed through [`crate::WorldGen::lod_worker_stats`] the same way
+    /// exposed through `WorldGen::lod_worker_stats` the same way
     /// `built`/`dropped` already are, rather than inventing a second
     /// counter.
     pub fn generation(&self) -> u64 {
