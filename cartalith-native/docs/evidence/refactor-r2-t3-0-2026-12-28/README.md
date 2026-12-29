@@ -62,3 +62,42 @@ plate frame stands around it (2,106 x 1,369 for 2,048 x 1,311). Its banded and i
 
 T2-a (`r2-t2a` lane, `C:/cw/pile`) edits `layering.rs`, `lib.rs`, `render.rs` and `std_maths_ban.rs` too: take both sides, then measure the pins of `lib.rs` and `render.rs` again
 (`LAYERING_PRINT=1`). A change that another branch makes in `export_raster.rs` or `river_stroke.rs` may belong in the `_core` file now.
+
+## Independent check
+
+2026-12-29, not by the builder, on `41b326ca2` in the same worktree and target. **PASS**: no output byte or behaviour change found. Findings are about what the proof does not see and about prose.
+
+**Run and results**
+- `move_check`, three commits: green, output equal to `move-N.out.txt`. By a line comparison of my own, every non-blank line of the parent is in a destination file but for the ten widenings, the `use` lines and the one region marker; no comment or attribute is cut from its item at a block edge. No `macro_use`, no `moved` line. In `a966d6710` comment words changed in five files only, each naming the new file or turning a link to a `WorldGen` item into plain code.
+- **Godot-free, compiled:** a scratch crate without `godot` (`#[path]` to the worktree's files) builds `river_stroke_core` and `export_raster_core` with `render`, `river_realism`, `river_field`, `export_stream`; with `export_options`, `river_delta`, `valley_shade` and `lod_bridge` without its tests it runs the two files' tests: 80 passed, 1 ignored. So the core files still use: `render`, `export_stream` (T3-a), `river_realism`, `river_field::PaintSource` (T3-b); their tests also `export_options`, `river_delta` and `lod_bridge::appearance_fingerprint` (T3-c).
+- Tests: 7,863 `#[test]` functions on the parent and on the tip, 260 ignored on both; 81 moved, same names and attributes, none lost. `cartalith-godot`, `-engine`, `-terrain`, `-hydrology`, `-jsmath`: 3,707 passed, 0 failed, 221 ignored.
+- GT-lod: the 288 old digests equal by name, the 36 new ones are the last and first columns of `world40k` (31, 127, 511 and 0 at x4, x16, x64). All three `ctx.world` of `TileFields::new` set to `false`: 36 of 324 differ, all at the seam, none of the old 288.
+- GT-coast OK (90 lines), GT-deny OK. Parse check of the seven touched scripts and `shell/app.gd`: no error.
+- Live exports again, the step built by me against the builder's parent library (it names no `_core` file): 76 files, all equal.
+- GT-frame, the **other 21 cells**, against `C:/cw/rr_ref/gui2` (reference verified first: 533 files, 0 wrong): all PASS, 208 frames and saves, 4,757 check lines; `factionhub phone` has two frames ROUNDING (11 px by 1 of 255).
+
+**Mutants of my own** (`cargo test -p cartalith-godot --lib --test render_it`, each file put back; the tree is clean)
+
+| Mutant | Result |
+|---|---|
+| `human_bytes` counts in 1,000 | red |
+| `with_export_rivers` strokes no fans | red |
+| `export_river_inputs` decides the fans under the default look | red |
+| `encode_picture_png` labels everything sRGB | red |
+| `write_tiles` records the next seed | alive in `cargo test`; **GT-export red** (both digests of the two tiled worlds) |
+| `view_mesh` mirrors the texture x offset | alive |
+| `lod_bridge`: a stroked tile drops the fans | red |
+| `export_session`: a band drops the fans | red |
+| `river_label_visible_share` reads twice the zoom | alive (a `#[func]`) |
+| `export_raster.rs`, `WorldGen`'s `fans_under` hands the network | alive; live exports all equal |
+| the same hands `None` | live exports all equal (76 files) |
+| control: the same impl's `paint_under` hands `None` | live exports differ |
+
+**Findings**
+1. **The live exports never read delta fans.** `ExportRiverSource for WorldGen::fans_under` can drop every fan and `live.sh`, the suite and GT-export (its own source) stay green. The code did not change here; a step that touches that impl (T3-d) has no proof for it.
+2. `STATUS.md`'s T3-0 entry says "every engine gate equals the records": GT-coast, the card and planet arms of GT-bench and GT-time had not been run (this README says so). Coast and deny are run now.
+3. "19 `#[func]`s" of `river_stroke.rs` (the table above, `REFACTOR_PLAN.md` §4.1 and §4.3): it has 17, on the parent too.
+4. `export_raster.rs`, the doc of `refuse_unaffordable`, still links `crate::bake_bridge::human_bytes`, which `a966d6710` made a private `use`: a broken doc link (line 121).
+5. `EXPORT_SCOPE.md` still names `export_raster::with_export_rivers` and `export_raster.rs::estimate_jpeg_file_bytes` (lines 383 and 747); both stand in `export_raster_core.rs`.
+
+**Not run:** the full workspace suite, the surface gate, GT-lod and GT-export on the unchanged tip (the tip differs from `a966d6710` in documents only), GT-bench, GT-time, Android, the builder's 19 screen cells, a device.
