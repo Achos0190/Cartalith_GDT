@@ -3783,8 +3783,8 @@ const TIMELINE_MAX_YEARS: usize = 2000;
 /// `civ_edit_settlement` refuses a year beyond it rather than clamping one into a plausible neighbour.
 const FOUNDED_YEAR_LIMIT: u64 = 1_000_000;
 
-/// Plain Rust methods over [`CivData`], below the `#[func]`/`Variant`
-/// boundary.
+/// Plain Rust methods over [`CivData`], below the app crate's
+/// boundary to the shell: none names a type of the shell's.
 ///
 /// This block used to carry a blanket `#[allow(dead_code)]` justified by
 /// `TIMELINE_SCOPE.md` milestone 4's "Do NOT start milestone 5" -- "every
@@ -3893,8 +3893,7 @@ impl CivData {
     ///
     /// Split out of the `#[func]` wrapper so it can be tested at all —
     /// `civ_merge_tests` states the reason at length (a `#[func]` cannot run
-    /// under `cargo test`, and every `VarDictionary` call panics without a
-    /// live engine).
+    /// under `cargo test`: what it answers with needs a live engine).
     ///
     /// Re-seeds whenever [`Self::belief_current`] says the layer does not
     /// match the settlement list *or* the roster's religion column — which
