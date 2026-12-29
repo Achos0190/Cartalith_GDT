@@ -92,3 +92,46 @@ Two frames of `factionhub` phone differ by 1 level of 255 in 11 pixels, which th
 
 No device, no Rust suite and no Rust change (one debug library, for the probes). The full Android form was seen only as the phone and tablet layouts on this
 computer. The Asset library's export question was not reached in the shell (an empty library opens no picker); `equal_probe.gd` and `call_sites.py` cover it.
+
+## Independent check
+
+Second reader, on `1e4ca8e13` against `1a72dfa8b`, with its own scripts (in scratch, not kept). Debug library, one Windows computer.
+**Verdict: PASS. No behaviour change found.**
+
+| Check | Result |
+|---|---|
+| The ten families, old bodies against the new, token by token; then every other changed line of the 27 changed `.gd` files of the project | equal, static or not included; what is left over is only the call rewrites (`self`, `_host` or `bridge, app` passed on) |
+| Names by string, subclasses of `Workspace` and `EngineBridge`, name clashes | no live reference to a removed name; no clash or override |
+| Every `.gd` of the project loaded headless, parent and step | 1,198 each, 0 fail to compile |
+| Headless start of the shell as desktop, tablet and phone, parent and step | no script error; the same one engine error on both |
+| Own windowed probe of the merged families, parent and step, three forms (six popup openings, the export question with Cancel and Overwrite, 29 gated actions, ramp metres, LOD labels, menu and shortcut labels, field heights, expanders, dialog margins and mouse filters) | 91, 91 and 90 lines a side, 0 differ (the Data manager's "last run" clock left out) |
+| `_panemin_probe` desktop, parent and step | `fail=0 skipped=9` both; only the build stamp differs |
+
+**The overwrite question**, which the builder did not reach, was reached in the running shell on all three forms: the Asset library
+(a scratch library with the reference pack) and the Data manager's GIS, tiles, heightmap and raster pickers. The file is unchanged while
+the question stands, Cancel leaves it, Overwrite goes on (heightmap, raster and the library write it; GIS and tiles only take the
+destination, as before). The same on the parent.
+
+**Mutants** of the shared bodies, 11; all seen, all run in a scratch copy.
+
+| Mutant | Seen by |
+|---|---|
+| `ignore_mouse` does not recurse; `padded` swaps top and bottom; `popup_full` top 0, and no phone early return; `overwrite_guard` never asks; `field_h` tablet 26; `engine_busy` lets the call through; `ramp_metres` drops the peak; `pyramid_tiles` one level short; `_gather_menu_buttons` skips internal children | the own probe above |
+| `category_expander` inner inset 10 | survives the own probe; `_civilcensus_probe` desktop, 3 `FAIL` lines |
+
+**Screen gate**, 11 cells on `1e4ca8e13` against `gui2`: `civilcensus` desktop and phone, `llmpanel` and `fgui2_walk` on the three forms,
+`exportdialog` desktop pass. Two are red, neither from this step:
+
+- `regenflow` desktop: 10 saves lack RR-5's 34 settings and differ in nothing else. The parent was run the same way: **parent against
+  step, all 12 frames are equal to the pixel, unmasked, and the 10 saves are equal.** So the pixels outside the masks are between `gui2`
+  and the tree as it stood before the step; which elements draw them was not traced. Only the desktop form was compared this way.
+- `factionhub` phone: `factionhub_phone_military.png`, 7 pixels by 1 of 255 in one row (y 1886), which the gate fails. **The frame
+  flickers**: the step's tree gave `gui2`'s picture in 2 of 4 runs and the other in 2; the parent gave `gui2`'s in 3 of 3. The builder's
+  run gave `gui2`'s too.
+
+**Small, not mended.** 21 lines of `logs/gate_cells.txt` are labelled `of 1a72dfa8b`, the parent, so the builder's gate is not by itself
+a record of the final commit. `_ms1swap_probe.gd` reads `LlmAssistantWindow._pad`, which the window did not have at the parent either.
+`DccApp._engine_busy_for_history` and `DccToolBar._busy` could call `Workspace.engine_busy` to the same effect in the cases that can
+happen, but their bodies are not equal, so leaving them is right under "only true duplicates".
+
+**Not checked:** a device, the Rust suite, the single-commit reverts, the other 29 gate cells, `mutants.py` and `equal_probe.gd` as run.
