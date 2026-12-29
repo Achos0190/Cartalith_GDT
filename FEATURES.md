@@ -387,7 +387,7 @@ Opened in the worktree at `origin/main` `0ccfd3a7`, 2026-11-23. Paths are relati
 - **CARTO.** `workspaces/cartography_workspace.gd` tools block, categories and `LIVE_LAYERS`;
   `workspaces/render_workspace.gd` `STYLES`, `STYLE_PRESETS`, `STYLE_VARIANTS`; `colour_paint_tool.gd`; `pin_palette.gd`
   (custom pins); `adjust_panel.gd`; `look_history.gd`; `menus.gd` `_build_marker_style_menu`;
-  `crates/cartalith-godot/src/export_options.rs` `FORMAT_NAMES`; `export_raster.rs` `BAKE_WIDTHS`;
+  `crates/cartalith-render/src/export_options.rs` `FORMAT_NAMES`; `export_raster_core.rs` `BAKE_WIDTHS`;
   `data_manager_window.gd` `ROUTES` (kind `live` only); `view3d_gate.gd` `TIER_NAMES`.
 - **Records and Vault.** `crates/cartalith-godot/src/vault_bridge.rs` (the `vault_*` functions) and their shell callers
   (`vault_rename`, `vault_suggest`, `vault_toggle_task`, `vault_read_image` in `vault_window.gd`; `vault_file_backlinks`,
@@ -401,5 +401,6 @@ Opened in the worktree at `origin/main` `0ccfd3a7`, 2026-11-23. Paths are relati
   `menus.gd` `_build_map_surface_rows`, `dcc_shell.gd` `_ensure_command_index`, `engine_bridge.gd` `gpu_api`. `docs/STATUS.md` entries "CPU by default on every device", "Form
   determinism", "Windows installer", "Ruling GX and Ruling GW" and the Pad 3 timing entry (the cross-device digests were
   read there, not re-run).
+- **Where `render.rs` is.** Every `render.rs` named above is `crates/cartalith-render/src/render.rs` since the refactor.
 - **Method and its limit.** The platform tags come from the menu mirroring and the gates listed above. This pass ran no
   device or windowed probe.

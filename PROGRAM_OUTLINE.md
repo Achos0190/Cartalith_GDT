@@ -20,6 +20,10 @@
 >
 > **Generation refreshed for the sediment cover (2026-12-23, docs pass 10).** Section 3's steps 3, 5, 6 and 8 and section 3.2's order were read again at `602401a29` (the third go-live, `claude/codebase-refactor`, not on `main`): the platform cover (S4l), the caldera floors under the sea (S13 and S24), the column that reads the cover (S14), the rebound that lifts the beds (S19a) and the rock a town reads. The stage ids are those of `tests/stage_graph.txt`, which holds 47 order rules for the reference order and 72 for the causal one. Which of these switches is on is `STATUS.md`'s answer.
 >
+> **Code moves of the refactor (2026-12-29).** Sections 2.1, 3.2, 4.3 and 4.6 and the module table name the crates and
+> files as they are after the moves up to `9cee3fd61` (R2 steps up to T3-a and T2-c): where a thing lives was checked,
+> not what it does. The other claims keep the date of their own read.
+>
 > **Gap read applied (2026-12-20).** A Fable read found the first draft too thin to serve as the refactor's functional
 > baseline (`CODEBASE_REFACTOR_PROPOSAL.md` §3.2 items 1-6). Sections 2.4, 2.5, 3 (stage list, 3.1 output contract, 3.2
 > civilisation pipeline, 3.3 editing subsystems), 4.6 (the two save paths) and 4.8 (workflows) were added or rewritten, each
@@ -63,8 +67,9 @@ The Cargo workspace is `cartalith-native/crates/`; the Godot project is `cartali
 | `cartalith-erosion` | erosion passes, karst, rock-aware construction, river-carve width, tile re-erosion |
 | `cartalith-hydrology` | flow routing, the river network, Strahler order, river polylines |
 | `cartalith-climate` | temperature, wind and ocean currents, the weather grid, Köppen, tides, geoid, windthrow |
-| `cartalith-engine` | `generate_terrain_inner`, the stage driver, plus whole-world ops (erosion, rock paint, export, LOD sources) |
-| `cartalith-civ` | factions, territory, city-states, ways and routes, the journey planner, landmarks, lakes, the timeline |
+| `cartalith-engine` | `generate_terrain_inner`, the stage driver, plus whole-world ops (erosion, rock paint, export, LOD sources) and the app's parameter table (`params`) |
+| `cartalith-civ` | factions, territory, city-states, ways and routes, the journey planner, landmarks, lakes, the timeline; the layer's data (`pipeline::CivData`), the faction roster, the keep rules of a rebuild and the water classification |
+| `cartalith-render` | the picture without Godot: the renderer and its looks, the icon packs, the export writers and options, the print sheet |
 | `cartalith-urban` | the town layout generator, standalone: "no gdext, no civ types" (its `Cargo.toml` description) |
 | `cartalith-spatial` | generic tiling, dirty-tracking and geometry pieces (its `lib.rs` header), including colour paint |
 | `cartalith-io` | the `.zip` save format (read and write), legacy reading, the atlas tile store, GeoJSON import, slippy tiles |
@@ -75,7 +80,7 @@ The Cargo workspace is `cartalith-native/crates/`; the Godot project is `cartali
 | `cartalith-llm` | the assistant's protocol half: no Godot types and no network use; the wire is Godot's `HTTPClient` in `shell/llm_wire.gd` (its `lib.rs` header) |
 | `cartalith-trace` | opt-in JSON-lines tracing (`cartalith_trace::{NUM_KEYS, is_name}`) |
 | `cartalith-llm-loopback` | test-only: drives `cartalith-llm`'s gate, request builders and decoders over a real loopback TCP socket against an in-test mock server; "ships no code", nothing depends on it (its `Cargo.toml` description; its `src/lib.rs` is empty). It exists so `cartalith-llm` itself can stay socket-free (`cartalith-llm/tests/llm_it/no_network.rs`) |
-| `cartalith-godot` | the `gdext` boundary: the `WorldGen` class (`lib.rs`, its `#[func]` surface, spread over many `impl WorldGen` blocks in the bridge files; section 2.4) and Godot-free modules for render, LOD, export and the bridges |
+| `cartalith-godot` | the `gdext` boundary: the `WorldGen` class (`lib.rs`, its `#[func]` surface, spread over many `impl WorldGen` blocks in the bridge files; section 2.4), the civilisation pass, and Godot-free modules for LOD, rivers, the export session and the bridges |
 
 The shell reaches the engine through **`engine_bridge.gd::EngineBridge`**. Its header says the generate call runs on a
 worker thread and that a second direct caller would race it. (Whether every workspace reads only through `EngineBridge`
@@ -247,7 +252,7 @@ The stages, in the order an app world runs them (steps 8 and 9 are `tail_causal`
      Volcanoes are stamped after step 6, on the dissected field (checked at `generate_terrain_inner` for CB-9). **After the
      refactor:** high belt basins wet end to end (Ruling LA (aq)); fine belt detail on tiles (BR-6, Ruling LA (s)).
      CB-7's tests are the unit tests in `geology/beds/tests.rs`, `belt/dissect/tests.rs` and `belt/structure/tests.rs` and
-     the `mrb_belts.rs` harness in `cartalith-godot/tests`; each says its mutants. Off (Classic, the parity defaults, an older save), none of it runs.
+     the `mrb_belts.rs` harness in `cartalith-render/tests/render_it`; each says its mutants. Off (Classic, the parity defaults, an older save), none of it runs.
    - **Arc islands.** `cartalith_terrain::belt::arc_islands(&b.raw0, &field, &b.arc, b.sea, ...)`, computed in
      `generate_terrain_inner` when belts are drawn in km (empty off the front tier); the sea-level solve
      (`world_sea_level_without`) then leaves those islands out of its pool.
@@ -361,10 +366,10 @@ builds the editors (`SculptEditor`, `IconEditor`, `CivTools`, `PaintEditor`, `La
 (`pipeline_stage_graph`), clears the undo stacks and the Vault's links and timelines, and records "Generate world" in the
 ledger as a floor entry.
 
-**Order inside `compute_civilisation`** (read from its `gen_watch::mark` sequence and calls; the function is private in
-`cartalith-godot/src/lib.rs`):
-1. Water bodies (`sea_live_bridge::water_bodies_at`, which classifies with `build_water_bodies` and balances with
-   `lake_balance` when `p.lake_balance`), `build_biome_raster`, `build_lithology` (**with `civ.rock_column` (C-8) the rock is the world's own column, `cartalith_civ::civ_lithology(ws, sea, peak_m, rock_column)`, the same rock as the Lithology panel; `cartalith-godot`'s `CivData::rock_column` keeps the switch's value with the layer, so a kept civilisation is read by the rock it was placed on, never by the live switch**), `build_soil_fertility`,
+**Order inside `compute_civilisation`** (read from its progress marks and calls; the function is private in
+`cartalith-godot/src/lib.rs` and hands the pass, `compute_civilisation_with`, `gen_watch::mark` as its progress hook):
+1. Water bodies (`cartalith_civ::water::water_bodies_at`, which classifies with `build_water_bodies` and balances with
+   `lake_balance` when `p.lake_balance`), `build_biome_raster`, `build_lithology` (**with `civ.rock_column` (C-8) the rock is the world's own column, `cartalith_civ::civ_lithology(ws, sea, peak_m, rock_column)`, the same rock as the Lithology panel; `cartalith_civ::pipeline::CivData::rock_column` keeps the switch's value with the layer, so a kept civilisation is read by the rock it was placed on, never by the live switch**), `build_soil_fertility`,
    `build_water_access`, the wetland mask, `build_carrying_capacity`.
 2. `build_resource_potentials`; then corridors, landmass quality, coast reach and the flood field.
 3. The river network and the river terms for siting (`build_river_reach`, `build_river_front`, `build_river_on`,
@@ -411,6 +416,7 @@ header line only; behaviour is **UNVERIFIED**):
 | `poi` | user-placed points of interest (CL-11, Ruling EW item 4) |
 | `wildlife` | the wildlife layer: trophic guilds, ecoregions, richness, assignment |
 | `sea_lanes` | sea lanes that call at ports and share trunks (F16, F39, Rulings GR and GS) |
+| `pipeline`, `faction_roster`, `regen_keep`, `water`, `journey` | moved in by the refactor: the layer as the app holds it, the faction roster and place-editor rows, what a rebuild keeps, the water classification, the journey planner |
 | `naming`, `name_style` | name shaping for things the reference does not name; name styles from CSV (Ruling FZ) |
 | `labels` | region-name labels, the Label tool's engine half |
 | `travel_library` | the Travel Library data model (`TRAVEL_LIBRARY_SPEC.md`) |
@@ -515,7 +521,7 @@ All symbols below were opened at `8b2fc431`; behavioural details beyond what is 
 
 ### 4.3 CARTO — the map, deep zoom and the 3D view
 
-- **Colour picture.** `cartalith_godot::render::cell_color` (and `cell_color_river`) colours a cell from
+- **Colour picture.** `cartalith_render::render::cell_color` (and `cell_color_river`) colours a cell from
   `material_weights` (a thin wrapper over `material_weights_spread`), `land_color` and `sea_color_core` (both
   crate-private), ported from the reference's material-synthesis renderer; `WorldGen::build_color_texture` builds the
   texture. Guarded by `golden_parity_render.rs::cell_color_matches_js_surface_and_sea`.
@@ -655,7 +661,7 @@ open from `menus.gd::ID_PREF_ASSISTANT`. Consent, gate order, retry and profiles
 - **GIS.** `cartalith_io::geojson_import::parse_geojson` and `geojson_bridge.rs`; slippy tiles in
   `cartalith_engine::slippy_export` and `cartalith_io::slippy`.
 - **Asset packs** (`ASSET_PACK_TOOLS_PROPOSAL.md`). `cartalith_assets::placement::place_map_icons_ruled` places map
-  icons; `cartalith_assets::lineart::clean_ink` is one of the authoring tools; `pack.rs` in `cartalith-godot` loads
+  icons; `cartalith_assets::lineart::clean_ink` is one of the authoring tools; `pack.rs` in `cartalith-render` loads
   packs. Other modules not opened.
 
 ### 4.7 Devices and forms
