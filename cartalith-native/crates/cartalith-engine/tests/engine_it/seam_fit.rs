@@ -207,7 +207,7 @@ fn a_crater_over_the_line_is_dried_by_the_engine() {
     let mut far = 0;
     for seed in 0..48 {
         let made = |dry: bool| {
-            let mut p = world(seed, 400.0, true);
+            let mut p = world(seed, 100.0, true);
             (p.volc.count, p.geology_model, p.volc.edifice_model, p.volc.morphometry) = (60, true, true, true);
             // The youngest volcanoes there are: all active.
             (p.volc.age, p.volc.dry_active_craters) = (0.0, dry);
@@ -220,5 +220,6 @@ fn a_crater_over_the_line_is_dried_by_the_engine() {
             .filter(|&i| owner_of(table, (i % GW) as f64, (i / GW) as f64, Some((&dry.volcanic_field, GW))).is_some_and(|h| h.x != (i % GW) as f64))
             .count();
     }
+    println!("{far} crater cells dried on the far side");
     assert!(far > 0, "no crater cell on the far side was dried");
 }

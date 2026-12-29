@@ -180,7 +180,7 @@ impl EdificeFrame {
     /// them (`crate::volcano_age`, C-5, CO-1), the gully share the stamp on the
     /// ground carries, so x16 and x64 show the volcano x1 shows. `rows` is the
     /// world's volcano table. For a world generated with
-    /// `VolcanismParams::age_weathering` only: on any other the ground is
+    /// a volcano stamped by its years only: on any other the ground is
     /// age-blind and so must the furrows be.
     ///
     /// An edifice takes the row whose centre is nearest its own, within
@@ -392,7 +392,7 @@ pub struct DryCraters {
 /// active edifice's summit zone, or raise a cell to or above its pool level
 /// (it stays a closed depression, so no new drainage is opened or closed).
 ///
-/// `crater_only` (`VolcanismParams::height_limit`): the zone is the crater itself (`volcano_attr::crater_t`) and not the whole summit
+/// `crater_only` (C-11): the zone is the crater itself (`volcano_attr::crater_t`) and not the whole summit
 /// zone. On a stratocone or a shield that zone reaches 0.4 of the radius, mostly slope, and there a pool is no crater's: a lake that
 /// lapped on the foot of a cone made it a flat terrace 600 m above the lake's bed (seed 24601's archipelago, 2026-12-27). The lower
 /// cones of the height limit stand in such lakes. `false` keeps a world made without the limit to the bit; it moved 45 cells on 3 of

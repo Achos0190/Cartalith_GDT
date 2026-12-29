@@ -13096,7 +13096,7 @@ impl WorldGen {
     pub(crate) fn appearance_rebased(&self, look: Option<&str>, preset: Option<&TerrainAppearance>) -> TerrainAppearance {
         let mut npr = self.npr.clone();
         npr.peak_m = self.params.peak_m;
-        npr.lava_course = self.params.volc.lava_course;
+        npr.lava_course = true; // every world's, since RR-5
         npr.sea_floor = self.sea_floor_settled();
         // Three layers, cheapest authority first: the quality tier, then a
         // loaded preset if there is one (CA-08), then the user's own edits

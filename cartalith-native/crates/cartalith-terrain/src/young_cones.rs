@@ -1,5 +1,5 @@
 //! **The young cones, laid down after the ice** (`REFACTOR_PLAN.md` C-7; owner Ruling LC items 11 and 35: CO-2), behind
-//! `VolcanismParams::young_after_ice`: takes the volcanoes under [`FRESH_YEARS`] off the ground they were planned on, and lays them on
+//! the switch it had until RR-5: takes the volcanoes under [`FRESH_YEARS`] off the ground they were planned on, and lays them on
 //! the ground the rivers and the ice have left.
 //!
 //! # Why

@@ -39,7 +39,7 @@ const RULES: usize = 87;
 /// The R1.5 steps (`REFACTOR_PLAN.md` §3.4) still to land, which an allowance may name as the one that ends it. A step takes its
 /// own id out in the commit that lands it, and every allowance that names it. C-1 landed as `e804693d2`, C-2 with the
 /// causal tail, C-8 on 2026-12-23 (both its switches on), C-4 with the commit that switched `relief_reads_rock` on (2026-12-26),
-/// C-7 with the one that switched `volc.young_after_ice` on. None is left, so an allowance may only say `stays`.
+/// C-7 with the one that switched it on. None is left, so an allowance may only say `stays`.
 const OPEN_STEPS: [&str; 0] = [];
 
 /// The modules of `src/stages/` that hold stages.
@@ -427,7 +427,8 @@ impl Walk<'_> {
             }
             // A write into a temporary is a write dropped (`&mut st.field.clone()`).
             assert!(!arg.starts_with("&mut ") || !arg.contains('('), "{func}: `{arg}` writes into a temporary");
-            for p in products(arg) {
+            // A literal is no product (S8 is told whether its heights are limited).
+            for p in products(arg).into_iter().filter(|p| p != "true" && p != "false") {
                 let rewritten = arg.starts_with("&mut ") || ty.contains("&mut ");
                 if rewritten && replaced.is_some_and(|r| r.contains(&p.as_str())) {
                     s.replaces.insert(p);
@@ -838,8 +839,7 @@ fn expected_rows(g: &Graph, rows: &[String]) -> Vec<String> {
 }
 
 /// The rows S6b prints: it runs these four stages on a copy of the land first, for the sea level and the land curve the world
-/// keeps (`stages::relief::frame_as_drawn`; with `volc.height_limit` or `sea_floor_earth`, so in every world of the app). The
-/// graph has them once, in their own place.
+/// keeps (`stages::relief::frame_as_drawn`). The graph has them once, in their own place.
 const REHEARSED: [&str; 4] = ["S8 volcanism", "S9 craters", "S10 ceiling", "S11 sea level"];
 
 /// Protects the link between the graph and the running program: every recorded world printed the graph's rows in
@@ -901,7 +901,9 @@ fn a_live_world_follows_the_graph() {
     pass.passes.hillslope = true;
     for (p, want) in [(golden, 59), (bare, 51), (pass, 59)] {
         let (_, lines) = cartalith_terrain::stage_trace::capture(|| generate_terrain(&p));
-        let names: Vec<String> = lines.iter().filter_map(|l| l.split('|').nth(2)).map(str::to_string).collect();
+        let mut names: Vec<String> = lines.iter().filter_map(|l| l.split('|').nth(2)).map(str::to_string).collect();
+        let first = names.iter().position(|r| r == REHEARSED[0]).expect("S8");
+        assert_eq!(names.drain(first..first + REHEARSED.len()).collect::<Vec<_>>(), REHEARSED, "S6b's rows");
         assert_eq!(names, expected_rows(&scan(), &names));
         assert_eq!(names.len(), want, "how many rows this shape of world prints");
     }

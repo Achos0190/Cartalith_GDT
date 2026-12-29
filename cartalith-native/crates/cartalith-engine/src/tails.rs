@@ -14,7 +14,7 @@ use crate::WorldParams;
 /// move the land, the climate closed on the finished land. `stage_graph.txt` gives the reason of every place, line by line.
 ///
 /// Reads `s`; takes `orogen_belt` and `land_at_remap` because S22 and S24 are their last readers; rewrites `st`. The volcanoes younger than the ice are lifted off first and laid down after the last erosion pass
-/// (K7, K8), with `volc.young_after_ice`. One order for every world: nothing here runs at another place because the rock
+/// (K7, K8). One order for every world: nothing here runs at another place because the rock
 /// processes, the ice or the carve is off, and both refreshes always run. What is still older than it could be, by design:
 /// the trace, the water sites and the coastal pass read the climate of the land before the ice (`climate_on_eroded`), because a second weather run
 /// just for them is not worth its time (`CAUSAL_ORDER_DESIGN.md` §4.5).

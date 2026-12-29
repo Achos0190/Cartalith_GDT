@@ -855,17 +855,14 @@ fn app_params_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> Wo
     p.gh = gh;
     p.tect.seed = seed;
     p.map_width_km = km;
-    // R1.5's fixes stay OFF here: every GF bar was measured with the older volcanoes (and craters, whose switch is gone). (Until RR-5 also on the
-    // HTML's order of the surface processes; that order is gone, so the older tables cannot be measured again.)
-    p.volc.age_weathering = false;
-    // And SW-2's: the sediments and the lifted beds (C-10, C-8).
+    // The GF bars were measured with older volcanoes, craters and order of the surface processes. RR-5 took their switches away,
+    // so the older tables cannot be measured again: a run here reads today's.
+    // SW-2's stay off: the sediments and the lifted beds (C-10, C-8).
     (p.geology_cover, p.rebound_lifts_beds) = (false, false);
     // And C-4 (on in the app since 2026-12-26): the replay does not wear the country by its rock.
     p.relief_reads_rock = false;
-    // And C-7 (on in the app since 2026-12-27): off as the others are.
-    p.volc.young_after_ice = false;
-    // And C-11, the lava's course and C-13 (on in the app since 2026-12-27): the replay knows no height limit and no settled sea floor.
-    (p.volc.height_limit, p.volc.lava_course, p.sea_floor_earth) = (false, false, false);
+    // And C-13 (on in the app since 2026-12-27): no settled sea floor.
+    p.sea_floor_earth = false;
     // The orogen relief term (Ruling CU item 1) and the height remap (`hypsometry_earth`, Ruling IH) stay OFF: the bars in
     // `GEOLOGY_FIRST_SCOPE.md` were measured on smooth belts and linear land heights. `GF0_TODAY=1` keeps both as the app has them
     // (GF-9, Ruling EA item 5).

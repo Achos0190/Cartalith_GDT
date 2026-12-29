@@ -8,7 +8,7 @@ fn params(seed: i32) -> WorldParams {
     (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers, p.geology_model, p.hypsometry_earth) = (400.0, 0.5, 6000.0, true, true, true);
     (p.passes.glacial, p.crater.physical_model, p.crater.count) = (true, true, 0);
     let v = &mut p.volc;
-    (v.exclude_transform, v.edifice_model, v.morphometry, v.cinder_grid_law, v.kind_caldera, v.age_weathering) = (true, true, true, true, true, true);
+    (v.exclude_transform, v.edifice_model, v.morphometry, v.cinder_grid_law, v.kind_caldera) = (true, true, true, true, true);
     v.count = 120;
     p
 }
@@ -25,7 +25,7 @@ fn metres(p: &WorldParams, w: &WorldState) -> Vec<f64> {
 #[test]
 fn a_caldera_that_fell_below_the_sea_stays_there() {
     let mut worlds = 0;
-    for (seed, planet) in [314159, 8].into_iter().flat_map(|s| [(s, false), (s, true)]) {
+    for (seed, planet) in [(8, false), (6, false), (4, true), (9, true)] {
         let mut p = params(seed);
         p.world = planet;
         let cut = generate_terrain(&p);

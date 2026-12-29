@@ -139,7 +139,7 @@ pub(crate) struct GenState {
 }
 
 /// The land before the world's top squeezes it and what the stages up to S13 do to it from there, kept for [`relief::ground_under_young`] with
-/// `volc.young_after_ice` only: each holds a whole field (K9's product).
+/// each holds a whole field (K9's product).
 pub(crate) struct RawLand {
     /// The height field as S9 left it, its summits still over the top.
     pub(crate) field: Vec<f32>,
@@ -180,8 +180,8 @@ pub(crate) struct HandDown {
     /// S4l's cover, as S14 took it. Its depths are in it where a causal belt set them (S4k); elsewhere they are empty, and S14 sets them on its own copy,
     /// on the ground as it stands there.
     pub(crate) cover: Option<cartalith_terrain::geology::cover::Cover>,
-    /// S6b's land curve, as S12 took it: `None` where S6b did not run, `Some(LandFit::As(None))` where S12 has nothing to level.
-    pub(crate) held_curve: Option<LandFit>,
+    /// S6b's land curve, as S12 took it: `LandFit::As(None)` where S12 has nothing to level.
+    pub(crate) held_curve: LandFit,
     /// The curve S12 laid the land on, as K10 took it; `None` where it moved no cell.
     pub(crate) land_curve: Option<LandCurve>,
     /// S13's caldera floors under the sea ([`Settled::caldera_floors`]).
@@ -229,7 +229,7 @@ pub(crate) struct Settled<'a> {
     pub(crate) super_site: Option<&'a cartalith_terrain::volcano_kinds::SuperSite>,
     /// S13's caldera floors under the sea, each with its height before; empty where none fell so far.
     pub(crate) caldera_floors: &'a [(usize, f32)],
-    /// K10's: the ground under the volcanoes younger than the ice; `None` without `volc.young_after_ice`, and without such a volcano.
+    /// K10's: the ground under the volcanoes younger than the ice; `None` without such a volcano.
     pub(crate) young_ground: Option<&'a YoungGround>,
     /// S4g's crust.
     pub(crate) base_raw: &'a [f32],
@@ -313,7 +313,7 @@ mod tests {
             let curve = relief::frame_as_drawn(&p, volc_count, &s.stress, &s.plate_id, &s.plates, weight.as_deref(), s.belt_rock.is_some(), &mut sea, &mut s.field);
             assert_eq!(format!("{:?}", kept.held_curve), format!("{curve:?}"), "{name}: the held curve");
             // S12 lays the land on the held curve itself.
-            assert_eq!(format!("{:?}", Some(LandFit::As(kept.land_curve))), format!("{curve:?}"), "{name}: the land's curve");
+            assert_eq!(format!("{:?}", LandFit::As(kept.land_curve)), format!("{curve:?}"), "{name}: the land's curve");
             let floors = own.iter().find(|v| v.0 == "caldera_floors").expect("named above");
             assert_eq!(format!("{:?}", kept.caldera_floors), floors.1, "{name}: the caldera floors");
 

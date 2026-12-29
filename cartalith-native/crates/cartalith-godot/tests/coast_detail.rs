@@ -108,7 +108,7 @@ fn a_window_coast_is_rough_at_every_scale() {
 #[ignore = "a measurement (coast detail in a planet window), not a check; run with --ignored"]
 fn measure_coast_detail() {
     // `region200` is GT-coast's lava world: a bench is built only on a fine grid, and no flow of the
-    // other three moves one by `volc.lava_course`.
+    // other three moves one by the flows' course.
     let worlds: [(&str, f64, usize, usize, bool); 4] = [
         ("region800", 800.0, 2048, 1311, false),
         ("region3200", 3200.0, 2048, 1311, false),

@@ -1307,14 +1307,10 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.tect.belt_causal = false; // CB-9 (2026-12-21)
     neutral.tect.belt_sheets = false; // CB-9 (2026-12-21)
     neutral.tect.belt_rock = false; // CB-9 (2026-12-21)
-    neutral.volc.age_weathering = false; // R1.5 C-5, Ruling LC item 35 (SW-1)
     neutral.geology_cover = false; // R1.5 C-10, Ruling LC items 43, 53 and 54 (SW-2, 2026-12-23)
     neutral.rebound_lifts_beds = false; // R1.5 C-8 (SW-2)
     neutral.civ.rock_column = false; // R1.5 C-8, Ruling LC item 7 (SW-2)
     neutral.relief_reads_rock = false; // R1.5 C-4, Ruling LC items 7, 57 and 58 (2026-12-26)
-    neutral.volc.young_after_ice = false; // R1.5 C-7, Ruling LC items 11, 35 and 60 (2026-12-27)
-    neutral.volc.height_limit = false; // R1.5 C-11, Ruling LC items 61, 67 and 71 (2026-12-27)
-    neutral.volc.lava_course = false; // the lava course, Ruling LC item 69 (2026-12-27)
     neutral.civ.crater_keep_out = false; // R1.5 C-12, Ruling LC items 62 and 68 (2026-12-27)
     neutral.sea_floor_earth = false; // R1.5 C-13, Ruling LC item 67 (2026-12-27)
     neutral.passes.glacial_ela = false; // Ruling IQ item 1 (2026-12-01)
@@ -1750,7 +1746,7 @@ fn every_fix_switch_is_on_whatever_a_save_says() {
 #[test]
 fn an_old_save_regenerates_with_the_fixes() {
     // Named here, not read from `R15_FIXES`: the test must notice a key that falls out of that list.
-    const FIXES: [&str; 10] = ["volc.age_weathering", "gen.geology_cover", "gen.rebound_lifts_beds", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
+    const FIXES: [&str; 6] = ["gen.geology_cover", "gen.rebound_lifts_beds", "civ.rock_column", "gen.relief_reads_rock", "civ.crater_keep_out", "gen.sea_floor_earth"];
     let settled = |p: &cartalith_engine::WorldParams| small_world(p.clone(), true);
     // The lava's course shapes land only where a flow ends in a bench at the sea, on cells under 1.2 km: seed 4 of ten tried.
     let lava_coast = |p: &cartalith_engine::WorldParams| {

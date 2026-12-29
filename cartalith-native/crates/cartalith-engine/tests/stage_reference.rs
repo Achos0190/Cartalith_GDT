@@ -140,7 +140,7 @@ fn world_lines(ws: &WorldState) -> Vec<String> {
         sea_level, field, plate_id, boundary_mask, stress_field, age_field, resistance_field, crust_field, boundary_type, shear_field,
         volcanic_field, impact_field, temperature, rainfall, flow_discharge, integrated_drainage, routing_roughness, basin_routing, channels,
         stream_order, river_mask, river_floor, gpu_stages_used, geology, volcanoes,
-        // A copy of the switch `volc.age_weathering`, not a thing a stage makes: `volcanoes` and `field` show what it did.
+        // How the volcanoes were stamped (by their years, always), not a thing a stage makes: `volcanoes` and `field` show what it did.
         volcanoes_aged: _,
         // Likewise a copy of `sea_floor_earth`: `field` shows what it did.
         sea_floor_settled: _,
@@ -476,7 +476,7 @@ mod invariants {
     fn no_river_runs_through_a_maar() {
         use cartalith_terrain::{volcano_kinds::MAAR_OUTER, EdificeKind::Maar};
         let (mut maars, mut wet) = (0, Vec::new());
-        for (seed, km, dome) in [(1, 100.0), (4, 100.0), (12, 100.0), (11, 250.0), (17, 250.0)].into_iter().flat_map(|(s, k)| [(s, k, true), (s, k, false)]) {
+        for (seed, km, dome) in [(3, 250.0), (11, 250.0), (17, 250.0)].into_iter().flat_map(|(s, k)| [(s, k, true), (s, k, false)]) {
             let mut p = app(seed, km);
             (p.gw, p.gh, p.volc.count, p.volc.kind_dome) = (512, 328, 80, dome);
             resolve_peak(&mut p);

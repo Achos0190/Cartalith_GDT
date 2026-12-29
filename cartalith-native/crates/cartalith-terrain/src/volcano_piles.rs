@@ -1,4 +1,4 @@
-//! **Volcanoes on top of each other** (R1.5; owner, 2026-12-27: "Yes, limit groups too"), behind `VolcanismParams::height_limit`: how high the land rises where the discs of
+//! **Volcanoes on top of each other** (R1.5; owner, 2026-12-27: "Yes, limit groups too"): how high the land rises where the discs of
 //! several volcanoes overlap.
 //!
 //! # Why

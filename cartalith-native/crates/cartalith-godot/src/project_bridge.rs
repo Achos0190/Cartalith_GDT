@@ -12492,16 +12492,17 @@ mod geology_save_tests {
     }
 
     /// Protects: a reopened world's zoomed furrows agree with its ground (C-5; the check of C-5 and C-6b, fault 1). A project
-    /// remembers whether its volcanoes were stamped by age (`WorldState::volcanoes_aged`), and the tiles read that, never the
-    /// live switch, which opening a save turns on over a ground made without it (`params::R15_FIXES`). Both kinds go through
+    /// remembers whether its volcanoes were stamped by age (`WorldState::volcanoes_aged`), and the tiles read that: every
+    /// world made since RR-5 is stamped by age, and an old project's ground keeps the form it was made with. Both kinds go through
     /// save, reopen, save, reopen; the one stamped without ages writes the same member as an archive from before the key.
     /// MUTATIONS: `write_geology` passing `true`; `restore_into` leaving the record alone; `LithoSource::of` saying `true`; red.
     #[test]
     fn a_reopened_world_remembers_whether_its_volcanoes_were_stamped_by_age() {
         for aged in [false, true] {
-            let (mut p, _) = world(24601, false);
-            p.volc.age_weathering = aged;
-            let ws = cartalith_engine::generate_terrain(&p);
+            let (p, _) = world(24601, false);
+            let mut ws = cartalith_engine::generate_terrain(&p);
+            // An old project's world: stamped without ages, which no world is any more, so the record alone is set.
+            ws.volcanoes_aged = aged;
             let ages = |w: &cartalith_engine::WorldState| {
                 let l = crate::lod_worker::LithoSource::of(w);
                 assert!(l.volcanoes.is_some_and(|v| v.iter().any(|e| e.years.is_some())), "premise: the tiles are handed years to follow");
@@ -12511,9 +12512,8 @@ mod geology_save_tests {
             let (again, _, warning, data) = reopen(&archive(&p, &ws).0);
             assert_eq!((ages(&again), warning), (aged, None), "reopened");
             assert_eq!(data.geology.get("volcanoes_aged").is_some(), aged, "the key is written only where it is true");
-            // The app's next save of the old project: the live switch is on by now.
-            p.volc.age_weathering = true;
-            assert_eq!(ages(&reopen(&archive(&p, &again).0).0), aged, "saved again under the live switch");
+            // The app's next save of the old project.
+            assert_eq!(ages(&reopen(&archive(&p, &again).0).0), aged, "saved again");
         }
     }
 

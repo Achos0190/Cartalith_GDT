@@ -530,7 +530,7 @@ pub struct Npr {
     /// `state.peakM`, needed only to turn [`Self::contour_m`] into a fraction
     /// of relief. `0` falls back to the reference's own `||4000`.
     pub peak_m: f64,
-    /// `VolcanismParams::lava_course`, a fact of the world like [`Self::peak_m`], for [`volcano_index_for`]: the lava flows keep to the ground.
+    /// For [`volcano_index_for`]: the lava flows keep to the ground. On for every world the app draws; off only in a bare [`Npr`].
     /// Written only when on: the text of a look keys the tiles, which must follow it, and a project or look without it stays the same to the byte.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub lava_course: bool,

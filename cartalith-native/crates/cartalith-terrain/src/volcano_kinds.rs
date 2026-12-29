@@ -405,7 +405,7 @@ pub struct LateKinds {
     /// The app's rule: a maar's site chosen by water
     /// (see [`late_kinds`]); `false` is the eight-bearing rule bit for bit.
     pub maar_water: bool,
-    /// `VolcanismParams::age_weathering` (C-5, CO-5): each dome and maar is
+    /// By years (C-5, CO-5): each dome and maar is
     /// weathered by its parent's years (`volcano_age::weathering`). Which are
     /// placed, and where, does not change. `false` is the fresh form.
     pub aged: bool,

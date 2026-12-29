@@ -42,7 +42,6 @@ mod volcano_ages;
 mod volcano_limits;
 mod volcano_record;
 mod world_structure_orogeny;
-mod young_cones;
 
 use cartalith_engine::{WorldParams, WorldState};
 use std::sync::{Mutex, OnceLock};

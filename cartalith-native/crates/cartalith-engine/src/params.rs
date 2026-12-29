@@ -518,19 +518,10 @@ pub fn defaults() -> WorldParams {
     p.volc.kind_maar = true;
     p.volc.kind_supervolcano = true;
     p.volc.kind_flood_basalt = true;
-    // R1.5 C-5 with NQ-6 (owner Ruling LC items 11, 19 and 35): every volcano is weathered by its own years, and a dome or a maar may
-    // cross a planet's seam (`VolcanismParams::age_weathering`). Off in `WorldParams::defaults`; a fix, so on for saved worlds too
-    // (`R15_FIXES`). Not a user control (`NOT_OFFERED`).
-    p.volc.age_weathering = true;
     // R1.5 C-11, with C-13 and C-12 (owner Ruling LC items 61, 62 and 67 to 71): a volcano, and a group of them, is no higher than the highest of its kind,
     // over a sea as deep as Earth's (`WorldParams::sea_floor_earth`); lava runs downhill; no new town at a living crater. Fixes, as above.
-    p.volc.height_limit = true;
-    p.volc.lava_course = true;
     p.sea_floor_earth = true;
     p.civ.crater_keep_out = true;
-    // R1.5 C-7 (owner Ruling LC items 11, 35 and 60): a scoria cone, stratocone or shield under 10 000 years old is laid
-    // on what the rivers and the ice left (`VolcanismParams::young_after_ice`). A fix, as above.
-    p.volc.young_after_ice = true;
     // Owner Ruling EU item 1 (2026-11-12, `LARGE_ITEM_RULINGS.md`): the road
     // network's routes share trunks instead of running as parallel strokes
     // (`cartalith_civ::way_merge`). Off in `WorldParams::defaults`, the
@@ -658,7 +649,7 @@ pub fn reference_grid_h(gw: usize, world: bool) -> usize {
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. Which ruling hid a key, and which way it stands in the
 /// app, is on its row in [`PARAMS`] and its line in [`defaults`]. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.age_weathering", "gen.geology_cover", "gen.rebound_lifts_beds", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "gen.geology_cover", "gen.rebound_lifts_beds", "civ.rock_column", "gen.relief_reads_rock", "civ.crater_keep_out", "gen.sea_floor_earth"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -1256,22 +1247,7 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "volc.kind_flood_basalt", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "A flood-basalt plateau, drawn only", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.kind_flood_basalt), set_fn: |p, v| p.volc.kind_flood_basalt = v != 0.0 },
-    // R1.5 C-5's switch, as `gen.geology_cover`. How the stored volcanoes were stamped is the world's own record
-    // (`WorldState::volcanoes_aged`).
-    ParamSpec { key: "volc.age_weathering", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Volcanoes weathered by their own age", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.age_weathering), set_fn: |p, v| p.volc.age_weathering = v != 0.0 },
-    // R1.5 C-7's switch, as `gen.geology_cover`.
-    ParamSpec { key: "volc.young_after_ice", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Young volcanoes stand on what the ice left", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.young_after_ice), set_fn: |p, v| p.volc.young_after_ice = v != 0.0 },
     // R1.5 C-11's switch and the lava course's, as `gen.geology_cover`. The second is also read by every drawing of the flows, of a stored world too.
-    ParamSpec { key: "volc.height_limit", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Volcanoes no higher than the highest of their kind", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.height_limit), set_fn: |p, v| p.volc.height_limit = v != 0.0 },
-    ParamSpec { key: "volc.lava_course", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Lava runs downhill", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.lava_course), set_fn: |p, v| p.volc.lava_course = v != 0.0 },
     ParamSpec { key: "crater.count", group: "volcanism", kind: Kind::Int, min: 0.0, max: 200.0, step: 2.0,
         label: "Craters", unit: "", reference_control: "crat",
         get_fn: |p| Value::Num(p.crater.count as f64), set_fn: |p, v| p.crater.count = v as i32 },
@@ -2043,13 +2019,7 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("volc.kind_caldera", ""),
     ("volc.kind_supervolcano", ""),
     ("volc.kind_flood_basalt", ""),
-    // Port-only (R1.5 C-5); the reference damps a cone by its age draw alone.
-    ("volc.age_weathering", ""),
-    // Port-only (R1.5 C-7); the reference stamps every cone before its rivers.
-    ("volc.young_after_ice", ""),
     // Port-only (R1.5 C-11 and the lava course); the reference limits no height and has no flows.
-    ("volc.height_limit", ""),
-    ("volc.lava_course", ""),
     ("crater.count", "crater.count"),
     ("crater.age", "crater.age"),
     // No reference path: the reference has no density model and no geological
@@ -2729,7 +2699,7 @@ pub fn apply_saved_state(p: &mut WorldParams, state: &serde_json::Value) -> usiz
 /// Why absence alone does not do it: a key that is missing keeps the live table's value, and nothing resets that table when a
 /// project is opened. One save with an explicit `false` (made while the switch had a row and was off) would leave the fix off for
 /// every project opened after it and for every new world, until a restart, and each of those would save `false` again.
-pub const R15_FIXES: &[&str] = &["volc.age_weathering", "gen.geology_cover", "gen.rebound_lifts_beds", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
+pub const R15_FIXES: &[&str] = &["gen.geology_cover", "gen.rebound_lifts_beds", "civ.rock_column", "gen.relief_reads_rock", "civ.crater_keep_out", "gen.sea_floor_earth"];
 
 /// Puts each of `keys` at [`defaults`]' value. The end of [`apply_saved_state`]; a function of its own so that its rule can be tested
 /// on any switch.

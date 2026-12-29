@@ -191,10 +191,10 @@ fn lava_flows_are_satellite_relief_only() {
     assert!(screen(&ctx(&w, sat(), Some(&idx_on))) != screen(&ctx(&w, sat(), Some(&plain))), "positive control: the flows must reach Satellite relief");
 }
 
-/// Protects: the look hands on the world's `volc.lava_course` (`Npr::lava_course`): the flows drawn are the ones that keep to the ground exactly when the
-/// world says so, as the benches are. MUTATION: `course: appearance.npr.lava_course` in `volcano_index_for` as `false`.
+/// Protects: `Npr::lava_course` reaches the flows: the ones drawn keep to the ground exactly when the
+/// look says so, as the benches are. MUTATION: `course: appearance.npr.lava_course` in `volcano_index_for` as `false`.
 #[test]
-fn the_flows_drawn_take_the_course_the_world_says() {
+fn the_flows_drawn_take_the_course_the_look_says() {
     // A slope of 0.6 a map and a ridge across it: both courses run, and part at the ridge.
     let mut w = world(0.6);
     for (i, h) in w.field.iter_mut().enumerate() {

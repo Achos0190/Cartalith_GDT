@@ -101,14 +101,10 @@ pub const EXCLUDED: &[&str] = &[
     "lake_inflow_fill",
     "glacier_ela_draw",
     // R1.5: the order of the surface processes, how craters and volcanoes wear, the date line, the largest sea, the rock, the sunken calderas, the hills that follow the rock, the young volcanoes after the ice, their height, the lava, the towns at craters and the depth of the sea; on in every world of the app (`params::R15_FIXES`).
-    "volc.age_weathering",
     "gen.geology_cover",
     "gen.rebound_lifts_beds",
     "civ.rock_column",
     "gen.relief_reads_rock",
-    "volc.young_after_ice",
-    "volc.height_limit",
-    "volc.lava_course",
     "civ.crater_keep_out",
     "gen.sea_floor_earth",
 ];

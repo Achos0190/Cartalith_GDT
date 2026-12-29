@@ -6,7 +6,7 @@ use crate::{breach_leaves_deep_sea, Geology, RockContext, WorldParams};
 use cartalith_terrain::{geology::NO_LAYER, young_cones, PlacedEdifice};
 use std::sync::Arc;
 
-/// **K7, the young cones off** (C-7, CO-2; `volc.young_after_ice`): lays bare the ground under the volcanoes younger than the
+/// **K7, the young cones off** (C-7, CO-2): lays bare the ground under the volcanoes younger than the
 /// ice. DERIVES. Returns them for K8; `None` without K10's `ground`, and nothing moves.
 ///
 /// - Reads: `ground` (K10's), the volcano table (before any dome or maar is in it), `volcanic_field`, `sea_level`, `world_top`.
@@ -201,7 +201,7 @@ pub(crate) fn late_kinds(
         && let Some(v) = volcanoes.as_mut()
     {
         let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-        let which = cartalith_terrain::volcano_kinds::LateKinds { dome: p.volc.kind_dome, maar: p.volc.kind_maar, maar_water: true, aged: p.volc.age_weathering, wrap: p.world && p.volc.age_weathering };
+        let which = cartalith_terrain::volcano_kinds::LateKinds { dome: p.volc.kind_dome, maar: p.volc.kind_maar, maar_water: true, aged: true, wrap: p.world };
         cartalith_terrain::volcano_kinds::late_kinds(which, Arc::make_mut(v), field, gw, gh, sea_level, rainfall, chan, p.map_width_km / gw as f64, m_per_unit, world_top);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S23b late kinds", "field" => field, "volcanoes" => format!("{volcanoes:?}"));
@@ -234,8 +234,8 @@ pub(crate) fn flood_basalt_row(
 
 /// **S23d, dry active craters** (Ruling CX item 6): raises an active volcano's pooled crater to a dry floor. DERIVES.
 ///
-/// Reads `sea_level` and `volcanoes`; writes `field`, summit zones of active edifices only (with `volc.height_limit` their craters only, and those
-/// whose floor lies under the sea too).
+/// Reads `sea_level` and `volcanoes`; writes `field`, the craters of active edifices only, those whose floor lies under the sea
+/// too.
 /// After every stage that can pool a crater again. Its flood knows the sea by the map's edge rows and by `open_sea` (OG-11c).
 pub(crate) fn dry_active_craters(
     p: &WorldParams,
@@ -248,13 +248,13 @@ pub(crate) fn dry_active_craters(
     // Owner Ruling CX item 6 (2026-10-24): an active volcano keeps a dry
     // crater. After the field's other shaping steps, so nothing after it can pool
     // the crater again; it reads the volcano table (so it needs the geology
-    // model's trace) and moves only active summit zones. Off in
+    // model's trace) and moves only active craters. Off in
     // `WorldParams::defaults` (the parity path skips it by control flow).
     // See `VolcanismParams::dry_active_craters`.
     if p.volc.dry_active_craters
         && let Some(v) = volcanoes
     {
-        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, world, world, field, sea_level, open_sea, p.volc.height_limit, v);
+        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, world, world, field, sea_level, open_sea, true, v);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S23d dry active craters", "field" => field);
 }
@@ -272,7 +272,7 @@ pub(crate) fn lava_benches(p: &WorldParams, sea_level: f64, volcanoes: Option<&A
         && let Some(v) = volcanoes
     {
         let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-        cartalith_terrain::lava_flows::lava_benches(v, field, gw, gh, sea_level, p.map_width_km / gw as f64, m_per_unit, p.volc.lava_course);
+        cartalith_terrain::lava_flows::lava_benches(v, field, gw, gh, sea_level, p.map_width_km / gw as f64, m_per_unit, true);
     }
     // The table too, though this only reads it: the row then equals the old S23 row, value for value.
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S23e lava benches", "field" => field, "volcanoes" => format!("{volcanoes:?}"));
@@ -395,21 +395,17 @@ mod tests {
         (f, m, vec![e])
     }
 
-    /// Protects: with the height limit S23d keeps to the crater, and without it to the summit zone, as a world made before the limit has it. A hollow five
-    /// cells from the vent lies between the two (0.30 and 0.40 of 14 cells). MUTATION: `p.volc.height_limit, v` in `dry_active_craters` as `false, v`, or `true, v`.
+    /// Protects: S23d keeps to the crater (C-11). A hollow five cells from the vent lies outside it and inside the summit zone (0.30 and 0.40 of 14
+    /// cells), and stays. MUTATION: `true, v` in `dry_active_craters` as `false, v`.
     #[test]
-    fn the_height_limit_keeps_the_dry_step_to_the_crater() {
+    fn the_dry_step_keeps_to_the_crater() {
         let (mut f, _, table) = ground();
         let hollow = 29 * GW + 1;
         f[hollow] = 0.45;
-        for limit in [false, true] {
-            let mut p = params(true);
-            p.volc.height_limit = limit;
-            let mut got = f.clone();
-            dry_active_craters(&p, SEA, Some(&Arc::new(table.clone())), None, &mut got);
-            assert!(got[24 * GW + 1] > f[24 * GW + 1], "limit {limit}: the crater is dried");
-            assert_eq!(got[hollow] > f[hollow], !limit, "limit {limit}: the hollow on the slope");
-        }
+        let mut got = f.clone();
+        dry_active_craters(&params(true), SEA, Some(&Arc::new(table)), None, &mut got);
+        assert!(got[24 * GW + 1] > f[24 * GW + 1], "the crater is dried");
+        assert_eq!(got[hollow], f[hollow], "the hollow on the slope");
     }
 
     /// Protects: a planet's repairs go over the date line and a region's do not; the open sea is the one that reaches an edge of the map, or a pole, and the
@@ -449,7 +445,7 @@ mod tests {
 
             let (mut got, mut want) = (f.clone(), f.clone());
             dry_active_craters(&p, SEA, Some(&Arc::new(table.clone())), Some(&open), &mut got);
-            edifice_pits::dry_active_craters(GW, GH, world, world, &mut want, SEA, Some(&open), false, &table);
+            edifice_pits::dry_active_craters(GW, GH, world, world, &mut want, SEA, Some(&open), true, &table);
             assert!(got == want, "planet {world}: the crater");
             seen.insert(("crater", bits(&got)));
         }
@@ -464,10 +460,10 @@ mod tests {
         f.iter().map(|v| v.to_bits()).collect()
     }
 
-    /// Every volcano rule K7 and K8 read, on a planet of `GW` by `GH` cells whose stamps cross the date line; the switch as given.
-    fn young_params(on: bool) -> WorldParams {
+    /// Every volcano rule K7 and K8 read, on a planet of `GW` by `GH` cells whose stamps cross the date line.
+    fn young_params() -> WorldParams {
         let mut p = params(true);
-        (p.volc.morphometry, p.volc.cinder_grid_law, p.volc.age_weathering, p.volc.young_after_ice) = (true, true, true, on);
+        (p.volc.morphometry, p.volc.cinder_grid_law) = (true, true);
         p
     }
 
@@ -487,7 +483,7 @@ mod tests {
         };
         let marks: Vec<f32> = (0..GW * GH).map(|i| table.iter().map(|e| 1.0 - away(e, i)).fold(0.0, f64::max) as f32).collect();
         // The land with both cones, as S8 to S14 leave it: laid on level ground a cone is the planned cone (`young_cones`' own test).
-        let p = young_params(true);
+        let p = young_params();
         let mut planned = vec![0.5f32; GW * GH];
         young_cones::lay_down(&mut planned, &table, &[0, 1], &young_cones::Stamped { wrap: true, top: f64::from(TOP), ..stamped(&p, p.sea_level, TOP) });
         assert!(planned.iter().any(|v| *v > 1.02), "premise: the world's top squeezes the summit");
@@ -509,7 +505,7 @@ mod tests {
         let lift = (0..GW * GH).filter(|&i| late(i)).map(|i| (i, f64::from(planned[i]) - 0.5)).chain([(HIGHER, -0.1)]);
         let ground = YoungGround { rows: vec![0], lift: lift.collect() };
         let run = |on: bool| {
-            let p = young_params(on);
+            let p = young_params();
             let (mut f, mut geo) = (planned.clone(), Geology::Column(Box::new(column.clone())));
             let young = young_cones_off(&p, p.sea_level, TOP, on.then_some(&ground), &marks, Some(&table), &mut geo, &mut f);
             (p, f, geo, young)
@@ -519,7 +515,7 @@ mod tests {
             assert_eq!(stamped(&params(planet), 0.42, TOP).wrap, planet, "only a planet's stamps go round");
         }
         let (_, f, geo, young) = run(false);
-        assert!(young.is_none() && f == planned && geo.column().expect("rock").rock_top == column.rock_top, "the switch is off");
+        assert!(young.is_none() && f == planned && geo.column().expect("rock").rock_top == column.rock_top, "without K10's ground");
 
         let (p, mut f, mut geo, young) = run(true);
         let bare = geo.column().expect("rock").clone();
@@ -552,12 +548,12 @@ mod tests {
         assert!(both_sides.iter().all(|n| *n > 100) && (0..GW * GH).any(old), "{both_sides:?}: the cone lies over the date line");
     }
 
-    /// Protects K8 where a young crater cuts into an older cone (`VolcanismParams::height_limit`, `cartalith_terrain::volcano_piles`): the land goes down there, and the young rock begins no higher than the land. MUTATION: `g.min(field[i])` as `g`; red.
+    /// Protects K8 where a young crater cuts into an older cone (C-11, `cartalith_terrain::volcano_piles`): the land goes down there, and the young rock begins no higher than the land. MUTATION: `g.min(field[i])` as `g`; red.
     #[test]
     fn rock_begins_under_a_crater_that_cuts_an_older_cone() {
         use cartalith_terrain::geology::{Construction, GeologyColumn, Rock};
-        let mut p = young_params(true);
-        (p.volc.height_limit, p.sea_level, p.peak_m) = (true, 0.5, 5000.0);
+        let mut p = young_params();
+        (p.sea_level, p.peak_m) = (0.5, 5000.0);
         // A unit is 10 000 m: two stratocones near their limit, the younger with a crater and on the older one's middle.
         let row = |years: f64, crater| PlacedEdifice { setting: VolcanicSetting::Arc, cx: 48.0, cy: 24.0, r: 20.0, h: 0.48, kind: Some(EdificeKind::Strato), age: 0.0, years: Some(years), crater, rift_bearing: None };
         let table = Arc::new(vec![row(12_000.0, Some((0.01, 0.02))), row(300.0, Some((0.15, 0.25)))]);

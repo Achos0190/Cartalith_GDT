@@ -4,13 +4,13 @@
 use cartalith_engine::{generate_terrain, WorldParams, WorldState, WorldStructureParams};
 use cartalith_terrain::EdificeKind;
 
-/// A small world with little land, so under a high sea (about 0.8), with the app's volcano rules and their height limit; 3.1 km a cell under a peak of 8 900 m.
+/// A small world with little land, so under a high sea (about 0.8), with the app's volcano rules; 3.1 km a cell under a peak of 8 900 m.
 fn params(floor: bool, volcanoes: i32) -> WorldParams {
     let mut p = WorldParams::defaults(256, 164, 6);
     (p.map_width_km, p.peak_m, p.carve_rivers, p.geology_model, p.sea_floor_earth) = (800.0, 8900.0, false, true, floor);
     p.world_structure = WorldStructureParams { enabled: true, continentality: 0.05, fragmentation: 1.0, tectonic_energy: 0.9, ocean_depth: 0.8, hotspot_density: 1.0 };
     let v = &mut p.volc;
-    (v.exclude_transform, v.edifice_model, v.morphometry, v.cinder_grid_law, v.height_limit) = (true, true, true, true, true);
+    (v.exclude_transform, v.edifice_model, v.morphometry, v.cinder_grid_law) = (true, true, true, true);
     (v.count, p.crater.count, p.ws_tect_editable) = (volcanoes, 0, true); // editable: the count is this one and not the archetype's
     p
 }
@@ -29,12 +29,11 @@ fn islands(p: &WorldParams, w: &WorldState) -> usize {
 
 /// Protects: the floor of a finished world lies as deep as Earth's with the "Ocean depth" slider at its default, and as many times that as the slider asks for elsewhere (0.625 at 0, 1.25 at 1: written
 /// out); and the coast is where it is without the floor. A slider that did nothing is what the check of 2026-12-27 found. MUTATIONS: `settle_sea_floor` not called; its level as `p.sea_level`; its metres per unit as `p.peak_m`;
-/// the stage waiting for `height_limit`; `relief::ocean_depths` as 1.
+/// `relief::ocean_depths` as 1.
 #[test]
 fn a_worlds_sea_is_as_deep_as_earths_and_its_coast_stands() {
     for (slider, times) in [(0.60, 1.0), (0.0, 0.625), (1.0, 1.25)] {
         let (mut p, mut q) = (params(false, 0), params(true, 0));
-        (p.volc.height_limit, q.volc.height_limit) = (false, false); // the floor is its own switch
         (p.world_structure.ocean_depth, q.world_structure.ocean_depth) = (slider, slider);
         let (was, is) = (generate_terrain(&p), generate_terrain(&q));
         let (a, b) = (depths(&p, &was), depths(&q, &is));
@@ -60,9 +59,7 @@ fn volcanoes_rise_from_the_settled_floor() {
     let [(p, was), (q, is)] = [false, true].map(|f| { let p = params(f, 120); let w = generate_terrain(&p); (p, w) });
     let (a, b) = (islands(&p, &was), islands(&q, &is));
     assert!(b >= a + 5, "{a} volcanoes above the sea, then {b}");
-    let mut today = params(false, 120);
-    today.volc.height_limit = false;
-    assert_eq!(is.sea_level.to_bits(), generate_terrain(&today).sea_level.to_bits(), "neither the islands nor the limit may move the sea");
+    assert_eq!(is.sea_level.to_bits(), was.sea_level.to_bits(), "the islands may not move the sea");
 }
 
 /// Protects: an ordinary map keeps every bit. MUTATION: `EARTH_MEAN_DEPTH_M` as 100.
@@ -83,7 +80,7 @@ fn the_currents_and_the_tides_read_a_settled_sea_in_metres() {
     assert!((shelf(true) - 0.0331).abs() < 1e-4, "{}", shelf(true));
     let mud = |flats| {
         let mut p = params(true, 0);
-        (p.volc.height_limit, p.passes.tidal_flats) = (false, flats);
+        p.passes.tidal_flats = flats;
         let w = generate_terrain(&p);
         depths(&p, &w)
     };

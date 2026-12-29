@@ -224,6 +224,8 @@ use stages::{relief, substrate, surface, GenState, HandDown, Here, OrogenRelief,
 /// (`PERFORMANCE_BENCHMARKS.md` §12.6). An `#[ignore]`d measurement.
 #[cfg(test)]
 mod gpu_divergence_bench;
+#[cfg(test)]
+mod young_worlds_tests;
 
 use cartalith_climate::{
     apply_climate_moisture_correctors_with, apply_ocean_currents, compute_temperature, simulate_weather_with,
@@ -669,48 +671,6 @@ pub struct VolcanismParams {
     /// most interior continental ground when no hotspot rule admits one, to
     /// measure what one would change. Never on in the app.
     pub kinds_force_rare: bool,
-    /// **Volcanoes age** (`REFACTOR_PLAN.md` C-5; owner Ruling LC item 11, CO-1, CO-3 and CO-5): every volcano is
-    /// weathered by its own recorded years (`cartalith_terrain::volcano_age`): an old one lower, rounder, gullied, its
-    /// crater or caldera filled; one under 10 000 years as built. Domes and maars by their parent's years; the deep-zoom
-    /// furrows by the same rule. Placement, draws and the ages themselves do not move, and neither does
-    /// `volcanic_field`, except where a supervolcano stands: its worn rim has softer scallops, so the edge of its volcanic rock moves. On a planet it
-    /// also lets a dome or a maar be sited across the map's seam (NQ-6, Ruling LC item 19), so those worlds move once.
-    /// Acts with `edifice_model` and `morphometry`; inert without them, and on the reference's cone.
-    ///
-    /// **`false` here** (the goldens' baseline), **`true` in every world of the app since SW-1** (2026-12-23, Ruling LC item 35), saved
-    /// ones included at their next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Which rule stamped the land a
-    /// world has is `WorldState::volcanoes_aged`, never this. Temporary (Ruling LE).
-    pub age_weathering: bool,
-    /// **The young volcanoes come after the ice** (`REFACTOR_PLAN.md` C-7; owner Ruling LC items 11 and 35, CO-2): a scoria cone, stratocone
-    /// or shield under 10 000 years old (`volcano_age::FRESH_YEARS`) is not on the land the rivers and the ice wear, and is laid on
-    /// what they left (`cartalith_terrain::young_cones`; stages K7 to K10). Older volcanoes, domes, maars and the supervolcano stay where they were in
-    /// the order. No draw, row, mark or sea level moves.
-    ///
-    /// Acts on a world with a volcano table (`geology_model`); inert elsewhere, on the reference's
-    /// cone, which has no kind, and without `tect.orogen_relief`, whose hard top cuts summits off for good.
-    ///
-    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (owner Ruling LC item 60), saved ones included at their
-    /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
-    pub young_after_ice: bool,
-    /// **A volcano's height has a realistic limit** (`REFACTOR_PLAN.md` C-11; owner Ruling LC item 61): a drawn metre stands for no more metres
-    /// than it does at the reference's sea level, however high the sea, and no scoria cone, stratocone or shield stands over the highest of
-    /// its kind on Earth (`cartalith_terrain::height_limit_m`). It only lowers. Craters, calderas and a scoria cone's width follow the height;
-    /// the other radii and every draw stay. **Groups too** (owner, 2026-12-27): volcanoes that overlap are joined and not added up, so together they stay under
-    /// the highest of their kind over the land they stand on (`cartalith_terrain::volcano_piles`). Acts with `edifice_model` and `morphometry`; inert without them.
-    /// It also holds [`Self::dry_active_craters`] to the crater (`edifice_pits::dry_active_craters`' `crater_only`): lower cones stand in lakes,
-    /// and that step made a terrace of a foot a lake lapped on. And it has the step dry a crater whose floor the lower cone leaves under the sea.
-    ///
-    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (Ruling LC items 67 and 71), saved ones included at their
-    /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
-    pub height_limit: bool,
-    /// **A lava flow keeps to the ground** (the owner's lava check of 2026-12-27; `cartalith_terrain::lava_flows::TraceInput::course`): where its
-    /// way leads up it looks all round for the way down and turns there at once, and it is no longer than its length on a planet's coarse grid. Read
-    /// by [`Self::lava_bench`]'s trace and, through the look (`Npr::lava_course`), by every drawing of the flows, so the bench stays where the
-    /// drawn flow meets the sea.
-    ///
-    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (Ruling LC item 69): the flows of a stored world are drawn so at
-    /// once, its benches at its next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
-    pub lava_course: bool,
 }
 
 /// `state.crater` (reference HTML line 2267).
@@ -2458,14 +2418,6 @@ impl WorldParams {
                 kind_supervolcano: false,
                 kind_flood_basalt: false,
                 kinds_force_rare: false,
-                // C-5: off on the parity path (see the field).
-                age_weathering: false,
-                // C-7: off on the parity path (see the field).
-                young_after_ice: false,
-                // C-11: off on the parity path (see the field).
-                height_limit: false,
-                // The lava course: off on the parity path (see the field).
-                lava_course: false,
             },
             // `physical_model: false` HERE and `true` in the shipped app, on
             // purpose. `WorldParams::defaults` is what ~28 golden suites mean
@@ -2783,7 +2735,7 @@ pub struct WorldState {
     pub volcanoes: Option<Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
 
     /// How the volcanoes of [`Self::volcanoes`] were stamped: `true` when each was weathered by its own years
-    /// ([`VolcanismParams::age_weathering`], C-5), `false` when they were stamped without their age, as every world made
+    /// (C-5), `false` when they were stamped without their age, as every world made
     /// before that rule was on. A record of the ground, so whatever draws more of it at a closer zoom (the tiles' furrows,
     /// `edifice_pits::EdificeFrame::with_ages`) agrees with it. **Never replaced by the live parameter:** opening an old project
     /// puts the parameter on (its next regenerate ages the volcanoes) while its stored ground stays as it was made.
@@ -3190,6 +3142,7 @@ pub(crate) fn flexure_gpu(
 /// half-widths read rock behind their own switch ([`RockContext::carve_widths`]).
 /// The coastal and glacial passes read rock since GF-4
 /// ([`RockContext::coastal`], [`RockContext::glacial`]; Ruling CH).
+#[derive(Clone, Copy)]
 struct RockContext {
     on: bool,
     /// Whether a rebound lifts the bed boundary with the land: always with `on`, else by
@@ -4494,14 +4447,14 @@ fn generate_terrain_inner(
     crate::progress::advance(crate::progress::VOLCANISM);
     let mut volcanic_field = vec![0f32; p.gw * p.gh];
     let mut impact_field = vec![0f32; p.gw * p.gh];
-    let mut volcano_trace = relief::volcanism(p, &sea, volc_count, &stress, &plate_id, &plates, &mut field, &mut volcanic_field);
+    let mut volcano_trace = relief::volcanism(p, true, &sea, volc_count, &stress, &plate_id, &plates, &mut field, &mut volcanic_field);
     let crater_relief = relief::craters(p, &sea, belt_weight.as_deref(), &mut field, &mut impact_field);
     let raw_land = relief::land_before_ceiling(p, &sea, volcano_trace.as_ref(), belt_weight.as_deref(), crater_relief.as_deref(), &field);
     let (world_top, early_sea) = relief::ceiling(p, &sea, &mut field);
     let sea_level = relief::settle_sea_level(p, &sea, early_sea, &field);
     let kept_weight = belt_weight.as_ref().filter(|_| keep).cloned();
     let (mut land_at_remap, land_curve) =
-        relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, belt_rock.is_some(), &volcanic_field, crater_relief, held_curve, &mut field);
+        relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, &volcanic_field, crater_relief, held_curve, &mut field);
     let (super_site, caldera_floors) = relief::old_volcano_kinds(
         p,
         sea_level,
@@ -4623,7 +4576,7 @@ fn generate_terrain_inner(
         gpu_stages_used,
         geology,
         volcanoes,
-        volcanoes_aged: p.volc.age_weathering,
+        volcanoes_aged: true,
         sea_floor_settled: p.sea_floor_earth,
     };
     (world, hand_down)
@@ -6041,8 +5994,8 @@ mod tests {
         base.geology_model = true;
         base.volc.edifice_model = true;
         base.volc.morphometry = true;
-        base.volc.count = 30;
-        base.map_width_km = 200.0;
+        base.volc.count = 60;
+        base.map_width_km = 60.0;
         base.world_structure = WorldStructureParams { enabled: true, continentality: 0.15, fragmentation: 0.9, tectonic_energy: 0.8, ocean_depth: 0.3, hotspot_density: 0.5 };
         let off = generate_terrain(&base);
         let mut p = base.clone();
@@ -6060,10 +6013,11 @@ mod tests {
             }
             changed += usize::from(x.r != y.r);
             // Above the 2.5-cell floor and inside the stamp's own clamps,
-            // `r = 0.45 h/(1 - age/2) m / (2 * 0.179) / cell_km` with
-            // `m = peak / (1 - sea)`: solve for the sea the stamp used.
+            // `r = 0.45 h/left m / (2 * 0.179) / cell_km` with `left` the share its years
+            // leave it and `m = peak / (1 - sea)`: solve for the sea the stamp used.
+            let left = cartalith_terrain::volcano_age::weathering(cartalith_terrain::EdificeKind::Cinder, false, y.years.expect("years")).height;
             if y.r > 2.6 && y.r < 0.9 * (base.gw.min(base.gh) as f64) / 4.0 {
-                let m = y.r * cell_km * 1000.0 * 2.0 * 0.179 / (0.45 * y.h / (1.0 - y.age * 0.5));
+                let m = y.r * cell_km * 1000.0 * 2.0 * 0.179 / (0.45 * y.h / left);
                 let sea_used = 1.0 - base.peak_m / m;
                 // The estimate reads the pre-volcano field, so it trails the
                 // final sea a little (measured on this fixture: 0.754 against
