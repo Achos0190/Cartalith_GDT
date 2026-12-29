@@ -152,31 +152,15 @@ cartalith-knowledge = { path = "../cartalith-knowledge" }
 windows-sys = { version = "0.61.2", default-features = false, features = ["Win32_Security_Credentials", "Win32_Foundation", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging"] }
 
 [dev-dependencies]
-# `tests/render_it/export_stream.rs`' own PNG and BigTIFF decoders inflate with it;
+# The export tests' ICC profile check (`cartalith-render/tests/support/png_chunks.rs`) and the imported-colour tests inflate with it;
 # already in the lockfile through `png`/`zip`.
 flate2 = "1"
-# `tests/render_it/export_stream.rs`' JPEG checks (E5) decode with the image-rs
-# project's decoder, not the encoder's own author's code -- E2's "decode with a
-# different decoder than the encoder" bar -- and read the embedded ICC profile
-# back through its `icc_profile()`. Test-only and new to the tree; MIT OR
-# Apache-2.0. `default-features = false` drops its `rayon` feature, which a
-# decode of a test fixture does not need.
-jpeg-decoder = { version = "0.3.2", default-features = false }
 # `tests/params_it/gf0_geology_harness.rs` (GEOLOGY_FIRST_SCOPE.md GF-0, bar B6)
 # re-runs `glacial_kernel` alone on the pre-glacial field, so it measures the
 # kernel's lowering without the isostatic rebound that follows it, and checks
 # kernel + rebound reproduces the generated world bit for bit. Test-only: the
 # shipping crate still reaches erosion through `cartalith-engine` alone.
 cartalith-erosion = { path = "../cartalith-erosion" }
-# `SCULPT_LIVE_SCOPE.md` milestone L0's timing harness
-# (`tests/render_it/sculpt_live_l0_bench.rs`) needs `compute_temperature`/
-# `simulate_weather`/`apply_climate_moisture_correctors` directly to measure
-# a standalone "climate refresh" the same way `generate_terrain` chains
-# them (`cartalith-climate` itself moved to `[dependencies]` above once
-# `sample_bridge.rs` started calling it outside tests too), and
-# `cartalith-gpu`'s `_with` GPU flow/weather entry points to measure the
-# CPU-vs-GPU comparison the scope asks for -- now a regular dependency
-# above (see its comment there), so it is no longer listed here.
 # `tests/params_it/project_round_trip.rs` asserts the project archive's own entry
 # names, order and per-entry byte sizes -- the contract a second
 # implementation of `SAVEFILE_COMPAT.md` is written against, so it is

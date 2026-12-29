@@ -43,3 +43,20 @@ pdf-writer = "0.15.0"
 # page MediaBox, the image's /Width and /Height, and the text in the content
 # stream. Test-only; MIT.
 lopdf = { version = "0.48.0", default-features = false }
+# `tests/render_it/export_stream.rs`' own PNG and BigTIFF decoders inflate with it;
+# already in the lockfile through `png`/`zip`.
+flate2 = "1"
+# `tests/render_it/export_stream.rs`' JPEG checks (E5) decode with the image-rs
+# project's decoder, not the encoder's own author's code -- E2's "decode with a
+# different decoder than the encoder" bar -- and read the embedded ICC profile
+# back through its `icc_profile()`. Test-only and new to the tree; MIT OR
+# Apache-2.0. `default-features = false` drops its `rayon` feature, which a
+# decode of a test fixture does not need.
+jpeg-decoder = { version = "0.3.2", default-features = false }
+# The renderer's tests (`tests/render_it`) draw worlds the engine generates; `sculpt_live_l0_bench.rs` measures its climate,
+# weather (also on the card) by themselves, and some harnesses erode or shape a field alone. Test-only: the crate itself
+# is handed its rasters.
+cartalith-engine = { path = "../cartalith-engine" }
+cartalith-climate = { path = "../cartalith-climate" }
+cartalith-erosion = { path = "../cartalith-erosion" }
+cartalith-gpu = { path = "../cartalith-gpu" }
