@@ -64,8 +64,8 @@
 //! and 5 (factions 4,5, no counterpart in case0) are unique, exactly as
 //! this mechanism predicts.
 //!
-//! `field[0..5]` cross-checked against a direct `generate_terrain` call
-//! with identical params before trusting the extraction -- matched
+//! `field[0..5]` was checked against this port's own world of the same
+//! parameters before trusting the extraction -- matched
 //! exactly for both cases. `suit` at each settlement's position also
 //! cross-checked against `golden_parity_settlement_suitability.rs`'s own
 //! already-verified fixture (e.g. case0's (9,3) reads `0.7972438931465149`
@@ -112,11 +112,8 @@
 //! sub-integer ambiguity and this crate's `f32`/`f64` pipeline should
 //! reproduce the same rounded integer, not merely a close one.
 
-// RV-1 (Ruling BD): this suite proves parity on the reference's world; see
-// `pre_rv1_world.rs` for why the carve's six arrays are pinned back to it.
-/// The shared fixture module pinning the pre-RV-1 carve arrays, imported
-/// from `cartalith-engine`'s own test fixtures rather than duplicated.
-// Ruling KH (test trim): `pre_rv1_world` is compiled once, in this binary's main.rs, from `pre_rv1_world.rs`.
+// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what they are and where the
+// numbers come from). Compiled once, in this binary's main.rs (Ruling KH).
 use crate::pre_rv1_world;
 
 /// Asserts every field of every expected `(x, y, faction, name, pop)` tuple
@@ -146,66 +143,63 @@ fn assert_named_settlements_match(
     }
 }
 
-/// Protects: `compute_named_settlements` on the 14x11 region case (seed 24601, pinned to the
-/// pre-RV-1 carve) reproduces the pinned account of four settlements (cells, factions, names,
-/// rounded populations) as re-baselined by Ruling N's second (coastal-term) pass, including the
-/// fourth settlement at (6,7).
+/// Protects the name and the people of every settlement of the two frozen worlds, and with them the order of the random draws.
 #[test]
-fn settlement_naming_case_0_region() {
-    // case0_region: gw=14 gh=11 seed=24601 world=false
-    // Same (x,y,faction) triples as golden_parity_settlement_placement.rs's
-    // case0 (all capital, all coastal) -- naming/pop continues that exact
-    // output, same rank order.
-    // **Ruling N re-baseline, second pass** (`LARGE_ITEM_RULINGS.md`,
-    // 2026-09-20 -- the suitability *coastal* term this time; the first pass
-    // did the river term). Three mechanical consequences, none of them a
-    // naming change:
-    //
-    // 1. Rows 0 and 1 trade CELLS, (7,2)<->(6,2), because
-    //    `golden_parity_settlement_placement.rs`'s own re-baseline did; the
-    //    faction at each rank is unchanged, so every name here is unchanged.
-    // 2. A FOURTH settlement appears, at (6,7) -- corrected 2026-09-20 by an
-    //    adversarial verifier: its candidate is NOT new (it scores
-    //    0.6620771, bit-identical, in both the river and this pass, and was
-    //    already above the 0.65 floor in the river pass too) -- it IS a
-    //    spacing consequence of seed 0 moving cell (see this file's own
-    //    placement counterpart, point 1), which frees the suppression disc
-    //    that previously excluded it. It draws faction 4 and the name
-    //    "Orenelywash", which is what rank 3 has always drawn at this stream
-    //    position (case 1 below drew exactly that name at exactly that rank
-    //    before this pass). That it reappears unchanged is the evidence the
-    //    naming stream is untouched: the 4th settlement is a new *consumer*
-    //    of an old draw, not evidence its candidacy is new.
-    // 3. `pop` moves on row 0 only, 19512 -> 19521, because
-    //    `_civBasePopForKind` reads the settlement's own suitability and that
-    //    cell changed; rows 1 and 2 keep 19985 and 22345 exactly.
-    let expected = vec![
+fn settlement_names_and_populations_match_the_record_on_both_worlds() {
+    // `name` is printed first: on a failure the last one printed is the case that failed.
+    let case = |name: &str, expected: &[(usize, usize, i32, &str, u32)], gw, gh, seed, world| {
+        println!("case {name}");
+        // case0_region: gw=14 gh=11 seed=24601 world=false
+        // Same (x,y,faction) triples as golden_parity_settlement_placement.rs's
+        // case0 (all capital, all coastal) -- naming/pop continues that exact
+        // output, same rank order.
+        // **Ruling N re-baseline, second pass** (`LARGE_ITEM_RULINGS.md`,
+        // 2026-09-20 -- the suitability *coastal* term this time; the first pass
+        // did the river term). Three mechanical consequences, none of them a
+        // naming change:
+        //
+        // 1. Rows 0 and 1 trade CELLS, (7,2)<->(6,2), because
+        //    `golden_parity_settlement_placement.rs`'s own re-baseline did; the
+        //    faction at each rank is unchanged, so every name here is unchanged.
+        // 2. A FOURTH settlement appears, at (6,7) -- corrected 2026-09-20 by an
+        //    adversarial verifier: its candidate is NOT new (it scores
+        //    0.6620771, bit-identical, in both the river and this pass, and was
+        //    already above the 0.65 floor in the river pass too) -- it IS a
+        //    spacing consequence of seed 0 moving cell (see this file's own
+        //    placement counterpart, point 1), which frees the suppression disc
+        //    that previously excluded it. It draws faction 4 and the name
+        //    "Orenelywash", which is what rank 3 has always drawn at this stream
+        //    position (case 1 below drew exactly that name at exactly that rank
+        //    before this pass). That it reappears unchanged is the evidence the
+        //    naming stream is untouched: the 4th settlement is a new *consumer*
+        //    of an old draw, not evidence its candidacy is new.
+        // 3. `pop` moves on row 0 only, 19512 -> 19521, because
+        //    `_civBasePopForKind` reads the settlement's own suitability and that
+        //    cell changed; rows 1 and 2 keep 19985 and 22345 exactly.
+
+        let (p, ws) = pre_rv1_world::saved(gw, gh, seed, world);
+
+        let named = compute_named_settlements(&ws, gw, gh, world, p.map_width_km, p.river_density);
+        assert_named_settlements_match(&named, expected, name);
+    };
+    // Protects: `compute_named_settlements` on the 14x11 region case (seed 24601, a frozen world)
+    // reproduces the recorded account of four settlements (cells, factions, names,
+    // rounded populations) as re-baselined by Ruling N's second (coastal-term) pass, including the
+    // fourth settlement at (6,7).
+    case(
+        "region",
+        &[
         (6usize, 2usize, 1i32, "Sevjuniana", 19521u32),
         (7, 2, 3, "Yusirsirskadmarch", 19985),
         (9, 3, 2, "Thorndunthornbaldstone", 22345),
         (6, 7, 4, "Orenelywash", 15181),
-    ];
-
-    let mut p = cartalith_engine::WorldParams::defaults(14, 11, 24601);
-    p.world = false;
-    p.climate.w_iters = 12;
-    let mut ws = cartalith_engine::generate_terrain(&p);
-    pre_rv1_world::pin(&mut ws, p.gw, p.gh, p.tect.seed, p.world);
-    assert!(
-        (ws.sea_level - 0.42f64).abs() < 1e-9,
-        "sea_level mismatch, harness assumption broken"
+    ],
+        14, 11, 24601, false,
     );
-
-    let named = compute_named_settlements(&ws, 14, 11, false, p.map_width_km, p.river_density);
-    assert_named_settlements_match(&named, &expected, "case0_region");
-}
-
-/// Protects: `compute_named_settlements` on the 16x12 world-wrap case (seed 314159, pinned to the
-/// pre-RV-1 carve) reproduces the pinned three-settlement account (cells, factions, names,
-/// populations) of Ruling N's second pass, which Ruling T restored after Ruling Q's
-/// topology-primary water-body rule had moved it.
-#[test]
-fn settlement_naming_case_1_world_wrap() {
+    // Protects: `compute_named_settlements` on the 16x12 world-wrap case (seed 314159, a frozen world)
+    // reproduces the recorded three-settlement account (cells, factions, names,
+    // populations) of Ruling N's second pass, which Ruling T restored after Ruling Q's
+    // topology-primary water-body rule had moved it.
     // case1_world_wrap: gw=16 gh=12 seed=314159 world=true
     // Same 5 (x,y,faction) triples as golden_parity_settlement_placement.rs's
     // case1 (all capital, all coastal). Settlements 1-3 (factions 1-3)
@@ -222,7 +216,6 @@ fn settlement_naming_case_1_world_wrap() {
     // rank, NAME and `pop` bit-for-bit -- 20317 / 20521 / 22462, the same
     // values the river pass left. Nothing about naming or population moved
     // here at all; the fixture simply has three settlements now.
-    //
     // **RE-BASELINED then RE-REVERTED, both 2026-09-21.**
     // `LARGE_ITEM_RULINGS.md`'s Ruling Q briefly superseded the account
     // above with a topology-primary `build_water_bodies` rule (see
@@ -235,24 +228,15 @@ fn settlement_naming_case_1_world_wrap() {
     // -- i.e. back to the three-settlement Ruling-N-second-pass account
     // just above, which is accurate again. Re-run and confirmed against
     // `name_and_populate_settlements`'s own current actual output.
-    let expected = vec![
+    case(
+        "wrapped world",
+        &[
         (9usize, 3usize, 1i32, "Sevjuniana", 20317u32),
         (5, 8, 2, "Hurngarngarnhaskcairn", 20521),
         (8, 9, 3, "Ghalbahrghaltazdune", 22462),
-    ];
-
-    let mut p = cartalith_engine::WorldParams::defaults(16, 12, 314159);
-    p.world = true;
-    p.climate.w_iters = 12;
-    let mut ws = cartalith_engine::generate_terrain(&p);
-    pre_rv1_world::pin(&mut ws, p.gw, p.gh, p.tect.seed, p.world);
-    assert!(
-        (ws.sea_level - 0.42f64).abs() < 1e-9,
-        "sea_level mismatch, harness assumption broken"
+    ],
+        16, 12, 314159, true,
     );
-
-    let named = compute_named_settlements(&ws, 16, 12, true, p.map_width_km, p.river_density);
-    assert_named_settlements_match(&named, &expected, "case1_world_wrap");
 }
 
 /// Cross-check: the same fixed civ-naming seed input this port's own

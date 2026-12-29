@@ -183,264 +183,263 @@ fn check(g: &Golden, s: &SculptStamp) -> Vec<f32> {
 // The twelve non-Freehand features
 // ---------------------------------------------------------------------------
 
-/// Protects: Mountains' apply_into output matches the reference's sculptApplyStamp bit for bit
-/// (bbox, changed count, six samples, and the whole-field hash) at the fixture
-/// stroke/seed/sea-level.
+/// Protects the ten features a stroke can build.
 #[test]
-fn mountains_matches_the_reference() {
-    check(
-        &Golden {
-            name: "mountains",
-            changed: 1418,
-            hash: "c6884a23f7c5e73b",
-            bbox: (0, 7, 63, 57),
-            samples: [
-                1060248454, 1060645656, 1054355295, 1060568030, 1050924810, 1059732849,
-            ],
-        },
-        &stamp(Feature::Mountains, stroke()),
-    );
-}
-
-/// Protects: Hills' apply_into output matches the reference bit for bit.
-#[test]
-fn hills_matches_the_reference() {
-    check(
-        &Golden {
-            name: "hills",
-            changed: 1436,
-            hash: "e6f7936c5aaceb84",
-            bbox: (0, 9, 63, 55),
-            samples: [
-                1061223741, 1058370334, 1053931338, 1058166614, 1050933697, 1059740081,
-            ],
-        },
-        &stamp(Feature::Hills, stroke()),
-    );
-}
-
-/// Protects: Ridge's apply_into output matches the reference bit for bit.
-#[test]
-fn ridge_matches_the_reference() {
-    check(
-        &Golden {
-            name: "ridge",
-            changed: 1080,
-            hash: "d53c1fa98b9a94af",
-            bbox: (0, 8, 63, 56),
-            samples: [
-                1062214140, 1059690435, 1052105711, 1057468364, 1050924810, 1059732849,
-            ],
-        },
-        &stamp(Feature::Ridge, stroke()),
-    );
-}
-
-/// Protects: Plateau's apply_into output, including its quantized terraces, matches the reference
-/// bit for bit.
-#[test]
-fn plateau_matches_the_reference() {
-    check(
-        &Golden {
-            name: "plateau",
-            changed: 1455,
-            hash: "996dd5bba9f778c6",
-            bbox: (0, 8, 63, 56),
-            samples: [
-                1061452513, 1061326684, 1061443712, 1061326684, 1050924810, 1059915596,
-            ],
-        },
-        &stamp(Feature::Plateau, stroke()),
-    );
-}
-
-/// Protects: Cliff's apply_into output matches the reference bit for bit.
-#[test]
-fn cliff_matches_the_reference() {
-    check(
-        &Golden {
-            name: "cliff",
-            changed: 1422,
-            hash: "bcf93aad6aee312c",
-            bbox: (0, 9, 63, 55),
-            samples: [
-                1059791369, 1057754844, 1048240455, 1059292141, 1050924810, 1059732849,
-            ],
-        },
-        &stamp(Feature::Cliff, stroke()),
-    );
-}
-
-/// Protects: Canyon's apply_into output matches the reference bit for bit.
-#[test]
-fn canyon_matches_the_reference() {
-    check(
-        &Golden {
-            name: "canyon",
-            changed: 1333,
-            hash: "1b84f3de35f122ac",
-            bbox: (0, 8, 63, 56),
-            samples: [
-                1057537057, 1052512910, 1048881177, 1053080622, 1050924810, 1059732849,
-            ],
-        },
-        &stamp(Feature::Canyon, stroke()),
-    );
-}
-
-/// Protects: Valley's apply_into output matches the reference bit for bit.
-#[test]
-fn valley_matches_the_reference() {
-    check(
-        &Golden {
-            name: "valley",
-            changed: 1207,
-            hash: "e79dcdbc40d0adfa",
-            bbox: (0, 9, 63, 55),
-            samples: [
-                1058038958, 1053373398, 1051596823, 1055139961, 1050924810, 1059732849,
-            ],
-        },
-        &stamp(Feature::Valley, stroke()),
-    );
-}
-
-/// Protects: Basin's apply_into output matches the reference bit for bit.
-#[test]
-fn basin_matches_the_reference() {
-    check(
-        &Golden {
-            name: "basin",
-            changed: 1434,
-            hash: "4d3f0c344f1579b0",
-            bbox: (0, 9, 63, 55),
-            samples: [
-                1058620243, 1054948546, 1051175893, 1056934038, 1050924159, 1059732849,
-            ],
-        },
-        &stamp(Feature::Basin, stroke()),
-    );
-}
-
-/// Protects: Coastline's apply_into output matches the reference bit for bit.
-#[test]
-fn coastline_matches_the_reference() {
-    check(
-        &Golden {
-            name: "coastline",
-            changed: 1434,
-            hash: "4aba128c5fca31f3",
-            bbox: (0, 7, 63, 57),
-            samples: [
-                1057028808, 1055790270, 1055184396, 1054944064, 1051058332, 1059732849,
-            ],
-        },
-        &stamp(Feature::Coastline, stroke()),
-    );
-}
-
-/// Protects: Volcano's apply_into output, including its own volcRadius-sized bounds, matches the
-/// reference bit for bit. Radial, and the one feature that sizes itself from its own control
-/// (`volcRadius`) rather than the shared brush size.
-#[test]
-fn volcano_matches_the_reference() {
-    let mut s = stamp(Feature::Volcano, stroke());
-    s.params = FeatureParams::Volcano {
-        volc_height: 0.45,
-        crater_depth: 0.5,
-        volc_radius: 20.0,
-        flank_rough: 0.6,
-    };
-    check(
-        &Golden {
-            name: "volcano",
-            changed: 1173,
-            hash: "cbc9cb3ae3b55931",
-            bbox: (0, 0, 63, 63),
-            samples: [
-                1064339175, 1057467924, 1062161433, 1062754528, 1052782575, 1059732849,
-            ],
-        },
-        &s,
-    );
+fn every_feature_stamp_matches_the_record() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: Mountains' apply_into output matches the reference's sculptApplyStamp bit for bit
+    // (bbox, changed count, six samples, and the whole-field hash) at the fixture
+    // stroke/seed/sea-level.
+    println!("case mountains");
+    {
+        check(
+            &Golden {
+                name: "mountains",
+                changed: 1418,
+                hash: "c6884a23f7c5e73b",
+                bbox: (0, 7, 63, 57),
+                samples: [
+                    1060248454, 1060645656, 1054355295, 1060568030, 1050924810, 1059732849,
+                ],
+            },
+            &stamp(Feature::Mountains, stroke()),
+        );
+    }
+    // Protects: Hills' apply_into output matches the reference bit for bit.
+    println!("case hills");
+    {
+        check(
+            &Golden {
+                name: "hills",
+                changed: 1436,
+                hash: "e6f7936c5aaceb84",
+                bbox: (0, 9, 63, 55),
+                samples: [
+                    1061223741, 1058370334, 1053931338, 1058166614, 1050933697, 1059740081,
+                ],
+            },
+            &stamp(Feature::Hills, stroke()),
+        );
+    }
+    // Protects: Ridge's apply_into output matches the reference bit for bit.
+    println!("case ridge");
+    {
+        check(
+            &Golden {
+                name: "ridge",
+                changed: 1080,
+                hash: "d53c1fa98b9a94af",
+                bbox: (0, 8, 63, 56),
+                samples: [
+                    1062214140, 1059690435, 1052105711, 1057468364, 1050924810, 1059732849,
+                ],
+            },
+            &stamp(Feature::Ridge, stroke()),
+        );
+    }
+    // Protects: Plateau's apply_into output, including its quantized terraces, matches the reference
+    // bit for bit.
+    println!("case plateau");
+    {
+        check(
+            &Golden {
+                name: "plateau",
+                changed: 1455,
+                hash: "996dd5bba9f778c6",
+                bbox: (0, 8, 63, 56),
+                samples: [
+                    1061452513, 1061326684, 1061443712, 1061326684, 1050924810, 1059915596,
+                ],
+            },
+            &stamp(Feature::Plateau, stroke()),
+        );
+    }
+    // Protects: Cliff's apply_into output matches the reference bit for bit.
+    println!("case cliff");
+    {
+        check(
+            &Golden {
+                name: "cliff",
+                changed: 1422,
+                hash: "bcf93aad6aee312c",
+                bbox: (0, 9, 63, 55),
+                samples: [
+                    1059791369, 1057754844, 1048240455, 1059292141, 1050924810, 1059732849,
+                ],
+            },
+            &stamp(Feature::Cliff, stroke()),
+        );
+    }
+    // Protects: Canyon's apply_into output matches the reference bit for bit.
+    println!("case canyon");
+    {
+        check(
+            &Golden {
+                name: "canyon",
+                changed: 1333,
+                hash: "1b84f3de35f122ac",
+                bbox: (0, 8, 63, 56),
+                samples: [
+                    1057537057, 1052512910, 1048881177, 1053080622, 1050924810, 1059732849,
+                ],
+            },
+            &stamp(Feature::Canyon, stroke()),
+        );
+    }
+    // Protects: Valley's apply_into output matches the reference bit for bit.
+    println!("case valley");
+    {
+        check(
+            &Golden {
+                name: "valley",
+                changed: 1207,
+                hash: "e79dcdbc40d0adfa",
+                bbox: (0, 9, 63, 55),
+                samples: [
+                    1058038958, 1053373398, 1051596823, 1055139961, 1050924810, 1059732849,
+                ],
+            },
+            &stamp(Feature::Valley, stroke()),
+        );
+    }
+    // Protects: Basin's apply_into output matches the reference bit for bit.
+    println!("case basin");
+    {
+        check(
+            &Golden {
+                name: "basin",
+                changed: 1434,
+                hash: "4d3f0c344f1579b0",
+                bbox: (0, 9, 63, 55),
+                samples: [
+                    1058620243, 1054948546, 1051175893, 1056934038, 1050924159, 1059732849,
+                ],
+            },
+            &stamp(Feature::Basin, stroke()),
+        );
+    }
+    // Protects: Coastline's apply_into output matches the reference bit for bit.
+    println!("case coastline");
+    {
+        check(
+            &Golden {
+                name: "coastline",
+                changed: 1434,
+                hash: "4aba128c5fca31f3",
+                bbox: (0, 7, 63, 57),
+                samples: [
+                    1057028808, 1055790270, 1055184396, 1054944064, 1051058332, 1059732849,
+                ],
+            },
+            &stamp(Feature::Coastline, stroke()),
+        );
+    }
+    // Protects: Volcano's apply_into output, including its own volcRadius-sized bounds, matches the
+    // reference bit for bit. Radial, and the one feature that sizes itself from its own control
+    // (`volcRadius`) rather than the shared brush size.
+    println!("case volcano");
+    {
+        let mut s = stamp(Feature::Volcano, stroke());
+        s.params = FeatureParams::Volcano {
+            volc_height: 0.45,
+            crater_depth: 0.5,
+            volc_radius: 20.0,
+            flank_rough: 0.6,
+        };
+        check(
+            &Golden {
+                name: "volcano",
+                changed: 1173,
+                hash: "cbc9cb3ae3b55931",
+                bbox: (0, 0, 63, 63),
+                samples: [
+                    1064339175, 1057467924, 1062161433, 1062754528, 1052782575, 1059732849,
+                ],
+            },
+            &s,
+        );
+    }
 }
 
 // ---------------------------------------------------------------------------
 // The two water features — height *and* the water-surface array
 // ---------------------------------------------------------------------------
 
-/// Protects: River's height output AND its water-surface array (deposit count and whole-array hash)
-/// both match the reference bit for bit.
+/// Protects river and lake with their water, and the lake that only shows where its water would stand.
 #[test]
-fn river_matches_the_reference_including_its_water_surface() {
-    let s = stamp(Feature::River, stroke());
-    check(
-        &Golden {
-            name: "river",
-            changed: 1364,
-            hash: "279c2f0f35f50c49",
-            bbox: (0, 10, 63, 54),
-            samples: [
-                1058726216, 1054951341, 1050823501, 1055427976, 1050924810, 1059732794,
-            ],
-        },
-        &s,
-    );
-    let mut field = base_field();
-    let mut water = vec![-1.0f32; GW * GH];
-    s.apply_into(&mut field, Some(&mut water), GW, GH, false);
-    assert_eq!(water.iter().filter(|&&v| v >= 0.0).count(), 759);
-    assert_eq!(fnv(&water), "d221ceb4788fde11");
-}
+fn water_stamps_match_the_record() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: River's height output AND its water-surface array (deposit count and whole-array hash)
+    // both match the reference bit for bit.
+    println!("case river including its water surface");
+    {
+        let s = stamp(Feature::River, stroke());
+        check(
+            &Golden {
+                name: "river",
+                changed: 1364,
+                hash: "279c2f0f35f50c49",
+                bbox: (0, 10, 63, 54),
+                samples: [
+                    1058726216, 1054951341, 1050823501, 1055427976, 1050924810, 1059732794,
+                ],
+            },
+            &s,
+        );
+        let mut field = base_field();
+        let mut water = vec![-1.0f32; GW * GH];
+        s.apply_into(&mut field, Some(&mut water), GW, GH, false);
+        assert_eq!(water.iter().filter(|&&v| v >= 0.0).count(), 759);
+        assert_eq!(fnv(&water), "d221ceb4788fde11");
+    }
+    // Protects: Lake's height output AND its water-surface array both match the reference bit for bit,
+    // on a single-tap radial stroke.
+    println!("case lake including its water surface");
+    {
+        let s = stamp(Feature::Lake, tap());
+        check(
+            &Golden {
+                name: "lake",
+                changed: 439,
+                hash: "41ea7c908a9ae6a3",
+                bbox: (8, 8, 56, 56),
+                samples: [
+                    1058084444, 1057467924, 1048723301, 1054905159, 1050924810, 1059732849,
+                ],
+            },
+            &s,
+        );
+        let mut field = base_field();
+        let mut water = vec![-1.0f32; GW * GH];
+        s.apply_into(&mut field, Some(&mut water), GW, GH, false);
+        assert_eq!(water.iter().filter(|&&v| v >= 0.0).count(), 256);
+        assert_eq!(fnv(&water), "8c9189ef06914191");
+    }
+    // Protects: the water_only re-run leaves height bit-identical to the already-baked field and
+    // deposits a water surface matching the reference bit for bit -- both halves of the commit-time
+    // Lake hook. `sculptCommit`'s real ordering: bake the whole stack first, *then* re-run each Lake
+    // stamp with `waterOnly` so `h0` is the final post-bake height. The reference's own comment says
+    // calling it again with `waterOnly = false` "would double-carve the bowl", and this pins both
+    // halves: the height is untouched and the deposited surface matches bit for bit.
+    println!("case the lake water only dry run");
+    {
+        let s = stamp(Feature::Lake, tap());
+        let mut field = base_field();
+        s.apply(&mut field, GW, GH);
+        let baked = field.clone();
 
-/// Protects: Lake's height output AND its water-surface array both match the reference bit for bit,
-/// on a single-tap radial stroke.
-#[test]
-fn lake_matches_the_reference_including_its_water_surface() {
-    let s = stamp(Feature::Lake, tap());
-    check(
-        &Golden {
-            name: "lake",
-            changed: 439,
-            hash: "41ea7c908a9ae6a3",
-            bbox: (8, 8, 56, 56),
-            samples: [
-                1058084444, 1057467924, 1048723301, 1054905159, 1050924810, 1059732849,
-            ],
-        },
-        &s,
-    );
-    let mut field = base_field();
-    let mut water = vec![-1.0f32; GW * GH];
-    s.apply_into(&mut field, Some(&mut water), GW, GH, false);
-    assert_eq!(water.iter().filter(|&&v| v >= 0.0).count(), 256);
-    assert_eq!(fnv(&water), "8c9189ef06914191");
-}
+        let mut water = vec![-1.0f32; GW * GH];
+        s.apply_into(&mut field, Some(&mut water), GW, GH, true);
 
-/// Protects: the water_only re-run leaves height bit-identical to the already-baked field and
-/// deposits a water surface matching the reference bit for bit -- both halves of the commit-time
-/// Lake hook. `sculptCommit`'s real ordering: bake the whole stack first, *then* re-run each Lake
-/// stamp with `waterOnly` so `h0` is the final post-bake height. The reference's own comment says
-/// calling it again with `waterOnly = false` "would double-carve the bowl", and this pins both
-/// halves: the height is untouched and the deposited surface matches bit for bit.
-#[test]
-fn the_lake_water_only_dry_run_matches_the_reference() {
-    let s = stamp(Feature::Lake, tap());
-    let mut field = base_field();
-    s.apply(&mut field, GW, GH);
-    let baked = field.clone();
-
-    let mut water = vec![-1.0f32; GW * GH];
-    s.apply_into(&mut field, Some(&mut water), GW, GH, true);
-
-    assert_eq!(
-        field.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
-        baked.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
-        "the water-only pass must not write height"
-    );
-    assert_eq!(fnv(&field), "41ea7c908a9ae6a3");
-    assert_eq!(water.iter().filter(|&&v| v >= 0.0).count(), 256);
-    assert_eq!(fnv(&water), "94b41d1e0cea4951");
+        assert_eq!(
+            field.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            baked.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            "the water-only pass must not write height"
+        );
+        assert_eq!(fnv(&field), "41ea7c908a9ae6a3");
+        assert_eq!(water.iter().filter(|&&v| v >= 0.0).count(), 256);
+        assert_eq!(fnv(&water), "94b41d1e0cea4951");
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -457,147 +456,145 @@ fn freehand(mode: FreehandMode, points: Vec<Point>) -> SculptStamp {
     s
 }
 
-/// Protects: Freehand's Raise sub-mode matches the reference bit for bit.
+/// Protects the eight freehand brushes, two of them from a single tap.
 #[test]
-fn freehand_raise_matches_the_reference() {
-    check(
-        &Golden {
-            name: "freehand:raise",
-            changed: 1432,
-            hash: "ae511cb0c9686fbd",
-            bbox: (0, 10, 63, 54),
-            samples: [
-                1062249431, 1059481190, 1056125747, 1059481190, 1050924810, 1059732849,
-            ],
-        },
-        &freehand(FreehandMode::Raise, stroke()),
-    );
-}
-
-/// Protects: Freehand's Lower sub-mode matches the reference bit for bit.
-#[test]
-fn freehand_lower_matches_the_reference() {
-    check(
-        &Golden {
-            name: "freehand:lower",
-            changed: 1432,
-            hash: "0e8c4f4d93287336",
-            bbox: (0, 10, 63, 54),
-            samples: [
-                1058222899, 1053944708, 1047569366, 1053944708, 1050924810, 1059732849,
-            ],
-        },
-        &freehand(FreehandMode::Lower, stroke()),
-    );
-}
-
-/// Protects: Freehand's Smooth sub-mode matches the reference bit for bit. It is the one feature
-/// that bypasses the per-pixel `apply()` path entirely: a 4-neighbour blur over a *stable pre-loop
-/// snapshot*. A port that read the live-mutating buffer instead would still smooth plausibly and
-/// fail here, which is the whole point of golden-testing it rather than asserting "roughness went
-/// down".
-#[test]
-fn freehand_smooth_matches_the_reference() {
-    check(
-        &Golden {
-            name: "freehand:smooth",
-            changed: 1267,
-            hash: "58057dae84ac744e",
-            bbox: (0, 10, 63, 54),
-            samples: [
-                1055035228, 1049498747, 1058768159, 1049498747, 1050924810, 1059732849,
-            ],
-        },
-        &freehand(FreehandMode::Smooth, stroke()),
-    );
-}
-
-/// Protects: Freehand's Cliff sub-mode matches the reference bit for bit.
-#[test]
-fn freehand_cliff_matches_the_reference() {
-    check(
-        &Golden {
-            name: "freehand:cliff",
-            changed: 1432,
-            hash: "eea206de1c702105",
-            bbox: (0, 10, 63, 54),
-            samples: [
-                1059995916, 1057330398, 1047780870, 1059427476, 1050924810, 1059732849,
-            ],
-        },
-        &freehand(FreehandMode::Cliff, stroke()),
-    );
-}
-
-/// Protects: Freehand's Ridge sub-mode matches the reference bit for bit.
-#[test]
-fn freehand_ridge_matches_the_reference() {
-    check(
-        &Golden {
-            name: "freehand:ridge",
-            changed: 1408,
-            hash: "5cc0bfe4ac34d826",
-            bbox: (0, 10, 63, 54),
-            samples: [
-                1062244203, 1059479492, 1052248864, 1057546854, 1050924810, 1059732849,
-            ],
-        },
-        &freehand(FreehandMode::Ridge, stroke()),
-    );
-}
-
-/// Protects: Freehand's Canyon sub-mode matches the reference bit for bit.
-#[test]
-fn freehand_canyon_matches_the_reference() {
-    check(
-        &Golden {
-            name: "freehand:canyon",
-            changed: 578,
-            hash: "9c4a03f02788e8e0",
-            bbox: (0, 10, 63, 54),
-            samples: [
-                1057458244, 1052207138, 1052099215, 1057467924, 1050924810, 1059732849,
-            ],
-        },
-        &freehand(FreehandMode::Canyon, stroke()),
-    );
-}
-
-/// Protects: Freehand's Mesa sub-mode, applied from a single tap point, matches the reference bit
-/// for bit. A 1-point "stroke" degenerating to radial distance is the mechanism, not an edge case —
-/// one registry entry serving both drag and tap.
-#[test]
-fn freehand_mesa_matches_the_reference_from_a_single_tap() {
-    check(
-        &Golden {
-            name: "freehand:mesa",
-            changed: 440,
-            hash: "e82177415848b13a",
-            bbox: (10, 10, 54, 54),
-            samples: [
-                1062752747, 1057467924, 1057048494, 1059984506, 1050924810, 1059732849,
-            ],
-        },
-        &freehand(FreehandMode::Mesa, tap()),
-    );
-}
-
-/// Protects: Freehand's Volcano sub-mode, applied from a single tap point, matches the reference
-/// bit for bit.
-#[test]
-fn freehand_volcano_matches_the_reference_from_a_single_tap() {
-    check(
-        &Golden {
-            name: "freehand:volcano",
-            changed: 439,
-            hash: "f85eeca08b72bd76",
-            bbox: (10, 10, 54, 54),
-            samples: [
-                1063143237, 1057467924, 1053751101, 1058306681, 1050924810, 1059732849,
-            ],
-        },
-        &freehand(FreehandMode::Volcano, tap()),
-    );
+fn every_freehand_brush_matches_the_record() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: Freehand's Raise sub-mode matches the reference bit for bit.
+    println!("case freehand raise");
+    {
+        check(
+            &Golden {
+                name: "freehand:raise",
+                changed: 1432,
+                hash: "ae511cb0c9686fbd",
+                bbox: (0, 10, 63, 54),
+                samples: [
+                    1062249431, 1059481190, 1056125747, 1059481190, 1050924810, 1059732849,
+                ],
+            },
+            &freehand(FreehandMode::Raise, stroke()),
+        );
+    }
+    // Protects: Freehand's Lower sub-mode matches the reference bit for bit.
+    println!("case freehand lower");
+    {
+        check(
+            &Golden {
+                name: "freehand:lower",
+                changed: 1432,
+                hash: "0e8c4f4d93287336",
+                bbox: (0, 10, 63, 54),
+                samples: [
+                    1058222899, 1053944708, 1047569366, 1053944708, 1050924810, 1059732849,
+                ],
+            },
+            &freehand(FreehandMode::Lower, stroke()),
+        );
+    }
+    // Protects: Freehand's Smooth sub-mode matches the reference bit for bit. It is the one feature
+    // that bypasses the per-pixel `apply()` path entirely: a 4-neighbour blur over a *stable pre-loop
+    // snapshot*. A port that read the live-mutating buffer instead would still smooth plausibly and
+    // fail here, which is the whole point of golden-testing it rather than asserting "roughness went
+    // down".
+    println!("case freehand smooth");
+    {
+        check(
+            &Golden {
+                name: "freehand:smooth",
+                changed: 1267,
+                hash: "58057dae84ac744e",
+                bbox: (0, 10, 63, 54),
+                samples: [
+                    1055035228, 1049498747, 1058768159, 1049498747, 1050924810, 1059732849,
+                ],
+            },
+            &freehand(FreehandMode::Smooth, stroke()),
+        );
+    }
+    // Protects: Freehand's Cliff sub-mode matches the reference bit for bit.
+    println!("case freehand cliff");
+    {
+        check(
+            &Golden {
+                name: "freehand:cliff",
+                changed: 1432,
+                hash: "eea206de1c702105",
+                bbox: (0, 10, 63, 54),
+                samples: [
+                    1059995916, 1057330398, 1047780870, 1059427476, 1050924810, 1059732849,
+                ],
+            },
+            &freehand(FreehandMode::Cliff, stroke()),
+        );
+    }
+    // Protects: Freehand's Ridge sub-mode matches the reference bit for bit.
+    println!("case freehand ridge");
+    {
+        check(
+            &Golden {
+                name: "freehand:ridge",
+                changed: 1408,
+                hash: "5cc0bfe4ac34d826",
+                bbox: (0, 10, 63, 54),
+                samples: [
+                    1062244203, 1059479492, 1052248864, 1057546854, 1050924810, 1059732849,
+                ],
+            },
+            &freehand(FreehandMode::Ridge, stroke()),
+        );
+    }
+    // Protects: Freehand's Canyon sub-mode matches the reference bit for bit.
+    println!("case freehand canyon");
+    {
+        check(
+            &Golden {
+                name: "freehand:canyon",
+                changed: 578,
+                hash: "9c4a03f02788e8e0",
+                bbox: (0, 10, 63, 54),
+                samples: [
+                    1057458244, 1052207138, 1052099215, 1057467924, 1050924810, 1059732849,
+                ],
+            },
+            &freehand(FreehandMode::Canyon, stroke()),
+        );
+    }
+    // Protects: Freehand's Mesa sub-mode, applied from a single tap point, matches the reference bit
+    // for bit. A 1-point "stroke" degenerating to radial distance is the mechanism, not an edge case —
+    // one registry entry serving both drag and tap.
+    println!("case freehand mesa from a single tap");
+    {
+        check(
+            &Golden {
+                name: "freehand:mesa",
+                changed: 440,
+                hash: "e82177415848b13a",
+                bbox: (10, 10, 54, 54),
+                samples: [
+                    1062752747, 1057467924, 1057048494, 1059984506, 1050924810, 1059732849,
+                ],
+            },
+            &freehand(FreehandMode::Mesa, tap()),
+        );
+    }
+    // Protects: Freehand's Volcano sub-mode, applied from a single tap point, matches the reference
+    // bit for bit.
+    println!("case freehand volcano from a single tap");
+    {
+        check(
+            &Golden {
+                name: "freehand:volcano",
+                changed: 439,
+                hash: "f85eeca08b72bd76",
+                bbox: (10, 10, 54, 54),
+                samples: [
+                    1063143237, 1057467924, 1053751101, 1058306681, 1050924810, 1059732849,
+                ],
+            },
+            &freehand(FreehandMode::Volcano, tap()),
+        );
+    }
 }
 
 // ---------------------------------------------------------------------------

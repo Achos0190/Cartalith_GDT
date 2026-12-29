@@ -137,118 +137,116 @@ fn the_fixture_field_is_bit_identical_to_the_harnesss_own() {
     assert_eq!(fnv_f32(&synthetic_field(GW, GH, 5)), "e6a8f7dd46187082");
 }
 
-/// Protects: `amplify_region`'s output against the V8 reference, default fbm detail, re-derived
-/// under Ruling O's sea-level clamp.
+/// Protects the finer copy of a region: both kinds of detail, a coarser copy, the far edge, one cell, one pixel, and every option at its default.
 #[test]
-fn case0_default_fbm_detail() {
-    let src = synthetic_field(GW, GH, 5);
-    let o = amplify_region(&src, GW, GH, &Region { x: 4, y: 6, w: 20, h: 14 }.to_float(), 32, 24,
-                           &AmplifyOpts { seed: 1234, sea: 0.42, ridged: false, ..Default::default() });
-    assert_eq!(o.len(), 32 * 24);
-    // Ruling O (v2.69 sea-level clamp): re-derived, was "2fbdd6aaa9a36b0d".
-    assert_eq!(fnv_f32(&o), "749b45a1b0b1ab0c");
-    // shape: non-constant and inside the unit range, re-asserted from the harness
-    assert!(o.iter().any(|v| *v != o[0]));
-    assert!(o.iter().all(|v| (0.0..=1.0).contains(v)));
-}
-
-/// Protects: `amplify_region`'s ridged-detail output against the V8 reference, and that ridged
-/// really disagrees with fbm on the same inputs (a cross-check the golden alone could not catch a
-/// copy-paste on).
-#[test]
-fn case1_the_same_region_with_ridged_detail_differs() {
-    let src = synthetic_field(GW, GH, 5);
-    let reg = Region { x: 4, y: 6, w: 20, h: 14 }.to_float();
-    let o = amplify_region(&src, GW, GH, &reg, 32, 24,
-                           &AmplifyOpts { seed: 1234, sea: 0.42, ridged: true, ..Default::default() });
-    // Ruling O (v2.69 sea-level clamp): re-derived, was "a650e09b0454984b".
-    assert_eq!(fnv_f32(&o), "beab82dca011c082");
-    // A cross-check the harness could not have faked with one copy-pasted
-    // value: the two noise families must not produce the same field.
-    let fbm = amplify_region(&src, GW, GH, &reg, 32, 24,
-                             &AmplifyOpts { seed: 1234, sea: 0.42, ridged: false, ..Default::default() });
-    assert_ne!(fnv_f32(&o), fnv_f32(&fbm));
-}
-
-/// Protects: `amplify_region`'s golden against the V8 reference under a downsample (out < src) with
-/// a raised detail frequency and amplitude.
-#[test]
-fn case2_the_whole_field_downsampled_with_a_raised_frequency_and_amplitude() {
-    let src = synthetic_field(GW, GH, 5);
-    let o = amplify_region(&src, GW, GH, &Region { x: 0, y: 0, w: 48, h: 32 }.to_float(), 24, 16,
-                           // `z_base`/`zoom_detail_k` steer `add_zoom_detail`,
-                           // which `amplify_region` never calls -- the
-                           // reference's single shared `opts` bag, reproduced.
-                           &AmplifyOpts { seed: 99, sea: 0.5, ridged: false, detail_freq: 2.5, detail_amp: 0.3,
-                                          ..AmplifyOpts::default() });
-    // Ruling O (v2.69 sea-level clamp): re-derived, was "67d797b79ee67574".
-    assert_eq!(fnv_f32(&o), "366f3f4f2e388349");
-}
-
-/// Protects: `amplify_region`'s golden against the V8 reference when the region abuts the far edge,
-/// so the relief gradient's `cx + e` sample must go through `samp`'s clamp rather than an interior
-/// cell.
-#[test]
-fn case3_a_region_hard_against_the_far_edge_exercises_the_clamped_sampler() {
-    let src = synthetic_field(GW, GH, 5);
-    // x+w == 48 == GW, so `cx + e` runs past the last column on every row and
-    // the relief gradient reads the sampler's clamp, not an interior cell.
-    let o = amplify_region(&src, GW, GH, &Region { x: 30, y: 18, w: 18, h: 14 }.to_float(), 40, 30,
-                           &AmplifyOpts { seed: 7, sea: 0.42, ridged: false, ..Default::default() });
-    // Ruling O (v2.69 sea-level clamp): re-derived, was "e4907cf4893eca3c".
-    assert_eq!(fnv_f32(&o), "2b89b6f60add208a");
-}
-
-/// Protects: a 1x1 region's golden, and that its output is constant and finite rather than the
-/// `0/0` NaN case case5 pins.
-#[test]
-fn case4_a_collapsed_one_cell_region_is_constant_and_finite() {
-    let src = synthetic_field(GW, GH, 5);
-    let o = amplify_region(&src, GW, GH, &FloatRegion { x: 5.0, y: 5.0, w: 1.0, h: 1.0 }, 6, 6,
-                           &AmplifyOpts { seed: 3, sea: 0.42, ridged: false, ..Default::default() });
-    assert_eq!(fnv_f32(&o), "c4011b0e054ff565");
-    assert!(o.iter().all(|v| v.to_bits() == o[0].to_bits() && v.is_finite()));
-}
-
-/// Protects: the real reference `0/0` division-by-zero case is ported as written, byte for byte,
-/// not silently fixed into a finite value.
-#[test]
-fn case5_a_one_pixel_output_is_all_nan_exactly_as_the_reference_computes_it() {
-    let src = synthetic_field(GW, GH, 5);
-    // `(oy/(outH-1))` with outH == 1 and rh > 1 is 0/0. The reference really
-    // does return NaN here; `tile_dims`' max(2, ..) floor is why no shipped
-    // caller reaches it. Pinned so nobody "fixes" the port into disagreeing.
-    let o = amplify_region(&src, GW, GH, &Region { x: 2, y: 2, w: 10, h: 10 }.to_float(), 1, 1,
-                           &AmplifyOpts { seed: 3, sea: 0.42, ridged: false, ..Default::default() });
-    assert_eq!(fnv_f32(&o), "4a99077f9ba3d218");
-    assert!(o[0].is_nan());
-}
-
-/// Protects: the `rh > 1.0`/`rw > 1.0` guard is strict (`>`, not `>=`) — a fully degenerate
-/// region+output pair must stay finite where case5's pattern with a non-degenerate region comes
-/// back NaN. Both the region AND the output collapse to one cell. Unlike case 5 this is *not* NaN,
-/// because `rh > 1.0` is false and the mapping takes its `: ry` branch instead of dividing. The
-/// pair of cases is what pins the guard as `> 1.0` rather than `>= 1.0` -- with `>=`, this one
-/// would evaluate `(0/0) * 0` and come back NaN. Added after mutation testing found the guard
-/// survived on the original fixture set.
-#[test]
-fn case7_a_fully_degenerate_region_and_output_stays_finite() {
-    let src = synthetic_field(GW, GH, 5);
-    let o = amplify_region(&src, GW, GH, &FloatRegion { x: 5.0, y: 5.0, w: 1.0, h: 1.0 }, 1, 1,
-                           &AmplifyOpts { seed: 3, sea: 0.42, ridged: false, ..Default::default() });
-    assert_eq!(fnv_f32(&o), "31e755ae5bd7e759");
-    assert!(o[0].is_finite());
-    assert_eq!(o[0], 0.326_875);
-}
-
-/// Protects: `amplify_region`'s golden with every `AmplifyOpts` field left at `Default::default()`
-/// — the path most shipped callers actually take.
-#[test]
-fn case6_every_option_left_at_its_default() {
-    let src = synthetic_field(GW, GH, 5);
-    let o = amplify_region(&src, GW, GH, &Region { x: 2, y: 2, w: 10, h: 10 }.to_float(), 8, 8,
-                           &AmplifyOpts::default());
-    assert_eq!(fnv_f32(&o), "2c1d56fb45ed3b2d");
+fn amplified_regions_match_the_record_in_every_case() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: `amplify_region`'s output against the V8 reference, default fbm detail, re-derived
+    // under Ruling O's sea-level clamp.
+    println!("case case0 default fbm detail");
+    {
+        let src = synthetic_field(GW, GH, 5);
+        let o = amplify_region(&src, GW, GH, &Region { x: 4, y: 6, w: 20, h: 14 }.to_float(), 32, 24,
+                               &AmplifyOpts { seed: 1234, sea: 0.42, ridged: false, ..Default::default() });
+        assert_eq!(o.len(), 32 * 24);
+        // Ruling O (v2.69 sea-level clamp): re-derived, was "2fbdd6aaa9a36b0d".
+        assert_eq!(fnv_f32(&o), "749b45a1b0b1ab0c");
+        // shape: non-constant and inside the unit range, re-asserted from the harness
+        assert!(o.iter().any(|v| *v != o[0]));
+        assert!(o.iter().all(|v| (0.0..=1.0).contains(v)));
+    }
+    // Protects: `amplify_region`'s ridged-detail output against the V8 reference, and that ridged
+    // really disagrees with fbm on the same inputs (a cross-check the golden alone could not catch a
+    // copy-paste on).
+    println!("case case1 the same region with ridged detail differs");
+    {
+        let src = synthetic_field(GW, GH, 5);
+        let reg = Region { x: 4, y: 6, w: 20, h: 14 }.to_float();
+        let o = amplify_region(&src, GW, GH, &reg, 32, 24,
+                               &AmplifyOpts { seed: 1234, sea: 0.42, ridged: true, ..Default::default() });
+        // Ruling O (v2.69 sea-level clamp): re-derived, was "a650e09b0454984b".
+        assert_eq!(fnv_f32(&o), "beab82dca011c082");
+        // A cross-check the harness could not have faked with one copy-pasted
+        // value: the two noise families must not produce the same field.
+        let fbm = amplify_region(&src, GW, GH, &reg, 32, 24,
+                                 &AmplifyOpts { seed: 1234, sea: 0.42, ridged: false, ..Default::default() });
+        assert_ne!(fnv_f32(&o), fnv_f32(&fbm));
+    }
+    // Protects: `amplify_region`'s golden against the V8 reference under a downsample (out < src) with
+    // a raised detail frequency and amplitude.
+    println!("case case2 the whole field downsampled with a raised frequency and amplitude");
+    {
+        let src = synthetic_field(GW, GH, 5);
+        let o = amplify_region(&src, GW, GH, &Region { x: 0, y: 0, w: 48, h: 32 }.to_float(), 24, 16,
+                               // `z_base`/`zoom_detail_k` steer `add_zoom_detail`,
+                               // which `amplify_region` never calls -- the
+                               // reference's single shared `opts` bag, reproduced.
+                               &AmplifyOpts { seed: 99, sea: 0.5, ridged: false, detail_freq: 2.5, detail_amp: 0.3,
+                                              ..AmplifyOpts::default() });
+        // Ruling O (v2.69 sea-level clamp): re-derived, was "67d797b79ee67574".
+        assert_eq!(fnv_f32(&o), "366f3f4f2e388349");
+    }
+    // Protects: `amplify_region`'s golden against the V8 reference when the region abuts the far edge,
+    // so the relief gradient's `cx + e` sample must go through `samp`'s clamp rather than an interior
+    // cell.
+    println!("case case3 a region hard against the far edge exercises the clamped sampler");
+    {
+        let src = synthetic_field(GW, GH, 5);
+        // x+w == 48 == GW, so `cx + e` runs past the last column on every row and
+        // the relief gradient reads the sampler's clamp, not an interior cell.
+        let o = amplify_region(&src, GW, GH, &Region { x: 30, y: 18, w: 18, h: 14 }.to_float(), 40, 30,
+                               &AmplifyOpts { seed: 7, sea: 0.42, ridged: false, ..Default::default() });
+        // Ruling O (v2.69 sea-level clamp): re-derived, was "e4907cf4893eca3c".
+        assert_eq!(fnv_f32(&o), "2b89b6f60add208a");
+    }
+    // Protects: a 1x1 region's golden, and that its output is constant and finite rather than the
+    // `0/0` NaN case case5 pins.
+    println!("case case4 a collapsed one cell region is constant and finite");
+    {
+        let src = synthetic_field(GW, GH, 5);
+        let o = amplify_region(&src, GW, GH, &FloatRegion { x: 5.0, y: 5.0, w: 1.0, h: 1.0 }, 6, 6,
+                               &AmplifyOpts { seed: 3, sea: 0.42, ridged: false, ..Default::default() });
+        assert_eq!(fnv_f32(&o), "c4011b0e054ff565");
+        assert!(o.iter().all(|v| v.to_bits() == o[0].to_bits() && v.is_finite()));
+    }
+    // Protects: the real reference `0/0` division-by-zero case is ported as written, byte for byte,
+    // not silently fixed into a finite value.
+    println!("case case5 a one pixel output is all nan exactly as the reference computes it");
+    {
+        let src = synthetic_field(GW, GH, 5);
+        // `(oy/(outH-1))` with outH == 1 and rh > 1 is 0/0. The reference really
+        // does return NaN here; `tile_dims`' max(2, ..) floor is why no shipped
+        // caller reaches it. Pinned so nobody "fixes" the port into disagreeing.
+        let o = amplify_region(&src, GW, GH, &Region { x: 2, y: 2, w: 10, h: 10 }.to_float(), 1, 1,
+                               &AmplifyOpts { seed: 3, sea: 0.42, ridged: false, ..Default::default() });
+        assert_eq!(fnv_f32(&o), "4a99077f9ba3d218");
+        assert!(o[0].is_nan());
+    }
+    // Protects: the `rh > 1.0`/`rw > 1.0` guard is strict (`>`, not `>=`) — a fully degenerate
+    // region+output pair must stay finite where case5's pattern with a non-degenerate region comes
+    // back NaN. Both the region AND the output collapse to one cell. Unlike case 5 this is *not* NaN,
+    // because `rh > 1.0` is false and the mapping takes its `: ry` branch instead of dividing. The
+    // pair of cases is what pins the guard as `> 1.0` rather than `>= 1.0` -- with `>=`, this one
+    // would evaluate `(0/0) * 0` and come back NaN. Added after mutation testing found the guard
+    // survived on the original fixture set.
+    println!("case case7 a fully degenerate region and output stays finite");
+    {
+        let src = synthetic_field(GW, GH, 5);
+        let o = amplify_region(&src, GW, GH, &FloatRegion { x: 5.0, y: 5.0, w: 1.0, h: 1.0 }, 1, 1,
+                               &AmplifyOpts { seed: 3, sea: 0.42, ridged: false, ..Default::default() });
+        assert_eq!(fnv_f32(&o), "31e755ae5bd7e759");
+        assert!(o[0].is_finite());
+        assert_eq!(o[0], 0.326_875);
+    }
+    // Protects: `amplify_region`'s golden with every `AmplifyOpts` field left at `Default::default()`
+    // — the path most shipped callers actually take.
+    println!("case case6 every option left at its default");
+    {
+        let src = synthetic_field(GW, GH, 5);
+        let o = amplify_region(&src, GW, GH, &Region { x: 2, y: 2, w: 10, h: 10 }.to_float(), 8, 8,
+                               &AmplifyOpts::default());
+        assert_eq!(fnv_f32(&o), "2c1d56fb45ed3b2d");
+    }
 }
 
 /// Protects: `refine_tile`'s golden against the V8 reference for every tile of a 2x2 grid,

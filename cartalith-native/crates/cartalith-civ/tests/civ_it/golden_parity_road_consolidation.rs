@@ -47,14 +47,8 @@
 //! fields (name/type/aIdx/bIdx/hidden/way count/point count) checked
 //! exactly.
 
-// RV-1 (Ruling BD): this suite proves parity on the reference's world; see
-// `pre_rv1_world.rs` for why the carve's six arrays are pinned back to it.
-/// Shared engine-test fixture that pins the carve's six arrays back to the
-/// pre-RV1 (reference) world (RV-1, Ruling BD), so the two real-world cases
-/// keep matching the reference capture.
-/// Must never: be skipped in the real-world tests below, whose `field[0]`
-/// asserts would then fail.
-// Ruling KH (test trim): `pre_rv1_world` is compiled once, in this binary's main.rs, from `pre_rv1_world.rs`.
+// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what they are and where the
+// numbers come from). Compiled once, in this binary's main.rs (Ruling KH).
 use crate::pre_rv1_world;
 
 /// Builds a [`cartalith_civ::NamedSettlement`] at `(x, y)`: a coastal Capital
@@ -82,7 +76,7 @@ fn named(x: usize, y: usize, faction: i32, name: &str, pop: u32) -> cartalith_ci
 /// way production does: water classification, biome raster, and the
 /// river-order raster from `fresh_river_order` (routed on the world's own
 /// drainage mode).
-/// Must never: be fed a world that skipped [`pre_rv1_world::pin`], or the
+/// Must never: be fed any world but [`pre_rv1_world::saved`]'s, or the
 /// goldens no longer describe the reference world.
 fn affordance_inputs(
     ws: &cartalith_engine::WorldState,
@@ -125,157 +119,153 @@ fn assert_way_type(actual: cartalith_civ::WayType, expected: &str, label: &str) 
     assert!(matches, "{label}: type mismatch: {actual:?} vs {expected}");
 }
 
-/// Protects: the short-segment path of `civ_consolidate_and_smooth_ways` (reference ~21670-21739
-/// and `catmullRomSample` / `_civSmoothPath`, 8790 / 21892): the 2-cell path `[35,34]` smooths to 3
-/// points whose middle one rounds back onto the start (`js_round(6.5) = 7`), plus the way's name,
-/// `track` type, endpoint indices, km (57.142857...) and empty breaks. Red means a rounding rule or
-/// the oversampling count changed. case0_region: gw=14 gh=11 seed=24601 world=false. Same
-/// (x,y,faction) triples + real names/pop as golden_parity_settlement_naming.rs's case0 and
-/// golden_parity_hierarchical_network.rs's case0 (1 edge, path [35,34], the settlement at index 1
-/// unreachable).
+/// Protects the drawn roads: shared stretches, class, name and the smoothed line.
 #[test]
-fn road_consolidation_case_0_short_segment_oversample() {
-    let mut p = cartalith_engine::WorldParams::defaults(14, 11, 24601);
-    p.world = false;
-    p.climate.w_iters = 12;
-    let mut ws = cartalith_engine::generate_terrain(&p);
-    pre_rv1_world::pin(&mut ws, p.gw, p.gh, p.tect.seed, p.world);
-    assert!((ws.field[0] - 0.8640472292900085f64 as f32).abs() < 1e-4, "field[0] mismatch, harness assumption broken");
+fn consolidated_roads_match_the_record_on_both_worlds() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: the short-segment path of `civ_consolidate_and_smooth_ways` (reference ~21670-21739
+    // and `catmullRomSample` / `_civSmoothPath`, 8790 / 21892): the 2-cell path `[35,34]` smooths to 3
+    // points whose middle one rounds back onto the start (`js_round(6.5) = 7`), plus the way's name,
+    // `track` type, endpoint indices, km (57.142857...) and empty breaks. Red means a rounding rule or
+    // the oversampling count changed. case0_region: gw=14 gh=11 seed=24601 world=false. Same
+    // (x,y,faction) triples + real names/pop as golden_parity_settlement_naming.rs's case0 and
+    // golden_parity_hierarchical_network.rs's case0 (1 edge, path [35,34], the settlement at index 1
+    // unreachable).
+    println!("case region, a short stretch");
+    {
+        let (p, ws) = pre_rv1_world::saved(14, 11, 24601, false);
+        assert!((ws.field[0] - 0.8640472292900085f64 as f32).abs() < 1e-4, "field[0] mismatch, harness assumption broken");
 
-    let (water_bodies, biome, river_order) = affordance_inputs(&ws, 14, 11, false, p.map_width_km, p.river_density);
-    let places = vec![
-        named(7, 2, 1, "Sevjuniana", 19465),
-        named(9, 3, 2, "Hurngarngarnhaskcairn", 20094),
-        named(6, 2, 3, "Ghalbahrghaltazdune", 22094),
-    ];
-    let placements: Vec<cartalith_civ::SettlementPlacement> = places.iter().map(|p| p.placement).collect();
+        let (water_bodies, biome, river_order) = affordance_inputs(&ws, 14, 11, false, p.map_width_km, p.river_density);
+        let places = vec![
+            named(7, 2, 1, "Sevjuniana", 19465),
+            named(9, 3, 2, "Hurngarngarnhaskcairn", 20094),
+            named(6, 2, 3, "Ghalbahrghaltazdune", 22094),
+        ];
+        let placements: Vec<cartalith_civ::SettlementPlacement> = places.iter().map(|p| p.placement).collect();
 
-    let net = cartalith_civ::civ_hierarchical_network_topology(
-        &placements, 14, 11, ws.sea_level, &ws.field, &ws.flow_discharge, &river_order, &biome, &water_bodies, false, p.map_width_km,
-    );
-    assert_eq!(net.edges.len(), 1, "harness assumption broken: expected 1 edge");
+        let net = cartalith_civ::civ_hierarchical_network_topology(
+            &placements, 14, 11, ws.sea_level, &ws.field, &ws.flow_discharge, &river_order, &biome, &water_bodies, false, p.map_width_km,
+        );
+        assert_eq!(net.edges.len(), 1, "harness assumption broken: expected 1 edge");
 
-    let ways = cartalith_civ::civ_consolidate_and_smooth_ways(&net, &places, &ws.field, &water_bodies, 14, 11, p.map_width_km);
+        let ways = cartalith_civ::civ_consolidate_and_smooth_ways(&net, &places, &ws.field, &water_bodies, 14, 11, p.map_width_km);
 
-    // Real extraction: _civHierarchicalNetwork({...places with real
-    // names}, {}).ways for this exact seed/config, one way, a genuine
-    // 3-point short-segment oversample (see module doc comment).
-    assert_eq!(ways.len(), 1, "case0: way count mismatch");
-    let w = &ways[0];
-    assert_eq!(w.name, "Sevjuniana \u{2192} Ghalbahrghaltazdune", "case0: name mismatch");
-    assert_way_type(w.way_type, "track", "case0 way0");
-    assert_eq!((w.a_idx, w.b_idx, w.hidden), (0, 2, false), "case0: edge identity mismatch");
-    assert_pts_match(&w.pts, &[(7.0, 2.0), (7.0, 2.0), (6.0, 2.0)], "case0 way0 pts");
-    assert!((w.km - 57.142857142857146).abs() < 1e-4, "case0: km mismatch: {}", w.km);
-    assert!(w.brks.is_empty(), "case0: brks should be empty");
-}
-
-/// Protects: corridor consolidation proper on a wrapped 5-settlement complete graph (10 edges):
-/// shared trunk segments claimed busiest-first, fully consolidated edges emitted as hidden 2-point
-/// ways, and both `highway` and `regional` classification, with the ways ordered busiest-first.
-/// Ways 2 and 4 were deliberately re-baselined 2026-09-28 by the extend-back pass (see the history
-/// comment in the body), so those two pin this crate's own output, not the reference's; the other
-/// eight are the reference's. A mutation of the claim order or class thresholds moves a way.
-/// case1_world_wrap: gw=16 gh=12 seed=314159 world=true. Same 5 (x,y,faction) triples + real
-/// names/pop as golden_parity_settlement_naming.rs's case1 and
-/// golden_parity_hierarchical_network.rs's case1 (K5, 10 edges). Real corridor consolidation:
-/// several edges share trunk segments (busiest-claimed-first), producing a mix of visible (highway/
-/// regional) and hidden (fully-consolidated) ways.
-#[test]
-fn road_consolidation_case_1_k5_corridor_sharing() {
-    let mut p = cartalith_engine::WorldParams::defaults(16, 12, 314159);
-    p.world = true;
-    p.climate.w_iters = 12;
-    let mut ws = cartalith_engine::generate_terrain(&p);
-    pre_rv1_world::pin(&mut ws, p.gw, p.gh, p.tect.seed, p.world);
-    assert!((ws.field[0] - 0.2477419376373291f64 as f32).abs() < 1e-4, "field[0] mismatch, harness assumption broken");
-
-    let (water_bodies, biome, river_order) = affordance_inputs(&ws, 16, 12, true, p.map_width_km, p.river_density);
-    let places = vec![
-        named(9, 3, 1, "Sevjuniana", 20354),
-        named(5, 8, 2, "Hurngarngarnhaskcairn", 20697),
-        named(8, 9, 3, "Ghalbahrghaltazdune", 22698),
-        named(10, 5, 4, "Orenelywash", 15972),
-        named(4, 7, 5, "Taela'elorashade", 22508),
-    ];
-    let placements: Vec<cartalith_civ::SettlementPlacement> = places.iter().map(|p| p.placement).collect();
-
-    let net = cartalith_civ::civ_hierarchical_network_topology(
-        &placements, 16, 12, ws.sea_level, &ws.field, &ws.flow_discharge, &river_order, &biome, &water_bodies, true, p.map_width_km,
-    );
-    assert_eq!(net.edges.len(), 10, "harness assumption broken: expected K5 = 10 edges");
-
-    let ways = cartalith_civ::civ_consolidate_and_smooth_ways(&net, &places, &ws.field, &water_bodies, 16, 12, p.map_width_km);
-
-    // Real extraction: _civHierarchicalNetwork(...).ways, 10 ways (one per
-    // edge -- some visible, some hidden where a busier edge already
-    // claimed the whole shared corridor), ordered busiest-max-usage-first.
-    assert_eq!(ways.len(), 10, "case1: way count mismatch");
-
-    /// One expected way from the reference's
-    /// `_civHierarchicalNetwork(...).ways`: points, `km`, name, type,
-    /// endpoint indices and the hidden flag.
-    struct Expect {
-        pts: Vec<(f64, f64)>,
-        km: f64,
-        name: &'static str,
-        way_type: &'static str,
-        a_idx: usize,
-        b_idx: usize,
-        hidden: bool,
+        // Real extraction: _civHierarchicalNetwork({...places with real
+        // names}, {}).ways for this exact seed/config, one way, a genuine
+        // 3-point short-segment oversample (see module doc comment).
+        assert_eq!(ways.len(), 1, "case0: way count mismatch");
+        let w = &ways[0];
+        assert_eq!(w.name, "Sevjuniana \u{2192} Ghalbahrghaltazdune", "case0: name mismatch");
+        assert_way_type(w.way_type, "track", "case0 way0");
+        assert_eq!((w.a_idx, w.b_idx, w.hidden), (0, 2, false), "case0: edge identity mismatch");
+        assert_pts_match(&w.pts, &[(7.0, 2.0), (7.0, 2.0), (6.0, 2.0)], "case0 way0 pts");
+        assert!((w.km - 57.142857142857146).abs() < 1e-4, "case0: km mismatch: {}", w.km);
+        assert!(w.brks.is_empty(), "case0: brks should be empty");
     }
-    // RE-BASELINED then RE-REVERTED, both 2026-09-21. `LARGE_ITEM_RULINGS.md`'s
-    // Ruling Q moved this fixture's ways 0/2 (via
-    // `civ_hierarchical_network_topology`'s edges, see
-    // `golden_parity_hierarchical_network.rs`'s header) -- then Ruling T
-    // special-cased this fixture's `world=true` map back to the original
-    // size-primary `build_water_bodies` rule, which reverts
-    // `civ_hierarchical_network_topology`'s own edges for this world back
-    // to their pre-Ruling-Q shape (see that file's own header for the
-    // full account), so `civ_consolidate_and_smooth_ways` reverts with
-    // them. The array below is this file's own pre-Ruling-Q content (`git
-    // show c6de2a2:crates/cartalith-civ/tests/civ_it/golden_parity_road_consolidation.rs`),
-    // re-run and confirmed against this crate's own current actual output.
-    //
-    // RE-BASELINED AGAIN, 2026-09-28 (ways 2 and 4 only): owner ruling,
-    // follow-up to Ruling BT (`LARGE_ITEM_RULINGS.md`) -- corridor
-    // consolidation's busiest-edge-first claim order (see
-    // `civ_consolidate_and_smooth_ways`'s own doc comment) can leave a run
-    // stranded mid-corridor, its visible end nowhere near its own A or B.
-    // Way 2 (Sevjuniana -> Ghalbahrghaltazdune) used to end at (10.5, 5.5),
-    // 4.3 cells short of B's (8, 9). Way 4 (Sevjuniana -> Taela'elorashade)
-    // used to START at (5.5, 8.5), 6.5 cells short of A's (9, 3). Both were
-    // faithful ports of the reference's own inherited behaviour -- this
-    // fixture proves that behaviour was never actually downsampling-specific
-    // (this world is 16x12, `sc == 1.0` throughout): the earlier diagnosis
-    // in `STATUS.md`/`63bedc8d` that called it "visible only above the
-    // 384-cell cap" described where the owner NOTICED it, not the bug's
-    // actual scope. The extend-back pass below `civ_consolidate_and_smooth_ways`'s
-    // claim loop now splices each stranded end back along its OWN edge's
-    // own routed `path` -- toward its own settlement only, deliberately
-    // overlapping the corridor a busier edge already claimed -- so way 2
-    // now reaches (8, 9) exactly and way 4 now starts at (9, 3) exactly.
-    // Re-run and confirmed against this crate's own current actual output;
-    // every other way in this array (0/1/3/5-9) is untouched.
-    let expected = [
-        Expect { pts: vec![(10.0, 5.0), (9.0, 7.0), (8.0, 9.0)], km: 223.60679774997897, name: "Orenelywash \u{2192} Ghalbahrghaltazdune", way_type: "highway", a_idx: 3, b_idx: 2, hidden: false },
-        Expect { pts: vec![(8.0, 9.0), (7.0, 9.0), (5.0, 8.0)], km: 161.80339887498948, name: "Ghalbahrghaltazdune \u{2192} Hurngarngarnhaskcairn", way_type: "highway", a_idx: 2, b_idx: 1, hidden: false },
-        Expect { pts: vec![(9.0, 3.0), (10.0, 5.0), (11.0, 7.0), (9.0, 8.0), (8.0, 9.0)], km: 406.1208747436232, name: "Sevjuniana \u{2192} Ghalbahrghaltazdune", way_type: "highway", a_idx: 0, b_idx: 2, hidden: false },
-        Expect { pts: vec![(9.0, 3.0), (5.0, 8.0)], km: 0.0, name: "Sevjuniana \u{2192} Hurngarngarnhaskcairn", way_type: "highway", a_idx: 0, b_idx: 1, hidden: true },
-        Expect { pts: vec![(9.0, 3.0), (10.0, 5.0), (11.0, 7.0), (10.0, 8.0), (8.0, 9.0), (6.0, 9.0), (4.0, 7.0)], km: 647.5422309809327, name: "Sevjuniana \u{2192} Taela'elorashade", way_type: "highway", a_idx: 0, b_idx: 4, hidden: false },
-        Expect { pts: vec![(5.0, 8.0), (10.0, 5.0)], km: 0.0, name: "Hurngarngarnhaskcairn \u{2192} Orenelywash", way_type: "highway", a_idx: 1, b_idx: 3, hidden: true },
-        Expect { pts: vec![(8.0, 9.0), (4.0, 7.0)], km: 0.0, name: "Ghalbahrghaltazdune \u{2192} Taela'elorashade", way_type: "highway", a_idx: 2, b_idx: 4, hidden: true },
-        Expect { pts: vec![(10.0, 5.0), (4.0, 7.0)], km: 0.0, name: "Orenelywash \u{2192} Taela'elorashade", way_type: "highway", a_idx: 3, b_idx: 4, hidden: true },
-        Expect { pts: vec![(9.0, 3.0), (10.0, 5.0)], km: 0.0, name: "Sevjuniana \u{2192} Orenelywash", way_type: "regional", a_idx: 0, b_idx: 3, hidden: true },
-        Expect { pts: vec![(5.0, 8.0), (4.0, 7.0)], km: 0.0, name: "Hurngarngarnhaskcairn \u{2192} Taela'elorashade", way_type: "regional", a_idx: 1, b_idx: 4, hidden: true },
-    ];
-    for (i, (w, e)) in ways.iter().zip(expected.iter()).enumerate() {
-        let label = format!("case1 way{i}");
-        assert_eq!(w.name, e.name, "{label}: name mismatch");
-        assert_way_type(w.way_type, e.way_type, &label);
-        assert_eq!((w.a_idx, w.b_idx, w.hidden), (e.a_idx, e.b_idx, e.hidden), "{label}: edge identity mismatch");
-        assert_pts_match(&w.pts, &e.pts, &label);
-        assert!((w.km - e.km).abs() < 1e-4, "{label}: km mismatch: {} vs {}", w.km, e.km);
+    // Protects: corridor consolidation proper on a wrapped 5-settlement complete graph (10 edges):
+    // shared trunk segments claimed busiest-first, fully consolidated edges emitted as hidden 2-point
+    // ways, and both `highway` and `regional` classification, with the ways ordered busiest-first.
+    // Ways 2 and 4 were deliberately re-baselined 2026-09-28 by the extend-back pass (see the history
+    // comment in the body), so those two pin this crate's own output, not the reference's; the other
+    // eight are the reference's. A mutation of the claim order or class thresholds moves a way.
+    // case1_world_wrap: gw=16 gh=12 seed=314159 world=true. Same 5 (x,y,faction) triples + real
+    // names/pop as golden_parity_settlement_naming.rs's case1 and
+    // golden_parity_hierarchical_network.rs's case1 (K5, 10 edges). Real corridor consolidation:
+    // several edges share trunk segments (busiest-claimed-first), producing a mix of visible (highway/
+    // regional) and hidden (fully-consolidated) ways.
+    println!("case wrapped world, shared corridors");
+    {
+        let (p, ws) = pre_rv1_world::saved(16, 12, 314159, true);
+        assert!((ws.field[0] - 0.2477419376373291f64 as f32).abs() < 1e-4, "field[0] mismatch, harness assumption broken");
+
+        let (water_bodies, biome, river_order) = affordance_inputs(&ws, 16, 12, true, p.map_width_km, p.river_density);
+        let places = vec![
+            named(9, 3, 1, "Sevjuniana", 20354),
+            named(5, 8, 2, "Hurngarngarnhaskcairn", 20697),
+            named(8, 9, 3, "Ghalbahrghaltazdune", 22698),
+            named(10, 5, 4, "Orenelywash", 15972),
+            named(4, 7, 5, "Taela'elorashade", 22508),
+        ];
+        let placements: Vec<cartalith_civ::SettlementPlacement> = places.iter().map(|p| p.placement).collect();
+
+        let net = cartalith_civ::civ_hierarchical_network_topology(
+            &placements, 16, 12, ws.sea_level, &ws.field, &ws.flow_discharge, &river_order, &biome, &water_bodies, true, p.map_width_km,
+        );
+        assert_eq!(net.edges.len(), 10, "harness assumption broken: expected K5 = 10 edges");
+
+        let ways = cartalith_civ::civ_consolidate_and_smooth_ways(&net, &places, &ws.field, &water_bodies, 16, 12, p.map_width_km);
+
+        // Real extraction: _civHierarchicalNetwork(...).ways, 10 ways (one per
+        // edge -- some visible, some hidden where a busier edge already
+        // claimed the whole shared corridor), ordered busiest-max-usage-first.
+        assert_eq!(ways.len(), 10, "case1: way count mismatch");
+
+        /// One expected way from the reference's
+        /// `_civHierarchicalNetwork(...).ways`: points, `km`, name, type,
+        /// endpoint indices and the hidden flag.
+        struct Expect {
+            pts: Vec<(f64, f64)>,
+            km: f64,
+            name: &'static str,
+            way_type: &'static str,
+            a_idx: usize,
+            b_idx: usize,
+            hidden: bool,
+        }
+        // RE-BASELINED then RE-REVERTED, both 2026-09-21. `LARGE_ITEM_RULINGS.md`'s
+        // Ruling Q moved this fixture's ways 0/2 (via
+        // `civ_hierarchical_network_topology`'s edges, see
+        // `golden_parity_hierarchical_network.rs`'s header) -- then Ruling T
+        // special-cased this fixture's `world=true` map back to the original
+        // size-primary `build_water_bodies` rule, which reverts
+        // `civ_hierarchical_network_topology`'s own edges for this world back
+        // to their pre-Ruling-Q shape (see that file's own header for the
+        // full account), so `civ_consolidate_and_smooth_ways` reverts with
+        // them. The array below is this file's own pre-Ruling-Q content (`git
+        // show c6de2a2:crates/cartalith-civ/tests/civ_it/golden_parity_road_consolidation.rs`),
+        // re-run and confirmed against this crate's own current actual output.
+        //
+        // RE-BASELINED AGAIN, 2026-09-28 (ways 2 and 4 only): owner ruling,
+        // follow-up to Ruling BT (`LARGE_ITEM_RULINGS.md`) -- corridor
+        // consolidation's busiest-edge-first claim order (see
+        // `civ_consolidate_and_smooth_ways`'s own doc comment) can leave a run
+        // stranded mid-corridor, its visible end nowhere near its own A or B.
+        // Way 2 (Sevjuniana -> Ghalbahrghaltazdune) used to end at (10.5, 5.5),
+        // 4.3 cells short of B's (8, 9). Way 4 (Sevjuniana -> Taela'elorashade)
+        // used to START at (5.5, 8.5), 6.5 cells short of A's (9, 3). Both were
+        // faithful ports of the reference's own inherited behaviour -- this
+        // fixture proves that behaviour was never actually downsampling-specific
+        // (this world is 16x12, `sc == 1.0` throughout): the earlier diagnosis
+        // in `STATUS.md`/`63bedc8d` that called it "visible only above the
+        // 384-cell cap" described where the owner NOTICED it, not the bug's
+        // actual scope. The extend-back pass below `civ_consolidate_and_smooth_ways`'s
+        // claim loop now splices each stranded end back along its OWN edge's
+        // own routed `path` -- toward its own settlement only, deliberately
+        // overlapping the corridor a busier edge already claimed -- so way 2
+        // now reaches (8, 9) exactly and way 4 now starts at (9, 3) exactly.
+        // Re-run and confirmed against this crate's own current actual output;
+        // every other way in this array (0/1/3/5-9) is untouched.
+        let expected = [
+            Expect { pts: vec![(10.0, 5.0), (9.0, 7.0), (8.0, 9.0)], km: 223.60679774997897, name: "Orenelywash \u{2192} Ghalbahrghaltazdune", way_type: "highway", a_idx: 3, b_idx: 2, hidden: false },
+            Expect { pts: vec![(8.0, 9.0), (7.0, 9.0), (5.0, 8.0)], km: 161.80339887498948, name: "Ghalbahrghaltazdune \u{2192} Hurngarngarnhaskcairn", way_type: "highway", a_idx: 2, b_idx: 1, hidden: false },
+            Expect { pts: vec![(9.0, 3.0), (10.0, 5.0), (11.0, 7.0), (9.0, 8.0), (8.0, 9.0)], km: 406.1208747436232, name: "Sevjuniana \u{2192} Ghalbahrghaltazdune", way_type: "highway", a_idx: 0, b_idx: 2, hidden: false },
+            Expect { pts: vec![(9.0, 3.0), (5.0, 8.0)], km: 0.0, name: "Sevjuniana \u{2192} Hurngarngarnhaskcairn", way_type: "highway", a_idx: 0, b_idx: 1, hidden: true },
+            Expect { pts: vec![(9.0, 3.0), (10.0, 5.0), (11.0, 7.0), (10.0, 8.0), (8.0, 9.0), (6.0, 9.0), (4.0, 7.0)], km: 647.5422309809327, name: "Sevjuniana \u{2192} Taela'elorashade", way_type: "highway", a_idx: 0, b_idx: 4, hidden: false },
+            Expect { pts: vec![(5.0, 8.0), (10.0, 5.0)], km: 0.0, name: "Hurngarngarnhaskcairn \u{2192} Orenelywash", way_type: "highway", a_idx: 1, b_idx: 3, hidden: true },
+            Expect { pts: vec![(8.0, 9.0), (4.0, 7.0)], km: 0.0, name: "Ghalbahrghaltazdune \u{2192} Taela'elorashade", way_type: "highway", a_idx: 2, b_idx: 4, hidden: true },
+            Expect { pts: vec![(10.0, 5.0), (4.0, 7.0)], km: 0.0, name: "Orenelywash \u{2192} Taela'elorashade", way_type: "highway", a_idx: 3, b_idx: 4, hidden: true },
+            Expect { pts: vec![(9.0, 3.0), (10.0, 5.0)], km: 0.0, name: "Sevjuniana \u{2192} Orenelywash", way_type: "regional", a_idx: 0, b_idx: 3, hidden: true },
+            Expect { pts: vec![(5.0, 8.0), (4.0, 7.0)], km: 0.0, name: "Hurngarngarnhaskcairn \u{2192} Taela'elorashade", way_type: "regional", a_idx: 1, b_idx: 4, hidden: true },
+        ];
+        for (i, (w, e)) in ways.iter().zip(expected.iter()).enumerate() {
+            let label = format!("case1 way{i}");
+            assert_eq!(w.name, e.name, "{label}: name mismatch");
+            assert_way_type(w.way_type, e.way_type, &label);
+            assert_eq!((w.a_idx, w.b_idx, w.hidden), (e.a_idx, e.b_idx, e.hidden), "{label}: edge identity mismatch");
+            assert_pts_match(&w.pts, &e.pts, &label);
+            assert!((w.km - e.km).abs() < 1e-4, "{label}: km mismatch: {} vs {}", w.km, e.km);
+        }
     }
 }
 

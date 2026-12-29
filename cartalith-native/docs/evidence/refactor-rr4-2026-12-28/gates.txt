@@ -1,0 +1,60 @@
+The gates of RR-4, 2026-12-28 and 29. How to run them: refactor-rr-2026-12-28/README.md.
+
+On ad5e39214, before the check (records par.txt and gold.txt written from this run, then compared):
+par_test: OK  passed 7490  failed 0  ignored 259  binaries 62  wall 198s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+gate_check par: OK  lines 0 (record 0), tests 7490 (record 7490); now compare the values
+GATE par: OK
+gate_check gold: OK  lines 0 (record 0), tests 7490 (record 7490); now compare the values
+GATE gold: OK
+GATE names: OK
+GATE lint: OK
+gate_check layer: OK  lines 2 (record 2), tests 15 (record 15); now compare the values
+GATE layer: OK
+gate_check bench: OK  lines 1 (record 1), tests 1 (record 1); now compare the values
+GATE bench: OK
+gate_check bench: OK  lines 1 (record 1), tests 1 (record 1); now compare the values
+GATE bench-gpu: OK
+gate_check bench: OK  lines 1 (record 1), tests 1 (record 1); now compare the values
+GATE bench-planet: OK
+
+On 2661b5b77 (parts 1 to 3; after it only one test value, documents and records changed):
+gate_check switch: OK  lines 720 (record 720), tests 1 (record 1); now compare the values
+GATE switch: OK
+gate_check save: OK  lines 79 (record 79), tests 4 (record 4); now compare the values
+GATE save: OK
+gate_check world: OK  lines 1960 (record 1960), tests 1 (record 1); now compare the values
+GATE world: OK
+gate_check deny: OK  lines 1 (record 1), tests 0 (record 0); now compare the values
+GATE deny: OK
+gate_check android: OK  lines 1 (record 1), tests 0 (record 0); now compare the values
+GATE android: OK
+gate_check trace: OK  lines 2 (record 2), tests 22 (record 20); now compare the values
+GATE trace: OK
+gate_check base: OK  lines 7246 (record 7246), tests 12 (record 12); now compare the values
+GATE base: OK
+gate_check export: OK  lines 35 (record 35), tests 1 (record 1); now compare the values
+GATE export: OK
+gate_check info: OK  lines 194 (record 194), tests 1 (record 1); now compare the values
+GATE info: OK
+gate_check lod: OK  lines 75 (record 75), tests 3 (record 3); now compare the values
+GATE lod: OK
+gate_check coast: OK  lines 90 (record 90), tests 1 (record 1); now compare the values
+GATE coast: OK
+
+With a window, from a project copy with this tree's library; and `has`:
+GATE func: OK
+GATE save-app: OK
+GATE has: OK
+
+After the check, on the tree with claude/codebase-refactor (5fa049aca) merged in (par.txt and gold.txt written again from this run):
+par_test: OK  passed 7499  failed 0  ignored 259  binaries 62  wall 184s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+gate_check par: OK  lines 0 (record 0), tests 7499 (record 7499); now compare the values
+GATE par: OK
+gate_check gold: OK  lines 0 (record 0), tests 7499 (record 7499); now compare the values
+GATE gold: OK
+GATE names: OK
+gate_check layer: OK  lines 2 (record 2), tests 15 (record 15); now compare the values
+GATE layer: OK
+gate_check trace: OK  lines 2 (record 2), tests 23 (record 20); now compare the values
+GATE trace: OK
+GATE lint: OK

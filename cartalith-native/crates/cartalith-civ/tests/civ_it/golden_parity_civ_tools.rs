@@ -85,14 +85,8 @@
 //! and water routes come back with a seam break (`brks`), which is the
 //! wrap-aware smoothing path nothing else in this file's fixtures reaches.
 
-// RV-1 (Ruling BD): this suite proves parity on the reference's world; see
-// `pre_rv1_world.rs` for why the carve's six arrays are pinned back to it.
-/// Shared fixture from the engine crate's tests that pins the carve's six
-/// arrays back to the pre-RV1 (reference) world, so this suite's goldens stay
-/// values for the reference's world (Ruling BD).
-/// Must never: be dropped from [`build`]; without the pin every routing
-/// golden would be measured on a different terrain.
-// Ruling KH (test trim): `pre_rv1_world` is compiled once, in this binary's main.rs, from `pre_rv1_world.rs`.
+// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what they are and where the
+// numbers come from). Compiled once, in this binary's main.rs (Ruling KH).
 use crate::pre_rv1_world;
 
 use cartalith_civ::tools::*;
@@ -132,22 +126,12 @@ struct World {
     river_order: Vec<i16>,
 }
 
-/// Generates a world with `generate_terrain` at the given size, seed and wrap
-/// flag (`climate.w_iters` set to 12), pins the carve back to the pre-RV1
-/// world (Ruling BD, `pre_rv1_world.rs`), then derives water bodies, biome
-/// raster and river order.
-/// Why: it asserts three harness assumptions before returning (sea level
-/// 0.42, `field[0]` as an f32, map width 800 km), so a drift in the generator
-/// fails here by name instead of as a moved route.
-/// Must never: skip the pin or those asserts; without them a different world
-/// would turn every routing golden red with no hint of why.
+/// The frozen world of the given size, seed and wrap flag (`pre_rv1_world::saved`), with its water bodies, biome raster
+/// and river order.
+/// Why: it checks the first height and the map width before returning, so another world fails here by name instead of as
+/// a moved route.
 fn build(gw: usize, gh: usize, seed: i32, world: bool, field0: f64) -> World {
-    let mut p = cartalith_engine::WorldParams::defaults(gw, gh, seed);
-    p.world = world;
-    p.climate.w_iters = 12;
-    let mut ws = cartalith_engine::generate_terrain(&p);
-    pre_rv1_world::pin(&mut ws, p.gw, p.gh, p.tect.seed, p.world);
-    assert!((ws.sea_level - 0.42f64).abs() < 1e-12, "sea_level mismatch, harness assumption broken");
+    let (p, ws) = pre_rv1_world::saved(gw, gh, seed, world);
     assert_eq!(ws.field[0] as f64, field0, "field[0] mismatch, harness assumption broken");
     assert_eq!(p.map_width_km, 800.0, "map_width_km mismatch, harness assumption broken");
     let wb = cartalith_civ::build_water_bodies(&ws.field, gw, gh, ws.sea_level, world, Some(&ws.rainfall));
@@ -280,34 +264,54 @@ fn case0() -> World {
     build(24, 18, 24601, false, 0.7889490723609924f64 as f32 as f64)
 }
 
-/// Protects: `_civPaintTerritoryAt` (reference 15964) as the port's `PaintStamp::ungated`: two
-/// overlapping strokes (faction 3 radius 4, faction 5 radius 2) give 39 + 13 cells, a whole-raster
-/// hash match, and the second stroke overwrites the first. Red means the stamp footprint or the
-/// last-writer-wins rule moved. The `merge_territory_paint` half pins the port's own override
-/// (DECISIONS.md 7d), not a reference value.
+/// Protects which cells the brush paints, on the open and on the wrapped world.
 #[test]
-fn case0_territory_brush_matches_civ_paint_territory_at() {
-    let w = case0();
-    // The reference paints faction 3 at radius 4, then faction 5 at radius
-    // 2 overlapping it -- so the second stroke must genuinely overwrite,
-    // which a "first writer wins" bug would fail.
-    let mut layer = vec![0u8; w.gw * w.gh];
+fn the_territory_brush_matches_the_record_on_both_worlds() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: `_civPaintTerritoryAt` (reference 15964) as the port's `PaintStamp::ungated`: two
+    // overlapping strokes (faction 3 radius 4, faction 5 radius 2) give 39 + 13 cells, a whole-raster
+    // hash match, and the second stroke overwrites the first. Red means the stamp footprint or the
+    // last-writer-wins rule moved. The `merge_territory_paint` half pins the port's own override
+    // (DECISIONS.md 7d), not a reference value.
+    println!("case case0 territory brush matches civ paint territory at");
     {
-        use cartalith_spatial::pass::Stamp;
-        cartalith_spatial::paint::PaintStamp::ungated((w.gw / 3) as i64, (w.gh / 3) as i64, 4.0, 3).apply(&mut layer, w.gw, w.gh);
-        cartalith_spatial::paint::PaintStamp::ungated((w.gw / 3 + 3) as i64, (w.gh / 3) as i64, 2.0, 5).apply(&mut layer, w.gw, w.gh);
-    }
-    assert_eq!(layer.iter().filter(|&&v| v == 3).count(), 39, "faction 3 cell count");
-    assert_eq!(layer.iter().filter(|&&v| v == 5).count(), 13, "faction 5 cell count");
-    assert_eq!(layer.iter().filter(|&&v| v != 0).count(), 52, "emptiness assertion: the brush must actually paint");
-    assert_eq!(fnv_u8(&layer), "876069c36c92a8a9", "whole-raster FNV-1a-64 against the reference's own civTerritory");
+        let w = case0();
+        // The reference paints faction 3 at radius 4, then faction 5 at radius
+        // 2 overlapping it -- so the second stroke must genuinely overwrite,
+        // which a "first writer wins" bug would fail.
+        let mut layer = vec![0u8; w.gw * w.gh];
+        {
+            use cartalith_spatial::pass::Stamp;
+            cartalith_spatial::paint::PaintStamp::ungated((w.gw / 3) as i64, (w.gh / 3) as i64, 4.0, 3).apply(&mut layer, w.gw, w.gh);
+            cartalith_spatial::paint::PaintStamp::ungated((w.gw / 3 + 3) as i64, (w.gh / 3) as i64, 2.0, 5).apply(&mut layer, w.gw, w.gh);
+        }
+        assert_eq!(layer.iter().filter(|&&v| v == 3).count(), 39, "faction 3 cell count");
+        assert_eq!(layer.iter().filter(|&&v| v == 5).count(), 13, "faction 5 cell count");
+        assert_eq!(layer.iter().filter(|&&v| v != 0).count(), 52, "emptiness assertion: the brush must actually paint");
+        assert_eq!(fnv_u8(&layer), "876069c36c92a8a9", "whole-raster FNV-1a-64 against the reference's own civTerritory");
 
-    // The port's own addition (DECISIONS.md 7d): the same painted layer as
-    // an override on an algorithmic base the reference never had.
-    let mut base = vec![7i32; w.gw * w.gh];
-    merge_territory_paint(&mut base, &layer);
-    assert_eq!(base.iter().filter(|&&v| v == 7).count(), w.gw * w.gh - 52);
-    assert_eq!(base.iter().filter(|&&v| v == 3).count(), 39);
+        // The port's own addition (DECISIONS.md 7d): the same painted layer as
+        // an override on an algorithmic base the reference never had.
+        let mut base = vec![7i32; w.gw * w.gh];
+        merge_territory_paint(&mut base, &layer);
+        assert_eq!(base.iter().filter(|&&v| v == 7).count(), w.gw * w.gh - 52);
+        assert_eq!(base.iter().filter(|&&v| v == 3).count(), 39);
+    }
+    // Protects: the territory brush on a world-wrap grid (20 x 16): the same two strokes as case 0
+    // leave 52 painted cells and a matching hash. Red means the stamp depends on the grid size or wrap
+    // flag in a way the reference does not.
+    println!("case case1 territory brush matches civ paint territory at");
+    {
+        let w = case1();
+        let mut layer = vec![0u8; w.gw * w.gh];
+        {
+            use cartalith_spatial::pass::Stamp;
+            cartalith_spatial::paint::PaintStamp::ungated((w.gw / 3) as i64, (w.gh / 3) as i64, 4.0, 3).apply(&mut layer, w.gw, w.gh);
+            cartalith_spatial::paint::PaintStamp::ungated((w.gw / 3 + 3) as i64, (w.gh / 3) as i64, 2.0, 5).apply(&mut layer, w.gw, w.gh);
+        }
+        assert_eq!(layer.iter().filter(|&&v| v != 0).count(), 52);
+        assert_eq!(fnv_u8(&layer), "7502e8708d4cf429");
+    }
 }
 
 /// Protects: `_civDropPlace` (reference 16051): a land click places a Town of population 1000 with
@@ -392,168 +396,206 @@ fn case0_snapping_matches_civ_find_snap_target() {
     assert_eq!(civ_snap_point(&places, &ways, 0.0, 0.0, r), (2.0, 2.0));
 }
 
-/// Protects: `_civDijkstraPath` land mode over `_civLandCostGrid` (reference 25957 / 21035): the
-/// smoothed path, its break list and its km, bit for bit. A mutation of any land-cost constant
-/// moves the path or the km.
+/// Protects the path the route tool finds: by land, by water, mixed, out of reach, drawn to a town, and along a way that is there.
 #[test]
-fn case0_land_route_matches_civ_dijkstra_path() {
-    let w = case0();
-    let ctx = w.ctx(&[], &[]);
-    let got = civ_dijkstra_path(&ctx, C0_LAND_A.0 as f64, C0_LAND_A.1 as f64, C0_LAND_B.0 as f64, C0_LAND_B.1 as f64, RouteMode::Land);
-    check(
-        "case0 land",
-        &got,
-        &[(2.0, 2.0), (3.0, 5.0), (5.0, 7.0), (6.0, 10.0), (5.0, 12.0), (5.0, 15.0)],
-        &[],
-        479.63501408609125,
-        true,
-    );
+fn routes_match_the_record_on_the_open_world() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: `_civDijkstraPath` land mode over `_civLandCostGrid` (reference 25957 / 21035): the
+    // smoothed path, its break list and its km, bit for bit. A mutation of any land-cost constant
+    // moves the path or the km.
+    println!("case case0 land route matches civ dijkstra path");
+    {
+        let w = case0();
+        let ctx = w.ctx(&[], &[]);
+        let got = civ_dijkstra_path(&ctx, C0_LAND_A.0 as f64, C0_LAND_A.1 as f64, C0_LAND_B.0 as f64, C0_LAND_B.1 as f64, RouteMode::Land);
+        check(
+            "case0 land",
+            &got,
+            &[(2.0, 2.0), (3.0, 5.0), (5.0, 7.0), (6.0, 10.0), (5.0, 12.0), (5.0, 15.0)],
+            &[],
+            479.63501408609125,
+            true,
+        );
+    }
+    // Protects: the negative control, and the finding that corrected the plan: an
+    // unreachable land target does **not** come back as a start-to-end
+    // straight line. `_civSmoothPath` splits runs at any `|dx| > gw/2` jump --
+    // unconditionally, world mode or not -- and the reconstruction's
+    // start-point/target-cell pair is exactly such a jump here, so the run
+    // holding the start (length 1) is dropped entirely and the drawn stub
+    // sits at the *target* end. See the module notes in `UNIFIED_TOOL_PLAN.md`.
+    println!("case case0 unreachable land route is a stub at the target not a straight line");
+    {
+        // Protects: the reference's behaviour for an unreachable land target: a
+        // stub at the target end, not a straight line. The final assert pins that
+        // the start point is absent. This is a reference quirk kept on purpose,
+        // so a port that "fixed" it turns this red.
+        let w = case0();
+        let ctx = w.ctx(&[], &[]);
+        let got = civ_dijkstra_path(&ctx, C0_LAND_A.0 as f64, C0_LAND_A.1 as f64, C0_OCEAN_B.0 as f64, C0_OCEAN_B.1 as f64, RouteMode::Land);
+        check("case0 land unreachable", &got, &[(16.5, 10.5), (17.0, 12.0), (16.0, 10.0)], &[], 0.0, false);
+        assert!(!got.pts.contains(&(2.0, 2.0)), "the start point really is absent -- this is the reference's behaviour, not a port bug");
+    }
+    // Protects: water mode over `_civWaterCostGrid` (reference 21051): a reachable ocean route bit for
+    // bit, and the unreachable water-to-land negative control with `reachable` false. A mutation of a
+    // water-cost constant moves the km.
+    println!("case case0 water route matches civ dijkstra path");
+    {
+        let w = case0();
+        let ctx = w.ctx(&[], &[]);
+        let got = civ_dijkstra_path(&ctx, C0_OCEAN_A.0 as f64, C0_OCEAN_A.1 as f64, C0_OCEAN_B.0 as f64, C0_OCEAN_B.1 as f64, RouteMode::Water);
+        check("case0 water", &got, &[(12.0, 2.0), (12.0, 4.0), (13.0, 7.0), (14.0, 8.0), (16.0, 10.0)], &[], 313.49727824292216, true);
+
+        let bad = civ_dijkstra_path(&ctx, C0_OCEAN_A.0 as f64, C0_OCEAN_A.1 as f64, C0_LAND_A.0 as f64, C0_LAND_A.1 as f64, RouteMode::Water);
+        check(
+            "case0 water unreachable",
+            &bad,
+            &[(12.0, 2.0), (10.0, 2.0), (9.0, 0.0), (9.0, 0.0), (2.0, 2.0)],
+            &[],
+            141.20226591665966,
+            false,
+        );
+    }
+    // Protects: `_civMixedCostGrid` (reference 21090): a route from the western landmass across the
+    // ocean to the eastern strip, with exact km. The closing assert shows land mode refuses the same
+    // pair, so the test cannot pass with mixed behaving like land.
+    println!("case case0 mixed route crosses the ocean");
+    {
+        let w = case0();
+        let ctx = w.ctx(&[], &[]);
+        let got = civ_dijkstra_path(&ctx, C0_LAND_A.0 as f64, C0_LAND_A.1 as f64, C0_FAR_LAND.0 as f64, C0_FAR_LAND.1 as f64, RouteMode::Mixed);
+        check(
+            "case0 mixed",
+            &got,
+            &[(2.0, 2.0), (5.0, 2.0), (8.0, 2.0), (11.0, 2.0), (13.0, 2.0), (16.0, 2.0), (19.0, 2.0), (22.0, 2.0)],
+            &[],
+            666.6666666666667,
+            true,
+        );
+        // Land mode refuses the same pair, which is what makes this meaningful.
+        assert!(!civ_dijkstra_path(&ctx, C0_LAND_A.0 as f64, C0_LAND_A.1 as f64, C0_FAR_LAND.0 as f64, C0_FAR_LAND.1 as f64, RouteMode::Land).reachable);
+    }
+    // Protects: the settlement-gravity term in the router's cost: one City of population 5000 near the
+    // start bends the route towards it. Red means gravity was dropped or its weight moved; the km is
+    // bit-exact.
+    println!("case case0 settlement gravity bends the route");
+    {
+        let w = case0();
+        let places = vec![town(C0_LAND_A.0, (C0_LAND_A.1 + 4).min(w.gh - 1), SettlementKind::City, 1, 5000)];
+        let ctx = w.ctx(&places, &[]);
+        let got = civ_dijkstra_path(&ctx, C0_LAND_A.0 as f64, C0_LAND_A.1 as f64, C0_LAND_B.0 as f64, C0_LAND_B.1 as f64, RouteMode::Land);
+        check(
+            "case0 gravity",
+            &got,
+            &[(2.0, 2.0), (3.0, 5.0), (3.0, 7.0), (4.0, 10.0), (4.0, 12.0), (5.0, 15.0)],
+            &[],
+            449.5610993501713,
+            true,
+        );
+    }
+    // Protects: the existing-way discount (`_civWalkWayCells` / `_civMarkWaysOnGrid`, reference 21766
+    // / 21757): an L-shaped detour way pulls the route onto its column. Red means the discount factor
+    // or the cell walk changed.
+    println!("case case0 existing way discount pulls the route onto it");
+    {
+        let w = case0();
+        let pts = detour_way(C0_LAND_A, C0_LAND_B);
+        let ways = vec![WayRef { pts: &pts, brks: &[], sea: false, hidden: false, class: cartalith_civ::way_class::WayClass::Road }];
+        let ctx = w.ctx(&[], &ways);
+        let got = civ_dijkstra_path(&ctx, C0_LAND_A.0 as f64, C0_LAND_A.1 as f64, C0_LAND_B.0 as f64, C0_LAND_B.1 as f64, RouteMode::Land);
+        check(
+            "case0 existing way",
+            &got,
+            &[(2.0, 2.0), (2.0, 5.0), (2.0, 8.0), (2.0, 10.0), (3.0, 13.0), (4.0, 14.0), (5.0, 15.0)],
+            &[],
+            466.356826163819,
+            true,
+        );
+    }
 }
 
-/// Protects: the negative control, and the finding that corrected the plan: an
-/// unreachable land target does **not** come back as a start-to-end
-/// straight line. `_civSmoothPath` splits runs at any `|dx| > gw/2` jump --
-/// unconditionally, world mode or not -- and the reconstruction's
-/// start-point/target-cell pair is exactly such a jump here, so the run
-/// holding the start (length 1) is dropped entirely and the drawn stub
-/// sits at the *target* end. See the module notes in `UNIFIED_TOOL_PLAN.md`.
+/// Protects a way through several points: the join, its length and what is stored.
 #[test]
-fn case0_unreachable_land_route_is_a_stub_at_the_target_not_a_straight_line() {
-    // Protects: the reference's behaviour for an unreachable land target: a
-    // stub at the target end, not a straight line. The final assert pins that
-    // the start point is absent. This is a reference quirk kept on purpose,
-    // so a port that "fixed" it turns this red.
-    let w = case0();
-    let ctx = w.ctx(&[], &[]);
-    let got = civ_dijkstra_path(&ctx, C0_LAND_A.0 as f64, C0_LAND_A.1 as f64, C0_OCEAN_B.0 as f64, C0_OCEAN_B.1 as f64, RouteMode::Land);
-    check("case0 land unreachable", &got, &[(16.5, 10.5), (17.0, 12.0), (16.0, 10.0)], &[], 0.0, false);
-    assert!(!got.pts.contains(&(2.0, 2.0)), "the start point really is absent -- this is the reference's behaviour, not a port bug");
-}
+fn joined_and_committed_ways_match_the_record_on_both_worlds() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: `_civJoinDijkstraSegs` (26052) and `_civCommitWay` (26072): a three-waypoint land join
+    // with its km, a committed road way with an empty name, a sea lane tagged `sea`, and the v1.99
+    // warning path where an unreachable leg still yields a way and a count of 1. The `unreachable_legs
+    // == 1` assert is the emptiness check that the warning actually fires.
+    println!("case case0 join and commit");
+    {
+        let w = case0();
+        let ctx = w.ctx(&[], &[]);
+        let wps = [(C0_LAND_A.0 as f64, C0_LAND_A.1 as f64), C0_MID, (C0_LAND_B.0 as f64, C0_LAND_B.1 as f64)];
+        let expect_pts = vec![(2.0, 2.0), (3.0, 4.0), (3.0, 7.0), (4.0, 9.0), (4.0, 11.0), (5.0, 13.0), (5.0, 15.0)];
+        let expect_km: f64 = 456.9401310833123;
 
-/// Protects: water mode over `_civWaterCostGrid` (reference 21051): a reachable ocean route bit for
-/// bit, and the unreachable water-to-land negative control with `reachable` false. A mutation of a
-/// water-cost constant moves the km.
-#[test]
-fn case0_water_route_matches_civ_dijkstra_path() {
-    let w = case0();
-    let ctx = w.ctx(&[], &[]);
-    let got = civ_dijkstra_path(&ctx, C0_OCEAN_A.0 as f64, C0_OCEAN_A.1 as f64, C0_OCEAN_B.0 as f64, C0_OCEAN_B.1 as f64, RouteMode::Water);
-    check("case0 water", &got, &[(12.0, 2.0), (12.0, 4.0), (13.0, 7.0), (14.0, 8.0), (16.0, 10.0)], &[], 313.49727824292216, true);
+        let j = civ_join_dijkstra_segs(&ctx, &wps, RouteMode::Land);
+        assert_eq!(j.pts, expect_pts, "join pts");
+        assert!(j.brks.is_empty());
+        assert_eq!(j.km.to_bits(), expect_km.to_bits(), "join km");
+        assert_eq!(j.unreachable_legs, 0);
 
-    let bad = civ_dijkstra_path(&ctx, C0_OCEAN_A.0 as f64, C0_OCEAN_A.1 as f64, C0_LAND_A.0 as f64, C0_LAND_A.1 as f64, RouteMode::Water);
-    check(
-        "case0 water unreachable",
-        &bad,
-        &[(12.0, 2.0), (10.0, 2.0), (9.0, 0.0), (9.0, 0.0), (2.0, 2.0)],
-        &[],
-        141.20226591665966,
-        false,
-    );
-}
+        let c = civ_commit_way(&ctx, &wps, ManualWayType::Road).unwrap();
+        assert_eq!(c.unreachable_legs, 0);
+        assert_eq!(c.way.pts, expect_pts);
+        assert!(c.way.brks.is_empty());
+        assert_eq!(c.way.km.to_bits(), expect_km.to_bits());
+        assert!(!c.way.sea);
+        assert_eq!(c.way.way_type, ManualWayType::Road);
+        assert_eq!(c.way.name, "");
 
-/// Protects: `_civMixedCostGrid` (reference 21090): a route from the western landmass across the
-/// ocean to the eastern strip, with exact km. The closing assert shows land mode refuses the same
-/// pair, so the test cannot pass with mixed behaving like land.
-#[test]
-fn case0_mixed_route_crosses_the_ocean() {
-    let w = case0();
-    let ctx = w.ctx(&[], &[]);
-    let got = civ_dijkstra_path(&ctx, C0_LAND_A.0 as f64, C0_LAND_A.1 as f64, C0_FAR_LAND.0 as f64, C0_FAR_LAND.1 as f64, RouteMode::Mixed);
-    check(
-        "case0 mixed",
-        &got,
-        &[(2.0, 2.0), (5.0, 2.0), (8.0, 2.0), (11.0, 2.0), (13.0, 2.0), (16.0, 2.0), (19.0, 2.0), (22.0, 2.0)],
-        &[],
-        666.6666666666667,
-        true,
-    );
-    // Land mode refuses the same pair, which is what makes this meaningful.
-    assert!(!civ_dijkstra_path(&ctx, C0_LAND_A.0 as f64, C0_LAND_A.1 as f64, C0_FAR_LAND.0 as f64, C0_FAR_LAND.1 as f64, RouteMode::Land).reachable);
-}
+        // A sea lane commits over water and is tagged as such.
+        let sea = civ_commit_way(
+            &ctx,
+            &[(C0_OCEAN_A.0 as f64, C0_OCEAN_A.1 as f64), (C0_OCEAN_B.0 as f64, C0_OCEAN_B.1 as f64)],
+            ManualWayType::SeaLane,
+        )
+        .unwrap();
+        assert!(sea.way.sea);
+        assert_eq!(sea.unreachable_legs, 0);
+        assert_eq!(sea.way.pts, vec![(12.0, 2.0), (12.0, 4.0), (13.0, 7.0), (14.0, 8.0), (16.0, 10.0)]);
+        assert_eq!(sea.way.km.to_bits(), 313.49727824292216f64.to_bits());
 
-/// Protects: the settlement-gravity term in the router's cost: one City of population 5000 near the
-/// start bends the route towards it. Red means gravity was dropped or its weight moved; the km is
-/// bit-exact.
-#[test]
-fn case0_settlement_gravity_bends_the_route() {
-    let w = case0();
-    let places = vec![town(C0_LAND_A.0, (C0_LAND_A.1 + 4).min(w.gh - 1), SettlementKind::City, 1, 5000)];
-    let ctx = w.ctx(&places, &[]);
-    let got = civ_dijkstra_path(&ctx, C0_LAND_A.0 as f64, C0_LAND_A.1 as f64, C0_LAND_B.0 as f64, C0_LAND_B.1 as f64, RouteMode::Land);
-    check(
-        "case0 gravity",
-        &got,
-        &[(2.0, 2.0), (3.0, 5.0), (3.0, 7.0), (4.0, 10.0), (4.0, 12.0), (5.0, 15.0)],
-        &[],
-        449.5610993501713,
-        true,
-    );
-}
+        // The v1.99 warning path: the way is still produced, with a count the
+        // shell turns into the reference's own alert.
+        let bad = civ_commit_way(&ctx, &[(C0_LAND_A.0 as f64, C0_LAND_A.1 as f64), (C0_OCEAN_B.0 as f64, C0_OCEAN_B.1 as f64)], ManualWayType::Road).unwrap();
+        assert_eq!(bad.unreachable_legs, 1, "emptiness/negative control: the warning must actually fire");
+        assert_eq!(bad.way.pts, vec![(16.5, 10.5), (17.0, 12.0), (16.0, 10.0)]);
+    }
+    // Protects: join and commit on the wrap world: with a midpoint the two legs meet and no pen is
+    // lifted (`brks` empty, 680 km), and the sea lane carries the seam break. Red means a join
+    // introduced a spurious break or lost a real one.
+    println!("case case1 join and commit");
+    {
+        let w = case1();
+        let ctx = w.ctx(&[], &[]);
+        let wps = [(C1_LAND_A.0 as f64, C1_LAND_A.1 as f64), C1_MID, (C1_LAND_B.0 as f64, C1_LAND_B.1 as f64)];
+        let expect = vec![(18.0, 15.0), (15.0, 15.0), (13.0, 15.0), (10.0, 15.0), (7.0, 15.0), (4.0, 15.0), (1.0, 15.0)];
 
-/// Protects: the existing-way discount (`_civWalkWayCells` / `_civMarkWaysOnGrid`, reference 21766
-/// / 21757): an L-shaped detour way pulls the route onto its column. Red means the discount factor
-/// or the cell walk changed.
-#[test]
-fn case0_existing_way_discount_pulls_the_route_onto_it() {
-    let w = case0();
-    let pts = detour_way(C0_LAND_A, C0_LAND_B);
-    let ways = vec![WayRef { pts: &pts, brks: &[], sea: false, hidden: false, class: cartalith_civ::way_class::WayClass::Road }];
-    let ctx = w.ctx(&[], &ways);
-    let got = civ_dijkstra_path(&ctx, C0_LAND_A.0 as f64, C0_LAND_A.1 as f64, C0_LAND_B.0 as f64, C0_LAND_B.1 as f64, RouteMode::Land);
-    check(
-        "case0 existing way",
-        &got,
-        &[(2.0, 2.0), (2.0, 5.0), (2.0, 8.0), (2.0, 10.0), (3.0, 13.0), (4.0, 14.0), (5.0, 15.0)],
-        &[],
-        466.356826163819,
-        true,
-    );
-}
+        let j = civ_join_dijkstra_segs(&ctx, &wps, RouteMode::Land);
+        assert_eq!(j.pts, expect);
+        assert!(j.brks.is_empty(), "with a midpoint the two legs meet exactly and no pen is lifted");
+        assert_eq!(j.km.to_bits(), 680.0f64.to_bits());
+        assert_eq!(j.unreachable_legs, 0);
 
-/// Protects: `_civJoinDijkstraSegs` (26052) and `_civCommitWay` (26072): a three-waypoint land join
-/// with its km, a committed road way with an empty name, a sea lane tagged `sea`, and the v1.99
-/// warning path where an unreachable leg still yields a way and a count of 1. The `unreachable_legs
-/// == 1` assert is the emptiness check that the warning actually fires.
-#[test]
-fn case0_join_and_commit_match_the_reference() {
-    let w = case0();
-    let ctx = w.ctx(&[], &[]);
-    let wps = [(C0_LAND_A.0 as f64, C0_LAND_A.1 as f64), C0_MID, (C0_LAND_B.0 as f64, C0_LAND_B.1 as f64)];
-    let expect_pts = vec![(2.0, 2.0), (3.0, 4.0), (3.0, 7.0), (4.0, 9.0), (4.0, 11.0), (5.0, 13.0), (5.0, 15.0)];
-    let expect_km: f64 = 456.9401310833123;
+        let c = civ_commit_way(&ctx, &wps, ManualWayType::Road).unwrap();
+        assert_eq!(c.way.pts, expect);
+        assert_eq!(c.way.km.to_bits(), 680.0f64.to_bits());
 
-    let j = civ_join_dijkstra_segs(&ctx, &wps, RouteMode::Land);
-    assert_eq!(j.pts, expect_pts, "join pts");
-    assert!(j.brks.is_empty());
-    assert_eq!(j.km.to_bits(), expect_km.to_bits(), "join km");
-    assert_eq!(j.unreachable_legs, 0);
-
-    let c = civ_commit_way(&ctx, &wps, ManualWayType::Road).unwrap();
-    assert_eq!(c.unreachable_legs, 0);
-    assert_eq!(c.way.pts, expect_pts);
-    assert!(c.way.brks.is_empty());
-    assert_eq!(c.way.km.to_bits(), expect_km.to_bits());
-    assert!(!c.way.sea);
-    assert_eq!(c.way.way_type, ManualWayType::Road);
-    assert_eq!(c.way.name, "");
-
-    // A sea lane commits over water and is tagged as such.
-    let sea = civ_commit_way(
-        &ctx,
-        &[(C0_OCEAN_A.0 as f64, C0_OCEAN_A.1 as f64), (C0_OCEAN_B.0 as f64, C0_OCEAN_B.1 as f64)],
-        ManualWayType::SeaLane,
-    )
-    .unwrap();
-    assert!(sea.way.sea);
-    assert_eq!(sea.unreachable_legs, 0);
-    assert_eq!(sea.way.pts, vec![(12.0, 2.0), (12.0, 4.0), (13.0, 7.0), (14.0, 8.0), (16.0, 10.0)]);
-    assert_eq!(sea.way.km.to_bits(), 313.49727824292216f64.to_bits());
-
-    // The v1.99 warning path: the way is still produced, with a count the
-    // shell turns into the reference's own alert.
-    let bad = civ_commit_way(&ctx, &[(C0_LAND_A.0 as f64, C0_LAND_A.1 as f64), (C0_OCEAN_B.0 as f64, C0_OCEAN_B.1 as f64)], ManualWayType::Road).unwrap();
-    assert_eq!(bad.unreachable_legs, 1, "emptiness/negative control: the warning must actually fire");
-    assert_eq!(bad.way.pts, vec![(16.5, 10.5), (17.0, 12.0), (16.0, 10.0)]);
+        let sea = civ_commit_way(
+            &ctx,
+            &[(C1_OCEAN_A.0 as f64, C1_OCEAN_A.1 as f64), (C1_OCEAN_B.0 as f64, C1_OCEAN_B.1 as f64)],
+            ManualWayType::SeaLane,
+        )
+        .unwrap();
+        assert!(sea.way.sea);
+        assert_eq!(sea.way.brks, vec![3], "the sea lane wraps the seam too");
+        // RE-BASELINED 2026-10-12 under Ruling CF item 4: was 176.5685424949238,
+        // the same wrapped sea route as `case1_wrapped_routes_carry_a_seam_break`
+        // (see its comment for 240).
+        assert_eq!(sea.way.km.to_bits(), 240.0f64.to_bits());
+    }
 }
 
 // ===================== case 1: world wrap =====================
@@ -587,146 +629,99 @@ fn case1() -> World {
     build(20, 16, 314159, true, 0.3003617823123932f64 as f32 as f64)
 }
 
-/// Protects: the territory brush on a world-wrap grid (20 x 16): the same two strokes as case 0
-/// leave 52 painted cells and a matching hash. Red means the stamp depends on the grid size or wrap
-/// flag in a way the reference does not.
+/// Protects the same on the wrapped world, with the break where a path crosses the seam.
 #[test]
-fn case1_territory_brush_matches_civ_paint_territory_at() {
-    let w = case1();
-    let mut layer = vec![0u8; w.gw * w.gh];
+fn routes_match_the_record_across_the_seam() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: the wrap case: both the land route and the water route cross the x seam,
+    // which is the only path through `civ_smooth_path`'s run-splitting that
+    // produces a real `brks` entry. Nothing in case 0 reaches it.
+    println!("case case1 wrapped routes carry a seam break");
     {
-        use cartalith_spatial::pass::Stamp;
-        cartalith_spatial::paint::PaintStamp::ungated((w.gw / 3) as i64, (w.gh / 3) as i64, 4.0, 3).apply(&mut layer, w.gw, w.gh);
-        cartalith_spatial::paint::PaintStamp::ungated((w.gw / 3 + 3) as i64, (w.gh / 3) as i64, 2.0, 5).apply(&mut layer, w.gw, w.gh);
+        // Protects: the wrap path of `_civSmoothPath`: both the land and the
+        // water route cross the x seam and come back with a `brks` entry at index
+        // 3, which is the only way that run-splitting is reached. Red means a
+        // wrapped route draws a line straight across the map.
+        let w = case1();
+        let ctx = w.ctx(&[], &[]);
+
+        let land = civ_dijkstra_path(&ctx, C1_LAND_A.0 as f64, C1_LAND_A.1 as f64, C1_LAND_B.0 as f64, C1_LAND_B.1 as f64, RouteMode::Land);
+        check(
+            "case1 land (wrapped)",
+            &land,
+            // RE-BASELINED 2026-10-12 under Ruling CF item 4 (DECISIONS.md 7p):
+            // was pts [.., (19.5, 15.5), (0.5, 15.5), ..], km 136.5685424949238.
+            // The seam endpoints are clamped into the grid (y 15.5 is past the
+            // last row of this 16-row map, x 19.5 past the last column), and the
+            // km now counts on-map samples only plus the step across the seam:
+            // 18 -> 19, then across the seam to 0 and on to 1, is three 40 km
+            // cells, 120 km. The reference's 136.57 counted a step to the
+            // off-map sample (20, 16) and nothing for the seam.
+            &[(18.0, 15.0), (19.0, 15.0), (19.0, 15.0), (0.5, 15.0), (1.0, 15.0), (1.0, 15.0)],
+            &[3],
+            120.0,
+            true,
+        );
+
+        let water = civ_dijkstra_path(&ctx, C1_OCEAN_A.0 as f64, C1_OCEAN_A.1 as f64, C1_OCEAN_B.0 as f64, C1_OCEAN_B.1 as f64, RouteMode::Water);
+        check(
+            "case1 water (wrapped)",
+            &water,
+            // RE-BASELINED 2026-10-12 under Ruling CF item 4 (DECISIONS.md 7p):
+            // was pts [.., (19.5, 2.5), ..], km 176.5685424949238. The east seam
+            // endpoint is clamped to the last column, and km now adds the step
+            // across the seam the reference left out: the on-map samples are
+            // (2,2) (1,2) (1,3) | (19,3) (19,2) (18,2), six 40 km steps with the
+            // seam step (1 -> 0 -> 19) counted as two cells, 240 km.
+            &[(2.0, 2.0), (1.0, 2.0), (0.5, 2.5), (19.0, 2.5), (19.0, 2.0), (18.0, 2.0)],
+            &[3],
+            240.0,
+            true,
+        );
     }
-    assert_eq!(layer.iter().filter(|&&v| v != 0).count(), 52);
-    assert_eq!(fnv_u8(&layer), "7502e8708d4cf429");
-}
-
-/// Protects: the wrap case: both the land route and the water route cross the x seam,
-/// which is the only path through `civ_smooth_path`'s run-splitting that
-/// produces a real `brks` entry. Nothing in case 0 reaches it.
-#[test]
-fn case1_wrapped_routes_carry_a_seam_break() {
-    // Protects: the wrap path of `_civSmoothPath`: both the land and the
-    // water route cross the x seam and come back with a `brks` entry at index
-    // 3, which is the only way that run-splitting is reached. Red means a
-    // wrapped route draws a line straight across the map.
-    let w = case1();
-    let ctx = w.ctx(&[], &[]);
-
-    let land = civ_dijkstra_path(&ctx, C1_LAND_A.0 as f64, C1_LAND_A.1 as f64, C1_LAND_B.0 as f64, C1_LAND_B.1 as f64, RouteMode::Land);
-    check(
-        "case1 land (wrapped)",
-        &land,
-        // RE-BASELINED 2026-10-12 under Ruling CF item 4 (DECISIONS.md 7p):
-        // was pts [.., (19.5, 15.5), (0.5, 15.5), ..], km 136.5685424949238.
-        // The seam endpoints are clamped into the grid (y 15.5 is past the
-        // last row of this 16-row map, x 19.5 past the last column), and the
-        // km now counts on-map samples only plus the step across the seam:
-        // 18 -> 19, then across the seam to 0 and on to 1, is three 40 km
-        // cells, 120 km. The reference's 136.57 counted a step to the
-        // off-map sample (20, 16) and nothing for the seam.
-        &[(18.0, 15.0), (19.0, 15.0), (19.0, 15.0), (0.5, 15.0), (1.0, 15.0), (1.0, 15.0)],
-        &[3],
-        120.0,
-        true,
-    );
-
-    let water = civ_dijkstra_path(&ctx, C1_OCEAN_A.0 as f64, C1_OCEAN_A.1 as f64, C1_OCEAN_B.0 as f64, C1_OCEAN_B.1 as f64, RouteMode::Water);
-    check(
-        "case1 water (wrapped)",
-        &water,
-        // RE-BASELINED 2026-10-12 under Ruling CF item 4 (DECISIONS.md 7p):
-        // was pts [.., (19.5, 2.5), ..], km 176.5685424949238. The east seam
-        // endpoint is clamped to the last column, and km now adds the step
-        // across the seam the reference left out: the on-map samples are
-        // (2,2) (1,2) (1,3) | (19,3) (19,2) (18,2), six 40 km steps with the
-        // seam step (1 -> 0 -> 19) counted as two cells, 240 km.
-        &[(2.0, 2.0), (1.0, 2.0), (0.5, 2.5), (19.0, 2.5), (19.0, 2.0), (18.0, 2.0)],
-        &[3],
-        240.0,
-        true,
-    );
-}
-
-/// Protects: the unreachable cases on the wrap world: land to ocean and water to land both report
-/// `reachable` false, with the reference's stub or fallback paths. Red means an unreachable target
-/// started returning a plausible route.
-#[test]
-fn case1_land_and_water_negative_controls() {
-    let w = case1();
-    let ctx = w.ctx(&[], &[]);
-    let land = civ_dijkstra_path(&ctx, C1_LAND_A.0 as f64, C1_LAND_A.1 as f64, C1_OCEAN_B.0 as f64, C1_OCEAN_B.1 as f64, RouteMode::Land);
-    check(
-        "case1 land unreachable",
-        &land,
-        &[(18.0, 15.0), (17.0, 11.0), (17.0, 9.0), (19.0, 6.0), (18.0, 5.0), (18.0, 2.0)],
-        &[],
-        610.6390435628963,
-        false,
-    );
-    let water = civ_dijkstra_path(&ctx, C1_OCEAN_A.0 as f64, C1_OCEAN_A.1 as f64, C1_LAND_A.0 as f64, C1_LAND_A.1 as f64, RouteMode::Water);
-    // RE-BASELINED 2026-10-12 under Ruling CF item 4: the first point was
-    // (18.5, 15.5), half a row past this 16-row map; now clamped to row 15.
-    // km unchanged (0.0: the reference's samples here coincide).
-    check("case1 water unreachable", &water, &[(18.5, 15.0), (16.0, 13.0), (18.0, 15.0)], &[], 0.0, false);
-}
-
-/// Protects: mixed mode on the wrap world: the route crosses the seam (`brks` [3]) and its km is
-/// bit-exact. Red means the mixed cost grid or the wrap smoothing moved.
-#[test]
-fn case1_mixed_route_matches_the_reference() {
-    let w = case1();
-    let ctx = w.ctx(&[], &[]);
-    let got = civ_dijkstra_path(&ctx, C1_LAND_A.0 as f64, C1_LAND_A.1 as f64, C1_FAR_LAND.0 as f64, C1_FAR_LAND.1 as f64, RouteMode::Mixed);
-    check(
-        "case1 mixed",
-        &got,
-        // RE-BASELINED 2026-10-12 under Ruling CF item 4 (DECISIONS.md 7p):
-        // was pts [.., (19.5, 11.5), ..], km 664.3079547644414. The east seam
-        // endpoint is clamped to the last column, and km now counts on-map
-        // samples plus the step across the seam (the reference counted
-        // nothing there), 737.1821313695092.
-        &[(18.0, 15.0), (19.0, 13.0), (19.0, 11.5), (0.5, 10.5), (2.0, 9.0), (4.0, 7.0), (6.0, 5.0), (8.0, 4.0), (10.0, 2.0)],
-        &[3],
-        737.1821313695092,
-        true,
-    );
-}
-
-/// Protects: join and commit on the wrap world: with a midpoint the two legs meet and no pen is
-/// lifted (`brks` empty, 680 km), and the sea lane carries the seam break. Red means a join
-/// introduced a spurious break or lost a real one.
-#[test]
-fn case1_join_and_commit_match_the_reference() {
-    let w = case1();
-    let ctx = w.ctx(&[], &[]);
-    let wps = [(C1_LAND_A.0 as f64, C1_LAND_A.1 as f64), C1_MID, (C1_LAND_B.0 as f64, C1_LAND_B.1 as f64)];
-    let expect = vec![(18.0, 15.0), (15.0, 15.0), (13.0, 15.0), (10.0, 15.0), (7.0, 15.0), (4.0, 15.0), (1.0, 15.0)];
-
-    let j = civ_join_dijkstra_segs(&ctx, &wps, RouteMode::Land);
-    assert_eq!(j.pts, expect);
-    assert!(j.brks.is_empty(), "with a midpoint the two legs meet exactly and no pen is lifted");
-    assert_eq!(j.km.to_bits(), 680.0f64.to_bits());
-    assert_eq!(j.unreachable_legs, 0);
-
-    let c = civ_commit_way(&ctx, &wps, ManualWayType::Road).unwrap();
-    assert_eq!(c.way.pts, expect);
-    assert_eq!(c.way.km.to_bits(), 680.0f64.to_bits());
-
-    let sea = civ_commit_way(
-        &ctx,
-        &[(C1_OCEAN_A.0 as f64, C1_OCEAN_A.1 as f64), (C1_OCEAN_B.0 as f64, C1_OCEAN_B.1 as f64)],
-        ManualWayType::SeaLane,
-    )
-    .unwrap();
-    assert!(sea.way.sea);
-    assert_eq!(sea.way.brks, vec![3], "the sea lane wraps the seam too");
-    // RE-BASELINED 2026-10-12 under Ruling CF item 4: was 176.5685424949238,
-    // the same wrapped sea route as `case1_wrapped_routes_carry_a_seam_break`
-    // (see its comment for 240).
-    assert_eq!(sea.way.km.to_bits(), 240.0f64.to_bits());
+    // Protects: the unreachable cases on the wrap world: land to ocean and water to land both report
+    // `reachable` false, with the reference's stub or fallback paths. Red means an unreachable target
+    // started returning a plausible route.
+    println!("case case1 land and water negative controls");
+    {
+        let w = case1();
+        let ctx = w.ctx(&[], &[]);
+        let land = civ_dijkstra_path(&ctx, C1_LAND_A.0 as f64, C1_LAND_A.1 as f64, C1_OCEAN_B.0 as f64, C1_OCEAN_B.1 as f64, RouteMode::Land);
+        check(
+            "case1 land unreachable",
+            &land,
+            &[(18.0, 15.0), (17.0, 11.0), (17.0, 9.0), (19.0, 6.0), (18.0, 5.0), (18.0, 2.0)],
+            &[],
+            610.6390435628963,
+            false,
+        );
+        let water = civ_dijkstra_path(&ctx, C1_OCEAN_A.0 as f64, C1_OCEAN_A.1 as f64, C1_LAND_A.0 as f64, C1_LAND_A.1 as f64, RouteMode::Water);
+        // RE-BASELINED 2026-10-12 under Ruling CF item 4: the first point was
+        // (18.5, 15.5), half a row past this 16-row map; now clamped to row 15.
+        // km unchanged (0.0: the reference's samples here coincide).
+        check("case1 water unreachable", &water, &[(18.5, 15.0), (16.0, 13.0), (18.0, 15.0)], &[], 0.0, false);
+    }
+    // Protects: mixed mode on the wrap world: the route crosses the seam (`brks` [3]) and its km is
+    // bit-exact. Red means the mixed cost grid or the wrap smoothing moved.
+    println!("case case1 mixed route");
+    {
+        let w = case1();
+        let ctx = w.ctx(&[], &[]);
+        let got = civ_dijkstra_path(&ctx, C1_LAND_A.0 as f64, C1_LAND_A.1 as f64, C1_FAR_LAND.0 as f64, C1_FAR_LAND.1 as f64, RouteMode::Mixed);
+        check(
+            "case1 mixed",
+            &got,
+            // RE-BASELINED 2026-10-12 under Ruling CF item 4 (DECISIONS.md 7p):
+            // was pts [.., (19.5, 11.5), ..], km 664.3079547644414. The east seam
+            // endpoint is clamped to the last column, and km now counts on-map
+            // samples plus the step across the seam (the reference counted
+            // nothing there), 737.1821313695092.
+            &[(18.0, 15.0), (19.0, 13.0), (19.0, 11.5), (0.5, 10.5), (2.0, 9.0), (4.0, 7.0), (6.0, 5.0), (8.0, 4.0), (10.0, 2.0)],
+            &[3],
+            737.1821313695092,
+            true,
+        );
+    }
 }
 
 /// Protects: A cross-check that the two cases are not accidentally the same fixture

@@ -82,6 +82,8 @@ fn garrison_exposure_scale_default_matches_civ_constant() {
 fn the_plate_count_ceiling_still_fits_the_u16_plate_id_field() {
     let s = params::PARAMS.iter().find(|s| s.key == "tect.plates").expect("tect.plates spec");
     assert!(s.max <= f64::from(u16::MAX), "tect.plates max {} would truncate in WorldState::plate_id: Vec<u16>", s.max);
+    // The slider's own range, which `plates::plates_for_km` and the World Structure derivation clamp to as well.
+    assert_eq!((s.min, s.max), (4.0, 40.0));
     // And the clamp is real: a request above the ceiling is written as the
     // ceiling, not stored raw.
     let mut p = params::defaults();
@@ -620,681 +622,118 @@ fn the_unshimmed_erosion_block_is_not_written_partially() {
     assert!(native.get("passes.diffuse_passes").is_some());
 }
 
-/// Protects: Ruling BW item 4 (2026-10-10). A save with the `integrate_drainage`
-/// key ABSENT (written before the row existed, or a reference-app export) now
-/// reloads with it ON (rivers visibly change on load -- accepted by the owner;
-/// previously this test pinned OFF). A key PRESENT -- true or an explicit
-/// false -- is honoured exactly, so "no value" is never confused with false,
-/// and a save then load round trip is stable. Mutate the default line in
-/// `apply_saved_state` back to false and the first assertion goes red; make it
-/// override the key and the explicit-false assertion goes red.
-#[test]
-fn a_save_without_integrated_drainage_reloads_with_it_on() {
-    assert!(params::defaults().integrate_drainage, "the shipped app generates with it on");
-
-    // Absent key, starting from a session value of false so the migration (not
-    // the starting value) must be what turns it on.
-    let mut p = params::defaults();
-    p.integrate_drainage = false;
-    let n = params::apply_saved_state(&mut p, &serde_json::json!({params::NATIVE_PARAMS_KEY: {"tect.plates": 20.0}}));
-    assert_eq!(n, 1);
-    assert!(p.integrate_drainage, "an old save (key absent) loads with integrated drainage on");
-
-    // Present and true stays true; present and explicitly false stays false.
-    for on in [true, false] {
-        let state = serde_json::json!({params::NATIVE_PARAMS_KEY: {"integrate_drainage": on}});
-        let mut q = params::defaults();
-        q.integrate_drainage = !on;
-        params::apply_saved_state(&mut q, &state);
-        assert_eq!(q.integrate_drainage, on, "an explicit saved {on} must survive load");
-    }
-
-    // Written with it, both ways round.
-    for on in [true, false] {
-        let mut src = params::defaults();
-        src.integrate_drainage = on;
-        let state = params::save_state(&src);
-        assert_eq!(state[params::NATIVE_PARAMS_KEY]["integrate_drainage"], serde_json::json!(on));
-        let mut back = params::defaults();
-        back.integrate_drainage = !on;
-        params::apply_saved_state(&mut back, &state);
-        assert_eq!(back.integrate_drainage, on);
-    }
-}
-
-/// Protects: a save lacking the v2.57 plate-base blur key reloading with the blur OFF (its
-/// world was generated before the row existed), while a saved true/false round-trips.
+/// Protects every project saved before one of these rules existed: its world was made without the rule, so its next
+/// regenerate must make it again without it. For each row of the table: what a new world gets, that the HTML's own settings
+/// (`WorldParams::defaults`, the base of old saves' arithmetic) do not have the rule, that a save writes the key, that a save
+/// without the key loads as the world it was saved as while every other row still applies, and that a saved value of either
+/// kind comes back.
 ///
-/// The v2.57 plate-base blur (`RC_ENGINE_CHANGES.md` §6i) takes the same
-/// shape: every save written before the row existed, and every reference-app
-/// export, was generated at the old 0.35 blur, so its parameters must
-/// regenerate that coastline rather than today's.
-#[test]
-fn a_save_without_the_v2_57_blur_reloads_without_it() {
-    assert!(params::defaults().tect.narrow_plate_base_blur, "the shipped app generates with it on");
-
-    let mut p = params::defaults();
-    let n = params::apply_saved_state(&mut p, &serde_json::json!({params::NATIVE_PARAMS_KEY: {"tect.plates": 20.0}}));
-    assert_eq!(n, 1);
-    assert!(!p.tect.narrow_plate_base_blur, "a pre-existing save must not silently gain the v2.57 blur");
-
-    for on in [true, false] {
-        let mut src = params::defaults();
-        src.tect.narrow_plate_base_blur = on;
-        let state = params::save_state(&src);
-        assert_eq!(state[params::NATIVE_PARAMS_KEY]["tect.narrow_plate_base_blur"], serde_json::json!(on));
-        let mut back = params::defaults();
-        back.tect.narrow_plate_base_blur = !on;
-        params::apply_saved_state(&mut back, &state);
-        assert_eq!(back.tect.narrow_plate_base_blur, on);
-    }
-}
-
-/// Protects: a save lacking the `climate.rain_bspline` key reloading with the reference's
-/// bilinear rain up-sample (Ruling CM, 2026-10-18), while a saved true/false round-trips.
+/// The old save is `save_state` of the app's settings with the rule at its old value and the key taken out, not an empty
+/// object (`MISTAKES.md`, "Write a backward-compatibility test"), and the session holds another value first, so the load
+/// itself must put it right. Literals, so a flipped default is caught. One table since RR-4 (2026-12-28), from 24 tests of
+/// one shape.
 ///
-/// Every project saved before the ruling was generated with bilinear rain, so a regenerate from
-/// its parameters must reproduce that rain (and the rivers and biomes downstream of it) rather
-/// than gain the B-spline silently. The fixture's native block is the shape a pre-ruling save
-/// wrote: every row of the table except the new one (`save_state` of the old app defaults with
-/// the key removed), not an empty object (`MISTAKES.md`, "Write a backward-compatibility test").
+/// Each row names its field, and the test writes the field itself: `set` must move that field and no other, and `get` must read
+/// it. Without the field two swapped keys agree with each other, and the switch on screen turns the other thing. No other test
+/// holds this. MUTATIONS: swap the fields of two rows in `params.rs`, or point `relief_model` at `geology_processes`.
 #[test]
-fn a_save_without_the_rain_bspline_key_reloads_bilinear() {
-    assert!(params::defaults().climate.rain_bspline, "the shipped app generates with it on");
-
-    let mut old = params::defaults();
-    old.climate.rain_bspline = false;
-    let mut state = params::save_state(&old);
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert!(native.remove("climate.rain_bspline").is_some(), "save_state writes the key");
-    let rows = native.len();
-    let mut p = params::defaults();
-    let n = params::apply_saved_state(&mut p, &state);
-    assert_eq!(n, rows, "every other row of a pre-ruling save still applies");
-    assert!(!p.climate.rain_bspline, "a pre-existing save must not silently gain the B-spline rain");
-    assert_eq!(p, old, "a pre-ruling save reloads as the world it was saved as");
-
-    for on in [true, false] {
-        let mut src = params::defaults();
-        src.climate.rain_bspline = on;
-        let state = params::save_state(&src);
-        assert_eq!(state[params::NATIVE_PARAMS_KEY]["climate.rain_bspline"], serde_json::json!(on));
-        let mut back = params::defaults();
-        back.climate.rain_bspline = !on;
-        params::apply_saved_state(&mut back, &state);
-        assert_eq!(back.climate.rain_bspline, on);
+fn a_save_without_a_switch_reloads_as_it_was_made() {
+    use Value::{Bool, Num};
+    type Field = fn(&mut WorldParams, Value);
+    fn on(v: Value) -> bool {
+        if let Bool(b) = v { b } else { panic!("the row of a switch holds a Bool") }
     }
-}
-
-/// Protects: Ruling CU item 1's load rule -- a save written before `tect.orogen_relief` existed
-/// reloads with the term OFF (its belts were generated smooth), every other row of it still
-/// applies, and the key round-trips both ways once written.
-///
-/// The fixture's native block is the shape a pre-ruling save wrote: every row of the table
-/// except the new one (`save_state` of the pre-ruling app defaults with the key removed), not an
-/// empty object (`MISTAKES.md`, "Write a backward-compatibility test").
-#[test]
-fn a_save_without_the_orogen_relief_key_reloads_without_it() {
-    assert!(params::defaults().tect.orogen_relief, "the shipped app generates with it on");
-
-    let mut old = params::defaults();
-    old.tect.orogen_relief = false;
-    let mut state = params::save_state(&old);
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert!(native.remove("tect.orogen_relief").is_some(), "save_state writes the key");
-    let rows = native.len();
-    let mut p = params::defaults();
-    let n = params::apply_saved_state(&mut p, &state);
-    assert_eq!(n, rows, "every other row of a pre-ruling save still applies");
-    assert!(!p.tect.orogen_relief, "a pre-existing save must not silently gain ridged ranges");
-    assert_eq!(p, old, "a pre-ruling save reloads as the world it was saved as");
-
-    for on in [true, false] {
-        let mut src = params::defaults();
-        src.tect.orogen_relief = on;
-        let state = params::save_state(&src);
-        assert_eq!(state[params::NATIVE_PARAMS_KEY]["tect.orogen_relief"], serde_json::json!(on));
-        let mut back = params::defaults();
-        back.tect.orogen_relief = !on;
-        params::apply_saved_state(&mut back, &state);
-        assert_eq!(back.tect.orogen_relief, on);
+    fn num(v: Value) -> f64 {
+        if let Num(x) = v { x } else { panic!("the row of a number holds a Num") }
     }
-}
+    // The key, its field, a new world's value, the value of a save without the key, and the ruling that says so.
+    let rows: &[(&str, Field, Value, Value)] = &[
+        // The one that loads ON: an old world's rivers may change when it is opened (Ruling BW item 4).
+        ("integrate_drainage", |p, v| p.integrate_drainage = on(v), Bool(true), Bool(true)),
+        ("tect.narrow_plate_base_blur", |p, v| p.tect.narrow_plate_base_blur = on(v), Bool(true), Bool(false)), // the v2.57 blur, `RC_ENGINE_CHANGES.md` §6i
+        ("climate.rain_bspline", |p, v| p.climate.rain_bspline = on(v), Bool(true), Bool(false)), // Ruling CM
+        ("tect.orogen_relief", |p, v| p.tect.orogen_relief = on(v), Bool(true), Bool(false)), // Ruling CU item 1
+        ("tect.high_ceiling", |p, v| p.tect.high_ceiling = on(v), Bool(true), Bool(false)), // Ruling DB item 3
+        ("volc.lava_bench", |p, v| p.volc.lava_bench = on(v), Bool(true), Bool(false)), // Ruling DB item 2
+        ("volc.kind_dome", |p, v| p.volc.kind_dome = on(v), Bool(true), Bool(false)), // VA-6, Ruling DG
+        ("volc.kind_maar", |p, v| p.volc.kind_maar = on(v), Bool(true), Bool(false)),
+        ("volc.kind_caldera", |p, v| p.volc.kind_caldera = on(v), Bool(true), Bool(false)), // Ruling DJ
+        ("volc.kind_supervolcano", |p, v| p.volc.kind_supervolcano = on(v), Bool(true), Bool(false)),
+        ("volc.kind_flood_basalt", |p, v| p.volc.kind_flood_basalt = on(v), Bool(true), Bool(false)),
+        ("volc.dry_active_craters", |p, v| p.volc.dry_active_craters = on(v), Bool(true), Bool(false)), // Ruling CX item 6
+        ("volc.cinder_grid_law", |p, v| p.volc.cinder_grid_law = on(v), Bool(true), Bool(false)), // Ruling CX item 4
+        ("volc.morphometry", |p, v| p.volc.morphometry = on(v), Bool(true), Bool(false)), // VA-5, Ruling CX item 1
+        ("volc.fill_edifice_pits", |p, v| p.volc.fill_edifice_pits = on(v), Bool(true), Bool(false)), // Ruling CO
+        ("passes.glacial", |p, v| p.passes.glacial = on(v), Bool(true), Bool(false)), // Ruling AU
+        ("lake_balance", |p, v| p.lake_balance = on(v), Bool(true), Bool(false)), // Ruling ET
+        ("civ.merge_ways", |p, v| p.civ.merge_ways = on(v), Bool(true), Bool(false)), // Ruling EU item 1
+        ("civ.river_front", |p, v| p.civ.river_front = on(v), Bool(true), Bool(false)), // Ruling EX
+        ("urban_wall_hug", |p, v| p.urban_wall_hug = on(v), Bool(true), Bool(false)), // Ruling EW item 1
+        ("urban_river_kind_map", |p, v| p.urban_river_kind_map = on(v), Bool(true), Bool(false)), // Ruling EX follow-up (c)
+        ("urban_river_smooth", |p, v| p.urban_river_smooth = on(v), Bool(true), Bool(false)), // RR-T1
+        ("urban_riverbank", |p, v| p.urban_riverbank = on(v), Bool(true), Bool(false)), // 2026-11-15, under Ruling EX
+        ("geology_karst", |p, v| p.geology_karst = on(v), Bool(true), Bool(false)), // GF-5, on since Ruling IU item 1
+        ("geology_carve", |p, v| p.geology_carve = on(v), Bool(true), Bool(false)), // GF-6, the same ruling
+        // Off for a new world as well: the user turns them on (GF-2, GF-11).
+        ("geology_processes", |p, v| p.geology_processes = on(v), Bool(false), Bool(false)),
+        ("relief_model", |p, v| p.relief_model = on(v), Bool(false), Bool(false)),
+        // GF-7's clock: age one is a world made before it.
+        ("geo.age", |p, v| p.geo_age = num(v), Num(1.0), Num(1.0)),
+    ];
+    // Another value than `v`: the other state of a switch, another age of the clock (a broken one, so a save that rounds shows).
+    let other = |v: Value| match v {
+        Bool(b) => Bool(!b),
+        Num(_) => Num(2.35),
+    };
+    let json = |v: Value| match v {
+        Bool(b) => serde_json::json!(b),
+        Num(x) => serde_json::json!(x),
+    };
+    // The app's settings with the field itself written, past the key.
+    let with = |field: Field, v: Value| {
+        let mut p = params::defaults();
+        field(&mut p, v);
+        p
+    };
+    for &(key, field, new_world, absent) in rows {
+        assert_eq!(params::defaults(), with(field, new_world), "{key}: a new world");
+        for v in [new_world, other(new_world)] {
+            let mut p = params::defaults();
+            assert_eq!(params::set(&mut p, key, v), Outcome::Applied, "{key}");
+            assert_eq!(p, with(field, v), "{key}: set moves its own field and no other");
+            assert_eq!(params::get(&p, key), Some(v), "{key}: get reads the same field");
+        }
+        let html = if let Num(_) = new_world { new_world } else { Bool(false) };
+        assert_eq!(params::get(&cartalith_engine::WorldParams::defaults(0, 0, 0), key), Some(html), "{key}: the HTML's settings");
 
-/// Protects: Ruling DB item 2's load rule -- a save written before `volc.lava_bench` existed
-/// reloads without benches (its coasts were generated without them), every other row still
-/// applies, and the key round-trips both ways. The fixture is a pre-ruling app save.
-#[test]
-fn a_save_without_the_lava_bench_key_reloads_without_benches() {
-    assert!(params::defaults().volc.lava_bench, "the shipped app generates with it on");
-    let mut old = params::defaults();
-    old.volc.lava_bench = false;
-    let mut state = params::save_state(&old);
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert!(native.remove("volc.lava_bench").is_some(), "save_state writes the key");
-    let rows = native.len();
-    let mut p = params::defaults();
-    assert_eq!(params::apply_saved_state(&mut p, &state), rows, "every other row of a pre-ruling save still applies");
-    assert_eq!(p, old, "a pre-ruling save reloads as the world it was saved as");
-    for on in [true, false] {
-        let mut src = params::defaults();
-        src.volc.lava_bench = on;
-        let state = params::save_state(&src);
-        assert_eq!(state[params::NATIVE_PARAMS_KEY]["volc.lava_bench"], serde_json::json!(on));
-        let mut back = params::defaults();
-        back.volc.lava_bench = !on;
-        params::apply_saved_state(&mut back, &state);
-        assert_eq!(back.volc.lava_bench, on);
-    }
-}
-
-/// Protects: VA-6's load rule (Rulings DG and DJ) -- a save written before
-/// the five kind keys (`volc.kind_dome`, `kind_maar`, `kind_caldera`,
-/// `kind_supervolcano`, `kind_flood_basalt`) reloads with all five off (its
-/// volcanoes were generated without them), every other row still applies,
-/// and each key round-trips both ways with the others held opposite. The
-/// fixture is a pre-VA-6 app save.
-#[test]
-fn a_save_without_the_va6_kind_keys_reloads_without_domes_or_maars() {
-    const KEYS: [&str; 5] = ["volc.kind_dome", "volc.kind_maar", "volc.kind_caldera", "volc.kind_supervolcano", "volc.kind_flood_basalt"];
-    /// The five VA-6 volcano-kind switches of `p`, in the order of `KEYS`.
-    fn get(p: &cartalith_engine::WorldParams) -> [bool; 5] {
-        [p.volc.kind_dome, p.volc.kind_maar, p.volc.kind_caldera, p.volc.kind_supervolcano, p.volc.kind_flood_basalt]
-    }
-    /// Sets the five VA-6 volcano-kind switches of `p` from `v`, in the order of `KEYS`.
-    fn set(p: &mut cartalith_engine::WorldParams, v: [bool; 5]) {
-        p.volc.kind_dome = v[0];
-        p.volc.kind_maar = v[1];
-        p.volc.kind_caldera = v[2];
-        p.volc.kind_supervolcano = v[3];
-        p.volc.kind_flood_basalt = v[4];
-    }
-    let app = params::defaults();
-    assert_eq!(get(&app), [true; 5], "the shipped app generates all five kinds (Rulings DG, DJ)");
-    let mut old = params::defaults();
-    set(&mut old, [false; 5]);
-    let mut state = params::save_state(&old);
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    for key in KEYS {
+        let old = with(field, absent);
+        let mut state = params::save_state(&old);
+        let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
         assert!(native.remove(key).is_some(), "save_state writes {key}");
-    }
-    let rows = native.len();
-    let mut p = params::defaults();
-    assert_eq!(params::apply_saved_state(&mut p, &state), rows, "every other row of a pre-VA-6 save still applies");
-    assert_eq!(p, old, "a pre-VA-6 save reloads as the world it was saved as");
-    for on in [true, false] {
-        for (k, key) in KEYS.iter().enumerate() {
-            let mut v = [!on; 5];
-            v[k] = on;
-            let mut src = params::defaults();
-            set(&mut src, v);
+        let left = native.len();
+        let mut p = with(field, other(absent));
+        assert_eq!(params::apply_saved_state(&mut p, &state), left, "{key}: every other row of an old save still applies");
+        assert_eq!(p, old, "{key}: an old save is the world it was saved as");
+
+        for v in [new_world, other(new_world)] {
+            let src = with(field, v);
             let state = params::save_state(&src);
-            assert_eq!(state[params::NATIVE_PARAMS_KEY][*key], serde_json::json!(on));
-            let mut back = params::defaults();
-            set(&mut back, v.map(|b| !b));
+            assert_eq!(state[params::NATIVE_PARAMS_KEY][key], json(v), "{key}");
+            let mut back = with(field, other(v));
             params::apply_saved_state(&mut back, &state);
-            assert_eq!(get(&back), v, "{key} {on}");
+            assert_eq!(back, src, "{key}: a saved value comes back");
         }
     }
-}
-
-/// Protects: Ruling DB item 3's load rule -- a save written before `tect.high_ceiling` existed
-/// reloads with the top at 1 (its summits were generated under it), every other row of it still
-/// applies, and the key round-trips both ways once written. The fixture is a pre-ruling app save
-/// (every row but the new one), not an empty block.
-#[test]
-fn a_save_without_the_high_ceiling_key_reloads_with_the_old_top() {
-    assert!(params::defaults().tect.high_ceiling, "the shipped app generates with it on");
-    let mut old = params::defaults();
-    old.tect.high_ceiling = false;
-    let mut state = params::save_state(&old);
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert!(native.remove("tect.high_ceiling").is_some(), "save_state writes the key");
-    let rows = native.len();
-    let mut p = params::defaults();
-    let n = params::apply_saved_state(&mut p, &state);
-    assert_eq!(n, rows, "every other row of a pre-ruling save still applies");
-    assert!(!p.tect.high_ceiling, "a pre-existing save must not silently gain the higher top");
-    assert_eq!(p, old, "a pre-ruling save reloads as the world it was saved as");
-    for on in [true, false] {
-        let mut src = params::defaults();
-        src.tect.high_ceiling = on;
-        let state = params::save_state(&src);
-        assert_eq!(state[params::NATIVE_PARAMS_KEY]["tect.high_ceiling"], serde_json::json!(on));
-        let mut back = params::defaults();
-        back.tect.high_ceiling = !on;
-        params::apply_saved_state(&mut back, &state);
-        assert_eq!(back.tect.high_ceiling, on);
-    }
-}
-
-/// Protects: a save lacking `volc.dry_active_craters` reloading with its active craters as they
-/// were generated (owner Ruling CX item 6, 2026-10-24), while a saved true/false round-trips.
-/// The fixture is a real pre-ruling shape: `save_state` of the old app defaults with the key
-/// removed.
-#[test]
-fn a_save_without_the_dry_craters_key_reloads_without_it() {
-    assert!(params::defaults().volc.dry_active_craters, "the shipped app generates with it on");
-    let mut old = params::defaults();
-    old.volc.dry_active_craters = false;
-    let mut state = params::save_state(&old);
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert!(native.remove("volc.dry_active_craters").is_some(), "save_state writes the key");
-    let rows = native.len();
-    let mut p = params::defaults();
-    assert_eq!(params::apply_saved_state(&mut p, &state), rows, "every other row of a pre-ruling save still applies");
-    assert_eq!(p, old, "a pre-ruling save reloads as the world it was saved as");
-    for on in [true, false] {
-        let mut src = params::defaults();
-        src.volc.dry_active_craters = on;
-        let state = params::save_state(&src);
-        assert_eq!(state[params::NATIVE_PARAMS_KEY]["volc.dry_active_craters"], serde_json::json!(on));
-        let mut back = params::defaults();
-        back.volc.dry_active_craters = !on;
-        params::apply_saved_state(&mut back, &state);
-        assert_eq!(back.volc.dry_active_craters, on);
-    }
-}
-
-/// Protects: a save lacking `volc.cinder_grid_law` reloading without the grid-aware cinder law
-/// (owner Ruling CX item 4, 2026-10-24), while a saved true/false round-trips. The fixture is
-/// a real pre-ruling shape: `save_state` of the old app defaults with the key removed.
-#[test]
-fn a_save_without_the_cinder_law_key_reloads_without_it() {
-    assert!(params::defaults().volc.cinder_grid_law, "the shipped app generates with it on");
-    let mut old = params::defaults();
-    old.volc.cinder_grid_law = false;
-    let mut state = params::save_state(&old);
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert!(native.remove("volc.cinder_grid_law").is_some(), "save_state writes the key");
-    let rows = native.len();
-    let mut p = params::defaults();
-    assert_eq!(params::apply_saved_state(&mut p, &state), rows, "every other row of a pre-ruling save still applies");
-    assert_eq!(p, old, "a pre-ruling save reloads as the world it was saved as");
-    for on in [true, false] {
-        let mut src = params::defaults();
-        src.volc.cinder_grid_law = on;
-        let state = params::save_state(&src);
-        assert_eq!(state[params::NATIVE_PARAMS_KEY]["volc.cinder_grid_law"], serde_json::json!(on));
-        let mut back = params::defaults();
-        back.volc.cinder_grid_law = !on;
-        params::apply_saved_state(&mut back, &state);
-        assert_eq!(back.volc.cinder_grid_law, on);
-    }
-}
-
-/// Protects: Ruling ET's save rule: a save that carries `lake_balance: true` reloads with it
-/// on, and a save without the key (every save before 2026-11-12) reloads with it OFF, so its
-/// world keeps the rain-test lakes it was made with, while every other row still applies.
-#[test]
-fn a_save_without_the_lake_balance_key_reloads_with_it_off() {
-    assert!(params::defaults().lake_balance, "the shipped app generates with it on");
-    let mut state = params::save_state(&params::defaults());
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert_eq!(native.get("lake_balance"), Some(&serde_json::json!(true)), "a new save records the switch");
-    let mut p = params::defaults();
-    p.lake_balance = false;
-    params::apply_saved_state(&mut p, &state);
-    assert!(p.lake_balance, "a save that says on reloads on");
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert!(native.remove("lake_balance").is_some());
-    let rows = native.len();
-    let mut p = params::defaults();
-    assert_eq!(params::apply_saved_state(&mut p, &state), rows, "every other row of an older save still applies");
-    assert!(!p.lake_balance, "an older save keeps its rain-test lakes");
-}
-
-/// Protects: Ruling EU item 1's save rule: a save that carries `civ.merge_ways: true` reloads
-/// with it on, and a save without the key (every save before 2026-11-12) reloads with it OFF, so
-/// a Recompute or Generate roads on that world rebuilds the network it was saved with, while
-/// every other row still applies.
-#[test]
-fn a_save_without_the_merge_ways_key_reloads_with_it_off() {
-    assert!(params::defaults().civ.merge_ways, "the shipped app generates with it on");
-    let mut state = params::save_state(&params::defaults());
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert_eq!(native.get("civ.merge_ways"), Some(&serde_json::json!(true)), "a new save records the switch");
-    let mut p = params::defaults();
-    p.civ.merge_ways = false;
-    params::apply_saved_state(&mut p, &state);
-    assert!(p.civ.merge_ways, "a save that says on reloads on");
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert!(native.remove("civ.merge_ways").is_some());
-    let rows = native.len();
-    let mut p = params::defaults();
-    assert_eq!(params::apply_saved_state(&mut p, &state), rows, "every other row of an older save still applies");
-    assert!(!p.civ.merge_ways, "an older save keeps the network it was built with");
-}
-
-/// Protects: Ruling EX's save rule (2026-11-14): a save that carries `civ.river_front: true`
-/// reloads with it on, and a save without the key (every save before 2026-11-14) reloads with it
-/// OFF, so regenerating that world places its towns where they were, while every other row still
-/// applies. Literals, so a flipped default is caught.
-#[test]
-fn a_save_without_the_river_front_key_reloads_with_it_off() {
-    assert!(params::defaults().civ.river_front, "the shipped app generates with it on");
-    let mut state = params::save_state(&params::defaults());
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert_eq!(native.get("civ.river_front"), Some(&serde_json::json!(true)), "a new save records the switch");
-    let mut p = params::defaults();
-    p.civ.river_front = false;
-    params::apply_saved_state(&mut p, &state);
-    assert!(p.civ.river_front, "a save that says on reloads on");
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert!(native.remove("civ.river_front").is_some());
-    let rows = native.len();
-    let mut p = params::defaults();
-    assert_eq!(params::apply_saved_state(&mut p, &state), rows, "every other row of an older save still applies");
-    assert!(!p.civ.river_front, "an older save keeps the placements it was made with");
-}
-
-/// Protects: owner Ruling EW item 1's switch (2026-11-14): the town wall hug is ON in the app's
-/// parameters and OFF in the parity baseline (literals, so a flipped default is caught); a new
-/// save records it; a save that says on reloads on; a save without the key (every save before
-/// the ruling) reloads with it OFF, so its walls are drawn as they were, while every other row
-/// still applies; and it is read fresh (marks no pipeline stage stale, regenerates live).
-#[test]
-fn the_wall_hug_is_on_in_the_app_off_in_parity_and_a_save_without_it_loads_off() {
-    assert!(!cartalith_engine::WorldParams::defaults(0, 0, 0).urban_wall_hug, "the reference has no wall hug");
-    assert!(params::defaults().urban_wall_hug, "new worlds hug their town walls (Ruling EW item 1)");
-    let mut state = params::save_state(&params::defaults());
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert_eq!(native.get("urban_wall_hug"), Some(&serde_json::json!(true)), "a new save records the switch");
-    let mut p = params::defaults();
-    p.urban_wall_hug = false;
-    params::apply_saved_state(&mut p, &state);
-    assert!(p.urban_wall_hug, "a save that says on reloads on");
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert!(native.remove("urban_wall_hug").is_some());
-    let rows = native.len();
-    let mut p = params::defaults();
-    assert_eq!(params::apply_saved_state(&mut p, &state), rows, "every other row of an older save still applies");
-    assert!(!p.urban_wall_hug, "an older save keeps the walls it was drawn with");
-    // Read when a town is laid out, never by a generation stage.
-    assert_eq!(params::invalidates("urban_wall_hug"), None);
-}
-
-/// Protects: Ruling EX's follow-up (c) switch (2026-11-15): river towns read from the map's
-/// rivers is ON in the app's parameters and OFF in the parity baseline (literals, so a flipped
-/// default is caught); a new save records it; a save that says on reloads on; a save without the
-/// key (every save before the change) reloads with it OFF, so a reopened world calls its river
-/// towns as it did, while every other row still applies; and it is read fresh (no stage stale).
-#[test]
-fn the_map_river_kind_is_on_in_the_app_off_in_parity_and_a_save_without_it_loads_off() {
-    assert!(!cartalith_engine::WorldParams::defaults(0, 0, 0).urban_river_kind_map, "the reference reads flow cells");
-    assert!(params::defaults().urban_river_kind_map, "new worlds read the map's rivers (Ruling EX follow-up (c))");
-    let mut state = params::save_state(&params::defaults());
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert_eq!(native.get("urban_river_kind_map"), Some(&serde_json::json!(true)), "a new save records the switch");
-    let mut p = params::defaults();
-    p.urban_river_kind_map = false;
-    params::apply_saved_state(&mut p, &state);
-    assert!(p.urban_river_kind_map, "a save that says on reloads on");
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert!(native.remove("urban_river_kind_map").is_some());
-    let rows = native.len();
-    let mut p = params::defaults();
-    assert_eq!(params::apply_saved_state(&mut p, &state), rows, "every other row of an older save still applies");
-    assert!(!p.urban_river_kind_map, "an older save keeps the river towns it had");
-    assert_eq!(params::invalidates("urban_river_kind_map"), None);
-}
-
-/// Protects: RR-T1's switch: ON in the app, OFF in the parity baseline (literals), a new save records
-/// it, and a save without the key (every save before the change) reloads OFF.
-#[test]
-fn the_town_river_curve_is_on_in_the_app_off_in_parity_and_a_save_without_it_loads_off() {
-    assert!(!cartalith_engine::WorldParams::defaults(0, 0, 0).urban_river_smooth);
-    assert!(params::defaults().urban_river_smooth);
-    let mut state = params::save_state(&params::defaults());
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert_eq!(native.get("urban_river_smooth"), Some(&serde_json::json!(true)));
-    assert!(native.remove("urban_river_smooth").is_some());
-    let mut p = params::defaults();
-    params::apply_saved_state(&mut p, &state);
-    assert!(!p.urban_river_smooth, "an older save keeps the raw trace");
-}
-
-/// Protects: the riverbank switch (2026-11-15, under Ruling EX's follow-ups): a river town
-/// building to its bank is ON in the app's parameters and OFF in the parity baseline (literals,
-/// so a flipped default is caught); a new save records it; a save that says on reloads on; a
-/// save without the key (every save before the change) reloads with it OFF, so a reopened world
-/// draws its river towns as they were, while every other row still applies; and it is read fresh.
-#[test]
-fn the_riverbank_is_on_in_the_app_off_in_parity_and_a_save_without_it_loads_off() {
-    assert!(!cartalith_engine::WorldParams::defaults(0, 0, 0).urban_riverbank, "the reference counts the half-width twice");
-    assert!(params::defaults().urban_riverbank, "new worlds build river towns to the bank");
-    let mut state = params::save_state(&params::defaults());
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert_eq!(native.get("urban_riverbank"), Some(&serde_json::json!(true)), "a new save records the switch");
-    let mut p = params::defaults();
-    p.urban_riverbank = false;
-    params::apply_saved_state(&mut p, &state);
-    assert!(p.urban_riverbank, "a save that says on reloads on");
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert!(native.remove("urban_riverbank").is_some());
-    let rows = native.len();
-    let mut p = params::defaults();
-    assert_eq!(params::apply_saved_state(&mut p, &state), rows, "every other row of an older save still applies");
-    assert!(!p.urban_riverbank, "an older save keeps the river towns it drew");
-    assert_eq!(params::invalidates("urban_riverbank"), None);
-}
-
-/// Protects: a save lacking `volc.morphometry`, or carrying it `false`, reloading without
-/// VA-5's morphometry (owner Ruling CX item 1, 2026-10-24).
-#[test]
-fn a_save_without_the_morphometry_key_reloads_without_it() {
-    // Owner Ruling CX item 1's save rule. The app now generates
-    // with VA-5's morphometry on, and a project saved before VA-5 (no key)
-    // or between VA-5 and the ruling (the key, `false`) was generated with
-    // the reference cone sizes, so both must regenerate as they were saved.
-    // The fixture is a real pre-VA-5 shape: `save_state` of the old app
-    // defaults with the key removed (`MISTAKES.md`, "Write a
-    // backward-compatibility test").
-    assert!(params::defaults().volc.morphometry, "the shipped app generates with it on");
-
-    let mut old = params::defaults();
-    old.volc.morphometry = false;
-    let mut state = params::save_state(&old);
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert_eq!(native.get("volc.morphometry"), Some(&serde_json::json!(false)), "a save between VA-5 and the ruling wrote false");
-    let mut p = params::defaults();
-    params::apply_saved_state(&mut p, &state);
-    assert_eq!(p, old, "a save between VA-5 and the ruling reloads with the morphometry off");
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert!(native.remove("volc.morphometry").is_some());
-    let rows = native.len();
-    let mut p = params::defaults();
-    assert_eq!(params::apply_saved_state(&mut p, &state), rows, "every other row of a pre-VA-5 save still applies");
-    assert!(!p.volc.morphometry, "a pre-existing save must not silently gain the morphometry");
-    assert_eq!(p, old, "a pre-VA-5 save reloads as the world it was saved as");
-}
-
-/// Protects: a save lacking the `volc.fill_edifice_pits` key reloading with the pits unfilled
-/// (Ruling CO, 2026-10-18), while a saved true/false round-trips.
-///
-/// Every project saved before the ruling was generated without the fill, so a regenerate from
-/// its parameters must reproduce its small volcano lakes rather than drain them silently. The
-/// fixture's native block is the shape a pre-ruling save wrote: every row of the table except
-/// the new one (`save_state` of the old app defaults with the key removed), not an empty object
-/// (`MISTAKES.md`, "Write a backward-compatibility test").
-#[test]
-fn a_save_without_the_fill_edifice_pits_key_reloads_unfilled() {
-    assert!(params::defaults().volc.fill_edifice_pits, "the shipped app generates with it on");
-
-    let mut old = params::defaults();
-    old.volc.fill_edifice_pits = false;
-    let mut state = params::save_state(&old);
-    let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
-    assert!(native.remove("volc.fill_edifice_pits").is_some(), "save_state writes the key");
-    let rows = native.len();
-    let mut p = params::defaults();
-    let n = params::apply_saved_state(&mut p, &state);
-    assert_eq!(n, rows, "every other row of a pre-ruling save still applies");
-    assert!(!p.volc.fill_edifice_pits, "a pre-existing save must not silently gain the pit fill");
-    assert_eq!(p, old, "a pre-ruling save reloads as the world it was saved as");
-
-    for on in [true, false] {
-        let mut src = params::defaults();
-        src.volc.fill_edifice_pits = on;
-        let state = params::save_state(&src);
-        assert_eq!(state[params::NATIVE_PARAMS_KEY]["volc.fill_edifice_pits"], serde_json::json!(on));
-        let mut back = params::defaults();
-        back.volc.fill_edifice_pits = !on;
-        params::apply_saved_state(&mut back, &state);
-        assert_eq!(back.volc.fill_edifice_pits, on);
-    }
-}
-
-/// Protects: a save lacking the `passes.glacial` key reloading with the pass OFF (owner Ruling
-/// AU), while a saved true/false round-trips.
-///
-/// The glacial pass (owner Ruling AU) takes the same shape again: the
-/// reference never runs `glacialKernel` inside generation, and every save this
-/// port wrote since `1f7c295` carries the key, so a save without it is a world
-/// generated without the pass.
-#[test]
-fn a_save_without_the_glacial_key_reloads_without_the_pass() {
-    assert!(params::defaults().passes.glacial, "the shipped app generates with it on");
-
-    let mut p = params::defaults();
-    let n = params::apply_saved_state(&mut p, &serde_json::json!({params::NATIVE_PARAMS_KEY: {"tect.plates": 20.0}}));
-    assert_eq!(n, 1);
-    assert!(!p.passes.glacial, "a save without the key must not silently gain the glacial pass");
-
-    for on in [true, false] {
-        let mut src = params::defaults();
-        src.passes.glacial = on;
-        let state = params::save_state(&src);
-        assert_eq!(state[params::NATIVE_PARAMS_KEY]["passes.glacial"], serde_json::json!(on));
-        let mut back = params::defaults();
-        back.passes.glacial = !on;
-        params::apply_saved_state(&mut back, &state);
-        assert_eq!(back.passes.glacial, on);
-    }
-}
-
-/// Protects: a save lacking `geology_processes` reloading with it OFF even when the session had
-/// it on, while a saved true/false round-trips.
-///
-/// GF-2's switch (`GEOLOGY_FIRST_SCOPE.md` §5.6): a save without the key
-/// reloads with the processes off even when the session had them on -- the
-/// world was generated before they existed -- and a save with it round-trips
-/// either value. The session is forced on first, because the shipped default
-/// is already off and a test starting there could not fail.
-#[test]
-fn a_save_without_the_geology_processes_key_reloads_with_them_off() {
-    let mut p = params::defaults();
-    p.geology_processes = true;
-    params::apply_saved_state(&mut p, &serde_json::json!({params::NATIVE_PARAMS_KEY: {"tect.plates": 20.0}}));
-    assert!(!p.geology_processes, "a save without the key must not silently gain rock-reading processes");
-    for on in [true, false] {
-        let mut src = params::defaults();
-        src.geology_processes = on;
-        let state = params::save_state(&src);
-        assert_eq!(state[params::NATIVE_PARAMS_KEY]["geology_processes"], serde_json::json!(on));
-        let mut back = params::defaults();
-        back.geology_processes = !on;
-        params::apply_saved_state(&mut back, &state);
-        assert_eq!(back.geology_processes, on);
-    }
-}
-
-/// Protects: a save lacking `relief_model` reloading with it OFF even when the session had it
-/// on, while a saved true/false round-trips (GF-11, `GEOLOGY_FIRST_SCOPE.md` §4.16: "a save
-/// without the key reloads off"). The session is forced on first, because the shipped default is
-/// already off and a test starting there could not fail.
-#[test]
-fn a_save_without_the_relief_model_key_reloads_with_it_off() {
-    let mut p = params::defaults();
-    p.relief_model = true;
-    params::apply_saved_state(&mut p, &serde_json::json!({params::NATIVE_PARAMS_KEY: {"tect.plates": 20.0}}));
-    assert!(!p.relief_model, "a save without the key must not silently gain construction");
-    for on in [true, false] {
-        let mut src = params::defaults();
-        src.relief_model = on;
-        let state = params::save_state(&src);
-        assert_eq!(state[params::NATIVE_PARAMS_KEY]["relief_model"], serde_json::json!(on));
-        let mut back = params::defaults();
-        back.relief_model = !on;
-        params::apply_saved_state(&mut back, &state);
-        assert_eq!(back.relief_model, on);
-    }
-}
-
-/// Protects: a save lacking `geology_karst` reloading with it OFF even when the session had it
-/// on, while a saved true/false round-trips (GF-5, `GEOLOGY_FIRST_SCOPE.md` §4.6; the same rule
-/// as `relief_model`), and the switch shipping ON in the app since Ruling IU item 1 (2026-12-05). The
-/// session is forced on (the shipped default) before the keyless load, so the load alone must turn it off.
-#[test]
-fn a_save_without_the_geology_karst_key_reloads_with_it_off() {
-    assert!(params::defaults().geology_karst, "GF-5's karst switch ships on in the app (Ruling IU item 1)");
-    let mut p = params::defaults();
-    p.geology_karst = true;
-    params::apply_saved_state(&mut p, &serde_json::json!({params::NATIVE_PARAMS_KEY: {"tect.plates": 20.0}}));
-    assert!(!p.geology_karst, "a save without the key must not silently gain karst");
-    for on in [true, false] {
-        let mut src = params::defaults();
-        src.geology_karst = on;
-        let state = params::save_state(&src);
-        assert_eq!(state[params::NATIVE_PARAMS_KEY]["geology_karst"], serde_json::json!(on));
-        let mut back = params::defaults();
-        back.geology_karst = !on;
-        params::apply_saved_state(&mut back, &state);
-        assert_eq!(back.geology_karst, on);
-    }
-}
-
-/// Protects: a save lacking `geology_carve` reloading with it OFF even when the session had it
-/// on, while a saved true/false round-trips (GF-6, `GEOLOGY_FIRST_SCOPE.md` §4.7; the same rule
-/// as `geology_karst`), and the switch shipping ON in the app since Ruling IU item 1 (2026-12-05). The
-/// session is forced on (the shipped default) before the keyless load, so the load alone must turn it off.
-#[test]
-fn a_save_without_the_geology_carve_key_reloads_with_it_off() {
-    assert!(params::defaults().geology_carve, "GF-6's carve switch ships on in the app (Ruling IU item 1)");
-    let mut p = params::defaults();
-    p.geology_carve = true;
-    params::apply_saved_state(&mut p, &serde_json::json!({params::NATIVE_PARAMS_KEY: {"tect.plates": 20.0}}));
-    assert!(!p.geology_carve, "a save without the key must not silently gain the rock-dependent carve");
-    for on in [true, false] {
-        let mut src = params::defaults();
-        src.geology_carve = on;
-        let state = params::save_state(&src);
-        assert_eq!(state[params::NATIVE_PARAMS_KEY]["geology_carve"], serde_json::json!(on));
-        let mut back = params::defaults();
-        back.geology_carve = !on;
-        params::apply_saved_state(&mut back, &state);
-        assert_eq!(back.geology_carve, on);
-    }
-}
-
-/// Protects: a save lacking `geo.age` reloading at the identity age 1.0 even when the session
-/// held another, a saved age round-tripping, and the row clamping to 0.25..=4.0.
-///
-/// GF-7's clock (`GEOLOGY_FIRST_SCOPE.md` §2.6, §4.12): a save without
-/// `geo.age` reloads at 1.0 even when the session held another age -- the
-/// world was generated before the clock, and 1.0 reproduces its counts -- and
-/// a save with it round-trips; the row clamps to 0.25..4.0 like any GUI write.
-/// The session is moved off 1.0 first, so the test could fail.
-#[test]
-fn a_save_without_the_geo_age_key_reloads_at_age_one() {
-    let mut p = params::defaults();
-    p.geo_age = 3.0;
-    params::apply_saved_state(&mut p, &serde_json::json!({params::NATIVE_PARAMS_KEY: {"tect.plates": 20.0}}));
-    assert_eq!(p.geo_age, 1.0, "a save without the key predates the clock");
-    for age in [0.25, 2.35, 4.0] {
-        let mut src = params::defaults();
-        src.geo_age = age;
-        let state = params::save_state(&src);
-        assert_eq!(state[params::NATIVE_PARAMS_KEY]["geo.age"], serde_json::json!(age));
-        let mut back = params::defaults();
-        params::apply_saved_state(&mut back, &state);
-        assert_eq!(back.geo_age, age);
-    }
+    // The clock takes a quarter to four times the age, like any value typed in the dialog.
     let mut q = params::defaults();
-    assert_eq!(params::set(&mut q, "geo.age", Value::Num(9.0)), Outcome::Clamped);
-    assert_eq!(q.geo_age, 4.0);
-    assert_eq!(params::set(&mut q, "geo.age", Value::Num(0.1)), Outcome::Clamped);
-    assert_eq!(q.geo_age, 0.25);
+    for (typed, kept) in [(9.0, 4.0), (0.1, 0.25)] {
+        assert_eq!(params::set(&mut q, "geo.age", Num(typed)), Outcome::Clamped);
+        assert_eq!(q.geo_age, kept);
+    }
+    // Read when a town is laid out, never by a stage of the generation.
+    for key in ["urban_wall_hug", "urban_river_kind_map", "urban_riverbank"] {
+        assert_eq!(params::invalidates(key), None, "{key}");
+    }
 }
 
 /// Protects: the shipped `passes.glacial` default being live: with it on, the heights of a small
@@ -1343,38 +782,31 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     // A real HTML export: no native block at all. It leaves the table at its
     // defaults -- except the v2.57 blur, the glacial pass and the geology
     // model and processes, which a world that never recorded them was generated
-    // without (`a_save_without_the_v2_57_blur_reloads_without_it`,
-    // `a_save_without_the_glacial_key_reloads_without_the_pass`,
-    // `a_save_without_the_geology_processes_key_reloads_with_them_off`).
+    // without (`a_save_without_a_switch_reloads_as_it_was_made`).
     assert_eq!(params::apply_saved_state(&mut p, &serde_json::json!({"tect": {"seed": 1, "plates": 30}})), 0);
     let mut expect = params::defaults();
     // integrate_drainage stays at its default (on): Ruling BW item 4 made an
-    // absent key load ON, which equals the default
-    // (`a_save_without_integrated_drainage_reloads_with_it_on`).
+    // absent key load ON, which equals the default.
     expect.tect.narrow_plate_base_blur = false;
     expect.passes.glacial = false;
     // And the geology model (Ruling BH): a save without the key predates it.
     expect.geology_model = false;
     expect.geology_processes = false;
-    // And the rain up-sample (Ruling CM): a reference export's rain is bilinear
-    // (`a_save_without_the_rain_bspline_key_reloads_bilinear`).
+    // And the rain up-sample (Ruling CM): a reference export's rain is bilinear.
     expect.climate.rain_bspline = false;
-    // And the edifice pit fill (Ruling CO): a reference export never filled
-    // (`a_save_without_the_fill_edifice_pits_key_reloads_unfilled`).
+    // And the edifice pit fill (Ruling CO): a reference export never filled.
     expect.volc.fill_edifice_pits = false;
     // And the orogen relief term (Ruling CU item 1): a reference export's belts
-    // are smooth (`a_save_without_the_orogen_relief_key_reloads_without_it`).
+    // are smooth.
     expect.tect.orogen_relief = false;
     // And VA-5's morphometry (Ruling CX item 1): a reference export's cones
-    // are the reference sizes
-    // (`a_save_without_the_morphometry_key_reloads_without_it`).
+    // are the reference sizes.
     expect.volc.morphometry = false;
     // And the cinder law (Ruling CX item 4), the same way.
     expect.volc.cinder_grid_law = false;
     // And the dry active craters (Ruling CX item 6), the same way.
     expect.volc.dry_active_craters = false;
-    // And the higher world ceiling (Ruling DB item 3), the same way
-    // (`a_save_without_the_high_ceiling_key_reloads_with_the_old_top`).
+    // And the higher world ceiling (Ruling DB item 3), the same way.
     expect.tect.high_ceiling = false;
     // And Ruling DB item 2's lava benches, the same way.
     expect.volc.lava_bench = false;

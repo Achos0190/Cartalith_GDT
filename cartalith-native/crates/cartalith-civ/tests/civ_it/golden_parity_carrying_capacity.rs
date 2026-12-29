@@ -26,13 +26,8 @@
 //! correction path is ported but not exercised by these fixtures, same as
 //! every other off-by-default toggle this port carries.
 
-// RV-1 (Ruling BD): this suite proves parity on the reference's world; see
-// `pre_rv1_world.rs` for why the carve's six arrays are pinned back to it.
-/// Shared engine-test fixture that pins the carve's six arrays back to the
-/// pre-RV1 (reference) world (RV-1, Ruling BD), so K, NPP and density are
-/// computed on the world the reference capture saw.
-/// Must never: be skipped; the `sea_level` assert in each test depends on it.
-// Ruling KH (test trim): `pre_rv1_world` is compiled once, in this binary's main.rs, from `pre_rv1_world.rs`.
+// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what they are and where the
+// numbers come from). Compiled once, in this binary's main.rs (Ruling KH).
 use crate::pre_rv1_world;
 
 /// Asserts two `f32` rasters have equal length and agree within `ATOL + RTOL
@@ -57,16 +52,45 @@ fn assert_close(actual: &[f32], expected: &[f32], label: &str) {
     }
 }
 
-/// Protects: `buildCarryingCapacity` (reference 6238), `buildNPP` (6497) and
-/// `estimateRegionalDensityKm2` (6217) on a 14 x 11 region, all three rasters whole. Runs with
-/// `biome_k` 0 and no wet mask (the reference's default), so the biome-residual and wetland path is
-/// not exercised here. The NPP call passes 3000.0, taken from the harness's own call, so the value
-/// is the reference's default in effect when the capture was made (source not re-established here).
-/// Red means a carrying-capacity, NPP or density formula changed. case 0: region: gw=14 gh=11
-/// seed=24601 world=false.
+/// Protects how many people the land feeds, its plant growth and its density on the two frozen worlds.
 #[test]
-fn carrying_capacity_npp_density_case_0_region() {
-    let expected_k: Vec<f32> = vec![
+fn carrying_capacity_npp_density_match_the_record_on_both_worlds() {
+    // `name` is printed first: on a failure the last one printed is the case that failed.
+    let case = |name: &str, expected_k: Vec<f32>, expected_npp: Vec<f32>, expected_dens: Vec<f32>, gw, gh, seed, world| {
+        println!("case {name}");
+        let (p, ws) = pre_rv1_world::saved(gw, gh, seed, world);
+
+        let affordance = cartalith_civ::compute_affordance_fields(&ws, gw, gh, world, p.map_width_km);
+        let wb = cartalith_civ::build_water_bodies(&ws.field, gw, gh, ws.sea_level, world, Some(&ws.rainfall));
+        let biome = cartalith_civ::build_biome_raster(&wb.classification, &ws.temperature, &ws.rainfall);
+
+        let k = cartalith_civ::build_carrying_capacity(
+            &affordance.soil_fertility,
+            &affordance.water_access,
+            Some(&biome),
+            &ws.temperature,
+            &ws.field,
+            ws.sea_level,
+            0.0,
+            None,
+        );
+        let npp = cartalith_civ::build_npp(&ws.temperature, &ws.rainfall, &ws.field, ws.sea_level, 3000.0);
+        let dens = cartalith_civ::estimate_regional_density_km2(&k, &affordance.water_access, Some(&biome), Some(&npp), &ws.field, ws.sea_level, None);
+
+        assert_close(&k, &expected_k, &format!("K {name}"));
+        assert_close(&npp, &expected_npp, &format!("npp {name}"));
+        assert_close(&dens, &expected_dens, &format!("dens {name}"));
+    };
+    // Protects: `buildCarryingCapacity` (reference 6238), `buildNPP` (6497) and
+    // `estimateRegionalDensityKm2` (6217) on a 14 x 11 region, all three rasters whole. Runs with
+    // `biome_k` 0 and no wet mask (the reference's default), so the biome-residual and wetland path is
+    // not exercised here. The NPP call passes 3000.0, taken from the harness's own call, so the value
+    // is the reference's default in effect when the capture was made (source not re-established here).
+    // Red means a carrying-capacity, NPP or density formula changed. case 0: region: gw=14 gh=11
+    // seed=24601 world=false.
+    case(
+        "region",
+        vec![
         0.012111691758036613f32, 0.009506269358098507f32, 0.020545868203043938f32, 0.04939465969800949f32, 0.03373035416007042f32,
         0.045531775802373886f32, 0.15046313405036926f32, 0.13623958826065063f32, 0.15339957177639008f32, 0f32, 0f32, 0f32, 0f32, 0f32,
         0.018261291086673737f32, 0.018961111083626747f32, 0.07257013767957687f32, 0.07151072472333908f32, 0.047073088586330414f32,
@@ -86,8 +110,8 @@ fn carrying_capacity_npp_density_case_0_region() {
         0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0.08256256580352783f32, 0.05980658158659935f32, 0.03560730814933777f32, 0.03334829583764076f32,
         0.0665518045425415f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0.08764387667179108f32, 0.05370648577809334f32,
         0.05654913932085037f32, 0.03665919974446297f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32,
-    ];
-    let expected_npp: Vec<f32> = vec![
+    ],
+        vec![
         155.7573699951172f32, 238.5107879638672f32, 373.724609375f32, 427.4036865234375f32, 506.9466247558594f32, 904.9747924804688f32,
         993.7420654296875f32, 971.6842651367188f32, 987.6112060546875f32, 0f32, 0f32, 0f32, 0f32, 0f32, 254.1638946533203f32,
         477.7790222167969f32, 651.3685302734375f32, 659.1884155273438f32, 712.8738403320312f32, 1008.2206420898438f32, 1283.9273681640625f32,
@@ -106,8 +130,8 @@ fn carrying_capacity_npp_density_case_0_region() {
         1652.4505615234375f32, 1703.6600341796875f32, 1854.0198974609375f32, 2090.92236328125f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32,
         0f32, 0f32, 1676.5960693359375f32, 1677.888671875f32, 1743.7169189453125f32, 1909.9342041015625f32, 0f32, 0f32, 0f32, 0f32, 0f32,
         0f32, 0f32, 0f32, 0f32, 0f32,
-    ];
-    let expected_dens: Vec<f32> = vec![
+    ],
+        vec![
         0.7248241901397705f32, 0.5792715549468994f32, 1.2139149904251099f32, 2.8606436252593994f32, 1.971495509147644f32,
         3.214294672012329f32, 12.266818046569824f32, 9.47811508178711f32, 12.50418758392334f32, 0f32, 0f32, 0f32, 0f32, 0f32,
         1.0788949728012085f32, 1.128251314163208f32, 5.063754081726074f32, 4.991095066070557f32, 3.3080170154571533f32,
@@ -127,45 +151,25 @@ fn carrying_capacity_npp_density_case_0_region() {
         0f32, 0f32, 6.840916156768799f32, 4.997039794921875f32, 4.326742172241211f32, 4.0883612632751465f32, 10.418624877929688f32,
         0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 7.25557279586792f32, 4.506845474243164f32, 6.783468246459961f32,
         4.486410140991211f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32, 0f32,
-    ];
-
-    let mut p = cartalith_engine::WorldParams::defaults(14, 11, 24601);
-    p.world = false;
-    p.climate.w_iters = 12;
-    let mut ws = cartalith_engine::generate_terrain(&p);
-    pre_rv1_world::pin(&mut ws, p.gw, p.gh, p.tect.seed, p.world);
-    assert!((ws.sea_level - 0.42f64).abs() < 1e-9, "sea_level mismatch, harness assumption broken");
-
-    let affordance = cartalith_civ::compute_affordance_fields(&ws, 14, 11, false, p.map_width_km);
-    let wb = cartalith_civ::build_water_bodies(&ws.field, 14, 11, ws.sea_level, false, Some(&ws.rainfall));
-    let biome = cartalith_civ::build_biome_raster(&wb.classification, &ws.temperature, &ws.rainfall);
-
-    let k = cartalith_civ::build_carrying_capacity(
-        &affordance.soil_fertility,
-        &affordance.water_access,
-        Some(&biome),
-        &ws.temperature,
-        &ws.field,
-        ws.sea_level,
-        0.0,
-        None,
+    ],
+        14, 11, 24601, false,
     );
-    let npp = cartalith_civ::build_npp(&ws.temperature, &ws.rainfall, &ws.field, ws.sea_level, 3000.0);
-    let dens = cartalith_civ::estimate_regional_density_km2(&k, &affordance.water_access, Some(&biome), Some(&npp), &ws.field, ws.sea_level, None);
-
-    assert_close(&k, &expected_k, "K case0");
-    assert_close(&npp, &expected_npp, "npp case0");
-    assert_close(&dens, &expected_dens, "dens case0");
-}
-
-/// Protects: the same three builders on a wrapped 16 x 12 world. `expected_k` and `expected_npp`
-/// are the reference's values; `expected_dens` was re-baselined by Ruling Q and restored by Ruling
-/// T (history comment in the body), because density reads the biome raster, which reads the
-/// water-body rule. Red means a formula or the wrapped-map water-body rule changed. case 1:
-/// world_wrap: gw=16 gh=12 seed=314159 world=true.
-#[test]
-fn carrying_capacity_npp_density_case_1_world_wrap() {
-    let expected_k: Vec<f32> = vec![
+    // Protects: the same three builders on a wrapped 16 x 12 world. `expected_k` and `expected_npp`
+    // are the reference's values; `expected_dens` was re-baselined by Ruling Q and restored by Ruling
+    // T (history comment in the body), because density reads the biome raster, which reads the
+    // water-body rule. Red means a formula or the wrapped-map water-body rule changed. case 1:
+    // world_wrap: gw=16 gh=12 seed=314159 world=true.
+    // RE-BASELINED AGAIN 2026-09-21 (LARGE_ITEM_RULINGS.md's Ruling T):
+    // Ruling Q's move (documented above, still true of what Q did) is
+    // itself reverted for `world=true` -- Ruling T special-cases a wrapped
+    // map back to the original size-primary water-body rule, so this
+    // fixture's biome raster reverts to its pre-Ruling-Q values and
+    // `expected_dens` reverts with it, back to its ORIGINAL content (`git
+    // show c6de2a2:crates/cartalith-civ/tests/civ_it/golden_parity_carrying_capacity.rs`).
+    // `k` and `npp` remain unaffected either way, same reasoning as before.
+    case(
+        "wrapped world",
+        vec![
         0f32, 0f32, 0.000004827614247915335f32, 0.000016618590962025337f32, 0.00001516862630523974f32, 0.00002953290459117852f32,
         0.00003096728687523864f32, 0.000016979114661808126f32, 0.00002708017018449027f32, 0.00023962344857864082f32,
         0.00008996642281999812f32, 0.00019839589367620647f32, 0.0005020068492740393f32, 0.0003567730891518295f32,
@@ -199,8 +203,8 @@ fn carrying_capacity_npp_density_case_1_world_wrap() {
         0f32, 0.00008592514495830983f32, 0.00021362508414313197f32, 0.00047955886111594737f32, 0.0002450779138598591f32,
         0.00005927052552578971f32, 0.000011850628652609885f32, 0f32, 0f32, 0f32, 0f32, 0.0000011876030612256727f32,
         0.00002843983384082094f32, 0.0001227381726494059f32,
-    ];
-    let expected_npp: Vec<f32> = vec![
+    ],
+        vec![
         0f32, 0f32, 10.368964195251465f32, 7.063986778259277f32, 11.199326515197754f32, 18.291316986083984f32, 19.97270393371582f32,
         14.196252822875977f32, 17.419368743896484f32, 28.23966407775879f32, 24.430631637573242f32, 35.93028259277344f32,
         38.61374282836914f32, 37.44411087036133f32, 17.462108612060547f32, 24.357694625854492f32, 198.2341766357422f32, 0f32,
@@ -230,16 +234,8 @@ fn carrying_capacity_npp_density_case_1_world_wrap() {
         7.940467834472656f32, 5.932187557220459f32, 0f32, 22.59520721435547f32, 38.3511962890625f32, 40.503875732421875f32,
         35.069496154785156f32, 19.378828048706055f32, 10.887154579162598f32, 0f32, 0f32, 0f32, 0f32, 7.703843116760254f32,
         18.401508331298828f32, 23.820327758789062f32,
-    ];
-    // RE-BASELINED AGAIN 2026-09-21 (LARGE_ITEM_RULINGS.md's Ruling T):
-    // Ruling Q's move (documented above, still true of what Q did) is
-    // itself reverted for `world=true` -- Ruling T special-cases a wrapped
-    // map back to the original size-primary water-body rule, so this
-    // fixture's biome raster reverts to its pre-Ruling-Q values and
-    // `expected_dens` reverts with it, back to its ORIGINAL content (`git
-    // show c6de2a2:crates/cartalith-civ/tests/civ_it/golden_parity_carrying_capacity.rs`).
-    // `k` and `npp` remain unaffected either way, same reasoning as before.
-    let expected_dens: Vec<f32> = vec![
+    ],
+        vec![
         0f32, 0f32, 0.030093234032392502f32, 0.03066745400428772f32, 0.030707310885190964f32, 0.031737346202135086f32,
         0.03186941146850586f32, 0.03089960664510727f32, 0.031571485102176666f32, 0.04401139169931412f32, 0.035366155207157135f32,
         0.04189451038837433f32, 0.059282086789608f32, 0.05096810311079025f32, 0.0402689203619957f32, 0.03448943793773651f32,
@@ -270,33 +266,8 @@ fn carrying_capacity_npp_density_case_1_world_wrap() {
         0.03023843839764595f32, 0.029744969680905342f32, 0f32, 0.035080645233392715f32, 0.04283631592988968f32, 0.058060262352228165f32,
         0.044529207050800323f32, 0.03346491977572441f32, 0.030508920550346375f32, 0f32, 0f32, 0f32, 0f32, 0.02980680949985981f32,
         0.03167833387851715f32, 0.03721579164266586f32,
-    ];
-
-    let mut p = cartalith_engine::WorldParams::defaults(16, 12, 314159);
-    p.world = true;
-    p.climate.w_iters = 12;
-    let mut ws = cartalith_engine::generate_terrain(&p);
-    pre_rv1_world::pin(&mut ws, p.gw, p.gh, p.tect.seed, p.world);
-    assert!((ws.sea_level - 0.42f64).abs() < 1e-9, "sea_level mismatch, harness assumption broken");
-
-    let affordance = cartalith_civ::compute_affordance_fields(&ws, 16, 12, true, p.map_width_km);
-    let wb = cartalith_civ::build_water_bodies(&ws.field, 16, 12, ws.sea_level, true, Some(&ws.rainfall));
-    let biome = cartalith_civ::build_biome_raster(&wb.classification, &ws.temperature, &ws.rainfall);
-
-    let k = cartalith_civ::build_carrying_capacity(
-        &affordance.soil_fertility,
-        &affordance.water_access,
-        Some(&biome),
-        &ws.temperature,
-        &ws.field,
-        ws.sea_level,
-        0.0,
-        None,
+    ],
+        16, 12, 314159, true,
     );
-    let npp = cartalith_civ::build_npp(&ws.temperature, &ws.rainfall, &ws.field, ws.sea_level, 3000.0);
-    let dens = cartalith_civ::estimate_regional_density_km2(&k, &affordance.water_access, Some(&biome), Some(&npp), &ws.field, ws.sea_level, None);
-
-    assert_close(&k, &expected_k, "K case1");
-    assert_close(&npp, &expected_npp, "npp case1");
-    assert_close(&dens, &expected_dens, "dens case1");
 }
+

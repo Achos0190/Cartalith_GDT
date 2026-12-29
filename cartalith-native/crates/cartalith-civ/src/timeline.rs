@@ -3235,6 +3235,17 @@ mod tests {
         assert_eq!(civ_tier_for_population(30000.0), SettlementKind::Capital);
     }
 
+    /// Protects the floor of a metropolis: 150 000 people make one, one soul fewer leaves a capital. The floor is written out
+    /// here and not read from `civ_tier_floor`, or a wrong floor would agree with itself. Until RR-4 only the two recorded
+    /// tables of `civ_it` held it.
+    #[test]
+    fn a_place_becomes_a_metropolis_at_150_000_people() {
+        assert_eq!(civ_tier_for_population(149_999.0), SettlementKind::Capital);
+        assert_eq!(civ_tier_for_population(149_999.999), SettlementKind::Capital);
+        assert_eq!(civ_tier_for_population(150_000.0), SettlementKind::Metropolis);
+        assert_eq!(civ_tier_for_population(5_000_000.0), SettlementKind::Metropolis);
+    }
+
     /// Protects: `Stable` has no fraction band and the named phases carry their reference
     /// bands and display names.
     #[test]

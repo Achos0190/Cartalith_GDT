@@ -136,73 +136,145 @@ fn canon(items: &[PlacedIcon]) -> Vec<String> {
         .collect()
 }
 
-/// Protects: place_map_icons_ruled's placed icons, keys and sizes match the reference exactly for
-/// the standard eight-rule fixture.
+/// Protects where the scatter puts each picture: another seed, a missing mask or biome map, a sea above all land, and a grid dense enough for every rule.
 #[test]
-fn base_case_matches_the_reference() {
-    let grid = fixture_grid();
-    let rules = fixture_rules();
-    let items = run(&grid, 0.42, 7, 3, true, true, &refs(&rules));
-    assert_eq!(
-        canon(&items),
-        vec![
-            "4,3,key=mountain,s=0.7708717957",
-            "3,3,key=generic_land,s=0.9610856497",
-        ]
-    );
-}
-
-/// Protects: a different seed produces a different, but still reference-exact, set of placed icons.
-#[test]
-fn a_different_seed_reshuffles_the_scatter_grid() {
-    let grid = fixture_grid();
-    let rules = fixture_rules();
-    let items = run(&grid, 0.42, 11, 3, true, true, &refs(&rules));
-    assert_eq!(
-        canon(&items),
-        vec![
-            "3,2,key=generic_land,s=0.8266680018",
-            "4,3,key=mountain,s=0.7708717957",
-            "3,4,key=generic_land,s=1.1019682797",
-            "7,4,key=generic_land,s=1.1258058076",
-            "5,6,key=tree_conifer,s=0.8514280298",
-        ]
-    );
-}
-
-/// Protects: omitting the wetland mask does not change this fixture's outcome, since no winning
-/// rule here required wetland.
-#[test]
-fn absent_wetland_mask_matches_the_reference() {
-    let grid = fixture_grid();
-    let rules = fixture_rules();
-    let items = run(&grid, 0.42, 7, 3, true, false, &refs(&rules));
-    assert_eq!(
-        canon(&items),
-        vec![
-            "4,3,key=mountain,s=0.7708717957",
-            "3,3,key=generic_land,s=0.9610856497",
-        ]
-    );
-}
-
-/// Protects: omitting the biome array does not change this fixture's outcome, since no
-/// biome-restricted rule won any sampled cell anyway. None of this fixture's rules match without a
-/// biome array except the unrestricted ones (generic_land, the two relief rules) -- identical to
-/// the base case here because no biome-restricted rule won any sampled cell in the base case
-/// either.
-#[test]
-fn absent_biome_array_matches_the_reference() {
-    let grid = fixture_grid();
-    let rules = fixture_rules();
-    let items = run(&grid, 0.42, 7, 3, false, true, &refs(&rules));
-    assert_eq!(
-        canon(&items),
-        vec![
-            "4,3,key=mountain,s=0.7708717957",
-            "3,3,key=generic_land,s=0.9610856497",
-        ]
-    );
+fn placement_matches_the_record_in_every_case() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: place_map_icons_ruled's placed icons, keys and sizes match the reference exactly for
+    // the standard eight-rule fixture.
+    println!("case base case");
+    {
+        let grid = fixture_grid();
+        let rules = fixture_rules();
+        let items = run(&grid, 0.42, 7, 3, true, true, &refs(&rules));
+        assert_eq!(
+            canon(&items),
+            vec![
+                "4,3,key=mountain,s=0.7708717957",
+                "3,3,key=generic_land,s=0.9610856497",
+            ]
+        );
+    }
+    // Protects: a different seed produces a different, but still reference-exact, set of placed icons.
+    println!("case a different seed reshuffles the scatter grid");
+    {
+        let grid = fixture_grid();
+        let rules = fixture_rules();
+        let items = run(&grid, 0.42, 11, 3, true, true, &refs(&rules));
+        assert_eq!(
+            canon(&items),
+            vec![
+                "3,2,key=generic_land,s=0.8266680018",
+                "4,3,key=mountain,s=0.7708717957",
+                "3,4,key=generic_land,s=1.1019682797",
+                "7,4,key=generic_land,s=1.1258058076",
+                "5,6,key=tree_conifer,s=0.8514280298",
+            ]
+        );
+    }
+    // Protects: omitting the wetland mask does not change this fixture's outcome, since no winning
+    // rule here required wetland.
+    println!("case absent wetland mask");
+    {
+        let grid = fixture_grid();
+        let rules = fixture_rules();
+        let items = run(&grid, 0.42, 7, 3, true, false, &refs(&rules));
+        assert_eq!(
+            canon(&items),
+            vec![
+                "4,3,key=mountain,s=0.7708717957",
+                "3,3,key=generic_land,s=0.9610856497",
+            ]
+        );
+    }
+    // Protects: omitting the biome array does not change this fixture's outcome, since no
+    // biome-restricted rule won any sampled cell anyway. None of this fixture's rules match without a
+    // biome array except the unrestricted ones (generic_land, the two relief rules) -- identical to
+    // the base case here because no biome-restricted rule won any sampled cell in the base case
+    // either.
+    println!("case absent biome array");
+    {
+        let grid = fixture_grid();
+        let rules = fixture_rules();
+        let items = run(&grid, 0.42, 7, 3, false, true, &refs(&rules));
+        assert_eq!(
+            canon(&items),
+            vec![
+                "4,3,key=mountain,s=0.7708717957",
+                "3,3,key=generic_land,s=0.9610856497",
+            ]
+        );
+    }
+    // Protects: a sea level above every cell's elevation places zero icons, since every cell is
+    // treated as water.
+    println!("case a sea level above every elevation places nothing");
+    {
+        let grid = fixture_grid();
+        let rules = fixture_rules();
+        let items = run(&grid, 1.0, 7, 3, true, true, &refs(&rules));
+        assert!(items.is_empty());
+    }
+    // Protects: a lower sea level and denser scatter grid exercises every rule family in the fixture
+    // table at once, and every placement still matches the reference exactly.
+    println!("case a denser grid exercises every rule family and");
+    {
+        let grid = fixture_grid();
+        let rules = fixture_rules();
+        let items = run(&grid, 0.2, 7, 2, true, true, &refs(&rules));
+        assert_eq!(
+            canon(&items),
+            vec![
+                "4,0,key=generic_land,s=1.1987537969",
+                "1,1,key=generic_land,s=1.0016827543",
+                "2,1,key=generic_land,s=1.1949361208",
+                "7,1,key=generic_land,s=1.0897902540",
+                "5,2,key=generic_land,s=0.7361504110",
+                "6,2,key=generic_land,s=0.7813808639",
+                "4,3,key=mountain,s=0.8338820519",
+                "1,3,key=tree_conifer,s=0.9132321350",
+                "2,3,key=narrow_biome,s=0.9158812442",
+                "4,4,key=tree_conifer,s=0.9858021507",
+                "7,4,key=generic_land,s=0.9555131561",
+                "1,5,key=generic_land,s=0.8250400102",
+                "3,5,key=generic_land,s=1.0224927408",
+                "8,6,key=any_relief,s=0.4113815410",
+                "5,6,key=tree_conifer,s=0.9839591321",
+                "2,7,key=generic_land,s=1.1445397736",
+                "6,7,key=generic_land,s=1.0591161928",
+            ]
+        );
+    }
+    // Protects: the same dense-grid setup at a different seed still matches the reference exactly,
+    // confirming the seed genuinely drives the scatter-grid jitter rather than being ignored.
+    println!("case a denser grid at another seed");
+    {
+        let grid = fixture_grid();
+        let rules = fixture_rules();
+        let items = run(&grid, 0.2, 99, 2, true, true, &refs(&rules));
+        assert_eq!(
+            canon(&items),
+            vec![
+                "2,0,key=generic_land,s=1.1365463410",
+                "6,0,key=tree_conifer,s=0.8432828117",
+                "1,1,key=generic_land,s=1.0900912920",
+                "5,1,key=generic_land,s=1.0607153799",
+                "3,2,key=generic_land,s=1.0721609576",
+                "7,2,key=tree_conifer,s=0.7232346921",
+                "8,2,key=generic_land,s=0.9079328883",
+                "4,3,key=mountain,s=0.8338820519",
+                "1,3,key=tree_conifer,s=0.7683549344",
+                "4,3,key=generic_land,s=0.7741111917",
+                "3,4,key=generic_land,s=0.7935737165",
+                "4,4,key=tree_conifer,s=1.0293166790",
+                "7,4,key=generic_land,s=0.9568697488",
+                "9,4,key=generic_land,s=0.7533302815",
+                "8,6,key=any_relief,s=0.4113815410",
+                "4,6,key=generic_land,s=0.8736272244",
+                "6,6,key=generic_land,s=1.0931874428",
+                "3,7,key=generic_land,s=0.7011403138",
+            ]
+        );
+    }
 }
 
 /// Protects: an empty rule table places zero icons, not a panic or a fallback default rule.
@@ -212,79 +284,6 @@ fn no_rules_places_nothing() {
     let empty: Vec<(&str, &ScatterRule)> = Vec::new();
     let items = run(&grid, 0.42, 7, 3, true, true, &empty);
     assert!(items.is_empty());
-}
-
-/// Protects: a sea level above every cell's elevation places zero icons, since every cell is
-/// treated as water.
-#[test]
-fn a_sea_level_above_every_elevation_places_nothing() {
-    let grid = fixture_grid();
-    let rules = fixture_rules();
-    let items = run(&grid, 1.0, 7, 3, true, true, &refs(&rules));
-    assert!(items.is_empty());
-}
-
-/// Protects: a lower sea level and denser scatter grid exercises every rule family in the fixture
-/// table at once, and every placement still matches the reference exactly.
-#[test]
-fn a_denser_grid_exercises_every_rule_family_and_matches_the_reference() {
-    let grid = fixture_grid();
-    let rules = fixture_rules();
-    let items = run(&grid, 0.2, 7, 2, true, true, &refs(&rules));
-    assert_eq!(
-        canon(&items),
-        vec![
-            "4,0,key=generic_land,s=1.1987537969",
-            "1,1,key=generic_land,s=1.0016827543",
-            "2,1,key=generic_land,s=1.1949361208",
-            "7,1,key=generic_land,s=1.0897902540",
-            "5,2,key=generic_land,s=0.7361504110",
-            "6,2,key=generic_land,s=0.7813808639",
-            "4,3,key=mountain,s=0.8338820519",
-            "1,3,key=tree_conifer,s=0.9132321350",
-            "2,3,key=narrow_biome,s=0.9158812442",
-            "4,4,key=tree_conifer,s=0.9858021507",
-            "7,4,key=generic_land,s=0.9555131561",
-            "1,5,key=generic_land,s=0.8250400102",
-            "3,5,key=generic_land,s=1.0224927408",
-            "8,6,key=any_relief,s=0.4113815410",
-            "5,6,key=tree_conifer,s=0.9839591321",
-            "2,7,key=generic_land,s=1.1445397736",
-            "6,7,key=generic_land,s=1.0591161928",
-        ]
-    );
-}
-
-/// Protects: the same dense-grid setup at a different seed still matches the reference exactly,
-/// confirming the seed genuinely drives the scatter-grid jitter rather than being ignored.
-#[test]
-fn a_denser_grid_at_another_seed_matches_the_reference() {
-    let grid = fixture_grid();
-    let rules = fixture_rules();
-    let items = run(&grid, 0.2, 99, 2, true, true, &refs(&rules));
-    assert_eq!(
-        canon(&items),
-        vec![
-            "2,0,key=generic_land,s=1.1365463410",
-            "6,0,key=tree_conifer,s=0.8432828117",
-            "1,1,key=generic_land,s=1.0900912920",
-            "5,1,key=generic_land,s=1.0607153799",
-            "3,2,key=generic_land,s=1.0721609576",
-            "7,2,key=tree_conifer,s=0.7232346921",
-            "8,2,key=generic_land,s=0.9079328883",
-            "4,3,key=mountain,s=0.8338820519",
-            "1,3,key=tree_conifer,s=0.7683549344",
-            "4,3,key=generic_land,s=0.7741111917",
-            "3,4,key=generic_land,s=0.7935737165",
-            "4,4,key=tree_conifer,s=1.0293166790",
-            "7,4,key=generic_land,s=0.9568697488",
-            "9,4,key=generic_land,s=0.7533302815",
-            "8,6,key=any_relief,s=0.4113815410",
-            "4,6,key=generic_land,s=0.8736272244",
-            "6,6,key=generic_land,s=1.0931874428",
-            "3,7,key=generic_land,s=0.7011403138",
-        ]
-    );
 }
 
 // ============================================================================

@@ -1,49 +1,33 @@
-//! The generated worlds the JS-parity golden suites were captured against,
-//! frozen as this port produced them before RV-1 (`LARGE_ITEM_RULINGS.md`
-//! Ruling BD, 2026-09-29) replaced the river carve.
+//! Seven small worlds, frozen whole: the input of the civ tests that keep the recorded values of the HTML version.
 //!
-//! **Why this exists.** Ruling BD changed `generate_terrain`'s carve on purpose
-//! (`cartalith_hydrology::carve_channel_network`), so every generated world's
-//! `field` -- and the four arrays computed from the carved field -- no longer
-//! match the reference's. The golden suites downstream of the carve
-//! (`cartalith-civ/tests/golden_parity_*.rs`: biome, lithology, settlement
-//! placement, roads, faction aggregates and the rest) do not test the carve:
-//! they test a civ port against a JS capture taken **on the reference's world**.
-//! Re-recording their expected values from this port's new world would turn
-//! each into a snapshot of itself -- the outcome `golden_parity_carve.rs`
-//! already refuses for craters ("re-baselining them against our own output
-//! would turn a parity test into a self-referential snapshot. Pinned instead").
-//! So those suites keep generating their world with `generate_terrain`, and
-//! then [`pin`] puts back the six arrays the carve changed, from this file's
-//! capture, and they go on proving parity against the reference.
+//! **What they are now** (RR-4, 2026-12-28; `LARGE_ITEM_RULINGS.md` Ruling LE: the standard is our own, not the HTML's).
+//! [`saved`] gives such a world as an old project gives it when it is opened: its stored fields, and no rock column. The
+//! civilisation functions run on it exactly as on such a project, so the values the tests compare are a record of what the
+//! app does. **Nothing is generated here.** Until RR-4 the tests generated each world at `WorldParams::defaults` and
+//! `pin` put six arrays back; the other seven came from the HTML's order of the passes, which RR-5 takes out.
 //!
-//! **What was captured.** `pre_rv1_worlds.bin` was written by `generate_terrain`
-//! built from commit `1750821` (the last commit before RV-1), for every
-//! configuration a golden suite generates -- `WorldParams::defaults(gw, gh,
-//! seed)` with `climate.w_iters = 12` and `world` set, which is every such
-//! suite's own setup. Each world's other fields (plates, stress, age,
-//! lithology inputs, the channel tree, stream order, the river-intensity
-//! stamp) were compared by hash between that build and the RV-1 build and are
-//! **identical**: the carve runs after all of them. Only these six differ.
-//! [`pin`] asserts the configuration is one it holds, rather than quietly
-//! leaving a new configuration unpinned.
+//! **Where the numbers come from.** `pre_rv1_worlds.bin`: the six arrays the river carve writes, from commit `1750821`,
+//! the last before RV-1 changed the carve (Ruling BD, 2026-09-29). `pre_rv1_worlds_early.bin`: the seven arrays the carve
+//! does not touch, from `f391e1789`; `docs/evidence/refactor-rr4-2026-12-28/tools/capture_worlds.rs.txt` wrote it, after
+//! that commit's `pin` had checked each world by the hash below. Both builds made the same early arrays (compared by hash
+//! at RV-1). Every configuration was `WorldParams::defaults(gw, gh, seed)` with `climate.w_iters = 12` and `world` set.
+//! `golden_parity_carve.rs` compared the six with the HTML's own, within 1e-4, while the HTML's order was there to do it.
 //!
-//! `golden_parity_carve.rs` checks the capture itself against the reference's
-//! own carved arrays, within the tolerance that suite always used, so this
-//! file is evidence of the reference world, not a second copy of an opinion.
+//! **Must never** be written again from a later build: no build after RR-5 can make these worlds.
 //!
-//! Layout: for each configuration in [`CONFIGS`] order, `n = gw * gh` little-
-//! endian `f32`s each of `field`, `temperature`, `rainfall`, `flow_discharge`
-//! and `river_floor`, then `n` bytes of `river_mask`.
+//! Layout, for each configuration in [`CONFIGS`] order, `n = gw * gh`, little-endian. First file: `n` `f32`s each of
+//! `field`, `temperature`, `rainfall`, `flow_discharge` and `river_floor`, then `n` bytes of `river_mask`. Second file: `n`
+//! `f32`s each of `age_field`, `resistance_field`, `crust_field`, `shear_field` and `volcanic_field`, `n` bytes of
+//! `boundary_type`, `n` `i16`s of `stream_order`.
 
 #![allow(dead_code)]
 
+use cartalith_engine::{Geology, GeologyAbsent, WorldParams, WorldState};
 use std::sync::Arc;
 
 /// `(gw, gh, seed, world)`, in file order, each with the FNV-1a 64 hash of
-/// that world's `stream_order` (little-endian `i16` bytes). Stream order is
-/// computed before the carve, so it is the same in the captured build and in
-/// this one, and it identifies the world [`pin`] is about to overwrite.
+/// that world's `stream_order` (little-endian `i16` bytes), taken at RV-1. [`saved`] checks the stored stream
+/// order against it, so a file whose worlds stand in another order, or that was written again, is found out.
 pub const CONFIGS: [(usize, usize, i32, bool, u64); 7] = [
     (14, 11, 24601, false, 0xc0fafb3e9b0257a4),
     (16, 12, 314159, true, 0xa7f8d6020f60c0c4),
@@ -67,16 +51,18 @@ fn fnv_i16(v: &[i16]) -> u64 {
 }
 
 const BYTES: &[u8] = include_bytes!("pre_rv1_worlds.bin");
+const EARLY: &[u8] = include_bytes!("pre_rv1_worlds_early.bin");
 
-// The file is exactly its layout: 21 bytes a cell over every configuration.
+// Each file is exactly its layout: 21 and 23 bytes a cell over every configuration.
 const _: () = {
     let mut total = 0;
     let mut k = 0;
     while k < CONFIGS.len() {
-        total += 21 * CONFIGS[k].0 * CONFIGS[k].1;
+        total += CONFIGS[k].0 * CONFIGS[k].1;
         k += 1;
     }
-    assert!(BYTES.len() == total, "pre_rv1_worlds.bin does not match CONFIGS");
+    assert!(BYTES.len() == 21 * total, "pre_rv1_worlds.bin does not match CONFIGS");
+    assert!(EARLY.len() == 23 * total, "pre_rv1_worlds_early.bin does not match CONFIGS");
 };
 
 /// The six carve-dependent arrays of one captured world.
@@ -117,21 +103,56 @@ pub fn frozen(gw: usize, gh: usize, seed: i32, world: bool) -> Frozen {
     panic!("no pre-RV-1 world captured for {gw}x{gh} seed {seed} world={world}; add it to pre_rv1_worlds.bin");
 }
 
-/// Puts the pre-RV-1 carve's six arrays back into a world `generate_terrain`
-/// just built for the same configuration. Asserts the world really is that
-/// configuration's -- its grid size, and its `stream_order` hash, which the
-/// carve cannot move -- so a pin can never land on the wrong world.
-pub fn pin(ws: &mut cartalith_engine::WorldState, gw: usize, gh: usize, seed: i32, world: bool) {
-    let f = frozen(gw, gh, seed, world);
-    assert_eq!(ws.field.len(), gw * gh, "pin: world is not {gw}x{gh}");
-    let order = ws.stream_order.as_ref().expect("pin: the frozen worlds all carved rivers");
-    let want = CONFIGS.iter().find(|c| (c.0, c.1, c.2, c.3) == (gw, gh, seed, world)).unwrap().4;
-    assert_eq!(fnv_i16(order), want, "pin: {gw}x{gh} seed {seed} is not the world that was captured");
-    ws.field = Arc::new(f.field);
-    ws.temperature = Arc::new(f.temperature);
-    ws.rainfall = Arc::new(f.rainfall);
-    ws.flow_discharge = Arc::new(f.flow_discharge);
-    ws.river_floor = Some(f.river_floor);
-    ws.river_mask = Some(f.river_mask);
+/// The frozen world for `(gw, gh, seed, world)` and the parameters it was made with, as an old project opens: stored
+/// fields, no rock column ([`GeologyAbsent::Restored`]), none of the later routing rules.
+///
+/// The arrays no civ test reads (plates, stress, craters, channels) are empty, so a test that starts to read one panics
+/// on its index and does not get a made-up zero. Panics on a configuration the capture does not hold.
+pub fn saved(gw: usize, gh: usize, seed: i32, world: bool) -> (WorldParams, WorldState) {
+    let six = frozen(gw, gh, seed, world);
+    let n = gw * gh;
+    let k = CONFIGS.iter().position(|c| (c.0, c.1, c.2, c.3) == (gw, gh, seed, world)).expect("frozen() found it");
+    let mut off: usize = CONFIGS[..k].iter().map(|c| 23 * c.0 * c.1).sum();
+    let mut take = |bytes: usize| {
+        off += bytes;
+        &EARLY[off - bytes..off]
+    };
+    let f32s = |b: &[u8]| Arc::new(b.as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b)).collect::<Vec<f32>>());
+    let [age, resistance, crust, shear, volcanic] = std::array::from_fn(|_| f32s(take(4 * n)));
+    let boundary_type = take(n).to_vec();
+    let order: Vec<i16> = take(2 * n).as_chunks::<2>().0.iter().map(|b| i16::from_le_bytes(*b)).collect();
+    assert_eq!(fnv_i16(&order), CONFIGS[k].4, "{gw}x{gh} seed {seed}: not the world that was captured");
+    let mut p = WorldParams::defaults(gw, gh, seed);
+    p.world = world;
+    p.climate.w_iters = 12;
+    let ws = WorldState {
+        sea_level: 0.42,
+        field: Arc::new(six.field),
+        plate_id: Vec::new(),
+        boundary_mask: Vec::new(),
+        stress_field: Vec::new(),
+        age_field: age,
+        resistance_field: resistance,
+        crust_field: crust,
+        boundary_type,
+        shear_field: shear.to_vec(),
+        volcanic_field: volcanic,
+        impact_field: Vec::new(),
+        temperature: Arc::new(six.temperature),
+        rainfall: Arc::new(six.rainfall),
+        flow_discharge: Arc::new(six.flow_discharge),
+        integrated_drainage: false,
+        routing_roughness: None,
+        basin_routing: false,
+        channels: None,
+        stream_order: Some(order),
+        river_mask: Some(six.river_mask),
+        river_floor: Some(six.river_floor),
+        gpu_stages_used: Vec::new(),
+        geology: Geology::Absent(GeologyAbsent::Restored),
+        volcanoes: None,
+        volcanoes_aged: false,
+        sea_floor_settled: false,
+    };
+    (p, ws)
 }
-

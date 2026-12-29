@@ -48,6 +48,8 @@
 
 /// The tectonic-through-flow(area) pipeline against the reference, on a
 /// non-world (region) grid.
+// RR-4, class (c): only the HTML's order runs this, so it goes with RR-5. What the app makes is in
+// `fixtures/stage_reference_app.txt`.
 #[test]
 fn generate_terrain_case_0_region() {
     // Protects: generate_terrain's wiring between subsystems on a region
@@ -84,6 +86,8 @@ fn generate_terrain_case_0_region() {
 }
 
 /// The same pipeline against the reference on a world-wrap grid.
+// RR-4, class (c): only the HTML's order runs this, so it goes with RR-5. What the app makes is in
+// `fixtures/stage_reference_app.txt`.
 #[test]
 fn generate_terrain_case_1_world_wrap() {
     // Protects: the same pipeline wiring, on a world-wrap grid -- the wrap

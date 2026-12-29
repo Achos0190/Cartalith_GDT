@@ -198,77 +198,77 @@ fn world(name: &str) -> Value {
     fixture()["worlds"].as_array().unwrap().iter().find(|w| w["name"] == name).cloned().expect("world in fixture")
 }
 
-/// Protects: `_civConnectVillageAddons` (reference v2.11 line 25766) and the v1.71 multi-source
-/// `roadDijkstra` (v2.11 line 3301) on the small world: a lake block and an island the land router
-/// cannot reach, so unreachable villages produce no track. Red means a track appeared, vanished or
-/// moved.
+/// Protects the track of every village to its neighbours: a lake and an island, a coarse routing grid, the seam, villages that join villages, and the two empty cases.
 #[test]
-fn small_world_with_lake_and_unreachable_island() {
-    run_world(&world("small"));
-}
-
-/// Protects: RE-BASELINED 2026-09-28: owner ruling, follow-up to Ruling BT
-/// (`LARGE_ITEM_RULINGS.md`) -- `civ_routing_grid`'s cap moved from
-/// `gw.min(384)` to `gw.min(RW_CAP)` (`RW_CAP = 1024`, see that function's
-/// own doc comment in `src/lib.rs`). This world is 480x200, so it used to
-/// downsample (`sc = 384/480 = 0.8`) and now runs at full resolution
-/// (`sc = 1.0`) -- a deliberate divergence from the frozen JS reference
-/// above 384 cells wide (`DECISIONS.md` §7p), not a bug. `civ_land_cost_grid`
-/// (which `civ_connect_village_addons` routes over) recomputes its cost grid
-/// at the new resolution, so every track's exact cell-by-cell path shifted;
-/// the track COUNT also moved, 124 -> 125. What this test still checks is
-/// unchanged: six worlds' worth of village-to-base connectors -- sibling
-/// attachment, base attachment, an unreachable village, a village already on
-/// a source cell, a batch above 4, and (this world specifically) a
-/// downsampled-vs-full-resolution routing grid -- matched exactly against
-/// this crate's own current output. Re-baselined by re-running
-/// `civ_connect_village_addons` over this world and capturing its result
-/// (not the JS reference, which was never re-run: the whole point of the cap
-/// change is that Rust and the reference now legitimately disagree here).
-#[test]
-fn downsampled_routing_grid_batch_of_six() {
-    // Protects: village connection on a 480 x 200 world with a batch above 4.
-    // Re-baselined 2026-09-28 (see the doc above): the routing grid now runs
-    // at full resolution rather than downsampled, a deliberate divergence
-    // from the reference (DECISIONS.md 7p), so this world pins this crate's
-    // own output, not the JS capture. Red means the cap or the cost grid
-    // changed.
-    run_world(&world("downsampled"));
-}
-
-/// Protects: wrap-aware tracks: on the wrapped world at least one track crosses the x seam and
-/// carries a `brks` entry, and its `km` matches bit for bit. Red means a seam track is drawn
-/// straight across the map. RE-BASELINED 2026-10-12 under Ruling CF item 4 (DECISIONS.md 7p): four
-/// seam-crossing tracks in the fixture moved. Their east seam endpoint is clamped from x 159.5 to
-/// 159 (the last column of this 160-wide map), and km now counts on-map samples plus the step
-/// across the seam, which the reference left out. km old -> new (bits in the fixture): [10]
-/// 27.07107 -> 35; [13] 36.50282 -> 44.72136; [14] 40.38844 -> 49.35241; [18] 66.82529 -> 72.71602.
-/// No other track in any world moved.
-#[test]
-fn wrapped_world_tracks_cross_the_seam() {
-    run_world(&world("wrapped"));
-}
-
-/// Protects: sibling attachment: in a dense world a village connects to another village rather than
-/// only to a base settlement. Red means the multi-source search stopped adding finished villages as
-/// sources.
-#[test]
-fn dense_villages_attach_to_siblings() {
-    run_world(&world("dense"));
-}
-
-/// Protects: the empty-input guard: with no base settlement there is no source and so no track.
-/// This is the negative control for the golden above.
-#[test]
-fn no_real_settlement_means_no_tracks() {
-    run_world(&world("no_base"));
-}
-
-/// Protects: the other empty-input guard: with no villages nothing is connected. Red means a track
-/// was invented for a non-village.
-#[test]
-fn no_villages_means_no_tracks() {
-    run_world(&world("no_villages"));
+fn village_tracks_match_the_record_on_every_world() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: `_civConnectVillageAddons` (reference v2.11 line 25766) and the v1.71 multi-source
+    // `roadDijkstra` (v2.11 line 3301) on the small world: a lake block and an island the land router
+    // cannot reach, so unreachable villages produce no track. Red means a track appeared, vanished or
+    // moved.
+    println!("case small world with lake and unreachable island");
+    {
+        run_world(&world("small"));
+    }
+    // Protects: RE-BASELINED 2026-09-28: owner ruling, follow-up to Ruling BT
+    // (`LARGE_ITEM_RULINGS.md`) -- `civ_routing_grid`'s cap moved from
+    // `gw.min(384)` to `gw.min(RW_CAP)` (`RW_CAP = 1024`, see that function's
+    // own doc comment in `src/lib.rs`). This world is 480x200, so it used to
+    // downsample (`sc = 384/480 = 0.8`) and now runs at full resolution
+    // (`sc = 1.0`) -- a deliberate divergence from the frozen JS reference
+    // above 384 cells wide (`DECISIONS.md` §7p), not a bug. `civ_land_cost_grid`
+    // (which `civ_connect_village_addons` routes over) recomputes its cost grid
+    // at the new resolution, so every track's exact cell-by-cell path shifted;
+    // the track COUNT also moved, 124 -> 125. What this test still checks is
+    // unchanged: six worlds' worth of village-to-base connectors -- sibling
+    // attachment, base attachment, an unreachable village, a village already on
+    // a source cell, a batch above 4, and (this world specifically) a
+    // downsampled-vs-full-resolution routing grid -- matched exactly against
+    // this crate's own current output. Re-baselined by re-running
+    // `civ_connect_village_addons` over this world and capturing its result
+    // (not the JS reference, which was never re-run: the whole point of the cap
+    // change is that Rust and the reference now legitimately disagree here).
+    println!("case downsampled routing grid batch of six");
+    {
+        // Protects: village connection on a 480 x 200 world with a batch above 4.
+        // Re-baselined 2026-09-28 (see the doc above): the routing grid now runs
+        // at full resolution rather than downsampled, a deliberate divergence
+        // from the reference (DECISIONS.md 7p), so this world pins this crate's
+        // own output, not the JS capture. Red means the cap or the cost grid
+        // changed.
+        run_world(&world("downsampled"));
+    }
+    // Protects: wrap-aware tracks: on the wrapped world at least one track crosses the x seam and
+    // carries a `brks` entry, and its `km` matches bit for bit. Red means a seam track is drawn
+    // straight across the map. RE-BASELINED 2026-10-12 under Ruling CF item 4 (DECISIONS.md 7p): four
+    // seam-crossing tracks in the fixture moved. Their east seam endpoint is clamped from x 159.5 to
+    // 159 (the last column of this 160-wide map), and km now counts on-map samples plus the step
+    // across the seam, which the reference left out. km old -> new (bits in the fixture): [10]
+    // 27.07107 -> 35; [13] 36.50282 -> 44.72136; [14] 40.38844 -> 49.35241; [18] 66.82529 -> 72.71602.
+    // No other track in any world moved.
+    println!("case wrapped world tracks cross the seam");
+    {
+        run_world(&world("wrapped"));
+    }
+    // Protects: sibling attachment: in a dense world a village connects to another village rather than
+    // only to a base settlement. Red means the multi-source search stopped adding finished villages as
+    // sources.
+    println!("case dense villages attach to siblings");
+    {
+        run_world(&world("dense"));
+    }
+    // Protects: the empty-input guard: with no base settlement there is no source and so no track.
+    // This is the negative control for the golden above.
+    println!("case no real settlement means no tracks");
+    {
+        run_world(&world("no_base"));
+    }
+    // Protects: the other empty-input guard: with no villages nothing is connected. Red means a track
+    // was invented for a non-village.
+    println!("case no villages means no tracks");
+    {
+        run_world(&world("no_villages"));
+    }
 }
 
 /// Protects: shape, beyond the per-way equality above: the fixture is not silently
