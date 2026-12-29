@@ -743,3 +743,5 @@ testcopies river_straight::tests::straight_stretches_are_found_and_classed 2 => 
 testcopies river_straight::tests::the_comb_measure_does_not_depend_on_point_spacing 2 => 1
 testprogram cartalith_godot+params_it => cartalith_render 15
 # New with the join of T3-b and T2-d (refactor-r2-join1-2026-12-29): civ_pipeline_tests::the_wrapper_hands_on_the_forced_lakes_and_the_cultures (cartalith-godot, lib).
+# T3-c (refactor-r2-t3c-2026-12-29): the tests of lod_bridge (48), lod_worker (39) and info_tile (8), and the two harnesses, with their files; every name stays.
+testprogram cartalith_godot => cartalith_render 97

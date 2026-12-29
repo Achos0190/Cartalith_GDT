@@ -1,0 +1,6 @@
+# T3-c, 2: in place, the trace's name for the tile jobs. Parent 2ffcddc97.
+comment-gone dc15074c x4  # a sentence was added to it, at its four places
+edited cartalith-godot/src/lod_worker.rs::LodWorker::prepare 1 difference ab41435d  # read: `target:` with the value the macro took from the module's path until now; nothing else in the four functions
+edited cartalith-godot/src/lod_worker.rs::LodWorker::request_conformed 1 difference ab41435d  # read: `target:` with the value the macro took from the module's path until now; nothing else in the four functions
+edited cartalith-godot/src/lod_worker.rs::LodWorker::request_info 1 difference ab41435d  # read: `target:` with the value the macro took from the module's path until now; nothing else in the four functions
+edited cartalith-godot/src/lod_worker.rs::LodWorker::request_relief 1 difference ab41435d  # read: `target:` with the value the macro took from the module's path until now; nothing else in the four functions
