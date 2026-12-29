@@ -7,7 +7,7 @@
 1	clippy::clone_on_copy	using `clone` on type `PlacedEdifice` which implements the `Copy` trait
 25	clippy::cloned_ref_to_slice_refs	unnecessary use of `clone` to create a slice from a reference
 3	clippy::cmp_owned	this creates an owned instance just for comparison
-114	clippy::collapsible_if	this `if` statement can be collapsed
+113	clippy::collapsible_if	this `if` statement can be collapsed
 37	clippy::doc_lazy_continuation	doc list item without indentation
 9	clippy::doc_lazy_continuation	doc quote line without `>` marker
 1	clippy::drop_non_drop	call to `std::mem::drop` with a value that does not implement `Drop`. Dropping such a type only extends its contained lifetimes
@@ -105,7 +105,7 @@
 1	clippy::too_many_arguments	this function has too many arguments (10/7)
 26	clippy::too_many_arguments	this function has too many arguments (8/7)
 9	clippy::too_many_arguments	this function has too many arguments (9/7)
-123	clippy::type_complexity	very complex type used. Consider factoring parts into `type` definitions
+122	clippy::type_complexity	very complex type used. Consider factoring parts into `type` definitions
 16	clippy::unnecessary_cast	casting to the same type is unnecessary (`f64` -> `f64`)
 1	clippy::unnecessary_cast	casting to the same type is unnecessary (`i32` -> `i32`)
 9	clippy::unnecessary_cast	casting to the same type is unnecessary (`usize` -> `usize`)
