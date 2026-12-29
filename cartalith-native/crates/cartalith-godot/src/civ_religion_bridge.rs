@@ -19,19 +19,20 @@
 //! shell shows that text rather than inventing its own reason. Before any
 //! `generate()` there is no civilisation layer and every call refuses.
 //!
-//! The logic sits in the pure `CivData` methods below so `cargo test` can
-//! reach it; a `#[func]` cannot run without a live engine (`lib.rs`'s
+//! The logic sits in the pure `CivData` methods of `cartalith_civ::pipeline` so
+//! `cargo test` can reach it; a `#[func]` cannot run without a live engine (`lib.rs`'s
 //! `civ_merge_tests` states why).
 
 use godot::prelude::*;
 
-use cartalith_civ::religion_library::{custom_religion_key, ReligionDef, ReligionError};
+pub(crate) use cartalith_civ::pipeline::custom_religion_name;
+use cartalith_civ::religion_library::{custom_religion_key, ReligionError};
 use cartalith_civ::religion_profile::{
     religion_profile, AxisOverrides, AxisValue, Exclusivity, Institution, Locus, Membership, WorshipObject,
 };
 use cartalith_civ::roster::CIV_RELIGIONS;
 
-use crate::{CivData, WorldGen};
+use crate::WorldGen;
 
 /// Answer for a call made before any world exists. Not a library error: there
 /// is no library yet, because there is no roster for it to serve.
@@ -147,56 +148,6 @@ pub(crate) fn base_axes_dict(key: &str) -> VarDictionary {
 /// `[{key, label}]` for one axis' values, in `ALL` order.
 fn axis_values<T: AxisValue>() -> Array<VarDictionary> {
     T::ALL.iter().map(|v| vdict! { "key" => v.key(), "label" => v.label() }).collect()
-}
-
-impl CivData {
-    /// FH-R2 R2-3's edit, all-or-nothing across both halves: the R1 members
-    /// (`edit`) and, when `axes` is `Some`, the overrides (`set_axes`), applied
-    /// to a copy and kept only if both succeed. So a base change to `none`
-    /// together with new overrides, or overrides on a `none` base, write
-    /// nothing at all.
-    #[allow(clippy::too_many_arguments)]
-    pub(crate) fn religion_edit(
-        &mut self,
-        id: u32,
-        name: Option<&str>,
-        base: Option<&str>,
-        colour: Option<(u8, u8, u8)>,
-        notes: Option<&str>,
-        axes: Option<AxisOverrides>,
-    ) -> Result<(), ReligionError> {
-        let mut next = self.religions.clone();
-        // Overrides first when they clear: a base change to `none` together
-        // with "every belief back to as base" is a legal edit.
-        if let Some(a) = axes.as_ref().filter(|a| a.is_empty()) {
-            next.set_axes(id, a.clone())?;
-        }
-        next.edit(id, name, base, colour, notes)?;
-        if let Some(a) = axes.filter(|a| !a.is_empty()) {
-            next.set_axes(id, a)?;
-        }
-        self.religions = next;
-        Ok(())
-    }
-
-    /// Deletes custom religion `id`, refusing while any roster row holds it.
-    /// Pure, so the refusal is unit-testable.
-    pub(crate) fn religion_delete(&mut self, id: u32) -> Result<ReligionDef, ReligionError> {
-        let CivData { religions, faction_roster, .. } = self;
-        religions.delete(id, faction_roster.0.iter().map(|e| e.religion.as_str()))
-    }
-
-    /// Roster indices whose stored religion is `custom:<id>`.
-    pub(crate) fn religion_users(&self, id: u32) -> Vec<usize> {
-        let key = custom_religion_key(id);
-        self.faction_roster
-            .0
-            .iter()
-            .enumerate()
-            .filter(|(_, e)| e.religion == key)
-            .map(|(i, _)| i)
-            .collect()
-    }
 }
 
 /// The refusal dictionary every mutation returns on failure.
@@ -375,181 +326,5 @@ impl WorldGen {
                 d
             }
         }
-    }
-}
-
-/// The custom religion's own name for a stored religion key, or `None` unless
-/// the key is a `custom:<id>` that resolves in `religions`.
-///
-/// The one definition of "does this faction hold a *named* religion" that the
-/// display surfaces share (the map hover card's `ruler_religion_name`, the
-/// GeoJSON `religionName`): a built-in, a legacy unknown key and a dangling
-/// reference are all `None`, so a surface never prints a base name, an empty
-/// string or `"Missing religion"` as though it were a custom name. Display
-/// only; it must never feed a simulation input (engine readers resolve
-/// through `ReligionLibrary::engine_key`).
-pub(crate) fn custom_religion_name<'a>(
-    religions: &'a cartalith_civ::religion_library::ReligionLibrary,
-    stored: &'a str,
-) -> Option<&'a str> {
-    match religions.choice(stored) {
-        cartalith_civ::religion_library::ReligionChoice::Custom(d) => Some(d.name.as_str()),
-        _ => None,
-    }
-}
-
-impl CivData {
-    /// The custom religion's own name for faction `faction`'s stored religion
-    /// (`FactionRoster` row index), or `None` for a built-in, a dangling
-    /// reference, faction `0` with no custom choice, or an out-of-range index.
-    /// What `get_settlements` reports as `ruler_religion_name` so the hover
-    /// card can name the ruler's faith as the user named it.
-    pub(crate) fn ruler_custom_religion_name(&self, faction: i32) -> Option<&str> {
-        let e = usize::try_from(faction).ok().and_then(|i| self.faction_roster.0.get(i))?;
-        custom_religion_name(&self.religions, e.religion.as_str())
-    }
-}
-
-/// Tests of how a custom religion's name reaches the UI (`custom_religion_name`).
-#[cfg(test)]
-mod display_tests {
-    use super::*;
-    use cartalith_civ::religion_library::ReligionLibrary;
-
-    /// Protects: `custom_religion_name` answers only for a resolving
-    /// `custom:<id>` -- never the base's name, a built-in's label or a
-    /// "Missing religion" string. Mutation check: returning the base key for
-    /// `Custom` (the old fall-back-to-base display) turns the first assertion
-    /// red.
-    #[test]
-    fn only_a_resolving_custom_key_has_a_custom_name() {
-        let mut lib = ReligionLibrary::new();
-        let id = lib.create("Church of the Tide", "sea_lords", (1, 2, 3), "").unwrap();
-        let key = custom_religion_key(id);
-        assert_eq!(custom_religion_name(&lib, &key), Some("Church of the Tide"));
-        assert_eq!(custom_religion_name(&lib, "sea_lords"), None);
-        assert_eq!(custom_religion_name(&lib, "none"), None);
-        assert_eq!(custom_religion_name(&lib, "custom:99"), None);
-        assert_eq!(custom_religion_name(&lib, "custom:x"), None);
-    }
-}
-
-/// Tests of R2-3's bridge logic that need no live engine: the all-or-nothing
-/// edit across R1 members and axes.
-#[cfg(test)]
-mod axes_tests {
-    use super::*;
-
-    /// Protects: `religion_edit` is all-or-nothing across both halves. A base
-    /// change to `none` with new overrides writes nothing (the name in the
-    /// same call included); a base change to `none` that also clears every
-    /// override is legal; overrides alone are written.
-    #[test]
-    fn an_edit_with_axes_is_all_or_nothing() {
-        let mut civ = crate::civ_timeline_tests::empty_civ(Vec::new(), Vec::new());
-        let id = civ.religions.create("Tide", "sea_lords", (1, 2, 3), "").unwrap();
-        let birth = AxisOverrides { membership: Some(Membership::Birth), ..Default::default() };
-        civ.religion_edit(id, None, None, None, None, Some(birth.clone())).unwrap();
-        assert_eq!(civ.religions.get(id).unwrap().axes, birth);
-        let before = civ.religions.clone();
-        assert_eq!(
-            civ.religion_edit(id, Some("Renamed"), Some("none"), None, None, Some(birth.clone())),
-            Err(ReligionError::AxesOnNoReligion)
-        );
-        assert_eq!(civ.religions, before, "nothing written");
-        assert_eq!(civ.religion_edit(id, None, Some("none"), None, None, None), Err(ReligionError::AxesOnNoReligion));
-        // The R1 half would succeed alone (a fresh religion has no overrides
-        // to block a base change), the axes half fails: nothing is written.
-        let fresh = civ.religions.create("Fresh", "sun_cult", (1, 1, 1), "").unwrap();
-        let before = civ.religions.clone();
-        assert_eq!(
-            civ.religion_edit(fresh, Some("Fresher"), Some("none"), None, None, Some(birth.clone())),
-            Err(ReligionError::AxesOnNoReligion)
-        );
-        assert_eq!(civ.religions, before, "the successful R1 half is not kept either");
-        civ.religion_edit(id, None, Some("none"), None, None, Some(AxisOverrides::default())).unwrap();
-        let d = civ.religions.get(id).unwrap();
-        assert_eq!((d.base_key.as_str(), d.axes.is_empty()), ("none", true));
-    }
-}
-
-/// Tests of `CivData::belief_regime`, R2-3's bridge from the roster to the
-/// belief step.
-#[cfg(test)]
-mod regime_tests {
-    use crate::civ_timeline_tests::{empty_civ, mk_settlement};
-    use cartalith_civ::religion_library::custom_religion_key;
-    use cartalith_civ::religion_profile::{AxisOverrides, Locus, Membership};
-
-    /// Protects: the regime maps a faction's settlements to a variant table
-    /// only when that faction holds a custom religion overriding a
-    /// belief-read axis; an unedited custom religion, a recorded-only
-    /// override and a built-in all leave the regime uniform. Mutation check:
-    /// a builder that never maps (`per_faction` all `None`) fails the second
-    /// half.
-    #[test]
-    fn the_regime_maps_only_a_belief_reading_override() {
-        let mut civ = empty_civ(vec![mk_settlement(1, 5, "Alpha"), mk_settlement(2, 9, "Beta")], vec![]);
-        civ.settlements[1].placement.faction = 2;
-        assert!(civ.belief_regime().is_uniform(), "built-ins only");
-        let id = civ.religions.create("Tide", "sea_lords", (1, 2, 3), "").unwrap();
-        {
-            let crate::CivData { faction_roster, religions, .. } = &mut civ;
-            assert!(faction_roster.set_religion(1, &custom_religion_key(id), religions));
-        }
-        assert!(civ.belief_regime().is_uniform(), "unedited custom religion");
-        civ.religions
-            .set_axes(id, AxisOverrides { locus: Some(Locus::Portable), ..Default::default() })
-            .unwrap();
-        assert!(civ.belief_regime().is_uniform(), "recorded-only override");
-        civ.religions
-            .set_axes(id, AxisOverrides { membership: Some(Membership::Birth), ..Default::default() })
-            .unwrap();
-        let r = civ.belief_regime();
-        assert_eq!(r.terms.len(), 1);
-        assert_eq!(r.of, vec![Some(0), None], "faction 1's settlement only");
-    }
-
-    /// Protects: R2-6's wiring. The default policy (plural) and a policy on a
-    /// faction with no state religion leave the regime uniform; a real policy
-    /// maps only that faction's settlements, and stacks over a custom
-    /// variant's table when both apply (the table carries both the variant's
-    /// retention for its own slot and the policy's minority multiplier).
-    /// `set_field` refuses Unclaimed and an unknown key. Mutation check: a
-    /// builder that ignores the policy fails the second assertion.
-    #[test]
-    fn a_policy_maps_its_faction_and_plural_maps_nothing() {
-        let mut civ = empty_civ(vec![mk_settlement(1, 5, "Alpha"), mk_settlement(2, 9, "Beta")], vec![]);
-        civ.settlements[1].placement.faction = 2;
-        assert_eq!(civ.faction_roster.0[1].religious_policy, "plural");
-        assert!(civ.belief_regime().is_uniform(), "plural everywhere");
-        assert!(civ.faction_roster.set_field(1, "religious_policy", "persecuting"));
-        let r = civ.belief_regime();
-        assert_eq!(r.of, vec![Some(0), None]);
-        assert!(!civ.faction_roster.set_field(0, "religious_policy", "persecuting"), "Unclaimed has no ruler");
-        assert!(!civ.faction_roster.set_field(1, "religious_policy", "theocratic"));
-        assert_eq!(civ.faction_roster.0[1].religious_policy, "persecuting", "a refusal writes nothing");
-        // No state religion: nothing to establish.
-        assert!(civ.faction_roster.set_field(1, "religion", "none"));
-        assert!(civ.belief_regime().is_uniform());
-        // Variant plus policy: one table carrying both.
-        let id = civ.religions.create("Tide", "sea_lords", (1, 2, 3), "").unwrap();
-        {
-            let crate::CivData { faction_roster, religions, .. } = &mut civ;
-            assert!(faction_roster.set_religion(1, &custom_religion_key(id), religions));
-        }
-        civ.religions
-            .set_axes(id, AxisOverrides { membership: Some(Membership::Birth), ..Default::default() })
-            .unwrap();
-        let r = civ.belief_regime();
-        let t = &r.terms[r.of[0].unwrap()];
-        let sea = cartalith_civ::belief::religion_index("sea_lords").unwrap();
-        let one = cartalith_civ::belief::religion_index("one_god").unwrap();
-        assert_eq!(t.retention(sea), 0.75, "the variant's own slot keeps its birth retention");
-        assert_eq!(t.conversion(one), 0.1, "and a minority takes the persecuting multiplier");
-        // An unknown key (a newer archive's) reads as no policy.
-        civ.faction_roster.0[1].religious_policy = "future_policy".to_string();
-        let r = civ.belief_regime();
-        assert_eq!(r.terms[r.of[0].unwrap()].conversion(one), 1.0);
     }
 }

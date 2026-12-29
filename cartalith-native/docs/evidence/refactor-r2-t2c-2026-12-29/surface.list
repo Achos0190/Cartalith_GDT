@@ -1,0 +1,4 @@
+# T2-c: the public surface, c2d2b4446 against the step. The app crate has no public Rust item, so nothing goes; civ gains three modules.
+new cartalith_civ::pipeline # `CivData` and what a rebuild takes and gives, read by cartalith-godot; T2-d's driver joins it
+new cartalith_civ::faction_roster # the roster and the place editor's rows, a field type of `CivData`
+new cartalith_civ::regen_keep # `PlaceRecord`, a field type of `CivData`, and the rules a regenerate and a recompute go by

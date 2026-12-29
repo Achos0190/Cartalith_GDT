@@ -2960,7 +2960,7 @@ mod tests {
             // identity colours set, which is every roster at rest.
             faction_colors: if civ {
                 let mut v = vec![(60u8, 60u8, 60u8)];
-                v.extend_from_slice(&crate::FACTION_RGB);
+                v.extend_from_slice(&cartalith_civ::pipeline::FACTION_RGB);
                 v
             } else {
                 Vec::new()

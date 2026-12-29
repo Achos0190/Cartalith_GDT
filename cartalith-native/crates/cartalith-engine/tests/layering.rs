@@ -947,8 +947,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("city_state_bridge.rs", 418),
     ("city_state_bridge/tests.rs", 222),
     ("civ_military_bridge.rs", 706),
-    ("civ_religion_bridge.rs", 279),
-    ("civ_roster_bridge.rs", 1488),
+    // 279 - 224: R2 T2-c, `CivData`'s two blocks, `custom_religion_name` and their tests to `cartalith_civ::pipeline`.
+    ("civ_religion_bridge.rs", 55),
     ("civ_tools_bridge.rs", 997),
     ("civ_trade_bridge.rs", 74),
     ("colour_import_tests.rs", 703),
@@ -1069,7 +1069,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 8832 + 4: R2 T3-a, the declaration of the export tests' `png_chunks`, which `export_stream.rs` (805, was 931) no longer holds.
     // 8836 - 5: R2 T3-a, the `mod` lines of the six modules that went to `cartalith-render` (one `pub(crate) use` in their place).
     // 8831 - 5: the same step, comments that named the renderer's second compilation.
-    ("lib.rs", 8826),
+    // 8826 - 1584: R2 T2-c, `CivData` and what belongs to it to `cartalith_civ::pipeline`, `civ_roster_bridge.rs` whole to `cartalith_civ::faction_roster`.
+    ("lib.rs", 7242),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1136,20 +1137,22 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
     // 185 + 13: R1.5 one seed, `journey_ends`: the towns that the saved journeys name.
     ("regen_bridge.rs", 198),
-    // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `CivData`, `PlaceExtras`,
-    // `FactionRoster` and `SculptEditor`, which are still this crate's; it moves with them (T2-d).
+    // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `SculptEditor`,
+    // which is still this crate's, and because the driver asks it (T5-d).
     // 1462 + 2: R1.5 FX-08c (Ruling LC item 40): `Flag::at`, where a waiting settlement stood, so that the list beside the map can show it.
     // 1464 + 41: R1.5 one seed, `AwayRegions` and the landmasses' ids through a recompute; the ids it keeps are dealt here.
     // 1505 + 96: R1.5 one seed, an id never passes to another town, province or landmass (`match_places`, `PlaceRecord::earlier`,
     // `keep_landmass_ids`).
     // + 27: R1.5 test holes (2026-12-27), `seat_now` and `seated_provinces`; here because `PlaceRecord` is.
-    ("regen_keep.rs", 1628),
+    // 1628 - 1374: R2 T2-c, the rules for places, regions, roads and lanes to `cartalith_civ::regen_keep`, with `CivData`.
+    ("regen_keep.rs", 254),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
     // 758 + 1: R1.5 FX-08c: its check.
     // 759 + 91: R1.5 one seed, their three tests.
     // 850 + 129: R1.5 one seed, the tests of that.
     // + 30: R1.5 test holes (2026-12-27), their test.
-    ("regen_keep_tests.rs", 1009),
+    // 1009 - 831: R2 T2-c, the tests of those rules.
+    ("regen_keep_tests.rs", 178),
     // 0 + 329: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
     // +20: R1.5 OG-11d (as `label_bridge/lake.rs`).
     ("regen_turn.rs", 349),
@@ -1180,7 +1183,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // Test-only: C-8's wiring, the keep rule and the guard against a second rock.
     // 167 + 1: P-2 (2026-12-28), test-only: the row for the gates' copy of the screen's grid raster (`gate_world.rs`).
     // 168 + 3: R2 T3-a, test-only: the guard reads the renderer's crate too, which left this one.
-    ("rock_column_tests.rs", 171),
+    // 171 + 2: R2 T2-c, the count of the rock's readers follows `CivData` into cartalith-civ.
+    ("rock_column_tests.rs", 173),
     // R1.5, the tick boxes of the newer rules before Generate (owner, 2026-12-24). Here because it holds a `#[godot_api]` block; T1 left it.
     // 324 + 3: the rules in doubt, for the card (its check, 2026-12-24).
     ("rules_question.rs", 327),
@@ -1216,7 +1220,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("travel_bridge.rs", 1811),
     ("undo.rs", 1600),
     ("undo_group_bridge.rs", 154),
-    ("urban_bridge.rs", 568),
+    // 568 - 24: R2 T2-c, `CivData::town_faith` to `cartalith_civ::pipeline`.
+    ("urban_bridge.rs", 544),
     ("valley_shade.rs", 904),
     ("vault_bridge.rs", 517),
     ("vault_saf.rs", 167),

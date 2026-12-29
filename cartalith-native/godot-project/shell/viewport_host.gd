@@ -3988,7 +3988,7 @@ func refresh_campaigns() -> void:
 ## `EngineBridge` and never fetches -- `map_overlay.gd::set_civ_data`'s own
 ## doc comment. It has to be assembled at all because `get_settlements()`
 ## carries no `traits` field: a settlement's traits live in
-## `civ_roster_bridge::PlaceExtrasTable`, a side table keyed by `tid`, and
+## `faction_roster::PlaceExtrasTable`, a side table keyed by `tid`, and
 ## `civ_settlement_details(index)` is the only accessor. So this walks the
 ## roster once and asks per settlement.
 ##

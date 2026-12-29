@@ -53,7 +53,7 @@
 //! `economy: None` — with the reason given as *"this port's settlements carry
 //! no traits and no specialisation"*. **That reason was true for six
 //! minutes.** The hardcode landed in `be2d5f7` at 2026-08-23 19:31 and
-//! `cartalith-godot`'s `civ_roster_bridge::PlaceExtrasTable` landed in
+//! `faction_roster::PlaceExtrasTable` landed in
 //! `e63d5d9` at 19:37 the same evening (`git log -S`, measured 2026-09-03), so
 //! it stood eleven days after it stopped being true. That table carries
 //! `specialisation`, `traits`, `umAge` and `umWalls` per settlement, keyed by
@@ -2296,7 +2296,7 @@ pub struct SiteProfileWorld<'a> {
     /// `_umInferWalls(p)`, which reads `p.traits`, `p.specialisation`,
     /// `p.umWalls` and `p.kind`. This port's [`NamedSettlement`] carries none of
     /// the first three — but `cartalith-godot`'s
-    /// `civ_roster_bridge::PlaceExtrasTable` carries all three, so this is a
+    /// `faction_roster::PlaceExtrasTable` carries all three, so this is a
     /// *plumbing* boundary rather than a data gap. The caller supplies the
     /// answer, the same shape [`crate::trade::civ_salt_access`]'s `nav` and
     /// [`crate::military::civ_place_defensibility`]'s own `walled` already
@@ -2888,7 +2888,7 @@ pub struct UrbanContext {
 /// branch scans.
 ///
 /// **The four are not missing data.** `cartalith-godot` carries all of them in
-/// `civ_roster_bridge::PlaceExtrasTable`, a side table keyed by the
+/// `faction_roster::PlaceExtrasTable`, a side table keyed by the
 /// settlement's stable `tid` — the place editor writes them, `project_bridge`
 /// persists them, and both `civ_military_bridge::defences` and
 /// `urban_bridge::settlement_diagnostics` already read them into a

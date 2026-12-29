@@ -37,7 +37,7 @@
 //! ## The one behaviour change worth stating
 //!
 //! `FactionPlace::from_settlement` hard-wires `fortified: false`, because
-//! `cartalith-civ` is stateless and the `umWalls` override lives here in
+//! it is not handed the `umWalls` override, which lives in `CivData`'s
 //! `place_extras`. So every existing caller of `civ_faction_aggregates` in
 //! this crate has been feeding the military axis a constant zero for its
 //! `0.35*fortifiedFraction` term.

@@ -1,0 +1,26 @@
+
+/// T2-c timing only, never committed: the territory wash's loop over `CivData::faction_rgb`, 9 rounds.
+#[cfg(test)]
+mod t2c_wash {
+    #[test]
+    #[ignore]
+    fn wash() {
+        let civ = crate::civ_timeline_tests::empty_civ(Vec::new(), (0..2048 * 1311).map(|i| (i / 97 % 7) as i32).collect());
+        let mut ms: Vec<f64> = (0..9).map(|_| {
+            let t = std::time::Instant::now();
+            let mut bytes: Vec<u8> = Vec::with_capacity(civ.territory.len() * 4);
+            for &f in &civ.territory {
+                if f > 0 {
+                    let (r, g, b) = civ.faction_rgb(f);
+                    bytes.extend_from_slice(&[r, g, b, 82]);
+                } else {
+                    bytes.extend_from_slice(&[0, 0, 0, 0]);
+                }
+            }
+            std::hint::black_box(&bytes);
+            t.elapsed().as_secs_f64() * 1e3
+        }).collect();
+        ms.sort_by(f64::total_cmp);
+        println!("WASH median {:.2} ms fastest {:.2} ms", ms[4], ms[0]);
+    }
+}
