@@ -2800,7 +2800,7 @@ func _rebuild_world_data() -> void:
 ## draws every other pixel itself.
 ##
 ## The one capability the swap does not inherit is the overwrite prompt, so it
-## is rebuilt here -- see `_overwrite_guard()`.
+## is rebuilt here -- see `DccBrowseDialog.overwrite_guard()`.
 ##
 ## The rest mapped across without loss: `add_filter` becomes the browser's
 ## extension list (non-matching files stay visible but dimmed rather than
@@ -2835,7 +2835,7 @@ func _pick_raster_destination() -> void:
 		## `exportZip`'s own name for this file.
 		DccBrowseDialog.choose_save_path(self, "Export the map as an image", "png", start,
 			"the colour map as one .png, %d px wide" % _wd_width, "map.png",
-			func(path: String): _overwrite_guard(path, func(): _busy("exporting map…", _run_raster_export.bind(path))))
+			func(path: String): DccBrowseDialog.overwrite_guard(_host, path, func(): _busy("exporting map…", _run_raster_export.bind(path))))
 
 ## The heightmap's own picker. A single file, always -- unlike the colour
 ## raster it has no tiled mode, because the formats that read a heightmap want
@@ -2844,7 +2844,7 @@ func _pick_heightmap_destination() -> void:
 	DccBrowseDialog.choose_save_path(self, "Export heightmap", "png",
 		DccSettings.storage_root("exports"),
 		"16-bit grayscale .png, %d px wide" % _wd_width, "heightmap.png",
-		func(path: String): _overwrite_guard(path, func(): _busy("exporting heightmap…", _run_heightmap_export.bind(path))))
+		func(path: String): DccBrowseDialog.overwrite_guard(_host, path, func(): _busy("exporting heightmap…", _run_heightmap_export.bind(path))))
 
 ## The three export picker callbacks' runner (2026-10-12): the export under the busy overlay
 ## (`DccApp.busy_run`), so pressing Export no longer freezes the window on the picker's last frame.
@@ -2861,25 +2861,6 @@ func _busy(label: String, work: Callable) -> void:
 		_host.busy_run(label, work)
 	else:
 		work.call()
-
-## Godot's stock `FileDialog` would not hand a save path back to its caller
-## while a file of that name already existed: it interposed *File "…" already
-## exists. Do you want to overwrite it?* and emitted `file_selected` only once
-## that was answered. Measured against 4.7.1 on 2026-09-05, by driving a
-## SAVE-mode dialog at an existing file and watching `file_selected` not fire.
-##
-## `DccBrowseDialog` deliberately does not do this -- `choose_save_path`'s own
-## doc gives the reason: the caller "is the only side that knows what is about
-## to be overwritten". So every save picker in this window comes through here,
-## which is the shape `app.gd::save_project_as()` already uses for File ▸ Save
-## as…. Without it the eight-picker swap would have quietly removed the only
-## thing standing between a mistyped name and a destroyed export.
-func _overwrite_guard(path: String, then: Callable) -> void:
-	if not FileAccess.file_exists(path):
-		then.call()
-		return
-	_host._confirm("Overwrite %s?" % path.get_file(),
-		"That file already exists. Exporting replaces it.", "Overwrite", then)
 
 ## Writes the committed height field as a 16-bit grayscale PNG at `_wd_width`
 ## through `EngineBridge.export_heightmap_png`, records the run and reports the
@@ -2906,7 +2887,7 @@ func _run_heightmap_export(path: String) -> void:
 	_rebuild_world_data()
 
 ## A folder, not a file: the atlas is several PNGs plus its own index, and
-## `WD_ATLAS_NOTE` above names them. No `_overwrite_guard()` -- the pick
+## `WD_ATLAS_NOTE` above names them. No `DccBrowseDialog.overwrite_guard()` -- the pick
 ## returns a directory and the names written inside it are the engine's, not
 ## the user's, so there is no name here for a typo to destroy. `_run_atlas_
 ## export()` will still replace a file of the same name it wrote last time,
@@ -3521,7 +3502,7 @@ func _pick_destination() -> void:
 		_tx_dest.get_base_dir() if _tx_dest != "" else DccSettings.storage_root("exports"),
 		"one .zip of %d tiles; nothing is written until you press Export" % _tx_tile_count(),
 		_tx_dest.get_file() if _tx_dest != "" else TX_DEFAULT_NAME,
-		func(path: String): _overwrite_guard(path, func():
+		func(path: String): DccBrowseDialog.overwrite_guard(_host, path, func():
 			_tx_dest = path
 			_rebuild_tile_export()
 			_refresh_foot()))
@@ -3549,7 +3530,7 @@ func _pick_geojson_destination() -> void:
 		_gis_dest.get_base_dir() if _gis_dest != "" else DccSettings.storage_root("exports"),
 		"one file for the whole world; nothing is written until you press Export",
 		_gis_dest.get_file() if _gis_dest != "" else GIS_DEFAULT_NAME,
-		func(path: String): _overwrite_guard(path, func():
+		func(path: String): DccBrowseDialog.overwrite_guard(_host, path, func():
 			_gis_dest = path
 			_rebuild_gis()
 			_refresh_foot()))

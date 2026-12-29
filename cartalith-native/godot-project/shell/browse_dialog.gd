@@ -430,6 +430,18 @@ static func choose_save_path(host: Node, dialog_title: String, extension: String
 	return _spawn(host, dialog_title, PickKind.SAVE, PackedStringArray([extension]),
 		start_dir, footnote, on_choose, default_name, lod_option_text)
 
+## The question [`choose_save_path`] leaves to its caller, for a caller that EXPORTS: runs `then` at once when no file is
+## at `path`, else asks through `host._confirm` (the shell, `DccApp`) and runs it only on "Overwrite". Every export
+## picker of the Asset library and the Data manager goes through here; without it a mistyped name destroys an export.
+## Godot's stock `FileDialog` asked this itself in SAVE mode (measured against 4.7.1, 2026-09-05: no `file_selected`
+## until it is answered). Not for a project save, whose own text says "Saving" (`app.gd::save_project_as`).
+static func overwrite_guard(host: Node, path: String, then: Callable) -> void:
+	if not FileAccess.file_exists(path):
+		then.call()
+		return
+	host._confirm("Overwrite %s?" % path.get_file(),
+		"That file already exists. Exporting replaces it.", "Overwrite", then)
+
 ## Builds, parents and shows one dialog: stores the optional fields before
 ## [`setup`] (which reads them), arranges self-free on hide, lists `start_dir`
 ## and presents (phone-aware). Every public entry point funnels through here,

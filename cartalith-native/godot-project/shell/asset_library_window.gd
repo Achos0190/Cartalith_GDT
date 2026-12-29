@@ -4647,7 +4647,7 @@ func _export_pack_confirmed() -> void:
 	DccBrowseDialog.choose_save_path(self, "Export pack .zip", "zip",
 		DccSettings.storage_root("asset_packs"),
 		"one .zip, %d bytes, importable by Assets ▸ Import asset pack .zip…" % bytes.size(),
-		suggested, func(path: String): _overwrite_guard(path, func():
+		suggested, func(path: String): DccBrowseDialog.overwrite_guard(_host, path, func():
 			var f := FileAccess.open(path, FileAccess.WRITE)
 			if f == null:
 				_host.set_status("hint", "export failed — could not open %s for writing" % path.get_file(), "warn")
@@ -5131,20 +5131,6 @@ func _on_report() -> void:
 ## root instead, and lands here only when that root does not exist.
 func _picker_start_dir() -> String:
 	return DccBrowseDialog.home_dir()
-
-## The overwrite prompt Godot's stock `FileDialog` performed for free in
-## `FILE_MODE_SAVE_FILE` and `DccBrowseDialog` deliberately leaves to its
-## caller (`choose_save_path`'s own doc: the caller "is the only side that
-## knows what is about to be overwritten"). Measured against 4.7.1 on
-## 2026-09-05: a stock save dialog driven at an existing file does not emit
-## `file_selected` until *File "…" already exists. Do you want to overwrite
-## it?* is answered. Same shape as `app.gd::save_project_as()`.
-func _overwrite_guard(path: String, then: Callable) -> void:
-	if not FileAccess.file_exists(path):
-		then.call()
-		return
-	_host._confirm("Overwrite %s?" % path.get_file(),
-		"That file already exists. Exporting replaces it.", "Overwrite", then)
 
 ## The reference's own `slugName` (`Cartalith Gen1 v2.10.html` line ~27011):
 ## lowercase, collapse every non-alphanumeric run to `_`, trim the ends, fall
