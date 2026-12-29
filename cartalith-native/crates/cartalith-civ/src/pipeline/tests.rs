@@ -1,6 +1,6 @@
 //! `TIMELINE_SCOPE.md` §7 success criterion 2: `civ_add_year`/`civ_goto_year`/`civ_remove_year` must reproduce the reference's
-//! own snapshot semantics; and the belief layer's and the custom religions' half that stands on [`CivData`]. The tests that also
-//! need `civ_merge` or `religion_shares` are in `cartalith-godot`'s `civ_timeline_tests`.
+//! own snapshot semantics; the belief layer and the custom religions, through `civ_merge` and `religion_shares` too; and the
+//! small helpers of the pass on plain grids. The pass itself is tested in `pass_tests.rs`.
 
 use super::fixtures::{FRESH, OLD, empty_civ, linked_pair, mk_settlement, tagged};
 use super::*;

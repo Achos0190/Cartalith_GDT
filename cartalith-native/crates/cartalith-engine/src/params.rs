@@ -1655,11 +1655,11 @@ pub const PARAMS: &[ParamSpec] = &[
     // in from a standalone `WorldGen` field (382945a) once the lock on this
     // file lifted -- the slider's range and default are unchanged from that
     // commit (`0.0..5.0` step `0.1`, default `1.0`), duplicated here as
-    // literals from `civ_military_bridge.rs`'s own
+    // literals from `cartalith_civ::pipeline::mil_world`'s own
     // `GARRISON_EXPOSURE_SCALE_MIN`/`MAX` rather than imported, since a row's
     // `min`/`max` here are `f64` literals by this table's own shape, not
     // `const` references -- every other row in this file does the same.
-    // Read fresh by `civ_military_bridge.rs`'s garrison computation, never
+    // Read fresh by `mil_world`'s garrison computation, never
     // cached, so `params::invalidates` special-cases this one key rather
     // than let the `civ.*` wildcard claim it.
     ParamSpec { key: "civ.garrison_exposure_scale", group: "civ", kind: Kind::Float, min: 0.0, max: 5.0, step: 0.1,
@@ -2955,7 +2955,7 @@ pub fn spec(key: &str) -> Option<&'static ParamSpec> {
 pub fn invalidates(key: &str) -> Option<PipelineStage> {
     match key {
         // The one `civ.*` row `compute_civilisation` does not read at all --
-        // `civ_military_bridge.rs`'s garrison computation reads it fresh
+        // `cartalith_civ::pipeline::mil_world`'s garrison computation reads it fresh
         // every time a garrison is asked for, never through a cached stage,
         // so unlike every sibling row below there is nothing to invalidate.
         // Carved out of the wildcard arm rather than folded into it, so that

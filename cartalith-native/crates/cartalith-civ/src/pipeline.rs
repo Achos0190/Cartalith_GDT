@@ -2,8 +2,9 @@
 //! factions made and the user has edited since, with the methods that read and change it on its own.
 //!
 //! Beside it stands what a rebuild of the layer takes and gives: [`KeptCiv`] (what is held fixed), [`CivRebuild`] (which part is
-//! made again) and [`CivRebuilt`] (what came of it). The state only: the pass that fills it is still
-//! `cartalith-godot`'s `compute_civilisation_with`, and so are the functions that need the Territory tool.
+//! made again) and [`CivRebuilt`] (what came of it). The pass that fills it is [`compute_civilisation_with`], below them with the
+//! helpers that it and its callers share; the military reading is [`mil_world`]. In the shell stay the wrapper that logs the
+//! pass's steps (`cartalith-godot`'s `compute_civilisation`) and the functions that need the Territory tool.
 //!
 //! **Must never** name a type of the shell's, and never decide when the layer is rebuilt: that is the caller's.
 
@@ -1102,7 +1103,7 @@ impl CivData {
     }
 }
 
-/// [`WorldGen::civ_rebuild`]'s per-mode tail: merge a fresh
+/// `WorldGen::civ_rebuild`'s per-mode tail: merge a fresh
 /// `compute_civilisation` result with the layer it replaces, and report
 /// **whether the merged layer is wholly re-derived from the settlement list
 /// it now holds.**
@@ -1262,7 +1263,7 @@ pub fn civ_unclaim_all(civ: &mut CivData, n: usize) {
 }
 
 /// The religions a settlement actually holds, as `(roster key, share)` in
-/// `CIV_RELIGIONS` order -- the half of [`WorldGen::get_settlements`]'
+/// `CIV_RELIGIONS` order -- the half of `WorldGen::get_settlements`'
 /// `religion_shares` key that can be tested at all. A `#[func]` cannot run
 /// under `cargo test` and `VarDictionary::new()` panics without a live
 /// engine (`civ_merge_tests` states that at length), so the marshalling is
@@ -1283,7 +1284,7 @@ pub fn civ_unclaim_all(civ: &mut CivData, n: usize) {
 ///   back as "exactly zero" with no second meaning available to it.
 ///
 /// The filter is `> 0.0`, which is
-/// [`cartalith_civ::belief::SettlementReligionState::adherents`]' own
+/// [`crate::belief::SettlementReligionState::adherents`]' own
 /// `.max(0.0)` seen from the other side: the two dictionaries then agree
 /// about *which* religions a settlement has. What they cannot agree about is
 /// *how much*, and that disagreement is the entire reason this key exists --
@@ -1395,7 +1396,7 @@ fn remap_after_recovery(
     out
 }
 
-/// The coarse ocean-current/wind vector fields [`cartalith_civ::civ_sea_routes`]
+/// The coarse ocean-current/wind vector fields [`crate::civ_sea_routes`]
 /// needs for current/wind-costed sea-lane routing (`DECISIONS.md`, the
 /// `_civSeaTimeEdgeCost` port) -- the exact same "recompute fresh, keep
 /// nothing" fields the Wind/Ocean-currents debug views already sample
@@ -1403,7 +1404,7 @@ fn remap_after_recovery(
 /// "deliberately uncached"; `sample_bridge::flow_fx_raster`'s own call is
 /// the recipe this mirrors field-for-field).
 ///
-/// A free function, not a method: both callers of [`compute_civilisation`]
+/// A free function, not a method: both callers of [`compute_civilisation_with`]
 /// build this from a **local** `p: &WorldParams` (`absorb`'s own parameter,
 /// `recompute_civilisation`'s own `self.recompute_params()`) rather than
 /// `self.params`, which is not yet the generation this civ layer is being
@@ -1498,7 +1499,7 @@ pub fn coarse_ocean_wind_fields(
 ///   placement included: seeds are found, places are dropped, named,
 ///   populated, optionally seeded with villages and put through the recovery
 ///   phase. Bit-identical to what this function has always done.
-/// - **`Some(kept)`** — [`WorldGen::recompute_civilisation`]'s
+/// - **`Some(kept)`** — `WorldGen::recompute_civilisation`'s
 ///   path. The settlement list is an **input**, not something to re-derive:
 ///   it is taken verbatim (positions, names, tiers, populations, factions,
 ///   `tid`s, and any place the user dropped or edited by hand), and
@@ -1509,7 +1510,7 @@ pub fn coarse_ocean_wind_fields(
 ///   Placement is deliberately not re-derived on that path. Re-rolling it
 ///   would move every settlement, re-run naming from a fresh RNG (so every
 ///   name changes), and drop every hand-placed and hand-edited one — the
-///   silent-loss failure `civ_roster_bridge`'s `tid`-keyed side table exists
+///   silent-loss failure `faction_roster`'s `tid`-keyed side table exists
 ///   to prevent. "Re-place the world from scratch" already has a control:
 ///   `generate()`.
 ///
@@ -1643,7 +1644,7 @@ pub fn controlling_faction(
 /// `WorldState::stream_order` traced along `channels` (`min_order` 1, as
 /// `urban_bridge` and the map's river layer trace it), as `(polylines,
 /// order)`. `None` when the world carries no such network (a loaded save,
-/// which keeps neither field). Shared by [`compute_civilisation`] and the
+/// which keeps neither field). Shared by [`compute_civilisation_with`] and the
 /// export's suitability layer so both read one network. Must never return a
 /// rebuilt network: callers fall back to that themselves, by name.
 pub fn map_river_network(ws: &cartalith_engine::WorldState, gw: usize, gh: usize) -> Option<(Vec<Vec<(f64, f64)>>, &[i16])> {
@@ -1654,7 +1655,7 @@ pub fn map_river_network(ws: &cartalith_engine::WorldState, gw: usize, gh: usize
 }
 
 /// **Ruling IO item 4**: the map's river network as the planner's
-/// [`cartalith_civ::JpRiverNet`] -- `WorldState::stream_order` along `channels`'
+/// [`crate::JpRiverNet`] -- `WorldState::stream_order` along `channels`'
 /// receivers, the pair [`map_river_network`] traces the drawn rivers from -- for
 /// `JpWorld::drawn_net` and the River Transport router. `None` for a world that keeps
 /// no traced network (a loaded save); callers then keep the rebuilt network. Must
@@ -2954,7 +2955,7 @@ pub(crate) fn junction_hamlet(v: crate::VillageSettlement) -> crate::NamedSettle
 /// is discarded after deriving resource potentials rather than reaching this
 /// pass"). It is retained now; `volcanism`/`resistance` need no such
 /// retention since they are plain `WorldState` fields the caller already
-/// holds — see [`WorldGen::landmark_run_inner`] for where those two are set.
+/// holds — see `WorldGen::landmark_run_inner` for where those two are set.
 ///
 /// Not cheap: an extra lithology + biome + resource-potential + slope +
 /// corridor pass. `landmark_run()` is already a synchronous, user-
@@ -2998,7 +2999,7 @@ pub fn landmark_geology_inputs(
 }
 
 /// `RESOURCE_KEYS`' own declaration order (`cartalith-civ/src/lib.rs`),
-/// zipped against [`cartalith_civ::ResourcePotentials`]' own field order --
+/// zipped against [`crate::ResourcePotentials`]' own field order --
 /// the shape `LandmarkInputs::resources` wants, built once per
 /// `landmark_run()` call rather than duplicated at every call site.
 pub fn landmark_resource_pairs(rp: &crate::ResourcePotentials) -> Vec<(&str, &[f32])> {
@@ -3026,7 +3027,7 @@ pub fn landmark_resource_pairs(rp: &crate::ResourcePotentials) -> Vec<(&str, &[f
 /// promise (the word "about" is doing real work there and here). Land area
 /// (`field > sea_level` cells times this world's own square cell area,
 /// `map_width_km / gw` a side) divided by a circle-packing area per
-/// landmark at [`cartalith_civ::landmark::LandmarkSettings::radius_km`]'s
+/// landmark at [`crate::landmark::LandmarkSettings::radius_km`]'s
 /// own crowding-adjusted mean class radius. Zero before a generated world
 /// of the right size exists.
 pub fn landmark_room_estimate(

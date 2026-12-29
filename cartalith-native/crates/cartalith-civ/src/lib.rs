@@ -3296,7 +3296,7 @@ pub fn civ_place_resource_context(
 // this crate, a hundred lines of Rust away, golden-verified -- and
 // `p.specialisation` is a real per-settlement field in `cartalith-godot`'s
 // `faction_roster::PlaceExtrasTable`, written by the ED-03 place editor and
-// persisted across a save. `civ_military_bridge::defences` composes both into
+// persisted across a save. `pipeline::mil_world::MilWorld` composes both into
 // its `FactionPlace` rows today, which is exactly what the reference's own
 // aggregate pass does (`if(_umInferWalls(p)) b.fortifiedCount++`).
 //
@@ -3424,8 +3424,8 @@ pub const CIV_TERRAIN_MIX_KEYS: [&str; 5] = ["river", "coast", "arid", "forest",
 /// A settlement as `_civFactionAggregates`'s `state.places` loop reads it.
 ///
 /// `trade_volume`/`economic_importance` have no producer in this port;
-/// `specialisation` and `fortified` **do** -- `cartalith-godot`'s
-/// `civ_military_bridge::defences` fills both off
+/// `specialisation` and `fortified` **do** --
+/// [`pipeline::mil_world::MilWorld::defences_of`] fills both off
 /// `faction_roster::PlaceExtrasTable` plus
 /// [`crate::military::um_infer_walls`]. See this section's own header comment.
 /// The zero/`None`/`false` defaults reproduce the reference's behaviour for a
@@ -6293,8 +6293,8 @@ pub fn assign_landmass_factions(
 /// `#[func]` boundary, unrelated) and could not safely be touched.
 ///
 /// **That constraint is gone, and this doc claimed otherwise until
-/// 2026-09-01.** The bridge switched: `cartalith-godot/src/lib.rs`'s
-/// auto-populate path calls *this* function, and so do both golden-parity
+/// 2026-09-01.** The bridge switched: the
+/// auto-populate path (now [`pipeline::compute_civilisation_with`]) calls *this* function, and so do both golden-parity
 /// settlement tests. (The two `_peakaudit_*` examples that also called it
 /// were deleted 2026-09-03, the memory audit having closed.) **This is the
 /// production entry point; nothing calls [`place_settlements`] any more.**
@@ -7952,8 +7952,8 @@ pub fn civ_crossing_charge_map(
 /// numbers.
 ///
 /// `pub` (not crate-private like the rest of this function's neighbourhood)
-/// because `cartalith-godot`'s village-seeding path
-/// (`crates/cartalith-godot/src/lib.rs`, `civ_seed_villages` call site)
+/// because the village-seeding path (`civ_seed_villages`' call site, in
+/// `cartalith-godot` until [`pipeline::compute_civilisation_with`] came here)
 /// must replicate this same `(rw, sc)` pair -- `civ_seed_villages` needs
 /// the identical downsampled grid `civ_hierarchical_network_topology` used
 /// internally, and that function is itself crate-private. One constant,
@@ -10304,7 +10304,7 @@ pub struct Way {
 /// `field`/`gw`/`gh` -- deterministic, safe to recompute rather than
 /// threading `rw`/`sc` through `HierarchicalNetworkResult` for this alone).
 ///
-/// `compute_civilisation` in `cartalith-godot` calls it, or its merged form, three times, for three purposes, and the
+/// [`pipeline::compute_civilisation_with`] calls it, or its merged form, three times, for three purposes, and the
 /// calls are never to be made one (Ruling LC item 15; REFACTOR_PLAN.md D-9): on the base network, so that the junction
 /// hamlets have roads to stand on; on the grown list of settlements, for the network of the world; and on what a
 /// recovery leaves. The first two only look like a repeat: the list of settlements has grown between them.

@@ -19,7 +19,7 @@ use crate::way_class::WayClass;
 use crate::{FactionAggregates, FactionAggregatesInput, FactionPlace, NamedSettlement, Way};
 
 /// How much of a way's own kilometres count toward
-/// [`cartalith_civ::manpower::ManpowerInput::road_density`], by
+/// [`crate::manpower::ManpowerInput::road_density`], by
 /// [`WayClass`]. A track carries a messenger; a highway carries a baggage
 /// train, which is the thing an army actually needs.
 ///
@@ -83,7 +83,7 @@ pub struct Defence {
 }
 
 /// What the military chain (defences -> aggregates -> manpower rows) reads
-/// from a [`WorldGen`], borrowed, so the same code runs without a live
+/// from a `WorldGen`, borrowed, so the same code runs without a live
 /// `WorldGen` (a `GodotClass`, not constructible in a unit test).
 ///
 /// Introduced 2026-10-25 for G1-0 (`GOVERNMENTS_SCOPE.md` §8), whose harness
@@ -210,7 +210,7 @@ impl MilWorld<'_> {
     }
 
     /// Runs `faction_aggregates` over `view` (live or a recorded year) for this world, with
-    /// optional `resources`. The "no world" case is the caller's: [`WorldGen::mil_world`]
+    /// optional `resources`. The "no world" case is the caller's: `WorldGen::mil_world`
     /// returns `None` there, which callers report as unavailable rather than as zero armies.
     pub(crate) fn aggregate_call(
         &self,
@@ -437,7 +437,7 @@ pub fn resolve_institutions<'a>(
     (pick(&r.ag_tech, live.0), pick(&r.government, live.1))
 }
 
-/// [`WorldGen::garrisons_of`]'s body: every settlement's garrison in `view`.
+/// `WorldGen::garrisons_of`'s body: every settlement's garrison in `view`.
 /// `grid` is `(gw, gh, wrap_x)`; `params` supplies the exposure scale and the
 /// two loose-settlement inputs below.
 ///
@@ -446,7 +446,7 @@ pub fn resolve_institutions<'a>(
 /// (`civ_garrisons`, unchanged).
 ///
 /// A **loose** settlement (faction `0`) keeps its own defence force,
-/// [`cartalith_civ::garrison::loose_garrison`]:
+/// [`crate::garrison::loose_garrison`]:
 ///
 /// - always in a world with no faction at all (Ruling GI, owner 2026-11-21):
 ///   there is no faction army to split;
@@ -531,7 +531,7 @@ fn garrison_is_capital(faction: i32, seat: bool) -> bool {
     faction > 0 && seat
 }
 
-/// One faction's [`cartalith_civ::manpower::Manpower`], plus the two land
+/// One faction's [`crate::manpower::Manpower`], plus the two land
 /// figures its `ecological_factor` was read from, so the shell can show the
 /// working behind the normalisation rather than only its result.
 pub struct ManpowerRow {
@@ -557,7 +557,7 @@ fn kind_key(k: crate::SettlementKind) -> &'static str {
     }
 }
 
-/// [`WorldGen::set_garrison_exposure_scale`]'s range. `0` turns the border
+/// `WorldGen::set_garrison_exposure_scale`'s range. `0` turns the border
 /// term off entirely. The upper end is this port's own judgement, not a
 /// reference figure (the reference has no such control at all,
 /// `MILITARY_MANPOWER_SCOPE.md` §5.6's own "the owner may want to rule on
@@ -567,7 +567,7 @@ fn kind_key(k: crate::SettlementKind) -> &'static str {
 /// deciding the split by itself -- a wide enough range to explore that
 /// without a slider whose far end is meaningless.
 ///
-/// `pub(crate)`, not private: `project_bridge.rs`'s
+/// `pub`, not private: `cartalith-godot`'s `project_bridge.rs`'s
 /// `resolve_garrison_exposure_scale` clamps a legacy `factions.json` value
 /// read from a project saved between 382945a and the `CivParams` fold-in to
 /// this same range, so a hand-edited or otherwise out-of-range old value

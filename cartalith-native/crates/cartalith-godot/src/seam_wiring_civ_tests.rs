@@ -1,6 +1,6 @@
-//! **The seam wraps `seam_wiring_tests.rs` could not hold** (R1.5, Ruling LC item 32): the slope of the village
-//! tracks, the Fjord layer, and the ocean distance in placement. Each could be switched off alone and every test stayed
-//! green (`docs/evidence/refactor-r1.5-seammaths-verify-2026-12-22/README.md`, section 10).
+//! **The seam wraps `seam_wiring_tests.rs` could not hold** (R1.5, Ruling LC item 32): here the Fjord layer. The slope
+//! of the village tracks and the ocean distance in placement are `cartalith_civ`'s `pipeline/pass_tests.rs`. Each could be switched off
+//! alone and every test stayed green (`docs/evidence/refactor-r1.5-seammaths-verify-2026-12-22/README.md`, section 10).
 //!
 //! **How:** the ground is drawn by hand over a small planet, so that only a pass that looks across the date line can
 //! see what decides the answer.

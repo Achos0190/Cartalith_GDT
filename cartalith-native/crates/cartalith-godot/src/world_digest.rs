@@ -4,8 +4,8 @@
 //! step that moves, splits or re-orders code can be checked to move no field on any route.
 //!
 //! **Why here, in `src/`, and not `tests/world_digest.rs` as the plan's command names it.** `cartalith-godot` is a
-//! `cdylib` only, so an integration test cannot link it, and `CivData`, `KeptCiv`, `compute_civilisation`, `civ_merge`
-//! and `civ_from_project` are private to this crate. The harness is therefore a `#[cfg(test)]` module of the library,
+//! `cdylib` only, so an integration test cannot link it, and `compute_civilisation` and
+//! `civ_from_project` are private to this crate. The harness is therefore a `#[cfg(test)]` module of the library,
 //! exactly as `device_stage_bench` (GT-bench) is, and the gate's command is
 //! `cargo test --release -p cartalith-godot --lib world_digest::world_digest -- --exact --ignored --nocapture
 //! --test-threads 1` (without `--exact` the filter also runs `world_digest_flip_isolation`, the harness's own check).

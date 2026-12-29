@@ -403,7 +403,7 @@ fn the_civ_group_is_a_real_contiguous_group_of_twenty_five() {
 /// tell the shell they are worth pressing.
 ///
 /// **Except `civ.garrison_exposure_scale` and `civ.loose_garrisons`** (Ruling GK), which `compute_civilisation`
-/// does not read at all -- `civ_military_bridge.rs`'s garrison computation
+/// does not read at all -- `cartalith_civ::pipeline::mil_world`'s garrison computation
 /// reads it fresh every time, never through a cached stage -- so it is
 /// excluded here and covered instead by `generation_time_only_parameters_
 /// mark_nothing`.
@@ -1573,7 +1573,7 @@ fn generation_time_only_parameters_mark_nothing() {
         // from the dial table.
         "sea_level", "world",
         // The one `civ.*` row `compute_civilisation` does not read at all --
-        // `civ_military_bridge.rs`'s garrison computation reads it fresh
+        // `cartalith_civ::pipeline::mil_world`'s garrison computation reads it fresh
         // every time, never through a cached stage.
         "civ.garrison_exposure_scale",
         // Ruling GK's switch, read at the same garrison read.
@@ -1829,7 +1829,7 @@ fn an_old_save_regenerates_with_the_fixes() {
             "gen.collapse_below_sea" => &sunken_caldera,
             "volc.lava_course" => &lava_coast,
             // They move towns and no land: `rock_column_tests::a_new_civilisation_is_placed_on_the_rock_that_lies_open` holds the one,
-            // `crater_keep_out_tests` the other.
+            // `cartalith_civ`'s `crater_keep_out_tests` the other.
             "civ.rock_column" | "civ.crater_keep_out" => continue,
             _ => &settled,
         };

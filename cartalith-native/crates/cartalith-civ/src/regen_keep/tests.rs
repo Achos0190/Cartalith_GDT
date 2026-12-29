@@ -1,6 +1,6 @@
 //! Tests of [`super`]'s rules on small hand-built worlds: no generate. The whole path through `WorldGen`, item by item on a
 //! generated world, is `cartalith-godot`'s `tests/regen_keep_gate.rs` over `_regenkeep_probe.gd`'s archives; the tests that also
-//! need `civ_merge`, `civ_clear_places_state` or the log of the ground's edits are its `src/regen_keep_tests.rs`.
+//! need `civ_clear_places_state` or the log of the ground's edits are its `src/regen_keep_tests.rs`.
 
 use super::fixtures::*;
 use super::*;

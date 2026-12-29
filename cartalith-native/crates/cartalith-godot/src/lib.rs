@@ -995,8 +995,8 @@ fn civ_clear_places_state(civ: &mut CivData, tools: Option<&mut civ_tools_bridge
 /// test is what let it through, so the generic assertion is written three
 /// times rather than once.
 ///
-/// Runs with no Godot runtime, for the reason `civ_timeline_tests` above
-/// states: `CivData` carries no `godot` type, and neither does `StageGraph`.
+/// Runs with no Godot runtime:
+/// `CivData` carries no `godot` type, and neither does `StageGraph`.
 /// The `#[func]` itself cannot be driven from here (every `VarDictionary`
 /// call panics without a live engine — see `landmark_dict_tests`), so the
 /// tail was split at the last point that needs one: [`civ_merge`] and
@@ -1427,8 +1427,6 @@ mod civ_merge_tests {
     }
 }
 
-/// Tests for [`province_cell_counts`], the Territory tab's per-province cell
-/// count, over plain integer grids.
 /// Protects: the staleness half of Ruling EV's restore / revert pair (`OUTSTANDING_WORK.md`'s river-combs row): a
 /// failed new-world run's revert must leave the stage graph as it was before the restore marked hydrology and
 /// climate changed, instead of leaving the open world's indicator saying "stale" over a table that is its own again.
@@ -2375,7 +2373,7 @@ fn faction_economy_aggregates(ws: &cartalith_engine::WorldState, civ: &CivData, 
 /// [`compute_civilisation_with`], its steps named in the log through [`gen_watch::mark`]: what generation, every re-run and the tests call.
 ///
 /// Why a wrapper: on a device a line's logcat tag is the module its `log!` stands in, and the owner greps for this crate's
-/// (`REFACTOR_PLAN.md` D-7), so the body may leave this crate (step T2-d) and the log call may not. Must only hand its arguments on.
+/// (`REFACTOR_PLAN.md` D-7), so the body stands in `cartalith_civ::pipeline` (step T2-d) and the log call here. Must only hand its arguments on.
 #[allow(clippy::too_many_arguments)] // the pass's own
 fn compute_civilisation(
     ws: &cartalith_engine::WorldState,
@@ -2424,7 +2422,7 @@ const WAY_RENDER_STEP_CELLS: f64 = 0.25;
 /// anyway).
 ///
 /// This is the pure core, so the index arithmetic is testable without a
-/// Godot runtime (the same reason `civ_timeline_tests` keeps `CivData` free
+/// Godot runtime (the same reason `CivData` is kept free
 /// of `godot` types); [`way_render_geometry`] is the thin `Packed*` wrapper
 /// over it.
 fn way_render_polyline(pts: &[(f64, f64)], brks: &[usize]) -> (Vec<(f64, f64)>, Vec<usize>) {
@@ -4522,8 +4520,7 @@ fn sample_biome_word(class: u8, temperature_c: f64, precipitation: f64) -> &'sta
 }
 
 /// Ruling BO's forced-lake post-pass, `cartalith_civ::water`'s, through
-/// `render`; re-exported here for the drawn map, the sculpt preview, the PNG export and
-/// `compute_civilisation`.
+/// `render`; re-exported here for the drawn map, the sculpt preview, and the PNG export.
 pub(crate) use render::apply_forced_lakes;
 
 /// Plain (non-`#[func]`) helpers shared by `generate()` and
@@ -23686,7 +23683,7 @@ impl WorldGen {
     /// (Unclaimed is never removed) or before any `generate()` call. Ruling
     /// GI (owner, 2026-11-21) removed the reference's floor of one faction:
     /// a world may have none, and then every settlement keeps its own
-    /// garrison (`civ_military_bridge::garrisons_for`).
+    /// garrison (`cartalith_civ::pipeline::mil_world::garrisons_for`).
     /// The caller owns the confirmation prompt, the same split
     /// `civ_run_collapse_simulation`'s `needs_confirm` uses — the
     /// reference's own button asks first, and so should the shell.

@@ -1,5 +1,5 @@
-//! Tests of [`super`]'s rules, and of the two passes of this crate that `cartalith_civ::regen_keep`'s rules are called from
-//! (`civ_merge`, `civ_clear_places_state`), on small hand-built worlds: no Godot runtime and no generate. The rules' own tests are
+//! Tests of [`super`]'s rules, and of `civ_clear_places_state`, the pass of this crate that `cartalith_civ::regen_keep`'s rules are
+//! called from, on small hand-built worlds: no Godot runtime and no generate. The rules' own tests are
 //! in that crate. The whole path through `WorldGen`, item by item on a generated world, is `tests/regen_keep_gate.rs` over
 //! `_regenkeep_probe.gd`'s archives.
 

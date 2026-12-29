@@ -108,7 +108,7 @@ impl TerritoryCost {
     /// The cost `compute_civilisation`'s territory ran over, rebuilt the way
     /// that pass builds it: the road cost at strength 0, else the friction
     /// over the same biome, corridor and river rasters (each built by the call
-    /// the pass makes, in `lib.rs::compute_civilisation`).
+    /// the pass makes, in `cartalith_civ::pipeline::compute_civilisation_with`).
     pub(crate) fn build(i: &CostInputs) -> Self {
         let (ws, gw, gh, sea) = (i.ws, i.gw, i.gh, i.ws.sea_level);
         let cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, sea, i.world);
