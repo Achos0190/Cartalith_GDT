@@ -80,4 +80,16 @@ record. The last six are not this step's five; they are here for RR-5, which rem
 
 ## Gates
 
-@@GATES@@
+On the tree with `claude/codebase-refactor` (`c2d2b4446`, RR-4) merged in:
+
+| Run | Result |
+|---|---|
+| `rr_gates.py` `coast`, in full, both commands | OK, 107 lines, all equal to the record |
+| `rr_gates.py` `names`, `lint` | OK |
+| `rr_gates.py` `layer` | red first: `river_stroke_core.rs` 3442 to 3446 lines of its ceiling. The check was rewritten to add no line (ceiling untouched), its two mutants run again (both red), then OK |
+| `cargo test -p cartalith-civ` | 1 277 passed, 5 ignored; its other binaries 240 passed, 28 ignored |
+| `cargo test -p cartalith-godot --lib` | 1 639 passed, 75 ignored |
+| `cargo test -p cartalith-godot --test coast_detail` | 1 passed, 1 ignored |
+
+Not run: the whole suite; the other RR gates; T3-0's `live.sh` as a whole (only its `t30_live_probe.gd` half ran after the
+edit); no windowed probe; no device.
