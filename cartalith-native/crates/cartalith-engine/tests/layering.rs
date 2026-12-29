@@ -935,7 +935,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("asset_store_tests.rs", 327),
     // 664 + 243: R1.5 AK-1, the land digest (`field_digest`) and its tests: the atlas key follows the heights.
     // 907 - 28: R2 T3-0, `human_bytes` to `export_raster_core.rs`, with its test.
-    ("bake_bridge.rs", 879),
+    // 879 - 1: RR-5 (2026-12-29), the switches and what read them.
+    ("bake_bridge.rs", 878),
     // 1900 + 1: FX-10d, the import of the maths helpers.
     ("bank_site.rs", 1901),
     // +7: R1.5 SW-1, a test asks for a seat on its own land and takes another seed, with the reasons.
@@ -992,7 +993,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +3: R1.5 C-7's switch-on, the note of its new pins (a test-only file).
     // +3: R1.5, the volcano and sea switch-on (2026-12-27): the note of its new pins.
     // +2: R1.5, the crater mend (2026-12-28): the same.
-    ("fh_r2_baseline.rs", 1407),
+    // 1407 - 93: RR-5 (2026-12-29), the switches and what read them.
+    ("fh_r2_baseline.rs", 1314),
     // +8: R1.5 LC-32 and OG-11 switched on, the notes of the planet rows.
     // + 2: FX-10d, the note on its re-recorded hashes.
     // +8: R1.5 SW-2, the notes of the re-record.
@@ -1113,8 +1115,10 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +1: R1.5 C-4's switch-on.
     // +1: R1.5 C-7's.
     // +4: R1.5, the volcano and sea switch-on (2026-12-27): the four switches.
-    ("param_catalogue.rs", 448),
-    ("peak_refit_harness.rs", 1089),
+    // 448 - 37: RR-5 (2026-12-29), the switches and what read them.
+    ("param_catalogue.rs", 411),
+    // 1089 - 864: RR-5 (2026-12-29), the switches and what read them.
+    ("peak_refit_harness.rs", 225),
     ("poi_bridge.rs", 436),
     // R1.5 shell-small (Ruling LC item 43): the empty namespace struct of a new bridge file; the total stays under its ceiling.
     ("popout_close.rs", 7),
@@ -1136,7 +1140,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 10613 + 31: R1.5, the softer relief (Ruling LC item 65), test-only: a saved project and a saved look under it.
     // 10692 + 28: one test, what a saved look and a saved project do with the form in steep snow (Ruling LC item 65).
     // +1: R1.5, the volcano and sea switch-on (2026-12-27): a test's note.
-    ("project_bridge.rs", 10765),
+    // 10765 - 2: RR-5 (2026-12-29), the switches and what read them.
+    ("project_bridge.rs", 10763),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
@@ -1171,7 +1176,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 167 + 1: P-2 (2026-12-28), test-only: the row for the gates' copy of the screen's grid raster (`gate_world.rs`).
     // 168 + 3: R2 T3-a, test-only: the guard reads the renderer's crate too, which left this one.
     // 171 + 2: R2 T2-c, the count of the rock's readers follows `CivData` into cartalith-civ.
-    ("rock_column_tests.rs", 173),
+    // 173 - 3: RR-5 (2026-12-29), the switches and what read them.
+    ("rock_column_tests.rs", 170),
     // R1.5, the tick boxes of the newer rules before Generate (owner, 2026-12-24). Here because it holds a `#[godot_api]` block; T1 left it.
     // 324 + 3: the rules in doubt, for the card (its check, 2026-12-24).
     // 327 + 41: RR-5 (2026-12-29), the age witness of a project whose old rock rules are gone (`ROCK_WITNESS`), and its test.
@@ -1193,7 +1199,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 516 + 4: R1.5 FX-08a (as `regen_keep.rs`).
     ("story_bridge.rs", 520),
     // +8: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): its key.
-    ("substrate.rs", 424),
+    // 424 - 1: RR-5 (2026-12-29), the switches and what read them.
+    ("substrate.rs", 423),
     ("timeline_bridge.rs", 1174),
     // 571 + 7: R1.5 FX-08a, the frozen-town warning.
     ("town_layout_bridge.rs", 578),
