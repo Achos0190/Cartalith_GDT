@@ -1,0 +1,12 @@
+RED   the WorldGen impl hands the fans the session look | export_raster.rs | export_raster::own_look_tests::the_export_methods_never_reread_the_sessions_look
+RED   export_render_with shades under the session look | export_raster.rs | export_raster::own_look_tests::the_export_methods_never_reread_the_sessions_look
+RED   export_snapshot_inputs shades under the session look | export_raster.rs | export_raster::own_look_tests::the_export_methods_never_reread_the_sessions_look
+RED   export_render_with leaves the volcano colours out | export_raster.rs | volcano_wire_tests::the_screen_and_the_direct_export_attach_it
+RED   the data maps choose their rock by something else | export_raster.rs | rock_column_tests::the_app_hands_on_the_rock_of_its_open_civilisation
+RED   a moved body asks for the drawn rock | export_raster_core.rs | rock_column_tests::nothing_else_chooses_a_civilisations_rock
+RED   a moved body of the stroke calls the standard library's exp | river_stroke_core.rs | world_shaping_code_calls_no_platform_maths
+RED   a moved body of the export calls the standard library's exp | export_raster_core.rs | world_shaping_code_calls_no_platform_maths
+RED   a band places its rivers one pixel off (moved test, moved body) | export_raster_core.rs | export_raster_core::band_identity_tests::a_painted_and_a_stroked_river_band_identically
+RED   the stroke's floor is two pixels (moved test, moved body) | river_stroke_core.rs | river_stroke_core::tests::a_raster_carries_the_end_by_its_own_cap, river_stroke_core::tests::a_sub_pixel_stroke_is_drawn_one_pixel_wide, river_stroke_core::tests::the_width_seam_is_rv2s_rule
+control ['test result: ok. 51 passed; 0 failed;'] []
+control ['test result: ok. 4 passed; 0 failed;'] []

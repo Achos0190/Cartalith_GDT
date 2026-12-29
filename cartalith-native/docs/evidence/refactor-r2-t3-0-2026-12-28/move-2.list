@@ -45,3 +45,4 @@ wider cartalith-godot/src/export_raster_core.rs::estimate_file_bytes: Private to
 wider cartalith-godot/src/export_raster_core.rs::estimate_jpeg_file_bytes: Private to Crate  # read by the `#[func]`s from their file
 wider cartalith-godot/src/export_raster_core.rs::jpeg_estimate_is_extrapolated: Private to Crate  # read by the `#[func]`s from their file
 wider cartalith-godot/src/export_raster_core.rs::write_file: Private to Crate  # read by the `#[func]`s from their file
+file cartalith-native/docs/evidence/refactor-r2-t3-0-2026-12-28/move-2.list

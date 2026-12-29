@@ -14,3 +14,4 @@ mod - cartalith-godot::river_stroke::tests Private  # moved
 static cartalith-godot/src/river_stroke_core.rs::FIT_PPC_BITS  # the law's fit; one copy in the one library, set by the `#[func]` through `set_scale`
 static cartalith-godot/src/river_stroke_core.rs::START_BITS  # as the line above
 static cartalith-godot/src/river_stroke_core.rs::thread_local!  # `ScaleGuard`'s override, with the guard
+file cartalith-native/docs/evidence/refactor-r2-t3-0-2026-12-28/move-1.list

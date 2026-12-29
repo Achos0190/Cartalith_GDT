@@ -1,0 +1,42 @@
+T3-0, GT-frame: 19 cells of 40, one window lock each, the debug library of a966d6710 against C:/cw/rr_ref/gui2 (record.sh, frame_gate.py --rust-step).
+viewerframe desktop           5      0    0          0        0       11          0  PASS
+exit 0
+declutter desktop             2      2    1        338        0       70          0  PASS
+exit 0
+declutter tablet              2      2    1        608        0       70          0  PASS
+exit 0
+declutter phone               2      2    1       1492        0       70          0  PASS
+exit 0
+exportdialog desktop          0      5    0          0        0       60          0  PASS
+exit 0
+exportdialog tablet           0      5    0          0        0       60          0  PASS
+exit 0
+exportdialog phone            0      5    0          0        0       60          0  PASS
+exit 0
+townpins desktop              0      4    4       1056        0      106          0  PASS
+exit 0
+townpins phone                0      0    8          0        0      106          0  PASS
+exit 0
+plateframe desktop            0     13    2          0        0       65          0  PASS
+exit 0
+plateframe phone              0     13    2          0        0       64          0  PASS
+exit 0
+view3d_quadtree desktop       0     57   21          0   232933       75          0  PASS
+      i INFO cell, pixels never fail: a frame taken in motion (MOVING_FRAMES)
+      i info: c_path_00.png: 94336 px outside the mask, bbox x0..229 y120..732 (frame 950x733)
+      i info: c_path_36.png: 138597 px outside the mask, bbox x579..949 y211..732 (frame 950x733)
+exit 0
+viewkeep desktop              0      0    0          0        0       69          0  PASS
+exit 0
+packclip desktop              0     13    4          0        0       34          0  PASS
+exit 0
+lmglyph desktop               0      4    0          0        0       21          0  PASS
+exit 0
+vault desktop                 0      0    0          0        0       57          0  PASS
+exit 0
+ctxphone phone                0     22    0        146        0      131          0  PASS
+exit 0
+func_shape desktop            1      0    0          0        0        1          0  PASS
+exit 0
+savereopen headless           0      0    0          0        0        1          0  PASS
+exit 0

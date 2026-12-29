@@ -1,0 +1,1 @@
+# T3-0: the public surface, 5fa049aca against the step. No library changes; cartalith-godot is a cdylib, so its split is move_check's. Empty on purpose.
