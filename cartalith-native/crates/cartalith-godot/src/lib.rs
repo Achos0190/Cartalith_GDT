@@ -18,6 +18,8 @@ use godot::classes::image::Format;
 use godot::classes::{IRefCounted, INode, Image, ImageTexture, Node, RefCounted};
 use godot::init::{ExtensionLibrary, InitStage, gdextension};
 use godot::prelude::*;
+// The renderer (T3-a). Named here so that `crate::render::...` still leads there from every file of this crate.
+pub(crate) use cartalith_render::{export_options, export_stream, pack, print_gamut, print_sheet, render};
 
 // The adjustment stacks (ET-C1/C2) are `render::adjust`, declared inside
 // `render.rs` so that file's standalone `#[path]` test targets compile them
@@ -129,13 +131,9 @@ mod context_pick_bridge;
 mod ef9_bridge;
 mod rock_detail_bridge;
 mod erode_bridge;
-mod export_options;
 mod export_raster;
 mod export_raster_core;
 mod export_session;
-mod export_stream;
-/// The print sheet PDF (Ruling JV): page layout around the export's JPEG.
-mod print_sheet;
 mod geojson_apply;
 mod geojson_bridge;
 mod icon_bridge;
@@ -157,16 +155,12 @@ mod lod_bridge;
 mod lod_sweep;
 mod lod_worker;
 mod measure_bridge;
-mod pack;
 mod ops_bridge;
 mod paint_bridge;
 mod param_catalogue;
-/// ET-E3's print (CMYK) gamut check behind `color_print_gamut`.
-mod print_gamut;
 mod popout_close;
 mod progress_bridge;
 mod project_bridge;
-mod render;
 mod river_delta;
 mod river_meander;
 mod river_realism;

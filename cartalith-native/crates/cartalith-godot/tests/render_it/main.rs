@@ -15,28 +15,9 @@
 //! Must never: set a process-wide value (environment variable, working directory) in one module; the modules share
 //! this process and run on parallel threads. None does today (checked with grep for `set_var` and `set_current_dir`).
 
-/// `render.rs`, compiled once here and shared by the modules below (they `use crate::render;`).
-#[path = "../../src/render.rs"]
-#[allow(dead_code)]
-mod render;
-
-/// `pack.rs`, compiled once here and shared by the modules below (they `use crate::pack;`).
-#[path = "../../src/pack.rs"]
-#[allow(dead_code)]
-mod pack;
-
-/// `export_stream.rs`, compiled once here and shared by the modules below (they `use crate::export_stream;`).
-#[path = "../../src/export_stream.rs"]
-#[allow(dead_code)]
-mod export_stream;
-
-/// `export_options.rs`, compiled once here and shared by the modules below (they `use crate::export_options;`).
-#[path = "../../src/export_options.rs"]
-#[allow(dead_code)]
-mod export_options;
-
-// The modules below say `use crate::params;`.
+// The modules below say `use crate::params;`, `use crate::render;` and so on.
 use cartalith_engine::params;
+use cartalith_render::{export_options, export_stream, pack, render};
 
 /// `tile_biome_fixture.rs`, compiled once here and shared by the modules below (they `use crate::fx;`).
 #[path = "../fixtures/tile_biome_fixture.rs"]

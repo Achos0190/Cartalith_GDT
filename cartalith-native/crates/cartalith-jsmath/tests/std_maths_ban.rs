@@ -28,7 +28,7 @@ use std::path::{Path, PathBuf};
 /// ([`the_scan_reads_every_crate`]).
 const WORLD_CRATES: &[&str] = &[
     "cartalith-climate", "cartalith-hydrology", "cartalith-civ", "cartalith-assets", "cartalith-urban", "cartalith-terrain", "cartalith-erosion",
-    "cartalith-engine", "cartalith-spatial", "cartalith-gpu", "cartalith-godot",
+    "cartalith-engine", "cartalith-spatial", "cartalith-gpu", "cartalith-godot", "cartalith-render",
 ];
 
 /// The `f64`/`f32` methods whose result the platform's library decides.
@@ -66,7 +66,7 @@ const ALLOWED: &[(&str, &[&str], &str)] = &[
     ("cartalith-llm/src/place_facts.rs", &["bearing", "distance_km", "sample_points", "select_neighbours", "survey", "river_distance_km", "landmarks"], "talk only: distances and directions the assistant reads out about a place"),
     // The app.
     // Function by function, so that a new one that decides something (as `keep_maar_lakes` did, in civ since T2-a) is seen.
-    ("cartalith-godot/src/render.rs", &[
+    ("cartalith-render/src/render.rs", &[
         "build_svf", "build_sun_shadow", "build_hydro_wetness", "build_crest", "build_lights", "multi_sun_from_normal", "sea_shade_from",
         "canopy_scale", "slope_at", "vignette_at", "shade", "vignette_at_f", "litho_microtexture", "geo_exposure", "apply_ice_cover",
         "material_weights", "apply_canopy", "rock_slope_mix", "rock_slope_mix_deg", "toon_flat_shade", "flat_land_light", "land_color",
@@ -75,22 +75,22 @@ const ALLOWED: &[(&str, &[&str], &str)] = &[
         "rock_styled_tile", "render_biome_tile_rgba_water",
     ], "draw only: light, colours and texture of the map picture; heights, waters and towns are decided elsewhere"),
     ("cartalith-godot/src/lod_bridge.rs", &["max_level_for_map", "continuous_level"], "draw only: which level of map tiles is shown"),
-    ("cartalith-godot/src/adjust.rs", &["levels_channel", "eotf", "oetf", "srgb_to_oklab", "hsl_oklch"], "draw only: colour adjustment of the picture"),
-    ("cartalith-godot/src/colour_import.rs", &["srgb_oetf"], "draw only: the colours of an imported picture"),
-    ("cartalith-godot/src/print_gamut.rs", &["linear_rgb", "srgb_eotf", "linear_srgb_to_lab", "ciede2000"], "draw only: which colours a printer can reach"),
-    ("cartalith-godot/src/print_sheet.rs", &["nice_floor", "ratio_text"], "draw only: the scale bar and the scale text of a printed sheet"),
+    ("cartalith-render/src/adjust.rs", &["levels_channel", "eotf", "oetf", "srgb_to_oklab", "hsl_oklch"], "draw only: colour adjustment of the picture"),
+    ("cartalith-render/src/colour_import.rs", &["srgb_oetf"], "draw only: the colours of an imported picture"),
+    ("cartalith-render/src/print_gamut.rs", &["linear_rgb", "srgb_eotf", "linear_srgb_to_lab", "ciede2000"], "draw only: which colours a printer can reach"),
+    ("cartalith-render/src/print_sheet.rs", &["nice_floor", "ratio_text"], "draw only: the scale bar and the scale text of a printed sheet"),
     ("cartalith-godot/src/export_raster_core.rs", &["file_model_scale", "jpeg_quality_factor"], "talk only: the expected size of an export file"),
     ("cartalith-godot/src/info_tile.rs", &["synthesize_info_tile"], "draw only: the slope colours of an information layer"),
     ("cartalith-godot/src/label_bridge.rs", &["handle_circles_scaled"], "draw only: where a selected label's handles are"),
     ("cartalith-godot/src/lod_sweep.rs", &["linearize", "lstar_lut"], "measurement only: the lightness of drawn tiles"),
-    ("cartalith-godot/src/pack.rs", &["slope_at"], "draw only: where a map picture shows marsh icons"),
+    ("cartalith-render/src/pack.rs", &["slope_at"], "draw only: where a map picture shows marsh icons"),
     ("cartalith-godot/src/river_delta.rs", &["downhill", "grow", "delta_fans", "shape_of"], "draw only: the arms of a drawn delta; towns read the river without them (`bank_site::StrokeIndex`)"),
     ("cartalith-godot/src/river_realism.rs", &["tone_order"], "draw only: the colour of a river by its rank"),
     ("cartalith-godot/src/river_straight.rs", &["straight_stats", "comb_stats"], "measurement only: how straight drawn rivers are"),
     ("cartalith-godot/src/river_stroke_core.rs", &["visible_share_at"], "draw only: how many rivers show at a zoom"),
     ("cartalith-godot/src/rock_detail_bridge.rs", &["steepest"], "draw only: which spot a rock picture is taken of"),
     ("cartalith-godot/src/valley_shade.rs", &["recut_run"], "draw only: the ground the light is worked out on; the land keeps its own heights"),
-    ("cartalith-godot/src/volcano_look.rs", &["from_hit", "trap_riser", "flow_px", "style_lava"], "draw only: the colours of volcanoes and lava"),
+    ("cartalith-render/src/volcano_look.rs", &["from_hit", "trap_riser", "flow_px", "style_lava"], "draw only: the colours of volcanoes and lava"),
     ("cartalith-godot/src/sample_bridge.rs", &["slope_at", "aspect_of_gradient", "boundary_dist_cells", "sample_cell", "flow_log_max", "flow_px", "slope_px", "aspect_px", "debug_raster_with"], "talk and draw only: the readout under the pointer and the information layers"),
     ("cartalith-godot/src/measure_bridge.rs", &["section_profile", "sample_along", "vertical_measure", "chain_relief"], "talk only: the measuring tool's slopes and lengths over the ground"),
     ("cartalith-godot/src/infra_tools_bridge.rs", &["compass_bearing"], "talk only: the direction the measuring tool shows"),

@@ -139,8 +139,11 @@ fn nothing_else_chooses_a_civilisations_rock() {
         ("rock_column_tests.rs", [1, 1, 1]), // the chooser only as text, in the test below
         ("sample_bridge.rs", [5, 9, 1]),  // the fallback, for the grid and for one cell; the fjord view; two tests. Its own chooser, six views, two tests
     ];
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-    let mut found: Vec<(String, [usize; 3])> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "rs")).map(|p| {
+    // This crate and the renderer's, which left it (T3-a) and has no such call.
+    let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let dirs = [here.join("src"), here.join("../cartalith-render/src")];
+    assert!(dirs[1].join("render.rs").is_file(), "the renderer is not where this test looks for it");
+    let mut found: Vec<(String, [usize; 3])> = dirs.iter().flat_map(|d| std::fs::read_dir(d).unwrap()).map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "rs")).map(|p| {
         let text = std::fs::read_to_string(&p).unwrap();
         let calls = ["build_", "civ_", "column_"].map(|kind| {
             let name = format!("{kind}lithology(");
