@@ -15,9 +15,9 @@
 //! the owner world's opening view (0.46 pixel a cell), 0.55 at x4, 2.2 at x16
 //! and 8.8 at x64. It is invisible until about x16 by construction, and it
 //! needs no second law: it is part of the one drawn geometry
-//! (`river_stroke::RiverGeometry`) that the screen's field, the deep-zoom
+//! (`river_stroke_core::RiverGeometry`) that the screen's field, the deep-zoom
 //! tiles, the export and picking all read, so they agree at every zoom, and
-//! the visibility law (`river_stroke::river_visibility`) is untouched (no
+//! the visibility law (`river_stroke_core::river_visibility`) is untouched (no
 //! shader is changed).
 //!
 //! **Must never** move a drawn point out of the set of cells its run was

@@ -1,0 +1,17 @@
+# T3-0, the first move: river_stroke.rs's geometry with its tests to river_stroke_core.rs.
+added moddoc cartalith-godot/src/river_stroke.rs::moddoc  # the old module doc went with the geometry; the `#[func]`s got their own
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 2 differences b37a2d56  # the ratchet's rows: the new file, the old one's fall, lib.rs's `mod` line
+edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED 1 difference f4131b82  # the row of `visible_share_at` names the file it stands in now
+file cartalith-native/docs/evidence/refactor-rr-2026-12-28/records/names.list
+glob cartalith-godot::river_stroke crate::river_stroke_core  # the old module passes the names on, so no caller changes in this commit
+glob cartalith-godot::river_stroke_core - godot::prelude  # what the file no longer sees; it compiles, and the one name below is the only one that changed its place
+glob cartalith-godot::river_stroke_core::tests - godot::prelude  # the same, through `use super::*`
+glob cartalith-godot::river_stroke_core::tests super  # the tests' own `use super::*`, moved with them
+meaning Item godot::prelude::* => nothing-of-ours  # `Iterator<Item = ..>`: the associated type's name in a bound, no import
+mod + cartalith-godot::river_stroke_core Private  # the new file
+mod + cartalith-godot::river_stroke_core::tests Private  # its tests
+mod - cartalith-godot::river_stroke::tests Private  # moved
+static cartalith-godot/src/river_stroke_core.rs::FIT_PPC_BITS  # the law's fit; one copy in the one library, set by the `#[func]` through `set_scale`
+static cartalith-godot/src/river_stroke_core.rs::START_BITS  # as the line above
+static cartalith-godot/src/river_stroke_core.rs::thread_local!  # `ScaleGuard`'s override, with the guard
+file cartalith-native/docs/evidence/refactor-r2-t3-0-2026-12-28/move-1.list

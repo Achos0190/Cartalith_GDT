@@ -7,7 +7,7 @@
 //! reads as a pipe. [`delta_fans`] derives, from the drawn network and the
 //! water the map draws, a set of extra runs that the painted path adds to its
 //! distance field (`river_field::build_with`) and its colour field
-//! (`river_stroke::rasterize_colour_field_with`).
+//! (`river_stroke_core::rasterize_colour_field_with`).
 //!
 //! **The shape** (the redesign; `DELTA_GEOMETRY_RESEARCH.md` section 3 has
 //! the reasoning and the sources). The river's own drawn course from the apex
@@ -48,7 +48,7 @@
 //! of its OWN discharge would be ([`RankOfDischarge`]), never ahead of its
 //! apex river: the delta's largest channels appear with the river and its
 //! smaller ones only as the zoom grows, by the one visibility law
-//! (`river_stroke::river_visibility`) the field's B channel already carries --
+//! (`river_stroke_core::river_visibility`) the field's B channel already carries --
 //! no second texture. From [`DELTA_FULL_ZOOM`] (x16 over the opening view) a
 //! fan is whole wherever its river is drawn ([`delta_rank`]; section 12, the
 //! owner's *"the deltas seem to have gone"*).
@@ -79,7 +79,7 @@
 
 use std::collections::HashMap;
 
-use crate::river_stroke::{DrawnRun, RiverGeometry, EDGE_FRINGE_PX, FIELD_VIEW_PX, MIN_STROKE_PX};
+use crate::river_stroke_core::{DrawnRun, RiverGeometry, EDGE_FRINGE_PX, FIELD_VIEW_PX, MIN_STROKE_PX};
 
 /// The least own Strahler order of a river that gets a fan. **Labelled
 /// judgement, from the data.** Part A (`_riverzoom_probe.gd --rim4-mouths` (since deleted)) on
@@ -509,12 +509,12 @@ pub const DELTA_FULL_ZOOM: f32 = 16.0;
 /// (`own`, [`RankOfDischarge`]), never ahead of its apex river's (`apex`,
 /// RZ-2: a channel cannot show where its river does not), and never later than
 /// the share the law reaches at [`DELTA_FULL_ZOOM`] for a map of start share
-/// `start` (`river_stroke::start_share`) -- unless its river itself is later,
+/// `start` (`river_stroke_core::start_share`) -- unless its river itself is later,
 /// when it is the river's. `own` `None` (an unranked network) gives `apex`.
 /// Independent of the window: the share at a zoom over the fit view depends on
 /// the start share only.
 pub fn delta_rank(own: Option<f32>, apex: f32, start: f32) -> f32 {
-    let full = crate::river_stroke::visible_share_at(DELTA_FULL_ZOOM, 1.0, start);
+    let full = crate::river_stroke_core::visible_share_at(DELTA_FULL_ZOOM, 1.0, start);
     own.map_or(apex, |u| u.min(full).max(apex))
 }
 
@@ -902,7 +902,7 @@ impl Grow<'_> {
 ///    discharge, the apex's and `start`.
 ///
 /// `river_width` is the preset's width multiplier (`river_width_factor`), used
-/// only for the water cap; `start` is the map's `river_stroke::start_share`
+/// only for the water cap; `start` is the map's `river_stroke_core::start_share`
 /// (the zoom law's opening share), used only for [`delta_rank`].
 /// Deterministic: a function of `geom`, the grid, `start` and `wet`. The
 /// network itself is only read.
@@ -1155,7 +1155,7 @@ pub struct FanSeen {
 /// narrowing and `rw`, floored at [`MIN_STROKE_PX`]. A measurement only;
 /// nothing draws from it.
 pub fn fan_seen(fans: &RiverGeometry, st: &DeltaStats, ppc: f32, fit: f32, start: f32, rw: f32) -> FanSeen {
-    use crate::river_stroke::{headwater_deemphasis, headwater_weight, river_visibility_at, PICK_MIN_VISIBILITY};
+    use crate::river_stroke_core::{headwater_deemphasis, headwater_weight, river_visibility_at, PICK_MIN_VISIBILITY};
     let mut out = FanSeen { mouths: st.fan_sizes.len(), ..FanSeen::default() };
     let mut widths: Vec<f32> = Vec::new();
     let mut ranks: Vec<f32> = fans.runs.iter().filter_map(|r| r.ranks.first().copied()).filter(|u| u.is_finite()).collect();
@@ -1344,7 +1344,7 @@ pub fn fans_drawn(a: &crate::render::TerrainAppearance, off: bool, gw: usize, gh
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::river_stroke::ShoreReach;
+    use crate::river_stroke_core::ShoreReach;
 
     /// Protects: Ruling BW item 3's guarantee that comb thinning never hides a
     /// delta-fan mouth -- the draw plan's never-thin discharge share
@@ -1360,7 +1360,7 @@ mod tests {
         assert!(MIN_ORDER > cartalith_hydrology::COMB_MAX_ORDER);
     }
 
-    /// The whole-world start share (`river_stroke::start_share(40 075 km)`,
+    /// The whole-world start share (`river_stroke_core::start_share(40 075 km)`,
     /// 0.044) the fixtures rank their fans at.
     const WORLD_START: f32 = 0.044;
 
@@ -1825,7 +1825,7 @@ mod tests {
             assert!((0.1..=0.353_04).contains(&u), "a channel ranks between its river and x16: {u}");
             // Every channel is fully drawn at x16 wherever its river is.
             let fit = 0.46f32;
-            assert_eq!(crate::river_stroke::river_visibility_at(u, 16.0 * fit, fit, WORLD_START), 1.0);
+            assert_eq!(crate::river_stroke_core::river_visibility_at(u, 16.0 * fit, fit, WORLD_START), 1.0);
         }
         let (fan, _) = fans_of(run(4, 5000.0, 62.5, true), &east_coast);
         assert!(fan.runs.iter().all(|r| r.ranks.is_empty()), "an unranked network's fan is unranked (drawn at every zoom)");
@@ -1950,9 +1950,9 @@ mod tests {
         let a = crate::render::TerrainAppearance::default();
         let g = RiverGeometry { runs: vec![run(4, 5000.0, 62.5, true)] };
         let (fans, _) = delta_fans(&g, GW, GH, 1.0, WORLD_START, &narrow_lake);
-        let plain = crate::river_stroke::rasterize_colour_field(&g, &a, GW, GH);
-        let none = crate::river_stroke::rasterize_colour_field_with(&g, None, &a, GW, GH);
-        let with = crate::river_stroke::rasterize_colour_field_with(&g, Some(&fans), &a, GW, GH);
+        let plain = crate::river_stroke_core::rasterize_colour_field(&g, &a, GW, GH);
+        let none = crate::river_stroke_core::rasterize_colour_field_with(&g, None, &a, GW, GH);
+        let with = crate::river_stroke_core::rasterize_colour_field_with(&g, Some(&fans), &a, GW, GH);
         let mut fan_cells = 0usize;
         for y in 0..GH {
             for x in 0..GW {
@@ -1995,7 +1995,7 @@ mod tests {
     }
 
     /// Protects: the order the tiles and the export stroke in
-    /// (`river_stroke::rasterize_with`) -- the fans FIRST, the network over
+    /// (`river_stroke_core::rasterize_with`) -- the fans FIRST, the network over
     /// them, so wherever the network is opaque its pixel is exactly the
     /// network's alone (`rasterize`), whatever colour a fan is; the fan shows
     /// beside the network, and `None` is `rasterize` bit for bit. The fans are
@@ -2013,11 +2013,11 @@ mod tests {
                 *c = [1.0, 0.0, 0.0, 1.0];
             }
         }
-        let map = crate::river_stroke::RasterMap { scale: (4.0, 4.0), offset: (0.0, 0.0) };
+        let map = crate::river_stroke_core::RasterMap { scale: (4.0, 4.0), offset: (0.0, 0.0) };
         let (pw, ph) = (GW * 4, GH * 4);
-        let net = crate::river_stroke::rasterize(&g, &a, pw, ph, map);
-        let none = crate::river_stroke::rasterize_with(&g, None, &a, pw, ph, map);
-        let with = crate::river_stroke::rasterize_with(&g, Some(&fans), &a, pw, ph, map);
+        let net = crate::river_stroke_core::rasterize(&g, &a, pw, ph, map);
+        let none = crate::river_stroke_core::rasterize_with(&g, None, &a, pw, ph, map);
+        let with = crate::river_stroke_core::rasterize_with(&g, Some(&fans), &a, pw, ph, map);
         let (mut opaque, mut fan_only) = (0usize, 0usize);
         for y in 0..ph {
             for x in 0..pw {
@@ -2038,7 +2038,7 @@ mod tests {
     /// Protects: **no pop at the deep-zoom switch** (RIM-7). The painted path
     /// draws the fan from the river field (`river_field::build_with` and the
     /// shader's [`crate::river_field::coverage`]); the deep-zoom tiles and the
-    /// export stroke it (`river_stroke::rasterize_with`). Over the fan's
+    /// export stroke it (`river_stroke_core::rasterize_with`). Over the fan's
     /// ground on land (from just
     /// past its apex to the shore -- the tips lie on water, which both paths
     /// hide under the water's own colour), the two cover the same pixels
@@ -2074,7 +2074,7 @@ mod tests {
         let (x_lo, x_hi) = (37.0f32, 59.5f32);
         for ppc in [0.5f32, 1.0, 1.5, 2.0] {
             let (pw, ph) = ((GW as f32 * ppc) as usize, (GH as f32 * ppc) as usize);
-            let layer = crate::river_stroke::rasterize_with(&g, Some(&fans), &a, pw, ph, crate::river_stroke::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) });
+            let layer = crate::river_stroke_core::rasterize_with(&g, Some(&fans), &a, pw, ph, crate::river_stroke_core::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) });
             let (mut stroke_px, mut field_px, mut diff, mut fan_px) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
             for py in 0..ph {
                 for px in 0..pw {

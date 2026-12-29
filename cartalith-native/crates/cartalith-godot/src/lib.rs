@@ -131,6 +131,7 @@ mod rock_detail_bridge;
 mod erode_bridge;
 mod export_options;
 mod export_raster;
+mod export_raster_core;
 mod export_session;
 mod export_stream;
 /// The print sheet PDF (Ruling JV): page layout around the export's JPEG.
@@ -171,6 +172,7 @@ mod river_meander;
 mod river_realism;
 mod river_field;
 mod river_stroke;
+mod river_stroke_core;
 mod river_straight;
 mod sample_bridge;
 mod sculpt_bridge;
@@ -20870,7 +20872,7 @@ impl WorldGen {
         let mut d = VarDictionary::new();
         d.set("chunks", st.chunks as i64);
         d.set("bytes", st.bytes as i64);
-        d.set("bytes_text", &GString::from(bake_bridge::human_bytes(st.bytes).as_str()));
+        d.set("bytes_text", &GString::from(export_raster_core::human_bytes(st.bytes).as_str()));
         d.set("deepest_level", st.deepest_level as i64);
         d.set("text", &GString::from(st.text.as_str()));
         d.set("finalized", self.bake.finalized);
@@ -20930,7 +20932,7 @@ impl WorldGen {
         d.set("remaining", (tiles as i64 - done as i64).max(0));
         d.set("seconds", secs);
         d.set("bytes", est.total_bytes as i64);
-        d.set("bytes_text", &GString::from(bake_bridge::human_bytes(est.total_bytes).as_str()));
+        d.set("bytes_text", &GString::from(export_raster_core::human_bytes(est.total_bytes).as_str()));
         d.set("tile_w", est.tile_w as i64);
         d.set("tile_h", est.tile_h as i64);
         d

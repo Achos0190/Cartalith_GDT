@@ -28,7 +28,7 @@ const LADDER: [(usize, usize); 5] = [(2048, 1311), (4096, 2622), (8192, 5244), (
 /// `8192 × 5244`: the whole raster at `UNGATED_MAX_WIDTH` on that grid.
 const UNGATED_PX: u64 = 42_958_848;
 
-/// The band plan the export would use at `w`x`h`: the ungated-8K budget (`UNGATED_PX`) at 23 bytes per pixel, which is `export_raster.rs`'s `PEAK_BYTES_PER_PIXEL` (3 + 4 + 16), with no device-memory limit.
+/// The band plan the export would use at `w`x`h`: the ungated-8K budget (`UNGATED_PX`) at 23 bytes per pixel, which is `export_raster_core.rs`'s `PEAK_BYTES_PER_PIXEL` (3 + 4 + 16), with no device-memory limit.
 fn plan(a: &TerrainAppearance, w: usize, h: usize) -> ExportBandPlan {
     ExportBandPlan::for_budget(a, w, h, band_budget_px(UNGATED_PX, None, 23))
 }

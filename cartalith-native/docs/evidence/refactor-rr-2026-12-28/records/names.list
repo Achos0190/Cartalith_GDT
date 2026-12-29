@@ -12,3 +12,26 @@ test minheap_tests::minheap_matches_the_previous_pop_for_pop => heap::minheap_te
 test minheap_tests::minheap_matches_the_swap_form_pop_for_pop => heap::minheap_tests::minheap_matches_the_swap_form_pop_for_pop
 test minheap_tests::minheap_push_refuses_a_nan_priority => heap::minheap_tests::minheap_push_refuses_a_nan_priority
 testprogram cartalith_erosion => cartalith_jsmath 3
+# T3-0 (refactor-r2-t3-0-2026-12-28): the tests go with what they test, to the file cut beside the old one.
+test river_stroke::tests::* => river_stroke_core::tests::*
+# T3-0, the second move: the export's; what reads export_raster.rs's own source, and the atlas test, stayed.
+test export_raster::adjust_census_tests::* => export_raster_core::adjust_census_tests::*
+test export_raster::band_identity_tests::* => export_raster_core::band_identity_tests::*
+test export_raster::ete1_label_tests::* => export_raster_core::ete1_label_tests::*
+test export_raster::rv5_parity_tests::* => export_raster_core::rv5_parity_tests::*
+test export_raster::own_look_tests::an_export_asks_for_fans_and_paint_under_its_own_look => export_raster_core::own_look_tests::an_export_asks_for_fans_and_paint_under_its_own_look
+test export_raster::own_look_tests::an_export_with_no_rivers_or_no_network_asks_for_no_fans_or_paint => export_raster_core::own_look_tests::an_export_with_no_rivers_or_no_network_asks_for_no_fans_or_paint
+test export_raster::own_look_tests::a_snapshot_crop_applies_the_river_post_stage => export_raster_core::own_look_tests::a_snapshot_crop_applies_the_river_post_stage
+test export_raster::own_look_tests::an_export_style_carries_the_look_river_gates_through_its_edits => export_raster_core::own_look_tests::an_export_style_carries_the_look_river_gates_through_its_edits
+test export_raster::own_look_tests::a_snapshot_crop_grades_before_the_river_post_stage => export_raster_core::own_look_tests::a_snapshot_crop_grades_before_the_river_post_stage
+test export_raster::own_look_tests::a_snapshot_crop_samples_the_grade_field_over_its_own_window => export_raster_core::own_look_tests::a_snapshot_crop_samples_the_grade_field_over_its_own_window
+test export_raster::own_look_tests::a_painted_crop_differs_from_a_stroke_crop_only_along_the_river => export_raster_core::own_look_tests::a_painted_crop_differs_from_a_stroke_crop_only_along_the_river
+test export_raster::tests::the_estimates_track_every_measured_file => export_raster_core::tests::the_estimates_track_every_measured_file
+test export_raster::tests::jpeg_quality_holds_on_held_out_files => export_raster_core::tests::jpeg_quality_holds_on_held_out_files
+test export_raster::tests::the_jpeg_model_is_monotone_and_flags_what_it_did_not_measure => export_raster_core::tests::the_jpeg_model_is_monotone_and_flags_what_it_did_not_measure
+test export_raster::tests::the_model_constants_are_pinned => export_raster_core::tests::the_model_constants_are_pinned
+test export_raster::tests::the_grid_barely_moves_the_estimate => export_raster_core::tests::the_grid_barely_moves_the_estimate
+test export_raster::tests::a_degenerate_estimate_is_zero_rather_than_a_plausible_number => export_raster_core::tests::a_degenerate_estimate_is_zero_rather_than_a_plausible_number
+test export_raster::tests::the_peak_budgets_bracket_what_was_measured => export_raster_core::tests::the_peak_budgets_bracket_what_was_measured
+test export_raster::tests::the_ladder_is_the_five_ruled_widths => export_raster_core::tests::the_ladder_is_the_five_ruled_widths
+test bake_bridge::tests::human_bytes_reads_like_a_status_line => export_raster_core::tests::human_bytes_reads_like_a_status_line

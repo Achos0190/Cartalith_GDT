@@ -19,7 +19,7 @@ extends Node
 ## Prints one `RUN` line: width, height, bytes on disk, bands, and the wall
 ## time the export call itself took. Peak memory is the host's to measure.
 ## Protects: nothing by assertion -- it is a measuring harness; the parity
-## assertions are `export_raster.rs`'s `rv5_parity_tests`.
+## assertions are `export_raster_core.rs`'s `rv5_parity_tests`.
 ##
 ## Result: `  seed <n> generated 2048 x 1311 in <s> s`, `  GENERATED -- starting the banded|monolithic export now`,
 ## then one `  RUN BAND|MONO <width> -> <w> x <h>  <bytes> bytes  bands <n>  <s> s wall` line (exit 0). Exit 1

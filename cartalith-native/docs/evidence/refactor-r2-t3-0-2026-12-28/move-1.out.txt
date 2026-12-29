@@ -1,0 +1,26 @@
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 928, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `, ( "lib.rs" , 8830 ) , ( "llm_bridge.rs"` became `, ( "lib.rs" , 8831 ) , ( "llm_bridge.rs"`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 928, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `, ( "river_stroke.rs" , 3411 ) , ( "rock_detail_bridge.rs" , 55 )` became `, ( "river_stroke.rs" , 3 ) , ( "river_stroke_core.rs" , 3442 ) , ( "rock_detail_bridge.rs" , 55 )`
+note  another meaning: `Item` in cartalith-godot/src/river_stroke_core.rs::extend_shore_ends (written Item): godot::prelude::* became nothing-of-ours
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"measurement only: how straight drawn rivers are" ) , ( "cartalith-godot/src/river_stroke.rs" , & [ "visible_share_at"` became `"measurement only: how straight drawn rivers are" ) , ( "cartalith-godot/src/river_stroke_core.rs" , & [ "visible_share_at"`
+note  comment lines new: 3
+note  moved 92: cartalith-native/crates/cartalith-godot/src/river_stroke.rs  -> cartalith-native/crates/cartalith-godot/src/river_stroke_core.rs 
+note  moved 50: cartalith-native/crates/cartalith-godot/src/river_stroke.rs tests -> cartalith-native/crates/cartalith-godot/src/river_stroke_core.rs tests
+note  items: 28296 before, 28297 after; 28294 with equal tokens (142 moved), 2 edited (NOT proven by this tool)
+note  7 files changed, 0 of them .md (not judged)
+listed  added moddoc cartalith-godot/src/river_stroke.rs::moddoc
+listed  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 2 differences b37a2d56
+listed  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED 1 difference f4131b82
+listed  file cartalith-native/docs/evidence/refactor-r2-t3-0-2026-12-28/move-1.list
+listed  file cartalith-native/docs/evidence/refactor-rr-2026-12-28/records/names.list
+listed  glob cartalith-godot::river_stroke crate::river_stroke_core
+listed  glob cartalith-godot::river_stroke_core - godot::prelude
+listed  glob cartalith-godot::river_stroke_core::tests - godot::prelude
+listed  glob cartalith-godot::river_stroke_core::tests super
+listed  meaning Item godot::prelude::* => nothing-of-ours
+listed  mod + cartalith-godot::river_stroke_core Private
+listed  mod + cartalith-godot::river_stroke_core::tests Private
+listed  mod - cartalith-godot::river_stroke::tests Private
+listed  static cartalith-godot/src/river_stroke_core.rs::FIT_PPC_BITS
+listed  static cartalith-godot/src/river_stroke_core.rs::START_BITS
+listed  static cartalith-godot/src/river_stroke_core.rs::thread_local!
+GREEN

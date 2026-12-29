@@ -1,0 +1,48 @@
+# T3-0, the second move: export_raster.rs's Godot-free half with its tests, and bake_bridge.rs's human_bytes, to export_raster_core.rs.
+added moddoc cartalith-godot/src/export_raster.rs::own_look_tests::moddoc  # what the test that stayed guards, and where the others are
+added moddoc cartalith-godot/src/export_raster.rs::tests::moddoc  # the module holds one test now, the atlas; its old doc spoke of the size model and went with it
+added moddoc cartalith-godot/src/export_raster_core.rs::moddoc  # the new file's own
+comment-gone 4dfe8e30  # the count's comment names both files now
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 3 differences 25589193  # the ratchet's rows: the new file, the falls of export_raster.rs and bake_bridge.rs, lib.rs's `mod` line
+edited cartalith-godot/src/export_raster.rs::own_look_tests::the_export_methods_never_reread_the_sessions_look 1 difference cd75b47d  # the region's end marker: `struct ExportRiverInputs` left the file, `fn fail(` is what follows the impl now; proven by mutants (mutants.txt)
+edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED 1 difference eea8daf4  # the row of the size model names the file it stands in now
+file cartalith-native/docs/evidence/refactor-rr-2026-12-28/records/names.list
+glob cartalith-godot::export_raster::own_look_tests - godot::prelude  # the two functions that stayed read no name of the parent module, so it has no `use super::*`
+glob cartalith-godot::export_raster_core - godot::prelude  # what the file no longer sees; it compiles, and the names below are read
+glob cartalith-godot::export_raster_core::own_look_tests - godot::prelude  # what the file no longer sees; it compiles, and the names below are read
+glob cartalith-godot::export_raster_core::own_look_tests super  # the tests' own `use super::*`, moved with them
+glob cartalith-godot::export_raster_core::tests - godot::prelude  # what the file no longer sees; it compiles, and the names below are read
+glob cartalith-godot::export_raster_core::tests super  # the tests' own `use super::*`, moved with them
+meaning ExportStyle::default() cartalith-godot/src/export_options.rs::ExportStyle::default => ExportStyle::default|cartalith-godot/src/export_options.rs::ExportStyle::default  # the same derived `Default`: the test imports the type itself, the module no longer does
+meaning T godot::prelude::* => nothing-of-ours  # the type parameter of `with_export_rivers<T>`
+mod + cartalith-godot::export_raster_core Private  # the new file and its test modules; `export_raster` keeps `tests` and `own_look_tests`
+mod + cartalith-godot::export_raster_core::adjust_census_tests Private  # the new file and its test modules; `export_raster` keeps `tests` and `own_look_tests`
+mod + cartalith-godot::export_raster_core::band_identity_tests Private  # the new file and its test modules; `export_raster` keeps `tests` and `own_look_tests`
+mod + cartalith-godot::export_raster_core::ete1_label_tests Private  # the new file and its test modules; `export_raster` keeps `tests` and `own_look_tests`
+mod + cartalith-godot::export_raster_core::own_look_tests Private  # the new file and its test modules; `export_raster` keeps `tests` and `own_look_tests`
+mod + cartalith-godot::export_raster_core::rv5_parity_tests Private  # the new file and its test modules; `export_raster` keeps `tests` and `own_look_tests`
+mod + cartalith-godot::export_raster_core::tests Private  # the new file and its test modules; `export_raster` keeps `tests` and `own_look_tests`
+mod - cartalith-godot::export_raster::adjust_census_tests Private  # the new file and its test modules; `export_raster` keeps `tests` and `own_look_tests`
+mod - cartalith-godot::export_raster::band_identity_tests Private  # the new file and its test modules; `export_raster` keeps `tests` and `own_look_tests`
+mod - cartalith-godot::export_raster::ete1_label_tests Private  # the new file and its test modules; `export_raster` keeps `tests` and `own_look_tests`
+mod - cartalith-godot::export_raster::rv5_parity_tests Private  # the new file and its test modules; `export_raster` keeps `tests` and `own_look_tests`
+name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies  # civ's, by its full path
+name decode_png -> cartalith-assets/src/raster.rs::decode_png  # assets', by its full path
+name manifest_json -> cartalith-io/src/tiles.rs::manifest_json  # io's, imported by the same line as before
+name painted -> cartalith-godot/src/river_field.rs::painted  # river_field's, by its full path
+name scale -> cartalith-godot/src/river_stroke_core.rs::scale  # the river stroke's, by its path `river_stroke::scale`
+trait cartalith-godot::export_raster::own_look_tests - std::path::Path  # a path type, not a trait: `std::path` came by the parent module's import
+trait cartalith-godot::export_raster::own_look_tests - std::path::PathBuf  # a path type, not a trait: `std::path` came by the parent module's import
+trait cartalith-godot::export_raster_core::own_look_tests - std::path::PathBuf  # a path type, not a trait: `std::path` came by the parent module's import
+trait cartalith-godot::export_raster_core::tests - std::path::PathBuf  # a path type, not a trait: `std::path` came by the parent module's import
+trait cartalith-godot::export_raster_core::tests std::path::Path  # a path type, not a trait: `std::path` came by the parent module's import
+wider cartalith-godot/src/export_raster_core.rs::BAKE_WIDTHS: Private to Crate  # read by the `#[func]`s from their file
+wider cartalith-godot/src/export_raster_core.rs::HEIGHTMAP_PEAK_BYTES_PER_PIXEL: Private to Crate  # read by the `#[func]`s from their file
+wider cartalith-godot/src/export_raster_core.rs::PEAK_BYTES_PER_PIXEL: Private to Crate  # read by the `#[func]`s from their file
+wider cartalith-godot/src/export_raster_core.rs::TILE_SIZE: Private to Crate  # read by the `#[func]`s from their file
+wider cartalith-godot/src/export_raster_core.rs::UNGATED_MAX_WIDTH: Private to Crate  # read by the `#[func]`s from their file
+wider cartalith-godot/src/export_raster_core.rs::estimate_file_bytes: Private to Crate  # read by the `#[func]`s from their file
+wider cartalith-godot/src/export_raster_core.rs::estimate_jpeg_file_bytes: Private to Crate  # read by the `#[func]`s from their file
+wider cartalith-godot/src/export_raster_core.rs::jpeg_estimate_is_extrapolated: Private to Crate  # read by the `#[func]`s from their file
+wider cartalith-godot/src/export_raster_core.rs::write_file: Private to Crate  # read by the `#[func]`s from their file
+file cartalith-native/docs/evidence/refactor-r2-t3-0-2026-12-28/move-2.list

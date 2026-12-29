@@ -1,0 +1,68 @@
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 928, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `, ( "bake_bridge.rs" , 907 ) , ( "bank_site.rs"` became `, ( "bake_bridge.rs" , 879 ) , ( "bank_site.rs"`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 928, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `, ( "export_raster.rs" , 2613 ) , ( "export_session.rs" , 2129 )` became `, ( "export_raster.rs" , 300 ) , ( "export_raster_core.rs" , 2764 ) , ( "export_session.rs" , 2129 )`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 928, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `, ( "lib.rs" , 8831 ) , ( "llm_bridge.rs"` became `, ( "lib.rs" , 8832 ) , ( "llm_bridge.rs"`
+note  another meaning: `T` in cartalith-godot/src/export_raster_core.rs::with_export_rivers (written T): godot::prelude::* became nothing-of-ours
+note  another meaning: `ExportStyle::default()` in cartalith-godot/src/export_raster_core.rs::own_look_tests::an_export_style_carries_the_look_river_gates_through_its_edits (written ExportStyle::default()): cartalith-godot/src/export_options.rs::ExportStyle::default became ExportStyle::default|cartalith-godot/src/export_options.rs::ExportStyle::default
+note  edited cartalith-godot/src/export_raster.rs::own_look_tests::the_export_methods_never_reread_the_sessions_look (line 1886, was cartalith-godot/src/export_raster.rs::own_look_tests::the_export_methods_never_reread_the_sessions_look:3421): `region ( "impl ExportRiverSource for WorldGen {" , "pub(crate) struct ExportRiverInputs" ) ) , ]` became `region ( "impl ExportRiverSource for WorldGen {" , "fn fail(" ) ) , ]`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"draw only: the scale bar and the scale text of a printed sheet" ) , ( "cartalith-godot/src/export_raster.rs" , & [ "file_model_scale"` became `"draw only: the scale bar and the scale text of a printed sheet" ) , ( "cartalith-godot/src/export_raster_core.rs" , & [ "file_model_scale"`
+note  comment line gone (1x) 4dfe8e30: // 8830 + 1: R2 T3-0, the `mod` line of `river_stroke_core.rs`.
+note  comment lines new: 6
+note  moved 1: cartalith-native/crates/cartalith-godot/src/bake_bridge.rs  -> cartalith-native/crates/cartalith-godot/src/export_raster_core.rs 
+note  moved 1: cartalith-native/crates/cartalith-godot/src/bake_bridge.rs tests -> cartalith-native/crates/cartalith-godot/src/export_raster_core.rs tests
+note  moved 27: cartalith-native/crates/cartalith-godot/src/export_raster.rs  -> cartalith-native/crates/cartalith-godot/src/export_raster_core.rs 
+note  moved 33: cartalith-native/crates/cartalith-godot/src/export_raster.rs adjust_census_tests -> cartalith-native/crates/cartalith-godot/src/export_raster_core.rs adjust_census_tests
+note  moved 13: cartalith-native/crates/cartalith-godot/src/export_raster.rs band_identity_tests -> cartalith-native/crates/cartalith-godot/src/export_raster_core.rs band_identity_tests
+note  moved 4: cartalith-native/crates/cartalith-godot/src/export_raster.rs ete1_label_tests -> cartalith-native/crates/cartalith-godot/src/export_raster_core.rs ete1_label_tests
+note  moved 21: cartalith-native/crates/cartalith-godot/src/export_raster.rs own_look_tests -> cartalith-native/crates/cartalith-godot/src/export_raster_core.rs own_look_tests
+note  moved 24: cartalith-native/crates/cartalith-godot/src/export_raster.rs rv5_parity_tests -> cartalith-native/crates/cartalith-godot/src/export_raster_core.rs rv5_parity_tests
+note  moved 13: cartalith-native/crates/cartalith-godot/src/export_raster.rs tests -> cartalith-native/crates/cartalith-godot/src/export_raster_core.rs tests
+note  items: 28297 before, 28300 after; 28294 with equal tokens (137 moved), 3 edited (NOT proven by this tool)
+note  8 files changed, 0 of them .md (not judged)
+listed  added moddoc cartalith-godot/src/export_raster.rs::own_look_tests::moddoc
+listed  added moddoc cartalith-godot/src/export_raster.rs::tests::moddoc
+listed  added moddoc cartalith-godot/src/export_raster_core.rs::moddoc
+listed  comment-gone 4dfe8e30
+listed  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 3 differences 25589193
+listed  edited cartalith-godot/src/export_raster.rs::own_look_tests::the_export_methods_never_reread_the_sessions_look 1 difference cd75b47d
+listed  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED 1 difference eea8daf4
+listed  file cartalith-native/docs/evidence/refactor-r2-t3-0-2026-12-28/move-2.list
+listed  file cartalith-native/docs/evidence/refactor-rr-2026-12-28/records/names.list
+listed  glob cartalith-godot::export_raster::own_look_tests - godot::prelude
+listed  glob cartalith-godot::export_raster_core - godot::prelude
+listed  glob cartalith-godot::export_raster_core::own_look_tests - godot::prelude
+listed  glob cartalith-godot::export_raster_core::own_look_tests super
+listed  glob cartalith-godot::export_raster_core::tests - godot::prelude
+listed  glob cartalith-godot::export_raster_core::tests super
+listed  meaning ExportStyle::default() cartalith-godot/src/export_options.rs::ExportStyle::default => ExportStyle::default|cartalith-godot/src/export_options.rs::ExportStyle::default
+listed  meaning T godot::prelude::* => nothing-of-ours
+listed  mod + cartalith-godot::export_raster_core Private
+listed  mod + cartalith-godot::export_raster_core::adjust_census_tests Private
+listed  mod + cartalith-godot::export_raster_core::band_identity_tests Private
+listed  mod + cartalith-godot::export_raster_core::ete1_label_tests Private
+listed  mod + cartalith-godot::export_raster_core::own_look_tests Private
+listed  mod + cartalith-godot::export_raster_core::rv5_parity_tests Private
+listed  mod + cartalith-godot::export_raster_core::tests Private
+listed  mod - cartalith-godot::export_raster::adjust_census_tests Private
+listed  mod - cartalith-godot::export_raster::band_identity_tests Private
+listed  mod - cartalith-godot::export_raster::ete1_label_tests Private
+listed  mod - cartalith-godot::export_raster::rv5_parity_tests Private
+listed  name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies
+listed  name decode_png -> cartalith-assets/src/raster.rs::decode_png
+listed  name manifest_json -> cartalith-io/src/tiles.rs::manifest_json
+listed  name painted -> cartalith-godot/src/river_field.rs::painted
+listed  name scale -> cartalith-godot/src/river_stroke_core.rs::scale
+listed  trait cartalith-godot::export_raster::own_look_tests - std::path::Path
+listed  trait cartalith-godot::export_raster::own_look_tests - std::path::PathBuf
+listed  trait cartalith-godot::export_raster_core::own_look_tests - std::path::PathBuf
+listed  trait cartalith-godot::export_raster_core::tests - std::path::PathBuf
+listed  trait cartalith-godot::export_raster_core::tests std::path::Path
+listed  wider cartalith-godot/src/export_raster_core.rs::BAKE_WIDTHS: Private to Crate
+listed  wider cartalith-godot/src/export_raster_core.rs::HEIGHTMAP_PEAK_BYTES_PER_PIXEL: Private to Crate
+listed  wider cartalith-godot/src/export_raster_core.rs::PEAK_BYTES_PER_PIXEL: Private to Crate
+listed  wider cartalith-godot/src/export_raster_core.rs::TILE_SIZE: Private to Crate
+listed  wider cartalith-godot/src/export_raster_core.rs::UNGATED_MAX_WIDTH: Private to Crate
+listed  wider cartalith-godot/src/export_raster_core.rs::estimate_file_bytes: Private to Crate
+listed  wider cartalith-godot/src/export_raster_core.rs::estimate_jpeg_file_bytes: Private to Crate
+listed  wider cartalith-godot/src/export_raster_core.rs::jpeg_estimate_is_extrapolated: Private to Crate
+listed  wider cartalith-godot/src/export_raster_core.rs::write_file: Private to Crate
+GREEN

@@ -1,0 +1,45 @@
+T3-0: the gates on a966d6710 (the last commit that touches code; only documents were uncommitted), against RR-1's records.
+GATE_CHECK run  C:\Users\Vincent\AppData\Local\Programs\Python\Python313\python.exe -I tools/par_test.py --out C:/cw/fx08c_t30/gates/par_logs
+par_test: OK  passed 7725  failed 0  ignored 259  binaries 62  wall 215s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+gate_check layer: OK  lines 2 (record 2), tests 15 (record 15); now compare the values
+GATE layer: OK
+GATE names: OK
+GATE lint: OK
+rr_gates: 3 of 3 passed
+gate_check par: OK  lines 0 (record 0), tests 7725 (record 7712); now compare the values
+GATE par: OK
+gate_check gold: OK  lines 0 (record 0), tests 7725 (record 7712); now compare the values
+GATE gold: OK
+rr_gates: 2 of 2 passed
+surface parent: 21888 lines from 20 library crates
+surface step: 21888 lines from 20 library crates
+surface: 26 s
+GATE surface: OK
+rr_gates: 1 of 1 passed
+gate_check bench: OK  lines 1 (record 1), tests 1 (record 1); now compare the values
+GATE bench: OK
+gate_check world: OK  lines 1960 (record 1960), tests 1 (record 1); now compare the values
+GATE world: OK
+gate_check save: OK  lines 79 (record 79), tests 4 (record 4); now compare the values
+GATE save: OK
+gate_check switch: OK  lines 720 (record 720), tests 1 (record 1); now compare the values
+GATE switch: OK
+gate_check export: OK  lines 35 (record 35), tests 1 (record 1); now compare the values
+GATE export: OK
+gate_check lod: OK  lines 93 (record 93), tests 3 (record 3); now compare the values
+GATE lod: OK
+gate_check base: OK  lines 7246 (record 7246), tests 12 (record 12); now compare the values
+GATE base: OK
+gate_check info: OK  lines 194 (record 194), tests 1 (record 1); now compare the values
+GATE info: OK
+gate_check trace: OK  lines 2 (record 2), tests 21 (record 20); now compare the values
+GATE trace: OK
+rr_gates: 9 of 9 passed
+save-app, func, has, android: run apart, 4 of 4 OK
+DIGEST terrain=24528f73409c9c9e civ=ff9e8355f4956a62 settlements=45 ways=64 gpu_stages_used=[]
+EXPORT digest-of-digests f6dac009c2e44602 over 15 artifacts
+EXPORT digest-of-digests 0ef0dc37d036bde2 over 15 artifacts (young volcano world)
+EXPORT digest-of-digests fb343df8d21a5e29 over 2 artifacts (planet world)
+BENCH digest-of-digests 4b3500e86d805ddb
+BENCH digest-of-digests 4b3500e86d805ddb
+BENCH digest-of-digests 4b3500e86d805ddb

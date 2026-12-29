@@ -1,0 +1,15 @@
+cartalith-native/crates/cartalith-godot/src/bake_bridge.rs: `: : AtlasStore ; pub use crate` => `: : AtlasStore ; use crate`
+cartalith-native/crates/cartalith-godot/src/export_raster.rs: `, SettlementTier } ; pub ( crate ) use crate : : export_raster : : { ExportRiverSource , encode_picture_png , export_river_inputs , with_export_rivers , write_tiles } ; use crate` => `, SettlementTier } ; use crate`
+cartalith-native/crates/cartalith-godot/src/export_raster.rs: `BAKE_WIDTHS , ExportRiverInputs , HEIGHTMAP_PEAK_BYTES_PER_PIXEL ,` => `BAKE_WIDTHS , ExportRiverInputs , ExportRiverSource , HEIGHTMAP_PEAK_BYTES_PER_PIXEL ,`
+cartalith-native/crates/cartalith-godot/src/export_raster.rs: `UNGATED_MAX_WIDTH , bake_crop , estimate_file_bytes ,` => `UNGATED_MAX_WIDTH , bake_crop , encode_picture_png , estimate_file_bytes ,`
+cartalith-native/crates/cartalith-godot/src/export_raster.rs: `estimate_file_bytes , estimate_jpeg_file_bytes , jpeg_estimate_is_extrapolated ,` => `estimate_file_bytes , estimate_jpeg_file_bytes , export_river_inputs , human_bytes , jpeg_estimate_is_extrapolated ,`
+cartalith-native/crates/cartalith-godot/src/export_raster.rs: `estimate_jpeg_file_bytes , jpeg_estimate_is_extrapolated , write_file ,` => `human_bytes , jpeg_estimate_is_extrapolated , with_export_rivers , write_file ,`
+cartalith-native/crates/cartalith-godot/src/export_raster.rs: `, jpeg_estimate_is_extrapolated , write_file , }` => `, with_export_rivers , write_file , write_tiles , }`
+29 Rust files read (layering.rs left out)
+cartalith-native/godot-project/_exportraster_probe.gd: 2 comment lines renamed, 0 lines of code changed
+cartalith-native/godot-project/_rivstyle_probe.gd: 6 comment lines renamed, 0 lines of code changed
+cartalith-native/godot-project/_rv5export_probe.gd: 1 comment lines renamed, 0 lines of code changed
+cartalith-native/godot-project/map_overlay.gd: 2 comment lines renamed, 0 lines of code changed
+cartalith-native/godot-project/shell/export_dialog.gd: 3 comment lines renamed, 0 lines of code changed
+cartalith-native/godot-project/shell/river_under_water.gdshader: 1 comment lines renamed, 0 lines of code changed
+cartalith-native/godot-project/shell/workspaces/render_workspace.gd: 1 comment lines renamed, 0 lines of code changed

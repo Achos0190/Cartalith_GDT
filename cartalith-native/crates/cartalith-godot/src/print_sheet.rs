@@ -72,7 +72,7 @@ pub fn page_mm(name: &str, landscape: bool) -> Option<(f64, f64)> {
 /// The export width (px) a sheet of `page_w_mm` asks for: the widest the map can
 /// be drawn (page minus both margins) at [`TARGET_DPI`], rounded up to the next
 /// width in `ladder` (the export only renders ladder widths,
-/// `export_raster.rs::BAKE_WIDTHS`), or the ladder's largest when none reaches
+/// `export_raster_core.rs::BAKE_WIDTHS`), or the ladder's largest when none reaches
 /// it. `None` for an empty ladder. A2 landscape asks for 6 780 px, so 8 192.
 pub fn ladder_width(page_w_mm: f64, ladder: &[i64]) -> Option<i64> {
     let need = (page_w_mm - 2.0 * MARGIN_MM) * TARGET_DPI / 25.4;

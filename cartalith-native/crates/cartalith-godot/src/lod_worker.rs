@@ -363,17 +363,17 @@ pub struct SnapshotInputs {
     /// layer off, for a loaded save, and before any rivers were traced. An
     /// `Arc` because the geometry is built once per snapshot and read by
     /// every worker tile.
-    pub rivers: Option<Arc<crate::river_stroke::RiverGeometry>>,
+    pub rivers: Option<Arc<crate::river_stroke_core::RiverGeometry>>,
     /// **RIM-7**: RIM-4's delta fans for this look (`WorldGen::delta_fans_for`,
     /// gated by `river_delta::fans_drawn`), stroked before [`Self::rivers`] in
-    /// every tile (`river_stroke::rasterize_with`), so the delta the painted
+    /// every tile (`river_stroke_core::rasterize_with`), so the delta the painted
     /// screen path draws below the deep-zoom switch is still there above it.
     /// A second `Arc` beside the network rather than runs copied into it, so
     /// nothing copies the network. `None` -- never an empty geometry -- with
     /// the switch off, a look that draws no fan, or a
     /// world with no fan; [`Self::fingerprint`] then reads exactly what it
     /// read before RIM-7.
-    pub river_fans: Option<Arc<crate::river_stroke::RiverGeometry>>,
+    pub river_fans: Option<Arc<crate::river_stroke_core::RiverGeometry>>,
     /// **RIM-7, the painted river** (`WorldGen::river_paint_source`): for a
     /// look that paints its rivers into the map (`river_field::painted`), the
     /// network and its fans indexed with the screen's river colour field, so
@@ -691,10 +691,10 @@ impl SnapshotInputs {
                 d.word(r.own_order as u16 as u64);
             }
             // RZ-2: the visibility rule's constants, so a retuned law never seeds from a pyramid stored under the old one.
-            d.word(crate::river_stroke::Z_FULL.to_bits() as u64);
-            d.word(crate::river_stroke::FADE_BAND_REL.to_bits() as u64);
+            d.word(crate::river_stroke_core::Z_FULL.to_bits() as u64);
+            d.word(crate::river_stroke_core::FADE_BAND_REL.to_bits() as u64);
             // The scale in force (fit density and start share, set per world and map width): a different map extent is a different pyramid.
-            let (fit, start) = crate::river_stroke::scale();
+            let (fit, start) = crate::river_stroke_core::scale();
             d.word(fit.to_bits() as u64);
             d.word(start.to_bits() as u64);
         }
@@ -862,9 +862,9 @@ pub struct LodSnapshot {
     paint_biome: Option<Vec<u8>>,
     paint_terrain: Option<Vec<u8>>,
     paint_splat: Option<Vec<u8>>,
-    rivers: Option<Arc<crate::river_stroke::RiverGeometry>>,
+    rivers: Option<Arc<crate::river_stroke_core::RiverGeometry>>,
     /// RIM-7: [`SnapshotInputs::river_fans`], stroked before `rivers`.
-    river_fans: Option<Arc<crate::river_stroke::RiverGeometry>>,
+    river_fans: Option<Arc<crate::river_stroke_core::RiverGeometry>>,
     /// RIM-7: [`SnapshotInputs::river_paint`]; when present the tiles paint
     /// the river with it instead of stroking `rivers` and `river_fans`.
     river_paint: Option<Arc<crate::river_field::PaintSource>>,
@@ -3536,7 +3536,7 @@ mod tests {
     /// sea and its RIM-4 delta fans: land west of x = 64, sea east of it, the
     /// river along y = 36.5 from x = 10.5 past the shore. Returns the inputs
     /// with the river and no fans, and the fans.
-    fn delta_inputs(gw: usize, gh: usize) -> (SnapshotInputs, crate::river_stroke::RiverGeometry) {
+    fn delta_inputs(gw: usize, gh: usize) -> (SnapshotInputs, crate::river_stroke_core::RiverGeometry) {
         let mut i = inputs(gw, gh);
         {
             let f = Arc::make_mut(&mut i.field);
@@ -3547,15 +3547,15 @@ mod tests {
             }
         }
         let n = 58usize;
-        let net = crate::river_stroke::RiverGeometry {
-            runs: vec![crate::river_stroke::DrawnRun {
+        let net = crate::river_stroke_core::RiverGeometry {
+            runs: vec![crate::river_stroke_core::DrawnRun {
                 pts: (0..n).map(|k| (10.5 + k as f32, 36.5)).collect(),
                 widths: vec![2.0; n],
                 colors: vec![[0.1, 0.2, 0.6, 1.0]; n],
                 orders: vec![4; n],
                 discharge: vec![5000.0; n],
                 pieces: vec![(0, n)],
-                reach: vec![(None, Some(crate::river_stroke::ShoreReach::default()))],
+                reach: vec![(None, Some(crate::river_stroke_core::ShoreReach::default()))],
                 ranks: Vec::new(),
                 own_order: 4,
                 turbidity: Vec::new(),
@@ -3564,7 +3564,7 @@ mod tests {
         };
         let field = i.field.clone();
         let wet = move |x: i64, y: i64| x >= 0 && y >= 0 && (x as usize) < gw && (y as usize) < gh && field[y as usize * gw + x as usize] < 0.42;
-        let (fans, st) = crate::river_delta::delta_fans(&net, gw, gh, 1.0, crate::river_stroke::start_share(40_075.0), &wet);
+        let (fans, st) = crate::river_delta::delta_fans(&net, gw, gh, 1.0, crate::river_stroke_core::start_share(40_075.0), &wet);
         assert!(st.branches >= 1, "premise: the mouth fans: {st:?}");
         i.rivers = Some(Arc::new(net));
         (i, fans)
@@ -3653,7 +3653,7 @@ mod tests {
         let a = paint_in.appearance.clone();
         assert!(crate::river_field::painted(&a, gw, gh), "premise: the default look paints its rivers");
         let g = paint_in.rivers.clone().expect("a network");
-        let colour = Arc::new(crate::river_stroke::rasterize_colour_field_with(&g, None, &a, gw, gh));
+        let colour = Arc::new(crate::river_stroke_core::rasterize_colour_field_with(&g, None, &a, gw, gh));
         paint_in.river_paint = Some(Arc::new(crate::river_field::PaintSource::new(&g, None, gw, gh, &a, colour).expect("a source")));
         assert_ne!(paint_in.fingerprint(), base, "painting must move the digest");
         let (sl, pl) = (stroke_in.digest().log, paint_in.digest().log);
@@ -3692,7 +3692,7 @@ mod tests {
         let (mut bank_in, _) = delta_inputs(gw, gh);
         bank_in.appearance.river_bank = 0.8;
         let ab = bank_in.appearance.clone();
-        let colour = Arc::new(crate::river_stroke::rasterize_colour_field_with(&g, None, &ab, gw, gh));
+        let colour = Arc::new(crate::river_stroke_core::rasterize_colour_field_with(&g, None, &ab, gw, gh));
         bank_in.river_paint = Some(Arc::new(crate::river_field::PaintSource::new(&g, None, gw, gh, &ab, colour).expect("a source")));
         let (c_px, _, _) = LodSnapshot::build(bank_in).expect("snapshot").render_tile(0, 0, 0).expect("tile");
         let marked = |v: &[u8]| v.chunks(4).filter(|p| p[3] < 255).count();

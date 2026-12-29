@@ -2,7 +2,7 @@
 //! (`RIVERS_IN_MAP_SCOPE.md` RIM-1/RIM-3/RIM-6, Ruling BU, 2026-09-28).
 //!
 //! RV-2 draws every river as a vector stroke over the finished map, in screen
-//! pixels (`river_stroke.rs`, `map_overlay.gd::_draw_rivers_into`). RV-4 gave
+//! pixels (`river_stroke_core.rs`, `map_overlay.gd::_draw_rivers_into`). RV-4 gave
 //! the coast and every lake shore a different, better mechanism: a field the
 //! base map's shader contours at zero (`shore_field.gdshaderinc`), so the
 //! water is part of the map's own image with an antialiased sub-cell edge.
@@ -23,11 +23,11 @@
 //!   Ruling ES: `river_realism::hydraulic_half_width_profile`, settled at
 //!   confluences), so the taper from
 //!   spring to mouth survives. Not scaled by the preset's `river_width`: the
-//!   shader does that, as [`river_stroke::river_px_width`] does.
+//!   shader does that, as [`river_stroke_core::river_px_width`] does.
 //! - `B`: the river's discharge rank `u` (RZ-2, Ruling EN; it carried the
 //!   order-1 weight before): `0` the largest river, `1` the least, the
 //!   length-weighted rank of the segment's discharge made non-decreasing downstream
-//!   ([`river_stroke::visibility_ranks`]), interpolated along the segment like the
+//!   ([`river_stroke_core::visibility_ranks`]), interpolated along the segment like the
 //!   width. Bilinear filtering blends it across a confluence, so a tributary
 //!   meeting its trunk blends the two rules instead of punching a hole.
 //! - `A`: the cover weight `1 - frame_cover` at the texel's own position, a
@@ -48,14 +48,14 @@
 //! **The shader's coverage law** is [`coverage`], and it is RV-2's stroke law,
 //! so the two agree to within the antialiasing band: half-width in screen
 //! pixels `max(hw * ppc * wm * river_width, 0.5)` (the 1 px floor,
-//! [`river_stroke::MIN_STROKE_PX`]), alpha ramping linearly over the one pixel
-//! fringe outside it ([`river_stroke::EDGE_FRINGE_PX`]), the headwater width
-//! de-emphasis ([`river_stroke::headwater_deemphasis`], scaled by
-//! [`river_stroke::headwater_weight`] of `u`) on the width, and the zoom
-//! visibility law ([`river_stroke::river_visibility`]) on the alpha: the share
+//! [`river_stroke_core::MIN_STROKE_PX`]), alpha ramping linearly over the one pixel
+//! fringe outside it ([`river_stroke_core::EDGE_FRINGE_PX`]), the headwater width
+//! de-emphasis ([`river_stroke_core::headwater_deemphasis`], scaled by
+//! [`river_stroke_core::headwater_weight`] of `u`) on the width, and the zoom
+//! visibility law ([`river_stroke_core::river_visibility`]) on the alpha: the share
 //! `(ppc / P_FULL)^0.5` of the network length, largest discharge first, so the
 //! biggest rivers draw first and the rest fade in without popping. It is on every
-//! painted path and, through [`river_stroke::river_px_width`], on the vector
+//! painted path and, through [`river_stroke_core::river_px_width`], on the vector
 //! stroke a look without `rivers_as_water` still draws.
 //! The union with the shore field's own water coverage is how a river merges
 //! into a lake or the sea with no seam: where the water covers a pixel the
@@ -81,7 +81,7 @@
 //! of their own pixels instead of read back bilinearly, and the SAME per-pixel
 //! law ([`pixel_paint`]: [`coverage`] with the rank's headwater width and visibility alpha,
 //! the floodplain weight, [`bank_coverage`]), in the river colour the screen
-//! samples (the colour field, `river_stroke::rasterize_colour_field_with`).
+//! samples (the colour field, `river_stroke_core::rasterize_colour_field_with`).
 //! So a river has one width taper, one colour, one floodplain, one bank line
 //! and one headwater fade at fit zoom, past the deep-zoom switch and in a
 //! file. Which looks paint is one gate, [`painted`]; any other look keeps the
@@ -99,7 +99,7 @@
 //! the drawn geometry (`RiverGeometry`, itself render-only) and the preset's
 //! width. Generation is untouched.
 
-use crate::river_stroke::{RiverGeometry, EDGE_FRINGE_PX, FIELD_VIEW_PX, MIN_STROKE_PX};
+use crate::river_stroke_core::{RiverGeometry, EDGE_FRINGE_PX, FIELD_VIEW_PX, MIN_STROKE_PX};
 use rayon::prelude::*;
 
 /// Half-float channels per texel (see the module doc).
@@ -119,7 +119,7 @@ pub const SENTINEL: f32 = 64.0;
 /// and its fringe reach `1.5 * 2.6 = 3.8` cells. 3.5 is that rounded down; a
 /// narrower view reads a one-pixel stream slightly thinner at its fringe,
 /// never wrong-coloured, as the colour field's own band does
-/// (`river_stroke::colour_field_pad_cells`).
+/// (`river_stroke_core::colour_field_pad_cells`).
 pub const BAND_CELLS: f32 = 3.5;
 
 /// The floodplain band beside a river's edge, in cells, is
@@ -169,7 +169,7 @@ struct Seg {
     b: (f32, f32),
     hwa: f32,
     hwb: f32,
-    /// The discharge rank `u` at each end ([`river_stroke::DrawnRun::ranks`]); interpolated along the segment like the width.
+    /// The discharge rank `u` at each end ([`river_stroke_core::DrawnRun::ranks`]); interpolated along the segment like the width.
     ua: f32,
     ub: f32,
 }
@@ -187,7 +187,7 @@ impl Seg {
 }
 
 /// Every drawn span of the network as straight segments, including the mouth
-/// extensions the stroke draws ([`river_stroke::DrawnRun::reach`]): an end
+/// extensions the stroke draws ([`river_stroke_core::DrawnRun::reach`]): an end
 /// that meets water is carried on until a cap of the widest half-extent the
 /// coarsest view draws lies wholly on water, so the river's end is never short
 /// of the shore's own smooth contour -- the seam the stroke closed the same
@@ -247,7 +247,7 @@ fn segments(geoms: &[&RiverGeometry], gw: usize, river_width: f32) -> Vec<Seg> {
 
 /// Where a raster's pixels sit in river space, for [`eval_window`]: pixel
 /// `(i, j)` is pixel `(px0 + i, py0 + j)` of a whole image placed by
-/// `river_stroke::RasterMap`'s `raster = offset + point * scale`, and is
+/// `river_stroke_core::RasterMap`'s `raster = offset + point * scale`, and is
 /// sampled at `((px0 + i - ox) / sx, (py0 + j - oy) / sy)` -- that map's
 /// inverse. The texture's texel `i` (centre `(i + 0.5) / s`) is `sx = s, ox =
 /// -0.5`, origin `(0, 0)`.
@@ -388,7 +388,7 @@ pub fn build(geom: &RiverGeometry, gw: usize, gh: usize, river_width: f32, frame
 /// bit-identical field -- the off switch's contract
 /// (`river_delta::tests::the_off_switch_is_the_plain_field`). Must never be handed fans the
 /// other paths do not draw: since RIM-7 the deep-zoom tiles and the export
-/// stroke the SAME fans (`river_stroke::rasterize_with`), and one gate
+/// stroke the SAME fans (`river_stroke_core::rasterize_with`), and one gate
 /// (`river_delta::fans_drawn`) decides for all three, so the caller passes
 /// what `WorldGen::delta_fans_for` returns and nothing else.
 pub fn build_with(
@@ -492,7 +492,7 @@ pub fn floodplain_weight(texel: [f32; 4], ppc: f32, river_width: f32) -> f32 {
     let edge = texel[1] * river_width;
     let e = texel[0] - edge;
     let band = FLOODPLAIN_BASE_CELLS + FLOODPLAIN_PER_HALF_WIDTH * edge;
-    (1.0 - smoothstep(0.0, band, e)) * (1.0 - crate::river_stroke::headwater_weight(u)) * crate::river_stroke::river_visibility(u, ppc) * smoothstep(FLOODPLAIN_EDGE_LO, FLOODPLAIN_EDGE_HI, edge) * FLOODPLAIN_STRENGTH * texel[3]
+    (1.0 - smoothstep(0.0, band, e)) * (1.0 - crate::river_stroke_core::headwater_weight(u)) * crate::river_stroke_core::river_visibility(u, ppc) * smoothstep(FLOODPLAIN_EDGE_LO, FLOODPLAIN_EDGE_HI, edge) * FLOODPLAIN_STRENGTH * texel[3]
 }
 
 /// What the painted river draws at one pixel ([`pixel_paint`]).
@@ -586,7 +586,7 @@ const BIN_CELLS: f32 = 8.0;
 /// them) in a spatial index, the screen's river colour field, and the look's
 /// width, outline and frame. [`Self::raster`] paints any raster with them: a
 /// deep-zoom tile (`lod_bridge::synthesize_tile_rgba_rivers`) or an export
-/// rectangle (`export_raster::with_export_rivers`), at that raster's own
+/// rectangle (`export_raster_core::with_export_rivers`), at that raster's own
 /// pixels. Built once per look and network (`WorldGen::river_paint_source`)
 /// and shared, read-only, by every worker.
 ///
@@ -603,11 +603,11 @@ pub struct PaintSource {
     bins: Vec<Vec<u32>>,
     bins_w: usize,
     bins_h: usize,
-    /// The screen's river colour field (`river_stroke::rasterize_colour_field_with`,
+    /// The screen's river colour field (`river_stroke_core::rasterize_colour_field_with`,
     /// one pixel per cell, premultiplied, the preset's colour and opacity):
     /// the colour the screen's `river_color` texture is rendered from.
     colour: std::sync::Arc<crate::render::RiverLayer>,
-    /// RR-3/RR-4 (Ruling ES): the detail field (`river_stroke::rasterize_detail_field`)
+    /// RR-3/RR-4 (Ruling ES): the detail field (`river_stroke_core::rasterize_detail_field`)
     /// the screen's `river_detail` texture is made from; `None` paints no head
     /// fade, white water or fall.
     detail: Option<std::sync::Arc<crate::render::RiverLayer>>,
@@ -637,7 +637,7 @@ impl PaintSource {
         if !painted(a, gw, gh) {
             return None;
         }
-        let river_width = crate::river_stroke::river_width_factor(a);
+        let river_width = crate::river_stroke_core::river_width_factor(a);
         let segs = match fans {
             Some(f) => segments(&[geom, f], gw, river_width),
             None => segments(&[geom], gw, river_width),
@@ -695,12 +695,12 @@ impl PaintSource {
         let (x0, y0) = (fx.floor(), fy.floor());
         let (tx, ty) = (fx - x0, fy - y0);
         // The screen texture's bytes: every texel un-premultiplied, `DETAIL_NONE` where empty
-        // (`river_stroke::detail_px`), so the bilinear mix below is the GPU's over those texels.
+        // (`river_stroke_core::detail_px`), so the bilinear mix below is the GPU's over those texels.
         let px = |x: f32, y: f32| -> [f32; 3] {
             if x < 0.0 || y < 0.0 {
                 return crate::river_realism::DETAIL_NONE;
             }
-            crate::river_stroke::detail_px(layer, x as usize, y as usize)
+            crate::river_stroke_core::detail_px(layer, x as usize, y as usize)
         };
         let (c00, c10, c01, c11) = (px(x0, y0), px(x0 + 1.0, y0), px(x0, y0 + 1.0), px(x0 + 1.0, y0 + 1.0));
         let mut out = [0.0f32; 3];
@@ -781,7 +781,7 @@ impl PaintSource {
     /// raster placed by `map`, through [`Self::block_texels`] block by block
     /// exactly as [`Self::raster`] evaluates it; `None` where no band reaches.
     #[cfg(test)]
-    pub fn texels(&self, map: crate::river_stroke::RasterMap, w: usize, h: usize) -> Vec<Option<[f32; 3]>> {
+    pub fn texels(&self, map: crate::river_stroke_core::RasterMap, w: usize, h: usize) -> Vec<Option<[f32; 3]>> {
         use crate::render::RIVER_BLOCK as B;
         let pl = Place { sx: map.scale.0, sy: map.scale.1, ox: map.offset.0, oy: map.offset.1, px0: 0, py0: 0 };
         let mut out = vec![None; w * h];
@@ -816,7 +816,7 @@ impl PaintSource {
     /// the [`SENTINEL`] distance, which at a few hundredths of a pixel per
     /// cell would read as coverage. Parallel over [`crate::render::RIVER_BLOCK`]
     /// blocks; deterministic (each block's segments in draw order).
-    pub fn raster(&self, map: crate::river_stroke::RasterMap, w: usize, h: usize) -> crate::render::RiverLayer {
+    pub fn raster(&self, map: crate::river_stroke_core::RasterMap, w: usize, h: usize) -> crate::render::RiverLayer {
         self.raster_at(map, (0, 0), w, h)
     }
 
@@ -825,16 +825,16 @@ impl PaintSource {
     /// `(i, j)` of the result is whole-image pixel `origin + (i, j)`, placed
     /// from that whole-image index ([`Place`]'s doc), so a window paints
     /// exactly the pixels the whole image paints there: the banded export's
-    /// identity with the monolithic one (`export_raster::band_identity_tests`).
+    /// identity with the monolithic one (`export_raster_core::band_identity_tests`).
     /// `origin = (0, 0)` is [`Self::raster`] exactly.
-    pub fn raster_at(&self, map: crate::river_stroke::RasterMap, origin: (usize, usize), w: usize, h: usize) -> crate::render::RiverLayer {
+    pub fn raster_at(&self, map: crate::river_stroke_core::RasterMap, origin: (usize, usize), w: usize, h: usize) -> crate::render::RiverLayer {
         self.raster_at_law(map, origin, w, h, None)
     }
 
     /// [`Self::raster_at`] under a visibility scale of its own (`law`, `(fit_ppc, start_share)`; `None` is the
     /// process-wide one): Ruling EQ item 4's export, which takes its own size as its window. Each rayon block holds
-    /// the law on its own thread ([`crate::river_stroke::ScaleGuard`]).
-    pub fn raster_at_law(&self, map: crate::river_stroke::RasterMap, origin: (usize, usize), w: usize, h: usize, law: Option<(f32, f32)>) -> crate::render::RiverLayer {
+    /// the law on its own thread ([`crate::river_stroke_core::ScaleGuard`]).
+    pub fn raster_at_law(&self, map: crate::river_stroke_core::RasterMap, origin: (usize, usize), w: usize, h: usize, law: Option<(f32, f32)>) -> crate::render::RiverLayer {
         use crate::render::RIVER_BLOCK as B;
         let mut layer = crate::render::RiverLayer::new(w, h);
         layer.set_bank_rgb(self.bank_rgb);
@@ -850,9 +850,9 @@ impl PaintSource {
         let blocks: Vec<Block> = (0..nbx * nby)
             .into_par_iter()
             .filter_map(|bi| {
-                let _law = crate::river_stroke::ScaleGuard::hold(law);
+                let _law = crate::river_stroke_core::ScaleGuard::hold(law);
                 // RR-4's zoom, under the law this block holds.
-                let z = crate::river_realism::zoom_of(ppc, crate::river_stroke::scale().0);
+                let z = crate::river_realism::zoom_of(ppc, crate::river_stroke_core::scale().0);
                 let (bx, by) = (bi % nbx, bi / nbx);
                 let (wx0, wy0) = (bx * B, by * B);
                 let (ww, wh, best, val) = self.block_texels(pl, w, h, bx, by)?;
@@ -975,8 +975,8 @@ impl RiverField {
 /// multiplier)`: the stroke's own antialiased coverage and the visibility alpha,
 /// whose product (times the plate-frame weight `texel[3]`) is what composites.
 ///
-/// The 1 px floor and the one-pixel fringe are [`river_stroke::river_px_width`]
-/// and `river_stroke::stroke_mesh`'s: the stroke is `hw_px` to its inner
+/// The 1 px floor and the one-pixel fringe are [`river_stroke_core::river_px_width`]
+/// and `river_stroke_core::stroke_mesh`'s: the stroke is `hw_px` to its inner
 /// edge, then alpha falls linearly to zero over [`EDGE_FRINGE_PX`] more.
 #[cfg_attr(not(test), allow(dead_code))] // RR (Ruling ES): the pre-RR identity form, kept for the mirror and law tests; production calls the `_rr`/`_arid` form.
 pub fn coverage(texel: [f32; 4], ppc: f32, river_width: f32) -> (f32, f32) {
@@ -993,17 +993,17 @@ pub fn coverage_rr(texel: [f32; 4], ppc: f32, river_width: f32, rr: PixRr) -> (f
 /// The two numbers [`coverage`] and [`bank_coverage`] share, so the outline
 /// can never be measured from a different edge than the water: the half-width
 /// in screen pixels (`hw_px`, with the headwater narrowing and the 1 px floor)
-/// and the visibility alpha multiplier (`am`, [`crate::river_stroke::river_visibility`]).
+/// and the visibility alpha multiplier (`am`, [`crate::river_stroke_core::river_visibility`]).
 fn edge_px(texel: [f32; 4], ppc: f32, river_width: f32, rr: PixRr) -> (f32, f32) {
     // RZ-2: the texel's B channel is the discharge rank `u`. The headwater end of
     // the rank narrows the stroke (the reference's width de-emphasis) and the
     // visibility law fades the alpha by zoom; a stroke keeps its 1 px floor.
     let u = texel[2];
-    let wm = 1.0 + (crate::river_stroke::headwater_deemphasis(ppc) - 1.0) * crate::river_stroke::headwater_weight(u);
-    let am = crate::river_stroke::river_visibility(u, ppc);
+    let wm = 1.0 + (crate::river_stroke_core::headwater_deemphasis(ppc) - 1.0) * crate::river_stroke_core::headwater_weight(u);
+    let am = crate::river_stroke_core::river_visibility(u, ppc);
     // RR-2/RR-3 (Ruling ES): small water translucent, a true head faded in from
-    // x4 -- `river_stroke::river_px_width`'s same two factors, in its order.
-    let am = am * crate::river_realism::volume_alpha(u, rr.translucency) * crate::river_realism::head_alpha(rr.head, crate::river_realism::zoom_of(ppc, crate::river_stroke::scale().0));
+    // x4 -- `river_stroke_core::river_px_width`'s same two factors, in its order.
+    let am = am * crate::river_realism::volume_alpha(u, rr.translucency) * crate::river_realism::head_alpha(rr.head, crate::river_realism::zoom_of(ppc, crate::river_stroke_core::scale().0));
     let hw_px = (texel[1] * ppc * wm * river_width).max(0.5 * MIN_STROKE_PX);
     (hw_px, am)
 }
@@ -1080,7 +1080,7 @@ pub fn bank_coverage_rr(texel: [f32; 4], ppc: f32, river_width: f32, bank: f32, 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::river_stroke::{self, DrawnRun};
+    use crate::river_stroke_core::{self, DrawnRun};
 
     /// A straight east-west run along `y`, from `x0` to `x1`, `width` cells
     /// wide throughout, points a quarter cell apart as the render spline's.
@@ -1174,7 +1174,7 @@ mod tests {
             let g = geom(vec![run(20.3, 4.0, 60.0, width, 3)]);
             let f = build(&g, 64, 40, a.river_width as f32, &|_, _| 0.0).expect("a field");
             let (pw, ph) = ((64.0 * ppc) as usize, (40.0 * ppc) as usize);
-            let layer = river_stroke::rasterize(&g, &a, pw, ph, river_stroke::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) });
+            let layer = river_stroke_core::rasterize(&g, &a, pw, ph, river_stroke_core::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) });
             let (mut stroke_px, mut field_px, mut diff) = (0.0f64, 0.0f64, 0.0f64);
             for py in 0..ph {
                 for px in 0..pw {
@@ -1203,7 +1203,7 @@ mod tests {
     }
 
     /// Protects: RZ-2 in the painted path -- the field's B channel is the
-    /// discharge rank `u`, and a river's alpha is [`river_stroke::river_visibility`]
+    /// discharge rank `u`, and a river's alpha is [`river_stroke_core::river_visibility`]
     /// of it: the largest river (`u` 0) is never faded, the least (`u` 1) is gone
     /// at a zoomed-out density and fully drawn from `P_FULL_PPC` up, continuous
     /// between (no pop), and a texel whose `u` is half-way fades half-way (the
@@ -1242,7 +1242,7 @@ mod tests {
     /// Protects: the shader's RZ-1 mirror -- `map_shore.gdshader` carries its
     /// own copy of the visibility law's numbers and expressions (GLSL cannot
     /// import Rust), read from the shader's text and held equal to
-    /// `river_stroke`'s, and the three expressions must be the law's: share
+    /// `river_stroke_core`'s, and the three expressions must be the law's: share
     /// `(ppc / P_FULL)^p` capped at 1, `1 - smoothstep(f, f + band, u)`, and the
     /// headwater smoothstep. A retuned Rust constant with a forgotten shader one
     /// fails here.
@@ -1254,10 +1254,10 @@ mod tests {
             let at = src.find(&key).unwrap_or_else(|| panic!("the shader declares no `{name}`")) + key.len();
             src[at..].split(';').next().unwrap().trim().parse().expect("a float literal")
         };
-        assert_eq!(konst("Z_FULL"), river_stroke::Z_FULL);
-        assert_eq!(konst("FADE_BAND_REL"), river_stroke::FADE_BAND_REL);
-        assert_eq!(konst("HEADWATER_U_LO"), river_stroke::HEADWATER_U_LO);
-        assert_eq!(konst("HEADWATER_U_HI"), river_stroke::HEADWATER_U_HI);
+        assert_eq!(konst("Z_FULL"), river_stroke_core::Z_FULL);
+        assert_eq!(konst("FADE_BAND_REL"), river_stroke_core::FADE_BAND_REL);
+        assert_eq!(konst("HEADWATER_U_LO"), river_stroke_core::HEADWATER_U_LO);
+        assert_eq!(konst("HEADWATER_U_HI"), river_stroke_core::HEADWATER_U_HI);
         assert!(src.contains("pow(river_open_start, 1.0 - log(z) / log(Z_FULL))"), "the shader's share is not the geometric law");
         assert!(src.contains("1.0 - smoothstep(f, f + FADE_BAND_REL * f, u)"), "the shader's fade is not the Rust band");
         assert!(src.contains("smoothstep(HEADWATER_U_LO, HEADWATER_U_HI, u)"), "the shader's headwater weight is not the Rust one");
@@ -1505,7 +1505,7 @@ mod tests {
 
     /// Test helper: builds a `PaintSource` over `g` (and optional fans `f`) for the given look and grid, so each test names only what it varies.
     fn source(g: &RiverGeometry, f: Option<&RiverGeometry>, a: &crate::render::TerrainAppearance, gw: usize, gh: usize) -> PaintSource {
-        let colour = std::sync::Arc::new(crate::river_stroke::rasterize_colour_field_with(g, f, a, gw, gh));
+        let colour = std::sync::Arc::new(crate::river_stroke_core::rasterize_colour_field_with(g, f, a, gw, gh));
         PaintSource::new(g, f, gw, gh, a, colour).expect("the look paints and the network is not empty")
     }
 
@@ -1522,12 +1522,12 @@ mod tests {
     fn a_raster_at_the_texture_density_is_the_texture() {
         let (g, f) = network();
         let a = look();
-        let rw = crate::river_stroke::river_width_factor(&a);
+        let rw = crate::river_stroke_core::river_width_factor(&a);
         for (gw, gh) in [(100usize, 60usize), (2200, 1500)] {
             let field = build_with(&g, Some(&f), gw, gh, rw, &|_, _| 0.0).expect("a field");
             let src = source(&g, Some(&f), &a, gw, gh);
             let sf = field.scale as f32;
-            let map = crate::river_stroke::RasterMap { scale: (sf, sf), offset: (-0.5, -0.5) };
+            let map = crate::river_stroke_core::RasterMap { scale: (sf, sf), offset: (-0.5, -0.5) };
             // The fixture lies in the top-left 100 x 60 cells: compare that window.
             let (w, h) = ((100.0 * sf) as usize, (60.0 * sf) as usize);
             let t = src.texels(map, w, h);
@@ -1642,7 +1642,7 @@ mod tests {
         assert!(!painted(&crate::render::TerrainAppearance { smooth_shores: false, ..a.clone() }, 2048, 1311));
         assert!(!painted(&crate::render::TerrainAppearance::js_reference(), 2048, 1311));
         let (g, _) = network();
-        let colour = std::sync::Arc::new(crate::river_stroke::rasterize_colour_field_with(&g, None, &a, 100, 60));
+        let colour = std::sync::Arc::new(crate::river_stroke_core::rasterize_colour_field_with(&g, None, &a, 100, 60));
         let stroke_look = crate::render::TerrainAppearance { rivers_as_water: false, ..a.clone() };
         assert!(PaintSource::new(&g, None, 100, 60, &stroke_look, colour.clone()).is_none());
         assert!(PaintSource::new(&g, None, 100, 60, &a, colour.clone()).is_some());
@@ -1654,11 +1654,11 @@ mod tests {
     /// does below the deep-zoom switch), `raster` = `PaintSource::raster`'s
     /// layer (what a tile or an export composites), its water alpha over the
     /// river colour's own, and `stroke` = RV-2's vector stroke
-    /// (`river_stroke::rasterize`, exact geometry, the same width law).
+    /// (`river_stroke_core::rasterize`, exact geometry, the same width law).
     /// Returns their totals over the river's middle.
     fn three_ways(width: f32, ppc: f32) -> (f64, f64, f64) {
         let a = look();
-        let rw = crate::river_stroke::river_width_factor(&a);
+        let rw = crate::river_stroke_core::river_width_factor(&a);
         let g = geom(vec![run(20.3, 4.0, 60.0, width, 3)]);
         // No cover, as `build_color_texture` builds the field and as
         // `PaintSource::raster` weighs each pixel (Ruling LA (a)).
@@ -1666,9 +1666,9 @@ mod tests {
         let src = source(&g, None, &a, 64, 40);
         let (pw, ph) = ((64.0 * ppc) as usize, (40.0 * ppc) as usize);
         // Pixel (x, y) sits on river-space (x, y) / ppc, as `both` reads the texture.
-        let layer = src.raster(crate::river_stroke::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) }, pw, ph);
+        let layer = src.raster(crate::river_stroke_core::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) }, pw, ph);
         let opacity = src.colour_at((30.0, 20.3)).expect("the colour field holds the river")[3] as f64;
-        let stroke = crate::river_stroke::rasterize(&g, &a, pw, ph, crate::river_stroke::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) });
+        let stroke = crate::river_stroke_core::rasterize(&g, &a, pw, ph, crate::river_stroke_core::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) });
         let (mut tex, mut ras, mut stk) = (0.0f64, 0.0f64, 0.0f64);
         for py in 0..ph {
             for px in 0..pw {
@@ -1727,7 +1727,7 @@ mod tests {
         let painted = |g: &RiverGeometry, ppc: f32| -> f32 {
             let src = source(g, None, &a, 64, 40);
             let (w, h) = ((64.0 * ppc) as usize, (40.0 * ppc) as usize);
-            let layer = src.raster(crate::river_stroke::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) }, w, h);
+            let layer = src.raster(crate::river_stroke_core::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) }, w, h);
             (0..h).flat_map(|y| (0..w).map(move |x| (x, y))).filter_map(|(x, y)| layer.at(x, y)).map(|p| p[3]).sum()
         };
         let head = geom(vec![run(20.0, 4.0, 60.0, 3.0, 1)]);
@@ -1759,7 +1759,7 @@ mod tests {
     /// held law (fit 1 px a cell, every river visible) so `z` is the ppc.
     #[test]
     fn the_raster_paints_white_water_from_x16_and_draws_a_head_solid() {
-        let _law = crate::river_stroke::ScaleGuard::hold(Some((1.0, 1.0)));
+        let _law = crate::river_stroke_core::ScaleGuard::hold(Some((1.0, 1.0)));
         let a = look();
         let with = |d: [f32; 3]| {
             let mut r = run(20.0, 4.0, 60.0, 3.0, 3);
@@ -1767,11 +1767,11 @@ mod tests {
             geom(vec![r])
         };
         let paint = |g: &RiverGeometry, ppc: f32| -> (f32, f32) {
-            let det = crate::river_stroke::rasterize_detail_field(g, None, &a, 64, 40).map(std::sync::Arc::new);
+            let det = crate::river_stroke_core::rasterize_detail_field(g, None, &a, 64, 40).map(std::sync::Arc::new);
             let src = source(g, None, &a, 64, 40).with_detail(det);
             let (w, h) = ((64.0 * ppc) as usize, (40.0 * ppc) as usize);
             // The law on every rayon block, not only this thread (`raster_at_law`).
-            let layer = src.raster_at_law(crate::river_stroke::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) }, (0, 0), w, h, Some((1.0, 1.0)));
+            let layer = src.raster_at_law(crate::river_stroke_core::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) }, (0, 0), w, h, Some((1.0, 1.0)));
             let col = (30.0 * ppc) as usize;
             (0..h).filter_map(|y| layer.at(col, y)).fold((0.0, 0.0), |(s, al), p| (s + p[0] + p[1] + p[2], al + p[3]))
         };
@@ -1801,7 +1801,7 @@ mod tests {
         let a = look();
         let src = source(&g, None, &a, 64, 40);
         let ppc = 4.0f32;
-        let layer = src.raster(crate::river_stroke::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) }, 256, 160);
+        let layer = src.raster(crate::river_stroke_core::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) }, 256, 160);
         let col = 120; // x = 30 cells
         let mut fp_max = 0.0f32;
         let mut bank_max = 0.0f32;
@@ -1820,7 +1820,7 @@ mod tests {
         assert!(fp_max > 0.5 && bank_max > 0.1, "the tint ({fp_max}) and the line ({bank_max}) must be there");
         assert!(layer.at(col, 4).is_none() && layer.post_at(col, 4).is_none(), "16 cells away nothing is drawn");
         let plain = PaintSource::new(&g, None, 64, 40, &crate::render::TerrainAppearance { river_bank: 0.0, ..a.clone() }, src.colour.clone()).expect("source");
-        let l0 = plain.raster(crate::river_stroke::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) }, 256, 160);
+        let l0 = plain.raster(crate::river_stroke_core::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) }, 256, 160);
         assert!((0..160).all(|py| l0.post_at(col, py).is_none_or(|q| q[1] == 0.0)), "strength 0 draws no line");
         // A raster at 0.02 px a cell, where the sentinel distance would read as
         // coverage (1.5 - 64 * 0.02 = 0.22), on a 1500 x 1000 map with no plate
@@ -1834,7 +1834,7 @@ mod tests {
         let unframed = crate::render::TerrainAppearance { border_width_frac: 0.0, ..a.clone() };
         let wide = PaintSource::new(&g, None, bw, bh, &unframed, std::sync::Arc::new(everywhere)).expect("source");
         // Pixel (0, 0) sits on the river at (30, 20); every other pixel is 50+ cells off.
-        let far = wide.raster(crate::river_stroke::RasterMap { scale: (0.02, 0.02), offset: (-0.6, -0.4) }, 64, 64);
+        let far = wide.raster(crate::river_stroke_core::RasterMap { scale: (0.02, 0.02), offset: (-0.6, -0.4) }, 64, 64);
         assert!(far.at(0, 0).is_some(), "positive control: the river's own pixel is painted");
         assert!((0..64).all(|y| (0..64).all(|x| (x, y) == (0, 0) || far.at(x, y).is_none())), "a pixel off every band was painted");
     }
@@ -1889,7 +1889,7 @@ mod tests {
         let g = geom(vec![run(20.0, 4.0, 60.0, 3.0, 3)]);
         let a = look();
         let ppc = 4.0f32;
-        let map = crate::river_stroke::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) };
+        let map = crate::river_stroke_core::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) };
         // No outline (`river_bank` 0): any post pixel there is the wet bank's alone, so the plane must be written for it.
         let a = crate::render::TerrainAppearance { river_bank: 0.0, ..a };
         let colour = source(&g, None, &a, 64, 40).colour.clone();
@@ -1974,7 +1974,7 @@ mod tests {
         let src = source(&g, None, &a, 64, 40);
         let sweep = |ppc: f32| -> f64 {
             let (w, h) = ((64.0 * ppc) as usize, (40.0 * ppc) as usize);
-            let layer = src.raster(crate::river_stroke::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) }, w, h);
+            let layer = src.raster(crate::river_stroke_core::RasterMap { scale: (ppc, ppc), offset: (0.0, 0.0) }, w, h);
             let (mut width, mut n) = (0.0f64, 0usize);
             for px in 0..w {
                 let x = px as f64 / ppc as f64;

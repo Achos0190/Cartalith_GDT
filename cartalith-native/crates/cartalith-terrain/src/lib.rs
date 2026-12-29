@@ -837,7 +837,7 @@ pub fn box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: boo
 /// band to band, so no addition moves. Until X1 the scratch held the whole
 /// grid, 4 bytes a cell: the map renderer, which joined this blur then, runs
 /// it over export rasters and budgets their memory without a scratch
-/// (`export_raster.rs::PEAK_BYTES_PER_PIXEL` in `cartalith-godot`). Must never
+/// (`export_raster_core.rs::PEAK_BYTES_PER_PIXEL` in `cartalith-godot`). Must never
 /// seed the sums again for a later band: a fresh sum rounds otherwise than a
 /// running one.
 ///

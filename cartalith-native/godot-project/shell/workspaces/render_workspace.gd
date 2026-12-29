@@ -132,7 +132,7 @@ const STYLE_PRESETS := [
 	## **The river symbol per preset** (owner, 2026-09-27: *"they're drawn on
 	## top of the style"*). The rivers now go through the style: the tiles
 	## rasterize them and the base view textures its stroke with the map
-	## composited at full river coverage (`river_stroke.rs`), so every preset
+	## composited at full river coverage (`river_stroke_core.rs`), so every preset
 	## below reaches them
 	## through its paper, Painter styles and grade; the `river_*` keys in the
 	## 4th element are the symbol's own treatment on top of that --

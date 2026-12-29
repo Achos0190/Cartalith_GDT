@@ -41,7 +41,7 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
 use crate::export_stream::{BandSink, StreamFormat};
-use crate::river_stroke::RiverGeometry;
+use crate::river_stroke_core::RiverGeometry;
 use crate::lod_worker::{OwnedInk, OwnedSplat, SnapshotInputs};
 use crate::render::{self, BakeFields, ColorSpace, ExportBand, ExportBandPlan, GridPrecompute, GroundTile, GroundTiles, RenderCtx, TerrainAppearance};
 
@@ -222,7 +222,7 @@ impl ExportSnapshot {
     ///
     /// RIM-7: `fans` are RIM-4's delta fans for the export's look
     /// (`WorldGen::export_river_fans`), stroked before `rivers` in every band
-    /// (`export_raster::with_export_rivers`); `None` is the pre-RIM-7 export.
+    /// (`export_raster_core::with_export_rivers`); `None` is the pre-RIM-7 export.
     pub fn build(i: SnapshotInputs, rivers: Option<Arc<RiverGeometry>>, fans: Option<Arc<RiverGeometry>>) -> Option<ExportSnapshot> {
         let (gw, gh) = (i.gw, i.gh);
         if gw < 2 || gh < 2 {
@@ -312,7 +312,7 @@ impl ExportSnapshot {
         tests::BANDS_RENDERED_HERE.with(|n| n.set(n.get() + 1));
         let ctx = self.parts.ctx()?;
         let flag = self.parts.ink.as_deref();
-        Some(crate::export_raster::with_export_rivers(self.parts.rivers.as_deref(), self.parts.fans.as_deref(), self.parts.paint.as_deref(), flag, |r| render::bake_export_band(&ctx, &self.bake, r, plan, band, &self.grade_cells, space)))
+        Some(crate::export_raster_core::with_export_rivers(self.parts.rivers.as_deref(), self.parts.fans.as_deref(), self.parts.paint.as_deref(), flag, |r| render::bake_export_band(&ctx, &self.bake, r, plan, band, &self.grade_cells, space)))
     }
 
 }
@@ -925,7 +925,7 @@ mod tests {
     use crate::export_stream::{export_banded, write_bands};
     use crate::lod_worker::LithoSource;
     use crate::render::{ColorSpace, ExportRivers};
-    use crate::river_stroke::{DrawnRun, RiverGeometry};
+    use crate::river_stroke_core::{DrawnRun, RiverGeometry};
 
     /// `tests/render_it/export_stream.rs`' 61 × 43 closed-form world, plus a tectonic
     /// substrate (so a lithology exists), a river flag and a paint grid — every
@@ -1054,7 +1054,7 @@ mod tests {
     /// `WorldGen::export_render_with`'s context, transcribed call for call
     /// (`with_appearance`, lithology, map scale, paint), handed to `run`.
     /// RV-5: plus the smooth-shore field on the bake and the rivers
-    /// (`geom`, rasterized as `export_raster::with_export_rivers` does).
+    /// (`geom`, rasterized as `export_raster_core::with_export_rivers` does).
     fn direct<T>(w: &World, geom: Option<&RiverGeometry>, run: impl FnOnce(&RenderCtx<'_>, &BakeFields, ExportRivers<'_>) -> T) -> T {
         direct_fans(w, geom, None, run)
     }
@@ -1073,7 +1073,7 @@ mod tests {
         let shore = render::shore_field_forced(&w.field, &lakes, &wb.fill_level, &w.rain, None, GW, GH, SEA, false);
         let bf = BakeFields::new(&ctx).with_shore_field(&ctx, shore);
         assert!(bf.has_shore_field(), "the fixture's look draws smooth shores, or the shore half of this proves nothing");
-        crate::export_raster::with_export_rivers(geom, fans, None, Some(&w.ink), |r| run(&ctx, &bf, r))
+        crate::export_raster_core::with_export_rivers(geom, fans, None, Some(&w.ink), |r| run(&ctx, &bf, r))
     }
 
     /// `export_banded`'s bands, in memory.
@@ -1249,7 +1249,7 @@ mod tests {
         ctx = ctx.with_paint(Some(&w.paint), None, None);
         let shore = render::shore_field_forced(&w.field, &lakes, &wb.fill_level, &w.rain, None, GW, GH, SEA, false);
         let bf = BakeFields::new(&ctx).with_shore_field(&ctx, shore);
-        crate::export_raster::with_export_rivers(Some(geom), None, paint, Some(&w.ink), |r| run(&ctx, &bf, r))
+        crate::export_raster_core::with_export_rivers(Some(geom), None, paint, Some(&w.ink), |r| run(&ctx, &bf, r))
     }
 
     /// Protects: **RIM-7's painted river in the export, whole, banded and in
@@ -1272,7 +1272,7 @@ mod tests {
         assert!(crate::river_field::painted(&a, GW, GH), "premise: the look paints");
         let g = Arc::new(river());
         let source = |a: &TerrainAppearance| {
-            let colour = Arc::new(crate::river_stroke::rasterize_colour_field_with(&g, None, a, GW, GH));
+            let colour = Arc::new(crate::river_stroke_core::rasterize_colour_field_with(&g, None, a, GW, GH));
             Arc::new(crate::river_field::PaintSource::new(&g, None, GW, GH, a, colour).expect("a source"))
         };
         let paint = source(&a);

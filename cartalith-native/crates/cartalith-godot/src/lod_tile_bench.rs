@@ -23,6 +23,11 @@
 //! and on a delta mouth (`young-delta`). A time from before that change does
 //! not compare.
 //!
+//! **The planet's seam** (`planet-seam`, 2026-12-28): the tiles of `world40k`'s
+//! last and first column, so that both sides of the date line are read. Without
+//! them the digest stayed equal when `TileFields::new` forgot the wrap (found
+//! by the check of R2 step X1).
+//!
 //! Limits, stated: the rivers are hand-built runs (the traced network comes
 //! from `WorldGen`, which a `cargo test` cannot build); no asset pack, forced
 //! lake, cell or colour paint.
@@ -114,7 +119,7 @@ fn lod_tile_bench() {
         assert!(river_paint.is_some(), "{tag}: this look or grid strokes, so the painted river is unread");
         assert!(a.local_contrast > 0.0, "{tag}: the look has no local contrast, so the grid raster is unread");
         let grid_rgb = Some(screen_grid(&w, &a, shade.as_deref().map(|v| v.as_slice())));
-        let views: Vec<(String, f64, f64)> = if young {
+        let mut views: Vec<(String, f64, f64)> = if young {
             let (x, y) = tinted_lake_cell(&w, &a).expect("no lake takes the acid tint");
             vec![
                 ("young-lake".into(), x as f64 / gw as f64, y as f64 / gh as f64),
@@ -123,6 +128,12 @@ fn lod_tile_bench() {
         } else {
             vec![(tag.into(), (c % gw) as f64 / gw as f64, (c / gw) as f64 / gh as f64)]
         };
+        if world {
+            // The highest land cell of the map's first column, clear of the poles: relief on the seam itself.
+            let y = (edge..gh - edge).max_by(|&x, &y| f[x * gw].total_cmp(&f[y * gw])).unwrap();
+            assert!(f[y * gw] as f64 > ws.sea_level, "{tag}: the seam is all sea, so its tiles would read little");
+            views.push(("planet-seam".into(), 0.0, y as f64 / gh as f64));
+        }
         let inputs = SnapshotInputs {
             key: tag.to_string(),
             gw,
@@ -178,9 +189,11 @@ fn lod_tile_bench() {
                 // plus the same block conformed on all eight sides (0xFF): the two
                 // kinds of request the worker serves.
                 let (c0, r0) = (((cx * n as f64) as i32 - 2).clamp(0, (n - 4).max(0)), ((cy * n as f64) as i32 - 1).clamp(0, (n - 3).max(0)));
+                // At the seam the two columns that meet there, not four beside each other.
+                let cols: Vec<i32> = if tag == "planet-seam" { vec![n - 1, 0] } else { (c0..(c0 + 4).min(n)).collect() };
                 for conform in [0u8, 0xFF] {
                     let mut times = Vec::new();
-                    for col in c0..(c0 + 4).min(n) {
+                    for &col in &cols {
                         for row in r0..(r0 + 3).min(n) {
                             let mut t = Vec::with_capacity(reps);
                             let mut d = 0;

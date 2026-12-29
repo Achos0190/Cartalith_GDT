@@ -34,7 +34,7 @@ extends AcceptDialog
 ## a PNG is refused by the engine, `export_options.rs::format_with_quality`).
 ## Every size is re-priced for the chosen format and quality: the engine's
 ## `file_bytes` for JPEG comes from measured JPEG exports
-## (`export_raster.rs::estimate_jpeg_file_bytes`) and is labelled an estimate.
+## (`export_raster_core.rs::estimate_jpeg_file_bytes`) and is labelled an estimate.
 ## The destination's extension follows the format (`.png` / `.jpg`). BigTIFF,
 ## which the engine also writes, is not offered: no owner asked for it in the
 ## dialog and it cannot carry Display P3 (labelled judgement).
@@ -72,7 +72,7 @@ const EXPORT_OVERLAY := preload("res://shell/export_overlay.gd")
 const WindowRepresent := preload("res://shell/window_represent.gd")
 
 ## The widths offered when the engine cannot list its own (`export_raster_widths`,
-## `export_raster.rs::BAKE_WIDTHS`) -- the same five rungs, copied so a dialog
+## `export_raster_core.rs::BAKE_WIDTHS`) -- the same five rungs, copied so a dialog
 ## over an older binary still draws; the engine's list wins when present.
 const FALLBACK_WIDTHS: Array[int] = [2048, 4096, 8192, 16384, 32768]
 
@@ -554,7 +554,7 @@ func _measured(width: int) -> String:
 ## Why an export priced by `est` (`export_image_estimate`) cannot run on this
 ## device, or `""`. The session renders band by band, so the bound is the
 ## largest band's peak (`band_peak_bytes`: the band's pixels at
-## `export_raster.rs::PEAK_BYTES_PER_PIXEL` = 23 bytes, measured 2026-09-06)
+## `export_raster_core.rs::PEAK_BYTES_PER_PIXEL` = 23 bytes, measured 2026-09-06)
 ## against the free memory the platform reports (`memory_available`). When the
 ## platform reports none, the key is absent and nothing is refused -- the
 ## engine's own gate still applies at `export_session_begin`.

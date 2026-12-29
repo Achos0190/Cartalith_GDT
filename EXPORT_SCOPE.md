@@ -380,7 +380,7 @@ check 4, red since RV-5 (`a185dca0`; its parent passes) and printed but not
 failed until `28d60e28` gave probes a failing exit code. The fix keeps the
 whole image's map and passes the band's integer origin
 (`river_field::PaintSource::raster_at`, `river_stroke::rasterize_with_at`,
-called from `export_raster::with_export_rivers`): a painted pixel's position is
+called from `export_raster_core::with_export_rivers`): a painted pixel's position is
 computed from its whole-image index, and a stroke's mesh is built in
 whole-image pixels and only its finished vertices moved into the band. The
 monolithic export is unchanged byte for byte (origin 0); the 16K banded export
@@ -744,7 +744,7 @@ All figures are the dev desktop (RX 7800 XT, gl_compatibility), debug DLL.
   one 16 384 x 2 294 RGB band); dropping a band at its last row is the fix,
   measured above. Frames: no frame over 120 ms in the fixed runs (the 50-110 ms
   class is the tile composite, as for PNG).
-- **The size estimate** (`export_raster.rs::estimate_jpeg_file_bytes`): a
+- **The size estimate** (`export_raster_core.rs::estimate_jpeg_file_bytes`): a
   power law fitted to the q90 medians (0.224 x (w/gw)^-0.521; residuals -2.3 /
   +1.9 / +2.9 / -2.6 %) times a measured quality table interpolated in quality
   and in log upsample; six held-out points (q30 / 75 / 95 at 4K and 16K) land

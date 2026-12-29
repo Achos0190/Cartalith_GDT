@@ -45,7 +45,7 @@ Time is the second run's, or the only quiet one, with the build done; the first 
 | GT-has (`has`) | `has_func_join.sh` | the 8 known names; 731 guards, 975 functions | 5 s | `has.txt` |
 | GT-export (`export`) | `export_digest` | `f6dac009c2e44602` (15), `0ef0dc37d036bde2` (15, young), `fb343df8d21a5e29` (2, planet) | 15 s | `export.txt` |
 | GT-info (`info`) | `info_tile_digest` | `6a1dcb2133c099f2` (96), `48d99273bbd7034f` (96, young) | 3 s | `info.txt` |
-| GT-lod (`lod`) | `lod_tile_bench`, three processes | `cc9cbd4d43d24963` in each | 3.5 min | `lod.txt`, `lod_digests.txt` |
+| GT-lod (`lod`) | `lod_tile_bench`, three processes | `cc9cbd4d43d24963` in each; renewed at R2 T3-0 with a planet's seam in it: `4b3500e86d805ddb` | 3.5 min | `lod.txt`, `lod_digests.txt` |
 | GT-lint (`lint`) | capped clippy against `tools/clippy_list.tsv`; clippy as configured | 1050 findings, 171 different; as configured exit 0 | 1.5 min | `tools/clippy_list.tsv` |
 | GT-deny (`deny`) | `cargo deny check` | `advisories ok, bans ok, licenses ok, sources ok` | 5 s | `deny.txt` |
 | GT-layer (`layer`) | `layering` and `crate_layering` | 13 and 2 pass | 5 s | `layer.txt` |
