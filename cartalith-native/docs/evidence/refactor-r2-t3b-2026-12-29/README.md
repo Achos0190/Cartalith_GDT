@@ -72,3 +72,35 @@ passes all 1,557 unit tests of `cartalith-godot`, so the gap is older than this 
 - **T3-c, T3-d:** `crate::sample_bridge` is only a name for `cartalith_render::sample`; code that moves into the crate writes `crate::sample`.
 - **T5-d:** `town_water.rs`'s accessor, and the end of `sample_journey_tests.rs` with its include across the crates.
 - `layering.rs` pins `lib.rs` at 6930; a step merged beside this one adds the two changes up.
+
+## Independent check (2026-12-29, on `001ee8353`): PASS
+
+By an agent that built none of it, against the parent `36c7a3084`. No product code changed; its scripts stayed in its scratch folder.
+
+- **The move.** `move_check` run again on the five move and prose commits: all GREEN, no `map` or `moved` line in any list. Its own comparison of both crates: the only code lines gone
+  are `use`, `mod` and path lines; 68 lines widened in visibility, no widened `use`, no `#[macro_use]`, four `//` comments reworded. The three cuts in place match their sources line by line.
+  The merge `b6ac7b304` lost and doubled nothing. 934 `#[func]`, signal and export entries in 51 files are identical in order and signature. `cartalith-render` names no Godot type.
+- **Tests.** Exactly the 15 fewer: 12 of `river_realism::tests`, 3 of `river_straight::tests`, each run twice on the parent (library and `params_it`), once now. None new, the same 259 ignored.
+- **Gates** `names`, `layer`, `lint`, `par` (7,428, the record), `export`, `lod`, `info`: OK. **The 22 screen cells not run above: all PASS** against `rr_ref/gui2` with the RR masks
+  (`factionhub phone`: two frames ROUNDING, 1 of 255). The three `regenflow` cells first failed because this check named its run root `frames`, which `frame_gate.py`'s path
+  normaliser reads as the frames folder; the same logs under another name pass.
+- **Pictures.** Ten worlds of its own (delta, meanders, a forced lake with a town dropped on it, two planets, several zooms): 1,260 digest lines equal, parent against step (tiles, info
+  tiles, data views, rivers, roads, town layouts, raster, styled and height exports). `export_image` with overlays is refused on both sides, so that path is not in the set.
+- **Mutants.** 15 of its own, 11 red. Four are green, **and green on the parent too** (old gaps): `RIVER_RDP_EPS_CELLS` 0.5 to 0.75 (`way_render`), `shore_field`'s world wrap forced off
+  (`town_water_core::build_town_water`), `floodplain_weight` without its headwater term (`river_field`), `CONTEST_HATCH_T` 0.88 to 0.8 (`sample`).
+
+**Speed** (test binaries; parent, a byte-identical copy and the step by turns):
+
+| | step, median | copy | rounds | machine |
+|---|---|---|---|---|
+| map tiles, release | +2.1 %, then +1.7 % | 0.0 % | 6, 8 | loaded, quiet |
+| map tiles, debug | -0.5 % | -0.6 % | 6 | loaded |
+| info tiles and data views, release | -0.2 % | +0.1 % | 9 | loaded |
+| info tiles and data views, debug | +0.8 %, then +0.5 % | +0.5 %, +0.1 % | 9, 9 | loaded, quiet |
+
+- **Release map tiles** carry a small loss: on the quiet machine no one of the 30 views was faster and the two worst were +5.4 % in 8 of 8 rounds. Fat LTO leaves no crate border to name; code layout is a guess, not measured.
+- **The debug loss is real, but not on the map tiles.** It is `temp` info tiles (+8 %), `rain` info tiles (+3 to 6 %) and `sample_cell` over a grid (+10 to 14 %), from the calls
+  `info_tile` to `sample::{temp_color, rain_px, bil_c, push}` and the shell to `sample::sample_cell` / `slope_at`. A scratch build with `#[inline]` on those six brought `temp` to +1 % and the
+  `sample_cell` loop to +1 %. It touches the `dev` and `android-dev` profiles only. Not changed here: the hints are not part of a verbatim move.
+
+**Not run:** GT-time, GT-trace, GT-deny, the card and planet arms of GT-bench, a device.
