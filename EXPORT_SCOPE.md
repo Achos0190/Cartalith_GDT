@@ -943,7 +943,7 @@ Latin-1 only; a non-Latin world name prints `?` (`print_sheet::win_ansi`).
   with a hairline frame; a map shorter than its area keeps the band under it and the pair is centred down the page. The scale is `map_width_km` across the picture's drawn
   width; a whole-planet map says "along the equator". `WorldGen::print_sheet_plan`
   and `WorldGen::export_print_sheet` (`export_raster.rs`) are the two `#[func]`s.
-- **The legend** is `sample_bridge::legend_with("bclass", biome_cols)`, the
+- **The legend** is `cartalith_render::sample::legend_with("bclass", biome_cols)`, the
   Biomes view's rows in the user's biome colours, **filtered to the classes the
   world has** (`build_cart_biome`), so it names no colour the map cannot contain.
   The map itself is the shaded material look, so the swatches are the classes'

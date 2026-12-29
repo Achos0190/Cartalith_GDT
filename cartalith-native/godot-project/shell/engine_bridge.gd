@@ -3490,7 +3490,7 @@ func cpu_set_thread_count(threads: int) -> bool:
 ## Push the persisted worker count into the engine, **first thing at
 ## startup**, which is the only moment it can still change anything: Rayon
 ## builds its global pool once per process, implicitly, the first time any
-## `par_iter()` runs anywhere -- and `render.rs`/`sample_bridge.rs`/`bake.rs`
+## `par_iter()` runs anywhere -- and `render.rs`/`cartalith-render/src/sample.rs`/`bake.rs`
 ## all reach one long before a settings row is opened. `_ready()` calls this
 ## before `_restore_gpu_prefs()` for that reason and no other.
 ##
@@ -8448,7 +8448,7 @@ func jp_compute(request: Dictionary) -> Dictionary:
 	return world_gen.jp_compute(request)
 
 
-# sample_bridge.rs
+# cartalith-render/src/sample.rs
 #
 # `DCC_SHELL_SPEC.md` §6's Sample context and the canvas Layers popover.
 # `has_method` guards match every wrapper above: a binary built before this

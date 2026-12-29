@@ -347,7 +347,7 @@ fail, so "refuse and say why" lives in the shell (`engine_bridge.gd::generate`'s
 **Whole-world and local re-runs.** `cartalith_engine::erode_op::erode_op(ws, p, &ErodeOpts)` is a separate whole-world
 erosion op over a `WorldState` (the reference's droplet-erosion button). `cartalith_engine::rock_paint` re-erodes a painted
 area through `cartalith_erosion::tile::tile_erode_rock` (with `uniform_area_seed`); `cartalith_erosion::tile` also has
-`tile_erode`. Köppen climate is computed on demand from the sample path: `cartalith_godot::sample_bridge` imports
+`tile_erode`. Köppen climate is computed on demand from the sample path: `cartalith_render::sample` imports
 `cartalith_climate::koppen::{KOPPEN_KEYS, KoppenParams, compute_seasons_with, koppen_color}`.
 
 ### 3.2 After the terrain: the civilisation pipeline

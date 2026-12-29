@@ -622,7 +622,7 @@ built** — where each piece stands is `cartalith-native/docs/STATUS.md`'s.
    24 (2026-09-06, against the recommendation) first said to consolidate the
    "terrain-derived half" into `cartalith-civ`. Measured before anything
    moved, that half — `cartalith_terrain::analysis`, M1's library — is
-   general terrain analysis that landmarks *consume* (`sample_bridge.rs` also
+   general terrain analysis that landmarks *consume* (`cartalith-render/src/sample.rs` also
    reads it as user-facing fields), not landmark-only code, and moving it
    would have put a terrain primitive in the civilisation crate and inverted
    the dependency the split keeps. Put back to the owner, the existing

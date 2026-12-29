@@ -1720,7 +1720,7 @@ pub const COMB_MAX_ORDER: i16 = 1;
 
 /// A run whose discharge reaches this share of the grid's cell count is never
 /// thinned. **A labelled judgement, deliberately the same value as
-/// `cartalith_godot::river_delta::MIN_DISCHARGE_FRAC`** (2e-4: the owner
+/// `cartalith_render::river_delta::MIN_DISCHARGE_FRAC`** (2e-4: the owner
 /// world's own 90th percentile over all its river mouths; that constant's doc
 /// has the measurement), so every river big enough to get a delta fan is also
 /// too big to thin and thinning can never remove a fan-bearing mouth. **Known

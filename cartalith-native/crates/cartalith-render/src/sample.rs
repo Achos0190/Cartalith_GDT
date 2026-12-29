@@ -5,11 +5,11 @@
 //!
 //! Deliberately **free of any `godot` dependency**, the same isolation
 //! `sculpt_bridge.rs`/`civ_tools_bridge.rs`/`journey_bridge.rs` already
-//! establish: `lib.rs` owns the thin `Variant` conversion, the `#[func]`
+//! establish: `cartalith-godot`'s `lib.rs` owns the thin `Variant` conversion, the `#[func]`
 //! surface and the `ImageTexture` construction; this module owns the
 //! sampling itself, the reference's debug palettes and the RGBA rasters —
 //! with its own `#[cfg(test)]` suite below, exercised by
-//! `cargo test -p cartalith-godot` with no Godot runtime involved.
+//! `cargo test -p cartalith-render` with no Godot runtime involved.
 //!
 //! ## The memory rule this module was written under
 //!
@@ -1478,7 +1478,7 @@ pub const FLOWFX_SCALE: f64 = 8.0;
 ///
 /// ## Why a packed raster rather than a `#[func]` returning the field
 ///
-/// `lib.rs` is this crate's sole `godot` boundary (this module's own header
+/// `cartalith-godot` is the sole `godot` boundary (this module's own header
 /// says so, and holds to it: nothing here imports `godot`). A dedicated
 /// `#[func] fn flow_field(...) -> Dictionary` returning `PackedFloat32Array`s
 /// is the shape this wants and belongs there; it was not added because
@@ -1950,7 +1950,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
         return None;
     }
     // Not a view: the animated-streak overlay's flow-vector data channel.
-    // Answered here because `build_debug_texture` is this crate's only
+    // Answered here because `build_debug_texture` is `cartalith-godot`'s only
     // grid-sized `gw * gh` byte channel out to GDScript, and it forwards any
     // id straight through -- see [`flow_fx_raster`] for why that is the shape
     // this took. Handled before the match so no `LAYER_GROUPS` row, no
@@ -3539,7 +3539,7 @@ mod tests {
     /// `pass_relief_measure.rs` makes the identical argument for testing
     /// `build_route_corridors` on real generated terrain rather than a
     /// synthetic ridge; this fixture is smaller and simpler because it only
-    /// has to prove `sample_bridge.rs`'s own wiring, not the algorithm
+    /// has to prove `sample.rs`'s own wiring, not the algorithm
     /// (`build_route_corridors`/`build_travel_cost` are both already
     /// golden-verified elsewhere).
     ///

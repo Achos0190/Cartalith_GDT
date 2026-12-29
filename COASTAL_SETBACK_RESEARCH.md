@@ -262,7 +262,7 @@ setback_core = the reference's own market point (today's harbour_front_market an
 | walking speed | Tobler, 5.04 km/h on the flat | [source] |
 | `H_SURGE` | swept in CS-1 (start 4 m above sea on an exposed shore, 2 m sheltered) | **judgement**; to be measured against the world's real height units (`peak_m`). No historical figure is cited for it |
 | `D_SURGE` | 100 m | the ICZM Article 8 setback [source], as a floor |
-| `R_EXP`, `E_EXPOSED` | `river_delta`'s radius and `EXPOSURE_SHELTERED` (0.55, `cartalith-godot/src/river_delta.rs`) | reuse the existing labelled judgements |
+| `R_EXP`, `E_EXPOSED` | `river_delta`'s radius and `EXPOSURE_SHELTERED` (0.55, `cartalith-render/src/river_delta.rs`) | reuse the existing labelled judgements |
 | `D_CLIFF`, `H_CLIFF` | 50 m, 15 m | **judgement**, swept in CS-1 |
 | `PORT_QUARTER_POP` | `PLAZA_MARKET_POP` (1 500, `cartalith-urban/src/plaza.rs`) | **judgement**, reusing an existing threshold |
 

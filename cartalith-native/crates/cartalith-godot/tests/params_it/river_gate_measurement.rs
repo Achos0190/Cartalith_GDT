@@ -7,7 +7,7 @@
 //! **Gate 1 -- which river mouths get a delta fan** (`RIVERS_IN_MAP_SCOPE.md`
 //! owner question 3; `STATUS.md`'s RIM-4 entry: *"the order >= 3 gate skips
 //! 155 mouths that clear the discharge bar ... owner call: gate on order,
-//! discharge, or both"*). Today `cartalith-godot/src/river_delta.rs`
+//! discharge, or both"*). Today `cartalith-render/src/river_delta.rs`
 //! `delta_fans` admits a mouth when `own_order >= MIN_ORDER` (3) **and** its
 //! discharge `>= MIN_DISCHARGE_FRAC` (2e-4) of the grid's cells. This harness
 //! counts, over the app's own drawn network, what each of the four possible

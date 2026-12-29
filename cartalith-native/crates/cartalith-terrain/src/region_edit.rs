@@ -245,7 +245,7 @@ pub fn rasterise(spec: &RegionSpec, gw: usize, gh: usize) -> Result<RegionMask, 
 }
 
 /// Height units to metres above sea (`metersPerUnit`'s anchoring, the formula `world_summary.rs`
-/// and `sample_bridge` share): `(h - sea) / (1 - sea) x peak_m`.
+/// and `cartalith_render::sample` share): `(h - sea) / (1 - sea) x peak_m`.
 pub fn to_metres(h: f64, sea: f64, peak_m: f64) -> f64 {
     (h - sea) / (1.0 - sea) * peak_m
 }

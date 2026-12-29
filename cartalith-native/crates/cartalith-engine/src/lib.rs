@@ -1042,7 +1042,7 @@ pub struct ErosionPassParams {
     /// reachable. `PlanetParams` carries no moon roster, so the field is
     /// built with `TideParams::default()`'s single Earth–Moon-equivalent
     /// companion at this world's own `planet.g` — the same substitution
-    /// `sample_bridge`'s Tides debug view already documents.
+    /// `cartalith_render::sample`'s Tides debug view already documents.
     pub tidal_flats: bool,
     /// `applyTidalSedimentation`'s accretion rate. The reference's own
     /// default, and its only caller's, is `0.45`.
@@ -3006,7 +3006,7 @@ impl Geology {
 // (`ThreadPoolBuilder::build_global`'s own doc: "this function may only be
 // called once"). A rebuildable *scoped* pool installed only around
 // `generate_terrain` was the alternative and was rejected: `render.rs`,
-// `sample_bridge.rs` and `bake.rs` also run `par_iter()` outside
+// `cartalith-render/src/sample.rs` and `bake.rs` also run `par_iter()` outside
 // `generate_terrain`'s own call graph, in files this lane does not own, and
 // would keep reading the *un*configured global pool underneath a scoped one
 // -- silently covering only part of the engine's parallel work is the exact
@@ -3027,7 +3027,7 @@ impl Geology {
 // "the pool is still unbuilt" from `ACTIVE_THREADS == 0`, but only
 // `ensure_thread_pool` ever writes that counter, while *any* `par_iter()`
 // anywhere in the process builds Rayon's global pool implicitly without
-// passing through it -- `render.rs`, `sample_bridge.rs` and `bake.rs` all do,
+// passing through it -- `render.rs`, `cartalith-render/src/sample.rs` and `bake.rs` all do,
 // outside `generate_terrain`'s call graph. In a shell that had drawn
 // anything, `set_configured_thread_count(2)` therefore found `ACTIVE_THREADS`
 // still `0`, ran `build_global()` (which returned `Err`, discarded),
@@ -3164,7 +3164,7 @@ pub fn ensure_thread_pool() {
         }
         // `Err` whenever the global pool already exists -- which is the
         // ordinary case in the Godot shell, not an exotic one: an implicit
-        // `par_iter()` in `render.rs`/`sample_bridge.rs`/`bake.rs` builds it
+        // `par_iter()` in `render.rs`/`cartalith-render/src/sample.rs`/`bake.rs` builds it
         // at Rayon's own default long before any settings row is opened. The
         // `Result` **is** needed, and discarding it is what let
         // `set_configured_thread_count` claim a count it never applied.

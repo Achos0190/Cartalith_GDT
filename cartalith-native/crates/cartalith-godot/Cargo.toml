@@ -23,13 +23,10 @@ cartalith-hydrology = { path = "../cartalith-hydrology" }
 cartalith-assets = { path = "../cartalith-assets" }
 # T3-a (`REFACTOR_PLAN.md`): the renderer and the export writers, Godot-free, in a crate of their own.
 cartalith-render = { path = "../cartalith-render" }
-# `sample_bridge.rs`'s Wind/Ocean-currents debug views (layer-visualization
-# pass, `CHANGELOG.md`): `current_wind_field`/`ocean_sst_anomaly` are real
-# functions this crate now calls at debug-view-select time, not just under
-# `[dev-dependencies]` test harnesses -- promoted from dev-only to a regular
-# dependency for exactly that reason.
+# The civilisation's sea lanes read the wind and the currents (`lib.rs`: `current_wind_field`, `current_ocean_field`),
+# worked out when they are asked for.
 cartalith-climate = { path = "../cartalith-climate" }
-# Same views' coarse-grid sizing (`WW=min(GW,240), WH=round(WW*GH/GW)`,
+# Their coarse-grid sizing (`WW=min(GW,240), WH=round(WW*GH/GW)`,
 # reference HTML line 5557) needs `Math.round`'s own tie-break (`js_round`),
 # not Rust's `f64::round` -- `cartalith-rust-conventions`' own "V8's libm is
 # not Rust's" rule, applied to rounding rather than a transcendental.

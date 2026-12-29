@@ -23465,7 +23465,7 @@ fn tl_edit_result(rejected: &PackedStringArray, validation: &cartalith_civ::trav
 }
 
 /// `DCC_SHELL_SPEC.md` §6's Sample context and the canvas Layers popover.
-/// See `sample_bridge.rs`'s own module doc for the memory rule this block
+/// See `cartalith_render::sample`'s own module doc for the memory rule this block
 /// was written under -- in particular the table showing that **every one of
 /// §6's sixteen Sample fields is answered from state generation already
 /// retains**, with nothing added to `WorldGen`/`WorldState`/`CivData`.
@@ -24188,7 +24188,7 @@ impl WorldGen {
     ///
     /// The warm path is one fingerprint pass — 1.5 ms at 1024², 2.9 ms at
     /// 2048², against the 69 / 236 ms a rebuild costs. Both numbers are
-    /// measured, in `sample_bridge.rs`'s own `timing_probe_*` tests.
+    /// measured, in `cartalith-render/src/sample.rs`'s own `timing_probe_*` tests.
     ///
     /// Called from `jp_compute` and `story_bridge`'s `plan_saved_journeys`,
     /// so a session that never plans a journey pays nothing and retains
@@ -24252,7 +24252,7 @@ impl WorldGen {
                 (0..c.faction_roster.0.len() as i32).map(|f| c.faction_rgb(f)).collect()
             }),
             // The Wind/Ocean-currents debug views' own inputs (layer-
-            // visualization audit, `sample_bridge.rs`'s module doc) --
+            // visualization audit, `cartalith-render/src/sample.rs`'s module doc) --
             // `self.params` is only meaningful for a `Generated` source,
             // which this function already required above.
             lat_n: self.params.climate.lat_n,

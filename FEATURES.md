@@ -323,7 +323,7 @@ notes, is `archive/PORT_ONLY_FEATURES.md`.
 | Configurable multi-sun relief | Improved | `render.rs` (`relief_lights`, `multi_sun_from_normal`) |
 | Rock exposure from real lithology | Improved | `render.rs::rock_material_col`, `litho_strength` |
 | Richer paper ground | Improved | `render.rs::paper_tone`, `paper_wash` |
-| Route-corridor and travel-cost map views | Improved | `cartalith-godot/src/sample_bridge.rs` (`corridor`, `travel_cost`) |
+| Route-corridor and travel-cost map views | Improved | `cartalith-render/src/sample.rs` (`corridor`, `travel_cost`) |
 | Interactive deep-zoom tiles | Improved | `lod_bridge.rs::lod_synthesize_tile`; `cartalith_terrain::amplify::amplify_region`; `render.rs::render_biome_tile_rgba` |
 
 ### Urban layouts
@@ -374,7 +374,7 @@ Opened in the worktree at `origin/main` `0ccfd3a7`, 2026-11-23. Paths are relati
   preview; `auto_populate.gd` `ORDER`, `DEFAULT_ON`; `workspaces/world_workspace.gd` `STAGES`, `CATEGORIES`, the tools
   block, `RING_UPLIFT_KEYS`; `tool_bar.gd` `SYM_LABELS`, `WAY_MODES`; `crates/cartalith-terrain/src/sculpt.rs` `Feature`,
   `FreehandMode`; `lib.rs` `carve_fjords`, `import_heightmap`; `app.gd` `CENTRE_TOOLTIP`, `_import_heightmap_at`;
-  `sample_bridge.rs` `LAYER_GROUPS` (entries marked "Not available" were excluded); `wind_fx_layer.gd`;
+  `cartalith-render/src/sample.rs` `LAYER_GROUPS` (entries marked "Not available" were excluded); `wind_fx_layer.gd`;
   `global_tools.gd` measure tools; `RING_CARVE_KEYS`; `cartalith-civ/src/landmark.rs` `kinds()` (only `buildable: true`
   kinds named).
 - **CIVIL.** `workspaces/civilization_workspace.gd` and `infrastructure_workspace.gd` categories and tools blocks; shell

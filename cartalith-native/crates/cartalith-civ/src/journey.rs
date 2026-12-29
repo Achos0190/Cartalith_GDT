@@ -1846,8 +1846,8 @@ pub fn jp_plan_cost(journey: &JpJourneyPlan, plan: &JpPlan) -> Option<JourneyCos
 // The reason the closure stayed a closure after `wildlife` landed: this crate
 // is stateless (`ARCHITECTURE.md`), and reading a region under a stage
 // midpoint needs a segmentation the caller has to retain and invalidate.
-// `cartalith-godot`'s `sample_bridge::WildlifeCache` is that retained state,
-// and its `lib.rs`'s `jp_compute` call site passes a live
+// `cartalith_render::sample::WildlifeCache` is that retained state,
+// and `cartalith-godot`'s `jp_compute` call site passes a live
 // `|mx, my| wildlife.forage_mod(mx, my)` -- so `1.0` is now a genuine fallback
 // (no civilisation layer, no region under the midpoint, world mean of zero)
 // rather than the only answer this port can give.
@@ -2319,8 +2319,8 @@ pub fn jp_world_mean_richness(region_richness: &[Option<f64>]) -> f64 {
 /// ecoregion/species model" long after one landed. The model is
 /// [`crate::wildlife`] (`build_ecoregions`, `region_richness`,
 /// `assign_wildlife`, `wild_roster`, assembled by `current_wildlife`), and
-/// the shipped caller is real: `cartalith-godot`'s
-/// `sample_bridge::WildlifeCache::forage_mod` retains the segmentation and
+/// the shipped caller is real:
+/// `cartalith_render::sample::WildlifeCache::forage_mod` retains the segmentation and
 /// calls straight back into this function. `1.0` is a genuine fallback (no
 /// civilisation layer, no region under the midpoint, world mean of zero),
 /// which is also what an exactly-average region gives. See the milestone
@@ -5941,7 +5941,7 @@ pub fn civ_path_water_frac(
 /// consume is the finished `wildlife_forage_mod` produced from them by the
 /// ecoregion/species-richness subsystem -- [`crate::wildlife`], which is
 /// ported and golden-tested, reached through a caller-held segmentation
-/// (`cartalith-godot`'s `sample_bridge::WildlifeCache`) because this crate is
+/// (`cartalith_render::sample::WildlifeCache`) because this crate is
 /// stateless. Keeping both -- the measurement here, the multiplier there --
 /// is what [`JpDerivedStage::to_stage`] bridges. (This comment said
 /// "(unported)" until 2026-09-01; it was true when written and stopped being
@@ -7736,7 +7736,7 @@ const JP_TIMELINE_MAX_ENTRIES: i64 = 400;
 /// needs a segmentation somebody has to retain and invalidate, and this crate
 /// is stateless (`ARCHITECTURE.md`). The subsystem behind it is **ported** --
 /// [`crate::wildlife`] -- and the shipped call site passes a live closure over
-/// `cartalith-godot`'s `sample_bridge::WildlifeCache`, so `|_, _| 1.0` is a
+/// `cartalith_render::sample::WildlifeCache`, so `|_, _| 1.0` is a
 /// fallback for callers with no civilisation layer rather than the only
 /// available answer. It is the reference's own answer on a world whose
 /// wildlife layer was never built, and also what an exactly-average region

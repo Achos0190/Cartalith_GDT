@@ -1,6 +1,6 @@
 //! **GT-info: byte digests of the deep-zoom info tiles** (`REFACTOR_PLAN.md` §2 GT-info, §3.1 G0-h, 2026-12-21).
-//! `info_tile` (with `lod_bridge`'s pyramid and `sample_bridge`'s colour ramps) moves to `cartalith-render` at
-//! T3-b; this is the record that the tiles it synthesises are the same bytes before and after.
+//! `info_tile` (with `lod_bridge`'s pyramid; the colour ramps are in `cartalith_render::sample` already) moves to
+//! `cartalith-render` at T3-c; this is the record that the tiles it synthesises are the same bytes before and after.
 //!
 //! **What it covers:** all eight tiled views (`info_tile::TILED_VIEWS`: elevation, temperature, rain, flow,
 //! slope, aspect, crust age, rock resistance) at the three zoom levels the plan names, **x1, x4 and x16 on the

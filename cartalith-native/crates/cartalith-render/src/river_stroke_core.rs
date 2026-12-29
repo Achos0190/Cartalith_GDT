@@ -2248,7 +2248,7 @@ pub fn view_mesh(
 }
 
 /// Unit tests for the river stroke geometry: pure Rust, no Godot runtime, so
-/// they run under plain `cargo test -p cartalith-godot`.
+/// they run under plain `cargo test -p cartalith-render`.
 #[cfg(test)]
 mod tests {
     /// Protects: RR-T2 (Ruling HE): the town calls a watercourse a stream by the map's own headwater rank, so the

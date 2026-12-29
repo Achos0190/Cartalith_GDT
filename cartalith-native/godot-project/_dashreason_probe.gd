@@ -1,6 +1,6 @@
 extends Node
 ## Geology-scope drift fix (`OUTSTANDING_WORK.md` §2.13 "Code and doc drift
-## found by the geology scope"): `sample_bridge::CellSample`'s `stress`,
+## found by the geology scope"): `cartalith_render::sample::CellSample`'s `stress`,
 ## `resistance` and `drainage` used to be filled with `0.0` when the backing
 ## `WorldState` substrate field was short -- "no value" presented as a real
 ## reading, and the MISTAKES rule this probe checks (never encode "no value"

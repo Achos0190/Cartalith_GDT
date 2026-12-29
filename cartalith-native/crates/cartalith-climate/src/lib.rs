@@ -603,7 +603,7 @@ fn build_wind(
 /// once-per-pick cache) — this mirrors that, and every caller in this port
 /// only calls it when the Wind debug view is actually selected, the same
 /// "derive when picked, keep nothing after" rule [`ocean_sst_anomaly`] and
-/// `sample_bridge`'s own debug rasters already follow.
+/// `cartalith_render::sample`'s own debug rasters already follow.
 pub struct WindFieldResult {
     pub u: Vec<f32>,
     pub v: Vec<f32>,
@@ -644,7 +644,7 @@ pub fn current_wind_field(
     let step = 3.0;
     // `climEffectiveEquatorTemp()`/`metersPerUnit()` (reference HTML lines
     // 5115/4951) — the same two helpers `ocean_sst_anomaly` and
-    // `sample_bridge::FieldRefs::elevation_m` already use, not restated.
+    // `cartalith_render::sample::FieldRefs::elevation_m` already use, not restated.
     let eq_eff = clim_effective_equator_temp(equator_temp, pole_temp, tilt_deg, rotation_hours);
     let mpu = peak_m / if (1.0 - sea) != 0.0 { 1.0 - sea } else { 1e-6 };
 
@@ -1926,7 +1926,7 @@ mod tests {
     }
 
     /// `current_wind_field` backs the port's new Wind debug view
-    /// (`sample_bridge.rs`, `LAYER_GROUPS`'s Climate group) — this is not a
+    /// (`cartalith-render/src/sample.rs`, `LAYER_GROUPS`'s Climate group) — this is not a
     /// golden-parity fixture (no JS `vm` extraction harness for it exists
     /// yet, unlike `build_wind`/`compute_ocean_current` themselves, which
     /// this function only composes), but it must still produce a real,
@@ -1942,7 +1942,7 @@ mod tests {
         let n = gw * gh;
         // A diagonal ramp with land and water both present, and latitude
         // spanning both hemispheres via lat_n/lat_s -- the same fixture
-        // shape `sample_bridge`'s own tests use for exactly this reason.
+        // shape `cartalith_render::sample`'s own tests use for exactly this reason.
         let field: Vec<f32> = (0..n).map(|i| (((i % gw) + (i / gw)) as f32) / ((gw + gh) as f32)).collect();
 
         let r1 = current_wind_field(gw, gh, &field, 0.42, 4000.0, false, 40.0, -10.0, 28.0, -20.0, 23.4, 24.0, 6.5, false, 0.0, 1.0);

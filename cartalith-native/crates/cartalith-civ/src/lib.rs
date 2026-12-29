@@ -10965,7 +10965,7 @@ fn civ_sea_time_edge_cost(
 /// rather than left as a stale decline: `cartalith_climate::current_ocean_
 /// field`/`current_wind_field` already exist and are already called fresh
 /// (uncached, by design) by the Wind/Ocean-currents debug views
-/// (`sample_bridge::flow_fx_raster`) -- the same "derive when needed, keep
+/// (`cartalith_render::sample::flow_fx_raster`) -- the same "derive when needed, keep
 /// nothing after" recipe this function's caller now uses to build
 /// `ocean_f`/`wind_f`, no `WorldState` retention required. `None` for
 /// either (or both) is still fully supported and reproduces the reference's

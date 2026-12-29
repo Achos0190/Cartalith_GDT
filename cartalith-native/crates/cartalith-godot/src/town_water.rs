@@ -1,7 +1,7 @@
 //! The session's side of the map's drawn water: what [`WorldGen`] caches of it, and the inputs it is built from.
 //!
-//! The point test, its build and the setback's switches name no Godot type and stand in `town_water_core.rs` since R2 T3-b
-//! (`REFACTOR_PLAN.md`); this module passes their names on.
+//! The point test, its build and the setback's switches name no Godot type and stand in `cartalith-render`'s
+//! `town_water_core.rs` (`REFACTOR_PLAN.md`, T3-b); this module passes their names on.
 //!
 //! **Must never** decide where water is: a rule here would be a second one beside the tiles' own.
 

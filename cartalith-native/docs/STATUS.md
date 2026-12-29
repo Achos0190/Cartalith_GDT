@@ -239,7 +239,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `compute_ocean_current`), Köppen classes; animated wind and current views (`wind_fx_layer.gd`).
 - 15 biome and 13 terrain classes, soil fertility, plant productivity, wildlife, wind-throw risk and resources (copper,
   tin, iron, gold, salt, timber). The biome colour table is user-editable (Ruling P).
-- **Reading the world:** 38 data overlays in six groups (`sample_bridge.rs` `LAYER_GROUPS`), the measure tools
+- **Reading the world:** 38 data overlays in six groups (`cartalith-render/src/sample.rs` `LAYER_GROUPS`), the measure tools
   (`cartalith-spatial/src/measure.rs`, `global_tools.gd` `MEASURE_MODES`, `section_strip.gd`) and Records ▸ World data
   tables. All forms.
 
