@@ -49,7 +49,7 @@ use crate::river_stroke_core;
 /// Both new widths reach `WorldGen::export_heightmap_png` too, which is the
 /// other consumer of this array; it is gated on its own, much smaller,
 /// [`HEIGHTMAP_PEAK_BYTES_PER_PIXEL`].
-pub(crate) const BAKE_WIDTHS: [i64; 5] = [2048, 4096, 8192, 16384, 32768];
+pub const BAKE_WIDTHS: [i64; 5] = [2048, 4096, 8192, 16384, 32768];
 
 /// The largest width that shipped before ruling 15, and the last one an
 /// export will run on a platform that reports **no** memory budget at all (Godot's
@@ -72,10 +72,10 @@ pub(crate) const BAKE_WIDTHS: [i64; 5] = [2048, 4096, 8192, 16384, 32768];
 /// refuse an export which would in fact have fitted. **That is the direction to
 /// err in** — the alternative failure is a process abort — but it is a real
 /// cost and not a rounding detail.
-pub(crate) const UNGATED_MAX_WIDTH: i64 = 8192;
+pub const UNGATED_MAX_WIDTH: i64 = 8192;
 
 /// `bakeTiled`'s `TS` (reference line 11982).
-pub(crate) const TILE_SIZE: usize = 1024;
+pub const TILE_SIZE: usize = 1024;
 
 /// Bytes per output pixel the colour-raster export holds at its peak.
 ///
@@ -111,7 +111,7 @@ pub(crate) const TILE_SIZE: usize = 1024;
 /// passes an `Rgb8` buffer through untouched (`codecs/png.rs`'s `L8 | La8 |
 /// Rgb8 | Rgba8 => self.encode_inner(buf, …)` arm), so at encode time the
 /// process holds the raster plus the output — at most ~4.2 B/px, well under 23.
-pub(crate) const PEAK_BYTES_PER_PIXEL: u64 = 3 + 4 + 16;
+pub const PEAK_BYTES_PER_PIXEL: u64 = 3 + 4 + 16;
 
 /// The same figure for `WorldGen::export_heightmap_png`, which is a
 /// completely different shape: no local-contrast pass, one `u16` buffer.
@@ -123,7 +123,7 @@ pub(crate) const PEAK_BYTES_PER_PIXEL: u64 = 3 + 4 + 16;
 ///
 /// Measured slope, same harness: `(3019 − 690) MB ÷ 644.4 MP` = **3.6 B/px**
 /// between the 8K and 32K heightmap runs, against this bound of 4.
-pub(crate) const HEIGHTMAP_PEAK_BYTES_PER_PIXEL: u64 = 2 + 2;
+pub const HEIGHTMAP_PEAK_BYTES_PER_PIXEL: u64 = 2 + 2;
 
 /// Ruling 26's *"we should just inform the user of the expected file size"*,
 /// as a three-constant power law fitted to **measured exports of this renderer**
@@ -185,7 +185,7 @@ fn file_model_scale(w: usize, gw: usize, decay: f64, grid_exp: f64) -> f64 {
 ///
 /// `0` for a degenerate input rather than a plausible-looking number, since
 /// the caller has already returned an empty `Dictionary` in that case.
-pub(crate) fn estimate_file_bytes(w: usize, h: usize, gw: usize) -> u64 {
+pub fn estimate_file_bytes(w: usize, h: usize, gw: usize) -> u64 {
     if w == 0 || h == 0 || gw == 0 {
         return 0;
     }
@@ -268,7 +268,7 @@ fn jpeg_quality_factor(quality: u8, upsample: f64) -> f64 {
 /// [`JPEG_Q90_BYTES_PER_PX`]'s power law times [`jpeg_quality_factor`] (whose
 /// "upsample" column variable is the width over 2048, the width it was
 /// measured at). `0` for a degenerate input, as [`estimate_file_bytes`] does.
-pub(crate) fn estimate_jpeg_file_bytes(w: usize, h: usize, gw: usize, quality: u8) -> u64 {
+pub fn estimate_jpeg_file_bytes(w: usize, h: usize, gw: usize, quality: u8) -> u64 {
     if w == 0 || h == 0 || gw == 0 {
         return 0;
     }
@@ -281,7 +281,7 @@ pub(crate) fn estimate_jpeg_file_bytes(w: usize, h: usize, gw: usize, quality: u
 /// below 2048 -- so the dialog can say "extrapolated" rather than present it
 /// like the measured rungs. The grid is no part of it: the size does not
 /// depend on the grid enough to matter (see [`FILE_BYTES_PER_PX`]).
-pub(crate) fn jpeg_estimate_is_extrapolated(w: usize) -> bool {
+pub fn jpeg_estimate_is_extrapolated(w: usize) -> bool {
     !JPEG_MEASURED_UPSAMPLE.contains(&(w as f64 / FILE_MODEL_REF))
 }
 
@@ -290,7 +290,7 @@ pub(crate) fn jpeg_estimate_is_extrapolated(w: usize) -> bool {
 /// against a fake world in a unit test: `WorldGen` is a `GodotClass` and
 /// cannot be built outside Godot. `WorldGen`'s impl below is one delegation
 /// per method and decides nothing.
-pub(crate) trait ExportRiverSource {
+pub trait ExportRiverSource {
     /// The vector network an export draws (`WorldGen::export_river_geometry`).
     fn network(&self) -> Option<std::sync::Arc<river_stroke_core::RiverGeometry>>;
     /// RIM-4's fans under look `a` (`WorldGen::export_river_fans`).
@@ -303,7 +303,7 @@ pub(crate) trait ExportRiverSource {
 /// them: `geom` is what `with_export_rivers` strokes or paints, `fans` the
 /// delta fans stroked before it, `paint` the painted-river source that
 /// replaces the stroke. All `None` is the export with no vector river.
-pub(crate) struct ExportRiverInputs {
+pub struct ExportRiverInputs {
     pub geom: Option<std::sync::Arc<river_stroke_core::RiverGeometry>>,
     pub fans: Option<std::sync::Arc<river_stroke_core::RiverGeometry>>,
     pub paint: Option<std::sync::Arc<crate::river_field::PaintSource>>,
@@ -326,7 +326,7 @@ pub(crate) struct ExportRiverInputs {
 /// `export_snapshot_inputs` (the overlay session). It takes no session look, by
 /// construction: there is nothing here to mistake for `own`. Must never read
 /// the session's look, must never ask for fans or paint without a network.
-pub(crate) fn export_river_inputs(src: &impl ExportRiverSource, own: &TerrainAppearance, rivers: bool) -> ExportRiverInputs {
+pub fn export_river_inputs(src: &impl ExportRiverSource, own: &TerrainAppearance, rivers: bool) -> ExportRiverInputs {
     let geom = if rivers { src.network() } else { None };
     let fans = if geom.is_some() { src.fans_under(own) } else { None };
     let paint = if geom.is_some() { src.paint_under(own) } else { None };
@@ -349,7 +349,7 @@ pub(crate) fn export_river_inputs(src: &impl ExportRiverSource, own: &TerrainApp
 /// with. Must never skip the post stage for a source that has one (a bank
 /// line would silently vanish from every region snapshot) and must never
 /// apply it before the grade (the screen draws it after).
-pub(crate) fn bake_crop(ctx: &RenderCtx<'_>, bf: &BakeFields, rivers: ExportRivers<'_>, appearance: &TerrainAppearance, size: (usize, usize), at: (usize, usize), window: (usize, usize)) -> Vec<u8> {
+pub fn bake_crop(ctx: &RenderCtx<'_>, bf: &BakeFields, rivers: ExportRivers<'_>, appearance: &TerrainAppearance, size: (usize, usize), at: (usize, usize), window: (usize, usize)) -> Vec<u8> {
     let ((out_w, out_h), (x0, y0), (w, h)) = (size, at, window);
     let mut px = render::bake_rect(ctx, bf, rivers.save_flag, out_w, out_h, x0, y0, w, h);
     // ET-C2: this window's water weight -- the bake's own water decision and
@@ -416,7 +416,7 @@ pub(crate) fn bake_crop(ctx: &RenderCtx<'_>, bf: &BakeFields, rivers: ExportRive
 /// over the finished rectangle (`render::RiverPost::apply`). So an export
 /// matches the deep-zoom tile at the same scale, which paints with the same
 /// source. `paint` is ignored without a network.
-pub(crate) fn with_export_rivers<T>(
+pub fn with_export_rivers<T>(
     geom: Option<&river_stroke_core::RiverGeometry>,
     fans: Option<&river_stroke_core::RiverGeometry>,
     paint: Option<&crate::river_field::PaintSource>,
@@ -463,7 +463,7 @@ pub(crate) fn with_export_rivers<T>(
 /// 214 MB back through a `PackedByteArray` to hand to GDScript would double
 /// the peak for nothing. (214 MB is the measured 32K PNG; it was 129 MB when
 /// this was written and 8192 was the ceiling.)
-pub(crate) fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
+pub fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
     if let Some(dir) = path.parent()
         && !dir.as_os_str().is_empty()
     {
@@ -482,7 +482,7 @@ pub(crate) fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
 /// `export_snapshot_png` and `export_layer_previews`. The heightmap and the
 /// channel atlas do not come here: they are data and stay untagged. Must
 /// never label pixels with a space they were not encoded in.
-pub(crate) fn encode_picture_png(w: usize, h: usize, rgb: Vec<u8>, space: render::ColorSpace) -> Result<Vec<u8>, String> {
+pub fn encode_picture_png(w: usize, h: usize, rgb: Vec<u8>, space: render::ColorSpace) -> Result<Vec<u8>, String> {
     let colour = export_stream::png_colour(space)?;
     cartalith_assets::raster::encode_png_rgb8(w as u32, h as u32, rgb, colour).map_err(|e| format!("PNG encode failed: {e}"))
 }
@@ -496,7 +496,7 @@ pub(crate) fn encode_picture_png(w: usize, h: usize, rgb: Vec<u8>, space: render
 /// label ([`encode_picture_png`], ET-E1), the same as the single-file
 /// layout's, so a tiled export's tiles agree with each other and with the
 /// untiled file.
-pub(crate) fn write_tiles(dir: &Path, rgb: &mut [u8], w: usize, h: usize, seed: i32, world: bool, space: render::ColorSpace) -> Result<(Vec<String>, u64), String> {
+pub fn write_tiles(dir: &Path, rgb: &mut [u8], w: usize, h: usize, seed: i32, world: bool, space: render::ColorSpace) -> Result<(Vec<String>, u64), String> {
     let cols = w.div_ceil(TILE_SIZE);
     let rows = h.div_ceil(TILE_SIZE);
     let mut names = Vec::with_capacity(cols * rows + 1);

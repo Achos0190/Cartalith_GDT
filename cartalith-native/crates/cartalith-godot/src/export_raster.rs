@@ -1709,22 +1709,22 @@ impl WorldGen {
 /// one stated exception: `SuitabilityCtx`'s `corridor`/`landmass` are
 /// supplied here too, unlike the `settle` debug view, which passes `None`
 /// for both and says so.
-struct AtlasFields {
-    soil: Vec<f32>,
-    water: Vec<f32>,
-    carry: Vec<f32>,
-    suit: Vec<f32>,
-    biome: Vec<u8>,
-    lithology: Vec<u8>,
-    resources: std::collections::HashMap<String, Vec<f32>>,
+pub struct AtlasFields {
+    pub soil: Vec<f32>,
+    pub water: Vec<f32>,
+    pub carry: Vec<f32>,
+    pub suit: Vec<f32>,
+    pub biome: Vec<u8>,
+    pub lithology: Vec<u8>,
+    pub resources: std::collections::HashMap<String, Vec<f32>>,
 }
 
 impl AtlasFields {
     /// Recomputes every field the atlas needs from `ws` and the open world's parameters, grid, `(whole world, sea level, width)`
     /// and forced-lake mask (the struct doc says why they are not stored), in `compute_civilisation`'s call order. Its water is that function's too,
     /// forced lakes included (Ruling BO; left out, so exported as land, until 2026-12-22: L-05, Ruling LC item 18). `rock_column` is
-    /// [`crate::CivData::rock_column`]: the rock, soil and resources exported are the ones the towns were placed by.
-    fn build(
+    /// [`cartalith_civ::pipeline::CivData::rock_column`]: the rock, soil and resources exported are the ones the towns were placed by.
+    pub fn build(
         ws: &cartalith_engine::WorldState,
         p: &cartalith_engine::WorldParams,
         (gw, gh): (usize, usize),
@@ -1775,9 +1775,9 @@ impl AtlasFields {
         // network for Ruling EX's frontage term (each falling back to the
         // rebuild on a world without one).
         let civ = &p.civ;
-        let map_net = if civ.river_front || civ.map_rivers || civ.site_map_terms { crate::map_river_network(ws, gw, gh) } else { None };
+        let map_net = if civ.river_front || civ.map_rivers || civ.site_map_terms { cartalith_civ::pipeline::map_river_network(ws, gw, gh) } else { None };
         let (river_order, river_polys) =
-            crate::civ_river_network(ws, gw, gh, sea, world, p.river_density, map_width_km, civ.map_rivers, map_net.as_ref());
+            cartalith_civ::pipeline::civ_river_network(ws, gw, gh, sea, world, p.river_density, map_width_km, civ.map_rivers, map_net.as_ref());
         let river_reach = cartalith_civ::build_river_reach(&river_polys, &river_order, gw, gh);
         // Ruling EX's river frontage term, exactly as `compute_civilisation` builds it.
         let river_front = civ.river_front.then(|| {
