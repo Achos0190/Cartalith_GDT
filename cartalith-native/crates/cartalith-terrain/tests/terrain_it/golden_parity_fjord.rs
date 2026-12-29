@@ -141,32 +141,37 @@ fn every_opts_override_is_read() {
     );
 }
 
-/// Protects: the paleoclimate band's five constants cannot all be right on one
-/// world by luck; a second world 12 °C colder pins them.
+/// Protects the band of latitudes on a colder world, and that each of the seven rocks counts.
 #[test]
-fn the_paleoclimate_band_matches_on_a_second_world_twelve_degrees_colder() {
-    // Protects: the mutation test for the paleoclimate band's five
-    // constants -- a 12-degree-colder world must both match the reference
-    // exactly and move the mask from the base world.
-    let f = fixture();
-    let cold = f32s(&f.v["cold"]["temp"]);
-    let got =
-        build_fjord_mask(&f.field, &cold, &f.lith, &f.coast_d, f.gw, f.gh, f.sea, FjordMaskOpts::for_width(f.gw));
-    assert_eq!(got, f32s(&f.v["cold"]["mask"]));
-    assert_eq!(got.iter().filter(|&&v| v > 0.0).count(), f.v["cold"]["nonzero"].as_u64().unwrap() as usize);
-    assert_ne!(got, f32s(&f.v["real"]["mask"]), "a 12-degree shift must move the band");
+fn fjord_options_and_rock_match_the_record() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: the paleoclimate band's five constants cannot all be right on one
+    // world by luck; a second world 12 °C colder pins them.
+    println!("case the paleoclimate band matches on a second world twelve degrees colder");
+    {
+        // Protects: the mutation test for the paleoclimate band's five
+        // constants -- a 12-degree-colder world must both match the reference
+        // exactly and move the mask from the base world.
+        let f = fixture();
+        let cold = f32s(&f.v["cold"]["temp"]);
+        let got =
+            build_fjord_mask(&f.field, &cold, &f.lith, &f.coast_d, f.gw, f.gh, f.sea, FjordMaskOpts::for_width(f.gw));
+        assert_eq!(got, f32s(&f.v["cold"]["mask"]));
+        assert_eq!(got.iter().filter(|&&v| v > 0.0).count(), f.v["cold"]["nonzero"].as_u64().unwrap() as usize);
+        assert_ne!(got, f32s(&f.v["real"]["mask"]), "a 12-degree shift must move the band");
+    }
+    // Protects: all seven LITH_COMPETENCE entries actually being read via a lithology sweep, and that
+    // rewriting lithology changes the mask.
+    println!("case all seven lithology competences are applied");
+    {
+        let f = fixture();
+        let cold = f32s(&f.v["cold"]["temp"]);
+        let sweep: Vec<u8> = (0..f.gw * f.gh).map(|i| (i % 7) as u8).collect();
+        let got =
+            build_fjord_mask(&f.field, &cold, &sweep, &f.coast_d, f.gw, f.gh, f.sea, FjordMaskOpts::for_width(f.gw));
+        assert_eq!(got, f32s(&f.v["lith_sweep"]["mask"]));
+        assert_eq!(got.iter().filter(|&&v| v > 0.0).count(), f.v["lith_sweep"]["nonzero"].as_u64().unwrap() as usize);
+        assert_ne!(got, f32s(&f.v["cold"]["mask"]), "rewriting lithology must change the mask");
+    }
 }
 
-/// Protects: all seven LITH_COMPETENCE entries actually being read via a lithology sweep, and that
-/// rewriting lithology changes the mask.
-#[test]
-fn all_seven_lithology_competences_are_applied() {
-    let f = fixture();
-    let cold = f32s(&f.v["cold"]["temp"]);
-    let sweep: Vec<u8> = (0..f.gw * f.gh).map(|i| (i % 7) as u8).collect();
-    let got =
-        build_fjord_mask(&f.field, &cold, &sweep, &f.coast_d, f.gw, f.gh, f.sea, FjordMaskOpts::for_width(f.gw));
-    assert_eq!(got, f32s(&f.v["lith_sweep"]["mask"]));
-    assert_eq!(got.iter().filter(|&&v| v > 0.0).count(), f.v["lith_sweep"]["nonzero"].as_u64().unwrap() as usize);
-    assert_ne!(got, f32s(&f.v["cold"]["mask"]), "rewriting lithology must change the mask");
-}

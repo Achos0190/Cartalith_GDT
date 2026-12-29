@@ -100,13 +100,8 @@
 //! the salt means 0.1448 / 0.2690 / 0.3310 straddle the 0.25 threshold from
 //! both sides.
 
-// RV-1 (Ruling BD): this suite proves parity on the reference's world; see
-// `pre_rv1_world.rs` for why the carve's six arrays are pinned back to it.
-/// Shared engine-test fixture that pins the carve's six arrays back to the
-/// pre-RV1 (reference) world (Ruling BD), so the real-world cases keep
-/// matching the reference capture.
-/// Must never: be skipped in [`build_real`].
-// Ruling KH (test trim): `pre_rv1_world` is compiled once, in this binary's main.rs, from `pre_rv1_world.rs`.
+// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what they are and where the
+// numbers come from). Compiled once, in this binary's main.rs (Ruling KH).
 use crate::pre_rv1_world;
 
 use cartalith_civ::trade::{civ_place_smelting, civ_salt_access, NavKind, PlaceWorld};
@@ -211,12 +206,7 @@ const CASE2_EXPECT: &[Expect] = &[
 /// drift fails here by name.
 /// Must never: skip the pin or those asserts.
 fn build_real(gw: usize, gh: usize, seed: i32, world: bool) -> Case {
-    let mut p = cartalith_engine::WorldParams::defaults(gw, gh, seed);
-    p.world = world;
-    p.climate.w_iters = 12;
-    let mut ws = cartalith_engine::generate_terrain(&p);
-    pre_rv1_world::pin(&mut ws, p.gw, p.gh, p.tect.seed, p.world);
-    assert!((ws.sea_level - 0.42).abs() < 1e-9, "sea_level: harness assumption broken");
+    let (p, ws) = pre_rv1_world::saved(gw, gh, seed, world);
     assert!((p.map_width_km - 800.0).abs() < 1e-9, "map_width_km: harness assumption broken");
     let wb =
         cartalith_civ::build_water_bodies(&ws.field, gw, gh, ws.sea_level, world, Some(&ws.rainfall));
@@ -489,81 +479,84 @@ fn check(c: &Case, expect: &[Expect], label: &str) {
 
 // -------------------------------------------------------------------- tests
 
-/// Protects: `_civPlaceSmelting` (reference 24208) and `_civSaltAccess` (24430) on a real 64 x 48
-/// non-wrapping world: nine places compared against the reference capture, plus the catchment
-/// radius, the salt-deposit window mean and the pinned input hashes. The biome hash was
-/// re-baselined by Ruling Q (see the inline comment). Red on a hash means the world changed; red
-/// inside `check` means the rule changed.
+/// Protects how much iron a place smelts and where its salt comes from: two frozen worlds, and one built for wide surroundings.
 #[test]
-fn smelting_and_salt_case_0_region_no_wrap() {
-    let c = build_real(64, 48, 24601, false);
-    assert_eq!(fnv_f32(&c.field), "4d5ea30082db2da3", "field hash: not the world the harness saw");
-    // RE-BASELINED 2026-09-21 (`LARGE_ITEM_RULINGS.md`'s Ruling Q):
-    // `build_water_bodies` moved to a topology-primary ocean/lake rule, a
-    // deliberate divergence from the reference for classification only
-    // (`golden_parity_waterbodies.rs`'s header has the full account), so
-    // this hash no longer matches the reference's own `buildBiomeRaster`
-    // and the comment naming that agreement is stale for this one case.
-    // `res.iron`/`res.timber`/`res.salt` and every `check(...)` value below
-    // were re-verified unaffected (none of this fixture's 9 sampled places
-    // sit on a cell whose classification moved). Was "d980d83eb13b114c".
-    assert_eq!(fnv_bytes(&c.biome), "8727fe76c30e385f", "biome hash");
-    assert_eq!(fnv_f32(&c.rain), "bbf800d467046331", "rain hash");
-    assert_eq!(fnv_f32(&c.res.iron), "970b5b6cd9a9add9", "iron-potential hash");
-    assert_eq!(fnv_f32(&c.res.timber), "60b3746558e5690", "timber-potential hash");
-    assert_eq!(fnv_f32(&c.res.salt), "87d9fbce40473eb8", "salt-potential hash");
-    assert_eq!(c.field.iter().filter(|&&h| (h as f64) >= c.sea).count(), 2273, "land-cell count");
-    check(&c, CASE0_EXPECT, "case0");
-}
+fn smelting_and_salt_match_the_record_on_every_world() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: `_civPlaceSmelting` (reference 24208) and `_civSaltAccess` (24430) on a real 64 x 48
+    // non-wrapping world: nine places compared against the reference capture, plus the catchment
+    // radius, the salt-deposit window mean and the pinned input hashes. The biome hash was
+    // re-baselined by Ruling Q (see the inline comment). Red on a hash means the world changed; red
+    // inside `check` means the rule changed.
+    println!("case region");
+    {
+        let c = build_real(64, 48, 24601, false);
+        assert_eq!(fnv_f32(&c.field), "4d5ea30082db2da3", "field hash: not the world the harness saw");
+        // RE-BASELINED 2026-09-21 (`LARGE_ITEM_RULINGS.md`'s Ruling Q):
+        // `build_water_bodies` moved to a topology-primary ocean/lake rule, a
+        // deliberate divergence from the reference for classification only
+        // (`golden_parity_waterbodies.rs`'s header has the full account), so
+        // this hash no longer matches the reference's own `buildBiomeRaster`
+        // and the comment naming that agreement is stale for this one case.
+        // `res.iron`/`res.timber`/`res.salt` and every `check(...)` value below
+        // were re-verified unaffected (none of this fixture's 9 sampled places
+        // sit on a cell whose classification moved). Was "d980d83eb13b114c".
+        assert_eq!(fnv_bytes(&c.biome), "8727fe76c30e385f", "biome hash");
+        assert_eq!(fnv_f32(&c.rain), "bbf800d467046331", "rain hash");
+        assert_eq!(fnv_f32(&c.res.iron), "970b5b6cd9a9add9", "iron-potential hash");
+        assert_eq!(fnv_f32(&c.res.timber), "60b3746558e5690", "timber-potential hash");
+        assert_eq!(fnv_f32(&c.res.salt), "87d9fbce40473eb8", "salt-potential hash");
+        assert_eq!(c.field.iter().filter(|&&h| (h as f64) >= c.sea).count(), 2273, "land-cell count");
+        check(&c, CASE0_EXPECT, "case0");
+    }
+    // Protects: the same two functions on a real 48 x 36 wrapping world, which reaches the salt-lake
+    // branch (place 5) and the `ore_rich` flag (place 6) on real terrain. The closing asserts name
+    // those two so a fixture change that loses them goes red here. `world=true`, so
+    // `LARGE_ITEM_RULINGS.md`'s Ruling T (2026-09-21) reverts this fixture's `build_water_bodies` call
+    // to the original size-primary rule. Re-checked directly rather than assumed: every hash below is
+    // UNCHANGED by that reversion -- this fixture was never touched by Ruling Q's own diff either
+    // (only `smelting_and_salt_case_0_region_no_wrap`, `world=false`, moved, and stays exactly as
+    // Ruling Q left it, unaffected by Ruling T).
+    println!("case wrapped world");
+    {
+        let c = build_real(48, 36, 314159, true);
+        assert_eq!(fnv_f32(&c.field), "ff792a79c88c72a3", "field hash: not the world the harness saw");
+        assert_eq!(fnv_bytes(&c.biome), "e8a30c1895843612", "biome hash");
+        assert_eq!(fnv_f32(&c.rain), "d299fd202af296d7", "rain hash");
+        assert_eq!(fnv_f32(&c.res.iron), "4a61d7256e5e3589", "iron-potential hash");
+        assert_eq!(fnv_f32(&c.res.timber), "c11596212bf5f6e5", "timber-potential hash");
+        assert_eq!(fnv_f32(&c.res.salt), "297759ae6e9ff46b", "salt-potential hash");
+        assert_eq!(c.field.iter().filter(|&&h| (h as f64) >= c.sea).count(), 1118, "land-cell count");
+        check(&c, CASE1_EXPECT, "case1");
 
-/// Protects: the same two functions on a real 48 x 36 wrapping world, which reaches the salt-lake
-/// branch (place 5) and the `ore_rich` flag (place 6) on real terrain. The closing asserts name
-/// those two so a fixture change that loses them goes red here. `world=true`, so
-/// `LARGE_ITEM_RULINGS.md`'s Ruling T (2026-09-21) reverts this fixture's `build_water_bodies` call
-/// to the original size-primary rule. Re-checked directly rather than assumed: every hash below is
-/// UNCHANGED by that reversion -- this fixture was never touched by Ruling Q's own diff either
-/// (only `smelting_and_salt_case_0_region_no_wrap`, `world=false`, moved, and stays exactly as
-/// Ruling Q left it, unaffected by Ruling T).
-#[test]
-fn smelting_and_salt_case_1_world_wrap() {
-    let c = build_real(48, 36, 314159, true);
-    assert_eq!(fnv_f32(&c.field), "ff792a79c88c72a3", "field hash: not the world the harness saw");
-    assert_eq!(fnv_bytes(&c.biome), "e8a30c1895843612", "biome hash");
-    assert_eq!(fnv_f32(&c.rain), "d299fd202af296d7", "rain hash");
-    assert_eq!(fnv_f32(&c.res.iron), "4a61d7256e5e3589", "iron-potential hash");
-    assert_eq!(fnv_f32(&c.res.timber), "c11596212bf5f6e5", "timber-potential hash");
-    assert_eq!(fnv_f32(&c.res.salt), "297759ae6e9ff46b", "salt-potential hash");
-    assert_eq!(c.field.iter().filter(|&&h| (h as f64) >= c.sea).count(), 1118, "land-cell count");
-    check(&c, CASE1_EXPECT, "case1");
+        // The two branches a real world reached on its own, named so a fixture
+        // change that quietly loses them fails here rather than silently.
+        assert_eq!(CASE1_EXPECT[5].source, "salt lake", "case1 place 5 is the real-terrain salt lake");
+        assert_eq!(c.biome[CASE1_EXPECT[5].y * 48 + CASE1_EXPECT[5].x], cartalith_civ::BIOME_LAKE);
+        assert!(f64::from(c.rain[CASE1_EXPECT[5].y * 48 + CASE1_EXPECT[5].x]) < 0.30);
+        assert!(CASE1_EXPECT[6].ore_rich, "case1 place 6 is the real-terrain ore_rich case");
+    }
+    // Protects: the large-catchment paths a real 800 km world cannot reach: the circle rejection, the
+    // un-wrapped edge clip and the ocean exclusion over discs up to 14 cells. Also the discriminating
+    // pair (places 3 and 4, same lake biome at rain 0.20 vs 0.55: only the arid one is a salt lake).
+    println!("case built, wide surroundings");
+    {
+        let c = build_synth();
+        assert_eq!(fnv_f32(&c.field), "e40faf723eec8a15", "synthetic field hash: the two sides built different worlds");
+        assert_eq!(fnv_bytes(&c.biome), "7a92b1a21b5a3bd5", "synthetic biome hash");
+        assert_eq!(fnv_f32(&c.rain), "da1083a4b0044b15", "synthetic rain hash");
+        assert_eq!(fnv_f32(&c.res.iron), "858eb46e8eb0445", "synthetic iron hash");
+        assert_eq!(fnv_f32(&c.res.timber), "e52270fef0d608e5", "synthetic timber hash");
+        assert_eq!(fnv_f32(&c.res.salt), "31d87f70ed765405", "synthetic salt hash");
+        assert_eq!(c.field.iter().filter(|&&h| (h as f64) >= c.sea).count(), 352, "land-cell count");
+        check(&c, CASE2_EXPECT, "case2");
 
-    // The two branches a real world reached on its own, named so a fixture
-    // change that quietly loses them fails here rather than silently.
-    assert_eq!(CASE1_EXPECT[5].source, "salt lake", "case1 place 5 is the real-terrain salt lake");
-    assert_eq!(c.biome[CASE1_EXPECT[5].y * 48 + CASE1_EXPECT[5].x], cartalith_civ::BIOME_LAKE);
-    assert!(f64::from(c.rain[CASE1_EXPECT[5].y * 48 + CASE1_EXPECT[5].x]) < 0.30);
-    assert!(CASE1_EXPECT[6].ore_rich, "case1 place 6 is the real-terrain ore_rich case");
-}
-
-/// Protects: the large-catchment paths a real 800 km world cannot reach: the circle rejection, the
-/// un-wrapped edge clip and the ocean exclusion over discs up to 14 cells. Also the discriminating
-/// pair (places 3 and 4, same lake biome at rain 0.20 vs 0.55: only the arid one is a salt lake).
-#[test]
-fn smelting_and_salt_case_2_synthetic_wide_catchments() {
-    let c = build_synth();
-    assert_eq!(fnv_f32(&c.field), "e40faf723eec8a15", "synthetic field hash: the two sides built different worlds");
-    assert_eq!(fnv_bytes(&c.biome), "7a92b1a21b5a3bd5", "synthetic biome hash");
-    assert_eq!(fnv_f32(&c.rain), "da1083a4b0044b15", "synthetic rain hash");
-    assert_eq!(fnv_f32(&c.res.iron), "858eb46e8eb0445", "synthetic iron hash");
-    assert_eq!(fnv_f32(&c.res.timber), "e52270fef0d608e5", "synthetic timber hash");
-    assert_eq!(fnv_f32(&c.res.salt), "31d87f70ed765405", "synthetic salt hash");
-    assert_eq!(c.field.iter().filter(|&&h| (h as f64) >= c.sea).count(), 352, "land-cell count");
-    check(&c, CASE2_EXPECT, "case2");
-
-    // The discriminating pair: same `lake` biome, rain 0.20 vs 0.55.
-    let (a, b) = (&CASE2_EXPECT[3], &CASE2_EXPECT[4]);
-    assert_eq!(c.biome[a.y * SGW + a.x], cartalith_civ::BIOME_LAKE);
-    assert_eq!(c.biome[b.y * SGW + b.x], cartalith_civ::BIOME_LAKE);
-    assert_eq!((a.source, b.source), ("salt lake", "none"), "only the arid lake is a salt lake");
+        // The discriminating pair: same `lake` biome, rain 0.20 vs 0.55.
+        let (a, b) = (&CASE2_EXPECT[3], &CASE2_EXPECT[4]);
+        assert_eq!(c.biome[a.y * SGW + a.x], cartalith_civ::BIOME_LAKE);
+        assert_eq!(c.biome[b.y * SGW + b.x], cartalith_civ::BIOME_LAKE);
+        assert_eq!((a.source, b.source), ("salt lake", "none"), "only the arid lake is a salt lake");
+    }
 }
 
 /// Protects: every branch this fixture set is meant to reach, asserted as a property

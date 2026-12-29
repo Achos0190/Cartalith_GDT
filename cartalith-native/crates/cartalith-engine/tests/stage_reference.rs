@@ -19,11 +19,17 @@
 //!
 //! `fixtures/stage_reference_causal.txt` is the same record for the causal order (C-2), on fewer worlds.
 //!
-//! `STAGE_REFERENCE_WRITE=1` with `--exact traced::stage_reference_traces` (or `..._causal`) rewrites that record. That is a re-baseline: only a
+//! **`fixtures/stage_reference_app.txt` is the record that stays** (RR-4, 2026-12-28; `LARGE_ITEM_RULINGS.md` Ruling LE):
+//! worlds at the app's own settings, every value from `params::defaults` ([`app_worlds`]). The other two go with RR-5, with
+//! the HTML's order and the settings they are made at; no line of the third may move there. Its finished worlds are compared
+//! in the ordinary suite too: at these settings the generation calls no maths of the platform
+//! (`cartalith-civ/tests/no_platform_maths.rs`), so the record holds on every device.
+//!
+//! `STAGE_REFERENCE_WRITE=1` with `--exact traced::stage_reference_traces` (or `..._causal`, `..._app`) rewrites that record. That is a re-baseline: only a
 //! step that is allowed to move a generated value (R1.5's switches; never T8 or R2) may do it. A step that only moves a stage
 //! may too, once each world's lines compare equal sorted (`refactor-r1.5-c1-2026-12-22/order_only.py`).
 //!
-//! The app's parameter table (`cartalith_engine::params`) is not read here: these worlds need the app's code paths, not its exact values. [`app`] therefore names the terrain switches
+//! The app's parameter table (`cartalith_engine::params`) is not read for the first two: those worlds need the app's code paths, not its exact values. [`app`] therefore names the terrain switches
 //! `params::defaults` turns on, as of 2026-12-21, and must not follow later changes to it.
 
 use cartalith_engine::{generate_terrain, resolve_peak, WorldParams, WorldState, WorldStructureParams};
@@ -33,6 +39,9 @@ use cartalith_engine::{generate_terrain, resolve_peak, WorldParams, WorldState, 
 const RECORD: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/stage_reference.txt");
 /// The same for [`causal_worlds`], through the causal order. Recorded by C-2, which made that order.
 const RECORD_CAUSAL: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/stage_reference_causal.txt");
+
+/// The same for [`app_worlds`], which are made as the app makes them.
+const RECORD_APP: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/stage_reference_app.txt");
 
 /// The region grid: the app's 2 048 x 1 311 at an eighth, so a world takes well under a second in release.
 const REGION: (usize, usize) = (256, 164);
@@ -192,6 +201,52 @@ fn causal_worlds() -> Vec<(&'static str, WorldParams)> {
     v
 }
 
+/// Worlds at the app's own settings: `params::defaults`, sized and with the peak resolved as the New World dialog does it, each
+/// with the one thing changed that its name says. They reach what [`causal_worlds`] reach, and every pass a user can turn on.
+///
+/// Must never name a switch of `params::defaults` to set it to the value it has there: a record of the app follows the app.
+fn app_worlds() -> Vec<(&'static str, WorldParams)> {
+    let own = |seed: i32, km: f64, change: &dyn Fn(&mut WorldParams)| {
+        let mut p = cartalith_engine::params::defaults();
+        (p.gw, p.gh, p.tect.seed, p.map_width_km, p.use_gpu) = (REGION.0, REGION.1, seed, km, false);
+        change(&mut p);
+        resolve_peak(&mut p);
+        p
+    };
+    let ws = |p: &mut WorldParams| p.world_structure = earth_like();
+    vec![
+        // The New World dialog's worlds: a narrow window, a wide one, the wrapped planet.
+        ("own_800", own(12345, 800.0, &ws)),
+        ("own_3200", own(12345, 3200.0, &ws)),
+        ("own_planet", own(4242, 40_075.0, &|p| {
+            ws(p);
+            (p.gw, p.gh, p.world) = (PLANET.0, PLANET.1, true);
+            (p.climate.lat_n, p.climate.lat_s) = (90.0, -90.0);
+        })),
+        // World Structure off: `params::defaults` as it stands.
+        ("own_classic", own(12345, 800.0, &|_| ())),
+        // The rock processes with construction, and every pass a user can add.
+        ("own_rock", own(31337, 800.0, &|p| {
+            *p = all_passes(p.clone());
+            (p.geology_processes, p.relief_model, p.geo_age) = (true, true, 2.0);
+        })),
+        // No carve, every pass.
+        ("own_no_carve", own(12345, 800.0, &|p| {
+            ws(p);
+            *p = WorldParams { carve_rivers: false, ..all_passes(p.clone()) };
+        })),
+        // Ice over the land.
+        ("own_ice", own(810_621, 800.0, &|p| {
+            ws(p);
+            (p.climate.lat_n, p.climate.lat_s) = (85.0, 65.0);
+        })),
+        // Many volcanoes, every kind among them.
+        ("own_volcanoes", own(4242, 400.0, &|p| (p.volc.count, p.volc.kinds_force_rare) = (40, true))),
+        // A close map of old ground: lava benches on its shores, and craters, which the young ground of the others has none of.
+        ("own_close", own(4242, 150.0, &|p| (p.volc.count, p.volc.kinds_force_rare, p.crater.surface_age_myr) = (40, true, 4000.0))),
+    ]
+}
+
 /// `p` with the causal tail (`WorldParams::causal_tail`).
 fn causal(p: WorldParams) -> WorldParams {
     WorldParams { causal_tail: true, ..p }
@@ -269,6 +324,7 @@ fn generate(p: &WorldParams) -> WorldState {
 
 /// Protects every field of the finished reference worlds, with the trace feature on or off: running it in both builds
 /// also shows the feature changes nothing. MUTATION: skipping any stage's write (README, "Mutants") turns it red.
+// RR-4, class (c): only the HTML's order runs this, so it goes with RR-5.
 #[test]
 #[ignore = "a refactor gate against this PC's record; run with --ignored"]
 fn stage_reference_worlds() {
@@ -276,10 +332,20 @@ fn stage_reference_worlds() {
 }
 
 /// Protects the causal order's finished worlds the same way. MUTATION: drop `passes::tidal_flats` from `tail_causal`; red.
+// RR-4, class (c): worlds at settings the app no longer has (the later fixes off), so it goes with RR-5.
 #[test]
 #[ignore = "a refactor gate against this PC's record; run with --ignored"]
 fn stage_reference_worlds_causal() {
     compare_worlds("STAGE_REFERENCE_CAUSAL", RECORD_CAUSAL, causal_worlds());
+}
+
+/// Protects every field of a finished world at the app's own settings: the heights, plates, climate, water, ice, rock and
+/// volcanoes of nine small worlds, bit for bit. In the ordinary suite (see the module doc). A step that is meant to move a
+/// generated value writes the record again and says so; any other finds its mistake here. MUTATION: drop
+/// `passes::tidal_flats` from `tail_causal`; red.
+#[test]
+fn worlds_at_the_apps_settings_are_as_recorded() {
+    compare_worlds("STAGE_REFERENCE_APP", RECORD_APP, app_worlds());
 }
 
 /// Fails unless every one of `worlds` equals its lines in the record `file`; prints `<tag> <world> ok` for each that does.
@@ -313,6 +379,7 @@ mod traced {
 
     /// Protects the order and the output of every stage on every reference world (GT-trace), against the record
     /// (module doc). With `STAGE_REFERENCE_WRITE` set it writes the record instead.
+    // RR-4, class (c): only the HTML's order runs this, so it goes with RR-5.
     #[test]
     #[ignore = "a refactor gate against this PC's record; run with --ignored"]
     fn stage_reference_traces() {
@@ -320,10 +387,18 @@ mod traced {
     }
 
     /// Protects the order and the output of every stage of the causal order the same way, on its own record.
+    // RR-4, class (c): worlds at settings the app no longer has (the later fixes off), so it goes with RR-5.
     #[test]
     #[ignore = "a refactor gate against this PC's record; run with --ignored"]
     fn stage_reference_traces_causal() {
         compare_traces("STAGE_REFERENCE_CAUSAL_TRACE", RECORD_CAUSAL, causal_worlds());
+    }
+
+    /// Protects the order and the output of every stage of a world at the app's own settings, on its own record.
+    #[test]
+    #[ignore = "a refactor gate (needs the stage-trace feature); run with --ignored"]
+    fn stage_reference_traces_app() {
+        compare_traces("STAGE_REFERENCE_APP_TRACE", RECORD_APP, app_worlds());
     }
 
     /// Fails unless every trace of `worlds` equals the record `file`'s; prints `<tag> <world> ok` for each that does. With
@@ -350,14 +425,37 @@ mod traced {
         assert!(red.is_empty(), "stages moved:\n{}", red.join("\n"));
     }
 
+    /// One row of a reach table: what it is about, the world, and the one change.
+    type Flip = (&'static str, &'static str, fn(&mut WorldParams));
+
+    /// Makes each row's change to its world, prints the first stage that moves, and gives back the rows whose finished world
+    /// is still the one in the record `file`.
+    fn unreached(file: &str, worlds: Vec<(&'static str, WorldParams)>, rows: Vec<Flip>) -> Vec<&'static str> {
+        let base: std::collections::HashMap<&str, WorldParams> = worlds.into_iter().collect();
+        let mut dead = Vec::new();
+        for (what, world, flip) in rows {
+            let mut p = base[world].clone();
+            flip(&mut p);
+            let (trace, lines) = run(&p);
+            let moved: Vec<String> =
+                trace.iter().zip(recorded(file, world, "STAGE_TRACE|")).filter(|(g, w)| *g != w).map(|(g, _)| stage(g)).collect();
+            let fields = lines.iter().zip(recorded(file, world, "WORLD|")).filter(|(g, w)| *g != w).count();
+            println!("REACH|{what}|{world}|first={}|stages={}|fields={fields}", moved.first().map_or("none", String::as_str), moved.len());
+            if fields == 0 {
+                dead.push(what);
+            }
+        }
+        dead
+    }
+
     /// Protects the reference set itself: a branch no world reaches is a branch the gate cannot see. Each row flips one
     /// switch of one world and the trace must move; the first stage that moves is printed (the README's table). A row
     /// that moves nothing fails here. Must never be satisfied by the parameter echo of a stage (`ran=`) alone, so the
     /// finished world must move as well.
+    // RR-4, class (c): only the HTML's order runs this, so it goes with RR-5.
     #[test]
     #[ignore = "a measurement of the reference set's reach; run with --ignored"]
     fn every_switch_reaches_a_reference_world() {
-        type Flip = (&'static str, &'static str, fn(&mut WorldParams));
         let rows: Vec<Flip> = vec![
             ("S2 continentality field", "golden_ws", |p| p.world_structure.enabled = false),
             ("S3 rough routing", "app_800", |p| p.rough_routing = false),
@@ -432,20 +530,7 @@ mod traced {
             ("S23d dry craters", "volcanoes_near", |p| p.volc.dry_active_craters = false),
             ("S23e lava benches", "volcanoes_near", |p| p.volc.lava_bench = false),
         ];
-        let base: std::collections::HashMap<&str, WorldParams> = worlds().into_iter().collect();
-        let mut dead = Vec::new();
-        for (what, world, flip) in rows {
-            let mut p = base[world].clone();
-            flip(&mut p);
-            let (trace, lines) = run(&p);
-            let moved: Vec<String> =
-                trace.iter().zip(recorded(RECORD, world, "STAGE_TRACE|")).filter(|(g, w)| *g != w).map(|(g, _)| stage(g)).collect();
-            let fields = lines.iter().zip(recorded(RECORD, world, "WORLD|")).filter(|(g, w)| *g != w).count();
-            println!("REACH|{what}|{world}|first={}|stages={}|fields={fields}", moved.first().map_or("none", String::as_str), moved.len());
-            if fields == 0 {
-                dead.push(what);
-            }
-        }
+        let mut dead = unreached(RECORD, worlds(), rows);
         // The stages whose own gate is not one switch: each must change the field on some reference world, read off the
         // record as a field digest unlike the line before it.
         for (st, prev) in [("S21 edifice pit fill", "S20 erosion passes"), ("S22 late belt breach", "S21 edifice pit fill"), ("S23e lava benches", "S22 late belt breach"), ("S24 coast hold", "S23e lava benches")] {
@@ -460,6 +545,62 @@ mod traced {
             }
         }
         assert!(dead.is_empty(), "no reference world reaches: {dead:?}");
+    }
+
+    /// The same for the record that stays: every switch and pass that is left after RR-5, and that a saved project or a user can
+    /// set, moves a world of [`app_worlds`].
+    #[test]
+    #[ignore = "a measurement of the record's reach; run with --ignored"]
+    fn every_switch_reaches_a_world_at_the_apps_settings() {
+        let rows: Vec<Flip> = vec![
+            ("World Structure", "own_800", |p| p.world_structure.enabled = false),
+            ("rough routing", "own_800", |p| p.rough_routing = false),
+            ("basin routing", "own_800", |p| p.basin_routing = false),
+            ("integrated drainage", "own_800", |p| p.integrate_drainage = false),
+            ("warp", "own_classic", |p| p.tect.warp = 0.0),
+            ("narrow base blur", "own_classic", |p| p.tect.narrow_plate_base_blur = false),
+            ("orogen relief", "own_classic", |p| p.tect.orogen_relief = false),
+            ("high ceiling", "own_classic", |p| p.tect.high_ceiling = false),
+            ("land remap", "own_classic", |p| p.hypsometry_earth = false),
+            ("dynamic lithology", "own_rock", |p| p.tect.dynamic_lithology = false),
+            ("volcanoes", "own_classic", |p| p.volc.count = 0),
+            ("volcano provinces", "own_classic", |p| p.volc.provinces = false),
+            ("transform exclusion", "own_classic", |p| p.volc.exclude_transform = false),
+            ("edifice model", "own_classic", |p| p.volc.edifice_model = false),
+            ("morphometry", "own_classic", |p| p.volc.morphometry = false),
+            ("cinder grid law", "own_800", |p| p.volc.cinder_grid_law = false),
+            ("edifice pit fill", "own_classic", |p| p.volc.fill_edifice_pits = false),
+            ("supervolcano", "own_volcanoes", |p| p.volc.kind_supervolcano = false),
+            ("calderas", "own_volcanoes", |p| p.volc.kind_caldera = false),
+            ("domes", "own_volcanoes", |p| p.volc.kind_dome = false),
+            ("maars", "own_volcanoes", |p| p.volc.kind_maar = false),
+            ("flood basalt", "own_volcanoes", |p| p.volc.kind_flood_basalt = false),
+            ("dry craters", "own_volcanoes", |p| p.volc.dry_active_craters = false),
+            ("lava benches", "own_close", |p| p.volc.lava_bench = false),
+            ("craters", "own_close", |p| p.crater.surface_age_myr = 100.0),
+            ("physical craters", "own_classic", |p| p.crater.physical_model = false),
+            ("rock processes", "own_rock", |p| p.geology_processes = false),
+            ("construction", "own_rock", |p| p.relief_model = false),
+            ("geological clock", "own_rock", |p| p.geo_age = 1.0),
+            ("karst", "own_800", |p| p.geology_karst = false),
+            ("currents", "own_classic", |p| p.climate.currents = false),
+            ("rain upsample", "own_classic", |p| p.climate.rain_bspline = false),
+            ("carve", "own_classic", |p| p.carve_rivers = false),
+            ("light pass", "own_classic", |p| p.streak.skip_light_pass = true),
+            ("channel carve", "own_classic", |p| p.streak.skip_channel_carve = true),
+            ("uplift", "own_rock", |p| p.stream.uplift = 0.002),
+            ("velocity", "own_no_carve", |p| p.passes.velocity = false),
+            ("glacial", "own_ice", |p| p.passes.glacial = false),
+            ("glacial, ELA against share", "own_ice", |p| p.passes.glacial_ela = false),
+            ("coastal", "own_rock", |p| p.passes.coastal = false),
+            ("coastal without a carve", "own_no_carve", |p| p.passes.coastal = false),
+            ("hillslope", "own_no_carve", |p| p.passes.hillslope = false),
+            ("evolve cycles", "own_rock", |p| p.passes.evolve_cycles = 0),
+            ("sediment fill", "own_rock", |p| p.passes.sediment_fill = false),
+            ("tidal flats", "own_no_carve", |p| p.passes.tidal_flats = false),
+        ];
+        let dead = unreached(RECORD_APP, app_worlds(), rows);
+        assert!(dead.is_empty(), "no world at the app's settings reaches: {dead:?}");
     }
 }
 

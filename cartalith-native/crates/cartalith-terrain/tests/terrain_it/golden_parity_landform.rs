@@ -153,37 +153,41 @@ fn the_no_climate_fallbacks_match_the_reference_and_reach_only_two_classes() {
     assert!(got.contains(&1) && got.contains(&2), "cliff and mesa must still be reachable");
 }
 
-/// Protects: the mutation test for the dune/badlands threshold constants -- a hotter, drier world
-/// must match the reference exactly and must move both the dune and badlands counts from the base
-/// world.
+/// Protects the classes that follow the climate: dunes and badlands, and cirques.
 #[test]
-fn a_hot_arid_world_matches_the_reference_and_moves_dune_and_badlands() {
-    let f = fixture();
-    let temp = f32s(&f.v["arid"]["temp"]);
-    let rain = f32s(&f.v["arid"]["rain"]);
-    let got = build_landform_field(&f.field, Some(&temp), Some(&rain), Some(&f.flow), f.gw, f.gh, f.sea, f.flow_hi);
-    assert_eq!(got, u8s(&f.v["arid"]["out"]));
-    let h = hist(&got);
-    assert_eq!(h, expect_hist(&f.v["arid"]["hist"]));
-    let base = expect_hist(&f.v["real"]["hist"]);
-    assert_ne!(h[4], base[4], "aridity must move the dune count");
-    assert_ne!(h[5], base[5], "aridity must move the badlands count");
-}
-
-/// Protects: the `T<2` cirque threshold pinned independently of the arid case -- a cold world
-/// matches the reference exactly, moves the cirque count and drops dune to zero.
-#[test]
-fn a_cold_world_matches_the_reference_and_moves_cirque_and_dune() {
-    let f = fixture();
-    let temp = f32s(&f.v["cold"]["temp"]);
-    let got = build_landform_field(&f.field, Some(&temp), Some(&f.rain), Some(&f.flow), f.gw, f.gh, f.sea, f.flow_hi);
-    assert_eq!(got, u8s(&f.v["cold"]["out"]));
-    let h = hist(&got);
-    assert_eq!(h, expect_hist(&f.v["cold"]["hist"]));
-    let base = expect_hist(&f.v["real"]["hist"]);
-    assert_ne!(h[3], base[3], "cold must move the cirque count");
-    assert_eq!(h[4], 0, "nothing is a dune at -25 C");
-    assert_ne!(base[4], 0, "...and the warm world's dunes were real");
+fn landforms_match_the_record_on_a_hot_and_a_cold_world() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: the mutation test for the dune/badlands threshold constants -- a hotter, drier world
+    // must match the reference exactly and must move both the dune and badlands counts from the base
+    // world.
+    println!("case a hot arid world and moves dune and badlands");
+    {
+        let f = fixture();
+        let temp = f32s(&f.v["arid"]["temp"]);
+        let rain = f32s(&f.v["arid"]["rain"]);
+        let got = build_landform_field(&f.field, Some(&temp), Some(&rain), Some(&f.flow), f.gw, f.gh, f.sea, f.flow_hi);
+        assert_eq!(got, u8s(&f.v["arid"]["out"]));
+        let h = hist(&got);
+        assert_eq!(h, expect_hist(&f.v["arid"]["hist"]));
+        let base = expect_hist(&f.v["real"]["hist"]);
+        assert_ne!(h[4], base[4], "aridity must move the dune count");
+        assert_ne!(h[5], base[5], "aridity must move the badlands count");
+    }
+    // Protects: the `T<2` cirque threshold pinned independently of the arid case -- a cold world
+    // matches the reference exactly, moves the cirque count and drops dune to zero.
+    println!("case a cold world and moves cirque and dune");
+    {
+        let f = fixture();
+        let temp = f32s(&f.v["cold"]["temp"]);
+        let got = build_landform_field(&f.field, Some(&temp), Some(&f.rain), Some(&f.flow), f.gw, f.gh, f.sea, f.flow_hi);
+        assert_eq!(got, u8s(&f.v["cold"]["out"]));
+        let h = hist(&got);
+        assert_eq!(h, expect_hist(&f.v["cold"]["hist"]));
+        let base = expect_hist(&f.v["real"]["hist"]);
+        assert_ne!(h[3], base[3], "cold must move the cirque count");
+        assert_eq!(h[4], 0, "nothing is a dune at -25 C");
+        assert_ne!(base[4], 0, "...and the warm world's dunes were real");
+    }
 }
 
 /// Protects: `flow_hi` is a parameter here and a `riverFlowThresh(W,H)` call in the

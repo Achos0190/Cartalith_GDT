@@ -1388,14 +1388,15 @@ fn resource_scarcity_cut_untabled_key_uses_occupancy_fallback() {
 }
 
 /// Protects: scarcity keeps exactly the top fraction of land cells by value (3 of
-/// 10 at a cut of 0.3) and zeroes the rest.
+/// 10 at a cut of 0.3) and zeroes the rest. Ground just under the sea is no land: ten
+/// such cells with richer ore than any on land neither rank nor widen the share.
 #[test]
 fn apply_resource_scarcity_keeps_only_top_fraction() {
     // 10 land cells, values 1..=10 (as f32), cut=0.3 -> keep 3 (round(10*0.3)=3).
-    let mut arr: Vec<f32> = (1..=10).map(|v| v as f32).collect();
-    let field = vec![0.9f32; 10]; // all land, sea=0.4
+    let mut arr: Vec<f32> = (1..=20).map(|v| v as f32).collect();
+    let field = [[0.9f32; 10], [0.399; 10]].concat(); // land, then a sea floor just under sea=0.4
     apply_resource_scarcity(&mut arr, &field, 0.4, 0.3);
-    let kept = arr.iter().filter(|&&v| v > 0.0).count();
+    let kept = arr[..10].iter().filter(|&&v| v > 0.0).count();
     assert_eq!(kept, 3, "should keep exactly the top 3 of 10 land cells");
     // the top 3 values (8,9,10) must survive; the bottom 7 must be zeroed.
     assert_eq!(arr[9], 10.0);

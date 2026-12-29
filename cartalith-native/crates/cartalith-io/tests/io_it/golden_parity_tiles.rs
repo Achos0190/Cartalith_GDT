@@ -123,92 +123,94 @@ fn packing_a_whole_field_matches_the_reference() {
     assert_eq!(fnv_u8(&packed), "0835250dc2d3fcb3");
 }
 
-/// Protects: a full refine-export manifest (custom file_for, coarse bounds, non-default
-/// encoding/compression) matches the reference's exact JSON, key order included, literal string for
-/// literal string.
+/// Protects every field of the export's manifest: a full header, all values missing, a whole map, and broken bounds with a seed below zero.
 #[test]
-fn manifest_case0_a_full_refine_export_header() {
-    let m = build_tile_manifest(
-        &TileManifestOpts {
-            cols: 2,
-            rows: 3,
-            tile_size: 512,
-            tile_w: 512,
-            tile_h: 256,
-            width: 1024,
-            height: 768,
-            seed: 24601,
-            world: true,
-            bounds: Some(CoarseBounds { x: 4.0, y: 6.0, w: 30.0, h: 24.0 }),
-            height_encoding: "rg16".into(),
-            compression: "gzip".into(),
-            version: "TESTVER".into(),
-        },
-        Some(&|r, c| format!("tiles/refined_{r}_{c}.png")),
-    );
-    assert_eq!(manifest_json(&m, None), r#"{"schema":2,"version":"TESTVER","tileSize":512,"tileW":512,"tileH":256,"cols":2,"rows":3,"width":1024,"height":768,"worldSeed":24601,"world":true,"bounds":{"x":4,"y":6,"w":30,"h":24},"heightEncoding":"rg16","compression":"gzip","tiles":[{"row":0,"col":0,"file":"tiles/refined_0_0.png","coarse":{"x":4,"y":6,"w":16,"h":9}},{"row":0,"col":1,"file":"tiles/refined_0_1.png","coarse":{"x":19,"y":6,"w":16,"h":9}},{"row":1,"col":0,"file":"tiles/refined_1_0.png","coarse":{"x":4,"y":14,"w":16,"h":9}},{"row":1,"col":1,"file":"tiles/refined_1_1.png","coarse":{"x":19,"y":14,"w":16,"h":9}},{"row":2,"col":0,"file":"tiles/refined_2_0.png","coarse":{"x":4,"y":22,"w":16,"h":9}},{"row":2,"col":1,"file":"tiles/refined_2_1.png","coarse":{"x":19,"y":22,"w":16,"h":9}}]}"#);
-}
-
-/// Protects: an all-default options bag's manifest matches the reference exactly, including that
-/// `bounds` renders `null` (not `{}`) and no `coarse` key appears on the single tile.
-#[test]
-fn manifest_case1_an_empty_bag_takes_every_fallback() {
-    let m = build_tile_manifest(&TileManifestOpts { version: "TESTVER".into(), ..Default::default() }, None);
-    // Note what is absent as much as what is present: no `coarse` key at all
-    // when no bounds were given, and `bounds` itself is null rather than {}.
-    assert_eq!(manifest_json(&m, None), r#"{"schema":2,"version":"TESTVER","tileSize":1024,"tileW":1024,"tileH":1024,"cols":1,"rows":1,"width":0,"height":0,"worldSeed":0,"world":false,"bounds":null,"heightEncoding":"none","compression":"store","tiles":[{"row":0,"col":0,"file":"tiles/tile_0_0.png"}]}"#);
-}
-
-/// Protects: a whole-map bake (no bounds, so no coarse region) matches the reference exactly across
-/// a 2x2 tile grid.
-#[test]
-fn manifest_case2_a_whole_map_bake_with_no_coarse_region() {
-    let m = build_tile_manifest(
-        &TileManifestOpts {
-            cols: 2,
-            rows: 2,
-            tile_size: 1024,
-            width: 2048,
-            height: 2048,
-            seed: 7,
-            version: "TESTVER".into(),
-            ..Default::default()
-        },
-        None,
-    );
-    assert_eq!(manifest_json(&m, None), r#"{"schema":2,"version":"TESTVER","tileSize":1024,"tileW":1024,"tileH":1024,"cols":2,"rows":2,"width":2048,"height":2048,"worldSeed":7,"world":false,"bounds":null,"heightEncoding":"none","compression":"store","tiles":[{"row":0,"col":0,"file":"tiles/tile_0_0.png"},{"row":0,"col":1,"file":"tiles/tile_0_1.png"},{"row":1,"col":0,"file":"tiles/tile_1_0.png"},{"row":1,"col":1,"file":"tiles/tile_1_1.png"}]}"#);
-}
-
-/// Protects: `js_num`'s number formatter matches `JSON.stringify` on genuinely long repeating
-/// fractions (not just round numbers) and on a negative seed, checked both by hash/length and by
-/// the fractions spelled out literally so a formatter regression names itself. cols=7 does not
-/// divide bounds.w=30, so every coarse x/w is a long fraction -- the case that actually tests the
-/// number formatter.
-#[test]
-fn manifest_case3_fractional_coarse_bounds_and_a_negative_seed() {
-    let m = build_tile_manifest(
-        &TileManifestOpts {
-            cols: 7,
-            rows: 3,
-            tile_size: 64,
-            seed: -5,
-            world: true,
-            bounds: Some(CoarseBounds { x: 1.0, y: 2.0, w: 30.0, h: 20.0 }),
-            height_encoding: "rg16".into(),
-            version: "TESTVER".into(),
-            ..Default::default()
-        },
-        None,
-    );
-    let json = manifest_json(&m, None);
-    assert_eq!(fnv_u8(json.as_bytes()), "cf449deddeb5e94c");
-    assert_eq!(json.len(), 3132);
-    // The two fractions spelled out, so a formatter regression names itself
-    // rather than only moving the hash.
-    assert!(json.contains(r#""w":5.285714285714286"#), "{json}");
-    assert!(json.contains(r#""h":7.666666666666667"#));
-    assert!(json.contains(r#""y":8.666666666666668"#));
-    assert!(json.contains(r#""worldSeed":-5"#));
+fn the_tile_manifest_matches_the_record_in_every_case() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: a full refine-export manifest (custom file_for, coarse bounds, non-default
+    // encoding/compression) matches the reference's exact JSON, key order included, literal string for
+    // literal string.
+    println!("case manifest case0 a full refine export header");
+    {
+        let m = build_tile_manifest(
+            &TileManifestOpts {
+                cols: 2,
+                rows: 3,
+                tile_size: 512,
+                tile_w: 512,
+                tile_h: 256,
+                width: 1024,
+                height: 768,
+                seed: 24601,
+                world: true,
+                bounds: Some(CoarseBounds { x: 4.0, y: 6.0, w: 30.0, h: 24.0 }),
+                height_encoding: "rg16".into(),
+                compression: "gzip".into(),
+                version: "TESTVER".into(),
+            },
+            Some(&|r, c| format!("tiles/refined_{r}_{c}.png")),
+        );
+        assert_eq!(manifest_json(&m, None), r#"{"schema":2,"version":"TESTVER","tileSize":512,"tileW":512,"tileH":256,"cols":2,"rows":3,"width":1024,"height":768,"worldSeed":24601,"world":true,"bounds":{"x":4,"y":6,"w":30,"h":24},"heightEncoding":"rg16","compression":"gzip","tiles":[{"row":0,"col":0,"file":"tiles/refined_0_0.png","coarse":{"x":4,"y":6,"w":16,"h":9}},{"row":0,"col":1,"file":"tiles/refined_0_1.png","coarse":{"x":19,"y":6,"w":16,"h":9}},{"row":1,"col":0,"file":"tiles/refined_1_0.png","coarse":{"x":4,"y":14,"w":16,"h":9}},{"row":1,"col":1,"file":"tiles/refined_1_1.png","coarse":{"x":19,"y":14,"w":16,"h":9}},{"row":2,"col":0,"file":"tiles/refined_2_0.png","coarse":{"x":4,"y":22,"w":16,"h":9}},{"row":2,"col":1,"file":"tiles/refined_2_1.png","coarse":{"x":19,"y":22,"w":16,"h":9}}]}"#);
+    }
+    // Protects: an all-default options bag's manifest matches the reference exactly, including that
+    // `bounds` renders `null` (not `{}`) and no `coarse` key appears on the single tile.
+    println!("case manifest case1 an empty bag takes every fallback");
+    {
+        let m = build_tile_manifest(&TileManifestOpts { version: "TESTVER".into(), ..Default::default() }, None);
+        // Note what is absent as much as what is present: no `coarse` key at all
+        // when no bounds were given, and `bounds` itself is null rather than {}.
+        assert_eq!(manifest_json(&m, None), r#"{"schema":2,"version":"TESTVER","tileSize":1024,"tileW":1024,"tileH":1024,"cols":1,"rows":1,"width":0,"height":0,"worldSeed":0,"world":false,"bounds":null,"heightEncoding":"none","compression":"store","tiles":[{"row":0,"col":0,"file":"tiles/tile_0_0.png"}]}"#);
+    }
+    // Protects: a whole-map bake (no bounds, so no coarse region) matches the reference exactly across
+    // a 2x2 tile grid.
+    println!("case manifest case2 a whole map bake with no coarse region");
+    {
+        let m = build_tile_manifest(
+            &TileManifestOpts {
+                cols: 2,
+                rows: 2,
+                tile_size: 1024,
+                width: 2048,
+                height: 2048,
+                seed: 7,
+                version: "TESTVER".into(),
+                ..Default::default()
+            },
+            None,
+        );
+        assert_eq!(manifest_json(&m, None), r#"{"schema":2,"version":"TESTVER","tileSize":1024,"tileW":1024,"tileH":1024,"cols":2,"rows":2,"width":2048,"height":2048,"worldSeed":7,"world":false,"bounds":null,"heightEncoding":"none","compression":"store","tiles":[{"row":0,"col":0,"file":"tiles/tile_0_0.png"},{"row":0,"col":1,"file":"tiles/tile_0_1.png"},{"row":1,"col":0,"file":"tiles/tile_1_0.png"},{"row":1,"col":1,"file":"tiles/tile_1_1.png"}]}"#);
+    }
+    // Protects: `js_num`'s number formatter matches `JSON.stringify` on genuinely long repeating
+    // fractions (not just round numbers) and on a negative seed, checked both by hash/length and by
+    // the fractions spelled out literally so a formatter regression names itself. cols=7 does not
+    // divide bounds.w=30, so every coarse x/w is a long fraction -- the case that actually tests the
+    // number formatter.
+    println!("case manifest case3 fractional coarse bounds and a negative seed");
+    {
+        let m = build_tile_manifest(
+            &TileManifestOpts {
+                cols: 7,
+                rows: 3,
+                tile_size: 64,
+                seed: -5,
+                world: true,
+                bounds: Some(CoarseBounds { x: 1.0, y: 2.0, w: 30.0, h: 20.0 }),
+                height_encoding: "rg16".into(),
+                version: "TESTVER".into(),
+                ..Default::default()
+            },
+            None,
+        );
+        let json = manifest_json(&m, None);
+        assert_eq!(fnv_u8(json.as_bytes()), "cf449deddeb5e94c");
+        assert_eq!(json.len(), 3132);
+        // The two fractions spelled out, so a formatter regression names itself
+        // rather than only moving the hash.
+        assert!(json.contains(r#""w":5.285714285714286"#), "{json}");
+        assert!(json.contains(r#""h":7.666666666666667"#));
+        assert!(json.contains(r#""y":8.666666666666668"#));
+        assert!(json.contains(r#""worldSeed":-5"#));
+    }
 }
 
 /// Protects: the pretty (indent=2) form written into `tiles/index.json` by the real export path

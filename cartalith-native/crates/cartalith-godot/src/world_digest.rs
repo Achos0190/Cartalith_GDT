@@ -49,8 +49,13 @@
 //! column and the channel record are destructured with no `..`, so a field added to any of them stops this file
 //! compiling until it is digested.
 //!
-//! **Must never** assert a digest value: the gate is the comparison of two runs' output (GT-world against G0-k's
+//! **The gate must never** assert a digest value: it is the comparison of two runs' output (GT-world against G0-k's
 //! record). It asserts only that each route produced every line and that the world is not empty.
+//!
+//! **[`the_civ_layer_at_the_apps_settings_is_as_recorded`] does compare values**, and runs in the ordinary suite (RR-4,
+//! 2026-12-28; `LARGE_ITEM_RULINGS.md` Ruling LE): the same civ lines, for three small worlds at the app's own settings,
+//! against `tests/fixtures/civ_record_app.txt`. The golden tests of `cartalith-civ` call its functions one by one, some with
+//! arguments the app no longer passes; this one runs them as the app does, all together.
 
 use crate::{civ_merge, coarse_ocean_wind_fields, compute_civilisation, CivData, CivRebuild, KeptCiv};
 use cartalith_engine::staleness::{pipeline_stage_graph, recompute_stale, PipelineStage};
@@ -596,6 +601,60 @@ fn world_digest() {
     let lines = route_lines(&p_sea, &ws, Some(&civ));
     assert_eq!(lines.len(), expect);
     print_route("ops.recompute", &lines);
+}
+
+/// Protects the whole civilisation layer as the app makes it: places, names, people, roads, sea lanes, borders, provinces,
+/// trade, belief and the rest, one digest a field, for a region, a wrapped planet of islands, and a world without World
+/// Structure. The red line names the world and the fields that moved. A step that is meant to move one writes the record
+/// again (`CIV_RECORD_WRITE=1`) and says so; any other finds its mistake here. A new field of a listed record moves its line
+/// too, because records are digested by their `Debug` text. MUTATION: 0.5 for the 0.4 in the spread of a town's people
+/// (`name_and_populate_settlements_with_rng`), or 1.5 for the diagonal of the sea's time grid; both red. **What it cannot see:** two
+/// rules of the villages, how far a road draws them (`road_falloff`) and the step onto the map's river (`river_constraint`),
+/// move no village on any of 64 worlds of this size; `cartalith-civ`'s unit tests hold their formulas.
+#[test]
+fn the_civ_layer_at_the_apps_settings_is_as_recorded() {
+    let file = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/civ_record_app.txt");
+    let (region, planet) = ((256, crate::reference_grid_h(256, false)), (256, 128));
+    let mut got = String::new();
+    for (name, archetype, seed, km, (gw, gh)) in [
+        ("region", Some("earth"), 2026, 500.0, region),
+        ("planet", Some("archipelago"), 4242, 40_075.0, planet),
+        ("classic", None, 12345, 500.0, region),
+    ] {
+        let mut p = crate::with_call_args(crate::params::defaults(), seed, km, gw, gh);
+        p.use_gpu = false;
+        p.world = name == "planet";
+        if p.world {
+            (p.climate.lat_n, p.climate.lat_s) = (90.0, -90.0);
+        }
+        if let Some(a) = archetype {
+            p.world_structure = crate::archetype_knobs_str(a).expect("a known archetype");
+        }
+        cartalith_engine::resolve_peak(&mut p);
+        let civ = fresh_civ(&p, &cartalith_engine::generate_terrain(&p));
+        // A layer with nothing in it would hash to a steady value too. The two regions were picked for their villages (at 800 km
+        // most have three or fewer); a planet's cells are too wide for any.
+        let count = [civ.settlements.len(), civ.ways.len(), civ.sea_routes.len(), civ.village_tids.len()];
+        println!("{name}: {count:?} places, ways, sea lanes, villages");
+        assert!(count[0] >= 10 && count[1] > 0 && count[2] > 0 && (count[3] > 5 || p.world), "{name}: an empty layer: {count:?}");
+        got += &format!("== {name}\n");
+        for (k, v) in civ_lines(&civ) {
+            got += &format!("{k}|{v:016x}\n");
+        }
+    }
+    if std::env::var_os("CIV_RECORD_WRITE").is_some() {
+        std::fs::write(file, &got).expect("write the record");
+    }
+    let want = std::fs::read_to_string(file).expect("the committed record").replace('\r', "");
+    let mut world = "";
+    let mut moved = Vec::new();
+    for (g, w) in got.lines().zip(want.lines()) {
+        world = g.strip_prefix("== ").unwrap_or(world);
+        if g != w {
+            moved.push(format!("{world}: {g}, recorded {w}"));
+        }
+    }
+    assert!(moved.is_empty() && got.lines().count() == want.lines().count(), "the civ layer moved:\n{}", moved.join("\n"));
 }
 
 /// Protects the parameter lines: one per field with its own name, a changed switch moves its own line only, and every top-level

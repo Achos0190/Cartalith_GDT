@@ -70,14 +70,8 @@
 //! Continuous point coordinates and km checked at `1e-4` (this crate's
 //! established tolerance); name/point-count checked exactly.
 
-// RV-1 (Ruling BD): this suite proves parity on the reference's world; see
-// `pre_rv1_world.rs` for why the carve's six arrays are pinned back to it.
-/// Shared engine-test fixture that pins the carve's six arrays back to the
-/// pre-RV1 (reference) world (RV-1, Ruling BD), so both real-world cases keep
-/// matching the reference capture.
-/// Must never: be skipped; the `field[0]` and water-body-count asserts depend
-/// on it.
-// Ruling KH (test trim): `pre_rv1_world` is compiled once, in this binary's main.rs, from `pre_rv1_world.rs`.
+// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what they are and where the
+// numbers come from). Compiled once, in this binary's main.rs (Ruling KH).
 use crate::pre_rv1_world;
 
 /// Builds a [`cartalith_civ::NamedSettlement`] at `(x, y)`: a coastal Capital
@@ -124,106 +118,103 @@ fn assert_pts_match(actual: &[(f64, f64)], expected: &[(f64, f64)], label: &str)
     }
 }
 
-/// Protects: `_civMstRoutes(ports, true)` (reference 21240, sea branch) on a 14 x 11 world with
-/// three ports: two MST edges, the v0.73 nearest-port augmentation pass finding no extra pair
-/// within the 1.15x cap, and each route's name, 3 points, km and empty breaks. The land/ocean cell
-/// counts (79/75) guard the world itself. Red means the Dijkstra sea path, the MST or the cap
-/// changed. case0_region: gw=14 gh=11 seed=24601 world=false. Same 3 ports as
-/// golden_parity_road_consolidation.rs's case0. Real extraction: _civMstRoutes(ports,true) -- 2
-/// edges (n=3 -> 2 MST edges; the v0.73 augmentation pass found no additional pair within the 1.15x
-/// cap, so the result is exactly the MST).
+/// Protects the sea lanes between ports: three ports with an extra lane, and five on two waters.
 #[test]
-fn sea_routes_case_0_three_ports_augmentation() {
-    let mut p = cartalith_engine::WorldParams::defaults(14, 11, 24601);
-    p.world = false;
-    p.climate.w_iters = 12;
-    let mut ws = cartalith_engine::generate_terrain(&p);
-    pre_rv1_world::pin(&mut ws, p.gw, p.gh, p.tect.seed, p.world);
-    assert!((ws.field[0] - 0.8640472292900085f64 as f32).abs() < 1e-4, "field[0] mismatch, harness assumption broken");
+fn sea_routes_match_the_record_on_both_worlds() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: `_civMstRoutes(ports, true)` (reference 21240, sea branch) on a 14 x 11 world with
+    // three ports: two MST edges, the v0.73 nearest-port augmentation pass finding no extra pair
+    // within the 1.15x cap, and each route's name, 3 points, km and empty breaks. The land/ocean cell
+    // counts (79/75) guard the world itself. Red means the Dijkstra sea path, the MST or the cap
+    // changed. case0_region: gw=14 gh=11 seed=24601 world=false. Same 3 ports as
+    // golden_parity_road_consolidation.rs's case0. Real extraction: _civMstRoutes(ports,true) -- 2
+    // edges (n=3 -> 2 MST edges; the v0.73 augmentation pass found no additional pair within the 1.15x
+    // cap, so the result is exactly the MST).
+    println!("case region, three ports");
+    {
+        let (p, ws) = pre_rv1_world::saved(14, 11, 24601, false);
+        assert!((ws.field[0] - 0.8640472292900085f64 as f32).abs() < 1e-4, "field[0] mismatch, harness assumption broken");
 
-    let water_bodies = build_water_bodies(&ws, 14, 11, false);
-    let land = water_bodies.iter().filter(|&&w| w == 0).count();
-    let ocean = water_bodies.iter().filter(|&&w| w == 1).count();
-    assert_eq!((land, ocean), (79, 75), "case0: water-body cell counts mismatch, harness assumption broken");
+        let water_bodies = build_water_bodies(&ws, 14, 11, false);
+        let land = water_bodies.iter().filter(|&&w| w == 0).count();
+        let ocean = water_bodies.iter().filter(|&&w| w == 1).count();
+        assert_eq!((land, ocean), (79, 75), "case0: water-body cell counts mismatch, harness assumption broken");
 
-    let ports = vec![
-        named(7, 2, 1, "Sevjuniana", 19465),
-        named(9, 3, 2, "Hurngarngarnhaskcairn", 20094),
-        named(6, 2, 3, "Ghalbahrghaltazdune", 22094),
-    ];
+        let ports = vec![
+            named(7, 2, 1, "Sevjuniana", 19465),
+            named(9, 3, 2, "Hurngarngarnhaskcairn", 20094),
+            named(6, 2, 3, "Ghalbahrghaltazdune", 22094),
+        ];
 
-    let routes =
-        cartalith_civ::civ_sea_routes(&ports, &ws.field, &water_bodies, 14, 11, false, p.map_width_km, None, None);
+        let routes =
+            cartalith_civ::civ_sea_routes(&ports, &ws.field, &water_bodies, 14, 11, false, p.map_width_km, None, None);
 
-    assert_eq!(routes.len(), 2, "case0: route count mismatch");
+        assert_eq!(routes.len(), 2, "case0: route count mismatch");
 
-    assert_eq!(routes[0].name, "Sevjuniana \u{2192} Hurngarngarnhaskcairn", "case0 route0: name mismatch");
-    assert_pts_match(&routes[0].pts, &[(7.0, 2.0), (8.0, 3.0), (9.0, 3.0)], "case0 route0 pts");
-    assert!((routes[0].km - 114.28571428571429).abs() < 1e-4, "case0 route0: km mismatch: {}", routes[0].km);
-    assert!(routes[0].brks.is_empty(), "case0 route0: brks should be empty");
+        assert_eq!(routes[0].name, "Sevjuniana \u{2192} Hurngarngarnhaskcairn", "case0 route0: name mismatch");
+        assert_pts_match(&routes[0].pts, &[(7.0, 2.0), (8.0, 3.0), (9.0, 3.0)], "case0 route0 pts");
+        assert!((routes[0].km - 114.28571428571429).abs() < 1e-4, "case0 route0: km mismatch: {}", routes[0].km);
+        assert!(routes[0].brks.is_empty(), "case0 route0: brks should be empty");
 
-    assert_eq!(routes[1].name, "Sevjuniana \u{2192} Ghalbahrghaltazdune", "case0 route1: name mismatch");
-    assert_pts_match(&routes[1].pts, &[(7.0, 2.0), (8.0, 2.0), (6.0, 2.0)], "case0 route1 pts");
-    assert!((routes[1].km - 127.77531299998797).abs() < 1e-4, "case0 route1: km mismatch: {}", routes[1].km);
-    assert!(routes[1].brks.is_empty(), "case0 route1: brks should be empty");
-}
-
-/// Protects: the same function on a wrapped 16 x 12 world with five ports and mixed land, ocean and
-/// lake (127/13/52): four MST edges, and two routes whose `km` is 0 despite 3 points, a genuine
-/// reference quirk (`_civSmoothPath` sums km over rounded points before restoring the endpoints;
-/// module doc). Red means the water-body split or the km accumulation changed. Both worlds pass
-/// `None, None` for the current and wind fields, the reference's own fallback, so this pins v2.10
-/// behaviour. case1_world_wrap: gw=16 gh=12 seed=314159 world=true. Same 5 ports as
-/// golden_parity_road_consolidation.rs's case1. Real extraction: _civMstRoutes(ports,true) -- 4
-/// edges (n=5 -> 4 MST edges; again no additional augmentation edge survived the 1.15x cap). Two
-/// routes carry km:0 -- a genuine rounding quirk, see module doc comment.
-#[test]
-fn sea_routes_case_1_five_ports_mixed_geography() {
-    let mut p = cartalith_engine::WorldParams::defaults(16, 12, 314159);
-    p.world = true;
-    p.climate.w_iters = 12;
-    let mut ws = cartalith_engine::generate_terrain(&p);
-    pre_rv1_world::pin(&mut ws, p.gw, p.gh, p.tect.seed, p.world);
-    assert!((ws.field[0] - 0.2477419376373291f64 as f32).abs() < 1e-4, "field[0] mismatch, harness assumption broken");
-
-    let water_bodies = build_water_bodies(&ws, 16, 12, true);
-    let land = water_bodies.iter().filter(|&&w| w == 0).count();
-    let ocean = water_bodies.iter().filter(|&&w| w == 1).count();
-    let lake = water_bodies.iter().filter(|&&w| w == 2).count();
-    assert_eq!((land, ocean, lake), (127, 13, 52), "case1: water-body cell counts mismatch, harness assumption broken");
-
-    let ports = vec![
-        named(9, 3, 1, "Sevjuniana", 20354),
-        named(5, 8, 2, "Hurngarngarnhaskcairn", 20697),
-        named(8, 9, 3, "Ghalbahrghaltazdune", 22698),
-        named(10, 5, 4, "Orenelywash", 15972),
-        named(4, 7, 5, "Taela'elorashade", 22508),
-    ];
-
-    let routes =
-        cartalith_civ::civ_sea_routes(&ports, &ws.field, &water_bodies, 16, 12, true, p.map_width_km, None, None);
-
-    assert_eq!(routes.len(), 4, "case1: route count mismatch");
-
-    /// One expected sea route from the reference's `_civMstRoutes(ports,
-    /// true)`: points, `km` and name.
-    struct Expect {
-        pts: Vec<(f64, f64)>,
-        km: f64,
-        name: &'static str,
+        assert_eq!(routes[1].name, "Sevjuniana \u{2192} Ghalbahrghaltazdune", "case0 route1: name mismatch");
+        assert_pts_match(&routes[1].pts, &[(7.0, 2.0), (8.0, 2.0), (6.0, 2.0)], "case0 route1 pts");
+        assert!((routes[1].km - 127.77531299998797).abs() < 1e-4, "case0 route1: km mismatch: {}", routes[1].km);
+        assert!(routes[1].brks.is_empty(), "case0 route1: brks should be empty");
     }
-    let expected = [
-        Expect { pts: vec![(9.0, 3.0), (9.0, 4.0), (10.0, 5.0)], km: 0.0, name: "Sevjuniana \u{2192} Orenelywash" },
-        Expect { pts: vec![(9.0, 3.0), (9.0, 5.0), (8.0, 7.0), (8.0, 9.0)], km: 232.51407699364424, name: "Sevjuniana \u{2192} Ghalbahrghaltazdune" },
-        Expect { pts: vec![(8.0, 9.0), (7.0, 8.0), (5.0, 8.0)], km: 111.80339887498948, name: "Ghalbahrghaltazdune \u{2192} Hurngarngarnhaskcairn" },
-        Expect { pts: vec![(5.0, 8.0), (5.0, 7.0), (4.0, 7.0)], km: 0.0, name: "Hurngarngarnhaskcairn \u{2192} Taela'elorashade" },
-    ];
+    // Protects: the same function on a wrapped 16 x 12 world with five ports and mixed land, ocean and
+    // lake (127/13/52): four MST edges, and two routes whose `km` is 0 despite 3 points, a genuine
+    // reference quirk (`_civSmoothPath` sums km over rounded points before restoring the endpoints;
+    // module doc). Red means the water-body split or the km accumulation changed. Both worlds pass
+    // `None, None` for the current and wind fields, the reference's own fallback, so this pins v2.10
+    // behaviour. case1_world_wrap: gw=16 gh=12 seed=314159 world=true. Same 5 ports as
+    // golden_parity_road_consolidation.rs's case1. Real extraction: _civMstRoutes(ports,true) -- 4
+    // edges (n=5 -> 4 MST edges; again no additional augmentation edge survived the 1.15x cap). Two
+    // routes carry km:0 -- a genuine rounding quirk, see module doc comment.
+    println!("case wrapped world, five ports");
+    {
+        let (p, ws) = pre_rv1_world::saved(16, 12, 314159, true);
+        assert!((ws.field[0] - 0.2477419376373291f64 as f32).abs() < 1e-4, "field[0] mismatch, harness assumption broken");
 
-    for (i, (r, e)) in routes.iter().zip(expected.iter()).enumerate() {
-        let label = format!("case1 route{i}");
-        assert_eq!(r.name, e.name, "{label}: name mismatch");
-        assert_pts_match(&r.pts, &e.pts, &label);
-        assert!((r.km - e.km).abs() < 1e-4, "{label}: km mismatch: {} vs {}", r.km, e.km);
-        assert!(r.brks.is_empty(), "{label}: brks should be empty");
+        let water_bodies = build_water_bodies(&ws, 16, 12, true);
+        let land = water_bodies.iter().filter(|&&w| w == 0).count();
+        let ocean = water_bodies.iter().filter(|&&w| w == 1).count();
+        let lake = water_bodies.iter().filter(|&&w| w == 2).count();
+        assert_eq!((land, ocean, lake), (127, 13, 52), "case1: water-body cell counts mismatch, harness assumption broken");
+
+        let ports = vec![
+            named(9, 3, 1, "Sevjuniana", 20354),
+            named(5, 8, 2, "Hurngarngarnhaskcairn", 20697),
+            named(8, 9, 3, "Ghalbahrghaltazdune", 22698),
+            named(10, 5, 4, "Orenelywash", 15972),
+            named(4, 7, 5, "Taela'elorashade", 22508),
+        ];
+
+        let routes =
+            cartalith_civ::civ_sea_routes(&ports, &ws.field, &water_bodies, 16, 12, true, p.map_width_km, None, None);
+
+        assert_eq!(routes.len(), 4, "case1: route count mismatch");
+
+        /// One expected sea route from the reference's `_civMstRoutes(ports,
+        /// true)`: points, `km` and name.
+        struct Expect {
+            pts: Vec<(f64, f64)>,
+            km: f64,
+            name: &'static str,
+        }
+        let expected = [
+            Expect { pts: vec![(9.0, 3.0), (9.0, 4.0), (10.0, 5.0)], km: 0.0, name: "Sevjuniana \u{2192} Orenelywash" },
+            Expect { pts: vec![(9.0, 3.0), (9.0, 5.0), (8.0, 7.0), (8.0, 9.0)], km: 232.51407699364424, name: "Sevjuniana \u{2192} Ghalbahrghaltazdune" },
+            Expect { pts: vec![(8.0, 9.0), (7.0, 8.0), (5.0, 8.0)], km: 111.80339887498948, name: "Ghalbahrghaltazdune \u{2192} Hurngarngarnhaskcairn" },
+            Expect { pts: vec![(5.0, 8.0), (5.0, 7.0), (4.0, 7.0)], km: 0.0, name: "Hurngarngarnhaskcairn \u{2192} Taela'elorashade" },
+        ];
+
+        for (i, (r, e)) in routes.iter().zip(expected.iter()).enumerate() {
+            let label = format!("case1 route{i}");
+            assert_eq!(r.name, e.name, "{label}: name mismatch");
+            assert_pts_match(&r.pts, &e.pts, &label);
+            assert!((r.km - e.km).abs() < 1e-4, "{label}: km mismatch: {} vs {}", r.km, e.km);
+            assert!(r.brks.is_empty(), "{label}: brks should be empty");
+        }
     }
 }
+

@@ -43,126 +43,123 @@ fn item(name: &str, hash: &str) -> LibraryItem {
 // AssetValidator.run()
 // ---------------------------------------------------------------------------
 
-/// Protects: the validator's warning pair for a brand-new library: blank pack name first, then
-/// empty-library. A reorder or a dropped message would diverge from the reference's
-/// `AssetValidator.run()`, which the UI shows verbatim.
+/// Protects what the library check says: the pack name, pictures that stand twice, the grass hint, empty own slots.
 #[test]
-fn validator_empty_library_empty_pack_name() {
-    // Protects: run() emits both warnings, blank-pack-name first, for a totally empty library.
-    let db = AssetDB::new();
-    assert_eq!(
-        cartalith_assets::library::run(&db),
-        vec!["Pack name is empty.", "Library is empty — nothing to export."]
-    );
-}
-
-/// Protects: the blank-pack-name warning being conditional: setting a name must remove it while the
-/// empty-library warning stays. Catches a validator that emits the name warning unconditionally.
-#[test]
-fn validator_empty_library_named_pack() {
-    // Protects: run() drops the blank-pack-name warning once a pack name is set, but keeps the empty-library one.
-    let mut db = AssetDB::new();
-    db.pack.name = "My Pack".to_string();
-    assert_eq!(
-        cartalith_assets::library::run(&db),
-        vec!["Library is empty — nothing to export."]
-    );
-}
-
-/// Protects: the clean case: a named pack with one item must produce zero warnings. Catches any
-/// check that fires spuriously and would block export of a healthy library.
-#[test]
-fn validator_one_item_no_warnings() {
-    // Protects: A named pack with one item passes run() with no warnings at all.
-    let mut db = AssetDB::new();
-    db.pack.name = "P".to_string();
-    db.add_item("icons:mountain", item("m1.png", "hashA"));
-    assert!(cartalith_assets::library::run(&db).is_empty());
-}
-
-/// Protects: the duplicate-image warning naming entries by slot display title (`Mountain#1`), not
-/// slot id. This is the reference finding that justifies `slot_title` existing; using the id would
-/// change the user-visible text.
-#[test]
-fn validator_identical_images_across_two_slots_names_by_slot_title() {
-    // Protects: the "Identical images" message names entries by slot display title ("Mountain", "Hill"), not by slot id — a real reference finding (module docs).
-    let mut db = AssetDB::new();
-    db.pack.name = "P".to_string();
-    db.add_item("icons:mountain", item("m1.png", "hashA"));
-    db.add_item("icons:hill", item("h1.png", "hashA"));
-    assert_eq!(
-        cartalith_assets::library::run(&db),
-        vec!["Identical images: Mountain#1 = Hill#1"]
-    );
-}
-
-/// Protects: duplicate detection grouping every item sharing one hash into a single message, in
-/// store order. Catches pairwise messages or a sorted order, either of which differs from the
-/// reference.
-#[test]
-fn validator_identical_images_three_way_group_in_store_order() {
-    // Protects: a three-way hash collision is reported as one group, in store order, not sorted.
-    let mut db = AssetDB::new();
-    db.pack.name = "P".to_string();
-    db.add_item("icons:mountain", item("m1.png", "hashA"));
-    db.add_item("icons:mountain", item("m2.png", "hashA"));
-    db.add_item("icons:hill", item("h1.png", "hashA"));
-    assert_eq!(
-        cartalith_assets::library::run(&db),
-        vec!["Identical images: Mountain#1 = Mountain#2 = Hill#1"]
-    );
-}
-
-/// Protects: the splat-blend hint: it must fire once any texture slot is filled and `grass` is not,
-/// because the engine splat blends grass most. Catches a missing or mis-gated hint.
-#[test]
-fn validator_grass_hint_fires_when_textures_present_without_grass() {
-    // Protects: the splat-blend hint fires once any texture slot is filled but "grass" is not.
-    let mut db = AssetDB::new();
-    db.pack.name = "P".to_string();
-    db.add_item("textures:rock", item("r.png", "hashR"));
-    assert_eq!(
-        cartalith_assets::library::run(&db),
-        vec!["Splat channels present but no \"grass\" — the engine splat blends grass most."]
-    );
-}
-
-/// Protects: the splat-blend hint staying silent when `grass` is filled even though other textures
-/// exist. Catches a hint keyed on 'any texture' alone.
-#[test]
-fn validator_grass_hint_silent_once_grass_is_present() {
-    // Protects: the splat-blend hint is silent once "grass" itself is filled, even with other textures present.
-    let mut db = AssetDB::new();
-    db.pack.name = "P".to_string();
-    db.add_item("textures:rock", item("r.png", "hashR"));
-    db.add_item("textures:grass", item("g.png", "hashG"));
-    assert!(cartalith_assets::library::run(&db).is_empty());
-}
-
-/// Protects: the empty-custom-slot warning using the slot's display name (`Lighthouse`) and
-/// appearing after the empty-library warning. Catches id-based naming or a changed message order.
-#[test]
-fn validator_empty_custom_slot_warns_by_display_name() {
-    // Protects: an empty custom slot is reported by its display name ("Lighthouse"), not its id.
-    let mut db = AssetDB::new();
-    db.pack.name = "P".to_string();
-    db.add_custom_slot("Lighthouse", Some("Naval"));
-    assert_eq!(
-        cartalith_assets::library::run(&db),
-        vec!["Library is empty — nothing to export.", "Empty custom slot (no variants): Lighthouse"]
-    );
-}
-
-/// Protects: the empty-slot check being lifted by a single item: a custom slot with one variant must
-/// produce no warning at all. Catches an off-by-one on the item count.
-#[test]
-fn validator_custom_slot_with_a_variant_has_no_empty_slot_warning() {
-    // Protects: a custom slot with at least one item never triggers the empty-slot warning.
-    let mut db = AssetDB::new();
-    db.pack.name = "P".to_string();
-    let uid = db.add_custom_slot("Lighthouse", Some("Naval")).uid.clone();
-    db.add_item(&uid, item("l1.png", "hashL"));
-    assert!(cartalith_assets::library::run(&db).is_empty());
+fn the_validator_warns_as_recorded_in_every_case() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: the validator's warning pair for a brand-new library: blank pack name first, then
+    // empty-library. A reorder or a dropped message would diverge from the reference's
+    // `AssetValidator.run()`, which the UI shows verbatim.
+    println!("case validator empty library empty pack name");
+    {
+        // Protects: run() emits both warnings, blank-pack-name first, for a totally empty library.
+        let db = AssetDB::new();
+        assert_eq!(
+            cartalith_assets::library::run(&db),
+            vec!["Pack name is empty.", "Library is empty — nothing to export."]
+        );
+    }
+    // Protects: the blank-pack-name warning being conditional: setting a name must remove it while the
+    // empty-library warning stays. Catches a validator that emits the name warning unconditionally.
+    println!("case validator empty library named pack");
+    {
+        // Protects: run() drops the blank-pack-name warning once a pack name is set, but keeps the empty-library one.
+        let mut db = AssetDB::new();
+        db.pack.name = "My Pack".to_string();
+        assert_eq!(
+            cartalith_assets::library::run(&db),
+            vec!["Library is empty — nothing to export."]
+        );
+    }
+    // Protects: the clean case: a named pack with one item must produce zero warnings. Catches any
+    // check that fires spuriously and would block export of a healthy library.
+    println!("case validator one item no warnings");
+    {
+        // Protects: A named pack with one item passes run() with no warnings at all.
+        let mut db = AssetDB::new();
+        db.pack.name = "P".to_string();
+        db.add_item("icons:mountain", item("m1.png", "hashA"));
+        assert!(cartalith_assets::library::run(&db).is_empty());
+    }
+    // Protects: the duplicate-image warning naming entries by slot display title (`Mountain#1`), not
+    // slot id. This is the reference finding that justifies `slot_title` existing; using the id would
+    // change the user-visible text.
+    println!("case validator identical images across two slots names by slot title");
+    {
+        // Protects: the "Identical images" message names entries by slot display title ("Mountain", "Hill"), not by slot id — a real reference finding (module docs).
+        let mut db = AssetDB::new();
+        db.pack.name = "P".to_string();
+        db.add_item("icons:mountain", item("m1.png", "hashA"));
+        db.add_item("icons:hill", item("h1.png", "hashA"));
+        assert_eq!(
+            cartalith_assets::library::run(&db),
+            vec!["Identical images: Mountain#1 = Hill#1"]
+        );
+    }
+    // Protects: duplicate detection grouping every item sharing one hash into a single message, in
+    // store order. Catches pairwise messages or a sorted order, either of which differs from the
+    // reference.
+    println!("case validator identical images three way group in store order");
+    {
+        // Protects: a three-way hash collision is reported as one group, in store order, not sorted.
+        let mut db = AssetDB::new();
+        db.pack.name = "P".to_string();
+        db.add_item("icons:mountain", item("m1.png", "hashA"));
+        db.add_item("icons:mountain", item("m2.png", "hashA"));
+        db.add_item("icons:hill", item("h1.png", "hashA"));
+        assert_eq!(
+            cartalith_assets::library::run(&db),
+            vec!["Identical images: Mountain#1 = Mountain#2 = Hill#1"]
+        );
+    }
+    // Protects: the splat-blend hint: it must fire once any texture slot is filled and `grass` is not,
+    // because the engine splat blends grass most. Catches a missing or mis-gated hint.
+    println!("case validator grass hint fires when textures present without grass");
+    {
+        // Protects: the splat-blend hint fires once any texture slot is filled but "grass" is not.
+        let mut db = AssetDB::new();
+        db.pack.name = "P".to_string();
+        db.add_item("textures:rock", item("r.png", "hashR"));
+        assert_eq!(
+            cartalith_assets::library::run(&db),
+            vec!["Splat channels present but no \"grass\" — the engine splat blends grass most."]
+        );
+    }
+    // Protects: the splat-blend hint staying silent when `grass` is filled even though other textures
+    // exist. Catches a hint keyed on 'any texture' alone.
+    println!("case validator grass hint silent once grass is present");
+    {
+        // Protects: the splat-blend hint is silent once "grass" itself is filled, even with other textures present.
+        let mut db = AssetDB::new();
+        db.pack.name = "P".to_string();
+        db.add_item("textures:rock", item("r.png", "hashR"));
+        db.add_item("textures:grass", item("g.png", "hashG"));
+        assert!(cartalith_assets::library::run(&db).is_empty());
+    }
+    // Protects: the empty-custom-slot warning using the slot's display name (`Lighthouse`) and
+    // appearing after the empty-library warning. Catches id-based naming or a changed message order.
+    println!("case validator empty custom slot warns by display name");
+    {
+        // Protects: an empty custom slot is reported by its display name ("Lighthouse"), not its id.
+        let mut db = AssetDB::new();
+        db.pack.name = "P".to_string();
+        db.add_custom_slot("Lighthouse", Some("Naval"));
+        assert_eq!(
+            cartalith_assets::library::run(&db),
+            vec!["Library is empty — nothing to export.", "Empty custom slot (no variants): Lighthouse"]
+        );
+    }
+    // Protects: the empty-slot check being lifted by a single item: a custom slot with one variant must
+    // produce no warning at all. Catches an off-by-one on the item count.
+    println!("case validator custom slot with a variant has no empty slot warning");
+    {
+        // Protects: a custom slot with at least one item never triggers the empty-slot warning.
+        let mut db = AssetDB::new();
+        db.pack.name = "P".to_string();
+        let uid = db.add_custom_slot("Lighthouse", Some("Naval")).uid.clone();
+        db.add_item(&uid, item("l1.png", "hashL"));
+        assert!(cartalith_assets::library::run(&db).is_empty());
+    }
 }
 
 /// Protects: the finding that `remove_custom_slot` drops collection membership itself, so this path
@@ -236,48 +233,51 @@ fn validator_kitchen_sink_matches_the_references_own_warning_order() {
 // AssetDB::add_custom_slot / rename_custom_slot / remove_custom_slot
 // ---------------------------------------------------------------------------
 
-/// Protects: `add_custom_slot` returning the existing slot for an identical name and set, with the
-/// derived uid `custom:naval/lighthouse`. Catches duplicate slots appearing when an import re-adds
-/// a slot.
+/// Protects how a new own slot gets its id: the same name twice, two names with one id, blank names.
 #[test]
-fn add_custom_slot_is_idempotent_on_repeated_identical_name_and_set() {
-    // Protects: calling add_custom_slot twice with the same name/set returns the same slot, not a duplicate.
-    let mut db = AssetDB::new();
-    let a1 = db.add_custom_slot("Lighthouse", Some("Naval")).clone();
-    let a2 = db.add_custom_slot("Lighthouse", Some("Naval")).clone();
-    assert_eq!(a1, a2);
-    assert_eq!(a1.uid, "custom:naval/lighthouse");
-    assert_eq!(a1.name, "Lighthouse");
-    assert_eq!(a1.set.as_deref(), Some("Naval"));
-    assert_eq!(a1.set_id.as_deref(), Some("naval"));
-}
-
-/// Protects: slug collisions resolving to the first writer: two spellings that slug to `wind_mill`
-/// must share one slot keeping its original display name. Catches a second slot or an overwritten
-/// name.
-#[test]
-fn add_custom_slot_display_names_slugging_to_the_same_id_collide_onto_the_first() {
-    // Protects: two display names that slug to the same id collide onto the first slot created, keeping its original display name.
-    let mut db = AssetDB::new();
-    let b1 = db.add_custom_slot("Wind Mill!!", Some("Naval")).clone();
-    let b2 = db.add_custom_slot("wind   mill", Some("Naval")).clone();
-    assert_eq!(b1, b2);
-    assert_eq!(b1.name, "Wind Mill!!"); // first writer wins; second is a no-op
-    assert_eq!(b1.id, "wind_mill");
-}
-
-/// Protects: the reference's fallbacks for blank input: id `icon` and set `Default`, with an empty
-/// display name kept. Catches empty ids or uids that would break lookups.
-#[test]
-fn add_custom_slot_blank_name_and_set_fall_back_the_same_way_as_the_reference() {
-    // Protects: a blank name/set falls back to the reference's own defaults ("icon" id, "Default" set) rather than producing an empty or invalid slot.
-    let mut db = AssetDB::new();
-    let slot = db.add_custom_slot("   ", Some("   ")).clone();
-    assert_eq!(slot.id, "icon");
-    assert_eq!(slot.name, "");
-    assert_eq!(slot.set.as_deref(), Some("Default"));
-    assert_eq!(slot.set_id.as_deref(), Some("default"));
-    assert_eq!(slot.uid, "custom:default/icon");
+fn add_custom_slot_matches_the_record_in_every_case() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: `add_custom_slot` returning the existing slot for an identical name and set, with the
+    // derived uid `custom:naval/lighthouse`. Catches duplicate slots appearing when an import re-adds
+    // a slot.
+    println!("case add custom slot is idempotent on repeated identical name and set");
+    {
+        // Protects: calling add_custom_slot twice with the same name/set returns the same slot, not a duplicate.
+        let mut db = AssetDB::new();
+        let a1 = db.add_custom_slot("Lighthouse", Some("Naval")).clone();
+        let a2 = db.add_custom_slot("Lighthouse", Some("Naval")).clone();
+        assert_eq!(a1, a2);
+        assert_eq!(a1.uid, "custom:naval/lighthouse");
+        assert_eq!(a1.name, "Lighthouse");
+        assert_eq!(a1.set.as_deref(), Some("Naval"));
+        assert_eq!(a1.set_id.as_deref(), Some("naval"));
+    }
+    // Protects: slug collisions resolving to the first writer: two spellings that slug to `wind_mill`
+    // must share one slot keeping its original display name. Catches a second slot or an overwritten
+    // name.
+    println!("case add custom slot display names slugging to the same id collide onto the first");
+    {
+        // Protects: two display names that slug to the same id collide onto the first slot created, keeping its original display name.
+        let mut db = AssetDB::new();
+        let b1 = db.add_custom_slot("Wind Mill!!", Some("Naval")).clone();
+        let b2 = db.add_custom_slot("wind   mill", Some("Naval")).clone();
+        assert_eq!(b1, b2);
+        assert_eq!(b1.name, "Wind Mill!!"); // first writer wins; second is a no-op
+        assert_eq!(b1.id, "wind_mill");
+    }
+    // Protects: the reference's fallbacks for blank input: id `icon` and set `Default`, with an empty
+    // display name kept. Catches empty ids or uids that would break lookups.
+    println!("case add custom slot blank name and set fall back the same way as the reference");
+    {
+        // Protects: a blank name/set falls back to the reference's own defaults ("icon" id, "Default" set) rather than producing an empty or invalid slot.
+        let mut db = AssetDB::new();
+        let slot = db.add_custom_slot("   ", Some("   ")).clone();
+        assert_eq!(slot.id, "icon");
+        assert_eq!(slot.name, "");
+        assert_eq!(slot.set.as_deref(), Some("Default"));
+        assert_eq!(slot.set_id.as_deref(), Some("default"));
+        assert_eq!(slot.uid, "custom:default/icon");
+    }
 }
 
 /// Protects: rename re-keying a custom slot: new id and uid, display name updated, old uid no longer
@@ -322,23 +322,27 @@ fn rename_custom_slot_collision_keeps_the_old_uid_and_does_not_clobber_the_targe
     assert_eq!(db.get(&uid2).unwrap().name, "Buoy", "the existing target slot is untouched");
 }
 
-/// Protects: renaming an unknown uid returning it unchanged without panicking or inserting a slot.
-/// Catches an unwrap on lookup.
+/// Protects that a rename of a slot that is not the user's own does nothing.
 #[test]
-fn rename_custom_slot_is_a_no_op_for_an_unknown_uid() {
-    // Protects: renaming an unknown uid is a no-op that returns the uid unchanged, not a panic or an inserted slot.
-    let mut db = AssetDB::new();
-    assert_eq!(db.rename_custom_slot("custom:nope/nope", "X"), "custom:nope/nope");
-}
-
-/// Protects: the frozen built-in slots being un-renamable: their display names are part of the pack
-/// format. Catches rename applying to non-custom slots.
-#[test]
-fn rename_custom_slot_is_a_no_op_for_a_frozen_slot() {
-    // Protects: a frozen (non-custom) slot cannot be renamed at all.
-    let mut db = AssetDB::new();
-    assert_eq!(db.rename_custom_slot("icons:mountain", "X"), "icons:mountain");
-    assert_eq!(db.get("icons:mountain").unwrap().name, "Mountain");
+fn rename_custom_slot_leaves_a_frozen_and_an_unknown_slot_alone() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: renaming an unknown uid returning it unchanged without panicking or inserting a slot.
+    // Catches an unwrap on lookup.
+    println!("case rename custom slot is a no op for an unknown uid");
+    {
+        // Protects: renaming an unknown uid is a no-op that returns the uid unchanged, not a panic or an inserted slot.
+        let mut db = AssetDB::new();
+        assert_eq!(db.rename_custom_slot("custom:nope/nope", "X"), "custom:nope/nope");
+    }
+    // Protects: the frozen built-in slots being un-renamable: their display names are part of the pack
+    // format. Catches rename applying to non-custom slots.
+    println!("case rename custom slot is a no op for a frozen slot");
+    {
+        // Protects: a frozen (non-custom) slot cannot be renamed at all.
+        let mut db = AssetDB::new();
+        assert_eq!(db.rename_custom_slot("icons:mountain", "X"), "icons:mountain");
+        assert_eq!(db.get("icons:mountain").unwrap().name, "Mountain");
+    }
 }
 
 /// Protects: removal being total: registry entry, item store and every collection membership go
@@ -396,25 +400,29 @@ fn collections_add_remove_drop_uid_rename_uid_membership_match_the_reference() {
     assert!(c.names().is_empty());
 }
 
-/// Protects: removing a collection's final member deleting the collection rather than leaving an
-/// empty array, which would export as an empty collection. Catches a missing prune.
+/// Protects the two edges of a collection: its last member goes, and a blank name.
 #[test]
-fn collections_removing_the_last_uid_drops_the_collection_entirely() {
-    // Protects: removing a collection's last member drops the whole collection, not an empty array.
-    let mut c = AssetCollections::new();
-    c.add("Solo", &["icons:mountain".to_string()]);
-    c.remove("Solo", "icons:mountain");
-    assert!(c.names().is_empty());
-}
-
-/// Protects: whitespace-only collection names being ignored on add. Catches an unnamed collection
-/// appearing in the library file.
-#[test]
-fn collections_blank_name_is_a_no_op_on_add() {
-    // Protects: adding to a blank (post-trim) collection name is a no-op; no collection is created.
-    let mut c = AssetCollections::new();
-    c.add("   ", &["icons:mountain".to_string()]);
-    assert!(c.names().is_empty());
+fn collections_vanish_when_empty_and_need_a_name() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: removing a collection's final member deleting the collection rather than leaving an
+    // empty array, which would export as an empty collection. Catches a missing prune.
+    println!("case collections removing the last uid drops the collection entirely");
+    {
+        // Protects: removing a collection's last member drops the whole collection, not an empty array.
+        let mut c = AssetCollections::new();
+        c.add("Solo", &["icons:mountain".to_string()]);
+        c.remove("Solo", "icons:mountain");
+        assert!(c.names().is_empty());
+    }
+    // Protects: whitespace-only collection names being ignored on add. Catches an unnamed collection
+    // appearing in the library file.
+    println!("case collections blank name is a no op on add");
+    {
+        // Protects: adding to a blank (post-trim) collection name is a no-op; no collection is created.
+        let mut c = AssetCollections::new();
+        c.add("   ", &["icons:mountain".to_string()]);
+        assert!(c.names().is_empty());
+    }
 }
 
 // ---------------------------------------------------------------------------

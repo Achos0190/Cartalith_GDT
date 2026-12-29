@@ -106,6 +106,8 @@ fn assert_close(actual: &[f32], expected: &[f32], label: &str) {
 /// The full carveRiverValleys tail on a non-world (region) grid: the
 /// pre-RV-1 world against the reference within tolerance, and this port's
 /// own RV-1 carve pinned as exact hashes.
+// RR-4, class (c): only the HTML's order runs this, so it goes with RR-5. What the app makes is in
+// `fixtures/stage_reference_app.txt`.
 #[test]
 fn generate_terrain_carve_case_0_region() {
     // Protects: both halves of RV-1's split -- the reference-matching
@@ -162,6 +164,8 @@ fn generate_terrain_carve_case_0_region() {
 
 /// The same RV-1 split, on a world-wrap grid -- the carve's neighbour
 /// lookups take the toroidal x-wrap branch here.
+// RR-4, class (c): only the HTML's order runs this, so it goes with RR-5. What the app makes is in
+// `fixtures/stage_reference_app.txt`.
 #[test]
 fn generate_terrain_carve_case_1_world_wrap() {
     // Protects: the same RV-1 split as case 0, on a world-wrap grid, where

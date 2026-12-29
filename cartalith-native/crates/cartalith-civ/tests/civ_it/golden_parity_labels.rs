@@ -150,97 +150,136 @@ fn the_stub_metrics_are_reproduced_exactly() {
     }
 }
 
-/// Protects: the `arc == 0` straight branch of `arc_label_layout` (reference `drawArcLabel`, line
-/// 15244): a label with no bow must return `ArcLayout::Straight`. Red means flat labels would be
-/// laid out glyph by glyph.
+/// Protects the place and the turn of every letter of a bent name: flat, just under and at the threshold, bent both ways, over the limit, one letter, no letter, long and short names.
 #[test]
-fn case0_a_flat_label_takes_the_straight_branch() {
-    assert_eq!(arc_label_layout(&measured(TEXT, 24.0).0, 248.400_000_000_000_03, 0.0, 24.0),
-               ArcLayout::Straight);
-}
+fn arc_labels_match_the_record_in_every_case() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: the `arc == 0` straight branch of `arc_label_layout` (reference `drawArcLabel`, line
+    // 15244): a label with no bow must return `ArcLayout::Straight`. Red means flat labels would be
+    // laid out glyph by glyph.
+    println!("case case0 a flat label takes the straight branch");
+    {
+        assert_eq!(arc_label_layout(&measured(TEXT, 24.0).0, 248.400_000_000_000_03, 0.0, 24.0),
+                   ArcLayout::Straight);
+    }
+    // Protects: the lower side of `ARC_STRAIGHT_THRESHOLD` (0.01). 0.009 is just under it, so a
+    // mutation of the threshold downward (e.g. to 0.005) turns this red.
+    println!("case case1 an arc just below the threshold is still straight");
+    {
+        let (per, total) = measured(TEXT, 24.0);
+        assert_eq!(arc_label_layout(&per, total, 0.009, 24.0), ArcLayout::Straight);
+    }
+    // Protects: the boundary of `ARC_STRAIGHT_THRESHOLD`: `|arc| == 0.01` must take the arc branch
+    // (strict `<`). A change to `<=`, or raising the constant, turns this red; the layout hash pins
+    // the glyph positions at the smallest allowed bow.
+    println!("case case2 the threshold itself takes the arc branch");
+    {
+        let (h, n, _) = layout_hash(TEXT, 0.01, 24.0);
+        assert_eq!(n, 16);
+        assert_eq!(h, "94cbe6de7105da60");
+    }
+    // Protects: the arc glyph layout (radius, theta, dx/dy/rot) bit for bit at arc 0.5. The first two
+    // glyphs are spelled out so a regression names the field that moved; the hash then covers all 16.
+    println!("case case3 a half dome glyph for glyph");
+    {
+        let (per, total) = measured(TEXT, 24.0);
+        let ArcLayout::Arc(g) = arc_label_layout(&per, total, 0.5, 24.0) else { panic!("expected arc") };
+        assert_eq!(g.len(), 16);
+        // The first two glyphs spelled out, so a regression names itself rather
+        // than only moving the hash.
+        assert_eq!(g[0].dx.to_bits(), (-110.878_200_549_594_14f64).to_bits());
+        assert_eq!(g[0].dy.to_bits(), 29.095_341_551_594_057f64.to_bits());
+        assert_eq!(g[0].rot.to_bits(), (-0.513_244_766_505_636_1f64).to_bits());
+        assert_eq!(g[1].dx.to_bits(), (-99.285_940_829_807_02f64).to_bits());
+        assert_eq!(g[1].dy.to_bits(), 22.997_686_815_311_148f64.to_bits());
+        assert_eq!(g[1].rot.to_bits(), (-0.455_233_494_363_929_24f64).to_bits());
+        let (h, _, _) = layout_hash(TEXT, 0.5, 24.0);
+        assert_eq!(h, "0126b945ee51b93e");
+    }
+    // Protects: the sign handling of a negative arc (`dir = -1`, the arch-down style) at 18 px, and
+    // the measured total of 186.3 at that size. A dropped `dir` factor flips every `dy` and `rot` and
+    // moves the hash.
+    println!("case case4 a negative arc at a smaller size");
+    {
+        let (h, n, total) = layout_hash(TEXT, -0.8, 18.0);
+        assert_eq!(n, 16);
+        assert_eq!(total, 186.300_000_000_000_04);
+        assert_eq!(h, "8dac858619f45187");
+    }
+    // Protects: the `arc.clamp(-1.0, 1.0)` in `arc_label_layout`: 1.5 must lay out exactly as 1.0 and
+    // -3.0 exactly as -1.0, and the two ends must differ from each other. Removing the clamp changes
+    // the radius and moves both hashes.
+    println!("case case5 and 6 arc is clamped to the unit range");
+    {
+        let (h5, _, _) = layout_hash(TEXT, 1.5, 24.0);
+        assert_eq!(h5, "0d17bdea1675a959");
+        let (h6, _, _) = layout_hash(TEXT, -3.0, 24.0);
+        assert_eq!(h6, "e948f82766648559");
+        // and they really are the clamped endpoints, not some other value
+        let (h1, _, _) = layout_hash(TEXT, 1.0, 24.0);
+        let (hm1, _, _) = layout_hash(TEXT, -1.0, 24.0);
+        assert_eq!(h5, h1);
+        assert_eq!(h6, hm1);
+        assert_ne!(h5, h6);
+    }
+    // Protects: the `size_px * 1.2` radius floor. A single glyph on a hard bow would otherwise get a
+    // tiny radius; the recorded hash only matches if the floor is the larger of the two radii.
+    println!("case case7 a single glyph hits the radius floor");
+    {
+        let (h, n, _) = layout_hash("X", 0.7, 40.0);
+        assert_eq!(n, 1);
+        assert_eq!(h, "81d23fd7003c2305");
+    }
+    // Protects: empty-string behaviour. The reference loops over zero chars and returns without
+    // throwing; the port must return an empty `Arc` vector (not panic on a zero total).
+    println!("case case8 empty text on a real arc produces no glyphs and does not throw");
+    {
+        let (per, total) = measured("", 16.0);
+        assert_eq!(total, 0.0);
+        let ArcLayout::Arc(g) = arc_label_layout(&per, total, 0.7, 16.0) else { panic!("expected arc") };
+        assert!(g.is_empty());
+    }
+    // Protects: the one deliberately non-bit-exact result in this file, measured rather than assumed.
+    // Every value must be within 1 ULP of [`CASE9`] and exactly two values (`dx` of glyphs 28 and 34)
+    // may differ: 106 of this case's 108 values are bit-identical to the reference, and the two that
+    // are one ULP away both come from `r * sin(theta)`, V8's `Math.sin` against Rust's. `dy` and `rot`
+    // agree exactly at those same glyphs, so `theta` itself is bit-identical. A third inexact value,
+    // or a 2-ULP one, means the layout itself changed, not the libm. Every other arc case in this
+    // file is exact. This is the project's second such allowance after `CHANGELOG.md`'s `1e-4` for `Math.pow`/`Math.exp`, and it is very
+    // much tighter: one ULP is ~1.4e-16 relative, i.e. a sub-picometre glyph offset. It is safe here
+    // in a way it would not have been in milestone D, where an ULP could flip a `dist < best` segment
+    // pick and with it the *sign* of a signed distance. Nothing branches on a glyph position; it goes
+    // straight into a canvas transform.
+    println!("case case9 a long name at a shallow arc");
+    {
+        let (per, total) = measured("Sea of Storms and Long Quiet Winters", 12.0);
+        assert_eq!(total, 286.900_000_000_000_03);
+        let ArcLayout::Arc(g) = arc_label_layout(&per, total, 0.25, 12.0) else { panic!("expected arc") };
+        assert_eq!(g.len(), 36);
 
-/// Protects: the lower side of `ARC_STRAIGHT_THRESHOLD` (0.01). 0.009 is just under it, so a
-/// mutation of the threshold downward (e.g. to 0.005) turns this red.
-#[test]
-fn case1_an_arc_just_below_the_threshold_is_still_straight() {
-    let (per, total) = measured(TEXT, 24.0);
-    assert_eq!(arc_label_layout(&per, total, 0.009, 24.0), ArcLayout::Straight);
-}
-
-/// Protects: the boundary of `ARC_STRAIGHT_THRESHOLD`: `|arc| == 0.01` must take the arc branch
-/// (strict `<`). A change to `<=`, or raising the constant, turns this red; the layout hash pins
-/// the glyph positions at the smallest allowed bow.
-#[test]
-fn case2_the_threshold_itself_takes_the_arc_branch() {
-    let (h, n, _) = layout_hash(TEXT, 0.01, 24.0);
-    assert_eq!(n, 16);
-    assert_eq!(h, "94cbe6de7105da60");
-}
-
-/// Protects: the arc glyph layout (radius, theta, dx/dy/rot) bit for bit at arc 0.5. The first two
-/// glyphs are spelled out so a regression names the field that moved; the hash then covers all 16.
-#[test]
-fn case3_a_half_dome_matches_the_reference_glyph_for_glyph() {
-    let (per, total) = measured(TEXT, 24.0);
-    let ArcLayout::Arc(g) = arc_label_layout(&per, total, 0.5, 24.0) else { panic!("expected arc") };
-    assert_eq!(g.len(), 16);
-    // The first two glyphs spelled out, so a regression names itself rather
-    // than only moving the hash.
-    assert_eq!(g[0].dx.to_bits(), (-110.878_200_549_594_14f64).to_bits());
-    assert_eq!(g[0].dy.to_bits(), 29.095_341_551_594_057f64.to_bits());
-    assert_eq!(g[0].rot.to_bits(), (-0.513_244_766_505_636_1f64).to_bits());
-    assert_eq!(g[1].dx.to_bits(), (-99.285_940_829_807_02f64).to_bits());
-    assert_eq!(g[1].dy.to_bits(), 22.997_686_815_311_148f64.to_bits());
-    assert_eq!(g[1].rot.to_bits(), (-0.455_233_494_363_929_24f64).to_bits());
-    let (h, _, _) = layout_hash(TEXT, 0.5, 24.0);
-    assert_eq!(h, "0126b945ee51b93e");
-}
-
-/// Protects: the sign handling of a negative arc (`dir = -1`, the arch-down style) at 18 px, and
-/// the measured total of 186.3 at that size. A dropped `dir` factor flips every `dy` and `rot` and
-/// moves the hash.
-#[test]
-fn case4_a_negative_arc_at_a_smaller_size() {
-    let (h, n, total) = layout_hash(TEXT, -0.8, 18.0);
-    assert_eq!(n, 16);
-    assert_eq!(total, 186.300_000_000_000_04);
-    assert_eq!(h, "8dac858619f45187");
-}
-
-/// Protects: the `arc.clamp(-1.0, 1.0)` in `arc_label_layout`: 1.5 must lay out exactly as 1.0 and
-/// -3.0 exactly as -1.0, and the two ends must differ from each other. Removing the clamp changes
-/// the radius and moves both hashes.
-#[test]
-fn case5_and_6_arc_is_clamped_to_the_unit_range() {
-    let (h5, _, _) = layout_hash(TEXT, 1.5, 24.0);
-    assert_eq!(h5, "0d17bdea1675a959");
-    let (h6, _, _) = layout_hash(TEXT, -3.0, 24.0);
-    assert_eq!(h6, "e948f82766648559");
-    // and they really are the clamped endpoints, not some other value
-    let (h1, _, _) = layout_hash(TEXT, 1.0, 24.0);
-    let (hm1, _, _) = layout_hash(TEXT, -1.0, 24.0);
-    assert_eq!(h5, h1);
-    assert_eq!(h6, hm1);
-    assert_ne!(h5, h6);
-}
-
-/// Protects: the `size_px * 1.2` radius floor. A single glyph on a hard bow would otherwise get a
-/// tiny radius; the recorded hash only matches if the floor is the larger of the two radii.
-#[test]
-fn case7_a_single_glyph_hits_the_radius_floor() {
-    let (h, n, _) = layout_hash("X", 0.7, 40.0);
-    assert_eq!(n, 1);
-    assert_eq!(h, "81d23fd7003c2305");
-}
-
-/// Protects: empty-string behaviour. The reference loops over zero chars and returns without
-/// throwing; the port must return an empty `Arc` vector (not panic on a zero total).
-#[test]
-fn case8_empty_text_on_a_real_arc_produces_no_glyphs_and_does_not_throw() {
-    let (per, total) = measured("", 16.0);
-    assert_eq!(total, 0.0);
-    let ArcLayout::Arc(g) = arc_label_layout(&per, total, 0.7, 16.0) else { panic!("expected arc") };
-    assert!(g.is_empty());
+        let mut inexact: Vec<(usize, &str)> = Vec::new();
+        for (i, (dx, dy, rot)) in CASE9.into_iter().enumerate() {
+            for (name, got, want) in
+                [("dx", g[i].dx, dx), ("dy", g[i].dy, dy), ("rot", g[i].rot, rot)]
+            {
+                let u = ulps_apart(got, want);
+                assert!(u <= 1, "glyph {i} {name}: {got} vs {want} ({u} ulps)");
+                if u != 0 {
+                    inexact.push((i, name));
+                }
+            }
+        }
+        assert_eq!(inexact, vec![(28, "dx"), (34, "dx")], "the known Math.sin divergence moved");
+    }
+    // Protects: the extreme end of the layout, a two-glyph string at 9 px (the label font floor) with
+    // `arc = 1.0`: two glyphs, a measured total of 10.62, and the recorded hash.
+    println!("case case10 two glyphs at the minimum size and a full bow");
+    {
+        let (h, n, total) = layout_hash("ab", 1.0, 9.0);
+        assert_eq!(n, 2);
+        assert_eq!(total, 10.62);
+        assert_eq!(h, "58a64011adce33d5");
+    }
 }
 
 /// The reference's own 36-glyph layout for case 9, dumped value by value.
@@ -296,49 +335,6 @@ fn ulps_apart(a: f64, b: f64) -> i64 {
     let (ia, ib) = (a.to_bits() as i64, b.to_bits() as i64);
     let key = |i: i64| if i < 0 { i64::MIN - i } else { i };
     (key(ia) - key(ib)).abs()
-}
-
-/// Protects: the one deliberately non-bit-exact result in this file, measured rather than assumed.
-/// Every value must be within 1 ULP of [`CASE9`] and exactly two values (`dx` of glyphs 28 and 34)
-/// may differ: 106 of this case's 108 values are bit-identical to the reference, and the two that
-/// are one ULP away both come from `r * sin(theta)`, V8's `Math.sin` against Rust's. `dy` and `rot`
-/// agree exactly at those same glyphs, so `theta` itself is bit-identical. A third inexact value,
-/// or a 2-ULP one, means the layout itself changed, not the libm. Every other arc case in this
-/// file is exact. This is the project's second such allowance after `CHANGELOG.md`'s `1e-4` for `Math.pow`/`Math.exp`, and it is very
-/// much tighter: one ULP is ~1.4e-16 relative, i.e. a sub-picometre glyph offset. It is safe here
-/// in a way it would not have been in milestone D, where an ULP could flip a `dist < best` segment
-/// pick and with it the *sign* of a signed distance. Nothing branches on a glyph position; it goes
-/// straight into a canvas transform.
-#[test]
-fn case9_a_long_name_at_a_shallow_arc() {
-    let (per, total) = measured("Sea of Storms and Long Quiet Winters", 12.0);
-    assert_eq!(total, 286.900_000_000_000_03);
-    let ArcLayout::Arc(g) = arc_label_layout(&per, total, 0.25, 12.0) else { panic!("expected arc") };
-    assert_eq!(g.len(), 36);
-
-    let mut inexact: Vec<(usize, &str)> = Vec::new();
-    for (i, (dx, dy, rot)) in CASE9.into_iter().enumerate() {
-        for (name, got, want) in
-            [("dx", g[i].dx, dx), ("dy", g[i].dy, dy), ("rot", g[i].rot, rot)]
-        {
-            let u = ulps_apart(got, want);
-            assert!(u <= 1, "glyph {i} {name}: {got} vs {want} ({u} ulps)");
-            if u != 0 {
-                inexact.push((i, name));
-            }
-        }
-    }
-    assert_eq!(inexact, vec![(28, "dx"), (34, "dx")], "the known Math.sin divergence moved");
-}
-
-/// Protects: the extreme end of the layout, a two-glyph string at 9 px (the label font floor) with
-/// `arc = 1.0`: two glyphs, a measured total of 10.62, and the recorded hash.
-#[test]
-fn case10_two_glyphs_at_the_minimum_size_and_a_full_bow() {
-    let (h, n, total) = layout_hash("ab", 1.0, 9.0);
-    assert_eq!(n, 2);
-    assert_eq!(total, 10.62);
-    assert_eq!(h, "58a64011adce33d5");
 }
 
 /// Protects: `arc_label_line_width` = `max(1, size * 0.16)` at six sizes (9 to 40 px). The 0.16

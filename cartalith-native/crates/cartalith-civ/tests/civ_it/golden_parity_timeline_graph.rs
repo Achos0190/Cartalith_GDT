@@ -221,47 +221,63 @@ fn wrap_ring_4_closes_into_a_cycle_only_with_world_wrap_on() {
 
 // ---------- real-scale: 8 settlements on the engine's default extent ----------
 
-/// Protects: `gw=512`, `mapWidthKm=800` -> `cellKm=1.5625` (the engine's own default
-/// extent, `MVP_SCOPE.md`'s reference configuration). Eight positions
-/// loosely forming two coastal-scale clusters plus a bridging settlement
-/// (node 7) and an outlier (node 6), on a 512x328 grid. `maxLinkKm =
-/// cellKm*GW*0.5`, the reference's own default from `_civCollapseStep`
-/// (line 24794) -- reused here even though milestone 3 (which calls
-/// `_civCollapseStep` itself) isn't ported yet, because it's the
-/// reference's own realistic default, not an invented one.
-///
-/// Two `k` values: `k=4` (the reference's own default,
-/// `opts.kNearest||4`) produces one connected graph where the bridging
-/// node (7) and the largest cluster's hub (3) both carry the graph's
-/// entire betweenness load; `k=2` splits the same positions into two
-/// disconnected components (`{0,1,2,7}` and `{3,4,5,6}`), exercising
-/// Brandes across multiple components in one call -- BFS from any node in
-/// one component never reaches the other, so no node ever accrues
-/// cross-component betweenness.
+/// Protects the neighbour graph of eight real places and its betweenness. With two neighbours the graph falls into two parts and no path may cross between them.
 #[test]
-fn real_settlements_k4_matches_the_reference() {
-    // Protects: both functions at the engine's default extent (512 columns
-    // over 800 km) on eight settlements with the reference's own defaults, k
-    // = 4 and maxLinkKm = cellKm * GW * 0.5 (the `_civCollapseStep` default,
-    // line 24794): one connected graph in which the bridging node and the
-    // largest cluster's hub carry the betweenness load. Red means the
-    // default-k graph moved.
-    let gw = 512.0f64;
-    let cell_km = 800.0 / gw;
-    let positions = [
-        (100.0, 80.0),
-        (120.0, 90.0),
-        (140.0, 70.0),
-        (300.0, 200.0),
-        (310.0, 210.0),
-        (330.0, 190.0),
-        (420.0, 60.0),
-        (200.0, 150.0),
-    ];
-    let max_km = cell_km * gw * 0.5;
-    let adj = civ_proximity_adjacency(&positions, 4, max_km, cell_km, gw, false);
-    assert_adj_eq(
-        &adj,
+fn real_settlements_match_the_record_with_four_and_with_two_neighbours() {
+    // `name` is printed first: on a failure the last one printed is the case that failed.
+    let case = |name: &str, k, neighbours: &[Vec<usize>], betweenness: &[f64]| {
+        println!("case {name}");
+        // Protects: both functions at the engine's default extent (512 columns
+        // over 800 km) on eight settlements with the reference's own defaults, k
+        // = 4 and maxLinkKm = cellKm * GW * 0.5 (the `_civCollapseStep` default,
+        // line 24794): one connected graph in which the bridging node and the
+        // largest cluster's hub carry the betweenness load. Red means the
+        // default-k graph moved.
+        let gw = 512.0f64;
+        let cell_km = 800.0 / gw;
+        let positions = [
+            (100.0, 80.0),
+            (120.0, 90.0),
+            (140.0, 70.0),
+            (300.0, 200.0),
+            (310.0, 210.0),
+            (330.0, 190.0),
+            (420.0, 60.0),
+            (200.0, 150.0),
+        ];
+        let max_km = cell_km * gw * 0.5;
+        let adj = civ_proximity_adjacency(&positions, k, max_km, cell_km, gw, false);
+        assert_adj_eq(
+            &adj,
+            neighbours,
+            &format!("real_settlements k={name} adjacency"),
+        );
+        let btw = civ_betweenness_from_adjacency(&adj);
+        assert_btw_close(
+            &btw,
+            betweenness,
+            &format!("real_settlements k={name} betweenness"),
+        );
+    };
+    // Protects: `gw=512`, `mapWidthKm=800` -> `cellKm=1.5625` (the engine's own default
+    // extent, `MVP_SCOPE.md`'s reference configuration). Eight positions
+    // loosely forming two coastal-scale clusters plus a bridging settlement
+    // (node 7) and an outlier (node 6), on a 512x328 grid. `maxLinkKm =
+    // cellKm*GW*0.5`, the reference's own default from `_civCollapseStep`
+    // (line 24794) -- reused here even though milestone 3 (which calls
+    // `_civCollapseStep` itself) isn't ported yet, because it's the
+    // reference's own realistic default, not an invented one.
+    //
+    // Two `k` values: `k=4` (the reference's own default,
+    // `opts.kNearest||4`) produces one connected graph where the bridging
+    // node (7) and the largest cluster's hub (3) both carry the graph's
+    // entire betweenness load; `k=2` splits the same positions into two
+    // disconnected components (`{0,1,2,7}` and `{3,4,5,6}`), exercising
+    // Brandes across multiple components in one call -- BFS from any node in
+    // one component never reaches the other, so no node ever accrues
+    // cross-component betweenness.
+    case(
+        "four neighbours", 4,
         &[
             vec![1, 2, 3, 7],
             vec![0, 2, 3, 7],
@@ -272,37 +288,13 @@ fn real_settlements_k4_matches_the_reference() {
             vec![3, 4, 5, 7],
             vec![0, 1, 2, 3, 4, 5, 6],
         ],
-        "real_settlements k=4 adjacency",
-    );
-    let btw = civ_betweenness_from_adjacency(&adj);
-    assert_btw_close(
-        &btw,
         &[0.0, 0.0, 0.0, 9.0, 0.0, 0.0, 0.0, 9.0],
-        "real_settlements k=4 betweenness",
     );
-}
-
-/// Protects: Brandes over several components: at k = 2 the same positions split into two components
-/// and no betweenness crosses between them (`[0,1,1,1,0,1,0,0]`). Red means a search leaked across
-/// components.
-#[test]
-fn real_settlements_k2_splits_into_two_components_and_betweenness_never_crosses_them() {
-    let gw = 512.0f64;
-    let cell_km = 800.0 / gw;
-    let positions = [
-        (100.0, 80.0),
-        (120.0, 90.0),
-        (140.0, 70.0),
-        (300.0, 200.0),
-        (310.0, 210.0),
-        (330.0, 190.0),
-        (420.0, 60.0),
-        (200.0, 150.0),
-    ];
-    let max_km = cell_km * gw * 0.5;
-    let adj = civ_proximity_adjacency(&positions, 2, max_km, cell_km, gw, false);
-    assert_adj_eq(
-        &adj,
+    // Protects: Brandes over several components: at k = 2 the same positions split into two components
+    // and no betweenness crosses between them (`[0,1,1,1,0,1,0,0]`). Red means a search leaked across
+    // components.
+    case(
+        "two neighbours, two parts", 2,
         &[
             vec![1, 2],
             vec![0, 2, 7],
@@ -313,12 +305,7 @@ fn real_settlements_k2_splits_into_two_components_and_betweenness_never_crosses_
             vec![3, 5],
             vec![1, 2],
         ],
-        "real_settlements k=2 adjacency",
-    );
-    let btw = civ_betweenness_from_adjacency(&adj);
-    assert_btw_close(
-        &btw,
         &[0.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.0, 0.0],
-        "real_settlements k=2 betweenness",
     );
 }
+
