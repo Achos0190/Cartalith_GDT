@@ -4,7 +4,7 @@
 //!
 //! Worlds: the Earth-like World Structure archetype (`mrb_belts.rs`' `world_params`, the New World dialog's
 //! "Earth-like") on five seeds, at an 800 km and a 3 200 km region (2048 x 1311), and the 40 075 km planet world
-//! (2048 x 1024, wrapped) when `COAST_WORLDS` names `world40k`. Arms (`COAST_ARMS`, `;`-separated): `b1` (BR-1's
+//! (2048 x 1024, wrapped) when `COAST_WORLDS` names `world40k`, and a 200 km region (512 x 328) under `region200`. Arms (`COAST_ARMS`, `;`-separated): `b1` (BR-1's
 //! switch off: plates laid out in the map's own rectangle, the world before BR-1) and `w1` (the switch on).
 //!
 //! Per world and arm it prints the land share and an FNV-1a digest of the finished height field (identity checks:
@@ -35,6 +35,10 @@ const SEEDS: [i32; 5] = [12345, 31337, 4242, 810621, 71077345];
 /// the thrust sheets and rock types on (`tect.belt_sheets`, `tect.belt_rock`): the world CB-9 ships. Since CB-9
 /// (2026-12-21) `params::defaults` has all three on, so every arm sets all three, and `b1`/`w1`/`k1`/`f1` stay the
 /// belts-off worlds bit for bit (the 18 switch-off digests of `cb9-switch-2026-12-21/harness/`).
+///
+/// Those six arms also hold off five later switches, so their record cannot see them. `app` is `c9` with all five on
+/// (`relief_reads_rock`, `volc.young_after_ice`, `volc.height_limit`, `volc.lava_course`, `sea_floor_earth`), as the
+/// app ships them, each set here and never left to `params::defaults`: GT-coast's only sight of them.
 fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str) -> WorldParams {
     let mut p = params::defaults();
     p.gw = gw;
@@ -50,21 +54,22 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
         "b1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, false, false),
         "w1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, false),
         "k1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
-        "f1" | "c0" | "c9" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
+        "f1" | "c0" | "c9" | "app" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
         other => panic!("unknown arm {other:?}"),
     }
-    // BR-3 and LB-3's fold field: only `f1` (`k1` with `tect.belt_folds` on), `c0` and `c9` draw it.
-    p.tect.belt_folds = matches!(arm, "f1" | "c0" | "c9");
-    // The causal belt pipeline: only `c0` and `c9`; its sheets and rock only `c9` (CB-9's pin: all three set per arm,
-    // never left to `params::defaults`).
-    p.tect.belt_causal = matches!(arm, "c0" | "c9");
-    (p.tect.belt_sheets, p.tect.belt_rock) = (arm == "c9", arm == "c9");
-    // C-4 (`relief_reads_rock`, on in `params::defaults` since 2026-12-26) off on every arm: `c9` stays the world CB-9 shipped, and its recorded digests stand.
-    p.relief_reads_rock = false;
+    let app = arm == "app";
+    // BR-3 and LB-3's fold field: only `f1` (`k1` with `tect.belt_folds` on), `c0`, `c9` and `app` draw it.
+    p.tect.belt_folds = app || matches!(arm, "f1" | "c0" | "c9");
+    // The causal belt pipeline: only `c0`, `c9` and `app`; its sheets and rock only `c9` and `app` (CB-9's pin: all three
+    // set per arm, never left to `params::defaults`).
+    p.tect.belt_causal = app || matches!(arm, "c0" | "c9");
+    (p.tect.belt_sheets, p.tect.belt_rock) = (app || arm == "c9", app || arm == "c9");
+    // C-4 (`relief_reads_rock`, on in `params::defaults` since 2026-12-26) on in `app` alone: `c9` stays the world CB-9 shipped, and its recorded digests stand.
+    p.relief_reads_rock = app;
     // And C-7 (`volc.young_after_ice`, on there since 2026-12-27), for the same reason.
-    p.volc.young_after_ice = false;
+    p.volc.young_after_ice = app;
     // And the volcanoes' height, the lava's course and the depth of the sea (R1.5 C-11 and C-13, on there since 2026-12-27), for the same reason.
-    (p.volc.height_limit, p.volc.lava_course, p.sea_floor_earth) = (false, false, false);
+    (p.volc.height_limit, p.volc.lava_course, p.sea_floor_earth) = (app, app, app);
     cartalith_engine::resolve_peak(&mut p);
     p
 }
@@ -133,8 +138,14 @@ fn a_window_coast_is_rough_at_every_scale() {
 #[test]
 #[ignore = "a measurement (coast detail in a planet window), not a check; run with --ignored"]
 fn measure_coast_detail() {
-    let worlds: [(&str, f64, usize, usize, bool); 3] =
-        [("region800", 800.0, 2048, 1311, false), ("region3200", 3200.0, 2048, 1311, false), ("world40k", 40_075.0, 2048, 1024, true)];
+    // `region200` is GT-coast's lava world (arm `app` alone): a bench is built only on a fine grid, and no flow of the
+    // other three moves one by `volc.lava_course`.
+    let worlds: [(&str, f64, usize, usize, bool); 4] = [
+        ("region800", 800.0, 2048, 1311, false),
+        ("region3200", 3200.0, 2048, 1311, false),
+        ("world40k", 40_075.0, 2048, 1024, true),
+        ("region200", 200.0, 512, 328, false),
+    ];
     let only = std::env::var("COAST_WORLDS").unwrap_or_else(|_| "region800,region3200".into());
     let seeds: Vec<i32> =
         std::env::var("COAST_SEEDS").map(|s| s.split(',').map(|x| x.parse().expect("seed")).collect()).unwrap_or_else(|_| SEEDS.to_vec());

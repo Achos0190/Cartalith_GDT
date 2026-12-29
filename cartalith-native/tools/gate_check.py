@@ -51,9 +51,12 @@ GATES = {
     "layer": (r"Running tests[\\/](?:layering\.rs|rng_it[\\/]main\.rs)", True, [
         ({}, ["cargo", "test", "-p", "cartalith-engine", "--test", "layering"]),
         ({}, ["cargo", "test", "-p", "cartalith-rng", "--test", "rng_it", "crate_layering"])]),
-    "coast": (r"COAST .*height digest", True, [(
-        {"COAST_ARMS": "b1;c9;w1;k1;f1;c0", "COAST_WORLDS": "region800,region3200,world40k"},
-        ["cargo", "test", "--release", "-p", "cartalith-godot", "--test", "coast_detail"] + _ALONE)]),
+    "coast": (r"COAST .*height digest", True, [
+        ({"COAST_ARMS": "b1;c9;w1;k1;f1;c0;app", "COAST_WORLDS": "region800,region3200,world40k"},
+         ["cargo", "test", "--release", "-p", "cartalith-godot", "--test", "coast_detail"] + _ALONE),
+        # `volc.lava_course` moves no line of the worlds above (a bench needs a fine grid): two seeds where it does.
+        ({"COAST_ARMS": "app", "COAST_WORLDS": "region200", "COAST_SEEDS": "6,31"},
+         ["cargo", "test", "--release", "-p", "cartalith-godot", "--test", "coast_detail"] + _ALONE)]),
     "bench": (r"DIGEST terrain=", True, [({"SNAP_REPS": "5"}, _BENCH)]),
     "time": (r"TOTAL rep=", True, [({"SNAP_REPS": "5", "SNAP_WORLD": "world40k"}, _BENCH)]),
     "base": (r"(?:^|\.\.\. )(?:G1|G1CMP|EA|IA|M\d|BLD)", True, [
