@@ -954,3 +954,12 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 
 - **Closed:** S1-a1's names left without a reader (`busy_overlay.gd::_tier`, `::_engine_kind`, `pen_link.gd::_name`, `DccWidgets.stage_category`; `markdown_editor.gd::note_link` stays, its probe tests it); the two outdated size checks of `_exportoptions_probe.gd`; and from H1's left-overs:
     > two doc sentences are wrong (`ef3_tile_erosion.rs::network` calls the heap's tie-break unspecified; `water_bodies_floored` says every flood of the boundary crate goes through it, but `TileFields::with_maar_lakes` floods directly).
+
+## 2026-12-29 (refactor RR-5, branch `r2-rr5`)
+
+- **RR-5:** the HTML path is out of the generator: 34 switches, the HTML's order of the last stages, their tests and records
+  (`cartalith-native/docs/evidence/refactor-rr5-2026-12-29/README.md`). Built; the independent check is open.
+- **A project saved before the rock model** gets sediments, its own rock, sunken calderas, C-4's hills and C-7's young volcanoes whenever it is
+  generated again: the model is no switch any more, so nothing asks (`rules_question.rs`, `ROCK_WITNESS`).
+- **GT-coast held C-4, C-7, `height_limit`, `lava_course` and `sea_floor_earth` off in every arm:** its 17 lines are at the app's settings now.
+- **`mrb_belts.rs`'s arm suffix `+cv`** went with the switch of the sediment cover: every arm has the cover.

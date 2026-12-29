@@ -7,8 +7,8 @@
 1	clippy::clone_on_copy	using `clone` on type `PlacedEdifice` which implements the `Copy` trait
 25	clippy::cloned_ref_to_slice_refs	unnecessary use of `clone` to create a slice from a reference
 3	clippy::cmp_owned	this creates an owned instance just for comparison
-116	clippy::collapsible_if	this `if` statement can be collapsed
-45	clippy::doc_lazy_continuation	doc list item without indentation
+114	clippy::collapsible_if	this `if` statement can be collapsed
+37	clippy::doc_lazy_continuation	doc list item without indentation
 9	clippy::doc_lazy_continuation	doc quote line without `>` marker
 1	clippy::drop_non_drop	call to `std::mem::drop` with a value that does not implement `Drop`. Dropping such a type only extends its contained lifetimes
 4	clippy::duplicated_attributes	duplicated attribute
@@ -19,7 +19,6 @@
 1	clippy::for_kv_map	you seem to want to iterate on a map's values
 1	clippy::format_in_format_args	`format!` in `format!` args
 1	clippy::format_in_format_args	`format!` in `println!` args
-1	clippy::four_forward_slashes	this item has comments with 4 forward slashes (`////`). These look like doc comments, but they aren't
 21	clippy::identity_op	this operation has no effect
 1	clippy::if_same_then_else	this `if` has identical blocks
 2	clippy::int_plus_one	unnecessary `>= y + 1` or `x - 1 >=`
@@ -40,7 +39,7 @@
 1	clippy::match_like_matches_macro	match expression looks like `matches!` macro
 9	clippy::mixed_attributes_style	item has both inner and outer attributes
 3	clippy::multiple_bound_locations	bound is defined in more than one place
-120	clippy::needless_borrow	this expression creates a reference which is immediately dereferenced by the compiler
+111	clippy::needless_borrow	this expression creates a reference which is immediately dereferenced by the compiler
 7	clippy::needless_borrows_for_generic_args	the borrowed expression implements the required traits
 3	clippy::needless_lifetimes	the following explicit lifetimes could be elided: 'a
 1	clippy::needless_option_as_deref	derefed type is same as origin
@@ -68,7 +67,6 @@
 1	clippy::needless_range_loop	the loop variable `i` is used to index `human`
 1	clippy::needless_range_loop	the loop variable `i` is used to index `lr`
 1	clippy::needless_range_loop	the loop variable `i` is used to index `mask`
-1	clippy::needless_range_loop	the loop variable `i` is used to index `metres`
 1	clippy::needless_range_loop	the loop variable `i` is used to index `nav`
 1	clippy::needless_range_loop	the loop variable `i` is used to index `o`
 1	clippy::needless_range_loop	the loop variable `i` is used to index `out`
@@ -104,10 +102,10 @@
 1	clippy::redundant_locals	redundant redefinition of a binding `ap`
 1	clippy::redundant_locals	redundant redefinition of a binding `fp`
 1	clippy::suspicious_map	this call to `map()` won't have an effect on the call to `count()`
-2	clippy::too_many_arguments	this function has too many arguments (10/7)
-27	clippy::too_many_arguments	this function has too many arguments (8/7)
+1	clippy::too_many_arguments	this function has too many arguments (10/7)
+26	clippy::too_many_arguments	this function has too many arguments (8/7)
 9	clippy::too_many_arguments	this function has too many arguments (9/7)
-127	clippy::type_complexity	very complex type used. Consider factoring parts into `type` definitions
+123	clippy::type_complexity	very complex type used. Consider factoring parts into `type` definitions
 16	clippy::unnecessary_cast	casting to the same type is unnecessary (`f64` -> `f64`)
 1	clippy::unnecessary_cast	casting to the same type is unnecessary (`i32` -> `i32`)
 9	clippy::unnecessary_cast	casting to the same type is unnecessary (`usize` -> `usize`)

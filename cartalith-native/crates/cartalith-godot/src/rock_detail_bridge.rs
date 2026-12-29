@@ -17,9 +17,8 @@ use crate::{render, WorldGen, WorldSource};
 
 impl WorldGen {
     /// Whether the deep-zoom tiles should be styled by the exposed rock:
-    /// the view switch is on, and the world's parameters build a rock column
-    /// (`geology_model`) whose landform processes read it
-    /// (`geology_processes`), read from the same `recompute_params()` the
+    /// the view switch is on, and the world's landform processes read its rock
+    /// column (`geology_processes`), read from the same `recompute_params()` the
     /// landmark pass hands `RockView::for_world`. That is the gate GF-6's
     /// knickpoints use, for the same reason: on a world whose erosion was
     /// rock-blind the rock at the surface is only where the surface happens
@@ -31,8 +30,7 @@ impl WorldGen {
         if self.rock_lod_detail_off.get() {
             return false;
         }
-        let p = self.recompute_params();
-        p.geology_model && p.geology_processes
+        self.recompute_params().geology_processes
     }
 
     /// **GF-6 §4.10**: the exposed rock the deep-zoom tiles are styled by

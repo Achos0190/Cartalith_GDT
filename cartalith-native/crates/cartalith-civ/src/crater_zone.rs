@@ -1,6 +1,6 @@
 //! **No new town in or right beside the crater of a living volcano; a dead volcano's crater may hold one where its soil is good**
 //! (R1.5 step C-12, owner Ruling LC item 62: "if a volcano has died and it's crater is fertile it can be inside the crater itself"; the lower
-//! slopes stay open everywhere). Port-only, behind `CivParams::crater_keep_out`.
+//! slopes stay open everywhere). Port-only.
 //!
 //! One rule for every pass that puts a settlement down. Each of them already asks the water classes for dry land (`== 0`) and asks for the
 //! ocean and the lakes by number, so the rule is a class of its own on a copy of that raster ([`SITE_BARRED`]): the first placement

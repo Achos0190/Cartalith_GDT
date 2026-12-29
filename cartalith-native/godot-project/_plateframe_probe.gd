@@ -570,7 +570,7 @@ func _ready() -> void:
 
 	print("\n== 5. the edge town ==")
 	var places: Array = bridge.settlements()
-	## No coordinate is pinned: the case was a town at (8, 49), which left that cell when `crater.own_age` went on
+	## No coordinate is pinned: the case was a town at (8, 49), which left that cell when the craters began to wear by their own age
 	## (`805a023f6`, 2026-12-23). West, because check 7b pans past the west edge. `mc` is the old frame's band.
 	var k := -1
 	for j in places.size():

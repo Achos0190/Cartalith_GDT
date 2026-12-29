@@ -997,7 +997,7 @@ pub(crate) mod tests {
             .iter()
             .map(|g| Group { name: (*g).into(), blurb: format!("{g} things") })
             .collect();
-        Catalogue { rows, excluded: vec!["use_gpu".into(), "geology_model".into()], groups }
+        Catalogue { rows, excluded: vec!["use_gpu".into()], groups }
     }
 
     /// Test helper: the three groups the worked example opens (weather, world, tectonics).

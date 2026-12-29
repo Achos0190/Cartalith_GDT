@@ -2,7 +2,7 @@
 //! See the parent module for the rules these functions keep.
 
 use super::{BeltRockRecord, Cb7Record, Here, Routing};
-use crate::{geo_clock, sea_level_base_temps, Geology, GeologyAbsent, RockContext, WorldParams};
+use crate::{geo_clock, sea_level_base_temps, Geology, RockContext, WorldParams};
 use cartalith_climate::{
     apply_climate_moisture_correctors_with, apply_ocean_currents, compute_temperature, simulate_weather_with, ClimateParams, WeatherParams,
 };
@@ -19,8 +19,7 @@ use std::sync::Arc;
 ///
 /// Here because every input is final and none is a product of erosion or climate. The bed boundary is an absolute height, so
 /// erosion after this exposes the right rock to every reader that passes the current field. With `geology_processes` off (the
-/// app) karst (S19c, its own switch) still writes the column, and a rebound lifts the boundary with the land only with
-/// `rebound_lifts_beds`; the regolith stays as made (`stage_graph.txt`, `geology <- field`).
+/// app) karst (S19c, its own switch) still writes the column, and a rebound lifts the boundary with the land; the regolith stays as made (`stage_graph.txt`, `geology <- field`).
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn geology_column(
     p: &WorldParams,
@@ -42,54 +41,49 @@ pub(crate) fn geology_column(
     // `build_lithology` label (defined on the finished, eroded, rained-on
     // surface). With `geology_processes` on (GF-2) the landform stages
     // read it through `RockContext` (§4.1, §4.2, §4.9).
-    let geology = if p.geology_model {
-        let row_lat: Vec<f64> =
-            (0..gh).map(|y| cartalith_climate::lat_at(y, gh, world, p.climate.lat_n, p.climate.lat_s)).collect();
-        let cell_km = p.map_width_km / gw as f64;
-        // C-10: where no causal belt has set the cover's depths before eroding (S4k; the first call counts), they are read here, on the
-        // ground without its volcanoes.
-        if let Some(c) = cover.as_mut() {
-            let ground = without_volcanoes(field, volcanic_field, volcano_trace.as_ref());
-            c.set_depth(&cartalith_terrain::geology::cover::Ground {
-                field: &ground,
-                sea: sea_level,
-                m_per_unit: p.peak_m / (1.0 - sea_level).max(1e-6),
-                zone: belt_rock.map(|b| b.0.as_slice()),
-                lift_m: &[],
-            });
-        }
-        Geology::Column(Box::new(cartalith_terrain::geology::build_geology(&cartalith_terrain::geology::GeologyInputs {
-            gw,
-            gh,
-            world,
-            seed: p.tect.seed,
-            field,
-            sea_level,
-            peak_m: p.peak_m,
-            crust: base_raw,
-            boundary_mask: &stress.boundary_mask,
-            boundary_type: &stress.boundary_type,
-            volcanic_field,
-            volcano: volcano_trace.as_ref(),
-            row_lat_deg: &row_lat,
-            blur_r: p.tect.blur_r,
-            // LB-4 (owner Ruling KE LD5): where BR-2's belts were drawn, a collision's rock follows their zones in km.
-            // CB-7 (`tect.belt_rock`): stage 6 cut as CB-8 cut it (`None` with the switch off: LB-4 as before).
-            belt: belt_rock.map(|(zone, fold, frame)| cartalith_terrain::geology::BeltRock {
-                zone,
-                frame: *frame,
-                fold,
-                cb7: cb7_rock.map(|(beds, cut_m)| cartalith_terrain::geology::Cb7Rock { beds, cut_m }),
-            }),
-            cover: cover.as_ref().map(|cover| cartalith_terrain::geology::CoverRock {
-                cover,
-                cell_km,
-                cut_m: cb7_rock.map_or(&[], |(_, cut_m)| cut_m.as_slice()),
-            }),
-        })))
-    } else {
-        Geology::Absent(GeologyAbsent::ModelOff)
-    };
+    let row_lat: Vec<f64> =
+        (0..gh).map(|y| cartalith_climate::lat_at(y, gh, world, p.climate.lat_n, p.climate.lat_s)).collect();
+    let cell_km = p.map_width_km / gw as f64;
+    // C-10: where no causal belt has set the cover's depths before eroding (S4k; the first call counts), they are read here, on the
+    // ground without its volcanoes.
+    if let Some(c) = cover.as_mut() {
+        let ground = without_volcanoes(field, volcanic_field, volcano_trace.as_ref());
+        c.set_depth(&cartalith_terrain::geology::cover::Ground {
+            field: &ground,
+            sea: sea_level,
+            m_per_unit: p.peak_m / (1.0 - sea_level).max(1e-6),
+            zone: belt_rock.map(|b| b.0.as_slice()),
+            lift_m: &[],
+        });
+    }
+    let geology = Geology::Column(Box::new(cartalith_terrain::geology::build_geology(&cartalith_terrain::geology::GeologyInputs {
+        gw,
+        gh,
+        world,
+        seed: p.tect.seed,
+        field,
+        sea_level,
+        peak_m: p.peak_m,
+        crust: base_raw,
+        boundary_mask: &stress.boundary_mask,
+        boundary_type: &stress.boundary_type,
+        volcanic_field,
+        volcano: volcano_trace.as_ref(),
+        row_lat_deg: &row_lat,
+        blur_r: p.tect.blur_r,
+        // LB-4 (owner Ruling KE LD5): where BR-2's belts were drawn, a collision's rock follows their zones in km.
+        // CB-7: stage 6 cut as CB-8 cut it (`None` where no causal belt was drawn: LB-4 as before).
+        belt: belt_rock.map(|(zone, frame)| cartalith_terrain::geology::BeltRock {
+            zone,
+            frame: *frame,
+            cb7: cb7_rock.map(|(beds, cut_m)| cartalith_terrain::geology::Cb7Rock { beds, cut_m }),
+        }),
+        cover: cover.as_ref().map(|cover| cartalith_terrain::geology::CoverRock {
+            cover,
+            cell_km,
+            cut_m: cb7_rock.map_or(&[], |(_, cut_m)| cut_m.as_slice()),
+        }),
+    })));
     // VA-1: keep the edifice table (small: one record per volcano) and drop
     // the per-cell winner, which nothing after the geology stage reads. An
     // empty table is no record (`WorldState::volcanoes`' doc).
@@ -110,13 +104,11 @@ fn without_volcanoes(field: &[f32], volcanic_field: &[f32], trace: Option<&carta
 /// never be `on` without a column.
 pub(crate) fn rock_context(p: &WorldParams, sea_level: f64, world_top: f32, geology: &Geology) -> RockContext {
     // GF-2: whether the landform stages (S15, S19, S20) read the column. Off
-    // whenever the column is absent (`geology_model` off: the parity path) or
-    // `geology_processes` is off (the app today, §5.6) -- and then every call
-    // they make is the legacy statement, verbatim.
+    // while `geology_processes` is off (the app today, §5.6) -- and then every call
+    // they make is the legacy statement, verbatim, but for the rebound, which lifts the beds.
     let rock_on = p.geology_processes && geology.column().is_some();
     RockContext {
         on: rock_on,
-        lift_beds: rock_on || p.rebound_lifts_beds,
         contrast: p.tect.resist,
         r_expose: cartalith_terrain::geology::m_to_norm(cartalith_terrain::geology::R_EXPOSE_M, sea_level, p.peak_m) as f32,
         // GF-7 (§4.12): the clock shares the rock gate, so with the processes
@@ -223,9 +215,8 @@ pub(crate) fn priming_drainage(p: &WorldParams, sea_level: f64, routing: &Routin
 
 /// **S17, the priming climate**: `(temperature, rainfall)` on the uncarved surface. DERIVES.
 ///
-/// Reads `field`, `sea_level`, `flow_area` (S16's) and the climate parameters. Writes nothing but its result. S18 and S19
-/// read it until S19h replaces it; on a world without a carve S20's passes read it, and with no pass on either it is the
-/// climate the world keeps. Before the erosion it drives, by design: it stands in for the past climate that cut
+/// Reads `field`, `sea_level`, `flow_area` (S16's) and the climate parameters. Writes nothing but its result. S18, S19a
+/// and S20a read it until K1 replaces it. Before the erosion it drives, by design: it stands in for the past climate that cut
 /// the valleys (`CAUSAL_ORDER_DESIGN.md` §2.1, §4.5).
 pub(crate) fn priming_climate(
     p: &WorldParams,
@@ -292,10 +283,10 @@ pub(crate) fn priming_climate(
 }
 
 /// **S18, the pre-carve discharge** (`computeFlow(true)` before `carveRiverValleys()`): rain-weighted flow on the uncarved
-/// surface. The driver runs it where something reads it: not with `carve_rivers` on, where it is returned **empty** until S19h
-/// fills it (`DECISIONS.md` §7f); with it off this is the discharge the world keeps, unless S20 refreshes it.
+/// surface. The driver runs it where something reads it: not with `carve_rivers` on, where it is returned **empty** until K1
+/// fills it (`DECISIONS.md` §7f). With it off nothing reads it before K1 either; the row stays because `stage_reference_app.txt` holds it.
 ///
-/// Reads `field`, `rainfall`, `sea_level` and `routing`. Nothing may read its result before S19h on a carving world: empty
+/// Reads `field`, `rainfall`, `sea_level` and `routing`. Nothing may read its result before K1 on a carving world: empty
 /// means "not computed", never "dry".
 pub(crate) fn precarve_discharge(
     p: &WorldParams,
@@ -315,12 +306,11 @@ pub(crate) fn precarve_discharge(
     // `p.carve_rivers` is on (the default) every statement in the carve
     // block reads `field`, `pre`, `stress`, `resistance_field`,
     // `rainfall` and its own `flow_for_network` -- never `flow_discharge` --
-    // before step (3) overwrites it wholesale. So on the default path the
+    // before K1 overwrites it wholesale. So on the default path the
     // call's result is discarded unread: 402 ms of a measured 4.83 s
     // generation at 2048^2 (~8 %), for a skip rather than an algorithm.
     //
-    // When `carve_rivers` is off this call **is** the output, so the skip is
-    // conditional, never unconditional.
+    // When `carve_rivers` is off the call runs, as it always did.
     //
     // `gpu_stages_used` is unaffected: no flow call reaches the GPU (Ruling
     // EZ item 3).

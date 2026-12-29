@@ -494,7 +494,7 @@ fn provinces_follow_terrain_through_reprovince_and_polity_move() {
     // Seed 12345 since Ruling IL (2026-11-29): on IL's world 912345 at 384 gives every faction one province (6 of 6), so
     // nothing grows; 12345 has 8 provinces and the growth moves 1 150 cells (measured). Seed 912345 from Ruling IJ, when
     // 483920 had one province per faction.
-    // Seed 912345 again since Ruling IU item 4 (2026-12-05, `volc.cinder_floor_cull`): at 384 cells the default width
+    // Seed 912345 again since Ruling IU item 4 (2026-12-05, no scoria cone the grid cannot hold): at 384 cells the default width
     // binds the cull, 12345 then has 6 provinces and the growth moves none (measured: 0 cells); 912345 has 8 and moves 2 744.
     // Seed 483920 since Ruling KI (2026-12-14, `hypsometry_ki`): 912345 then has 6 provinces for 6 factions and the growth
     // moves none (2 744 with the switch off); 483920 has 9 and moves 12 569 (8 849 with it off; measured at 384 cells).

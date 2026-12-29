@@ -1,5 +1,8 @@
 # Codebase inventory
 
+> **Since this cut:** RR-5 (2026-12-29) took 34 switches (`geology_carve`, `geology_model` and others), the HTML's order of the last stages and the tests
+> that needed them out of the code (`cartalith-native/docs/evidence/refactor-rr5-2026-12-29/README.md`).
+
 > **A dated cut of 2026-11-16, superseded for the refactor.** The refactor works from the fresh R0 census of 2026-12-21, on
 > `926d06b9`: `cartalith-native/docs/evidence/refactor-r0-2026-12-21/`. Where the two disagree, the census wins.
 

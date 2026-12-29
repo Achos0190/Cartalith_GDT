@@ -178,7 +178,7 @@ pub fn import_heightmap(bytes: &[u8], base: &WorldParams) -> Result<ImportedWorl
     // climate keeps the parameters' own sea-level base, now and on every later refresh
     // (`climate_base_shift_c` reads this flag through `climate_params_for`).
     params.hypsometry_climate = false;
-    // C-13: nor was its sea floor brought to Earth's depths, whatever the switch says; it is read as it is.
+    // C-13: nor was its sea floor brought to Earth's depths; it is read as it is.
     params.sea_floor_earth = false;
     let state = infer_tectonics(field, &params);
     Ok(ImportedWorld { params, state, source_size: (img.w, img.h) })
@@ -233,7 +233,7 @@ pub fn infer_tectonics(field: Vec<f32>, p: &WorldParams) -> WorldState {
     let crust_field: Vec<f32> = plate_id.iter().map(|&pi| plates[pi as usize].base as f32).collect();
 
     // ---- forward stages, reused verbatim (reference HTML lines 6769-6776) ----
-    let age_field = build_age_field(gw, gh, &stress.boundary_mask, world && p.seam_fit);
+    let age_field = build_age_field(gw, gh, &stress.boundary_mask, world);
     let resistance_field = compute_resistance(gw, gh, &plate_id, &plates, &age_field);
     // `computeHeterogeneity` and `computeFlexure` used to run here too --
     // the reference's own line 6770-6771 pair. They are gone rather than
@@ -243,7 +243,7 @@ pub fn infer_tectonics(field: Vec<f32>, p: &WorldParams) -> WorldState {
     // height is the image, untouched. So both were pure write-only work,
     // and dropping them makes an import measurably cheaper as well as
     // smaller.
-    let volcanic_field = stamp_volcanic_arcs(&stress.boundary_type, gw, gh, None, world && p.seam_fit);
+    let volcanic_field = stamp_volcanic_arcs(&stress.boundary_type, gw, gh, None, world);
     infer_plate_velocities(&mut plates, &plate_id, &stress.boundary_mask, &stress.stress_field, gw);
 
     // ---- refreshClimate() (reference HTML line 5154) ----
@@ -472,7 +472,7 @@ mod tests {
         assert_eq!(crate::climate_base_shift_c(&out.params), 0.0);
     }
 
-    /// Protects: an imported picture's sea floor is nobody's settled floor, whatever the live switch says (C-13): the world records `false` and its parameters carry `false`, so
+    /// Protects: an imported picture's sea floor is nobody's settled floor, whatever the live table says (C-13): the world records `false` and its parameters carry `false`, so
     /// the looks and the climate read its sea as it is. MUTATION: delete the `params.sea_floor_earth = false` line in `import_heightmap`; red.
     #[test]
     fn an_imported_sea_floor_is_not_a_settled_one() {

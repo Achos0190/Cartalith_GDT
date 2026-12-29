@@ -1,19 +1,15 @@
-//! Stage S19, the carve block, and its stages S19a to S19h: the erosion on the first rain, the rivers, and the climate
-//! refresh. See the parent module for the rules these functions keep.
+//! Stage S19, the carve block, and its stages S19a to S19g: the erosion on the first rain, the coast and the rivers. See the parent module for the rules these functions keep.
 
-use super::{Causal, GenState, Here, RiverNetwork, Routing, Settled};
-use crate::{sea_level_base_temps, Geology, RockContext, WorldParams};
-use cartalith_climate::{
-    apply_climate_moisture_correctors_with, apply_ocean_currents, compute_temperature, simulate_weather_with, ClimateParams, WeatherParams,
-};
+use super::{GenState, RiverNetwork, Routing, Settled};
+use crate::{Geology, RockContext, WorldParams};
 use cartalith_erosion::{recompute_resistance_after_erosion, CoastalParams, StreamPowerParams};
 use cartalith_hydrology::{
-    build_channels_routed_with, carve_channel_network, carve_graded_network, compute_flow_with, river_width_scale_k, routing_view_with,
+    build_channels_routed_with, carve_graded_network, compute_flow_with, river_width_scale_k, routing_view_with,
     strahler_from_receivers, trace_river_polylines, valley_half_width, ChannelResult, RiverGrade,
 };
 
 /// **The light block, S19a to S19d**: the rivers' and slopes' erosion of the whole land on the first rain, and the rock it
-/// exposes. A sub-driver, so its four stages keep one order and one `pre` whatever order the tail runs in. Called only with
+/// exposes. A sub-driver, so its four stages keep one order and one `pre`. Called only with
 /// `carve_rivers`. Reads `s`; rewrites `st` through the stages it calls.
 pub(crate) fn light_block(p: &WorldParams, s: &Settled<'_>, st: &mut GenState) {
     // The surface before the block: the rebound's reference (S19a) and what S19d measures the cut from.
@@ -28,8 +24,7 @@ pub(crate) fn light_block(p: &WorldParams, s: &Settled<'_>, st: &mut GenState) {
 ///
 /// - Reads: `rainfall` (S17's), `resistance_field` (S7's), `uplift_field` (the uplift source: S4e's signed stress, or under RX-05 the belt's envelope), `pre` (the rebound's
 ///   reference), `rock`.
-/// - Writes: `field`; the column when the rock processes are on, and its bed boundary, lifted by the rebound, also with
-///   `rebound_lifts_beds`.
+/// - Writes: `field`; the column when the rock processes are on, and its bed boundary, lifted by the rebound, always.
 ///
 /// Skipped where S15 `constructed` the surface (Ruling BY).
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
@@ -48,8 +43,7 @@ fn light_erosion(
     let (gw, gh, world) = (p.gw, p.gh, p.world);
     // (1) light physical erosion pass -- natural, discharge-weighted
     // valley networks. `rainfall` here is still the PRE-carve field
-    // JS computed in S17; refreshClimate() doesn't run again until
-    // step (3), exactly matching the reference's own read order.
+    // JS computed in S17, matching the reference's own read order.
     // `max(4, round(iters·0.6))` today; GF-7's clock scales it by τ
     // (linear, §4.12) only with the processes on and τ ≠ 1.
     let light_iters = rock.clock.light_pass_iters(p.stream.iters).n;
@@ -96,7 +90,7 @@ fn threshold_hillslope(p: &WorldParams, sea_level: f64, rock: &RockContext, geol
 fn karst(p: &WorldParams, sea_level: f64, rock: &RockContext, rainfall: &[f32], geology: &mut Geology, field: &mut [f32]) {
     // GF-5 (§4.6, §3.1's order: after the threshold hillslope, before
     // glacial): karst dissolution on exposed soluble rock, reading the
-    // priming climate's `rainfall` (the post-carve refresh is S19h).
+    // priming climate's `rainfall`.
     // Only with `geology_karst` on; otherwise no statement runs.
     rock.karst(p.geology_karst, geology, field, rainfall, sea_level, p.peak_m);
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S19c karst", "field" => field);
@@ -114,38 +108,8 @@ fn dynamic_lithology(p: &WorldParams, pre: &[f32], field: &[f32], resistance_fie
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S19d dynamic lithology", "resistance_field" => resistance_field);
 }
 
-/// **S19e, ice ahead of the trace** (GF-4, Ruling CH): the reference order's place for the ice on a world with the rock
-/// processes on; every other world's ice is S20b, the same process under its own trace row.
-/// Reads `temperature` (S17's, the only one yet); writes `field`, `resistance_field` and the column.
-#[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
-pub(crate) fn rock_glacial(
-    p: &WorldParams,
-    here: Here,
-    sea_level: f64,
-    rock: &RockContext,
-    temperature: &[f32],
-    geology: &mut Geology,
-    resistance_field: &mut [f32],
-    field: &mut Vec<f32>,
-) {
-    let (gw, gh, world) = (p.gw, p.gh, p.world);
-    // GF-4 (Ruling CH; `GEOLOGY_FIRST_SCOPE.md` §3.2 item 2, §4.4): with
-    // the processes on, glacial runs here, ahead of the trace and of the
-    // coastal pass (§3.1's order: glacial, rebound, coastal), reading
-    // rock, so the network and the carve describe the surface the ice
-    // left. It reads the priming climate's `temperature` (the only one
-    // computed by now; the post-carve refresh is S19h). Off -- the app
-    // and the parity path -- it stays in S20's passes, after the
-    // trace, rock-blind, as before. This moves every processes-on world
-    // that runs glacial (the app's own parameters do); none ships.
-    if here.0 && p.passes.glacial {
-        rock.glacial(geology, resistance_field, field, temperature, gw, gh, sea_level, world, p);
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S19e rock glacial", "field" => field, "resistance_field" => resistance_field);
-}
-
-/// **S19f, the coastal pass ahead of the trace** (GF-4, `GEOLOGY_FIRST_SCOPE.md` §4.5), with `passes.coastal`; in the reference's
-/// order a world without a carve runs it in S20, in the causal one every world runs it here. Reads `rainfall` through its own flow over `routing`; writes `field` and the column.
+/// **S19f, the coastal pass ahead of the trace** (GF-4, `GEOLOGY_FIRST_SCOPE.md` §4.5), with `passes.coastal`,
+/// on every world, with a carve or without. Reads `rainfall` through its own flow over `routing`; writes `field` and the column.
 pub(crate) fn coastal(
     p: &WorldParams,
     sea_level: f64,
@@ -164,9 +128,8 @@ pub(crate) fn coastal(
     // with the pass on, 154 to 1 933 ocean cells on river paths per seed
     // at 2048 x 1311 against B8's hard 0, and 0 on every seed after the
     // move (`cartalith-godot/tests/params_it/gf4_glacial_coastal.rs`, `gf4_bars`;
-    // `GEOLOGY_FIRST_SCOPE.md` §7 "GF-4 measured"). Off -- the app and the parity path today --
-    // nothing here runs. With `carve_rivers` off there is no trace, and
-    // the pass stays in S20's passes.
+    // `GEOLOGY_FIRST_SCOPE.md` §7 "GF-4 measured"). Off -- the app and the plain settings today --
+    // nothing here runs.
     //
     // Its estuary cut reads a discharge; here that is the same quantity
     // the passes block used to hand it (rain-weighted flow over the
@@ -210,7 +173,7 @@ pub(crate) struct TracedRivers {
     /// The depression-filled routing surface, whose filled hollows the carve leaves standing as lakes; `None` without
     /// integrated drainage, where nothing is filled.
     lake_surface: Option<Vec<f32>>,
-    /// The discharge the network was found with, rain-weighted cells: what a river of the causal order cuts its bed by.
+    /// The discharge the network was found with, rain-weighted cells: what a river cuts its bed by.
     flow: Vec<f32>,
 }
 
@@ -265,9 +228,9 @@ pub(super) fn network<'a>(
 
 /// **S19g1, the river trace** (the first half of the census's S19g): flow, the channel network, orders, polylines and widths. DERIVES.
 ///
-/// Reads `field`, `rainfall` (S17's in the reference's order, the rain of the land before it was eroded; K1's in the causal one), the
-/// column (karst runoff, carve widths) and `routing`. Writes nothing but its result. After every erosion of the block, so the network describes the surface it is cut into. In the
-/// reference's order later field writers leave the channels and orders stale; in the causal order there are none but the carve.
+/// Reads `field`, `rainfall` (K1's, of the eroded land), the
+/// column (karst runoff, carve widths) and `routing`. Writes nothing but its result. After every erosion of the block, so the network describes the surface it is cut into:
+/// no stage but the carve moves the land after it.
 pub(crate) fn river_trace(
     p: &WorldParams,
     sea_level: f64,
@@ -281,7 +244,7 @@ pub(crate) fn river_trace(
     let (route, flow_for_network, mut ch) = network(p, sea_level, routing, rock, rainfall, geology, field);
     // Kept past the channel build for one more reader: the carve
     // leaves the depressions this surface fills standing as lakes rather
-    // than trenching their rims (`carve_channel_network`, Ruling BD). Only
+    // than trenching their rims (`carve_graded_network`, Ruling BD). Only
     // the integrated surface is an owned fill; without integration it is
     // the field itself, and there are no filled depressions to keep.
     let lake_surface: Option<Vec<f32>> = match route {
@@ -348,30 +311,26 @@ pub(crate) fn river_trace(
     // by one carve over the whole network (Ruling BD, RV-1): the per-run
     // loop left pits at confluences, on every diagonal step and wherever a
     // lowland floor walked under sea level, and `build_water_bodies`
-    // classified each one as a lake. See `carve_channel_network`.
-    // GF-6 (§4.7): with `geology_carve` and the rock gate on, each run's
-    // half-width takes its `ω`; off, nothing here runs.
-    rock.carve_widths(p.geology_carve, geology, field, gw, gh, sea_level, &polys, &mut half_ws);
+    // classified each one as a lake. See `carve_graded_network`.
+    // GF-6 (§4.7): each run's half-width takes its rock's `ω`.
+    rock.carve_widths(geology, field, gw, gh, sea_level, &polys, &mut half_ws);
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S19g1 river trace", "recv" => ch.recv, "chan" => ch.chan, "intensity" => ch.intensity, "order" => order, "runs" => polys.len(), "half_ws" => half_ws, "lake_surface" => lake_surface);
     TracedRivers { ch, order, polys, half_ws, lake_surface, flow: flow_for_network }
 }
 
-/// **S19g, the river carve** (the census's S19g, second half; Ruling BD, RV-1; `carve_channel_network`): cuts the traced network into the
+/// **S19g, the river carve** (the census's S19g, second half; Ruling BD, RV-1): cuts the traced network into the
 /// surface. DERIVES.
 ///
-/// How deep a bed lies is the driver's to say: in the reference's order it falls by a fixed share of the height scale at every cell
-/// ([`carve_channel_network`]), with `causal` by the river's discharge and the distance ([`carve_graded_network`], Ruling LC items 31
-/// and 38).
+/// A bed falls by the river's discharge and the distance ([`carve_graded_network`], Ruling LC items 31 and 38).
 ///
 /// Consumes the trace. Writes `field`, the column's regolith when the rock processes are on, and the returned
-/// [`RiverNetwork`]. Its `river_floor` is the carved height **here**: in the reference's order S20 to S24 can move those
-/// cells after it, in the causal one nothing does (invariant I-2 of `CAUSAL_ORDER_DESIGN.md` §4.4).
+/// [`RiverNetwork`]. Its `river_floor` is the carved height **here**, and nothing moves those cells after it (invariant I-2 of
+/// `CAUSAL_ORDER_DESIGN.md` §4.4).
 pub(crate) fn river_carve(
     p: &WorldParams,
     sea_level: f64,
     rock: &RockContext,
     traced: TracedRivers,
-    causal: Causal,
     geology: &mut Geology,
     field: &mut [f32],
 ) -> RiverNetwork {
@@ -384,19 +343,14 @@ pub(crate) fn river_carve(
     let pre_carve = rock.on.then(|| field.to_vec());
     // The streak spike's ablation (`StreakSpikeParams`, off at both
     // boundaries): `skip_channel_carve` cuts nothing. Off, this is
-    // `carve_channel_network` by control flow.
+    // `carve_graded_network` by control flow.
     let cut = if p.streak.skip_channel_carve {
         Vec::new()
     } else {
         let lakes = lake_surface.as_deref();
-        // LC-32: a valley beside the date line has both its sides, in both orders.
-        let wraps = world && p.seam_fit;
-        if causal.0 {
-            let grade = RiverGrade { order: &order, flow: &flow, cell_km: p.map_width_km / gw as f64, unit_m: p.peak_m / (1.0 - sea_level) };
-            carve_graded_network(field, gw, gh, world, wraps, &polys, &half_ws, &ch.recv, lakes, sea_level, &grade)
-        } else {
-            carve_channel_network(field, gw, gh, world, wraps, &polys, &half_ws, &ch.recv, lakes, sea_level, 0.0006)
-        }
+        let grade = RiverGrade { order: &order, flow: &flow, cell_km: p.map_width_km / gw as f64, unit_m: p.peak_m / (1.0 - sea_level) };
+        // LC-32: a valley beside a planet's date line has both its sides (the second `world`).
+        carve_graded_network(field, gw, gh, world, world, &polys, &half_ws, &ch.recv, lakes, sea_level, &grade)
     };
     for i in cut {
         rmask[i] = 1;
@@ -412,12 +366,11 @@ pub(crate) fn river_carve(
     RiverNetwork { channels: ch, stream_order: order, river_mask: rmask, river_floor: rfloor }
 }
 
-/// **K5, the lithology after the carve** (FR-1's fault 10, Ruling LC item 22; the causal order's own stage): the river carve, the
+/// **K5, the lithology after the carve** (FR-1's fault 10, Ruling LC item 22): the river carve, the
 /// deepest cut, exposes other rock as the erosion before it did ([`dynamic_lithology`], the same kernel and constant).
 ///
 /// Reads `uncut`, the land before the carve, and `field`; writes `resistance_field`. `uncut` is `None` exactly when
-/// `tect.dynamic_lithology` is off (both boundaries), and nothing runs. The reference's order must never call it: there
-/// `resistance_field` keeps the strength from before the carve, and a gorge floor reads as soft as the plateau beside it.
+/// `tect.dynamic_lithology` is off (both boundaries), and nothing runs.
 pub(crate) fn carve_lithology(uncut: Option<Vec<f32>>, field: &[f32], resistance_field: &mut [f32]) {
     if let Some(uncut) = uncut {
         recompute_resistance_after_erosion(resistance_field, &uncut, field, 6.0);
@@ -425,87 +378,115 @@ pub(crate) fn carve_lithology(uncut: Option<Vec<f32>>, field: &[f32], resistance
     cartalith_terrain::stage_trace!("generate_terrain_inner", "K5 lithology after carve", "resistance_field" => resistance_field);
 }
 
-/// **S19h, the refresh after the carve** (`computeFlow(true); refreshClimate();`): discharge, temperature and rain on the
-/// carved land. REPLACES all three.
-///
-/// Reads the carved `field` and the **priming** `rainfall`, which weights the discharge before the new rain is simulated:
-/// the reference's order, and the opposite of [`crate::refresh_climate`]'s, which simulates first. The two are not duplicates and
-/// must never be merged. This one belongs to the reference's order alone, where the goldens pin it. The
-/// causal order has two refreshes, before the ice and after the last field writer, and both are [`crate::refresh_climate`].
-#[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
-pub(crate) fn postcarve_refresh(
-    p: &WorldParams,
-    sea_level: f64,
-    routing: &Routing,
-    climate_params: &ClimateParams,
-    weather_params: &WeatherParams,
-    field: &[f32],
-    temperature: &mut Vec<f32>,
-    rainfall: &mut Vec<f32>,
-    flow_discharge: &mut Vec<f32>,
-) {
-    let (gw, gh, world) = (p.gw, p.gh, p.world);
-    *flow_discharge = {
-        let route = routing_view_with(field, gw, gh, sea_level, world, routing.integrate, routing.tilt);
-        compute_flow_with(gw, gh, &route, Some(rainfall), true, world, routing.rough.as_ref())
-    };
-    *temperature = compute_temperature(gw, gh, field, None, climate_params);
-    // CPU on both paths, as S17's (Ruling EZ item 3).
-    *rainfall = simulate_weather_with(gw, gh, field, p.climate.w_iters, 0.0, weather_params, p.climate.rain_upsample());
-    apply_climate_moisture_correctors_with(
-        gw,
-        gh,
-        field,
-        flow_discharge,
-        rainfall,
-        sea_level,
-        world,
-        p.climate.lat_n,
-        p.climate.lat_s,
-        p.climate.zonal_k,
-        p.climate.rain_upsample(),
-    );
-    // applyOceanCurrents() -- refreshClimate()'s own next step
-    // (reference HTML line 8783: `computeFlow(true); refreshClimate();`).
-    if p.climate.currents {
-        apply_ocean_currents(
-            gw,
-            gh,
-            field,
-            temperature,
-            rainfall,
-            sea_level,
-            world,
-            p.climate.lat_n,
-            p.climate.lat_s,
-            sea_level_base_temps(p).0,
-            sea_level_base_temps(p).1,
-            p.planet.axial_tilt_deg,
-            p.planet.rotation_hours,
-            p.climate.wind_manual,
-            p.climate.wind_dir_deg,
-            p.climate.press_k,
-            p.climate.current_k,
-            weather_params.shelf,
-        );
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S19h refresh", "flow_discharge" => flow_discharge, "temperature" => temperature, "rainfall" => rainfall);
-}
-
-/// What the switch hands the river carve.
+/// What the stages of this file hand the kernels.
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Protects (LC-32): a river's valley goes over the date line on a planet with `seam_fit`, in both orders, and never on a planet without it or on a
-    /// regional map with it. MUTATION: `world && p.seam_fit` in [`river_carve`] as `world`, as `p.seam_fit` or as `false`.
+    /// Protects: the light block end to end and the carve's regolith-first stripping (`GEOLOGY_FIRST_SCOPE.md` §4.9) with the rock
+    /// processes on, by exact replay from the land before the tail: the rock kernel, §4.9's account of its net change, the rebound with the
+    /// column lifted (§4.2), the threshold hillslope (§4.3) and its account. The carve then differs from that only on its own cells and
+    /// strips exactly what `account_regolith` says.
+    ///
+    /// At 800 km over 256 cells the threshold stage has nothing over-steep to move; at 20 km (78 m cells) it must move cells, or its
+    /// call is not what is replayed. MUTATIONS: any of the calls in [`light_erosion`] or [`threshold_hillslope`] left out; `rock.strip` left out of
+    /// [`river_carve`]; red.
     #[test]
-    fn a_valley_goes_over_the_line_on_a_planet_with_the_switch_only() {
+    fn the_light_pass_and_the_carve_replay_exactly() {
+        let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<u32>>();
+        for (km, threshold_moves) in [(800.0, false), (20.0, true)] {
+            let (gw, gh) = (256usize, 164usize);
+            let mut p = WorldParams::defaults(gw, gh, 483_920);
+            (p.map_width_km, p.geology_processes, p.integrate_drainage) = (km, true, true);
+            (p.crater.physical_model, p.volc.exclude_transform, p.volc.edifice_model, p.tect.narrow_plate_base_blur) = (true, true, true, true);
+            let pre = crate::generate_terrain_inner(&p, false, false, |_, _, _, _, _| ()).0;
+            let light = crate::generate_terrain_inner(&p, false, false, |p, s, _, _, st| light_block(p, s, st)).0;
+            let carved = crate::generate_terrain_inner(&p, false, false, |p, s, _, _, st| {
+                light_block(p, s, st);
+                let land = st.field.clone();
+                let traced = river_trace(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &st.geology, &land);
+                st.river = Some(river_carve(p, s.sea_level, &s.rock, traced, &mut st.geology, &mut st.field));
+            })
+            .0;
+            let sea = pre.sea_level;
+            let (mut field, mut col) = (pre.field.to_vec(), pre.geology.column().expect("rock").clone());
+            let r_expose = cartalith_terrain::geology::m_to_norm(cartalith_terrain::geology::R_EXPOSE_M, sea, p.peak_m) as f32;
+            // The light pass runs `max(4, round(iters x 0.6))` iterations.
+            let iters = ((f64::from(p.stream.iters) * 0.6).round() as i32).max(4);
+            let sp = StreamPowerParams { k: p.stream.k, uplift: p.stream.uplift, deposit: p.stream.deposit, climate_k: p.stream.climate_k, iters, resist: p.tect.resist, g: p.planet.g, world: p.world, sea };
+            let start = field.clone();
+            cartalith_erosion::stream_power_kernel_rock(&mut field, &pre.stress_field, &pre.rainfall, gw, gh, &sp, &mut cartalith_erosion::StreamPowerRock { column: &mut col, contrast: p.tect.resist, r_expose });
+            cartalith_erosion::account_regolith(&mut col, &start, &field, true);
+            let cut = field.clone();
+            cartalith_erosion::isostatic_rebound(&mut field, &start, gw, gh, p.tect.blur_r, p.world);
+            cartalith_erosion::lift_column(&mut col, &cut, &field);
+            let steep = field.clone();
+            let slope = cartalith_erosion::ThresholdHillslope { column: &col, r_expose, cell_m: km * 1000.0 / gw as f64, sea, peak_m: p.peak_m };
+            cartalith_erosion::threshold_hillslope(&mut field, gw, gh, cartalith_erosion::THRESHOLD_HILLSLOPE_PASSES, p.world, &slope);
+            assert_eq!(bits(&steep) != bits(&field), threshold_moves, "{km} km: the threshold stage");
+            cartalith_erosion::account_regolith(&mut col, &steep, &field, true);
+            let made = light.geology.column().expect("rock");
+            assert_eq!(bits(&field), bits(&light.field), "{km} km: the light block's land");
+            assert_eq!((bits(&col.contact), bits(&col.regolith)), (bits(&made.contact), bits(&made.regolith)), "{km} km: the light block's column");
+
+            let mask = carved.river_mask.as_ref().expect("a carve");
+            let moved: Vec<usize> = (0..gw * gh).filter(|&i| carved.field[i].to_bits() != field[i].to_bits()).collect();
+            assert!(moved.iter().all(|&i| mask[i] != 0), "{km} km: the carve moved land off its footprint");
+            assert!(moved.iter().any(|&i| col.regolith[i] > 0.0 && carved.field[i] < field[i]), "{km} km: no carved cell held regolith");
+            cartalith_erosion::account_regolith(&mut col, &field, &carved.field, false);
+            assert_eq!(bits(&col.regolith), bits(&carved.geology.column().expect("rock").regolith), "{km} km: the carve's stripping");
+        }
+    }
+
+    /// Protects GF-6 (`GEOLOGY_FIRST_SCOPE.md` §4.7): the valley width reads the rock at the trace, with the rock processes and (Ruling IR item 3) without them, and points the
+    /// way it should: the same rivers cut with the column and without it leave more carved cells on weak rock (`ω > 1`) and fewer on strong. 512 x 328: at half that no land
+    /// exposes limestone. MUTATIONS: the call of `carve_widths` left out; it gated on `RockContext::on`; `1 / ω`; red.
+    #[test]
+    fn valleys_widen_in_weak_rock_and_narrow_in_strong() {
+        use cartalith_terrain::geology::{m_to_norm, R_EXPOSE_M};
+        let (gw, gh) = (512usize, 328usize);
+        for processes in [false, true] {
+            // [weak, strong] x [without the column, with it].
+            let cells = std::cell::RefCell::new([[0usize; 2]; 2]);
+            for seed in [12_345, 483_920] {
+                let mut p = WorldParams::defaults(gw, gh, seed);
+                (p.geology_processes, p.integrate_drainage) = (processes, true);
+                (p.crater.physical_model, p.volc.exclude_transform, p.volc.edifice_model, p.tect.narrow_plate_base_blur) = (true, true, true, true);
+                crate::generate_terrain_inner(&p, false, false, |p, s, _, _, st| {
+                    light_block(p, s, st);
+                    let land = st.field.clone();
+                    let r = m_to_norm(R_EXPOSE_M, s.sea_level, p.peak_m) as f32;
+                    let none = Geology::Absent(crate::GeologyAbsent::Restored);
+                    for (arm, rock) in [&none, &st.geology].into_iter().enumerate() {
+                        let traced = river_trace(p, s.sea_level, s.routing, &s.rock, &st.rainfall, rock, &land);
+                        let mask = river_carve(p, s.sea_level, &s.rock, traced, &mut Geology::Absent(crate::GeologyAbsent::Restored), &mut land.clone()).river_mask;
+                        let col = st.geology.column().expect("rock");
+                        for i in (0..gw * gh).filter(|&i| mask[i] != 0) {
+                            let Some(rock) = col.exposed(i, land[i], r) else { continue };
+                            let w = cartalith_erosion::carve_width::valley_width_factor(rock);
+                            if (w - 1.0).abs() > 1e-6 {
+                                cells.borrow_mut()[usize::from(w < 1.0)][arm] += 1;
+                            }
+                        }
+                    }
+                });
+            }
+            let [weak, strong] = cells.into_inner();
+            println!("processes {processes}: carved cells on weak rock {weak:?}, on strong rock {strong:?}");
+            assert!(weak[0] >= 100 && strong[0] >= 100, "premise: too few carved cells to read");
+            assert!(weak[1] > weak[0] && strong[1] < strong[0], "processes {processes}: weak {weak:?}, strong {strong:?}");
+        }
+    }
+
+    /// Protects (LC-32): a river's valley goes over the date line on a planet and never on a regional map. MUTATION: the second `world` of
+    /// [`river_carve`]'s call as `true` or as `false`.
+    #[test]
+    fn a_valley_goes_over_the_line_on_a_planet_only() {
         let (gw, gh) = (32usize, 24usize);
         let n = gw * gh;
-        for (world, fit, causal) in [(true, true, false), (true, true, true), (true, false, false), (true, false, true), (false, true, false), (false, true, true)] {
+        for world in [true, false] {
             let mut p = WorldParams::defaults(gw, gh, 1);
-            (p.world, p.seam_fit, p.map_width_km) = (world, fit, 32.0);
+            (p.world, p.map_width_km) = (world, 32.0);
             // One wide river down the second column.
             let run: Vec<(f64, f64)> = (2..gh - 2).map(|y| (1.5, y as f64 + 0.5)).collect();
             let mut recv = vec![-1i32; n];
@@ -514,11 +495,11 @@ mod tests {
             let traced = TracedRivers { ch, order: vec![5; n], polys: vec![run], half_ws: vec![5.0], lake_surface: None, flow: vec![5.0e4; n] };
             let before: Vec<f32> = (0..n).map(|i| 0.9 - 0.004 * (i / gw) as f32).collect();
             let mut f = before.clone();
-            let mut geology = Geology::Absent(crate::GeologyAbsent::ModelOff);
+            let mut geology = Geology::Absent(crate::GeologyAbsent::Restored);
             let rock = crate::stages::surface::rock_context(&p, 0.42, 1.0, &geology);
-            river_carve(&p, 0.42, &rock, traced, Causal(causal), &mut geology, &mut f);
+            river_carve(&p, 0.42, &rock, traced, &mut geology, &mut f);
             assert!((0..n).any(|i| i % gw == 0 && f[i] < before[i]), "premise: the valley is cut");
-            assert_eq!((0..n).any(|i| i % gw == gw - 1 && f[i] < before[i]), world && fit, "planet {world}, switch {fit}, causal {causal}");
+            assert_eq!((0..n).any(|i| i % gw == gw - 1 && f[i] < before[i]), world, "planet {world}");
         }
     }
 }

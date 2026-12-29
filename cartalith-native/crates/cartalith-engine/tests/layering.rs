@@ -1187,7 +1187,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("rock_column_tests.rs", 173),
     // R1.5, the tick boxes of the newer rules before Generate (owner, 2026-12-24). Here because it holds a `#[godot_api]` block; T1 left it.
     // 324 + 3: the rules in doubt, for the card (its check, 2026-12-24).
-    ("rules_question.rs", 327),
+    // 327 + 41: RR-5 (2026-12-29), the age witness of a project whose old rock rules are gone (`ROCK_WITNESS`), and its test.
+    ("rules_question.rs", 368),
     // + 72: R1.5 C-8 (as `lib.rs`): the panel and the layers read the civilisation's rock, the wildlife cache hashes it, and their tests.
     // 4351 + 16: R1.5 C-13: the height view over a settled sea floor.
     // +3: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): the height view, the currents and the tides read it.

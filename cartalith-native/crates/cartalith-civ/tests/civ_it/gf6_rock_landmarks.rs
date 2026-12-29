@@ -30,7 +30,7 @@ const KM: f64 = 800.0;
 /// as given.
 fn world_params(seed: i32, gw: usize, processes: bool) -> WorldParams {
     let mut p = params::defaults();
-    assert!(p.geology_model && !p.geology_processes && !p.relief_model, "the app ships the model on, the processes and relief off");
+    assert!(!p.geology_processes && !p.relief_model, "the app ships the processes and relief off");
     p.gw = gw;
     p.gh = ((gw as f64 * 0.64).round() as usize).max(4);
     p.tect.seed = seed;
@@ -64,8 +64,10 @@ fn the_rock_view_refuses_by_gate_and_marks_knickpoints_only_with_the_processes_o
     // knickpoint for a world whose erosion did not read rock, and the
     // knickpoints are where `knickpoints` says (land channel cells).
     let parity = WorldParams::defaults(256, 164, 483_920);
-    let ws = generate_terrain(&parity);
-    assert!(matches!(RockView::for_world(&ws, &parity), Err(RockAbsent::NoColumn(_))), "the parity world has no column");
+    let mut ws = generate_terrain(&parity);
+    // As an archive from before the rock column opens: every world made since RR-5 has one.
+    ws.geology = cartalith_engine::Geology::Absent(cartalith_engine::GeologyAbsent::Restored);
+    assert!(matches!(RockView::for_world(&ws, &parity), Err(RockAbsent::NoColumn(_))), "a world without a column");
 
     let app = world_params(483_920, 512, false);
     let ws = generate_terrain(&app);

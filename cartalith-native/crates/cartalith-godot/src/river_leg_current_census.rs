@@ -58,7 +58,7 @@ use crate::{infra_tools_bridge, journey_bridge, river_meander, river_render_poly
 use cartalith_civ::tools::{self, RouteContext, RouteMode};
 use cartalith_civ::{JpPlan, JpRiverNet, JpWorld, river_class, river_stretch};
 
-/// The five seeds Ruling IL was measured on (`peak_refit_harness::measure_lowland_remap_il`).
+/// The five seeds Ruling IL was measured on (`docs/evidence/lowland-remap-il-2026-11-29`).
 const SEEDS: [i32; 5] = [483920, 912345, 246371, 83744, 51203];
 
 /// Discharge over the river threshold, bin upper edges. `147` is where

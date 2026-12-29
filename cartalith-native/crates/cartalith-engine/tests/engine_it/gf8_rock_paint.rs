@@ -44,7 +44,6 @@ fn params(seed: i32) -> WorldParams {
     p.integrate_drainage = true;
     p.tect.narrow_plate_base_blur = true;
     p.passes.glacial = true;
-    p.geology_model = true;
     p.geology_processes = true;
     p.geology_karst = true;
     p
@@ -237,13 +236,14 @@ fn with_the_processes_off_the_bake_stands_and_nothing_erodes() {
 fn a_world_without_a_column_refuses() {
     // Protects: §2.6's reader rule -- no column, no rock paint, nothing
     // written, and the reason is the column's own.
-    let mut p = params(SEEDS[0]);
-    p.geology_model = false;
+    let p = params(SEEDS[0]);
     let mut ws = generate_terrain(&p);
+    // As a project saved without a column opens.
+    ws.geology = cartalith_engine::Geology::Absent(cartalith_engine::GeologyAbsent::Restored);
     let field0 = bits(&ws.field);
     let top = vec![1u8; GW * GH];
     let zero = vec![0u8; GW * GH];
     let e = commit(&mut ws, &p, GW, GH, &RockPaint { top: &top, sub: &zero, cap: &zero }, REERODE_PAD_CELLS).unwrap_err();
-    assert_eq!(e.reason(), "no geology column: geology model off for this world");
+    assert!(e.reason().starts_with("no geology column: opened from a save that carries no geology column"), "{}", e.reason());
     assert_eq!(bits(&ws.field), field0);
 }

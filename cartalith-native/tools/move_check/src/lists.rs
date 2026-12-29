@@ -95,12 +95,18 @@ pub fn tests(t: &[String; 4], list: &List) -> bool {
     }
     let ((a, unused), (ia, _)) = (rename(a, list), rename(ia, list));
     red.extend(unused.iter().map(|l| format!("stale list entry: {l}")));
-    let mut copies: BTreeSet<&String> = list.lines.iter().filter(|l| l.starts_with("testcopies ") || l.starts_with("testprogram ")).collect();
+    let mut copies: BTreeSet<&String> = list.lines.iter().filter(|l| ["testcopies ", "testprogram ", "testgone "].iter().any(|w| l.starts_with(w))).collect();
     let mut programs: BTreeMap<String, Vec<&String>> = BTreeMap::new();
     for (n, pa) in &a {
         let k = &all(Some(pa));
         match all(b.get(n)) {
-            0 => red.push(format!("test lost: {n}")),
+            0 => match list.lines.get(&format!("testgone {n} {k}")) {
+                Some(l) => {
+                    copies.remove(l);
+                    println!("note  test gone: {n} {k}{}", if ia.contains_key(n) { " (ignored)" } else { "" });
+                }
+                None => red.push(format!("test lost: {n}")),
+            },
             m if m == *k => {}
             m => {
                 let l = format!("testcopies {n} {k} => {m}");

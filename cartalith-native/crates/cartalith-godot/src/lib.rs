@@ -4084,7 +4084,7 @@ pub(crate) fn harbour_badge(
 }
 
 /// `class`, the world's water classes, with the cells barred that the craters of its volcanoes close to a new settlement
-/// (`cartalith_civ::crater_zone`, `civ.crater_keep_out`); `None` without a volcano table. For generation and the timeline, so that both ask one rule.
+/// (`cartalith_civ::crater_zone`, C-12); `None` without a volcano table. For generation and the timeline, so that both ask one rule.
 fn barred_sites(class: &[u8], ws: &cartalith_engine::WorldState, soil: &[f32], gw: usize, gh: usize, map_width_km: f64, world: bool) -> Option<Vec<u8>> {
     let volcanoes = ws.volcanoes.as_deref()?;
     let mut class = class.to_vec();
@@ -4092,18 +4092,15 @@ fn barred_sites(class: &[u8], ws: &cartalith_engine::WorldState, soil: &[f32], g
     Some(class)
 }
 
-/// Where a recovery run may found a hamlet, cell by cell: on land and, with `civ.crater_keep_out` (C-12), off the craters by generation's own rule
+/// Where a recovery run may found a hamlet, cell by cell: on land and off the craters (C-12) by generation's own rule
 /// ([`barred_sites`]), on soil read the way the civilisation was placed on it ([`CivData::lithology`]).
 ///
 /// Its own function so that a test can ask it without Godot: `civ_simulate_timeline` and `junction_timeline_tests` found on the same ground.
 #[allow(clippy::too_many_arguments)] // the world's shape, as `barred_sites` takes it
-fn hamlet_ground(ws: &cartalith_engine::WorldState, civ: &CivData, opts: &cartalith_engine::CivParams, sea: f64, peak_m: f64, gw: usize, gh: usize, map_width_km: f64, world: bool) -> Vec<bool> {
-    let barred = opts.crater_keep_out.then(|| {
-        let slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
-        let soil = cartalith_civ::build_soil_fertility(&civ.lithology(ws, sea, peak_m), &ws.temperature, &ws.rainfall, &slope, &ws.age_field);
-        barred_sites(&civ.water_bodies, ws, &soil, gw, gh, map_width_km, world)
-    });
-    let barred = barred.flatten();
+fn hamlet_ground(ws: &cartalith_engine::WorldState, civ: &CivData, sea: f64, peak_m: f64, gw: usize, gh: usize, map_width_km: f64, world: bool) -> Vec<bool> {
+    let slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
+    let soil = cartalith_civ::build_soil_fertility(&civ.lithology(ws, sea, peak_m), &ws.temperature, &ws.rainfall, &slope, &ws.age_field);
+    let barred = barred_sites(&civ.water_bodies, ws, &soil, gw, gh, map_width_km, world);
     ws.field.iter().enumerate().map(|(i, &h)| f64::from(h) >= sea && barred.as_ref().is_none_or(|b| b[i] != cartalith_civ::crater_zone::SITE_BARRED)).collect()
 }
 
@@ -4205,9 +4202,9 @@ fn compute_civilisation_with(
     let biome = cartalith_civ::build_biome_raster(&wb.classification, &ws.temperature, &ws.rainfall);
 
     let soil_slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
-    // C-8: the finished land's own rock where the world has a column. A kept layer reads what it was placed on, whatever the
-    // switch says now; only a new world or a re-populate asks the switch.
-    let rock_column = keep.as_ref().map_or(opts.rock_column, |k| k.rock_column) && ws.geology.column().is_some();
+    // C-8: the finished land's own rock where the world has a column. A kept layer reads what it was placed on, so one
+    // from before C-8 keeps the older rock until it is populated again.
+    let rock_column = keep.as_ref().is_none_or(|k| k.rock_column) && ws.geology.column().is_some();
     let lithology = cartalith_civ::civ_lithology(ws, sea_level, peak_m, rock_column);
     let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
 
@@ -4388,9 +4385,9 @@ fn compute_civilisation_with(
     let mut suit = cartalith_civ::build_settlement_suitability(
         &soil, &water_access, &carrying_cap, &ws.field, &soil_slope, gw, gh, sea_level, Some(&ctx),
     );
-    // C-12 (`civ.crater_keep_out`): the water classes as the passes that place a settlement read them, with the cells beside a living
-    // crater barred, and no suitability there for a seed to stand on. Off: the world's own classes, by control flow.
-    let barred = opts.crater_keep_out.then(|| barred_sites(&wb.classification, ws, &soil, gw, gh, map_width_km, world)).flatten();
+    // C-12: the water classes as the passes that place a settlement read them, with the cells beside a living
+    // crater barred, and no suitability there for a seed to stand on. Without a volcano table, the world's own classes.
+    let barred = barred_sites(&wb.classification, ws, &soil, gw, gh, map_width_km, world);
     if let Some(b) = &barred {
         for (s, _) in suit.iter_mut().zip(b).filter(|(_, c)| **c == cartalith_civ::crater_zone::SITE_BARRED) {
             *s = 0.0;
@@ -7570,7 +7567,7 @@ impl WorldGen {
     }
 
     /// The standing world's own record that its sea floor lies at Earth's depths (`WorldState::sea_floor_settled`, C-13): `false` for a loaded or a legacy world, which keeps none, and
-    /// for no world. Never `params.sea_floor_earth`, which says how the next world is made.
+    /// for no world. Never `params.sea_floor_earth`, which says nothing of the world that stands.
     fn sea_floor_settled(&self) -> bool {
         matches!(&self.source, Some(WorldSource::Generated(ws)) if ws.sea_floor_settled)
     }
@@ -8501,9 +8498,7 @@ impl WorldGen {
     ///   exposed it (see `GENERATION_PARAMETERS.md` — such a parameter is a
     ///   deliberate superset, not a parity claim),
     /// - `offered` (bool) — `false` for an internal switch no surface may
-    ///   offer (`params::NOT_OFFERED`, Ruling IB),
-    /// - `fix` (bool) — `true` for a switch that opening a save puts on
-    ///   (`params::R15_FIXES`). For the probes, which turn them off by it.
+    ///   offer (`params::NOT_OFFERED`, Ruling IB).
     ///
     /// `min`/`max`/`step` for every parameter the reference *does* expose are
     /// that control's real reachable range, converted through its own mapping
@@ -8526,7 +8521,6 @@ impl WorldGen {
                 "reference_control" => s.reference_control,
                 // Ruling IB: an internal switch has no user control (`params::NOT_OFFERED`).
                 "offered" => !params::NOT_OFFERED.contains(&s.key),
-                "fix" => params::R15_FIXES.contains(&s.key),
             };
             out.set(s.key, &d);
         }
@@ -11547,7 +11541,7 @@ impl WorldGen {
     pub(crate) fn appearance_rebased(&self, look: Option<&str>, preset: Option<&TerrainAppearance>) -> TerrainAppearance {
         let mut npr = self.npr.clone();
         npr.peak_m = self.params.peak_m;
-        npr.lava_course = self.params.volc.lava_course;
+        npr.lava_course = true; // every world's, since RR-5
         npr.sea_floor = self.sea_floor_settled();
         // Three layers, cheapest authority first: the quality tier, then a
         // loaded preset if there is one (CA-08), then the user's own edits
@@ -24958,7 +24952,7 @@ impl WorldGen {
         let mut next_tid = civ.next_tid;
         let step_scale = (req.step_years.max(1) as f64 / 100.0).min(1.0);
         let flow = &ws.flow_discharge;
-        let ground = if found_on { hamlet_ground(ws, civ, &self.params.civ, sea_level, peak_m, gw, gh, map_width_km, world_wrap) } else { Vec::new() };
+        let ground = if found_on { hamlet_ground(ws, civ, sea_level, peak_m, gw, gh, map_width_km, world_wrap) } else { Vec::new() };
         // Asked only by the founding hook, which is not run without `found_on`.
         let dry = |x: usize, y: usize| ground[y * gw + x];
         let river = |x: usize, y: usize| flow[y * gw + x] as f64 >= flow_thresh;
@@ -28886,9 +28880,8 @@ impl WorldGen {
         inputs.karst = karst.as_ref();
         // GF-6 (`GEOLOGY_FIRST_SCOPE.md` §4.7, §4.11): rock formation's whole
         // input (the exposed rock's strength `s`, which replaces
-        // `resistance_field`) and waterfall's knickpoints. Every app world
-        // has a column (`geology_model` ships on), so rock formation reads
-        // rock there; the knickpoints are present only for a world generated
+        // `resistance_field`) and waterfall's knickpoints. Every generated
+        // world has a column, so rock formation reads rock there; the knickpoints are present only for a world generated
         // with `geology_processes` on (off in the app), so waterfall is its
         // rock-blind self. A refusal (no column: a save from before the
         // model) leaves `rock` absent and rock formation `no_terrain`. Same

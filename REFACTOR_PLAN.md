@@ -11,7 +11,7 @@ ruling, the ruling wins; this file must then be corrected.
 
 **Our own standard has replaced the HTML's (Ruling LE, owner, 2026-12-22; step RR-4, 2026-12-28).** The numbers the golden
 tests hold are a record of our own results, and the records at the app's settings stand beside them. A step that is meant to
-move one writes it again and says so. RR-5 removes the HTML path and the switches that exist only for it.
+move one writes it again and says so. RR-5 (2026-12-29) took the HTML path out, with the switches that existed only for it.
 §2 ends with the gates that lose their meaning there.
 
 **Inputs.** Ruling LC items 1 to 59, Ruling LD and Ruling LE (`LARGE_ITEM_RULINGS.md`). The R0 evidence in
@@ -149,7 +149,7 @@ given, it is R0's and will drift. Counts state the command that produced them.
 - Source: `MISTAKES.md`, "change generated output" and "write a digest that answers".
 
 **D-2. Switch policy, one test per item.**
-- **Ruling LE (2026-12-22):** these switches are temporary. They let the owner compare before and after, and they go at RR-5.
+- **Ruling LE (2026-12-22):** these switches are temporary. They let the owner compare before and after, and they go at RR-5. *Done 2026-12-29: the rest of D-2 is history. No switch is made any more to keep an old result (`PARITY_TESTING.md`).*
 - Ruling LC item 1 makes every R1.5 fix default behaviour, with no switch.
 - Ruling LC item 2 allows a switch only where a realism fix would move a JS golden.
 - **A switch therefore exists only where `WorldParams::defaults` runs the changed code.** That is the parity path the JS goldens are captured on.
@@ -308,10 +308,12 @@ Every comparison with a committed record strips `\r` first: this checkout is CRL
 - **Since RR-4 (2026-12-28):** GT-gold is no comparison with the HTML any more. The values it keeps, and the two records at the
   app's settings (`cartalith-engine/tests/fixtures/stage_reference_app.txt`, `cartalith-godot/tests/fixtures/civ_record_app.txt`),
   are our own record, and R2, R3 and R4 are gated on that. No record that stays reads the off side of a switch of RR-5.
-- **At RR-5 these lose their meaning, and RR-5 says for each what replaces it or that it goes:** GT-switch's engine dump
-  (`WorldParams::defaults`); `params_mapping.rs::exactly_the_ruled_divergences_ship_at_the_app_boundary`; the reference
-  order in `stage_graph.txt` and the reference worlds that run `tail_reference`; invariant I-9; D-2 and `R15_FIXES`.
-- **Not touched:** GT-coast, GT-bench, GT-base and GT-world start from `params::defaults`, the app's settings.
+- **What became of the others at RR-5 (2026-12-29):** GT-switch stays and dumps 181 rows and both settings; its engine dump shows the plain
+  constructor, no standard. `params_mapping.rs::exactly_the_ruled_divergences_ship_at_the_app_boundary` stays as the list of what the app's settings
+  add to that constructor. The reference order in `stage_graph.txt` and the reference worlds of `tail_reference` are gone; the causal order and the
+  nine app worlds stay. Invariant I-9, D-2 and `R15_FIXES` are gone.
+- **GT-coast lost its older arms and GT-world 33 parameters' rows** (`refactor-rr5-2026-12-29/README.md`, "Records"): the arms held switches off
+  that no longer exist, and GT-coast now holds 17 lines at the app's settings. GT-bench and GT-base are untouched.
 
 **Required in every step's gate set:** GT-par, GT-gold, GT-coast, GT-bench (digest), GT-switch, GT-world, GT-save
 and GT-lint. Each step adds the gates its files reach, named in its row. GT-frame runs for any step that touches
@@ -518,7 +520,7 @@ Block-D rollback notes:
 
 ### 3.4 RR: the proof tools, then re-record every baseline, once (8 steps)
 
-**Merged:** P-1 to P-3 and RR-1 to RR-4.
+**Merged:** all 8.
 
 | Id | What | Model | Gate |
 |---|---|---|---|
@@ -529,7 +531,7 @@ Block-D rollback notes:
 | RR-2 | GUI records: every probe of `run_probe.py`, three forms, two runs each; new masks; new check-line sets. The first reference frames since SW-1 (GT-frame). Built otherwise: recorded twice, the second is the reference; 18 of its 23 cells with frames gate their pixels | Sonnet high / Sonnet high | two runs agree under GT-frame |
 | RR-3 | The baseline README for RR. **Finished 2026-12-28** (branch `r2-frame-t1`): `refactor-rr-2026-12-28/README.md` | Sonnet high / Sonnet high | document |
 | RR-4 | **Our own standard (Ruling LE), after the owner approved every world-mover.** **Finished, checked, merged 2026-12-29** (`rr4-records`): `refactor-rr4-2026-12-28/README.md`. Built otherwise: the tests of class (c) are marked, not deleted; they go with RR-5. What it was: **Needs T1.** Sort the golden-named tests (621 names: R0's 619 and the `libm::pow` and `libm::tanh` goldens), and beside them the guards of the HTML path without that word (`stage_reference.txt`, GT-switch's engine dump, `params_mapping.rs`): (a) the app runs the same code at the same settings: the value stays, as a regression record of our own; (b) the app runs it differently: re-record at `params::defaults`; (c) it only tests the HTML path, or the off branch of one of RR-5's 18 switches: goes with it. Add digests at app settings where only (c) covered a stage. A mutant per crate shows that the new records catch what the old ones did. **From the test consolidation** (`refactor-r1.5-test-consolidation-2026-12-28/README.md`): 126 goldens are near twins of another; `params_mapping.rs` has 14 tests of one shape ("a save without key X loads as ...") that are one table; `site::tests::golden_data_is_not_vacuous` compares `x.min(y)` with itself; and the metropolis floor of `timeline::tier_for_population` is held by two goldens of `civ_it` only (`golden_parity_metropolis_recovery`, `golden_parity_settlement_population`), so the rule needs a test of its own if they go | Opus high / Opus high | GT-par by name, with the list of what became of each test |
-| RR-5 | **The HTML path goes (Ruling LE), in three parts.** **RR-5a, the switches:** the reference tail, the switches of `R15_FIXES`, `rebound_lifts_beds`, `geology_cover`, `CivParams::rock_column`, `relief_reads_rock`, `VolcanismParams::young_after_ice`, `height_limit` (with the wide zone of `edifice_pits::dry_active_craters`), `lava_course`, `CivParams::crater_keep_out`, `WorldParams::sea_floor_earth`, **and 18 hidden switches that act only while generating** (owner, Ruling LC item 50: a very old project that is generated again takes today's rules for the land; the list is below the table). **`geology_model` belongs to these land rules too** (a reading of Ruling LC item 50, not a ruling; the owner is asked only if someone objects): PREP (§2.4) sorted the hidden `NOT_OFFERED` keys and lists the other `LOADS_WHEN_ABSENT` keys as staying; `geology_model` is one of those others, yet it has no control (`param_catalogue::EXCLUDED`), loads off from a save that lacks it (`LOADS_WHEN_ABSENT`), sits in the "land" box of `rules_question::BOXES`, and is read by the generation (`stages/substrate.rs`, `stages/relief.rs`), the geological clock (`geo_clock.rs`) and, only with `geology_processes`, the deep-zoom rock detail (`rock_detail_bridge.rs`). First GT-save gets its list of allowed keys. The step edits `param_catalogue.rs`, `EXCLUDED`, `JS_PATHS`, `settle_fixes`, `rules_question.rs` (`BOXES`, `WITNESSES`) and `params_mapping.rs`, and adds the test "a save that still carries a removed key opens". **What a save records stays:** `WorldState::volcanoes_aged` with the un-aged furrows, `CivData::rock_column` with `build_lithology`. **Rules that act on opening stay** (towns, planner, lakes, labels, armies), and so does a switch the user can see. **RR-5b:** `WorldParams::defaults` itself stays, because `params::defaults` is built on it; its doc comment stops calling it the HTML's settings (OG-12). **RR-5c, the documents:** `PARITY_TESTING.md`, `DECISIONS.md` §7p, `ARCHITECTURE.md`, the porting skill. Opening flat HTML saves stays | Opus high / Opus high | every RR-4 record unchanged; GT-save; old fixtures open |
+| RR-5 | **The HTML path goes (Ruling LE), in three parts.** **Checked and merged 2026-12-29:** `refactor-rr5-2026-12-29/README.md`. What the row had wrong: GT-coast did not start from `params::defaults` (its arms set the older switches), and `the_raw_count_tracer_is_still_v210s` stays, because the drawn fault lines still use that tracer. What it was: **RR-5a, the switches:** the reference tail, the switches of `R15_FIXES`, `rebound_lifts_beds`, `geology_cover`, `CivParams::rock_column`, `relief_reads_rock`, `VolcanismParams::young_after_ice`, `height_limit` (with the wide zone of `edifice_pits::dry_active_craters`), `lava_course`, `CivParams::crater_keep_out`, `WorldParams::sea_floor_earth`, **and 18 hidden switches that act only while generating** (owner, Ruling LC item 50: a very old project that is generated again takes today's rules for the land; the list is below the table). **`geology_model` belongs to these land rules too** (a reading of Ruling LC item 50, not a ruling; the owner is asked only if someone objects): PREP (§2.4) sorted the hidden `NOT_OFFERED` keys and lists the other `LOADS_WHEN_ABSENT` keys as staying; `geology_model` is one of those others, yet it has no control (`param_catalogue::EXCLUDED`), loads off from a save that lacks it (`LOADS_WHEN_ABSENT`), sits in the "land" box of `rules_question::BOXES`, and is read by the generation (`stages/substrate.rs`, `stages/relief.rs`), the geological clock (`geo_clock.rs`) and, only with `geology_processes`, the deep-zoom rock detail (`rock_detail_bridge.rs`). First GT-save gets its list of allowed keys. The step edits `param_catalogue.rs`, `EXCLUDED`, `JS_PATHS`, `settle_fixes`, `rules_question.rs` (`BOXES`, `WITNESSES`) and `params_mapping.rs`, and adds the test "a save that still carries a removed key opens". **What a save records stays:** `WorldState::volcanoes_aged` with the un-aged furrows, `CivData::rock_column` with `build_lithology`. **Rules that act on opening stay** (towns, planner, lakes, labels, armies), and so does a switch the user can see. **RR-5b:** `WorldParams::defaults` itself stays, because `params::defaults` is built on it; its doc comment stops calling it the HTML's settings (OG-12). **RR-5c, the documents:** `PARITY_TESTING.md`, `DECISIONS.md` §7p, `ARCHITECTURE.md`, the porting skill. Opening flat HTML saves stays | Opus high / Opus high | every RR-4 record unchanged; GT-save; old fixtures open |
 
 **The 18 switches of RR-5a:** `peak_earth`, `hypsometry_ii`, `hypsometry_il`, `hypsometry_ki`, `hypsometry_kq`,
 `geology_carve`; `tect.orogen_gully_irregular`, `tect.boundary_crossing_number`, `tect.planet_window`, `tect.belt_zones`,
@@ -1208,7 +1210,7 @@ item 19.
 | §4.1 and §5 put every change behind a hidden switch that is off when absent on load | item 1 (citing LA (ar)): fixes are default behaviour and saved worlds regenerate with the fix. Resolved by D-2: switches only where the parity path runs the code, and none in `LOADS_WHEN_ABSENT` |
 | C-2's verifier is Sonnet high | the brief's Opus for cores, §6.2 (D-6) |
 | CO-8 adds no weather run; the climate before the ice runs only when the ice or an evolve cycle is on (§3.10) | item 22: on every world, one more run with the ice off |
-| JS goldens do not move, and the old order stays alive behind the switches (its opening) | Ruling LE: true until RR-4 (2026-12-28); RR-5 removes the old order |
+| JS goldens do not move, and the old order stays alive behind the switches (its opening) | Ruling LE: true until RR-4 (2026-12-28); RR-5 took the old order out (2026-12-29) |
 
 **In `REFACTOR_DESIGN_REVIEW.md`:** none against Ruling LC. It keeps RX-06 as "measure only on World-Structure worlds or drop". This plan keeps it as a measurement (OG-8).
 

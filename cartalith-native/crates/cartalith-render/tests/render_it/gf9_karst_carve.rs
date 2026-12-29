@@ -1,16 +1,15 @@
-//! Owner Ruling IU item 1 (2026-12-05): `geology_karst` and `geology_carve` are on for new worlds
+//! Owner Ruling IU item 1 (2026-12-05): `geology_karst` and the rock-dependent valley width are on for new worlds
 //! (`params::defaults()`, processes off). An **ignored measurement** of what that switch-on moves, on two app worlds:
 //! the owner's 40 075 km world (seed 810621, 2048 x 1024, 36 plates, the Ruling IQ harness's) and an 800 km region
 //! (seed 71077345, 2048 x 1311, 14 plates; GF-9's table's seed with the most karst depressions, 3 604).
 //!
-//! Arms: `app` (`params::defaults()`, both on), `karst` (carve off), `carve` (karst off) and `off` (both off: the app
-//! before the ruling). Per arm it prints B8's readings (`GEOLOGY_FIRST_SCOPE.md` §5.2: ocean cells on river paths,
+//! Arms: `app` (`params::defaults()`) and `off` (karst off). The two that measured the valley width on its own went with its switch
+//! (RR-5, 2026-12-29). Per arm it prints B8's readings (`GEOLOGY_FIRST_SCOPE.md` §5.2: ocean cells on river paths,
 //! % of river path cells that are lake, count of 4-connected 1-3-cell lakes), the lake body and lake cell counts, the
 //! river path cell count, and against `off` the cells whose field fell by more than 1 m and how many river path cells
 //! moved. With `GF9_OUT` set it writes frames through the shipped tile path (`pyramid_tile_padded` then
 //! `render_biome_tile_rgba_water`, Quality under Satellite) of `app` and `off` at x1 (fit), x4 and x16 of fit about
-//! two centres: the 64-cell block with the most cells the karst alone lowered by more than 1 m away from its rivers
-//! (`karst` against `off`), and the block with the most river cells the carve alone lowered (`carve` against `off`);
+//! one centre: the 64-cell block with the most cells the karst lowered by more than 1 m away from its rivers;
 //! a switch that moved no cell gets no frame. The shell's composite (overlays, labels) is not drawn.
 //!
 //! Run: `GF9_OUT=<dir> cargo test --release -p cartalith-render --test render_it gf9_karst_carve:: -- --ignored --nocapture`.
@@ -48,9 +47,9 @@ fn measure_gf9_karst_and_carve_on() {
     let worlds: [(&str, i32, f64, usize, usize, bool, usize); 2] =
         [("world40k", 810621, 40_075.0, 2048, 1024, true, 36), ("region800", 71077345, 800.0, 2048, 1311, false, 14)];
     for &(tag, seed, km, gw, gh, world, plates) in &worlds {
-        let make = |karst: bool, carve: bool| {
+        let make = |karst: bool| {
             let mut p = params::defaults();
-            assert!(p.geology_karst && p.geology_carve && !p.geology_processes, "premise: Ruling IU item 1's defaults");
+            assert!(p.geology_karst && !p.geology_processes, "premise: Ruling IU item 1's defaults");
             p.gw = gw;
             p.gh = gh;
             p.tect.seed = seed;
@@ -59,13 +58,12 @@ fn measure_gf9_karst_and_carve_on() {
             p.use_gpu = false;
             p.tect.plates = plates as _;
             p.geology_karst = karst;
-            p.geology_carve = carve;
             cartalith_engine::resolve_peak(&mut p);
             let ws = cartalith_engine::generate_terrain(&p);
             (p, ws)
         };
-        let arms = [("app", make(true, true)), ("karst", make(true, false)), ("carve", make(false, true)), ("off", make(false, false))];
-        let off = &arms[3].1 .1;
+        let arms = [("app", make(true)), ("off", make(false))];
+        let off = &arms[1].1 .1;
         let mpu = arms[0].1 .0.peak_m / (1.0 - off.sea_level);
         let off_paths = river_paths(off, gw, gh, km);
         for (arm, (p, ws)) in &arms {
@@ -87,8 +85,8 @@ fn measure_gf9_karst_and_carve_on() {
         let Some(o) = out.as_ref() else { continue };
         // Centres: the 64 x 64-cell block (at least 64 cells from the edge) holding the most land cells that switch
         // alone lowered by more than 1 m off its own river paths (and their 2-cell margin), so a karst frame shows
-        // depressions rather than a channel whose runoff the karst thinned; the carve's is taken on the paths.
-        let centre = |ws: &WorldState, on_paths: bool| {
+        // depressions rather than a channel whose runoff the karst thinned.
+        let centre = |ws: &WorldState| {
             let paths = river_paths(ws, gw, gh, km);
             let mut near = vec![false; gw * gh];
             for &i in &paths {
@@ -109,7 +107,7 @@ fn measure_gf9_karst_and_carve_on() {
                     for y in by..by + 64 {
                         for x in bx..bx + 64 {
                             let i = y * gw + x;
-                            n += (off.field[i] as f64 > off.sea_level && near[i] == on_paths && (off.field[i] - ws.field[i]) as f64 * mpu > 1.0) as usize;
+                            n += (off.field[i] as f64 > off.sea_level && !near[i] && (off.field[i] - ws.field[i]) as f64 * mpu > 1.0) as usize;
                         }
                     }
                     if n > best.0 {
@@ -119,11 +117,11 @@ fn measure_gf9_karst_and_carve_on() {
             }
             best
         };
-        let picks = [("karst", centre(&arms[1].1 .1, false)), ("carve", centre(&arms[2].1 .1, true))];
+        let picks = [("karst", centre(&arms[0].1 .1))];
         println!("GF9 {tag} centres (changed cells in the block, centre): {picks:?}");
-        // A switch that changed no cell has nothing to frame (the carve at 40 075 km: see the module doc).
+        // A switch that changed no cell has nothing to frame.
         let centres: Vec<(&str, (f64, f64))> = picks.iter().filter(|(_, (n, _))| *n > 0).map(|&(c, (_, xy))| (c, xy)).collect();
-        for (arm, (p, ws)) in [&arms[0], &arms[3]] {
+        for (arm, (p, ws)) in &arms {
             let sea = ws.sea_level;
             let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(LOOK_SATELLITE);
             a.npr.peak_m = p.peak_m;

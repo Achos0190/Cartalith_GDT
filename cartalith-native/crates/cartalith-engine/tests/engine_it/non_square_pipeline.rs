@@ -2,8 +2,7 @@
 //!
 //! `WorldParams` has always carried independent `gw`/`gh`, and the
 //! golden-parity fixtures this crate and its subsystems are verified against
-//! are themselves non-square (`golden_parity_pipeline.rs` runs 24×18 and
-//! 20×14; `golden_parity_carve.rs` 14×11 and 16×12) — so JS parity at
+//! are themselves non-square (24×18, 20×14, 14×11 and 16×12) — so JS parity at
 //! non-square dimensions is already established and is *not* what this file
 //! re-checks.
 //!

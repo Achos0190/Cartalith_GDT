@@ -118,24 +118,13 @@ pub struct ParamSpec {
     set_fn: fn(&mut WorldParams, f64),
 }
 
-/// The defaults every row's `default` is read from — `WorldParams::defaults`
-/// itself, at a zero grid/seed (neither of which is a settable parameter;
-/// both are `generate()` arguments).
-/// The **shipped app's** starting parameters.
+/// **The settings of a new world in the app**, which every row's `default` is read from (at a zero grid and seed: both are arguments of
+/// `generate`, not parameters).
 ///
-/// Deliberately not identical to `WorldParams::defaults`. That function is the
-/// goldens' parity baseline — some 28 golden suites call
-/// `generate_terrain(&WorldParams::defaults(..))` and compare against fixtures
-/// captured from the reference under Node, 16 of them in `cartalith-civ` alone.
-/// It therefore has to keep meaning "what the reference does".
-///
-/// This function is where the product's own rulings land instead: a divergence
-/// recorded in `DECISIONS.md` or `LARGE_ITEM_RULINGS.md` turns on here, not
-/// there, so it reaches every generated world without deleting the parity
-/// baseline underneath it. The flags are enumerated, not counted, by
-/// `cartalith-godot/tests/params_mapping.rs::exactly_the_ruled_divergences_ship_at_the_app_boundary`
-/// (a count written here went stale at thirteen); each is independently
-/// revertible by deleting its own line.
+/// Built on `WorldParams::defaults`, the plain constructor: each line below turns one rule on that a decision in `DECISIONS.md` or
+/// `LARGE_ITEM_RULINGS.md` gave the app, and names it. Our own results at these settings are what the tests hold (Ruling LE). Which fields
+/// differ from the constructor is listed, not counted, by
+/// `cartalith-godot/tests/params_mapping.rs::exactly_the_ruled_divergences_ship_at_the_app_boundary`.
 ///
 /// **A New World starts from these switches** (Ruling EV): the generation
 /// rules in [`LOADS_WHEN_ABSENT`] that opening an older save turned off are
@@ -147,10 +136,6 @@ pub fn defaults() -> WorldParams {
     // `DECISIONS.md` §7l (owner ruling, 2026-09-02): craters generate from an
     // area density and a size-frequency law, not a fixed count.
     p.crater.physical_model = true;
-    // R1.5 C-6b (owner Ruling LC items 11, 20 and 34): each crater starts at the measured depth for its size and wears by its own age
-    // and by the ground it struck (`CraterParams::own_age`). Off in `WorldParams::defaults`; a fix, so on for saved worlds too
-    // (`R15_FIXES`). Not a user control (`NOT_OFFERED`).
-    p.crater.own_age = true;
     // `DECISIONS.md` §7l-ii, owner ruling 1 (2026-09-02): both volcano
     // divergences ship. Transform margins make earthquakes and fault scarps,
     // not stratocones, and the reference's arc selector -- the sign of the
@@ -173,18 +158,10 @@ pub fn defaults() -> WorldParams {
     // Owner Ruling GL / F29 (2026-11-22): peak altitude from tectonics (`crate::derived_peak_m`),
     // `peak_m` becoming an optional override. Off in `WorldParams::defaults`; off when a save lacks the key.
     p.peak_auto = true;
-    // Owner Ruling IE (2026-11-29): the derived peak at Earth-summit heights and the cones capped near 1.3x it
-    // (`WorldParams::peak_earth`). Off in `WorldParams::defaults`; off when a save lacks the key. Not a user control
-    // (`NOT_OFFERED`): a row so a save records which peak law and cap made its world.
-    p.peak_earth = true;
     // Owner Ruling IH (2026-11-29): land heights remapped toward Earth's hypsometric curve, orogen plateaus protected
     // (`WorldParams::hypsometry_earth`). Off in `WorldParams::defaults`; off when a save lacks the key. Not a user
     // control (`NOT_OFFERED`): a row so a save records which height distribution made its world.
     p.hypsometry_earth = true;
-    // Owner Ruling II (2026-11-29): the remap's follow-ups, closed basins keep their depth and the belt skirt is
-    // softened (`WorldParams::hypsometry_ii`). Off in `WorldParams::defaults`; off when a save lacks the key. Not a user
-    // control (`NOT_OFFERED`): a row so a save records which remap made its world.
-    p.hypsometry_ii = true;
     // Owner Ruling IJ (2026-11-29): the climate's sea-level base re-anchored to the remapped land, so lowlands keep
     // their pre-remap warmth and height still cools at the same lapse (`WorldParams::hypsometry_climate`,
     // `crate::climate_base_shift_c`). Off in `WorldParams::defaults`; off when a save lacks the key. Not a
@@ -194,24 +171,6 @@ pub fn defaults() -> WorldParams {
     // would again freeze the belts (`docs/evidence/lowland-remap-il-2026-11-29/`). A save with the key on still
     // reopens as made.
     p.hypsometry_climate = false;
-    // Owner Ruling IL (2026-11-29): the gentler lowland remap, each unprotected cell keeps a quarter of its own height
-    // on top of the curve's (`WorldParams::hypsometry_il`, `cartalith_terrain::hypsometry::IL_KEEP_SHARE`). Off in
-    // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save
-    // records which remap made its world.
-    p.hypsometry_il = true;
-    // Owner Ruling KI (2026-12-13, "Fix before refactor"): Ruling IL's lift passes through a knee in metres
-    // (`WorldParams::hypsometry_ki`, `cartalith_terrain::hypsometry::KI_LIFT_CAP_M`), so foothills and belt skirts no
-    // longer rise by the lapse alone into frozen ground (frozen land 18-33 % above Ruling II's world, the owner's guide
-    // about 15 %; `docs/evidence/frozen-heights-ki-2026-12-13/`). The climate model is unchanged (Ruling IN item 1). Off
-    // in `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save
-    // records which remap made its world.
-    p.hypsometry_ki = true;
-    // Owner Ruling KQ (d) (2026-12-15): a world whose km belts protect so much land that the height remap cannot reach
-    // Earth's median is fitted on the land the curve can move (`WorldParams::hypsometry_kq`,
-    // `hypsometry::remap_land_heights`' `refit_free`), so it keeps its lakes (seed 51203, Earth-like, 2 400 km: 1 lake
-    // cell to 1 203; `docs/evidence/belt-lakes-51203-2026-12-15/`). No other world moves. Off in `WorldParams::defaults`;
-    // off when a save lacks the key. Not a user control (`NOT_OFFERED`).
-    p.hypsometry_kq = true;
     // Owner Ruling ER (2026-11-11; `DELTA_GEOMETRY_RESEARCH.md` section 13):
     // new worlds route flow and channels with a seeded sub-grid roughness, so
     // rivers crossing planar slopes wander instead of running as ruler lines
@@ -361,28 +320,6 @@ pub fn defaults() -> WorldParams {
     // for the row's latitude, in metres, not a share of the peak (`ErosionPassParams::glacial_ela`). Off in
     // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`).
     p.passes.glacial_ela = true;
-    // R1.5 C-2 with LC-31 (owner Ruling LC items 11, 22, 31, 38 and 41): the surface processes in their causal order
-    // (`WorldParams::causal_tail`): the ice on its own climate, the rivers last, as deep as their water and the distance make them, the
-    // closing climate on the finished land. Off in `WorldParams::defaults`; a fix, so on for saved worlds too (`R15_FIXES`). Not a
-    // user control (`NOT_OFFERED`).
-    p.causal_tail = true;
-    // R1.5 LC-32 with OG-11b, and OG-11c (owner Ruling LC items 32, 43 and 44): a planet's land fits at the date line
-    // (`WorldParams::seam_fit`), and on a region the largest sea is open sea (`WorldParams::largest_sea_open`). Fixes, as above.
-    p.seam_fit = true;
-    p.largest_sea_open = true;
-    // R1.5 SW-2 (owner Ruling LC items 43, 51, 53 and 54): the continents wear their sediments (C-10), a rebound lifts the beds with the land and
-    // towns read the world's own rock (C-8), a caldera that collapses below the sea stays there (C-9). Fixes, as above.
-    p.geology_cover = true;
-    p.rebound_lifts_beds = true;
-    p.collapse_below_sea = true;
-    p.civ.rock_column = true;
-    // R1.5 C-4 (owner Ruling LC items 7, 57 and 58): the country outside the mountain belts wears by its rock (`WorldParams::relief_reads_rock`). A fix, as above.
-    p.relief_reads_rock = true;
-    // Owner Ruling BH (2026-09-27; `GEOLOGY_FIRST_SCOPE.md` §6.1): the
-    // geology-first lithology model runs in the app and stays off in
-    // `WorldParams::defaults`, the goldens' baseline. The column is built and
-    // stored; no process reads it while `geology_processes` is off.
-    p.geology_model = true;
     // GF-2's processes (stream power reads rock, rebound lifts the column,
     // deposition becomes regolith) stay OFF in the app for now: measured, B1
     // and B2 did not move and B8's small lakes rose past their bar on two of
@@ -399,20 +336,17 @@ pub fn defaults() -> WorldParams {
     // Written out, though it equals `WorldParams::defaults`.
     p.relief_model = false;
     // Owner Ruling IU item 1 (2026-12-05): GF-5's karst (`GEOLOGY_FIRST_SCOPE.md`
-    // §4.6) and GF-6's rock-dependent valley width (§4.7) run in new worlds with
-    // the processes off. Since `85e480fe` (Ruling IR item 3) both act whenever the
-    // world has a rock column (`geology_model`, on above), not only with
-    // `geology_processes`; measured processes-off on five seeds, karst passed B5
+    // §4.6) runs in new worlds with
+    // the processes off, since `85e480fe` (Ruling IR item 3); measured processes-off on five seeds, karst passed B5
     // and B8 and carve B8 on 5 of 5 (§7 "GF-9 after Ruling IR"). Off in
-    // `WorldParams::defaults` (the goldens' baseline); off when a save lacks the
+    // `WorldParams::defaults` (the plain settings); off when a save lacks the
     // key (`LOADS_WHEN_ABSENT`). Not user controls (`NOT_OFFERED`).
     p.geology_karst = true;
-    p.geology_carve = true;
     // Owner Ruling CM (2026-10-18, `TERRAIN_STREAK_SPIKE_2026-10-18.md`
     // variant (a)): the rain field is brought up from the coarse weather grid
     // by a C2 cubic B-spline instead of the reference's bilinear, which creased
     // it on every weather-grid line (lattice index 2.617 -> 0.984, five app
-    // worlds). Off in `WorldParams::defaults`, the goldens' baseline.
+    // worlds). Off in `WorldParams::defaults`, the plain settings.
     p.climate.rain_bspline = true;
     // Owner Ruling CO (2026-10-18, `EDIFICE_AND_STREAKS_2026-10-18.md`
     // variant (c-late)): fill the closed hollows the edifice gullies leave on
@@ -430,71 +364,10 @@ pub fn defaults() -> WorldParams {
     // being clipped flat. Off in `WorldParams::defaults`, the goldens'
     // baseline. See `TectonicParams::orogen_relief`.
     p.tect.orogen_relief = true;
-    // Owner Ruling IQ item 2 (2026-12-01): irregular gully spacing where the `MIN_LATTICE_CELLS` clamp binds
-    // (`TectonicParams::orogen_gully_irregular`). Off in `WorldParams::defaults`; off when a save lacks the key.
-    // Not a user control (`NOT_OFFERED`).
-    p.tect.orogen_gully_irregular = true;
-    // The multi-ridge port (owner 2026-12-13, "Pull in the multiridge belts"; source v2.35, `RC_ENGINE_CHANGES.md`
-    // §6b.1): the plate-boundary skeleton traced with the crossing-number junction predicate
-    // (`TectonicParams::boundary_crossing_number`). Off in `WorldParams::defaults`; off when a save lacks the key. Not
-    // a user control (`NOT_OFFERED`): a row so a save records which tracer made its world.
-    p.tect.boundary_crossing_number = true;
-    // BR-1 (owner Ruling KC D1, 2026-12-13, "Window onto a planet"): a World Structure region's plates come from a
-    // planet-scale layout it is a window onto (`TectonicParams::planet_window`). Off in `WorldParams::defaults`; off
-    // when a save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save records which plates made it.
-    p.tect.planet_window = true;
-    // BR-2 and LB-2 (owner Rulings KC D2 and KE, 2026-12-13): collision and ocean-continent margins are drawn as zones
-    // in km, generated from the margin's tectonics and its foreland column (`TectonicParams::belt_zones`). On in the
-    // app by Ruling KF (owner, 2026-12-13, with both amendments): the engine draws the belts on the planet and on
-    // windows of 3 200 km and wider, and on a narrower window only where it shows a belt-sized stretch of collision
-    // margin (`cartalith_terrain::belt::belts_on`); elsewhere the old stamps, because at 800 km a window's land is
-    // pinned at its archetype's share and belts of real width turned most of it to high ground (the BR-2 evidence
-    // README, section 4). Under `tect.belt_causal` (on here since CB-9) the shut gate draws the narrow
-    // front tier instead of the stamps (CB-4, Ruling KM O1). Evidence: `cartalith-native/docs/evidence/mountain-belt-kf-2026-12-13/`. Off in
-    // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save
-    // records which belts made it.
-    p.tect.belt_zones = true;
-    // BR-3 and LB-3 (owner Rulings KB, KC, KE and KF; `MOUNTAIN_BELT_REALISM_STUDY.md` sections 7.1 and 10.5): where a
-    // belt is drawn, trains of doubly plunging folds parallel to the margin, their wavelength 27 times the foreland
-    // column's competent member, box folds and wider spacing over salt, en echelon under oblique convergence
-    // (`TectonicParams::belt_folds`). Evidence: `cartalith-native/docs/evidence/mountain-belt-br3-2026-12-14/`. Off in
-    // `WorldParams::defaults`; off when a save lacks the key, so a world saved with BR-2's belts regenerates as saved.
-    // Not a user control (`NOT_OFFERED`): a row so a save records whether its belts were folded.
-    p.tect.belt_folds = true;
-    // The causal mountain-belt pipeline (owner Rulings KK and KM, 2026-12-14; `MOUNTAIN_BELT_REALISM_STUDY.md` section
-    // 11, milestones CB-0 to CB-9, `TectonicParams::belt_causal`). **On since CB-9** (2026-12-21: Ruling KM O4's one
-    // switch-on at the end, after the owner's eye review found "no nay", Ruling LA (am)), together with its sheets and
-    // rock below (Ruling LA (ap): the three move together, `BELT_PIPELINE`). Reaches only World Structure maps with a
-    // planet frame; Classic never reads it. Off in `WorldParams::defaults` (the JS parity boundary) and when a save
-    // lacks the key, so an older world regenerates as made. Not a user control since CB-9 (`NOT_OFFERED`, Ruling
-    // LA (ap); offered as an early version from Ruling KV to CB-9): a row so a save records which belt pipeline made it.
-    p.tect.belt_causal = true;
-    // The causal pipeline's thrust sheets on wide bare flanks (CB-6's step 5b, `TectonicParams::belt_sheets`;
-    // `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.10, "Thrust sheets on wide bare flanks: the build specification";
-    // owner Ruling LA (e), (o) and (p), 2026-12-20). **On since CB-9** (2026-12-21, Rulings LA (am) and (ap)), with
-    // `tect.belt_causal`; read only under `tect.belt_causal` and `tect.belt_folds`. Evidence:
-    // `cartalith-native/docs/evidence/causal-belts-sheets-rust-2026-12-20/`. Off in `WorldParams::defaults` and when a
-    // save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save records whether its flanks carry sheets.
-    p.tect.belt_sheets = true;
-    // The causal pipeline's rock types (CB-7, `TectonicParams::belt_rock`; `MOUNTAIN_BELT_REALISM_STUDY.md` section
-    // 11.11; owner Ruling LA (r), (v), (w), (y), (z), (aa), (ab), (af) and (ai), 2026-12-20). **On since CB-9**
-    // (2026-12-21, Rulings LA (am) and (ap)), with `tect.belt_causal`; read only under `tect.belt_causal` and
-    // `tect.belt_folds`. Evidence:
-    // `cartalith-native/docs/evidence/causal-belts-cb7-rust-2026-12-20/`. Off in `WorldParams::defaults` and when a save
-    // lacks the key. Not a user control (`NOT_OFFERED`): a row so a save records whether its belts were cut by rock.
-    p.tect.belt_rock = true;
-    // Owner Ruling IU item 4, option E (2026-12-05): scoria cones whose grid floor (2.5 cells) is over 5 km on the
-    // ground are not stamped, so only world-extent maps change (`cartalith_terrain::cinder_floor_culled`). Off in
-    // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`).
-    p.volc.cinder_floor_cull = true;
-    // Owner Ruling CO item 2 (built 2026-12-01): `volc.gully_by_kind` (flank gullies spaced in km by kind, depth
-    // capped by the cone) is built but deliberately NOT switched on here: measured on four 800 km seeds it doubled
-    // the closed hollows on 71077345's edifices (90 -> 236) and drew straighter spokes at x16, so switching it on
-    // is the owner's call (`OUTSTANDING_WORK.md`). Off at both boundaries and for a save without the key.
     // Owner Ruling DB item 3 (2026-10-25): the higher world ceiling -- H2's
     // smooth top saturates toward `orogen::high_ceiling_top` (twice `peak_m`) instead
     // of 1, so a tall volcano on high ground keeps its summit instead of a
-    // flat cap at 1. Off in `WorldParams::defaults`, the goldens' baseline. A
+    // flat cap at 1. Off in `WorldParams::defaults`, the plain settings. A
     // disclosed re-baseline of every app world with ground above the knee
     // (`STATUS.md`, Ruling DB). See `TectonicParams::high_ceiling`.
     p.tect.high_ceiling = true;
@@ -502,7 +375,7 @@ pub fn defaults() -> WorldParams {
     // `cartalith-native/docs/STATUS.md`): VA-5's volcano morphometry ON in the
     // app -- scoria cones sized from their height at the cited fresh H/W and a
     // summit crater on most stratocones instead of the caldera. Off in
-    // `WorldParams::defaults`, the goldens' baseline. A disclosed re-baseline
+    // `WorldParams::defaults`, the plain settings. A disclosed re-baseline
     // of every app world's volcanoes (`DECISIONS.md` §7p). See
     // `VolcanismParams::morphometry`.
     p.volc.morphometry = true;
@@ -540,26 +413,6 @@ pub fn defaults() -> WorldParams {
     p.volc.kind_maar = true;
     p.volc.kind_supervolcano = true;
     p.volc.kind_flood_basalt = true;
-    // The "Volcano leftovers" row (2026-12-13; before the refactor, Ruling KG): the supervolcano's caldera follows a
-    // scalloped, noisy rim instead of an exact ellipse, and a maar's site is chosen by its water setting instead of by
-    // the first of eight bearings to survive the refusals (`VolcanismParams::super_scalloped_rim`,
-    // `maar_water_sites`). Off in `WorldParams::defaults`; off when a save lacks the key. Not user controls
-    // (`NOT_OFFERED`).
-    p.volc.super_scalloped_rim = true;
-    p.volc.maar_water_sites = true;
-    // R1.5 C-5 with NQ-6 (owner Ruling LC items 11, 19 and 35): every volcano is weathered by its own years, and a dome or a maar may
-    // cross a planet's seam (`VolcanismParams::age_weathering`). Off in `WorldParams::defaults`; a fix, so on for saved worlds too
-    // (`R15_FIXES`). Not a user control (`NOT_OFFERED`).
-    p.volc.age_weathering = true;
-    // R1.5 C-11, with C-13 and C-12 (owner Ruling LC items 61, 62 and 67 to 71): a volcano, and a group of them, is no higher than the highest of its kind,
-    // over a sea as deep as Earth's (`WorldParams::sea_floor_earth`); lava runs downhill; no new town at a living crater. Fixes, as above.
-    p.volc.height_limit = true;
-    p.volc.lava_course = true;
-    p.sea_floor_earth = true;
-    p.civ.crater_keep_out = true;
-    // R1.5 C-7 (owner Ruling LC items 11, 35 and 60): a scoria cone, stratocone or shield under 10 000 years old is laid
-    // on what the rivers and the ice left (`VolcanismParams::young_after_ice`). A fix, as above.
-    p.volc.young_after_ice = true;
     // Owner Ruling EU item 1 (2026-11-12, `LARGE_ITEM_RULINGS.md`): the road
     // network's routes share trunks instead of running as parallel strokes
     // (`cartalith_civ::way_merge`). Off in `WorldParams::defaults`, the
@@ -684,11 +537,10 @@ pub fn reference_grid_h(gw: usize, world: bool) -> usize {
 /// ([`LOADS_WHEN_ABSENT`], `DECISIONS.md` section 7p), but no surface offers it: `get_param_info` marks it
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), the WORLD workspace
 /// draws no row for it (`world_workspace.gd::_build_param_row`, since CB-9: before, it drew every hidden row), and
-/// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
-/// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL), `hypsometry_ki` (Ruling KI), `hypsometry_kq` (Ruling KQ (d)) and `urban_snap_inputs`
-/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `civ.river_ports` (Ruling JZ), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ), `tect.boundary_crossing_number` (the multi-ridge port, 2026-12-13) and `tect.planet_window` (BR-1, Ruling KC D1, 2026-12-13) and `tect.belt_zones` (BR-2, Rulings KC D2, KE and KF, 2026-12-13) and `tect.belt_folds` (BR-3 and LB-3, 2026-12-14) and `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `lake_inflow_fill` (Ruling JN) and `glacier_ela_draw` (Ruling JQ item 4) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off, and `tect.belt_causal` (Rulings KK and KM, 2026-12-14; offered as an early version from Ruling KV until CB-9 hid it, Ruling LA (ap), 2026-12-21) and `tect.belt_sheets` (Ruling LA (e)) and `tect.belt_rock` (CB-7, Ruling LA (r)) on since CB-9 (2026-12-21), and the fixes of R1.5 (`R15_FIXES`: `gen.causal_tail`, `crater.own_age`, `volc.age_weathering`) on since SW-1 (2026-12-23). Must never hold a key a
+/// `param_catalogue::EXCLUDED` withholds it from the assistant. Which ruling hid a key, and which way it stands in the
+/// app, is on its row in [`PARAMS`] and its line in [`defaults`]. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.super_scalloped_rim", "volc.maar_water_sites", "gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open", "gen.geology_cover", "gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "hypsometry_earth", "hypsometry_climate", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -709,43 +561,17 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "peak_auto", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Peak altitude from tectonics (off = use the override)", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.peak_auto), set_fn: |p, v| p.peak_auto = v != 0.0 },
-    // Ruling IE (2026-11-29): Earth-summit peak law and the cone cap (`WorldParams::peak_earth`). ON at the app
-    // boundary, OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
-    ParamSpec { key: "peak_earth", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Earth-summit peaks, cones capped", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.peak_earth), set_fn: |p, v| p.peak_earth = v != 0.0 },
     // Ruling IH (2026-11-29): land heights toward Earth's hypsometric curve (`WorldParams::hypsometry_earth`). ON at the
     // app boundary, OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
     ParamSpec { key: "hypsometry_earth", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Land heights on Earth's curve, plateaus kept", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.hypsometry_earth), set_fn: |p, v| p.hypsometry_earth = v != 0.0 },
-    // Ruling II (2026-11-29): the remap keeps closed basins' depth and softens the belt skirt
-    // (`WorldParams::hypsometry_ii`). ON at the app boundary, OFF in `WorldParams::defaults` and for a save without the
-    // key. Not offered (`NOT_OFFERED`).
-    ParamSpec { key: "hypsometry_ii", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Remapped land keeps its basins, soft range skirts", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.hypsometry_ii), set_fn: |p, v| p.hypsometry_ii = v != 0.0 },
     // Ruling IJ (2026-11-29): the climate's sea-level base re-anchored to the remapped land
     // (`WorldParams::hypsometry_climate`). OFF at the app boundary since Ruling IL (2026-11-29), OFF in
     // `WorldParams::defaults` and for a save without the key; a save with it on keeps it. Not offered (`NOT_OFFERED`).
     ParamSpec { key: "hypsometry_climate", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Remapped lowlands keep their warmth", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.hypsometry_climate), set_fn: |p, v| p.hypsometry_climate = v != 0.0 },
-    // Ruling IL (2026-11-29): the gentler lowland remap (`WorldParams::hypsometry_il`). ON at the app boundary, OFF in
-    // `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
-    ParamSpec { key: "hypsometry_il", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Remapped lowlands keep a quarter of their height", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.hypsometry_il), set_fn: |p, v| p.hypsometry_il = v != 0.0 },
-    // Ruling KI (2026-12-13): Ruling IL's lift bounded in metres (`WorldParams::hypsometry_ki`). ON at the app boundary,
-    // OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
-    ParamSpec { key: "hypsometry_ki", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Remapped uplands keep a bounded share of their height", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.hypsometry_ki), set_fn: |p, v| p.hypsometry_ki = v != 0.0 },
-    // Ruling KQ (d) (2026-12-15): mostly protected belt worlds fitted on their free land (`WorldParams::hypsometry_kq`).
-    // ON at the app boundary, OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
-    ParamSpec { key: "hypsometry_kq", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Worlds full of mountain belts keep their lowland relief", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.hypsometry_kq), set_fn: |p, v| p.hypsometry_kq = v != 0.0 },
     ParamSpec { key: "carve_rivers", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Carve river valleys on generation", unit: "", reference_control: "carveRiversChk",
         get_fn: |p| Value::Bool(p.carve_rivers), set_fn: |p, v| p.carve_rivers = v != 0.0 },
@@ -1013,16 +839,9 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "lake_inflow_fill", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "A pool fills as far as its inflow pays", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.lake_inflow_fill), set_fn: |p, v| p.lake_inflow_fill = v != 0.0 },
-    // Ruling BH's switch (`GEOLOGY_FIRST_SCOPE.md` §6.1): ON at the app
-    // boundary, OFF in `WorldParams::defaults`. A row so a save records which
-    // model its world was generated with; **no GUI control** (§6.1) -- no
-    // workspace lists this key. GF-9 deletes it.
-    ParamSpec { key: "geology_model", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Geology-first lithology model", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.geology_model), set_fn: |p, v| p.geology_model = v != 0.0 },
     // GF-2's switch (`GEOLOGY_FIRST_SCOPE.md` §5.6): OFF at both boundaries
     // until the bars pass. A row so a save records whether its world's
-    // processes read rock; no GUI control, like `geology_model`.
+    // processes read rock; no GUI control.
     ParamSpec { key: "geology_processes", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Landform processes read the rock column", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.geology_processes), set_fn: |p, v| p.geology_processes = v != 0.0 },
@@ -1039,43 +858,6 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "geology_karst", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Karst dissolution and permeable runoff", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.geology_karst), set_fn: |p, v| p.geology_karst = v != 0.0 },
-    // GF-6's carve switch (`GEOLOGY_FIRST_SCOPE.md` §4.7): on in `defaults()`
-    // since Ruling IU item 1 (2026-12-05), off in `WorldParams::defaults`. A row so a save records whether its valleys were cut to a
-    // rock-dependent width; no GUI control, like `geology_karst`.
-    ParamSpec { key: "geology_carve", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Valley width reads rock", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.geology_carve), set_fn: |p, v| p.geology_carve = v != 0.0 },
-    // R1.5 C-2's switch: ON at the app boundary and after opening any save (`R15_FIXES`), OFF in `WorldParams::defaults`. A saved
-    // `true` therefore says what the next regenerate does, not which order made the stored land. Not offered (`NOT_OFFERED`).
-    ParamSpec { key: "gen.causal_tail", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Surface processes in causal order", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.causal_tail), set_fn: |p, v| p.causal_tail = v != 0.0 },
-    // R1.5 LC-32's and OG-11c's switches, as `gen.causal_tail`. The first is read on planets only, the second on regions only. How the
-    // stored volcanoes lie over the date line is in their marks (`volcano_attr::stands_over_the_line`), not here.
-    ParamSpec { key: "gen.seam_fit", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "A planet's land fits at the date line", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.seam_fit), set_fn: |p, v| p.seam_fit = v != 0.0 },
-    ParamSpec { key: "gen.largest_sea_open", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "A region's largest sea is open sea", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.largest_sea_open), set_fn: |p, v| p.largest_sea_open = v != 0.0 },
-    // R1.5 SW-2's switches of the land, as `gen.causal_tail`; `civ.rock_column` stands in the `civ` group.
-    ParamSpec { key: "gen.geology_cover", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "The continents wear their sediments", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.geology_cover), set_fn: |p, v| p.geology_cover = v != 0.0 },
-    ParamSpec { key: "gen.rebound_lifts_beds", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "A rebound lifts the beds with the land", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.rebound_lifts_beds), set_fn: |p, v| p.rebound_lifts_beds = v != 0.0 },
-    ParamSpec { key: "gen.collapse_below_sea", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "A caldera below the sea stays there", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.collapse_below_sea), set_fn: |p, v| p.collapse_below_sea = v != 0.0 },
-    // R1.5 C-4's switch, as `gen.causal_tail`.
-    ParamSpec { key: "gen.relief_reads_rock", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Hills outside the mountain belts follow the rock", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.relief_reads_rock), set_fn: |p, v| p.relief_reads_rock = v != 0.0 },
-    // R1.5 C-13's switch, as `gen.causal_tail`. How the stored sea floor was made is the world's own record (`WorldState::sea_floor_settled`).
-    ParamSpec { key: "gen.sea_floor_earth", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "The sea is as deep as Earth's", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.sea_floor_earth), set_fn: |p, v| p.sea_floor_earth = v != 0.0 },
     ParamSpec { key: "use_gpu", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "GPU acceleration", unit: "", reference_control: "gpuToggle",
         get_fn: |p| Value::Bool(p.use_gpu), set_fn: |p, v| p.use_gpu = v != 0.0 },
@@ -1169,58 +951,6 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "tect.high_ceiling", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Higher world ceiling (tall volcanoes keep their summits)", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.tect.high_ceiling), set_fn: |p, v| p.tect.high_ceiling = v != 0.0 },
-    // Ruling IQ item 2 (2026-12-01): irregular gully spacing where the lattice clamp binds. ON at the app boundary,
-    // OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
-    ParamSpec { key: "tect.orogen_gully_irregular", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Irregular gully spacing on coarse worlds", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.orogen_gully_irregular), set_fn: |p, v| p.tect.orogen_gully_irregular = v != 0.0 },
-    // The multi-ridge port (owner 2026-12-13; source v2.35, `RC_ENGINE_CHANGES.md` §6b.1): the crossing-number
-    // junction predicate for the plate-boundary tracer. ON at the app boundary, OFF in `WorldParams::defaults` and for
-    // a save without the key. Not offered (`NOT_OFFERED`). Reaches terrain only with World Structure on.
-    ParamSpec { key: "tect.boundary_crossing_number", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Trace plate margins through diagonal steps", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.boundary_crossing_number), set_fn: |p, v| p.tect.boundary_crossing_number = v != 0.0 },
-    // BR-1 (owner Ruling KC D1, 2026-12-13; `MOUNTAIN_BELT_REALISM_STUDY.md` section 7.1): a World Structure region is a
-    // window onto a planet's plates. ON at the app boundary, OFF in `WorldParams::defaults` and for a save without the
-    // key. Not offered (`NOT_OFFERED`). Reaches terrain only with World Structure on and on a map that does not wrap.
-    ParamSpec { key: "tect.planet_window", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Region plates from a planet's plate layout", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.planet_window), set_fn: |p, v| p.tect.planet_window = v != 0.0 },
-    // BR-2 and LB-2 (owner Rulings KC D2 and KE, 2026-12-13; `MOUNTAIN_BELT_REALISM_STUDY.md` sections 7 and 10.5):
-    // collision and ocean-continent margins drawn as zones in km from their tectonics and foreland column. ON at the
-    // app boundary (Ruling KF, `params::defaults`), OFF in `WorldParams::defaults` and for a save without the key. Not
-    // offered (`NOT_OFFERED`).
-    // Reaches terrain only with World Structure on and on a map with a planet frame (a window or a world map), and
-    // there through Ruling KF's gate (`cartalith_terrain::belt::belts_on`): the planet and windows of 3 200 km and
-    // wider always, a narrower window only with a belt-sized collision margin.
-    ParamSpec { key: "tect.belt_zones", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Mountain belts as zones in kilometres", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.belt_zones), set_fn: |p, v| p.tect.belt_zones = v != 0.0 },
-    // BR-3 and LB-3: the fold field over the belts (`TectonicParams::belt_folds`); hidden (`NOT_OFFERED`), on for new
-    // worlds, off for a save without the key.
-    ParamSpec { key: "tect.belt_folds", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Folds in the mountain belts", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.belt_folds), set_fn: |p, v| p.tect.belt_folds = v != 0.0 },
-    // The causal belt pipeline (`TectonicParams::belt_causal`, Rulings KK and KM); on for new worlds since CB-9, off
-    // for a save without the key. Offered as "New mountain ranges (early version)" from Ruling KV (2026-12-15) until
-    // CB-9 hid it (`NOT_OFFERED`, Ruling LA (ap), 2026-12-21). Its `set_fn` writes all three `BELT_PIPELINE` switches
-    // (Ruling LA (ap): the half pipeline, causal belts without their sheets and rock, is never made by a write); a save
-    // still loads each key as written (`apply_saved_state` applies this row first and restores absent keys after).
-    // Must never be given a `set_fn` that writes only itself.
-    ParamSpec { key: "tect.belt_causal", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "New mountain ranges", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.belt_causal),
-        set_fn: |p, v| (p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock) = (v != 0.0, v != 0.0, v != 0.0) },
-    // The causal pipeline's thrust sheets on wide bare flanks (`TectonicParams::belt_sheets`, Ruling LA (e)); hidden
-    // (`NOT_OFFERED`), on for new worlds since CB-9 (2026-12-21), off for a save without the key.
-    ParamSpec { key: "tect.belt_sheets", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Thrust sheets on wide mountain flanks", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.belt_sheets), set_fn: |p, v| p.tect.belt_sheets = v != 0.0 },
-    // The causal pipeline's rock types (`TectonicParams::belt_rock`, CB-7, Ruling LA (r)); hidden (`NOT_OFFERED`), off
-    // on for new worlds since CB-9 (2026-12-21), off for a save without the key.
-    ParamSpec { key: "tect.belt_rock", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Rock types in mountain belts", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.belt_rock), set_fn: |p, v| p.tect.belt_rock = v != 0.0 },
 
     // ---- volcanism & impacts --------------------------------------------
     ParamSpec { key: "volc.count", group: "volcanism", kind: Kind::Int, min: 0.0, max: 100.0, step: 1.0,
@@ -1236,7 +966,7 @@ pub const PARAMS: &[ParamSpec] = &[
     // control, because it never noticed it was placing arcs on transforms.
     // Defaulted ON at the app boundary on the owner's ruling 1 of 2026-09-02
     // (`DECISIONS.md` §7l-ii), and OFF in `WorldParams::defaults`, which stays
-    // the goldens' parity baseline -- same shape as `crater.physical_model`.
+    // the plain settings -- same shape as `crater.physical_model`.
     ParamSpec { key: "volc.exclude_transform", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Exclude transform margins", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.exclude_transform), set_fn: |p, v| p.volc.exclude_transform = v != 0.0 },
@@ -1269,18 +999,6 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "volc.cinder_grid_law", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Scoria cones sized for the grid", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.cinder_grid_law), set_fn: |p, v| p.volc.cinder_grid_law = v != 0.0 },
-    // Ruling IU item 4 (2026-12-05): no scoria cone where its 2.5-cell floor is over 5 km on the ground. ON at the
-    // app boundary, OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
-    // Inert unless `volc.cinder_grid_law` (and the morphometry) is on.
-    ParamSpec { key: "volc.cinder_floor_cull", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "No scoria cone where its floor exceeds 5 km", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.cinder_floor_cull), set_fn: |p, v| p.volc.cinder_floor_cull = v != 0.0 },
-    // Ruling CO item 2 (2026-12-01): flank gullies by kind, capped by the cone. Built and OFF at both boundaries
-    // until the owner switches it on (see `defaults`); OFF for a save without the key. Not offered (`NOT_OFFERED`).
-    // Inert unless `volc.morphometry` is on.
-    ParamSpec { key: "volc.gully_by_kind", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Volcano gullies spaced by kind", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.gully_by_kind), set_fn: |p, v| p.volc.gully_by_kind = v != 0.0 },
     // Owner Ruling CX item 6 (2026-10-24): active craters stay dry. ON at the
     // app boundary, OFF in `WorldParams::defaults`; a row so a save records
     // it; a save without the key reloads OFF (`apply_saved_state`). No GUI row.
@@ -1313,36 +1031,12 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "volc.kind_flood_basalt", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "A flood-basalt plateau, drawn only", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.kind_flood_basalt), set_fn: |p, v| p.volc.kind_flood_basalt = v != 0.0 },
-    // The "Volcano leftovers" row (2026-12-13): ON at the app boundary, OFF in `WorldParams::defaults` and for a save
-    // without the key. Not offered (`NOT_OFFERED`): rows so a save records which rule made its caldera and maars.
-    ParamSpec { key: "volc.super_scalloped_rim", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Supervolcano caldera with a scalloped rim", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.super_scalloped_rim), set_fn: |p, v| p.volc.super_scalloped_rim = v != 0.0 },
-    ParamSpec { key: "volc.maar_water_sites", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Maars sited by groundwater (rivers, lakes, the sea)", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.maar_water_sites), set_fn: |p, v| p.volc.maar_water_sites = v != 0.0 },
-    // R1.5 C-5's switch, as `gen.causal_tail`. How the stored volcanoes were stamped is the world's own record
-    // (`WorldState::volcanoes_aged`).
-    ParamSpec { key: "volc.age_weathering", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Volcanoes weathered by their own age", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.age_weathering), set_fn: |p, v| p.volc.age_weathering = v != 0.0 },
-    // R1.5 C-7's switch, as `gen.causal_tail`.
-    ParamSpec { key: "volc.young_after_ice", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Young volcanoes stand on what the ice left", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.young_after_ice), set_fn: |p, v| p.volc.young_after_ice = v != 0.0 },
-    // R1.5 C-11's switch and the lava course's, as `gen.causal_tail`. The second is also read by every drawing of the flows, of a stored world too.
-    ParamSpec { key: "volc.height_limit", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Volcanoes no higher than the highest of their kind", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.height_limit), set_fn: |p, v| p.volc.height_limit = v != 0.0 },
-    ParamSpec { key: "volc.lava_course", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Lava runs downhill", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.lava_course), set_fn: |p, v| p.volc.lava_course = v != 0.0 },
     ParamSpec { key: "crater.count", group: "volcanism", kind: Kind::Int, min: 0.0, max: 200.0, step: 2.0,
         label: "Craters", unit: "", reference_control: "crat",
         get_fn: |p| Value::Num(p.crater.count as f64), set_fn: |p, v| p.crater.count = v as i32 },
     // How fast craters wear, 0-1 and unitless (`crater_age::slider_speed`, owner Ruling LC items 20 and 29): 0.5 the chosen speeds,
     // 0 a quarter of them, 1 four times; never none. NOT an elapsed time, and not `surface_age_myr` below, which is a geological
-    // age in Myr. Without `crater.own_age` it shallows every crater alike instead (`DECISIONS.md` §7l-i).
+    // age in Myr. Without `crater.physical_model` it shallows every crater alike instead (`DECISIONS.md` §7l-i).
     ParamSpec { key: "crater.age", group: "volcanism", kind: Kind::Float, min: 0.0, max: 1.0, step: 0.01,
         label: "Crater age", unit: "", reference_control: "crata",
         get_fn: |p| Value::Num(p.crater.age), set_fn: |p, v| p.crater.age = v },
@@ -1365,10 +1059,6 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "crater.surface_age_myr", group: "volcanism", kind: Kind::Float, min: 0.0, max: 4000.0, step: 10.0,
         label: "Surface age", unit: "Myr", reference_control: "",
         get_fn: |p| Value::Num(p.crater.surface_age_myr), set_fn: |p, v| p.crater.surface_age_myr = v },
-    // R1.5 C-6b's switch, as `gen.causal_tail`.
-    ParamSpec { key: "crater.own_age", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Craters wear by their own age and ground", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.crater.own_age), set_fn: |p, v| p.crater.own_age = v != 0.0 },
 
     // ---- erosion (the stream-power pass carveRiverValleys runs) ----------
     // GF-7's geological clock (`GEOLOGY_FIRST_SCOPE.md` §4.12, Ruling BJ):
@@ -1818,22 +1508,6 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "civ.founding_year", group: "civ", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Settlements have a founding year", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.civ.founding_year), set_fn: |p, v| p.civ.founding_year = v != 0.0 },
-    // Owner request 2026-11-13 (New World's base technology, next to the recovery phase): the
-    // `AG_TECH_LEVELS` index every faction's roster row is seeded with. `0..=5` is the table's own length; an `Int`
-    // row, so a dropdown's `2.0000001` rounds rather than is rejected. Default `1` (`traditionalAgrarian`) is the
-    // reference's own default for every faction at BOTH boundaries, so a world made without touching it is
-    // bit-identical and there is no `DECISIONS.md` §7p split. No reference control: the reference edits the level
-    // per faction (`civFactionAgTech`). Read where a generation seeds the roster, so it needs a new Generate
-    // (`invalidates`' `civ.*` wildcard marks the civ layer stale, which is true of it) and a save without the key
-    // loads the default.
-    // R1.5 C-8's switch (SW-2), as `gen.causal_tail`. A stored civilisation keeps the rock it was placed on, whatever this says (`CivData::rock_column`).
-    ParamSpec { key: "civ.rock_column", group: "civ", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Towns read the world's own rock", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.civ.rock_column), set_fn: |p, v| p.civ.rock_column = v != 0.0 },
-    // R1.5 C-12's switch, as `gen.causal_tail`. It asks where a new settlement may stand and moves none that stands.
-    ParamSpec { key: "civ.crater_keep_out", group: "civ", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "No new town at a living crater", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.civ.crater_keep_out), set_fn: |p, v| p.civ.crater_keep_out = v != 0.0 },
     ParamSpec { key: "civ.base_ag_tech", group: "civ", kind: Kind::Int, min: 0.0, max: 5.0, step: 1.0,
         label: "Base agricultural technology", unit: "", reference_control: "",
         get_fn: |p| Value::Num(f64::from(p.civ.base_ag_tech)), set_fn: |p, v| p.civ.base_ag_tech = v as i32 },
@@ -1926,20 +1600,10 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("integrate_drainage", ""),
     // Port-only (Ruling GL); the reference's peak is always the slider.
     ("peak_auto", ""),
-    // Port-only (Ruling IE); the reference's peak is always the slider.
-    ("peak_earth", ""),
     // Port-only (Ruling IH); the reference's land heights are the substrate's, linear.
     ("hypsometry_earth", ""),
-    // Port-only (Ruling II); the reference has no remap to follow up.
-    ("hypsometry_ii", ""),
     // Port-only (Ruling IJ); the reference's climate base is its sliders', unshifted.
     ("hypsometry_climate", ""),
-    // Port-only (Ruling IL); the reference has no remap to soften.
-    ("hypsometry_il", ""),
-    // Port-only (Ruling KI); the reference has no remap whose lift to bound.
-    ("hypsometry_ki", ""),
-    // Port-only (Ruling KQ (d)); the reference has neither the remap nor belts in km.
-    ("hypsometry_kq", ""),
     // Port-only (Ruling ER); the reference routes plain D8.
     ("rough_routing", ""),
     // Port-only (F28); the reference's sliders simply stay editable.
@@ -2012,32 +1676,12 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("lake_inflow_fill", ""),
     // Port-only (Ruling JQ item 4); the reference draws its ice from the share of the peak.
     ("glacier_ela_draw", ""),
-    // Port-only (Ruling BH); the reference has no lithology model.
-    ("geology_model", ""),
     // Port-only (GF-2); the reference has no lithology model.
     ("geology_processes", ""),
     // Port-only (GF-11); the reference has no lithology model.
     ("relief_model", ""),
     // Port-only (GF-5); the reference has no lithology model.
     ("geology_karst", ""),
-    // Port-only (GF-6); the reference has no lithology model.
-    ("geology_carve", ""),
-    // Port-only (R1.5 C-2); the reference has one order.
-    ("gen.causal_tail", ""),
-    // Port-only (R1.5 LC-32 and OG-11c); the reference's passes stop at the map's edge.
-    ("gen.seam_fit", ""),
-    ("gen.largest_sea_open", ""),
-    // Port-only (R1.5 C-10, C-8 and C-9); the reference has no rock column and no caldera below the sea.
-    ("gen.geology_cover", ""),
-    ("gen.rebound_lifts_beds", ""),
-    ("gen.collapse_below_sea", ""),
-    ("civ.rock_column", ""),
-    // Port-only (R1.5 C-12); the reference asks no volcano where a town may stand.
-    ("civ.crater_keep_out", ""),
-    // Port-only (R1.5 C-4); no relief of the reference reads the rock.
-    ("gen.relief_reads_rock", ""),
-    // Port-only (R1.5 C-13); the reference reads its sea floor at no scale.
-    ("gen.sea_floor_earth", ""),
     // Port-only (GF-7); the reference has no geological clock.
     ("geo.age", ""),
     // No reference equivalent: this port's own GPU switch.
@@ -2076,22 +1720,6 @@ const JS_PATHS: &[(&str, &str)] = &[
     // Port-only (Ruling DB item 3): the reference clips at 1 and has no
     // ceiling key.
     ("tect.high_ceiling", ""),
-    // Port-only (Ruling IQ item 2); the reference has no gully term.
-    ("tect.orogen_gully_irregular", ""),
-    // v2.35 traces with the crossing number unconditionally, so the reference has no key for it.
-    ("tect.boundary_crossing_number", ""),
-    // Port-only (BR-1, Ruling KC D1); the reference lays plates out in the map's own rectangle.
-    ("tect.planet_window", ""),
-    // Port-only (BR-2, Rulings KC D2 and KE); the reference stamps its belts in grid cells.
-    ("tect.belt_zones", ""),
-    // Port-only (BR-3 and LB-3); the reference has no fold field.
-    ("tect.belt_folds", ""),
-    // Port-only (the causal belt pipeline, Rulings KK and KM); the reference stamps its belts in grid cells.
-    ("tect.belt_causal", ""),
-    // Port-only (the causal pipeline's thrust sheets, Ruling LA (e)); the reference has no flank geometry.
-    ("tect.belt_sheets", ""),
-    // Port-only (the causal pipeline's rock types, CB-7, Ruling LA (r)); the reference has no bed stack.
-    ("tect.belt_rock", ""),
 
     ("volc.count", "volc.count"),
     ("volc.age", "volc.age"),
@@ -2107,10 +1735,7 @@ const JS_PATHS: &[(&str, &str)] = &[
     // split; there is no `state.volc` key to write it to.
     ("volc.morphometry", ""),
     ("volc.cinder_grid_law", ""),
-    // Port-only (Ruling CO item 2): the reference's cone has no gullies.
-    ("volc.gully_by_kind", ""),
     // Port-only (Ruling IU item 4): the reference has no grid floor to cull.
-    ("volc.cinder_floor_cull", ""),
     ("volc.dry_active_craters", ""),
     // Port-only (Ruling DB item 2): the reference builds no new land.
     ("volc.lava_bench", ""),
@@ -2121,24 +1746,12 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("volc.kind_caldera", ""),
     ("volc.kind_supervolcano", ""),
     ("volc.kind_flood_basalt", ""),
-    // Port-only (the "Volcano leftovers" row): the reference has no supervolcano or maar.
-    ("volc.super_scalloped_rim", ""),
-    ("volc.maar_water_sites", ""),
-    // Port-only (R1.5 C-5); the reference damps a cone by its age draw alone.
-    ("volc.age_weathering", ""),
-    // Port-only (R1.5 C-7); the reference stamps every cone before its rivers.
-    ("volc.young_after_ice", ""),
-    // Port-only (R1.5 C-11 and the lava course); the reference limits no height and has no flows.
-    ("volc.height_limit", ""),
-    ("volc.lava_course", ""),
     ("crater.count", "crater.count"),
     ("crater.age", "crater.age"),
     // No reference path: the reference has no density model and no geological
     // surface age. Both are this port's own, `DECISIONS.md` §7l.
     ("crater.physical_model", ""),
     ("crater.surface_age_myr", ""),
-    // Port-only (R1.5 C-6b); the reference wears no crater.
-    ("crater.own_age", ""),
 
     ("stream.uplift", "stream.uplift"),
     ("stream.k", "stream.k"),
@@ -2508,22 +2121,6 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     // The higher world ceiling (Ruling DB item 3, 2026-10-25): every save
     // without the key was generated with the top at 1.
     ("tect.high_ceiling", Value::Bool(false)),
-    // Ruling IQ item 2 (2026-12-01): a save without the key had the regular gully lattice.
-    ("tect.orogen_gully_irregular", Value::Bool(false)),
-    // The multi-ridge port (2026-12-13): a save without the key traced its margins with the raw neighbour count.
-    ("tect.boundary_crossing_number", Value::Bool(false)),
-    // BR-1 (Ruling KC D1, 2026-12-13): a save without the key laid its plates out in the map's own rectangle.
-    ("tect.planet_window", Value::Bool(false)),
-    // BR-2 (Rulings KC D2 and KE, 2026-12-13): a save without the key stamped its belts in grid cells.
-    ("tect.belt_zones", Value::Bool(false)),
-    // BR-3 and LB-3 (2026-12-14): a save without the key drew its belts without folds.
-    ("tect.belt_folds", Value::Bool(false)),
-    // The causal belt pipeline (Rulings KK and KM, 2026-12-14): a save without the key built its belts as stacked effects.
-    ("tect.belt_causal", Value::Bool(false)),
-    // The causal pipeline's thrust sheets (Ruling LA (e), 2026-12-20): a save without the key drew no sheets.
-    ("tect.belt_sheets", Value::Bool(false)),
-    // The causal pipeline's rock types (CB-7, Ruling LA (r), 2026-12-20): a save without the key cut its belts rock-blind.
-    ("tect.belt_rock", Value::Bool(false)),
     // Ruling IQ item 1 (2026-12-01): a save without the key had the snowline as a share of the peak.
     ("passes.glacial_ela", Value::Bool(false)),
     // The glacial pass (Ruling AU). Every save this port has written since
@@ -2532,9 +2129,6 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     // it, because the reference runs `glacialKernel` from a button and never
     // inside generation -- or a native block from before that commit.
     ("passes.glacial", Value::Bool(false)),
-    // The geology model (Ruling BH, GF-1): every save without the key was
-    // generated before the model existed.
-    ("geology_model", Value::Bool(false)),
     // GF-2's processes: a save without the key was generated with no process
     // reading rock.
     ("geology_processes", Value::Bool(false)),
@@ -2546,23 +2140,10 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("geology_karst", Value::Bool(false)),
     // Ruling GL / F29: a save without the key kept its stored peak_m as typed.
     ("peak_auto", Value::Bool(false)),
-    // Ruling IE (2026-11-29): a save without the key had Ruling IC item 8's peak law and cones up to twice it.
-    ("peak_earth", Value::Bool(false)),
     // Ruling IH (2026-11-29): a save without the key had the substrate's linear land heights.
     ("hypsometry_earth", Value::Bool(false)),
-    // Ruling II (2026-11-29): a save without the key had Ruling IH's remap (basins flattened, the belt's own skirt).
-    ("hypsometry_ii", Value::Bool(false)),
     // Ruling IJ (2026-11-29): a save without the key had the parameters' own sea-level base.
     ("hypsometry_climate", Value::Bool(false)),
-    // Ruling IL (2026-11-29): a save without the key had Ruling IH's full remap (Ruling II's follow-ups as saved).
-    ("hypsometry_il", Value::Bool(false)),
-    // Ruling KI (2026-12-13): a save without the key had Ruling IL's lift unbounded.
-    ("hypsometry_ki", Value::Bool(false)),
-    // Ruling KQ (d) (2026-12-15): a save without the key had its median fitted over the whole land, protected or not.
-    ("hypsometry_kq", Value::Bool(false)),
-    // GF-6's carve switch: a save without the key was generated with every
-    // valley at the rock-blind width.
-    ("geology_carve", Value::Bool(false)),
     // GF-7's geological age, a setting: a save without the key was generated
     // before the clock, and τ = 1 reproduces exactly those pass counts by
     // control flow (`GEOLOGY_FIRST_SCOPE.md` §2.6: "Its clock is read as 1.0").
@@ -2580,10 +2161,6 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("volc.morphometry", Value::Bool(false)),
     // Ruling CX item 4's cinder law (2026-10-24).
     ("volc.cinder_grid_law", Value::Bool(false)),
-    // Ruling CO item 2's gullies by kind (2026-12-01).
-    ("volc.gully_by_kind", Value::Bool(false)),
-    // Ruling IU item 4's scoria-cone cull (2026-12-05).
-    ("volc.cinder_floor_cull", Value::Bool(false)),
     // Ruling CX item 6's dry active craters (2026-10-24).
     ("volc.dry_active_craters", Value::Bool(false)),
     // Ruling DB item 2's lava benches (2026-10-25).
@@ -2595,9 +2172,6 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("volc.kind_caldera", Value::Bool(false)),
     ("volc.kind_supervolcano", Value::Bool(false)),
     ("volc.kind_flood_basalt", Value::Bool(false)),
-    // The "Volcano leftovers" row (2026-12-13): the elliptical caldera and the eight-bearing maar sites.
-    ("volc.super_scalloped_rim", Value::Bool(false)),
-    ("volc.maar_water_sites", Value::Bool(false)),
     // The garrison border-exposure scale (Ruling AZ), a setting: a save
     // without `civ.garrison_exposure_scale` at all is either a genuine
     // reference-app export or one written between 382945a and the `CivParams`
@@ -2714,8 +2288,6 @@ pub const NUMERIC_RULES: &[&str] = &["civ.border_friction"];
 /// verifier finding 2026-11-13).
 pub fn restore_new_world_rules(p: &mut WorldParams, chosen: &dyn Fn(&str) -> Option<Value>) -> Vec<&'static str> {
     let app = defaults();
-    // Compared after the loop, not per write: `tect.belt_causal`'s `set_fn` also writes `tect.belt_sheets` and
-    // `tect.belt_rock` (Ruling LA (ap)), and a key written that way is still a rule this restore changed.
     let keys = || LOADS_WHEN_ABSENT.iter().map(|&(k, _)| k).chain([DEVICE_CHOICE]);
     let before: Vec<Option<Value>> = keys().map(|k| get(p, k)).collect();
     for &(key, absent) in LOADS_WHEN_ABSENT.iter().chain(&[(DEVICE_CHOICE, Value::Bool(false))]) {
@@ -2757,27 +2329,15 @@ pub fn rules_absent_from(state: &serde_json::Value) -> Vec<&'static str> {
 /// drew straight province borders; today's default is 0.6.
 ///
 /// Reads only; must never write `p` (the offer changes nothing until clicked).
-///
-/// **Ruling LA (ap) (2026-12-21): [`BELT_PIPELINE`] is offered as one group.** When any of its three keys is listed,
-/// every member whose live value differs from [`defaults`] is listed too, so an Update never writes the causal belts
-/// without their sheets and rock (a save from between CB-4 and CB-9 carries an explicit `belt_causal: false` and no
-/// sheets or rock key).
 pub fn rules_behind(p: &WorldParams, absent: &[&str]) -> Vec<&'static str> {
     let app = defaults();
     let behind = |k: &str, v: Value| absent.contains(&k) && get(p, k) == Some(v) && get(&app, k) != Some(v);
-    let belt_listed = LOADS_WHEN_ABSENT.iter().any(|&(k, v)| BELT_PIPELINE.contains(&k) && behind(k, v));
     LOADS_WHEN_ABSENT
         .iter()
-        .filter(|&&(k, v)| behind(k, v) || (belt_listed && BELT_PIPELINE.contains(&k) && get(p, k) != get(&app, k)))
+        .filter(|&&(k, v)| behind(k, v))
         .map(|&(k, _)| k)
         .collect()
 }
-
-/// **The causal mountain-belt pipeline's three switches** (CB-9, owner Ruling LA (ap), 2026-12-21): the causal belts,
-/// their thrust sheets and their rock types. The app ships them only together; `tect.belt_causal`'s `set_fn` writes all
-/// three and [`rules_behind`] offers them as one group. Must never be used to change how a save LOADS: each key still
-/// loads exactly as saved, or its [`LOADS_WHEN_ABSENT`] value ([`apply_saved_state`]).
-pub const BELT_PIPELINE: [&str; 3] = ["tect.belt_causal", "tect.belt_sheets", "tect.belt_rock"];
 
 /// **Ruling HN: whether a save's `state` was written before parameter `key`
 /// existed**: it carries no value for it in [`NATIVE_PARAMS_KEY`] (or no such
@@ -2802,38 +2362,9 @@ pub fn saved_without(state: &serde_json::Value, key: &str) -> bool {
 /// in a hand-edited (or future-version) save is clamped or rejected on the
 /// same terms as a GUI write, and never panics.
 ///
-/// Ends by putting every key of [`R15_FIXES`] at the app's own value ([`settle_fixes`]), whatever the save said, also for a
-/// save with no native block.
+/// A key no row has is rejected and skipped: a save from before RR-5 (2026-12-29) carries up to 34 switches of older land rules
+/// (`resave_gate.rs`'s `REMOVED_KEYS`), and opens; generated again, its land takes today's rules (owner Ruling LE).
 pub fn apply_saved_state(p: &mut WorldParams, state: &serde_json::Value) -> usize {
-    let applied = apply_as_saved(p, state);
-    settle_fixes(p, R15_FIXES);
-    applied
-}
-
-/// **The switches of R1.5's fixes** (`REFACTOR_PLAN.md` D-2; owner Ruling LC items 1 and 12): a fix is on in every world of the app, saved
-/// ones included, so opening a save never turns one off. Its switch exists for the goldens alone.
-///
-/// Three things hold for a key here, and `every_fix_switch_is_on_whatever_a_save_says` checks them: on in [`defaults`], in
-/// [`NOT_OFFERED`], and **never** in [`LOADS_WHEN_ABSENT`], which would load it off from an older save.
-///
-/// Why absence alone does not do it: a key that is missing keeps the live table's value, and nothing resets that table when a
-/// project is opened. One save with an explicit `false` (made while the switch had a row and was off) would leave the fix off for
-/// every project opened after it and for every new world, until a restart, and each of those would save `false` again.
-pub const R15_FIXES: &[&str] = &["gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open", "gen.geology_cover", "gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
-
-/// Puts each of `keys` at [`defaults`]' value. The end of [`apply_saved_state`]; a function of its own so that its rule can be tested
-/// on any switch.
-pub fn settle_fixes(p: &mut WorldParams, keys: &[&str]) {
-    let app = defaults();
-    for key in keys {
-        if let Some(v) = get(&app, key) {
-            set(p, key, v);
-        }
-    }
-}
-
-/// [`apply_saved_state`] without its last step: the save's own word on every key.
-fn apply_as_saved(p: &mut WorldParams, state: &serde_json::Value) -> usize {
     // Parameters whose *absence* is information (`LOADS_WHEN_ABSENT`, where
     // each row says why): every row is written first, so a key the save does
     // not carry keeps that value, and one it carries -- an explicit `false`
@@ -2848,13 +2379,7 @@ fn apply_as_saved(p: &mut WorldParams, state: &serde_json::Value) -> usize {
         return 0;
     };
     let mut applied = 0;
-    // `tect.belt_causal`'s `set_fn` writes all three `BELT_PIPELINE` switches (Ruling LA (ap)), so it is applied
-    // first, whatever the map's order, and the other two then take the save's own values; a key the save lacks is put
-    // back to its absent value after the loop. So a save loads exactly as written (an early-trial world, causal on
-    // with no sheets or rock keys, loads them off, as it was generated).
-    let mut entries: Vec<(&String, &serde_json::Value)> = native.iter().collect();
-    entries.sort_by_key(|(k, _)| k.as_str() != BELT_PIPELINE[0]);
-    for (key, value) in entries {
+    for (key, value) in native {
         let parsed = match value {
             serde_json::Value::Bool(b) => Some(Value::Bool(*b)),
             serde_json::Value::Number(n) => n.as_f64().map(Value::Num),

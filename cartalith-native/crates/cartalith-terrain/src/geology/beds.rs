@@ -22,8 +22,8 @@
 //! **Must never:** change anything with CB-7's switch off (nothing here runs then); read a river; displace a structure's
 //! point (the warp moves only rock lookups, [`crate::foreland::warp_km`]); put a contact where the structure does not
 //! change; smooth the rock the map shows (G-R15 smooths only the erosion's coefficient, in `belt::dissect`); floor kappa
-//! or normalise it by a per-map mean; draw a random number (every noise is planet km and the seed); run on the parity
-//! path (the engine reaches it only under `tect.belt_causal`, `tect.belt_folds` and `tect.belt_rock`).
+//! or normalise it by a per-map mean; draw a random number (every noise is planet km and the seed); run on a map with
+//! no belt.
 
 use rayon::prelude::*;
 

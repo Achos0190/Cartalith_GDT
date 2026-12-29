@@ -765,7 +765,7 @@ mod tests {
             river_mask: None,
             river_floor: None,
             gpu_stages_used: Vec::new(),
-            geology: crate::Geology::Absent(crate::GeologyAbsent::ModelOff),
+            geology: crate::Geology::Absent(crate::GeologyAbsent::Restored),
             volcanoes: None,
             volcanoes_aged: false,
             sea_floor_settled: false,

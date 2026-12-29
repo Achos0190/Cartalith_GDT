@@ -50,30 +50,21 @@ use crate::params;
 /// `urban_burgage` are internal switches with no user control anywhere (owner,
 /// Ruling IB, 2026-11-28: "On should be the default and not have a visible
 /// switch"; `params::NOT_OFFERED`): rows so a save records how its towns were
-/// laid out, not settings to offer. `peak_earth` (Ruling IE, 2026-11-29) likewise:
-/// a row so a save records which peak law and cone cap made its world. `hypsometry_earth` (Ruling IH,
-/// 2026-11-29) too: which height distribution made it; `hypsometry_ii` (Ruling II, 2026-11-29): which remap; and
-/// `hypsometry_climate` (Ruling IJ, 2026-11-29): which climate base; `hypsometry_il` (Ruling IL, 2026-11-29): how gentle
-/// the remap; `hypsometry_ki` (Ruling KI, 2026-12-13): whether that remap's lift was bounded; `hypsometry_kq` (Ruling KQ (d), 2026-12-15): which land that remap was fitted on where belts protect most of it; `improved_agrarian_levy` (Ruling IN item 3, 2026-11-30): which levy rule read its armies; `civ.jp_river_current_im` (Ruling IM, 2026-11-30): how new journeys read a river's current; `civ.jp_hull_table_io` (Ruling IP, 2026-11-30): which hull table new journeys use; `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ, 2026-12-01): which snowline and gully lattice made the world. `volc.gully_by_kind` (Ruling CO item 2, 2026-12-01): which volcano gully law made it. `labels_follow_lines` (Ruling IT item 2, 2026-12-05): whether its map lays river names along their rivers. `landmark_cultural_kinds` (Ruling IW, 2026-12-05): whether its landmark pass raises temples, tombs, monuments and pilgrimage sites. `landmark_pilgrim_belief` (Ruling IW Q7, 2026-12-07): whether that pass counts a pilgrimage site's towns by belief. `lake_inflow_fill` (Ruling JN, 2026-12-07): which rule decided how much of a basin the inflow fills (the owner's "hidden switch"; `lake_balance` itself stays offered). `glacier_ela_draw` (Ruling JQ item 4, 2026-12-08): which snowline its drawn glaciers and glacial-feature landmarks read. `tect.boundary_crossing_number` (the multi-ridge port, 2026-12-13): which junction predicate traced its plate margins. `tect.planet_window` (BR-1, Ruling KC D1, 2026-12-13): whether a region's plates came from a planet it is a window onto. `tect.belt_zones` (BR-2, Rulings KC D2 and KE, 2026-12-13): whether its belts were drawn as zones in km. `tect.belt_folds` (BR-3 and LB-3, 2026-12-14): whether those belts were folded. `tect.belt_causal` (Rulings KK and KM, 2026-12-14): whether they were built by the causal pipeline. `tect.belt_causal` (Rulings KK and KM; offered as an early version from Ruling KV until CB-9 hid it, Ruling LA (ap), 2026-12-21): which belt pipeline made the world. `tect.belt_sheets` (Ruling LA (e), 2026-12-20): whether that pipeline stood thrust sheets on its wide bare flanks. `tect.belt_rock` (CB-7, Ruling LA (r), 2026-12-20): whether its rock drove the belts' relief.
+/// laid out, not settings to offer. `hypsometry_earth` (Ruling IH, 2026-11-29) likewise: a row so a save
+/// records which height distribution made its world; `hypsometry_climate` (Ruling IJ, 2026-11-29): which climate base;
+/// `improved_agrarian_levy` (Ruling IN item 3, 2026-11-30): which levy rule read its armies; `civ.jp_river_current_im` (Ruling IM, 2026-11-30): how new journeys read a river's current; `civ.jp_hull_table_io` (Ruling IP, 2026-11-30): which hull table new journeys use; `passes.glacial_ela` (Ruling IQ, 2026-12-01): which snowline made the world. `labels_follow_lines` (Ruling IT item 2, 2026-12-05): whether its map lays river names along their rivers. `landmark_cultural_kinds` (Ruling IW, 2026-12-05): whether its landmark pass raises temples, tombs, monuments and pilgrimage sites. `landmark_pilgrim_belief` (Ruling IW Q7, 2026-12-07): whether that pass counts a pilgrimage site's towns by belief. `lake_inflow_fill` (Ruling JN, 2026-12-07): which rule decided how much of a basin the inflow fills (the owner's "hidden switch"; `lake_balance` itself stays offered). `glacier_ela_draw` (Ruling JQ item 4, 2026-12-08): which snowline its drawn glaciers and glacial-feature landmarks read.
 pub const EXCLUDED: &[&str] = &[
     "use_gpu",
-    "geology_model",
     "geology_processes",
     "relief_model",
     "geology_karst",
-    "geology_carve",
     "rough_routing",
     "basin_routing",
     "ws_tect_editable",
     "urban_burgage",
     "urban_parallel_streets",
-    "peak_earth",
     "hypsometry_earth",
-    "hypsometry_ii",
     "hypsometry_climate",
-    "hypsometry_il",
-    "hypsometry_ki",
-    "hypsometry_kq",
     "urban_snap_inputs",
     "urban_landing",
     "urban_coarse_terrace",
@@ -87,39 +78,11 @@ pub const EXCLUDED: &[&str] = &[
     "civ.jp_river_reading_ki",
     "civ.river_ports",
     "passes.glacial_ela",
-    "tect.orogen_gully_irregular",
-    "tect.boundary_crossing_number",
-    "tect.planet_window",
-    "tect.belt_zones",
-    "tect.belt_folds",
-    "tect.belt_causal",
-    "tect.belt_sheets",
-    "tect.belt_rock",
-    "volc.gully_by_kind",
     "labels_follow_lines",
     "landmark_cultural_kinds",
     "landmark_pilgrim_belief",
-    "volc.cinder_floor_cull",
     "lake_inflow_fill",
     "glacier_ela_draw",
-    "volc.super_scalloped_rim",
-    "volc.maar_water_sites",
-    // R1.5: the order of the surface processes, how craters and volcanoes wear, the date line, the largest sea, the rock, the sunken calderas, the hills that follow the rock, the young volcanoes after the ice, their height, the lava, the towns at craters and the depth of the sea; on in every world of the app (`params::R15_FIXES`).
-    "gen.causal_tail",
-    "crater.own_age",
-    "volc.age_weathering",
-    "gen.seam_fit",
-    "gen.largest_sea_open",
-    "gen.geology_cover",
-    "gen.rebound_lifts_beds",
-    "gen.collapse_below_sea",
-    "civ.rock_column",
-    "gen.relief_reads_rock",
-    "volc.young_after_ice",
-    "volc.height_limit",
-    "volc.lava_course",
-    "civ.crater_keep_out",
-    "gen.sea_floor_earth",
 ];
 
 /// One line per registry group: what a user means by it, in their words (scope

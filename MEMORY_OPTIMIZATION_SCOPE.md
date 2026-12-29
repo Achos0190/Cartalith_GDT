@@ -240,9 +240,9 @@ anywhere else in production code — grepped field by field across
 
 | field | its one production reader | also asserted by (missed by the audit) | MiB |
 |---|---|---|---:|
-| `WorldState::flexure_field` | `compute_height`, inside `generate_terrain` | `golden_parity_pipeline.rs` | 10.24 |
-| `WorldState::heterogeneity_field` | `compute_height`, inside `generate_terrain` | `golden_parity_pipeline.rs` | 10.24 |
-| `WorldState::flow_area` | `apply_climate_moisture_correctors`, inside `generate_terrain` | `golden_parity_pipeline.rs` | 10.24 |
+| `WorldState::flexure_field` | `compute_height`, inside `generate_terrain` | `golden_parity_pipeline.rs` (gone with RR-5) | 10.24 |
+| `WorldState::heterogeneity_field` | `compute_height`, inside `generate_terrain` | `golden_parity_pipeline.rs` (gone with RR-5) | 10.24 |
+| `WorldState::flow_area` | `apply_climate_moisture_correctors`, inside `generate_terrain` | `golden_parity_pipeline.rs` (gone with RR-5) | 10.24 |
 | `ChannelResult::slope` | **none in production** | `golden_parity_river.rs` | 10.24 |
 
 > **The audit's grep covered production code only, and missed the goldens**

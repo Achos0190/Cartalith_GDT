@@ -64,8 +64,7 @@ fn the_crossing_number_tracer_is_v271s() {
 }
 
 /// Protects: `trace_boundaries(.., false)` stays v2.10's `traceBoundaries` (the raw neighbour
-/// count), the parity path `WorldParams::defaults` and older saves take.
-// RR-4, class (c): only the off side of `tect.boundary_crossing_number` runs this, so it goes with RR-5.
+/// count), which Carto's fault lines (`vector::trace_fault_lines`) are traced by.
 #[test]
 fn the_raw_count_tracer_is_still_v210s() {
     for c in TRACE_CASES {

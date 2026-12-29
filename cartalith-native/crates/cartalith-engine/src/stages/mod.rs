@@ -5,11 +5,10 @@
 //!
 //! - **Signatures are the data flow.** A stage takes `&` to what it reads, `&mut` to what it rewrites, and by value what
 //!   it is the last reader of (so the memory goes where it always went). A stage called before its input exists does not
-//!   compile, with one exception: S18's discharge, which exists and is empty on a carving world until S19h or K1. Only the tail
-//!   drivers ([`crate::tails`]) and their sub-driver [`carve::light_block`] take the whole [`GenState`].
-//! - **A stage holds what it does and whether the user asked for it (its toggle); a driver holds where it runs.** A process
-//!   that runs at one of two places takes a [`Here`] from its driver. A stage must never decide its place from `p`: a second
-//!   driver would lose it there.
+//!   compile, with one exception: S18's discharge, which exists and is empty on a carving world until K1. Only the tail
+//!   driver ([`crate::tails`]) and its sub-driver [`carve::light_block`] take the whole [`GenState`].
+//! - **A stage holds what it does and whether the user asked for it (its toggle); a driver holds where it runs.** S18, which
+//!   runs on some worlds only, takes a [`Here`] from its driver. A stage must never decide its place from `p`.
 //! - **Kinds**, from the Ruling KK audit: DERIVES (a function of the layer below), ADDS (an independent term on top),
 //!   REPLACES (recomputes wholesale).
 //! - **T8 moved these bodies and changed nothing;** R1.5 then moves stages one step at a time (C-1: S7 ahead of S6), so the
@@ -33,17 +32,11 @@ use cartalith_climate::{ClimateParams, WeatherParams};
 use cartalith_hydrology::ChannelResult;
 use cartalith_terrain::hypsometry::{LandCurve, LandFit};
 
-/// **Placement**: whether the driver runs this process at this call, for the processes the reference's order runs at one
-/// place on some worlds and at another on the rest (the ice, the coastal pass, the first discharge). The stage prints its trace
-/// row either way. Not a toggle: a driver may read `p` to fill it, a stage must only obey it. `tests/stage_graph.rs` lists
+/// **Placement**: whether the driver runs this process at this call ([`surface::precarve_discharge`] alone). The stage prints its
+/// trace row either way. Not a toggle: a driver may read `p` to fill it, a stage must only obey it. `tests/stage_graph.rs` lists
 /// every value a driver passes.
 #[derive(Clone, Copy)]
 pub(crate) struct Here(pub(crate) bool);
-
-/// **Which of its two rules a stage follows**, for the two that the orders do differently and not only elsewhere: the late breach
-/// and the river carve (Ruling LC items 31 and 38). `Causal(true)` comes from the causal driver alone. Not a toggle, as [`Here`].
-#[derive(Clone, Copy)]
-pub(crate) struct Causal(pub(crate) bool);
 
 /// Where every flow accumulation and the channel network route: S3 makes it once so they all route one tree.
 pub(crate) struct Routing {
@@ -82,7 +75,7 @@ pub(crate) struct SeaSolver {
 impl SeaSolver {
     /// The World Structure sea level of `f` at the archetype's land share.
     ///
-    /// CB-4 (`tect.belt_causal`, a causal belt drawn; owner decision 2026-12-15): the world's own sea level, solved after
+    /// CB-4 (a causal belt drawn; owner decision 2026-12-15): the world's own sea level, solved after
     /// the volcanoes, is the exact order statistic (`cartalith_terrain::exact_world_structure_sea_level`) and not the
     /// reference's 2 000-bin histogram, whose coast bin goes whole to land (B13a on 3 200 km 31337: +0.0073 at the solve).
     /// Every other world, the switch off included, keeps the reference's solve, golden-pinned, by control flow.
@@ -106,12 +99,12 @@ pub(crate) struct OrogenRelief {
     /// The cells S22's late breach may drain ([`crate::late_breach_cells`]).
     pub(crate) orogen_belt: Option<Vec<u8>>,
     /// The belt weight itself, kept for Ruling IH's plateau protection (`hypsometry_earth`) and for the craters' setting
-    /// (`crater.own_age`): `None` with both off, or where the relief stage did not run. It never means "quiet ground".
+    /// (C-6b): `None` where the relief stage did not run. It never means "quiet ground".
     pub(crate) belt_weight: Option<Vec<f32>>,
-    /// CB-7 (`tect.belt_rock`): stage 6 and CB-8's cut in metres, carried to the geology stage; `None` with it off.
+    /// CB-7: stage 6 and CB-8's cut in metres, carried to the geology stage; `None` with it off.
     pub(crate) cb7_rock: Option<Cb7Record>,
     /// RX-05: the causal belt's envelope `E` (metres per cell), handed on as the stream power's uplift pattern. `Some`
-    /// only with `tect.belt_causal` on, a belt drawn **and `stream.uplift != 0`**; `None` otherwise, which is both
+    /// only with a belt drawn **and `stream.uplift != 0`**; `None` otherwise, which is both
     /// defaults (the strength is 0 in each), so the field the stream power reads stays S4e's stress by control flow.
     pub(crate) uplift_env: Option<Vec<f32>>,
 }
@@ -119,8 +112,8 @@ pub(crate) struct OrogenRelief {
 /// CB-7's beds and CB-8's cut in metres per cell ([`OrogenRelief::cb7_rock`]).
 pub(crate) type Cb7Record = (cartalith_terrain::geology::beds::BeltBeds, Vec<f32>);
 
-/// The belt's zones, its fold field and the planet frame they were drawn in ([`crate::Substrate::belt_rock`]).
-pub(crate) type BeltRockRecord = (Vec<u8>, Vec<f32>, cartalith_terrain::planet_window::PlanetFrame);
+/// The belt's zones and the planet frame they were drawn in ([`crate::Substrate::belt_rock`]).
+pub(crate) type BeltRockRecord = (Vec<u8>, cartalith_terrain::planet_window::PlanetFrame);
 
 /// The land as the surface processes rewrite it: what S19 to S24 hand from one to the next. Built after S18, when every field
 /// has its first value, but for two: `flow_discharge` may still be empty and `river` is `None` until S19 has carved. Must hold only what a later stage reads and an
@@ -132,11 +125,11 @@ pub(crate) struct GenState {
     pub(crate) resistance_field: Vec<f32>,
     /// The rock column (S14's).
     pub(crate) geology: Geology,
-    /// S17's temperature, then S19h's, then S20's; in the causal order S17's, K1's, K6's. The rain and the discharge likewise.
+    /// S17's temperature, then K1's, then K6's.
     pub(crate) temperature: Vec<f32>,
-    /// S17's rain, then S19h's, then S20's.
+    /// S17's rain, then K1's, then K6's.
     pub(crate) rainfall: Vec<f32>,
-    /// S18's discharge, then S19h's, then S20's. Empty between S18 and S19h (K1) on a carving world (S18's doc): not computed yet,
+    /// S18's discharge, then K1's, then K6's. Empty between S18 and K1 on a carving world (S18's doc): not computed yet,
     /// which this type cannot say, so no stage between them may take it.
     pub(crate) flow_discharge: Vec<f32>,
     /// S19g's rivers; `None` without `carve_rivers`.
@@ -146,7 +139,7 @@ pub(crate) struct GenState {
 }
 
 /// The land before the world's top squeezes it and what the stages up to S13 do to it from there, kept for [`relief::ground_under_young`] with
-/// `volc.young_after_ice` only: each holds a whole field (K9's product).
+/// each holds a whole field (K9's product).
 pub(crate) struct RawLand {
     /// The height field as S9 left it, its summits still over the top.
     pub(crate) field: Vec<f32>,
@@ -187,8 +180,8 @@ pub(crate) struct HandDown {
     /// S4l's cover, as S14 took it. Its depths are in it where a causal belt set them (S4k); elsewhere they are empty, and S14 sets them on its own copy,
     /// on the ground as it stands there.
     pub(crate) cover: Option<cartalith_terrain::geology::cover::Cover>,
-    /// S6b's land curve, as S12 took it: `None` where S6b did not run, `Some(LandFit::As(None))` where S12 has nothing to level.
-    pub(crate) held_curve: Option<LandFit>,
+    /// S6b's land curve, as S12 took it: `LandFit::As(None)` where S12 has nothing to level.
+    pub(crate) held_curve: LandFit,
     /// The curve S12 laid the land on, as K10 took it; `None` where it moved no cell.
     pub(crate) land_curve: Option<LandCurve>,
     /// S13's caldera floors under the sea ([`Settled::caldera_floors`]).
@@ -225,7 +218,7 @@ pub(crate) struct Settled<'a> {
     /// This world's weather model.
     pub(crate) weather_params: &'a WeatherParams,
     /// The uplift source of the stream power: S4e's signed boundary stress, **or** (RX-05) the causal belt's envelope `E`
-    /// ([`OrogenRelief::uplift_env`]) where `tect.belt_causal` is on, a belt was drawn and `stream.uplift` is not 0. The
+    /// ([`OrogenRelief::uplift_env`]) where a belt was drawn and `stream.uplift` is not 0. The
     /// kernel keeps the positive part, scales it by its own maximum and by `stream.uplift`, so the units do not matter.
     pub(crate) uplift_field: &'a [f32],
     /// S5's: `Some` where a causal belt was drawn.
@@ -234,9 +227,9 @@ pub(crate) struct Settled<'a> {
     pub(crate) volcanic_field: &'a [f32],
     /// S13's supervolcano, `None` where none was stamped.
     pub(crate) super_site: Option<&'a cartalith_terrain::volcano_kinds::SuperSite>,
-    /// S13's caldera floors under the sea, each with its height before; empty without `collapse_below_sea`.
+    /// S13's caldera floors under the sea, each with its height before; empty where none fell so far.
     pub(crate) caldera_floors: &'a [(usize, f32)],
-    /// K10's: the ground under the volcanoes younger than the ice; `None` without `volc.young_after_ice` in the causal order, and without such a volcano.
+    /// K10's: the ground under the volcanoes younger than the ice; `None` without such a volcano.
     pub(crate) young_ground: Option<&'a YoungGround>,
     /// S4g's crust.
     pub(crate) base_raw: &'a [f32],
@@ -287,10 +280,10 @@ mod tests {
             let (mut own, mut alone) = (Vec::new(), Vec::new());
             let (world, none) = generate_terrain_inner(&p, false, false, |p, s, belt, land, st| {
                 own = at_the_door(s, &belt, &land, st);
-                tails::tail_causal(p, s, belt, land, st);
+                tails::tail(p, s, belt, land, st);
             });
             assert!(none.is_none(), "{name}: nothing is kept unasked");
-            // The run listened to is the one that makes the world: the app's order is the causal one.
+            // The run listened to is the one that makes the world.
             let made = generate_terrain(&p);
             assert!(world.field == made.field && world.flow_discharge == made.flow_discharge, "{name}: another run than the world's own");
             let mut young = 0;
@@ -311,16 +304,16 @@ mod tests {
             let (plates, vel, volc_count) = world_structure_derived(&p);
             let land = relief::continentality(&p);
             let ws = land.as_deref().map(|continental_field| WorldStructure { ocean_depth: p.world_structure.ocean_depth, continental_field });
-            let mut s = tectonic_substrate(&p, plates, vel, ws, p.map_width_km, None, &mut Vec::new());
+            let mut s = tectonic_substrate(&p, plates, vel, ws, p.map_width_km, true, None, &mut Vec::new());
             assert_eq!(format!("{:?}", kept.belt_env), format!("{:?}", s.belt_env), "{name}: the belt's record");
             assert!(kept.cover == s.cover, "{name}: the cover");
             let mut sea = relief::arc_islands_sea(&p, s.belt_env.as_ref(), &s.field);
             let weight = relief::orogen_relief(&p, s.oro, &s.stress, s.belt_rock.as_ref(), s.belt_env, &mut s.field).belt_weight;
             assert!(kept.belt_weight == weight, "{name}: the belt weight");
-            let curve = relief::frame_as_drawn(&p, volc_count, &s.stress, &s.plate_id, &s.plates, weight.as_deref(), s.belt_rock.is_some(), &mut sea, &mut s.field);
+            let curve = relief::frame_as_drawn(&p, volc_count, &s.stress, &s.plate_id, &s.plates, weight.as_deref(), &mut sea, &mut s.field);
             assert_eq!(format!("{:?}", kept.held_curve), format!("{curve:?}"), "{name}: the held curve");
             // S12 lays the land on the held curve itself.
-            assert_eq!(format!("{:?}", Some(LandFit::As(kept.land_curve))), format!("{curve:?}"), "{name}: the land's curve");
+            assert_eq!(format!("{:?}", LandFit::As(kept.land_curve)), format!("{curve:?}"), "{name}: the land's curve");
             let floors = own.iter().find(|v| v.0 == "caldera_floors").expect("named above");
             assert_eq!(format!("{:?}", kept.caldera_floors), floors.1, "{name}: the caldera floors");
 

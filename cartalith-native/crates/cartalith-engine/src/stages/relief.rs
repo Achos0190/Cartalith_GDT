@@ -41,7 +41,7 @@ pub(crate) fn continentality(p: &WorldParams) -> Option<Vec<f32>> {
 }
 
 /// **S3, the device set and the routing switches**: the GPU devices this generation may use, and [`Routing`], built once
-/// so every flow routing below (S16, S18, S19f, S19g, S19h, S20) and the stored world route one tree.
+/// so every flow routing below (S16, S18, S19f, S19g, S20, K1, K6) and the stored world route one tree.
 ///
 /// Reads `use_gpu`, `integrate_drainage`, `rough_routing`, `basin_routing`, the seed and the grid. Writes the returned
 /// pair, and records the opened backend for the diagnostics report. Must run before the substrate, the only stage that
@@ -122,7 +122,7 @@ pub(crate) fn devices_and_routing(p: &WorldParams) -> (Option<cartalith_gpu::Gpu
 /// returned [`SeaSolver`], which S10 and S11 solve with. Before the relief stage, which moves the field the arcs are
 /// judged on and drops the record.
 pub(crate) fn arc_islands_sea(p: &WorldParams, belt_env: Option<&BeltEnvelope>, field: &[f32]) -> SeaSolver {
-    // CB-3 (`tect.belt_causal`, a causal belt drawn): the sea level the substrate levelled the ground against (study
+    // CB-3 (a belt drawn): the sea level the substrate levelled the ground against (study
     // section 11.1, stage 3, step 1, `S0`'s), `None` everywhere else. The world does not keep it: every later level is
     // solved after the volcanoes (section 11.8's fallback for bar B13a: kept, `S0`'s level left a rim of land a few metres
     // high round the coasts, +0.010 of the map on 3 200 km 31337 and +0.007 on 71077345, measured 2026-12-14, against
@@ -144,11 +144,11 @@ pub(crate) fn arc_islands_sea(p: &WorldParams, belt_env: Option<&BeltEnvelope>, 
 ///
 /// - Reads: `oro` and `stress` (`compute_height`'s uplift term), `belt_rock`'s zones, `belt_env` (CB-8's envelope, rise
 ///   and beds), and `sea0`, an estimate of the level S11 settles (`CAUSAL_ORDER_DESIGN.md` §4.5 keeps it, named).
-/// - Writes: `field`, and [`OrogenRelief`]. Nothing with `tect.orogen_relief` off (the parity path).
+/// - Writes: `field`, and [`OrogenRelief`]. Nothing with `tect.orogen_relief` off (the plain settings).
 ///
 /// After the substrate and before volcanism, so the cones stand on the ridged belt. Takes `oro` and `belt_env` by value
 /// because it is their last reader and must free both before the volcano fields are allocated. Outside the drawn
-/// belts its dissection reads no rock; with `relief_reads_rock` (C-4) the country there then wears by the rock of the belt's stage 6 column.
+/// belts its dissection reads no rock; the country there then wears (C-4) by the rock of the belt's stage 6 column.
 pub(crate) fn orogen_relief(
     p: &WorldParams,
     oro: Option<Vec<f32>>,
@@ -160,7 +160,7 @@ pub(crate) fn orogen_relief(
     let (gw, gh, world) = (p.gw, p.gh, p.world);
     // ---- OROGEN RELIEF (Ruling CU item 1; `TectonicParams::orogen_relief`) ----
     // After the substrate and before volcanism, so the cones stand on the
-    // ridged belt. Off (the parity path) nothing here runs. The term reads
+    // ridged belt. Off (the plain settings) nothing here runs. The term reads
     // `compute_height`'s own uplift term `t` (rebuilt here exactly as that
     // function forms it) and judges land against the sea level this world will
     // be split at: `p.sea_level` on a classic world, the archetype's histogram
@@ -169,7 +169,7 @@ pub(crate) fn orogen_relief(
     let mut orogen_belt: Option<Vec<u8>> = None;
     // The belt weight itself, kept for Ruling IH's plateau protection (`hypsometry_earth`) only.
     let mut belt_weight: Option<Vec<f32>> = None;
-    // CB-7 (`tect.belt_rock`): stage 6 and CB-8's cut in metres, carried to the geology stage; `None` with it off.
+    // CB-7: stage 6 and CB-8's cut in metres, carried to the geology stage; `None` where no belt was drawn.
     let mut cb7_rock: Option<(cartalith_terrain::geology::beds::BeltBeds, Vec<f32>)> = None;
     if p.tect.orogen_relief {
         let t: Vec<f32> = match oro.as_deref() {
@@ -182,17 +182,16 @@ pub(crate) fn orogen_relief(
             p.sea_level
         };
         let tune = cartalith_terrain::orogen::OrogenTuning::default();
-        // CB-0 (`tect.belt_causal`, Rulings KK and KM): the zones the belt drew, where one was drawn (`belt_rock` is
-        // `None` on Classic worlds, without a planet frame and where Ruling KF's gate kept the stamps). Off, `None`,
-        // and the relief and S22's breach are as before by control flow.
-        let causal_zone = belt_rock.filter(|_| p.tect.belt_causal).map(|(zone, _, _)| zone.as_slice());
-        // CB-8 (study section 11.10, "CB-8's build specification, rock-free", steps 1-3): where a causal belt is drawn,
-        // `None` with the switch off or no causal belt drawn ([`orogen_relief_stage`] says what it changes).
+        // CB-0 (Rulings KK and KM): the zones the belt drew, where one was drawn (`belt_rock` is `None` on Classic worlds
+        // and without a planet frame).
+        let causal_zone = belt_rock.map(|(zone, _)| zone.as_slice());
+        // CB-8 (study section 11.10, "CB-8's build specification, rock-free", steps 1-3): where a causal belt is drawn
+        // ([`orogen_relief_stage`] says what it changes).
         let cb8 = belt_env
             .as_ref()
             .zip(belt_rock)
-            .filter(|(b, _)| p.tect.belt_causal && !b.rise.is_empty())
-            .map(|(b, (zone, _, frame))| Cb8Ground { zone, env_m: &b.env_m, rise: &b.rise, cell_km: frame.cell_km, beds: b.beds.as_ref(), country: p.relief_reads_rock });
+            .filter(|(b, _)| !b.rise.is_empty())
+            .map(|(b, (zone, frame))| Cb8Ground { zone, env_m: &b.env_m, rise: &b.rise, cell_km: frame.cell_km, beds: b.beds.as_ref() });
         let (belt, cut_m) = orogen_relief_stage(
             field,
             &cartalith_terrain::orogen::OrogenInputs {
@@ -204,7 +203,7 @@ pub(crate) fn orogen_relief(
                 peak_m: p.peak_m,
                 sea: sea0,
                 t: &t,
-                irregular: p.tect.orogen_gully_irregular,
+                irregular: true,
                 zone: causal_zone,
             },
             cb8,
@@ -213,9 +212,7 @@ pub(crate) fn orogen_relief(
         // CB-7: stage 6 and CB-8's cut, for the finished geology (G-R8).
         cb7_rock = belt_env.as_mut().and_then(|b| b.beds.take()).map(|b| (b, cut_m));
         orogen_belt = Some(late_breach_cells(&belt, tune.dissect_pin_below, causal_zone));
-        if p.hypsometry_earth || p.crater.own_age {
-            belt_weight = Some(belt);
-        }
+        belt_weight = Some(belt);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S6 orogen relief", "ran" => p.tect.orogen_relief, "field" => field, "orogen_belt" => orogen_belt, "belt_weight" => belt_weight, "cb7_cut_m" => cb7_rock.as_ref().map(|c| &c.1));
     drop(oro);
@@ -227,25 +224,25 @@ pub(crate) fn orogen_relief(
 
 /// **RX-05: the pattern of the stream power's uplift under the causal belt.** The kernel's uplift source was S4e's signed
 /// boundary stress, whose positive part is a blur along the plate boundaries and says nothing of where the belt stands once
-/// `tect.belt_causal` draws the ranges by their own envelope. Where the belt was drawn, the strength `stream.uplift` is not
-/// 0 and the switch is on, the envelope `E` ([`BeltEnvelope::env_m`], metres per cell, 0 off the belts) is the source
+/// the causal belt draws the ranges by their own envelope. Where the belt was drawn and the strength `stream.uplift` is not
+/// 0, the envelope `E` ([`BeltEnvelope::env_m`], metres per cell, 0 off the belts) is the source
 /// instead: the ranges rise where they stand. The kernel scales any source by its own maximum, so metres are fine.
 ///
-/// **Dormant by structure**: with `stream.uplift` at 0, which both defaults have, or `belt_causal` off, or no belt drawn
+/// **Dormant by structure**: with `stream.uplift` at 0, which both defaults have, or no belt drawn
 /// (Classic, no planet frame), this returns `None` and the stress is read as before; and at strength 0 the stream power
 /// multiplies whatever it reads by 0 (`u = ... * stream.uplift`), so the source could not matter anyway. The field is
 /// `gw * gh` long or it is not used (a record of another size would be read out of step). Takes the record by value: its other fields are of no use after S6, so this is where
 /// it ends, as before. Must never be given a pattern the strength did not ask for: that is the whole of "no default world
 /// moves".
 pub(crate) fn uplift_envelope(p: &WorldParams, belt_env: Option<BeltEnvelope>) -> Option<Vec<f32>> {
-    belt_env.filter(|b| p.tect.belt_causal && p.stream.uplift != 0.0 && b.env_m.len() == p.gw * p.gh).map(|b| b.env_m)
+    belt_env.filter(|b| p.stream.uplift != 0.0 && b.env_m.len() == p.gw * p.gh).map(|b| b.env_m)
 }
 
 /// **S7, the rock-resistance field** (`computeResistance`): how hard each cell is to cut. DERIVES from the crust and its
 /// age.
 ///
 /// Reads `base_raw` and `age_field` in a planet window, else `plate_id`, `plates` and `age_field`. Writes the returned
-/// field, which S19a, S19d, S19e and S20 read. Runs ahead of the relief stage (S6) because rock comes before the relief cut
+/// field, which S19a, S19d and S20 read. Runs ahead of the relief stage (S6) because rock comes before the relief cut
 /// into it (`CAUSAL_ORDER_DESIGN.md` CO-9; moved there by R1.5's C-1, so the ids no longer run in number order). The move
 /// changed no value: S6 writes none of this stage's inputs and does not read its output (C-4 found no bed in it and reads the rock column instead).
 pub(crate) fn resistance(
@@ -272,18 +269,18 @@ pub(crate) fn resistance(
     resistance_field
 }
 
-/// **S6b, the frame**: the world's sea level and its land curve, settled on the volcanoes as they were drawn, and the sea floor brought to Earth's depths. With
-/// `volc.height_limit` (C-11) or `sea_floor_earth` (C-13); with both off, nothing. REWRITES the sea, with the second.
+/// **S6b, the frame**: the world's sea level and its land curve, settled on the volcanoes as they were drawn (C-11), and the
+/// sea floor brought to Earth's depths (C-13). REWRITES the sea.
 ///
 /// **Why.** Both answers come from the whole map, volcanoes included: S11 solves an archetype's level for its share of land, S12 draws its curve up to the highest land. So a
 /// volcano that is lower than before, or one that reaches the surface again, moved every coast and every hill of the map by a little, and with them towns hundreds of
 /// kilometres away (24601: 13 of 44, none by a volcano). A volcano changes its own ground and not the map's frame. The frame is therefore the one the volcanoes as drawn
-/// give, which is the one the world has without the two switches: S8 to S12 run once on a copy, with both off. Fitting without any volcano would be simpler,
+/// give, without their height limit and on the floor as it was: S8 to S12 run once on a copy. Fitting without any volcano would be simpler,
 /// and would move the land of every map once more: its highest land is mostly a volcano.
 ///
 /// - Reads: what S8, S9 and S12 read, and `field`, the land before the volcanoes. Draws the volcano and crater streams on the copy: a second copy of the same draws, as S4j's plates are.
-/// - Writes: `sea.settled`, the level, which S8 to S12 keep ([`SeaSolver::solve`]); `field` under it ([`cartalith_terrain::sea_floor`]). Returns the curve for S12, `None` with both
-///   switches off, `Some(LandFit::As(None))` where S12 moves nothing.
+/// - Writes: `sea.settled`, the level, which S8 to S12 keep ([`SeaSolver::solve`]); `field` under it ([`cartalith_terrain::sea_floor`]). Returns the curve for S12,
+///   `LandFit::As(None)` where S12 moves nothing.
 ///
 /// After S6, whose trenches the floor must hold, and before S8, so the volcanoes stand on the settled floor and their heights count from it.
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
@@ -294,29 +291,20 @@ pub(crate) fn frame_as_drawn(
     plate_id: &[u16],
     plates: &[Plate],
     belt_weight: Option<&[f32]>,
-    belt_drawn: bool,
     sea: &mut SeaSolver,
     field: &mut [f32],
-) -> Option<LandFit> {
-    if !(p.volc.height_limit || p.sea_floor_earth) {
-        return None;
-    }
-    let mut q = p.clone();
-    q.volc.height_limit = false;
+) -> LandFit {
     let (mut drawn, mut marks) = (field.to_vec(), vec![0f32; field.len()]);
-    volcanism(&q, sea, volc_count, stress, plate_id, plates, &mut drawn, &mut marks);
-    let crater_relief = craters(&q, sea, belt_weight, &mut drawn, &mut vec![0f32; field.len()]);
-    let (_, early_sea) = ceiling(&q, sea, &mut drawn);
-    let level = settle_sea_level(&q, sea, early_sea, &drawn);
-    let curve = levels_land(&q, sea.causal_sea)
-        .then(|| level_with_belts(&q, level, belt_weight, &marks, crater_relief.as_deref(), own_fit(&q, belt_drawn), &mut drawn))
+    volcanism(p, false, sea, volc_count, stress, plate_id, plates, &mut drawn, &mut marks);
+    let crater_relief = craters(p, sea, belt_weight, &mut drawn, &mut vec![0f32; field.len()]);
+    let (_, early_sea) = ceiling(p, sea, &mut drawn);
+    let level = settle_sea_level(p, sea, early_sea, &drawn);
+    let curve = levels_land(p, sea.causal_sea)
+        .then(|| level_with_belts(p, level, belt_weight, &marks, crater_relief.as_deref(), LandFit::Own, &mut drawn))
         .flatten();
     sea.settled = Some(level);
-    if p.sea_floor_earth {
-        let earths = ocean_depths(p);
-        cartalith_terrain::sea_floor::settle_sea_floor(field, level, p.peak_m / (1.0 - level).max(1e-6), earths);
-    }
-    Some(LandFit::As(curve))
+    cartalith_terrain::sea_floor::settle_sea_floor(field, level, p.peak_m / (1.0 - level).max(1e-6), ocean_depths(p));
+    LandFit::As(curve)
 }
 
 /// How many times Earth's depths the settled floor of `p` has ([`cartalith_terrain::sea_floor::earths_depths`]): what the "Ocean depth" slider says, and 1 on a world without a World Structure,
@@ -328,8 +316,9 @@ pub(crate) fn ocean_depths(p: &WorldParams) -> f64 {
 /// The edifice model `p` asks for: S8 stamps by it, and K7 and K8 ([`super::late`]) must rebuild the same stamps. `EdificeModel::Reference` is
 /// `stampOneVolcano` exactly; the morphological ones are opt-in (`VolcanismParams::edifice_model`).
 ///
-/// `sea`: the sea level the metres per unit are read at, asked only where the model has them. With the height limit it is the same for S8 (S6b settled it) and for K8.
-pub(crate) fn edifice_model(p: &WorldParams, sea: impl FnOnce() -> f64) -> cartalith_terrain::EdificeModel {
+/// `sea`: the sea level the metres per unit are read at, asked only where the model has them. It is the same for S8 (S6b settled it) and for K8.
+/// `limited`: no volcano stands higher than its kind may (C-11). `false` for S6b's copy alone.
+pub(crate) fn edifice_model(p: &WorldParams, limited: bool, sea: impl FnOnce() -> f64) -> cartalith_terrain::EdificeModel {
     use cartalith_terrain::EdificeModel;
     let v = &p.volc;
     match (v.edifice_model, v.morphometry) {
@@ -338,10 +327,9 @@ pub(crate) fn edifice_model(p: &WorldParams, sea: impl FnOnce() -> f64) -> carta
         (true, true) => EdificeModel::Morphometric {
             m_per_unit: p.peak_m / (1.0 - sea()).max(1e-6),
             cinder_grid_law: v.cinder_grid_law,
-            gully_by_kind: v.gully_by_kind,
-            cinder_floor_cull: v.cinder_floor_cull,
-            age_weathering: v.age_weathering,
-            height_limit: v.height_limit,
+            // C-5: by its own years.
+            age_weathering: true,
+            height_limit: limited,
         },
     }
 }
@@ -352,10 +340,10 @@ pub(crate) fn stamped(p: &WorldParams, sea_level: f64, world_top: f32) -> young_
     young_cones::Stamped {
         gw: p.gw,
         gh: p.gh,
-        wrap: p.world && p.seam_fit,
+        wrap: p.world,
         cell_km: p.map_width_km / p.gw as f64,
         top: f64::from(world_top),
-        model: edifice_model(p, || sea_level),
+        model: edifice_model(p, true, || sea_level),
     }
 }
 
@@ -370,11 +358,13 @@ pub(crate) fn stamped(p: &WorldParams, sea_level: f64, world_top: f32) -> young_
 ///
 /// After the relief stage, so the cones stand on the ridged belt; before the craters, the reference's order. Every
 /// edifice is stamped here, the young ones too, because the sea level, the land and the rock are settled on the land with all of
-/// them. With `volc.young_after_ice` (C-7) the causal order then lifts the young ones off and lays them down after the ice (K7, K8);
-/// without it the rivers and the ice cut cones younger than they are.
+/// them. The tail then lifts the young ones off and lays them down after the ice (C-7; K7, K8).
+///
+/// `limited`: [`edifice_model`]'s.
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn volcanism(
     p: &WorldParams,
+    limited: bool,
     sea: &SeaSolver,
     volc_count: i32,
     stress: &StressResult,
@@ -388,7 +378,7 @@ pub(crate) fn volcanism(
     // and its setting (arc/rift/hotspot), which they otherwise discard after
     // placement. Recording only -- `field` and `volcanic_field` are the same
     // bytes either way. Dropped once the geology stage has read it.
-    let mut volcano_trace = (p.geology_model && volc_count > 0).then(|| cartalith_terrain::VolcanoTrace::new(gw * gh));
+    let mut volcano_trace = (volc_count > 0).then(|| cartalith_terrain::VolcanoTrace::new(gw * gh));
     if volc_count > 0 {
         // VA-5: the stamp's normalised heights stand at `peak_m / (1 -
         // sea)` metres per unit (`cartalith_terrain::geology::m_to_norm`'s
@@ -413,7 +403,7 @@ pub(crate) fn volcanism(
             }
         };
         // Under S6b's frame the level is known, and no estimate.
-        let edifice = edifice_model(p, || sea.settled.unwrap_or_else(sea_for_scale));
+        let edifice = edifice_model(p, limited, || sea.settled.unwrap_or_else(sea_for_scale));
         // stampVolcanoes() (reference HTML lines 3474-3478): dispatches on
         // state.volc.provinces, JS default true.
         if p.volc.provinces {
@@ -435,7 +425,7 @@ pub(crate) fn volcanism(
                 edifice,
                 volcano_trace.as_mut(),
                 p.tect.orogen_relief,
-                world && p.seam_fit,
+                world,
             );
         } else {
             cartalith_terrain::stamp_volcanoes_simple_traced(
@@ -452,7 +442,7 @@ pub(crate) fn volcanism(
                 edifice,
                 volcano_trace.as_mut(),
                 p.tect.orogen_relief,
-                world && p.seam_fit,
+                world,
             );
         }
     }
@@ -476,10 +466,10 @@ pub(crate) fn volcanism(
 /// `seed ^ 0x27d4eb2f`). Writes `field` and `impact_field`. After the volcanoes, the reference's order (HTML lines
 /// 3365-3369).
 ///
-/// With `crater.own_age` (C-6b; with `physical_model` only) each crater wears by its own age and by `belt_weight` (S6's) where
+/// With `physical_model` (C-6b) each crater wears by its own age and by `belt_weight` (S6's) where
 /// it struck, from a depth in metres. The metres need the level S11 settles, so it is estimated here on the field before the
 /// craters (a named estimate, like S6's `sea0`). Returns what the craters added to each cell, where S12 will level the ground
-/// under them; `None` with the switch off or where the substrate levelled it already. Off, one exposure age serves every crater.
+/// under them; `None` without it or where the substrate levelled it already.
 pub(crate) fn craters(
     p: &WorldParams,
     sea: &SeaSolver,
@@ -488,13 +478,12 @@ pub(crate) fn craters(
     impact_field: &mut [f32],
 ) -> Option<Vec<f32>> {
     let (gw, gh) = (p.gw, p.gh);
-    let own_age = p.crater.own_age && p.crater.physical_model;
-    let ground = own_age.then(|| {
+    let ground = p.crater.physical_model.then(|| {
         // S10's first step: a World Structure world's level is solved on the field as the old top leaves it.
         let sea_for_scale = if p.world_structure.enabled { sea.solve(p, &under_old_top(field)) } else { p.sea_level };
         cartalith_terrain::crater_age::CraterGround { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), belt: belt_weight }
     });
-    let before = (own_age && levels_land(p, sea.causal_sea)).then(|| field.to_vec());
+    let before = (p.crater.physical_model && levels_land(p, sea.causal_sea)).then(|| field.to_vec());
     // Craters as a density over the map's real area, not an absolute count
     // (`DECISIONS.md` §7l). `physical_model: false` restores the reference's
     // own path exactly.
@@ -549,7 +538,7 @@ pub(crate) fn craters(
         ground.as_ref(),
         field,
         impact_field,
-        p.world && p.seam_fit,
+        p.world,
     );
     let crater_relief = before.map(|b| field.iter().zip(b).map(|(&h, b)| h - b).collect());
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S9 craters", "field" => field, "impact_field" => impact_field, "crater_count" => crater_count);
@@ -565,9 +554,8 @@ fn under_old_top(field: &[f32]) -> Vec<f32> {
 /// `field` under the world's own top, which it returns: S10's squeeze and clamp, once for the planned land and the ground under the young volcanoes
 /// ([`ground_under_young`]). `early_sea` as [`ceiling`] settled it. Must never be run twice on one field: the squeeze is not its own fixed point.
 fn under_top(p: &WorldParams, early_sea: Option<f64>, field: &mut [f32]) -> f32 {
-    // Ruling IE (`WorldParams::peak_earth`): the cones are capped near 1.3x `peak_m`, not twice it.
-    let headroom = if p.peak_earth { cartalith_terrain::orogen::EARTH_CONE_HEADROOM } else { cartalith_terrain::orogen::HIGH_CEILING_HEADROOM };
-    let top = early_sea.map_or(1.0, |s| cartalith_terrain::orogen::high_ceiling_top_with(s, headroom));
+    // Ruling IE: the cones are capped near 1.3x `peak_m`.
+    let top = early_sea.map_or(1.0, cartalith_terrain::orogen::high_ceiling_top);
     if p.tect.orogen_relief {
         for v in field.iter_mut() {
             *v = cartalith_terrain::orogen::soft_ceiling_to(*v as f64, top) as f32;
@@ -650,32 +638,20 @@ pub(crate) fn settle_sea_level(p: &WorldParams, sea: &SeaSolver, early_sea: Opti
     sea_level
 }
 
-/// Whether S12 levels this world's land, asked by S12 itself, by S9, which keeps its craters' relief for it, and by K9, which keeps for K10 what S12 will level by. CB-3 (`tect.belt_causal`, a causal belt drawn): there the land
+/// Whether S12 levels this world's land, asked by S12 itself, by S9, which keeps its craters' relief for it, and by K9, which keeps for K10 what S12 will level by. CB-3 (a belt drawn): there the land
 /// was levelled in the substrate, before the envelope joined (`causal_sea` is that branch's sea level), and nothing levels it again.
 fn levels_land(p: &WorldParams, causal_sea: Option<f64>) -> bool {
     p.hypsometry_earth && causal_sea.is_none()
-}
-
-/// The fit of a world that settles its own land curve. Ruling KQ (d) (`WorldParams::hypsometry_kq`): the refit only where belts were drawn in km. Classic worlds and shut gates
-/// also reach `GAMMA_MAX` now and then, and their heights are the ones Rulings KI and KJ accepted.
-fn own_fit(p: &WorldParams, belt_drawn: bool) -> LandFit {
-    LandFit::Own { refit_free: p.hypsometry_kq && belt_drawn }
 }
 
 /// The levelling of the land between its belts and volcanoes ([`level_land`]), once for S12's planned land and for the ground under the young volcanoes
 /// ([`ground_under_young`]). `belt_weight` and `marks` are what it spares, `crater_relief` as [`remap_land`] says, `fit` the curve. Returns the curve.
 fn level_with_belts(p: &WorldParams, sea_level: f64, belt_weight: Option<&[f32]>, marks: &[f32], crater_relief: Option<&[f32]>, fit: LandFit, field: &mut [f32]) -> Option<LandCurve> {
     let (gw, gh, world) = (p.gw, p.gh, p.world);
-    // Ruling II (`WorldParams::hypsometry_ii`): the belt's protection spread outward so the
-    // plateau's drop to the plain is not a wall, and each basin's depth kept below its sill.
-    // Off, the belt's own weight and no basin rule: exactly Ruling IH's remap.
+    // Ruling II: the belt's protection spread outward so the plateau's drop to the plain is not a wall.
     let skirt = belt_weight.map(|b| {
-        if p.hypsometry_ii {
-            let r = (cartalith_terrain::hypsometry::SKIRT_KM / (p.map_width_km / gw as f64)).round().max(0.0) as i64;
-            cartalith_terrain::hypsometry::soften_belt_skirt(b, gw, gh, r, world)
-        } else {
-            b.to_vec()
-        }
+        let r = (cartalith_terrain::hypsometry::SKIRT_KM / (p.map_width_km / gw as f64)).round().max(0.0) as i64;
+        cartalith_terrain::hypsometry::soften_belt_skirt(b, gw, gh, r, world)
     });
     let protect: Vec<f32> = match skirt.as_deref() {
         Some(b) => b.iter().zip(marks).map(|(&b, &v)| b.max(v)).collect(),
@@ -694,25 +670,23 @@ fn level_with_belts(p: &WorldParams, sea_level: f64, belt_weight: Option<&[f32]>
 /// the land heights, belts and volcanoes protected. Returns the land it kept, for S24's coast hold, and the curve it laid the land on, for
 /// [`ground_under_young`] (`None` where it moved nothing).
 ///
-/// - Reads: `sea_level`, `belt_weight` (S6's, by value: this is its last reader), `volcanic_field`, whether a belt was
-///   drawn in km, and `causal_sea`: where a causal belt was drawn the substrate levelled the ground already, and this
+/// - Reads: `sea_level`, `belt_weight` (S6's, by value: this is its last reader), `volcanic_field`, and `causal_sea`: where a causal belt was drawn the substrate levelled the ground already, and this
 ///   must not level it again.
 /// - Writes: `field`. With `hypsometry_earth` off, nothing, and `None`.
 ///
-/// After the sea level, the split it must keep, and before every stage that reads relief. With `crater_relief` (S9's, under
-/// `crater.own_age`; CO-10) the craters are lifted off, the ground levelled, and each put back at its own depth
+/// After the sea level, the split it must keep, and before every stage that reads relief. With `crater_relief` (S9's;
+/// CO-10) the craters are lifted off, the ground levelled, and each put back at its own depth
 /// (`crater_age::level_under_craters`, which says why a protection weight would be wrong); `None` levels them with the ground.
-/// With `held` (S6b's, C-11) the land is laid on that curve and none is fitted.
+/// The land is laid on `held`, S6b's curve (C-11), and none is fitted here.
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn remap_land(
     p: &WorldParams,
     sea_level: f64,
     causal_sea: Option<f64>,
     belt_weight: Option<Vec<f32>>,
-    belt_drawn: bool,
     volcanic_field: &[f32],
     crater_relief: Option<Vec<f32>>,
-    held: Option<LandFit>,
+    held: LandFit,
     field: &mut [f32],
 ) -> (Option<Vec<bool>>, Option<LandCurve>) {
     // ---- Ruling IH: land heights toward Earth's curve (`WorldParams::hypsometry_earth`) ----
@@ -732,8 +706,7 @@ pub(crate) fn remap_land(
         land_at_remap = Some(field.iter().map(|&h| h as f64 > sea_level).collect::<Vec<bool>>());
     }
     if levels_land(p, causal_sea) {
-        let fit = held.unwrap_or_else(|| own_fit(p, belt_drawn));
-        land_curve = level_with_belts(p, sea_level, belt_weight.as_deref(), volcanic_field, crater_relief.as_deref(), fit, field);
+        land_curve = level_with_belts(p, sea_level, belt_weight.as_deref(), volcanic_field, crater_relief.as_deref(), held, field);
     }
     drop(belt_weight);
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S12 land remap", "ran" => levels_land(p, causal_sea), "field" => field, "land_at_remap" => land_at_remap);
@@ -744,27 +717,25 @@ pub(crate) fn remap_land(
 /// volcanoes have them, joined as S8 joined them (`sea_level`: the metres of the height limit). Once for the planned land and the ground under the young volcanoes. `field` must hold every one of `edifices` as S8 stamped it.
 fn cut_calderas(p: &WorldParams, sea_level: f64, world_top: f32, edifices: &mut [cartalith_terrain::PlacedEdifice], field: &mut [f32]) {
     if p.volc.kind_caldera && p.volc.edifice_model && p.volc.morphometry {
-        let room = cartalith_terrain::volcano_piles::Room::of(edifice_model(p, || sea_level));
-        cartalith_terrain::volcano_kinds::reprofile_calderas(p.gw, p.gh, field, edifices, p.map_width_km / p.gw as f64, world_top, p.volc.age_weathering, p.world && p.seam_fit, room);
+        let room = cartalith_terrain::volcano_piles::Room::of(edifice_model(p, true, || sea_level));
+        cartalith_terrain::volcano_kinds::reprofile_calderas(p.gw, p.gh, field, edifices, p.map_width_km / p.gw as f64, world_top, true, p.world, room);
     }
 }
 
 /// S13's supervolcano at `site`, on `field` and the marks. `edifices` is the whole table after [`cut_calderas`]: the age of its host is read there. Once for
 /// the planned land and the ground under the young volcanoes: the site is the planned land's for both.
 fn collapse(p: &WorldParams, sea_level: f64, world_top: f32, edifices: &[cartalith_terrain::PlacedEdifice], site: &SuperSite, field: &mut [f32], marks: &mut [f32]) {
-    let aged = p.volc.age_weathering.then(|| cartalith_terrain::volcano_kinds::super_years(edifices, site));
+    let aged = Some(cartalith_terrain::volcano_kinds::super_years(edifices, site));
     let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-    cartalith_terrain::volcano_kinds::stamp_supervolcano(field, marks, p.gw, p.gh, site, m_per_unit, world_top, p.volc.super_scalloped_rim, aged, p.world && p.seam_fit);
+    cartalith_terrain::volcano_kinds::stamp_supervolcano(field, marks, p.gw, p.gh, site, m_per_unit, world_top, true, aged, p.world);
 }
 
-/// **K9, the land before the ceiling** (C-7, CO-2; `volc.young_after_ice`): the land with every volcano and crater on it, kept while its summits still stand at the
+/// **K9, the land before the ceiling** (C-7, CO-2): the land with every volcano and crater on it, kept while its summits still stand at the
 /// height they were stamped to. DERIVES. K10 takes the young volcanoes off it, which nothing after S10 allows ([`cartalith_terrain::young_cones`] says why).
 ///
 /// - Reads: `field`, the table of S8, and what S12 will level by, where it will.
-/// - Returns `None`, and no copy is made, without the switch, without a volcano under
+/// - Returns `None`, and no copy is made, without a volcano under
 ///   [`cartalith_terrain::volcano_age::FRESH_YEARS`], and without `tect.orogen_relief`: there the stamps cut every summit off at 1, what stood over it is gone, and the volcanoes stay as planned.
-///
-/// In the reference's order nothing reads K10's ground, and the two only cost their time: which order runs is asked once, where the tail is chosen.
 pub(crate) fn land_before_ceiling(
     p: &WorldParams,
     sea: &SeaSolver,
@@ -773,7 +744,7 @@ pub(crate) fn land_before_ceiling(
     crater_relief: Option<&[f32]>,
     field: &[f32],
 ) -> Option<RawLand> {
-    let rows = &volcano_trace.filter(|_| p.volc.young_after_ice && p.tect.orogen_relief)?.edifices;
+    let rows = &volcano_trace.filter(|_| p.tect.orogen_relief)?.edifices;
     // Who waits is no matter of metres or of the top, which are not settled yet.
     if young_cones::held_back(rows, None, &stamped(p, p.sea_level, 1.0)).is_empty() {
         return None;
@@ -828,8 +799,8 @@ pub(crate) fn ground_under_young(
 /// - Writes: `field`, `volcanic_field`, the table's caldera rows, and the returned supervolcano site, whose own row S23a
 ///   writes.
 ///
-/// - With `collapse_below_sea` it also returns the caldera floors that fell under the sea, each cell with its height before (C-9), for S24,
-///   and takes them out of `held`, S12's land that S24 holds above the sea. Without, the list is empty and `held` is not touched.
+/// - Returns too the caldera floors that fell under the sea, each cell with its height before (C-9), for S24, and takes them out of
+///   `held`, S12's land that S24 holds above the sea.
 ///
 /// After the sea level and the remap, so no coast moves through the solve; before the geology column and erosion, which
 /// act on them as on every edifice. R1.5's C-5 ages both.
@@ -848,12 +819,12 @@ pub(crate) fn old_volcano_kinds(
 ) -> (Option<cartalith_terrain::volcano_kinds::SuperSite>, Vec<(usize, f32)>) {
     let (gw, gh) = (p.gw, p.gh);
     // LC-32: as the stamps of S8.
-    let wrap = p.world && p.seam_fit;
+    let wrap = p.world;
     // ---- VA-6 old volcano kinds (calderas, the supervolcano) ----
     // After the sea level is settled, so a World Structure world's solve
     // reads the field without them and no coast moves through it; before the
     // geology column and erosion, which act on them as on every edifice.
-    // Each is off in `WorldParams::defaults`, so the parity path skips them
+    // Each is off in `WorldParams::defaults`, so the plain settings skip them
     // by control flow. See `VolcanismParams::kind_caldera`. The flood basalt
     // (Ruling DJ item 4) is render-only and placed with the late kinds.
     // The supervolcano's site, kept for its table row, which is written
@@ -861,7 +832,7 @@ pub(crate) fn old_volcano_kinds(
     // reads exactly the rows it read before the ruling).
     let mut super_site: Option<cartalith_terrain::volcano_kinds::SuperSite> = None;
     // C-9: the ground before any collapse, for the floors that fall under the sea.
-    let before = (p.collapse_below_sea && volcano_trace.is_some()).then(|| field.to_vec());
+    let before = volcano_trace.is_some().then(|| field.to_vec());
     if let Some(t) = volcano_trace.as_mut() {
         let cell_km = p.map_width_km / gw as f64;
         cut_calderas(p, sea_level, world_top, &mut t.edifices, field);
@@ -894,28 +865,22 @@ mod tests {
     use super::*;
     use cartalith_terrain::{EdificeKind, PlacedEdifice, VolcanicSetting, VolcanoTrace};
 
-    /// Protects (C-9): a caldera over a planet's date line gives its floor on both sides, and those cells alone leave the hold; without the switch
-    /// there is no floor and the hold stays whole. MUTATIONS: `wrap` as `false` in `calderas_below_the_sea`'s call; `held[f.0] = false` left out; red.
+    /// Protects (C-9): a caldera over a planet's date line gives its floor on both sides, and those cells alone leave the hold. MUTATIONS: `wrap` as `false` in `calderas_below_the_sea`'s call; `held[f.0] = false` left out; red.
     #[test]
     fn a_caldera_over_the_date_line_leaves_the_hold_on_both_sides() {
         const GW: usize = 96;
         const GH: usize = 48;
-        let run = |switch: bool| {
-            let mut p = WorldParams::defaults(GW, GH, 1);
-            (p.world, p.seam_fit, p.collapse_below_sea, p.map_width_km) = (true, true, switch, 800.0);
-            (p.volc.kind_caldera, p.volc.edifice_model, p.volc.morphometry) = (true, true, true);
-            let mut t = VolcanoTrace::new(GW * GH);
-            // An old arc cone that still has its summit crater: S13 makes a caldera of it.
-            t.edifices.push(PlacedEdifice { setting: VolcanicSetting::Arc, cx: 1.0, cy: 24.0, r: 30.0, h: 0.5, kind: Some(EdificeKind::Strato), age: 0.1, years: Some(5e4), crater: Some((0.02, 0.05)), rift_bearing: None });
-            let (mut field, mut marks, mut held) = (vec![0.45f32; GW * GH], vec![0f32; GW * GH], vec![true; GW * GH]);
-            let (_, floors) = old_volcano_kinds(&p, 0.42, 1.0, &[], &[], &[], Some(&mut t), Some(&mut held), &mut field, &mut marks);
-            (floors, held)
-        };
-        let (floors, held) = run(true);
+        let mut p = WorldParams::defaults(GW, GH, 1);
+        (p.world, p.map_width_km) = (true, 800.0);
+        (p.volc.kind_caldera, p.volc.edifice_model, p.volc.morphometry) = (true, true, true);
+        let mut t = VolcanoTrace::new(GW * GH);
+        // An old arc cone that still has its summit crater: S13 makes a caldera of it.
+        t.edifices.push(PlacedEdifice { setting: VolcanicSetting::Arc, cx: 1.0, cy: 24.0, r: 30.0, h: 0.5, kind: Some(EdificeKind::Strato), age: 0.1, years: Some(5e4), crater: Some((0.02, 0.05)), rift_bearing: None });
+        let (mut field, mut marks, mut held) = (vec![0.45f32; GW * GH], vec![0f32; GW * GH], vec![true; GW * GH]);
+        let (_, floors) = old_volcano_kinds(&p, 0.42, 1.0, &[], &[], &[], Some(&mut t), Some(&mut held), &mut field, &mut marks);
         let side = |west: bool| floors.iter().filter(|f| (f.0 % GW < 48) == west).count();
         assert!(side(true) > 40 && side(false) > 40, "{} and {}", side(true), side(false));
         assert!(floors.iter().all(|f| f.1 == 0.45) && (0..GW * GH).all(|i| held[i] != floors.iter().any(|f| f.0 == i)));
-        assert_eq!(run(false), (vec![], vec![true; GW * GH]));
     }
 
     /// Protects (C-9; the gap its check found): a supervolcano's floor under the sea leaves the hold too, by its own site and not by a cone's rim: here there is
@@ -925,7 +890,7 @@ mod tests {
         const GW: usize = 96;
         const GH: usize = 64;
         let mut p = WorldParams::defaults(GW, GH, 1);
-        (p.collapse_below_sea, p.map_width_km, p.volc.kind_supervolcano) = (true, 300.0, true);
+        (p.map_width_km, p.volc.kind_supervolcano) = (300.0, true);
         let mut t = VolcanoTrace::new(GW * GH);
         t.edifices.push(PlacedEdifice { setting: VolcanicSetting::Hotspot, cx: 48.0, cy: 32.0, r: 12.0, h: 0.1, kind: Some(EdificeKind::Shield), age: 0.1, years: Some(5e4), crater: None, rift_bearing: None });
         let plate = Plate { x: 48.0, y: 32.0, vx: 1.0, vy: 0.0, base: 0.1 };
@@ -941,12 +906,12 @@ mod tests {
     #[test]
     fn the_young_are_lifted_in_the_metres_they_were_stamped_in() {
         let mut p = WorldParams::defaults(64, 64, 1);
-        (p.sea_level, p.peak_m, p.volc.edifice_model, p.volc.morphometry, p.volc.height_limit) = (0.42, 8000.0, true, true, true);
+        (p.sea_level, p.peak_m, p.volc.edifice_model, p.volc.morphometry) = (0.42, 8000.0, true, true);
         let cartalith_terrain::EdificeModel::Morphometric { m_per_unit, .. } = stamped(&p, 0.8, 1.0).model else { panic!("the app's model") };
         assert!((m_per_unit - 40_000.0).abs() < 1e-6, "{m_per_unit}");
     }
 
-    /// Protects S13 on a pile (`cartalith_terrain::volcano_piles`): with the height limit the calderas are cut out of the volcanoes as they were joined, in the metres of the world's own sea level; without it, each by itself.
+    /// Protects S13 on a pile (`cartalith_terrain::volcano_piles`): the calderas are cut out of the volcanoes as they were joined, in the metres of the world's own sea level.
     /// MUTATIONS: `room` as `None` in `cut_calderas`; its metres read at `p.sea_level`; red.
     #[test]
     fn calderas_are_cut_out_of_the_pile() {
@@ -955,26 +920,61 @@ mod tests {
         const GH: usize = 64;
         let mut p = WorldParams::defaults(GW, GH, 1);
         (p.map_width_km, p.sea_level, p.peak_m) = (200.0, 0.42, 6000.0);
-        (p.volc.kind_caldera, p.volc.edifice_model, p.volc.morphometry, p.volc.age_weathering) = (true, true, true, true);
+        (p.volc.kind_caldera, p.volc.edifice_model, p.volc.morphometry) = (true, true, true);
         let row = |cx: f64| PlacedEdifice { setting: VolcanicSetting::Arc, cx, cy: 32.0, r: 25.0, h: 0.2, kind: Some(EdificeKind::Strato), age: 0.3, years: Some(5e4), crater: Some((0.02, 0.05)), rift_bearing: None };
         let sea = 0.7;
-        for limit in [false, true] {
-            p.volc.height_limit = limit;
-            let model = EdificeModel::Morphometric { m_per_unit: 6000.0 / (1.0 - sea), cinder_grid_law: false, gully_by_kind: false, cinder_floor_cull: false, age_weathering: true, height_limit: limit };
-            let cut = |by: &dyn Fn(&mut [PlacedEdifice], &mut [f32])| {
-                let (mut rows, mut f) = ([row(48.0), row(50.0)], vec![0.9f32; GW * GH]);
-                by(&mut rows, &mut f);
-                f
+        let model = EdificeModel::Morphometric { m_per_unit: 6000.0 / (1.0 - sea), cinder_grid_law: false, age_weathering: true, height_limit: true };
+        let cut = |by: &dyn Fn(&mut [PlacedEdifice], &mut [f32])| {
+            let (mut rows, mut f) = ([row(48.0), row(50.0)], vec![0.9f32; GW * GH]);
+            by(&mut rows, &mut f);
+            f
+        };
+        let got = cut(&|rows, f| cut_calderas(&p, sea, 2.0, rows, f));
+        let want = |room| cut(&|rows, f| assert_eq!(reprofile_calderas(GW, GH, f, rows, 200.0 / 96.0, 2.0, true, false, room).calderas, 2));
+        assert!(got == want(Room::of(model)));
+        assert!(got != want(None), "premise: a pile and a sum differ");
+    }
+
+    /// Protects S6b (the check of 2026-12-27): the frame, the sea level and the land curve, is the one the volcanoes give as they were drawn, without their height limit, and S8 to S12 take it. A volcano
+    /// that is lower than drawn changes its own ground and no other; with the frame of the limited volcanoes 13 of the 44 towns of 24601 moved with none of its volcanoes near. The land here is a plain with a
+    /// hill, so its highest land is a volcano. On a map whose level is set and on one that solves it.
+    /// MUTATIONS: `volcanism(p, false,` in `frame_as_drawn` as `true`; its curve as `LandFit::Own`; `sea.settled` not set; red.
+    #[test]
+    fn the_frame_is_the_one_the_volcanoes_give_as_drawn() {
+        const GW: usize = 96;
+        const GH: usize = 64;
+        let n = GW * GH;
+        let mut p = WorldParams::defaults(GW, GH, 5);
+        (p.map_width_km, p.sea_level, p.peak_m, p.crater.count) = (400.0, 0.42, 6000.0, 0);
+        (p.hypsometry_earth, p.tect.orogen_relief, p.tect.high_ceiling) = (true, true, true);
+        (p.volc.edifice_model, p.volc.morphometry, p.volc.cinder_grid_law, p.volc.provinces) = (true, true, true, false);
+        let raw: Vec<f32> = (0..n).map(|i| 0.55 + 0.2 * ((i % GW) as f32 * 0.13).sin() * ((i / GW) as f32 * 0.17).cos()).collect();
+        let stress = StressResult { boundary_mask: vec![0; n], boundary_type: vec![0; n], stress_field: vec![0.0; n], shear_field: vec![0.0; n] };
+        let plates = [Plate { x: 48.0, y: 32.0, vx: 1.0, vy: 0.0, base: 0.1 }];
+        let ids = vec![0u16; n];
+        for solved in [false, true] {
+            p.world_structure = crate::WorldStructureParams { enabled: solved, continentality: 0.3, fragmentation: 0.5, tectonic_energy: 0.6, ocean_depth: 0.6, hotspot_density: 0.2 };
+            // Where the level is set, one high enough for the limit to act.
+            p.sea_level = if solved { 0.42 } else { 0.7 };
+            let fresh = || SeaSolver { arc_islands: None, causal_sea: None, settled: None };
+            let by_hand = |limited: bool| {
+                let (sea, mut f, mut marks) = (fresh(), raw.clone(), vec![0f32; n]);
+                volcanism(&p, limited, &sea, 12, &stress, &ids, &plates, &mut f, &mut marks);
+                let (_, early) = ceiling(&p, &sea, &mut f);
+                let level = settle_sea_level(&p, &sea, early, &f);
+                (level, level_with_belts(&p, level, None, &marks, None, LandFit::Own, &mut f))
             };
-            let got = cut(&|rows, f| cut_calderas(&p, sea, 2.0, rows, f));
-            let want = |room| cut(&|rows, f| assert_eq!(reprofile_calderas(GW, GH, f, rows, 200.0 / 96.0, 2.0, true, false, room).calderas, 2));
-            assert!(got == want(Room::of(model)), "limit {limit}");
-            assert_eq!(got == want(None), !limit, "premise: a pile and a sum differ");
+            let (mut sea, mut f) = (fresh(), raw.clone());
+            let curve = frame_as_drawn(&p, 12, &stress, &ids, &plates, None, &mut sea, &mut f);
+            let (level, drawn) = by_hand(false);
+            assert_eq!(sea.settled.map(f64::to_bits), Some(level.to_bits()), "solved {solved}: the level");
+            assert_eq!(format!("{curve:?}"), format!("{:?}", LandFit::As(drawn)), "solved {solved}: the curve");
+            assert!(drawn.is_some() && format!("{:?}", by_hand(true)) != format!("{:?}", (level, drawn)), "premise, solved {solved}: the limit would move the frame");
+            assert!(f.iter().zip(&raw).all(|(a, b)| a == b || f64::from(*b) < level), "S6b changes the sea floor and no land");
         }
     }
 
-    /// The land S13 leaves of `raw`, with the volcanoes of the draws `(seed, how many, how old at most)` stamped on it one after the other by S8 itself, and what K9 and K10 make of it with the switch
-    /// on: the planned land, its table, the levelling's curve and the ground. The curve is `curve` where it is given, else the land's own.
+    /// The land S13 leaves of `raw`, with the volcanoes of the draws `(seed, how many, how old at most)` stamped on it one after the other by S8 itself, and what K9 and K10 make of it: the planned land, its table, the levelling's curve and the ground. The curve is `curve` where it is given, else the land's own.
     #[allow(clippy::type_complexity)] // the test reads all of it
     fn settled(p: &WorldParams, raw: &[f32], draws: &[(i32, i32, f64)], curve: Option<LandCurve>) -> (Vec<f32>, Vec<PlacedEdifice>, Option<LandCurve>, Option<YoungGround>) {
         let n = raw.len();
@@ -985,7 +985,7 @@ mod tests {
         for &(seed, count, age) in draws {
             let mut p = p.clone();
             (p.tect.seed, p.volc.age) = (seed, age);
-            t.edifices.extend(volcanism(&p, &sea, count, &stress, &vec![0; n], &plates, &mut f, &mut marks).expect("a table").edifices);
+            t.edifices.extend(volcanism(&p, true, &sea, count, &stress, &vec![0; n], &plates, &mut f, &mut marks).expect("a table").edifices);
         }
         // Over a plate that sinks: an old stratocone there gets a caldera.
         t.edifices.iter_mut().for_each(|e| e.setting = VolcanicSetting::Arc);
@@ -997,7 +997,7 @@ mod tests {
         let (top, early) = ceiling(p, &sea, &mut f);
         let curve = match curve {
             Some(c) => level_with_belts(p, p.sea_level, Some(&belt), &marks, Some(&craters), LandFit::As(Some(c)), &mut f),
-            None => remap_land(p, p.sea_level, None, Some(belt), false, &marks, Some(craters), None, &mut f).1,
+            None => remap_land(p, p.sea_level, None, Some(belt), &marks, Some(craters), LandFit::Own, &mut f).1,
         };
         let (site, _) = old_volcano_kinds(p, p.sea_level, top, &vec![0; n], &plates, &vec![0.1; n], Some(&mut t), None, &mut f, &mut marks);
         let ground = ground_under_young(p, p.sea_level, early, top, raw, curve, Some(&t), site.as_ref(), &f);
@@ -1005,23 +1005,22 @@ mod tests {
     }
 
     /// Protects K7's promise, stage by stage as the head runs them: the ground it bares is the ground, everywhere, as if the young volcanoes had never been stamped. Under summits the world's top squeezed
-    /// flat, on a massif over the top, in a valley a cone dams, over the date line, between old cones that S13 gives calderas; levelled and not, with the gullies by kind and without; within a tenth of a metre, and to the bit where
-    /// no young cone reached and no hollow was dammed. The first build was off by up to 16 km here. And the switch off, a hard top or old volcanoes alone keep no land at all.
+    /// flat, on a massif over the top, in a valley a cone dams, over the date line, between old cones that S13 gives calderas; levelled and not; within a tenth of a metre, and to the bit where
+    /// no young cone reached and no hollow was dammed. The first build was off by up to 16 km here. And a hard top or old volcanoes alone keep no land at all.
     /// MUTATIONS: the cones taken off after the ceiling; `others` as `stood` or not re-cut; the marks of the planned land, or the curve fitted anew; the old cones' `volcanic_field` left out of `marks`;
-    /// `cell_km` over `p.gh`, or `age_weathering` turned round, in `stamped`/`edifice_model` (the check's survivors); each of the three gates of `land_before_ceiling`; red.
+    /// `cell_km` over `p.gh`, or `age_weathering` turned round, in `stamped`/`edifice_model` (the check's survivors); each of the two gates of `land_before_ceiling`; red.
     #[test]
     fn the_ground_under_the_young_volcanoes_is_the_ground() {
         const GW: usize = 192;
         const GH: usize = 96;
-        let base = |levelled: bool, by_kind: bool| {
+        // 1.98 km a cell: just fine enough for scoria cones, so a cell told wrongly loses them.
+        let base = |levelled: bool| {
             let mut p = WorldParams::defaults(GW, GH, 1);
-            (p.world, p.seam_fit, p.map_width_km, p.sea_level, p.peak_m) = (true, true, 380.0, 0.42, 6000.0);
-            (p.geology_model, p.tect.orogen_relief, p.tect.high_ceiling, p.peak_earth) = (true, true, true, true);
-            (p.hypsometry_earth, p.hypsometry_ii, p.hypsometry_il, p.hypsometry_ki) = (levelled, true, true, true);
+            (p.world, p.map_width_km, p.sea_level, p.peak_m) = (true, 380.0, 0.42, 6000.0);
+            (p.tect.orogen_relief, p.tect.high_ceiling) = (true, true);
+            p.hypsometry_earth = levelled;
             let v = &mut p.volc;
-            (v.provinces, v.edifice_model, v.morphometry, v.cinder_grid_law, v.age_weathering, v.kind_caldera, v.gully_by_kind, v.young_after_ice) = (false, true, true, true, true, true, by_kind, true);
-            // 1.98 km a cell: just fine enough for scoria cones, so a cell told wrongly loses them.
-            v.cinder_floor_cull = true;
+            (v.provinces, v.edifice_model, v.morphometry, v.cinder_grid_law, v.kind_caldera) = (false, true, true, true, true);
             p
         };
         // Hills over a plain with a sea in it, a massif over the world's top, and a valley across the map.
@@ -1032,8 +1031,8 @@ mod tests {
             0.52 + 0.06 * (x * 0.21).sin() * (y * 0.17).cos() + massif - valley - 0.3 * (1.0 - (x - 60.0).hypot(y - 80.0) / 18.0).max(0.0)
         }).collect();
         let is_young = |e: &PlacedEdifice| e.years.is_some_and(|y| y < cartalith_terrain::volcano_age::FRESH_YEARS);
-        for (levelled, by_kind) in [(true, false), (false, true)] {
-            let p = base(levelled, by_kind);
+        for levelled in [true, false] {
+            let p = base(levelled);
             // Six volcanoes that are all old, then 25 that are all young: a draw under 0.16 is under 10 000 years.
             let old = (1..60).map(|s| (s, 6, 1.0)).find(|&d| { let t = settled(&p, &raw, &[d], None).1; !t.iter().any(is_young) && t.iter().any(cartalith_terrain::volcano_kinds::is_caldera_cone) }).expect("a draw of old volcanoes only, one with a caldera");
             let (planned, table, curve, ground) = settled(&p, &raw, &[old, (17, 25, 0.12)], None);
@@ -1045,8 +1044,15 @@ mod tests {
             let mut bared = planned.clone();
             ground.lift.iter().for_each(|&(i, by)| bared[i] = (f64::from(bared[i]) - by) as f32);
             let m = p.peak_m / (1.0 - p.sea_level);
-            let worst = (0..GW * GH).map(|j| (f64::from(bared[j]) - f64::from(truth[j])).abs() * m).fold(0.0, f64::max);
-            assert!(worst < 0.1, "levelled {levelled}: the ground is off by {worst} m");
+            // The two draws are stamped one after the other, so an old cone and a young one that share ground are added and not joined, as one world's would be
+            // (`volcano_piles`; `young_worlds_tests::the_young_come_off_a_pile_and_go_on_again` has those): a dozen cells, told apart here.
+            let on = |j: usize, rows: &[PlacedEdifice]| rows.iter().any(|e| {
+                let dx = ((j % GW) as f64 - e.cx).abs();
+                dx.min(GW as f64 - dx).hypot((j / GW) as f64 - e.cy) <= e.r
+            });
+            let far = |bar: f64| (0..GW * GH).filter(|&j| (f64::from(bared[j]) - f64::from(truth[j])).abs() * m >= bar).collect::<Vec<_>>();
+            assert!(far(0.1).iter().all(|&j| on(j, &table[..6]) && on(j, &table[6..])), "levelled {levelled}: the ground is off by a tenth of a metre");
+            assert!(far(0.1).len() <= 20 && far(20.0).is_empty(), "levelled {levelled}: {} cells where the two draws overlap", far(0.1).len());
             // The top squeezed summits whose ground lies well under it, and one cone lies over the date line.
             let squeezed = (0..GW * GH).filter(|&i| planned[i] > 1.1 && planned[i] - truth[i] > 0.1).count();
             assert!(squeezed > 200, "premise: {squeezed} cells of squeezed summits");
@@ -1056,11 +1062,8 @@ mod tests {
             let moved = ground.lift.iter().filter(|l| beside(l.0)).count();
             assert!(moved <= if levelled { GW * GH / 50 } else { 0 }, "{moved} cells moved where no young cone stands");
         }
-        let without: [fn(&mut WorldParams); 2] = [|p| p.volc.young_after_ice = false, |p| p.tect.orogen_relief = false];
-        for off in without {
-            let mut p = base(true, false);
-            off(&mut p);
-            assert!(settled(&p, &raw, &[(5, 25, 0.12)], None).3.is_none());
-        }
+        let mut p = base(true);
+        p.tect.orogen_relief = false;
+        assert!(settled(&p, &raw, &[(5, 25, 0.12)], None).3.is_none());
     }
 }

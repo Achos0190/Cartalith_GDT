@@ -305,13 +305,14 @@ fn a_save_without_its_hydrology_keeps_its_data() {
 /// data comes across unchanged, and what cannot is reported, nothing else: the strokes nobody recorded, and each place of
 /// it that finds no room.
 ///
-/// Two legs. `plain`: the R1.5 fixes switched off, so the ground is the one it was saved on; every place fits and the report
-/// is exactly the three rows. `old`: as a user gets it. The fixes are on in saved worlds too (owner, Ruling LC item 1), so
-/// the ground moves, the settlements are placed elsewhere on it, and [`WAITING_IN_THE_OLD_SAVE`] wait, no other.
+/// The ground moves under it, because a saved world generated again takes today's rules (owner, Rulings LC item 1 and LE), so the
+/// settlements are placed elsewhere on it, and [`WAITING_IN_THE_OLD_SAVE`] wait, no other. (Until RR-5 a second leg switched the fixes off, on the
+/// ground it was saved on, where every place fits; no build can make that ground any more.)
 #[test]
 #[ignore = "needs _regenkeep_probe.gd's archives in REGEN_KEEP_OUT"]
 fn a_save_from_before_the_record_keeps_its_data() {
-    for leg in ["plain", "old"] {
+    {
+        let leg = "old";
         let (before, after) = (read(&format!("{leg}_before")), read(&format!("{leg}_again")));
         for n in ["annotations/labels.json", "annotations/icons.json", "annotations/pois.json", "entities/town_layouts.json", "appearance_paint.json", "rasters/forced_lakes.u8", "vault.json", "entities/factions.json"] {
             assert!(before.contains_key(n), "{leg}: {n} is in the fixture");
@@ -322,7 +323,7 @@ fn a_save_from_before_the_record_keeps_its_data() {
 
         // Every place is on the map or waits (`every_named_place_is_somewhere`, by id and name); which ones wait is pinned;
         // and the report is one row for each of them and the three others, in this order, nothing else.
-        let want: &[(u64, &str)] = if leg == "old" { &WAITING_IN_THE_OLD_SAVE } else { &[] };
+        let want: &[(u64, &str)] = &WAITING_IN_THE_OLD_SAVE;
         let settlements = json(&after, "entities/settlements.json");
         let parked: Vec<&Value> = settlements["parked"].as_array().into_iter().flatten().collect();
         assert_eq!(parked.iter().map(|p| (p["id"].as_u64().unwrap(), p["place"]["name"].as_str().unwrap())).collect::<Vec<_>>(), want, "{leg}: the places that wait");

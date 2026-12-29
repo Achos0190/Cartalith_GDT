@@ -13,7 +13,7 @@
 //! 1. the save carries no key for it (the save is older than the rule), or
 //! 2. no screen has a control for it, so nobody can have chosen it (all rules but [`WITNESSES`]), or
 //! 3. it has a control, but the save also holds the old value of its *witness*: a rule without a control that the app
-//!    turned on no later. The project is then older than both.
+//!    turned on no later. The project is then older than both. One witness is a setting no more ([`ROCK_WITNESS`]).
 //!
 //! Any other old value with a control is **in doubt**. Doubt never ticks a box: a box with nothing but doubt is shown
 //! unticked, and in a box with aged rules a doubted one is left alone. Once the question is answered a doubted rule
@@ -29,7 +29,7 @@ use cartalith_engine::WorldParams;
 
 /// The boxes of the question, in the order shown: an id (the shell has the words, `regenerate_cards.gd`'s `RULES`) and
 /// the rules it stands for. Rules tuned together stay in one box: the whole ground (belts, heights, rock, volcanoes,
-/// ice) is one, [`params::BELT_PIPELINE`] in it. Every rule the app turns on today is in exactly one box
+/// ice) is one. Every rule the app turns on today is in exactly one box
 /// (`every_rule_of_today_is_in_one_box`), so a new rule cannot be left out of the question by accident.
 pub const BOXES: &[(&str, &[&str])] = &[
     ("borders", &["civ.border_friction"]),
@@ -46,18 +46,20 @@ pub const BOXES: &[(&str, &[&str])] = &[
     ("states", &["civ.city_states", "civ.junction_settlements", "civ.loose_garrisons", "improved_agrarian_levy", "civ.founding_year"]),
     ("rivers", &["integrate_drainage", "rough_routing", "basin_routing", "lake_balance", "lake_inflow_fill", "climate.rain_bspline"]),
     ("land", &[
-        "geology_model", "geology_karst", "geology_carve", "tect.narrow_plate_base_blur", "ws_tect_editable",
-        "tect.orogen_relief", "tect.high_ceiling", "tect.orogen_gully_irregular", "tect.boundary_crossing_number",
-        "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets",
-        "tect.belt_rock", "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il",
-        "hypsometry_ki", "hypsometry_kq", "passes.glacial", "passes.glacial_ela", "glacier_ela_draw",
-        "volc.fill_edifice_pits", "volc.morphometry", "volc.cinder_grid_law", "volc.cinder_floor_cull",
+        "geology_karst", "tect.narrow_plate_base_blur", "ws_tect_editable",
+        "tect.orogen_relief", "tect.high_ceiling",
+        "peak_auto", "hypsometry_earth", "passes.glacial", "passes.glacial_ela", "glacier_ela_draw",
+        "volc.fill_edifice_pits", "volc.morphometry", "volc.cinder_grid_law",
         "volc.dry_active_craters", "volc.lava_bench", "volc.kind_dome", "volc.kind_maar", "volc.kind_caldera",
-        "volc.kind_supervolcano", "volc.kind_flood_basalt", "volc.super_scalloped_rim", "volc.maar_water_sites",
+        "volc.kind_supervolcano", "volc.kind_flood_basalt",
     ]),
     ("journeys", &["civ.planner_dominant_biome", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki"]),
     ("names", &["name_unnamed_kinds", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief"]),
 ];
+
+/// The witness of most rules with a control: the rock column's switch, which RR-5 took away (every world has the column now). An older save still says
+/// `false`, and [`RulesAge::write`] keeps saying it for a project whose rules are that old, or its next save would leave them in doubt.
+pub const ROCK_WITNESS: &str = "geology_model";
 
 /// The rules that have a control in the WORLD dock (`world_workspace.gd`'s `STAGES`), each with its witness: a rule
 /// without a control that `params::defaults` turned on on the same day or before (dates read from git, 2026-12-24, in
@@ -67,19 +69,19 @@ pub const WITNESSES: &[(&str, Option<&str>)] = &[
     ("integrate_drainage", None),
     ("tect.narrow_plate_base_blur", None),
     ("passes.glacial", None),
-    ("volc.fill_edifice_pits", Some("geology_model")),
-    ("climate.rain_bspline", Some("geology_model")),
-    ("tect.orogen_relief", Some("geology_model")),
-    ("volc.morphometry", Some("geology_model")),
-    ("volc.kind_maar", Some("geology_model")),
-    ("volc.kind_caldera", Some("geology_model")),
-    ("volc.kind_supervolcano", Some("geology_model")),
-    ("volc.kind_flood_basalt", Some("geology_model")),
-    ("volc.kind_dome", Some("geology_model")),
-    ("volc.lava_bench", Some("geology_model")),
-    ("tect.high_ceiling", Some("geology_model")),
-    ("volc.dry_active_craters", Some("geology_model")),
-    ("volc.cinder_grid_law", Some("geology_model")),
+    ("volc.fill_edifice_pits", Some(ROCK_WITNESS)),
+    ("climate.rain_bspline", Some(ROCK_WITNESS)),
+    ("tect.orogen_relief", Some(ROCK_WITNESS)),
+    ("volc.morphometry", Some(ROCK_WITNESS)),
+    ("volc.kind_maar", Some(ROCK_WITNESS)),
+    ("volc.kind_caldera", Some(ROCK_WITNESS)),
+    ("volc.kind_supervolcano", Some(ROCK_WITNESS)),
+    ("volc.kind_flood_basalt", Some(ROCK_WITNESS)),
+    ("volc.kind_dome", Some(ROCK_WITNESS)),
+    ("volc.lava_bench", Some(ROCK_WITNESS)),
+    ("tect.high_ceiling", Some(ROCK_WITNESS)),
+    ("volc.dry_active_craters", Some(ROCK_WITNESS)),
+    ("volc.cinder_grid_law", Some(ROCK_WITNESS)),
     ("lake_balance", Some("rough_routing")),
     ("peak_auto", Some("basin_routing")),
 ];
@@ -101,6 +103,8 @@ pub struct RulesAge {
     kept: Vec<&'static str>,
     /// Rules the user gave their value by hand: never asked. Holds any value; only an old one is saved.
     by_hand: Vec<&'static str>,
+    /// Whether the project is older than [`ROCK_WITNESS`]: its save says `false`, or lacks it and a rule that came after it too.
+    before_rock: bool,
 }
 
 /// Whether `key` stands at its old value in `p`: a rule the app has on today that is off, or the border strength at
@@ -145,11 +149,15 @@ impl RulesAge {
             BOXES.iter().flat_map(|&(_, keys)| keys).copied().filter(|k| has(k)).collect()
         };
         let old = old_rules(p);
+        let before_rock = match state.get(params::NATIVE_PARAMS_KEY).and_then(|b| b.get(ROCK_WITNESS)) {
+            Some(v) => v.as_bool() == Some(false),
+            None => WITNESSES.iter().any(|&(k, w)| w == Some(ROCK_WITNESS) && params::saved_without(state, k)),
+        };
         let aged = |k: &&'static str| {
             params::saved_without(state, k)
                 || match WITNESSES.iter().find(|&&(c, _)| c == *k) {
                     None => true,
-                    Some(&(_, witness)) => witness.is_some_and(|w| old.contains(&w)),
+                    Some(&(_, witness)) => witness.is_some_and(|w| if w == ROCK_WITNESS { before_rock } else { old.contains(&w) }),
                 }
         };
         Self {
@@ -157,6 +165,7 @@ impl RulesAge {
             aged: old.iter().copied().filter(aged).collect(),
             kept: list(KEPT_KEY),
             by_hand: list(BY_HAND_KEY),
+            before_rock,
         }
     }
 
@@ -201,7 +210,7 @@ impl RulesAge {
     }
 
     /// Adds the record to a save's `cartalith` block: the two lists, each only when it holds a rule still at its old
-    /// value, so a project with nothing old is written exactly as before.
+    /// value, and [`ROCK_WITNESS`] while a rule it vouches for is, so a project with nothing old is written exactly as before.
     pub fn write(&self, p: &WorldParams, block: &mut serde_json::Value) {
         let old = old_rules(p);
         let Some(block) = block.as_object_mut() else { return };
@@ -211,6 +220,10 @@ impl RulesAge {
             if !keys.is_empty() {
                 block.insert(name.to_string(), keys.into());
             }
+        }
+        let vouched = |k: &&str| self.aged.contains(k) && WITNESSES.contains(&(*k, Some(ROCK_WITNESS)));
+        if self.before_rock && old.iter().any(vouched) {
+            block.insert(ROCK_WITNESS.to_string(), false.into());
         }
     }
 
@@ -291,7 +304,7 @@ mod tests {
     }
 
     /// Protects: no rule is forgotten. Every rule row that is on in the app today is in exactly one box, no box holds
-    /// anything else, there are eight at most, and the belt pipeline is one box.
+    /// anything else, and there are eight at most.
     #[test]
     fn every_rule_of_today_is_in_one_box() {
         let app = params::defaults();
@@ -311,11 +324,9 @@ mod tests {
         rules.sort_unstable();
         assert_eq!(boxed, rules, "the boxes hold today's rules, all of them and nothing else");
         assert!(BOXES.len() <= 8);
-        let land = BOXES.iter().find(|&&(id, _)| id == "land").unwrap().1;
-        assert!(params::BELT_PIPELINE.iter().all(|k| land.contains(k)));
         for &(k, w) in WITNESSES {
             assert!(!params::NOT_OFFERED.contains(&k), "{k} has a control");
-            assert!(w.is_none_or(|w| boxed.contains(&w) && !WITNESSES.iter().any(|&(c, _)| c == w)), "{k}: a witness is a rule without a control");
+            assert!(w.is_none_or(|w| w == ROCK_WITNESS || boxed.contains(&w) && !WITNESSES.iter().any(|&(c, _)| c == w)), "{k}: a witness is a rule without a control");
         }
     }
 
@@ -347,12 +358,38 @@ mod tests {
         assert_eq!(age.boxes(&p), [RuleBox { id: "rivers", keys: vec!["lake_balance"], ticked: false, unsure: vec!["lake_balance"] }]);
         let (p, age) = opened(|m| { off(m, "lake_balance"); off(m, "rough_routing"); });
         assert_eq!(age.boxes(&p), [RuleBox { id: "rivers", keys: vec!["rough_routing", "lake_balance"], ticked: true, unsure: vec![] }]);
-        let (p, mut age) = opened(|m| { off(m, "passes.glacial"); off(m, "tect.belt_folds"); });
-        assert_eq!(age.boxes(&p), [RuleBox { id: "land", keys: vec!["tect.belt_folds"], ticked: true, unsure: vec!["passes.glacial"] }], "the glaciers are left alone");
+        let (p, mut age) = opened(|m| { off(m, "passes.glacial"); off(m, "geology_karst"); });
+        assert_eq!(age.boxes(&p), [RuleBox { id: "land", keys: vec!["geology_karst"], ticked: true, unsure: vec!["passes.glacial"] }], "the glaciers are left alone");
         age.answer(&p, &["land".into()]);
         assert_eq!(shown(&p, &age), [("land", false)]);
         let (p, age) = opened(|m| drop(m.remove("lake_balance")));
         assert_eq!(shown(&p, &age), [("rivers", true)], "an absent key is never in doubt");
+    }
+
+    /// Protects the witness that is a setting no more: a rule written off beside a `geology_model` of `false` is the project's age, also after this build has saved it
+    /// twice, and when a project from before both is saved. Without it the rule is in doubt, as it is in a project of today. MUTATIONS: `write` without the witness;
+    /// `before_rock` as `false`, or as `true` where the save has neither; red.
+    #[test]
+    fn a_project_from_before_the_rock_column_stays_that_old() {
+        type Block = serde_json::Map<String, serde_json::Value>;
+        let written = |m: &mut Block| { m.insert("geology_model".into(), false.into()); m.insert("volc.lava_bench".into(), false.into()); };
+        let before = |m: &mut Block| { m.remove("volc.lava_bench"); m.remove("volc.morphometry"); };
+        for (edit, keys) in [(written as fn(&mut Block), vec!["volc.lava_bench"]), (before, vec!["volc.morphometry", "volc.lava_bench"])] {
+            let (mut p, mut age) = opened(edit);
+            for saves in 0..3 {
+                assert_eq!(age.boxes(&p), [RuleBox { id: "land", keys: keys.clone(), ticked: true, unsure: vec![] }], "after {saves} saves");
+                (p, age) = again(&p, &age);
+            }
+            for k in keys {
+                params::set(&mut p, k, Value::Bool(true));
+            }
+            let mut state = params::save_state(&p);
+            age.write(&p, &mut state["cartalith"]);
+            assert!(state["cartalith"].get("geology_model").is_none(), "nothing old: nothing said");
+        }
+        let (p, age) = opened(|m| drop(m.insert("volc.lava_bench".into(), false.into())));
+        assert_eq!(shown(&p, &age), [("land", false)]);
+        assert!(age.for_new_world() == RulesAge::default());
     }
 
     /// Protects the memory: a box left unticked comes back unticked after a save, a ticked one is gone, an undo brings it

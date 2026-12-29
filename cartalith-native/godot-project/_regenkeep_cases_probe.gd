@@ -435,7 +435,7 @@ func turndrawn() -> void:
 ## Checker's fault F5: a landmass that changes by one cell, or a province with another seat, gets a new number, so what is
 ## filed under the old one opens nothing. The report must not say that the thing is not in this world. It stays in the list,
 ## also when the dial goes back (`refactor-r1.5-fx08b-2026-12-22/README.md`, "What a full fix of F5 needs"). With the
-## refactor's fixes to the ground (`params::R15_FIXES`) a lower peak no longer changes the region's landmass; a higher sea does, and
+## refactor's fixes to the ground a lower peak no longer changes the region's landmass; a higher sea does, and
 ## moves towns as well.
 func movednote() -> void:
 	for whole in [false, true]:
@@ -865,7 +865,7 @@ func provinces() -> void:
 			g.civ_territory_commit()
 		else:
 			_again(g)
-		## Another town of the nation may take the seat (it does here with the refactor's fixes to the ground, `params::R15_FIXES`;
+		## Another town of the nation may take the seat (it does here with the refactor's fixes to the ground;
 		## without them the province was gone). That is a new province: it gets a number that no note names.
 		var now := _seats(g)
 		var gone: int = was.keys()[0]

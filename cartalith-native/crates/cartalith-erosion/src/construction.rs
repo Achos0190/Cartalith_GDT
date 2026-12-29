@@ -24,10 +24,8 @@
 //! sub-cell edge since Ruling CG item 2: `Breach::StepSubCell`) and
 //! `flood4` (`cartalith-godot/tests/params_it/gf0_geology_harness.rs`), in the same
 //! order, in the same types, so the built stage reproduces the prototype the
-//! bars judged bit for bit. `gf0_geology_harness.rs`'s
-//! `gf11_built_stage_reproduces_the_measured_arm` asserts that on whole
-//! worlds. The harness keeps its own copy on purpose: it is the independent
-//! implementation the built stage is checked against.
+//! bars judged bit for bit (asserted on whole worlds until 2026-12-29, when the
+//! order of the surface processes the arms ran on went, RR-5a).
 //!
 //! **What it must never do.** Write `contact` (construction is erosion in the
 //! past, and erosion does not move a contact, §4.14); touch a cell that was
@@ -421,8 +419,8 @@ pub fn construction_budget_m(field: &[f32], shape: &[f64], d1_m: f64, inp: &Cons
 /// rock changes (`build_geology`'s belts are chamfer-distance thresholds) and
 /// where a cap is breached. Taken at cell centres, each jump runs along the
 /// grid's own staircase, and a magnified render draws that staircase
-/// (GF-13's deep-zoom crops; `gf0_geology_harness.rs`'s
-/// `gf11_staircase_diag` measured the crops' top-rock pairs stepping a
+/// (GF-13's deep-zoom crops; a diagnostic
+/// of GF-11's harness measured the crops' top-rock pairs stepping a
 /// median 167 m (314159, τ 1) and 954 m (483920, τ 4) where arm A steps 12
 /// and 1.5 m). The scarp is intended; its staircase is aliasing.
 ///

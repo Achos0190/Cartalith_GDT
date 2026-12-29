@@ -2,9 +2,8 @@
 //! construction behind `WorldParams::relief_model`, on whole generated worlds.
 //!
 //! **What these tests protect.**
-//! - The gate: the switch acts only with `geology_model` and
-//!   `geology_processes` on; otherwise the world is bit-identical to the one
-//!   without it (identity by control flow, §6.3).
+//! - The gate: the switch acts only with `geology_processes` on; otherwise the
+//!   world is bit-identical to the one without it (identity by control flow, §6.3).
 //! - The stage is alive and in §4.16's place: on, the world moves, the column
 //!   records the structural surface (the pre-erosion world's own field), the
 //!   contact is the one the geology stage derived, and the light pass's
@@ -13,10 +12,9 @@
 //! - A skip (world-structure on) is recorded with its reason and leaves the
 //!   processes-on world, bit for bit.
 //!
-//! That the built stage is the arm GF-11's bars measured, bit for bit, is
-//! `cartalith-godot`'s `gf0_geology_harness.rs`
-//! (`gf11_built_stage_reproduces_the_measured_arm`), which holds the
-//! measured prototype.
+//! That the built stage was the arm GF-11's bars measured, bit for bit, was
+//! asserted on whole worlds until the HTML's order of the surface processes,
+//! which the arm ran on, went (RR-5a, 2026-12-29).
 
 use cartalith_engine::{generate_terrain, ErosionPassParams, WorldParams, WorldState};
 use cartalith_terrain::geology::{Construction, ConstructionSkip};
@@ -29,7 +27,7 @@ const GH: usize = 164;
 
 /// An app-like world (the app's `params::defaults` divergences,
 /// which this crate cannot import -- the list `geology_gf7.rs` keeps) with the
-/// model on and the two switches as given.
+/// two switches as given.
 fn app_params(seed: i32, processes: bool, relief: bool, age: f64) -> WorldParams {
     let mut p = WorldParams::defaults(GW, GH, seed);
     p.crater.physical_model = true;
@@ -38,7 +36,6 @@ fn app_params(seed: i32, processes: bool, relief: bool, age: f64) -> WorldParams
     p.integrate_drainage = true;
     p.tect.narrow_plate_base_blur = true;
     p.passes.glacial = true;
-    p.geology_model = true;
     p.geology_processes = processes;
     p.relief_model = relief;
     p.geo_age = age;
@@ -78,10 +75,7 @@ fn structural(seed: i32) -> WorldState {
 }
 
 /// Protects: §6.3's switch-off identity -- with `geology_processes` off (the
-/// app today) or the model off (the parity baseline), turning `relief_model`
-/// on changes nothing, bit for bit; and with the processes on, the switch
-/// off is the processes-on world exactly (the construction block is skipped
-/// by control flow).
+/// app today), turning `relief_model` on changes nothing, bit for bit.
 #[test]
 fn the_switch_is_inert_without_the_rock_gate() {
     for seed in [12345, 483920] {
@@ -90,9 +84,6 @@ fn the_switch_is_inert_without_the_rock_gate() {
         let col = app.geology.column().expect("the model is on");
         assert_eq!(col.construction, Construction::Off, "no construction was requested");
     }
-    let parity = WorldParams::defaults(GW, GH, 7);
-    let on = generate_terrain(&WorldParams { relief_model: true, geology_processes: true, ..parity.clone() });
-    assert_eq!(bits(&on.field), bits(&crate::shared_world(&parity).field), "parity baseline: no column, so no construction");
 }
 
 /// Protects: the stage runs, in §4.16's place, and records what it should.

@@ -1,9 +1,9 @@
-GATE_CHECK gate=trace commit=74e6ea24db64b8e6c63112d2e60c0d6c9fd5bf0b dirty=2
+GATE_CHECK gate=trace commit=f95045f71324610401884688b94515e42f8feb76 dirty=2
 GATE_CHECK run  cargo test -p cartalith-engine --features stage-trace --test stage_graph
-    Finished `test` profile [optimized + debuginfo] target(s) in 35.06s
+    Finished `test` profile [optimized + debuginfo] target(s) in 9.05s
      Running tests\stage_graph.rs (stage_graph-c6cc3be6a2eb7185.exe)
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
 GATE_CHECK run  cargo test --release -p cartalith-engine --features stage-trace --test stage_reference -- --ignored
-    Finished `release` profile [optimized] target(s) in 0.16s
+    Finished `release` profile [optimized] target(s) in 1m 21s
      Running tests\stage_reference.rs (stage_reference-2a0a880f6ac46d22.exe)
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 56.47s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 21.40s

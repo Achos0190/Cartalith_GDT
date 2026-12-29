@@ -366,7 +366,7 @@ Opened in the worktree at `origin/main` `0ccfd3a7`, 2026-11-23. Paths are relati
   `phone_menu.gd` header (MENU repeats the desktop menus row for row). `dcc_shell.gd` `DOMAINS`, `RAIL_NODES`,
   `PHONE_TABS`. `command_index.gd` `EXTRAS`.
 - **Switch defaults.** `crates/cartalith-engine/src/params.rs` `defaults()` (every `p.* = true` line, plus
-  `geology_processes`, `relief_model`, `geology_karst` and `geology_carve` false); `params.rs` `LOADS_WHEN_ABSENT`
+  `geology_processes`, `relief_model`, `hypsometry_climate` false); `params.rs` `LOADS_WHEN_ABSENT`
   (`urban_parallel_streets` false). `crates/cartalith-engine/src/lib.rs` `WorldParams::defaults` (pass booleans false,
   `urban_parallel_streets: false`). `godot-project/shell/engine_bridge.gd` `default_gpu_on()` (returns false).
   `crates/cartalith-llm/src/settings.rs` (`enabled: false`, `defaults_are_off_and_empty`).

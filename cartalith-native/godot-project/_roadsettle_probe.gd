@@ -24,7 +24,7 @@ extends Node
 ## could not run (2).
 ## Result: a measurement, not a pass/fail gate; windowed only. Command per the header: `--path . _roadsettle_probe.tscn
 ## -- --out DIR` (`--out` required; `--seed N` default 483920, `--grid WxH` default 512x384; the code also reads
-## `--metropolis`, `--river-density` and `--geology-model` and `--focus`, which the header does not list). Prints
+## `--metropolis`, `--river-density` and `--focus`, which the header does not list). Prints
 ## `ROADSETTLE  <text>` lines and ends `ROADSETTLE  ---- done ----`; it writes PNG crops into `--out`. Each
 ## edge group end more than 2 cells from its own settlement is also judged against the other groups' drawn lines
 ## (a junction on a merged network, Ruling EU item 1) and listed `HANGING` when it lies on none. Exit 0 when the
@@ -48,11 +48,10 @@ var _vh: Control
 var _br: Node
 ## Owner-repro extras: when set, these override the plain 512x384 defaults
 ## so the probe reproduces the exact world the screenshot was taken on
-## (2048x1311, seed 246371, metropolis on, geology_model on, river_density
+## (2048x1311, seed 246371, metropolis on, river_density
 ## 1.55) instead of the smaller world the original pass used.
 var _metropolis := false
 var _river_density := 1.0
-var _geology_model := false
 ## When set (grid-space), `_measure` also reports the nearest settlement to
 ## this point and its own nearest-endpoint distance, regardless of the
 ## 10-settlement/3-cell-skip limits below -- added to find "Thalefabough"
@@ -84,8 +83,6 @@ func _parse_args() -> bool:
 				_metropolis = true
 			"--river-density":
 				_river_density = float(args[i + 1]); i += 1
-			"--geology-model":
-				_geology_model = true
 			"--focus":
 				var f := args[i + 1].split(","); _focus = Vector2(float(f[0]), float(f[1])); i += 1
 			_:
@@ -317,8 +314,6 @@ func _ready() -> void:
 		_app.open_project_dialog.hide()
 	if _river_density != 1.0:
 		_br.param_set("river_density", _river_density)
-	if _geology_model:
-		_br.param_set("geology_model", true)
 	_br.generate({"seed": _seed, "width_km": 40075.0 * GRID.x / 2048.0, "grid_w": GRID.x, "grid_h": GRID.y,
 		"archetype": "", "villages": true, "metropolis": _metropolis, "sea_level": 0.42})
 	var spins := 0

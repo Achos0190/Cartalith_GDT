@@ -2541,7 +2541,7 @@ pub const CARVE_KEEP_LAKE_DEPTH: f64 = 0.004;
 /// receiver grid the runs were traced along (`-1` for none). `lake_surface` is
 /// the routing surface the runs were routed over, or `None` when routing used
 /// the raw field (there are then no filled depressions to keep). `world` wraps
-/// the x axis for the diagonal-step test. `disc_wraps` (LC-32, `WorldParams::seam_fit`; a
+/// the x axis for the diagonal-step test. `disc_wraps` (LC-32; a
 /// planet only) lets the valley's disc go on across the date line; `false` clamps it at the
 /// edge, as [`enforce_channel_descent`]'s does, which leaves a valley beside the line with a
 /// cliff for its far side where a cell is smaller than about 2 km. Returns every lowered cell
@@ -2633,7 +2633,7 @@ fn power(x: f64, e: f64) -> f64 {
     js_exp(e * js_log(x))
 }
 
-/// **The causal order's river carve** (Ruling LC items 31 and 38): [`carve_channel_network`] with every rule of its doc but four.
+/// **The generator's river carve** (Ruling LC items 31 and 38): [`carve_channel_network`] with every rule of its doc but four.
 ///
 /// 1. **A bed falls by the river's discharge and the distance** ([`RiverGrade`]), not by a share of the height scale at every
 ///    cell. That share was 3 to 34 m a cell on the maps it was measured on, whatever the ground, so a river over level land sank

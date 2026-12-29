@@ -2,15 +2,14 @@
 //! asked once a world (`cartalith_engine`'s `late::open_sea`) and read by the belt breach, which fills hollows and must never fill a
 //! sea, and by the drying of craters, which must know where water ends up.
 
-/// The cells of `field` under `sea` that are open sea, by whole seas (cells joined along an edge). A sea is open when it reaches the edge of the map.
+/// The cells of `field` under `sea` that are open sea, by whole seas (cells joined along an edge). A sea is open when it reaches the edge of the map, and
+/// the largest is open wherever it lies, the first of two as large: it is the water map's ocean on a planet (`cartalith_civ::build_water_bodies`,
+/// Ruling T). The edge rule stands beside it, so that a second sea at a pole is never taken for a hollow and filled.
 ///
-/// - `wrap`: a whole planet. The first and the last column are neighbours, so only the two pole rows are edges. `false`: all four sides are.
-/// - `largest`: the largest sea is open too, wherever it lies, the first of two as large. It is the water map's ocean on a planet
-///   (`cartalith_civ::build_water_bodies`, Ruling T). The edge rule is kept beside it, so that a second sea at a pole is never
-///   taken for a hollow and filled.
+/// `wrap`: a whole planet. The first and the last column are neighbours, so only the two pole rows are edges. `false`: all four sides are.
 ///
 /// Must never answer true for a cell at or above `sea`. A cell that is not a number is not under it.
-pub fn open_sea(field: &[f32], sea: f64, gw: usize, gh: usize, wrap: bool, largest: bool) -> Vec<bool> {
+pub fn open_sea(field: &[f32], sea: f64, gw: usize, gh: usize, wrap: bool) -> Vec<bool> {
     let n = gw * gh;
     assert!(field.len() >= n, "open_sea: short field");
     let under = |i: usize| f64::from(field[i]) < sea;
@@ -47,7 +46,7 @@ pub fn open_sea(field: &[f32], sea: f64, gw: usize, gh: usize, wrap: bool, large
             cells.iter().for_each(|&i| open[i] = true);
         }
     }
-    if largest && !most.2 {
+    if !most.2 {
         let mut stack = vec![most.1];
         open[most.1] = true;
         while let Some(i) = stack.pop() {
@@ -68,31 +67,27 @@ mod tests {
     use super::*;
 
     /// The map `rows`, and what [`open_sea`] makes of it, drawn the same way: `~` open sea, `o` a hollow under the sea, `#` land.
-    fn drawn(rows: &[&str], wrap: bool, largest: bool) -> Vec<String> {
+    fn drawn(rows: &[&str], wrap: bool) -> Vec<String> {
         let (gw, gh) = (rows[0].len(), rows.len());
         let f: Vec<f32> = rows.concat().bytes().map(|b| if b == b'~' { 0.3 } else { 0.6 }).collect();
-        let open = open_sea(&f, 0.42, gw, gh, wrap, largest);
+        let open = open_sea(&f, 0.42, gw, gh, wrap);
         (0..gh).map(|y| (0..gw).map(|x| match (f[y * gw + x] < 0.42, open[y * gw + x]) { (true, true) => '~', (true, false) => 'o', (false, false) => '#', (false, true) => '!' }).collect()).collect()
     }
 
     /// Protects the rule on a planet: the date line is no edge and joins the two halves of one sea; a sea at a pole is open however small;
-    /// the largest is open though it touches neither pole; the rest are hollows. And on a region: all four sides are edges, and the
-    /// largest sea counts only when it is asked for. MUTATIONS: `wrap` as `false` in either `beside4`; `!most.2` as `false`; `edge = true` left out;
+    /// the largest is open though it touches neither pole; the rest are hollows. And on a region: all four sides are edges. MUTATIONS: `wrap` as `false` in either `beside4`; `!most.2` as `false`; `edge = true` left out;
     /// `cells.len() > most.0` as `<`; a sea judged by its first cell alone (red only on the seas that reach the edge later than they begin).
     #[test]
     fn the_open_sea_is_the_polar_ones_and_the_largest() {
         let map = ["##~#######", "##########", "~~##~#####", "~~######~~", "##########"];
-        assert_eq!(drawn(&map, true, true), ["##~#######", "##########", "~~##o#####", "~~######~~", "##########"], "a planet");
-        assert_eq!(drawn(&map, true, false), ["##~#######", "##########", "oo##o#####", "oo######oo", "##########"], "a planet, by its poles alone");
-        let map = ["##~#######", "##########", "~###~~~~##", "####~~~~##", "##########"];
-        assert_eq!(drawn(&map, false, false), ["##~#######", "##########", "~###oooo##", "####oooo##", "##########"], "a region, today's rule");
-        assert_eq!(drawn(&map, false, true), map, "a region with its largest sea");
-        let south = ["##########", "~~~~######", "######~###", "######~###"];
-        assert_eq!(drawn(&south, true, false), ["##########", "oooo######", "######~###", "######~###"], "a planet's sea at the south pole alone");
-        let right = ["##########", "#~~~~##~~~", "##########"];
-        assert_eq!(drawn(&right, false, false), ["##########", "#oooo##~~~", "##########"], "a region's sea at the right side alone");
+        assert_eq!(drawn(&map, true), ["##~#######", "##########", "~~##o#####", "~~######~~", "##########"], "a planet");
+        let map = ["##~#######", "##########", "~###~~~~##", "####~~~~##", "#~########", "##########"];
+        assert_eq!(drawn(&map, false), ["##~#######", "##########", "~###~~~~##", "####~~~~##", "#o########", "##########"], "a region: its sides and its largest sea");
+        let south = ["###~~~~###", "##########", "~~~~~#####", "##########", "######~###", "######~###"];
+        assert_eq!(drawn(&south[1..], true), ["##########", "~~~~~#####", "##########", "######~###", "######~###"], "a planet's sea at the south pole and its largest");
+        assert_eq!(drawn(&["##########", "~~~~######", "~#########", "~#########", "##########", "#~~~######", "######~~~~", "##########"], false)[5..7], ["#ooo######", "######~~~~"], "a region's sea at the right side alone");
         let twins = ["########", "#~~##~~#", "########"];
-        assert_eq!(drawn(&twins, true, true), ["########", "#~~##oo#", "########"], "of two as large the first");
-        assert_eq!(drawn(&["####", "####"], true, true), ["####", "####"], "no sea at all");
+        assert_eq!(drawn(&twins, true), ["########", "#~~##oo#", "########"], "of two as large the first");
+        assert_eq!(drawn(&["####", "####"], true), ["####", "####"], "no sea at all");
     }
 }

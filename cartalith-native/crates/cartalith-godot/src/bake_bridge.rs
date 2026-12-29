@@ -709,13 +709,13 @@ mod tests {
         assert!(s.check(Mutation::Presentation).is_ok());
     }
 
-    /// A small world's heights from the engine under the app's parameters, in the old order of the tail or the new one
-    /// (`gen.causal_tail`, C-2): **the same parameters, other land**, which is what a fixed engine does to an old save.
+    /// A small world's heights from the engine under the app's parameters, or, for `today` false, of the next seed:
+    /// **other land under the same key signature** ([`key_of`]), which is what a fixed engine does to an old save.
     /// Returns the heights and the sea level.
-    fn engine_world(causal_tail: bool) -> cartalith_engine::WorldState {
+    fn engine_world(today: bool) -> cartalith_engine::WorldState {
         let mut p = crate::with_call_args(crate::params::defaults(), 12345, 800.0, 128, 80);
         p.use_gpu = false;
-        p.causal_tail = causal_tail;
+        p.tect.seed += i32::from(!today);
         cartalith_engine::generate_terrain(&p)
     }
 
@@ -750,8 +750,7 @@ mod tests {
 
     /// Protects: **AK-1**, the row's own case. An old world (its saved heights) and the world a fixed engine regenerates
     /// from the same parameters get **different** keys, so the regenerated world bakes every tile of its own land and
-    /// keeps none of the old land's. The two lands are the engine's own: the same parameters generated in the old order
-    /// of the tail and in the new one.
+    /// keeps none of the old land's. The two lands are the engine's own ([`engine_world`]).
     ///
     /// The control is the defect itself: under the old key (the parameters only, here simply the old world's key used for
     /// both) the second bake skips every tile and serves the first land's. A test that cannot show that proves nothing
@@ -762,7 +761,7 @@ mod tests {
     #[test]
     fn a_regenerated_old_world_keeps_none_of_its_old_tiles() {
         let (old, new) = (engine_world(false), engine_world(true));
-        assert_ne!(old.field, new.field, "premise: the same parameters make other land in the two orders of the tail");
+        assert_ne!(old.field, new.field, "premise: the two lands differ");
         let (ko, kn) = (key_of(&old.field, old.sea_level), key_of(&new.field, old.sea_level));
         assert_ne!(ko, kn, "the key must differ when the land does");
 

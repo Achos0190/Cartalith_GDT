@@ -123,7 +123,7 @@ func run(ctx) -> void:
 	## 2: doubt, on the engine's own answer for a project that only has a switch with a control off
 	var note: AcceptDialog = preload("res://shell/regenerate_cards.gd").ask(app, {"ok": true, "kept": [], "lost": []}, [
 		{"id": "rivers", "keys": PackedStringArray(["lake_balance"]), "ticked": false, "unsure": PackedStringArray(["lake_balance"])},
-		{"id": "land", "keys": PackedStringArray(["tect.belt_folds"]), "ticked": true, "unsure": PackedStringArray(["passes.glacial"])}], func(_l): pass)
+		{"id": "land", "keys": PackedStringArray(["hypsometry_earth"]), "ticked": true, "unsure": PackedStringArray(["passes.glacial"])}], func(_l): pass)
 	await ctx.wait(1.0)
 	var notes := note.find_children("Unsure*", "Label", true, false).map(func(l): return l.text)
 	_check(ctx, "the card says what it is not sure of", notes.size() == 2 and notes[0].begins_with("Not ticked") and notes[1].contains("Glacial erosion"), str(notes))

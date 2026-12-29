@@ -19,7 +19,6 @@ mod carve_leaves_no_pits;
 mod dry_active_craters;
 mod ef9_mixed_edges;
 mod ef9_refinement_gain;
-mod gf6_carve;
 mod gf6_identity_hashes;
 mod gf6_karst_landmarks;
 mod gf6_rock_landmarks;

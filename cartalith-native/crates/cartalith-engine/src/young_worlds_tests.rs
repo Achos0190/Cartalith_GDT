@@ -1,19 +1,20 @@
-//! C-7 (`volc.young_after_ice`) through whole worlds: that the volcanoes younger than the ice, and only they, come after it, and that the world
+//! C-7 through whole worlds: that the volcanoes younger than the ice, and only they, come after it, and that the world
 //! round them keeps its sea level, table and rock. The lifting and laying are tested where they live, `cartalith_terrain::young_cones`, the
-//! rock column in `stages::late`, and the order itself in `tests/stage_graph.rs`.
+//! rock column in `stages::late`, and the order itself in `tests/stage_graph.rs`. Inside the crate because they compare with the planned land
+//! ([`planned`]), which no caller outside it can ask for.
 
-use cartalith_engine::{generate_terrain, WorldParams, WorldState};
+use crate::{generate_terrain, WorldParams, WorldState};
 use cartalith_terrain::{EdificeKind, PlacedEdifice};
 
 /// A cold Classic world with the app's volcano rules and nothing that moves land but what a test turns on; 1.56 km a cell.
 fn params(seed: i32) -> WorldParams {
     let mut p = WorldParams::defaults(256, 164, seed);
-    (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers, p.geology_model, p.causal_tail) = (400.0, 0.42, 6000.0, false, true, true);
+    (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers) = (400.0, 0.42, 6000.0, false);
     (p.climate.lat_n, p.climate.lat_s, p.crater.physical_model, p.crater.count) = (75.0, 68.0, true, 0);
     // The stamps' soft top, without which no volcano waits: a hard one cuts summits off for good.
     p.tect.orogen_relief = true;
     let v = &mut p.volc;
-    (v.exclude_transform, v.edifice_model, v.morphometry, v.cinder_grid_law, v.age_weathering, v.young_after_ice) = (true, true, true, true, true, true);
+    (v.exclude_transform, v.edifice_model, v.morphometry, v.cinder_grid_law) = (true, true, true, true);
     v.count = 60;
     p
 }
@@ -23,6 +24,11 @@ fn made(p: &WorldParams, ice: bool) -> WorldState {
     let mut p = p.clone();
     (p.passes.glacial, p.passes.glacial_ela, p.passes.glacial_kg, p.passes.glacial_passes) = (ice, true, 1.0, 30);
     generate_terrain(&p)
+}
+
+/// The world `p` before its tail: every volcano on the land as it was planned, and nothing after it.
+fn planned(p: &WorldParams) -> WorldState {
+    crate::generate_terrain_inner(p, false, false, |_, _, _, _, _| ()).0
 }
 
 /// Metres in a unit of height.
@@ -46,51 +52,45 @@ fn lava_of(p: &WorldParams, w: &WorldState, i: usize) -> Option<PlacedEdifice> {
     (w.volcanic_field[i] > 0.2 && !col.contact[i].is_nan()).then(|| *rows.iter().find(|e| ((1.0 - out(p, e, i)) * (1.0 - e.age)) as f32 == w.volcanic_field[i]).expect("a mark is some volcano's"))
 }
 
-/// Protects I-6, on the rock: ice that cut the ground takes nothing off the lava of a volcano younger than 10 000 years, which came after it, and does take it off an older one's;
-/// without the switch it takes it off both. And I-7 and I-8: the volcanoes, their marks and the sea level are those of the world without the switch.
-/// MUTATIONS: `young_cones_on` ahead of the ice in `tail_causal`; `young_after_ice` read as `true` in `land_before_ceiling`; `FRESH_YEARS` a hundred times as long; red.
+/// Protects I-6, on the rock: ice that cut the ground takes nothing off the lava of a volcano younger than 10 000 years, which came after it, and does take it off an older one's.
+/// And I-7 and I-8: the volcanoes, their marks and the sea level are those of the planned land.
+/// MUTATIONS: `young_cones_on` ahead of the ice in `tails::tail`; `FRESH_YEARS` a hundred times as long; red.
 #[test]
 fn ice_cuts_the_old_volcanoes_and_not_the_young() {
-    // By switch and by age (old, young): how much lava the ice left less than there would be without it, m, and over how many cells it cut the ground.
-    let mut lost = [[(0f64, 0usize); 2]; 2];
+    // By age (old, young): how much lava the ice left less than there would be without it, m, and over how many cells it cut the ground.
+    let mut lost = [(0f64, 0usize); 2];
     for seed in [24601, 314159, 71077345, 6] {
-        let mut tables = Vec::new();
-        for (n, on) in [false, true].into_iter().enumerate() {
-            let mut p = params(seed);
-            p.volc.young_after_ice = on;
-            let (bare, iced) = (made(&p, false), made(&p, true));
-            let m = unit_m(&p, &iced);
-            let (c0, c1) = (bare.geology.column().expect("rock"), iced.geology.column().expect("rock"));
-            for i in 0..p.gw * p.gh {
-                let Some(e) = lava_of(&p, &iced, i) else { continue };
-                if c0.contact[i].is_nan() { continue; }
-                // What the ice met: the ground under a cone laid after it, the lava itself under any other.
-                let late = on && young(&e);
-                let cut = if late { c0.contact[i] - c1.contact[i] } else { bare.field[i] - iced.field[i] };
-                if f64::from(cut) * m > 10.0 {
-                    let thinner = (bare.field[i] - c0.contact[i]) - (iced.field[i] - c1.contact[i]);
-                    let l = &mut lost[n][usize::from(young(&e))];
-                    *l = (l.0 + f64::from(thinner) * m, l.1 + 1);
-                }
+        let p = params(seed);
+        let (bare, iced) = (made(&p, false), made(&p, true));
+        let m = unit_m(&p, &iced);
+        let (c0, c1) = (bare.geology.column().expect("rock"), iced.geology.column().expect("rock"));
+        for i in 0..p.gw * p.gh {
+            let Some(e) = lava_of(&p, &iced, i) else { continue };
+            if c0.contact[i].is_nan() { continue; }
+            // What the ice met: the ground under a cone laid after it, the lava itself under any other.
+            let cut = if young(&e) { c0.contact[i] - c1.contact[i] } else { bare.field[i] - iced.field[i] };
+            if f64::from(cut) * m > 10.0 {
+                let thinner = (bare.field[i] - c0.contact[i]) - (iced.field[i] - c1.contact[i]);
+                let l = &mut lost[usize::from(young(&e))];
+                *l = (l.0 + f64::from(thinner) * m, l.1 + 1);
             }
-            tables.push((iced.sea_level.to_bits(), iced.volcanoes, iced.volcanic_field));
         }
-        assert!(tables[0] == tables[1], "seed {seed}: the sea level, a volcano or a mark moved");
+        let plan = planned(&p);
+        assert!(plan.sea_level.to_bits() == iced.sea_level.to_bits() && plan.volcanoes == iced.volcanoes && plan.volcanic_field == iced.volcanic_field, "seed {seed}: the sea level, a volcano or a mark moved");
     }
-    let mean = |(sum, n): (f64, usize)| sum / n as f64;
-    assert!(lost.iter().flatten().all(|l| l.1 >= 20), "too little ice to say anything: {lost:?}");
-    let [[old_off, young_off], [old_on, young_on]] = lost.map(|r| r.map(mean));
-    assert!(old_off > 10.0 && young_off > 10.0 && old_on > 10.0, "the control: {lost:?}");
-    assert!(young_on <= 0.0, "the ice took {young_on} m off cones that came after it");
+    assert!(lost.iter().all(|l| l.1 >= 20), "too little ice to say anything: {lost:?}");
+    let [old, late] = lost.map(|(sum, n)| sum / n as f64);
+    assert!(old > 10.0, "the control: {lost:?}");
+    assert!(late <= 0.0, "the ice took {late} m off cones that came after it");
 }
 
-/// The world `p` makes with the volcanoes younger than the ice after it or not, all of them that young, and nothing at all that wears the land: plates that
+/// `p` with volcanoes all younger than the ice and nothing at all that wears the land: plates that
 /// stand still raise no mountain belt, whose valleys the late breach would open.
-fn unworn(p: &WorldParams, late: bool) -> WorldState {
+fn unworn(p: &WorldParams) -> WorldParams {
     let mut p = p.clone();
-    (p.volc.age, p.volc.young_after_ice, p.tect.high_ceiling, p.peak_earth) = (0.12, late, true, true);
+    (p.volc.age, p.tect.high_ceiling) = (0.12, true);
     (p.volc.provinces, p.tect.vel) = (false, 0.0);
-    made(&p, false)
+    p
 }
 
 /// Protects the first fault the check of 2026-12-27 found, and what the second one did: where nothing has worn the ground, a volcano laid down late stands at every cell as high as it was planned, whether
@@ -99,8 +99,8 @@ fn unworn(p: &WorldParams, late: bool) -> WorldState {
 #[test]
 fn a_young_volcano_ends_as_high_as_it_was_planned() {
     for seed in [24601, 6, 9109] {
-        let p = params(seed);
-        let (planned, late) = (unworn(&p, false), unworn(&p, true));
+        let p = unworn(&params(seed));
+        let (planned, late) = (planned(&p), made(&p, false));
         let m = unit_m(&p, &late);
         let higher = |i: usize| f64::from(late.field[i] - planned.field[i]) * m;
         let wrong = (0..p.gw * p.gh).find(|&i| !(-1.0..50.0).contains(&higher(i)));
@@ -116,24 +116,29 @@ fn the_lava_lies_on_the_ground_that_was_there() {
     let mut high = 0;
     for seed in [24601, 6, 9109] {
         let mut p = params(seed);
-        // A high sea leaves little room up to the world's top, and many volcanoes stand on one another.
+        // A high sea leaves little room up to the world's top, which stays where the reference has it, and many volcanoes stand on one another.
         (p.sea_level, p.volc.count) = (0.8, 120);
-        let late = unworn(&p, true);
-        let top = late.field.iter().fold(0f32, |m, &v| m.max(v));
+        let low = |p: &WorldParams| {
+            let mut p = unworn(p);
+            p.tect.high_ceiling = false;
+            made(&p, false)
+        };
+        let late = low(&p);
         p.volc.count = 0;
-        let bare = unworn(&p, true);
+        let bare = low(&p);
         assert_eq!(late.sea_level, bare.sea_level);
         let (m, col) = (unit_m(&p, &late), late.geology.column().expect("a rock column"));
         let lava: Vec<usize> = (0..p.gw * p.gh).filter(|&i| late.volcanic_field[i] > 0.2 && !col.contact[i].is_nan()).collect();
         let worst = lava.iter().map(|&i| f64::from(col.contact[i] - bare.field[i]) * m).fold(0.0, |w: f64, off| if off.abs() > w.abs() { off } else { w });
         assert!(worst.abs() < 1.0, "seed {seed}: the ground is off by {worst} m");
-        high += lava.iter().filter(|&&i| top - late.field[i] < 1e-5).count();
+        // Under the soft top, which presses what stood over 1.05 into its last hundredth.
+        high += lava.iter().filter(|&&i| late.field[i] > 0.99).count();
     }
-    assert!(high > 50, "premise: {high} cells squeezed flat at the world's top");
+    assert!(high > 500, "premise: {high} cells squeezed under the world's top");
 }
 
 /// Protects: no young cone is lost, doubled or left with a moat on a world that rivers, slopes and ice have worn: each stands over the land round it between
-/// two thirds and one and a half times as high as it was planned. MUTATIONS: either of the two calls in `tail_causal` left out; red.
+/// two thirds and one and a half times as high as it was planned. MUTATIONS: either of the two calls in `tails::tail` left out; red.
 #[test]
 fn every_young_volcano_stands_once() {
     let mut n = 0;
@@ -141,7 +146,7 @@ fn every_young_volcano_stands_once() {
         let mut p = params(seed);
         // Few, so that some stand alone.
         p.volc.count = 12;
-        let planned = { let mut q = p.clone(); q.volc.young_after_ice = false; made(&q, false) };
+        let planned = planned(&p);
         p.carve_rivers = true;
         let w = made(&p, true);
         let rows = w.volcanoes.as_ref().expect("a table");
@@ -164,23 +169,6 @@ fn every_young_volcano_stands_once() {
     assert!(n >= 5, "only {n} cones stand alone");
 }
 
-/// Protects: where there is no young cone to lay, the switch does nothing at all: in the reference's order, without a volcano table, on the reference's cones, which have no kind, with no volcano, and under the hard top that cuts summits off.
-/// MUTATIONS: `p.tect.orogen_relief` left out of `land_before_ceiling`; red. (The others are held by control flow: no K7, no table, no kind, no row.)
-#[test]
-fn elsewhere_the_switch_does_nothing() {
-    let worlds: [fn(&mut WorldParams); 5] = [|p| p.causal_tail = false, |p| p.geology_model = false, |p| p.volc.edifice_model = false, |p| p.volc.count = 0, |p| p.tect.orogen_relief = false];
-    for (k, change) in worlds.into_iter().enumerate() {
-        let run = |on: bool| {
-            let mut p = params(24601);
-            change(&mut p);
-            (p.carve_rivers, p.volc.young_after_ice) = (true, on);
-            made(&p, true)
-        };
-        let (a, b) = (run(false), run(true));
-        assert!(a.field == b.field && a.volcanoes == b.volcanoes, "world {k}");
-    }
-}
-
 /// Protects duty five (Ruling DJ item 3): a supervolcano whose own volcano is young keeps its caldera as it fell, with no fresh cone in it, and the young cones beside it still come late.
 /// MUTATION: `None` for the site in `ground_under_young`'s `held_back`; red.
 #[test]
@@ -191,11 +179,9 @@ fn no_young_cone_stands_in_the_supervolcanos_caldera() {
         // Many, and all of them young: on some worlds one stood where the caldera fell.
         (p.volc.count, p.volc.age, p.volc.kind_supervolcano, p.volc.kinds_force_rare) = (120, 0.1, true, true);
         let on = made(&p, false);
-        p.volc.young_after_ice = false;
-        let off = made(&p, false);
+        let off = planned(&p);
         let rows = on.volcanoes.as_ref().expect("a table");
         let Some(s) = rows.iter().find(|e| e.kind == Some(EdificeKind::Supervolcano)) else { continue };
-        assert_eq!(on.volcanoes, off.volcanoes);
         // The heart of the caldera, whichever way it lies.
         let heart: Vec<usize> = (0..p.gw * p.gh).filter(|&i| out(&p, s, i) < 0.15).collect();
         let under = rows.iter().any(|e| young(e) && heart.iter().any(|&i| out(&p, e, i) < 0.8));
@@ -204,4 +190,24 @@ fn no_young_cone_stands_in_the_supervolcanos_caldera() {
         seen += usize::from(under && heart.len() > 5);
     }
     assert!(seen >= 3, "only {seen} calderas on a young volcano");
+}
+
+/// Protects the two halves of C-7 on a pile: with no river, slope or ice between them, taking the young cones off (K7) and laying them down (K8) leaves the land as S8 to S13 made it, to 30 m, where the sea level is
+/// solved for the world's land and the metres of the limit hang on it. MUTATION: K7 taking them off one by one; red.
+#[test]
+fn the_young_come_off_a_pile_and_go_on_again() {
+    for seed in 1..=4 {
+        let mut p = params(seed);
+        (p.climate, p.tect.high_ceiling) = (WorldParams::defaults(8, 8, 1).climate, true);
+        p.world_structure = crate::WorldStructureParams { enabled: true, continentality: 0.05, fragmentation: 1.0, tectonic_energy: 0.9, ocean_depth: 0.8, hotspot_density: 1.0 };
+        let with = generate_terrain(&p);
+        // The same world whose tail is told of no ground under the young, so that they stay as they were planned.
+        let without = crate::generate_terrain_inner(&p, false, false, |p, s, belt, land, st| {
+            crate::tails::tail(p, &crate::stages::Settled { young_ground: None, ..*s }, belt, land, st);
+        }).0;
+        assert!(with.sea_level > 0.6, "premise: a level far from the configured 0.42");
+        let m = p.peak_m / (1.0 - with.sea_level);
+        let off = with.field.iter().zip(without.field.iter()).map(|(a, b)| f64::from((a - b).abs()) * m).fold(0.0, f64::max);
+        assert!(off < 30.0, "seed {seed}: off by {off} m");
+    }
 }

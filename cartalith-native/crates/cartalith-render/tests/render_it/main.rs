@@ -36,7 +36,6 @@ mod balanced_lake_shore;
 mod base_lake_stamp;
 mod canopy_and_mottle;
 mod cel_toon;
-mod co2_volcano_gullies;
 mod color_space;
 mod colour_paint;
 mod colour_paint_frames;
@@ -57,7 +56,6 @@ mod golden_parity_render;
 mod golden_parity_tile_biome;
 mod hatch_shade_diag;
 mod iq_snowline_gully;
-mod iu4_cinder_cull;
 mod jq_glacier_frames;
 mod lake_balance_generation;
 mod lattice_diag;
@@ -89,6 +87,5 @@ mod zoom_detail_ladder;
 mod zr0_refine;
 
 // Files of their own until 2026-12-28 (the test consolidation; other lanes were editing them when the rest moved in).
-mod ki_frames;
 mod mrb_belts;
 mod volcano_appearance;

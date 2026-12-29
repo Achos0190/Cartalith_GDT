@@ -1,4 +1,4 @@
-//! **The country outside the belts wears by its rock** (`WorldParams::relief_reads_rock`; `REFACTOR_PLAN.md` C-4, Q-9; owner Ruling LC item 7).
+//! **The country outside the belts wears by its rock** (`REFACTOR_PLAN.md` C-4, Q-9; owner Ruling LC item 7).
 //!
 //! # What
 //!
@@ -19,8 +19,7 @@
 //! # Must never
 //!
 //! Move a sea cell or a zone's cell, or turn land into sea; add relief by the rock's name; read a random number, or a map's
-//! width in cells but where a kilometre is finer than the grid ([`NEAR_CELLS`]); run on the parity path (the switch is off there, and it needs
-//! a drawn causal belt's rock).
+//! width in cells but where a kilometre is finer than the grid ([`NEAR_CELLS`]); run without a drawn causal belt's rock.
 
 use rayon::prelude::*;
 

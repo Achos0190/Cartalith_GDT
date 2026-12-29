@@ -403,7 +403,7 @@ pub fn apply_world_structure_sea_level(field: &[f32], continentality: f64) -> f6
     thresh.clamp(0.05, 0.95)
 }
 
-/// **The World Structure sea level on an exact order statistic** (CB-4, `tect.belt_causal` only; owner decision of
+/// **The World Structure sea level on an exact order statistic** (CB-4, maps with a belt only; owner decision of
 /// 2026-12-15 under the realism rule; `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.8, the B13a kill row). The same job as
 /// [`apply_world_structure_sea_level`], the level that puts `1 - continentality` of the cells under the sea, without its
 /// 2 000-bin histogram. That solve returns the *lower edge of the bin* where the sea's count is reached, so every cell of
@@ -1183,7 +1183,7 @@ pub fn compute_flexure(
 /// backward pass bottom-right→top-left) from every boundary cell — `1.4142`
 /// is a literal diagonal-step cost in the original, not `2f64.sqrt()`
 /// (`1.4142135...`), and must match exactly, not just approximately.
-/// `wrap` (LC-32, Ruling LC item 32; `WorldParams::seam_fit`): on a planet the distance runs across the date line, so the age
+/// `wrap` (LC-32, Ruling LC item 32): on a planet the distance runs across the date line, so the age
 /// is the same whichever column the map is cut at. The original has no such argument ("a margin distance that wraps around
 /// the seam" is a gap its own source notes); `false` is its transform bit for bit.
 pub fn build_age_field(gw: usize, gh: usize, boundary_mask: &[u8], wrap: bool) -> Vec<f32> {
@@ -1262,7 +1262,7 @@ fn on_the_circle(x: f64, gw: usize, noise: impl Fn(f64) -> f64) -> f64 {
 /// worker pool to share with, so a bespoke struct here would exist solely
 /// to satisfy this lint, not to serve a second caller.
 ///
-/// `seam` (LC-32, `WorldParams::seam_fit`; read with `world` only): the noise meets itself at the date line
+/// `seam` (LC-32; read with `world` only): the noise meets itself at the date line
 /// ([`on_the_circle`]). The reference's does not: 1.5 cycles round the map of a pattern that repeats every 2, the largest part
 /// of the land's misfit there. `false` is the reference bit for bit.
 #[allow(clippy::too_many_arguments)]
@@ -1357,7 +1357,7 @@ pub struct HeightParams {
     pub fwt: f64,
     pub hwt: f64,
     pub world: bool,
-    /// LC-32 (`WorldParams::seam_fit`; read with `world` only): the roughness meets itself at the date line where the map is not
+    /// LC-32 (read with `world` only): the roughness meets itself at the date line where the map is not
     /// a whole number of its cycles round ([`on_the_circle`]): a map marked as a whole world but only a few hundred km wide.
     pub seam: bool,
     pub ridged: bool,
@@ -1537,28 +1537,15 @@ pub enum EdificeModel {
     /// [`CINDER_MIN_RADIUS_CELLS`] grid cells, instead of to the stamped
     /// height. `false` is VA-5's law exactly.
     ///
-    /// `gully_by_kind` (owner Ruling CO item 2, 2026-12-01 build): the flank
-    /// gullies spaced in kilometres by kind ([`gully_spacing_km`]), faded out
-    /// where the grid cannot hold that spacing, and cut no deeper than
-    /// [`EDIFICE_GULLY_CONE_CAP`] of the cone's own height above its toe, so a
-    /// gully floor falls all the way to the toe ([`Edifice::by_kind`]).
-    /// `false` is the shipped 4-cell law exactly, by control flow.
-    ///
-    /// `cinder_floor_cull` (owner Ruling IU item 4, option E, 2026-12-05):
-    /// a scoria cone whose grid floor ([`CINDER_MIN_RADIUS_CELLS`] x the cell's
-    /// km) exceeds [`CINDER_CULL_FLOOR_KM`] on the ground is **not stamped**
-    /// into the world (see [`cinder_floor_culled`]): no height and no
-    /// `volcanic_field` claim; its table row (pin, mark, colour) is recorded
-    /// exactly as before.
-    /// Needs `cinder_grid_law` (the floor only exists under it). `false`
-    /// stamps every cone, by control flow.
+    /// Under `cinder_grid_law` a scoria cone whose grid floor ([`CINDER_MIN_RADIUS_CELLS`] x the cell's km) exceeds [`CINDER_CULL_FLOOR_KM`]
+    /// on the ground is **not stamped** (see [`cinder_floor_culled`]; owner Ruling IU item 4, option E, 2026-12-05): no height and no
+    /// `volcanic_field` claim; its table row (pin, mark, colour) is recorded.
     ///
     /// `age_weathering` (R1.5 step C-5, owner Ruling LC item 11, CO-1): the
     /// height, the summit crater and the flank gullies follow the edifice's
     /// own years by kind ([`volcano_age::weathering`], [`Edifice::aged`]), in
     /// place of the draw's one damping for all. No draw is added and
-    /// `volcanic_field` does not move. `gully_by_kind` is not read with it
-    /// (Ruling JG keeps that law off; the ageing has its own gully term).
+    /// `volcanic_field` does not move.
     /// `false` is the age-blind stamp, by control flow.
     ///
     /// `height_limit` (R1.5 step C-11, owner Ruling LC item 61): no volcano
@@ -1567,7 +1554,7 @@ pub enum EdificeModel {
     /// moves. Where volcanoes overlap they are joined within the same limits
     /// and not added up ([`volcano_piles`]). `false` keeps every height and
     /// every sum, by control flow.
-    Morphometric { m_per_unit: f64, cinder_grid_law: bool, gully_by_kind: bool, cinder_floor_cull: bool, age_weathering: bool, height_limit: bool },
+    Morphometric { m_per_unit: f64, cinder_grid_law: bool, age_weathering: bool, height_limit: bool },
 }
 
 /// The metres one drawn metre may stand for, [`height_limit_m`]: `0.9 / (1 - 0.42)`, about 1.55.
@@ -1954,65 +1941,6 @@ fn edifice_kind(setting: VolcanicSetting, size_roll: f64) -> EdificeKind {
 /// gets two of them and reads as lopsided rather than dissected.
 const EDIFICE_GULLY_SPACING_CELLS: f64 = 4.0;
 
-/// **Ruling CO item 2**: the mid-flank spacing between radial gullies a kind
-/// is dissected at, in kilometres, under [`EdificeModel::Morphometric`]'s
-/// `gully_by_kind`. Labelled judgements, ranked by the cited behaviour
-/// (`VOLCANO_APPEARANCE_RESEARCH.md` §2.3), not cited spacings: the research
-/// cites no spacing in kilometres for any kind.
-/// - Strato 1.5 km: the spacing the shipped 4-cell law gives at 800 km
-///   (`archive/EDIFICE_AND_STREAKS_2026-10-18.md`, "close to real
-///   radial-valley spacing", itself a judgement), so an 800 km stratocone
-///   keeps its gullies.
-/// - Cinder 0.3 km: scoria-cone gullies are rills on a cone 1-5 km across
-///   (Wood 1980's Colton stage 3); always finer than the app's grid, so the
-///   fade below removes them at generation and the tile furrows
-///   (`edifice_furrows`) draw them at zoom.
-/// - Shield 6 km, four times the stratocone's: basaltic shields are
-///   dissected far less than stratocones ("as Mauna Loa is", the follow-up's
-///   recommendation 4).
-/// Every other kind carries no roughness (`EdificeShape::rough` 0), so its
-/// value is never read; it answers the stratocone's.
-fn gully_spacing_km(kind: EdificeKind) -> f64 {
-    match kind {
-        EdificeKind::Cinder => 0.3,
-        EdificeKind::Shield => 6.0,
-        _ => 1.5,
-    }
-}
-
-/// **Ruling CO item 2**: the spacing, in cells, at and above which a gully is
-/// cut at full depth, and the one below which it is not cut at all; between
-/// them the depth fades by a smoothstep. The upper bound is the shipped
-/// [`EDIFICE_GULLY_SPACING_CELLS`] (the spacing below which the gullies
-/// alias into per-cell noise, its own doc); the lower is half of it, a
-/// labelled judgement: a 2-cell period is the grid's Nyquist limit.
-const EDIFICE_GULLY_FADE_CELLS: (f64, f64) = (2.0, EDIFICE_GULLY_SPACING_CELLS);
-
-/// **Ruling CO item 2**: the most a gully may cut, as a share of the cone's
-/// own height above its toe at the same radius. Because the cap falls with
-/// the cone, the gully floor falls monotonically to the toe and leaves no
-/// closed hollow on the lower flank (the pit mechanism of
-/// `archive/EDIFICE_AND_STREAKS_2026-10-18.md`: the shipped `4u(1-u)`
-/// envelope shallows faster than a concave cone falls). 0.5 is a labelled
-/// judgement: a gully never removes more than half the ground standing
-/// above the plain where it runs.
-const EDIFICE_GULLY_CONE_CAP: f64 = 0.5;
-
-/// **Ruling CO item 2**: the share of the flank below the summit depression's
-/// rim over which the capped gully's depth ramps in (smoothstep), counted from
-/// where the gullies begin: the rim, or the final pit fill's summit zone
-/// (`edifice_pits::SUMMIT_T`) where that lies lower. A labelled
-/// judgement; the unit test `capped_gullies_leave_no_closed_hollow` checks
-/// that the ramp never out-climbs the cone's fall for any kind.
-const EDIFICE_GULLY_RAMP_U: f64 = 0.25;
-
-/// **Ruling CO item 2**: how far a capped gully wanders sideways, in gully
-/// spacings, as it runs down the flank. Below 1/3 the bearing warp stays
-/// monotone (`pvnoise`'s slope is at most 1.5 per unit, doubled), so every
-/// gully keeps its depth profile along its course and cannot pinch into a
-/// hollow. A labelled judgement, the furrows' own 0.3 meander rounded down.
-const EDIFICE_GULLY_MEANDER: f64 = 0.25;
-
 /// Base frequency of the flank's fbm term, per cell. `fbm` runs six octaves,
 /// so this sets the *coarsest* lobe (~17 cells) and the finest lands at about
 /// half a cell — that spread is the "multi-scale" part; one octave here would
@@ -2051,11 +1979,6 @@ struct Edifice {
     /// Radial gully count, and this edifice's own noise salt.
     gullies: i32,
     salt: i32,
-    /// `Some((fade, r))` under Ruling CO item 2 ([`Edifice::by_kind`]): the
-    /// gully depth's resolved weight in `[0, 1]` at mid-flank and the radius in
-    /// cells, and the gullies cut capped by the cone. `None` is the shipped
-    /// symmetric `4u(1-u)` gully term.
-    capped: Option<(f64, f64)>,
     /// `Some` on an edifice weathered by its years ([`Edifice::aged`]);
     /// `None` is the age-blind profile by control flow.
     worn: Option<Worn>,
@@ -2083,7 +2006,7 @@ const WORN_RIM_SHARE: f64 = 0.6;
 /// The least height an aged edifice's gully leaves, as a share of its cone's
 /// height there: a gully never cuts to the plain the cone stands on, which on
 /// the lower flank would dig a closed hollow at the toe. A labelled judgement;
-/// low, because a cap of half the cone ([`EDIFICE_GULLY_CONE_CAP`]) flattened
+/// low, because a cap of half the cone flattened
 /// the radial fan the owner kept (Ruling JG).
 const WORN_GULLY_FLOOR: f64 = 0.15;
 
@@ -2109,7 +2032,7 @@ impl Edifice {
         // Deterministic per-edifice salt from the centre. Deliberately not an
         // RNG draw: see `edifice_kind`.
         let salt = ((cx * 7919.0) as i32) ^ ((cy * 104_729.0) as i32).wrapping_mul(31);
-        Edifice { s, h, b, rim_h, floor_h, gullies, salt, capped: None, worn: None }
+        Edifice { s, h, b, rim_h, floor_h, gullies, salt, worn: None }
     }
 
     /// An edifice weathered by `w` ([`volcano_age::weathering`] of its own
@@ -2131,22 +2054,6 @@ impl Edifice {
         e.rim_h = e.cone_at(s.rim);
         e.floor_h = e.rim_h - e.h * s.depth;
         e
-    }
-
-    /// **Ruling CO item 2**: this edifice re-dissected by kind on a grid of
-    /// `cell_km` kilometres a cell, radius `r` cells. The gullies are spaced
-    /// [`gully_spacing_km`] apart at mid-flank, never closer than
-    /// [`EDIFICE_GULLY_SPACING_CELLS`] (the count keeps the shipped
-    /// `clamp(6, 48)`), and their depth fades out below that spacing
-    /// ([`EDIFICE_GULLY_FADE_CELLS`]) instead of aliasing. Never called on the
-    /// parity path or with the switch off.
-    fn by_kind(mut self, kind: EdificeKind, r: f64, cell_km: f64) -> Self {
-        let sp = gully_spacing_km(kind) / cell_km;
-        let (lo, hi) = EDIFICE_GULLY_FADE_CELLS;
-        let w = ((sp - lo) / (hi - lo)).clamp(0.0, 1.0);
-        self.gullies = ((std::f64::consts::PI * r / sp.max(hi)).round() as i32).clamp(6, 48);
-        self.capped = Some((w * w * (3.0 - 2.0 * w), r));
-        self
     }
 
     /// How far the crater or caldera lies under its own rim at `t`: [`Self::add_at`] and this together are the edifice filled to its rim. 0 outside the rim.
@@ -2223,42 +2130,6 @@ impl Edifice {
             // barrancas, not blobs. Ridged noise is *inverted* here: its sharp
             // high ridges become the incised gullies.
             let ang = (theta * std::f64::consts::FRAC_1_PI * 0.5 + 0.5) * self.gullies as f64;
-            if let Some((fade, r)) = self.capped {
-                // Ruling CO item 2: incision only, from a profile across the
-                // bearing that does not change down the flank (a fixed second
-                // coordinate), warped sideways by a monotone meander. Each
-                // gully so keeps one depth share `p` along its course, and its
-                // floor `cone - p*depth` falls to the toe because `depth` is
-                // capped by the cone itself.
-                let wob = EDIFICE_GULLY_MEANDER * (2.0 * pvnoise(ang, t * 1.5, self.salt ^ 0x51d3, self.gullies) - 1.0);
-                let p = pridged(ang - wob, 0.5, self.salt, self.gullies);
-                // The gullies begin no higher than the summit zone the final
-                // pit fill protects (`edifice_pits::SUMMIT_T`), so every
-                // hollow later stages cut in a gully is one the fill drains.
-                // Measured (2026-12-06, `tests/render_it/co2_volcano_gullies.rs`): begun
-                // at the rim, 71077345's 157-cell stratocone kept 199 closed
-                // hollows at t 0.2-0.4, all inside that zone (with the lump
-                // term removed: 245 in all, so the lumps were not the cause).
-                // The ramp keeps its width (a share of the flank below the
-                // rim), so it reduces to `u / EDIFICE_GULLY_RAMP_U` wherever
-                // the rim already lies outside the zone.
-                let start = self.s.rim.max(crate::edifice_pits::SUMMIT_T);
-                let ramp = ((t - start) / (EDIFICE_GULLY_RAMP_U * (1.0 - self.s.rim))).clamp(0.0, 1.0);
-                // The gullies converge toward the summit, so their spacing
-                // there falls below the grid even where it holds at
-                // mid-flank: fade them by the spacing at this radius as well
-                // (measured: without it 71077345's upper flanks gained
-                // aliased hollows, 90 -> 251 on its edifices).
-                let (lo, hi) = EDIFICE_GULLY_FADE_CELLS;
-                let wl = ((std::f64::consts::TAU * t * r / self.gullies as f64 - lo) / (hi - lo)).clamp(0.0, 1.0);
-                let ramp = ramp * ramp * (3.0 - 2.0 * ramp) * wl * wl * (3.0 - 2.0 * wl);
-                // 1.3 = twice the shipped term's 0.65: the shipped gully's
-                // crest-to-floor relief, now all of it cut downward.
-                let depth = (self.h * self.s.rough * 1.3 * fade * ramp)
-                    .min(EDIFICE_GULLY_CONE_CAP * self.cone_at(t));
-                let lumps = 2.0 * fbm(x * EDIFICE_LUMP_FREQ_PER_CELL, y * EDIFICE_LUMP_FREQ_PER_CELL, self.salt ^ 0x2f1b) - 1.0;
-                return add - p * depth + self.h * self.s.rough * flank * lumps * 0.35;
-            }
             let gully = 1.0 - 2.0 * pridged(ang, t * 2.2, self.salt, self.gullies);
             let lumps = 2.0
                 * fbm(
@@ -2504,186 +2375,6 @@ mod edifice_tests {
             "a shield should taper into the plain, toe slope {toe} against max {}",
             max_slope(&sh)
         );
-    }
-
-    /// Ruling CO item 2's incision at `(t, theta)`: what the capped gully
-    /// removes from the cone plus the (bearing-independent at fixed `x, y`)
-    /// lump term. Test-side arithmetic over `add_at`, never a copy of the
-    /// gully formula.
-    fn incision(e: &Edifice, t: f64, theta: f64) -> f64 {
-        let u = (t - e.s.rim) / (1.0 - e.s.rim);
-        let lumps = 2.0 * fbm(3.0 * EDIFICE_LUMP_FREQ_PER_CELL, 5.0 * EDIFICE_LUMP_FREQ_PER_CELL, e.salt ^ 0x2f1b) - 1.0;
-        e.cone_at(t) + e.h * e.s.rough * 4.0 * u * (1.0 - u) * lumps * 0.35 - e.add_at(t, theta, 3.0, 5.0)
-    }
-
-    /// Protects: the by-kind gullies begin no higher than the summit zone the
-    /// final pit fill protects (`edifice_pits::SUMMIT_T`), so the fill can
-    /// drain every hollow later stages cut in them; begun at the rim, the
-    /// 157-cell stratocone of 71077345 kept 199 undrained hollows there
-    /// (2026-12-06, `tests/render_it/co2_volcano_gullies.rs`). A stratocone (rim 0.24)
-    /// is checked just inside the zone and just below it.
-    /// MUTATION: `self.s.rim.max(crate::edifice_pits::SUMMIT_T)` -> `self.s.rim`
-    /// cuts gullies at t 0.38 and this goes red.
-    #[test]
-    fn capped_gullies_begin_below_the_fill_summit_zone() {
-        let e = strato().by_kind(EdificeKind::Strato, 40.0, 0.1);
-        let inside = max_incision(&e, 0.38);
-        let below = max_incision(&e, 0.48);
-        assert!(inside.abs() < 1e-12, "a gully cut inside the fill's summit zone: {inside}");
-        assert!(below > 1e-3, "no gully just below the summit zone: {below}");
-    }
-
-    /// The largest incision over 1 440 bearings at `t`.
-    fn max_incision(e: &Edifice, t: f64) -> f64 {
-        (0..1440).map(|k| incision(e, t, -std::f64::consts::PI + k as f64 * std::f64::consts::TAU / 1440.0)).fold(0.0, f64::max)
-    }
-
-    /// Protects: Ruling CO item 2's spacing in kilometres by kind, read as a
-    /// gully count on grids fine enough to hold it (literals from
-    /// `round(pi * r / (km / cell_km))`), the shipped `clamp(6, 48)` kept,
-    /// and the shipped law untouched when `by_kind` is not called.
-    /// MUTATION: change any of `gully_spacing_km`'s three values and its
-    /// count goes red.
-    #[test]
-    fn gullies_by_kind_are_spaced_in_kilometres() {
-        let by = |k: EdificeKind, r: f64, c: f64| Edifice::new(edifice_shape(k), 0.45, r, 0.0, 0.0, 0.0).by_kind(k, r, c);
-        assert_eq!(by(EdificeKind::Strato, 100.0, 0.1).gullies, 21, "1.5 km at 0.1 km a cell is 15 cells");
-        assert_eq!(by(EdificeKind::Shield, 100.0, 0.5).gullies, 26, "6 km at 0.5 km a cell is 12 cells");
-        assert_eq!(by(EdificeKind::Cinder, 40.0, 0.03).gullies, 13, "0.3 km at 0.03 km a cell is 10 cells");
-        // Coarser than the alias floor the count is the shipped one (4 cells).
-        assert_eq!(by(EdificeKind::Strato, 40.0, 0.8).gullies, 31);
-        assert_eq!(by(EdificeKind::Strato, 400.0, 0.1).gullies, 48, "the cap is kept");
-        assert_eq!(Edifice::new(edifice_shape(EdificeKind::Strato), 0.45, 40.0, 0.0, 0.0, 0.0).capped, None);
-    }
-
-    /// Protects: the fade below the alias floor -- full depth at 4 cells and
-    /// over, none at 2 and under, a smoothstep between (0.5 at 3 cells) -- and
-    /// that a faded gully cuts nothing at all.
-    /// MUTATION: `EDIFICE_GULLY_FADE_CELLS.0` 2.0 -> 1.0 makes the 3-cell
-    /// weight 0.74, and this goes red.
-    #[test]
-    fn gullies_finer_than_the_grid_fade_out() {
-        let by = |c: f64| Edifice::new(edifice_shape(EdificeKind::Strato), 0.45, 40.0, 0.0, 0.0, 0.0).by_kind(EdificeKind::Strato, 40.0, c);
-        assert_eq!(by(1.5 / 3.0).capped.map(|c| c.0), Some(0.5));
-        assert_eq!(by(1.5 / 4.0).capped.map(|c| c.0), Some(1.0));
-        assert_eq!(by(1.5 / 2.0).capped.map(|c| c.0), Some(0.0));
-        let gone = by(1.0);
-        for t in [0.3, 0.5, 0.8, 0.97] {
-            assert!(max_incision(&gone, t).abs() < 1e-12, "a faded gully cut ground at t={t}");
-        }
-    }
-
-    /// Protects: the depth law -- capped at half the cone's height above its
-    /// toe on a stratocone's lower flank, the shipped crest-to-floor relief
-    /// (1.3 of `h * rough`) on a shield's mid-flank where the cap does not
-    /// bind, and half of that at half the ramp.
-    /// MUTATION: `EDIFICE_GULLY_CONE_CAP` 0.5 -> 0.6 or 0.4, the `1.3` -> 1.0,
-    /// or `EDIFICE_GULLY_RAMP_U` 0.25 -> 0.5 each turn one bound red.
-    #[test]
-    fn the_cone_caps_the_gully_depth() {
-        let st = Edifice::new(edifice_shape(EdificeKind::Strato), 0.45, 40.0, 0.0, 0.0, 0.0).by_kind(EdificeKind::Strato, 40.0, 0.1);
-        for t in [0.8, 0.9, 0.97] {
-            let share = max_incision(&st, t) / st.cone_at(t);
-            assert!(share <= 0.5 + 1e-9 && share > 0.42, "strato t={t}: incision {share} of the cone");
-        }
-        let sh = Edifice::new(edifice_shape(EdificeKind::Shield), 0.6, 100.0, 0.0, 0.0, 0.0).by_kind(EdificeKind::Shield, 100.0, 0.5);
-        // `u` counted from where the gullies begin (the fill's summit zone on
-        // a shield, whose rim lies inside it), in shares of the flank.
-        let at_u = |u: f64| max_incision(&sh, sh.s.rim.max(crate::edifice_pits::SUMMIT_T) + u * (1.0 - sh.s.rim));
-        let full = at_u(0.5) / (sh.h * sh.s.rough);
-        assert!(full <= 1.3 + 1e-9 && full > 1.1, "shield mid-flank relief {full} of h*rough");
-        let half = at_u(0.125) / at_u(0.5);
-        assert!((half - 0.5).abs() < 0.03, "half-way up the ramp the gully is {half} deep, not half");
-    }
-
-    /// Protects: the gullies fade out toward the summit where they converge
-    /// below the grid (2 cells apart at t = 0.25 on this fixture, 4 at
-    /// t = 0.5), even when they hold at mid-flank.
-    /// MUTATION: drop the local weight (`* wl * wl * (3.0 - 2.0 * wl)`) and
-    /// the upper flank is cut at full depth: red.
-    #[test]
-    fn converging_gullies_fade_near_the_summit() {
-        let e = Edifice::new(edifice_shape(EdificeKind::Strato), 0.45, 40.0, 0.0, 0.0, 0.0).by_kind(EdificeKind::Strato, 40.0, 0.375);
-        assert_eq!(e.gullies, 31);
-        let (up, mid) = (max_incision(&e, 0.25), max_incision(&e, 0.5));
-        assert!(mid > 0.0 && up < 0.01 * mid, "upper flank incision {up} against mid-flank {mid}");
-    }
-
-    /// Protects: the gullies wander sideways down the flank instead of
-    /// running as straight spokes (the incision profile across the bearing
-    /// differs between the upper and lower flank).
-    /// MUTATION: `EDIFICE_GULLY_MEANDER` 0.25 -> 0.0 makes the two profiles
-    /// identical, and this goes red.
-    #[test]
-    fn capped_gullies_meander() {
-        let sh = Edifice::new(edifice_shape(EdificeKind::Shield), 0.6, 100.0, 0.0, 0.0, 0.0).by_kind(EdificeKind::Shield, 100.0, 0.5);
-        let prof = |t: f64| {
-            let m = max_incision(&sh, t);
-            (0..720).map(|k| incision(&sh, t, -std::f64::consts::PI + k as f64 * std::f64::consts::TAU / 720.0) / m).collect::<Vec<f64>>()
-        };
-        let (a, b) = (prof(0.5), prof(0.95));
-        let diff = a.iter().zip(&b).map(|(x, y)| (x - y).abs()).fold(0.0, f64::max);
-        assert!(diff > 0.1, "the profile barely moved down the flank: {diff}");
-    }
-
-    /// Protects: Ruling CO item 2's point -- a capped gully leaves no closed
-    /// hollow on the flank or at the toe, where the shipped law leaves many
-    /// (the pit mechanism of `archive/EDIFICE_AND_STREAKS_2026-10-18.md`).
-    /// One edifice of each dissected kind on a flat plane, on a grid fine
-    /// enough to hold its spacing at full depth; a hollow is a cell strictly
-    /// below its four neighbours outside the summit depression, counted on
-    /// the cone and its gullies with the (unchanged) lump term taken out.
-    /// MUTATION: `EDIFICE_GULLY_CONE_CAP` 0.5 -> 5.0 (no cap) cuts the floor
-    /// below the plain at the toe and this goes red.
-    #[test]
-    fn capped_gullies_leave_no_closed_hollow() {
-        let n = 121usize;
-        let c = 60.0;
-        let r = 56.0;
-        for (k, h, cell_km) in [(EdificeKind::Strato, 0.45, 0.1), (EdificeKind::Shield, 0.6, 0.5), (EdificeKind::Cinder, 0.2, 0.03)] {
-            let shipped = Edifice::new(edifice_shape(k), h, r, c, c, 0.0);
-            let capped = shipped.by_kind(k, r, cell_km);
-            let hollows = |e: &Edifice| {
-                let f: Vec<f64> = (0..n * n)
-                    .map(|i| {
-                        let (x, y) = ((i % n) as f64, (i / n) as f64);
-                        let (dx, dy) = (x - c, y - c);
-                        let t = dx.hypot(dy) / r;
-                        if t > 1.0 { 0.0 } else {
-                            let u = ((t - e.s.rim) / (1.0 - e.s.rim)).max(0.0);
-                            let lumps = 2.0 * fbm(x * EDIFICE_LUMP_FREQ_PER_CELL, y * EDIFICE_LUMP_FREQ_PER_CELL, e.salt ^ 0x2f1b) - 1.0;
-                            // The lump term taken back out: it is not a gully, it
-                            // is unchanged by the ruling, and on a stratocone's
-                            // gentle lower flank it leaves hollows of its own
-                            // (108 here with it in, against 524 under the
-                            // shipped law), which the shipped final-field fill
-                            // (`edifice_pits`) drains.
-                            e.add_at(t, js_atan2(dy, dx), x, y) - e.h * e.s.rough * 4.0 * u * (1.0 - u) * lumps * 0.35
-                        }
-                    })
-                    .collect();
-                let mut count = 0;
-                for y in 1..n - 1 {
-                    for x in 1..n - 1 {
-                        let (dx, dy) = (x as f64 - c, y as f64 - c);
-                        if dx.hypot(dy) / r <= e.s.rim + 0.02 {
-                            continue;
-                        }
-                        let v = f[y * n + x];
-                        if [f[y * n + x - 1], f[y * n + x + 1], f[(y - 1) * n + x], f[(y + 1) * n + x]].iter().all(|&o| o > v) {
-                            count += 1;
-                        }
-                    }
-                }
-                count
-            };
-            let (old, new) = (hollows(&shipped), hollows(&capped));
-            println!("{k:?}: hollows shipped {old} capped {new}");
-            assert_eq!(new, 0, "{k:?}: the capped gullies left {new} closed hollows (shipped law: {old})");
-            if k == EdificeKind::Strato {
-                assert!(old > 100, "the fixture no longer reproduces the shipped law's hollows ({old})");
-            }
-        }
     }
 
     /// Protects: gullies are spaced by arc length, not by a fixed count, so a small cone
@@ -2994,12 +2685,11 @@ fn stamp_one_volcano(
     setting: VolcanicSetting,
     mut trace: Option<&mut VolcanoTrace>,
     soft_top: bool,
-    gully_cell_km: Option<f64>,
     // Ruling IU item 4: record the row and stamp nothing (the scoria-cone cull).
     bare: bool,
     // C-5 (`EdificeModel::Morphometric::age_weathering`): shape by the edifice's years.
     aged: bool,
-    // LC-32 (`WorldParams::seam_fit`): the disc goes on across a planet's date line. `false` cuts it off at the map's edge.
+    // LC-32: the disc goes on across a planet's date line. `false` cuts it off at the map's edge.
     wrap: bool,
 ) -> Option<volcano_piles::Cone> {
     // `kind` is `None` for the reference model, whose stamp has no shape; the
@@ -3060,9 +2750,7 @@ fn stamp_one_volcano(
     // the reference's 1 000 m gate leaves as smooth points), a stratocone
     // usually does, and a shield has a summit pit. The gate stays only on the
     // reference path, where it is `stampOneVolcano`'s own.
-    // `gully_cell_km` (Ruling CO item 2): `Some(km per cell)` re-dissects the
-    // edifice by kind (`Edifice::by_kind`); `None` is the shipped law.
-    let edifice = shape.zip(kind).map(|(s, k)| stamped_edifice(s, k, worn, gully_cell_km, h, r, cx, cy, age));
+    let edifice = shape.zip(kind).map(|(s, k)| stamped_edifice(s, k, worn, h, r, cx, cy, age));
     let y0 = (((cy - r) as i64).max(0)) as usize;
     let y1 = (((cy + r) as i64).min(gh as i64 - 1)).max(0) as usize;
     for y in y0..=y1 {
@@ -3124,19 +2812,14 @@ fn raise(field: &mut [f32], i: usize, add: f64, soft_top: bool) {
     }
 }
 
-/// The profile [`stamp_one_volcano`] lays: weathered by the edifice's years where `worn` is given (C-5), else damped by its age draw, and
-/// re-dissected by kind with `gully_cell_km` (Ruling CO item 2). One function, because [`young_cones`] lifts a cone off again and must
+/// The profile [`stamp_one_volcano`] lays: weathered by the edifice's years where `worn` is given (C-5), else damped by its age draw. One function, because [`young_cones`] lifts a cone off again and must
 /// rebuild exactly this from the table's row.
-#[allow(clippy::too_many_arguments)] // the row's fields and the model's two laws
-fn stamped_edifice(s: EdificeShape, k: EdificeKind, worn: Option<volcano_age::Weathering>, gully_cell_km: Option<f64>, h: f64, r: f64, cx: f64, cy: f64, age: f64) -> Edifice {
+#[allow(clippy::too_many_arguments)] // the row's fields and the model's law
+fn stamped_edifice(s: EdificeShape, k: EdificeKind, worn: Option<volcano_age::Weathering>, h: f64, r: f64, cx: f64, cy: f64, age: f64) -> Edifice {
     if let Some(w) = worn {
         return Edifice::aged(s, k, w, h, r, cx, cy);
     }
-    let e = Edifice::new(s, h, r, cx, cy, age);
-    match gully_cell_km {
-        Some(c) => e.by_kind(k, r, c),
-        None => e,
-    }
+    Edifice::new(s, h, r, cx, cy, age)
 }
 
 /// One edifice as [`place_sized_volcano`] planned it: every value the draws and the edifice model settled, and nothing of the ground.
@@ -3151,7 +2834,6 @@ struct PlannedVolcano {
     /// `(floor, rim, depth)`.
     crater: Option<(f64, f64, f64)>,
     setting: VolcanicSetting,
-    gully_cell_km: Option<f64>,
     bare: bool,
     aged: bool,
 }
@@ -3192,7 +2874,6 @@ fn stamp_planned(
             v.setting,
             trace.as_deref_mut(),
             soft_top,
-            v.gully_cell_km,
             v.bare,
             v.aged,
             wrap,
@@ -3255,10 +2936,9 @@ fn place_sized_volcano(
     // drawn, never a new draw.
     let mut rad_km = rad_km;
     let mut crater = None;
-    let gully_cell_km = matches!(model, EdificeModel::Morphometric { gully_by_kind: true, .. }).then_some(cell_km);
     let aged = matches!(model, EdificeModel::Morphometric { age_weathering: true, .. });
     let mut bare = false;
-    if let EdificeModel::Morphometric { m_per_unit, cinder_grid_law, cinder_floor_cull, height_limit, .. } = model {
+    if let EdificeModel::Morphometric { m_per_unit, cinder_grid_law, height_limit, .. } = model {
         // The metres the cone will stand before age damping: the stamp's own
         // normalised height (`stamp_one_volcano`'s `h` at age 0) times the
         // engine's metres per unit.
@@ -3280,7 +2960,7 @@ fn place_sized_volcano(
                     // `CINDER_MIN_RADIUS_CELLS`).
                     // Ruling IU item 4: where the floor itself is over 5 km the
                     // cone is recorded but not stamped.
-                    bare = cinder_floor_cull && cinder_floor_culled(cell_km);
+                    bare = cinder_floor_culled(cell_km);
                     (CINDER_KEPT_SHARE * stand_m / 1000.0 / (2.0 * CINDER_FRESH_HW)).max(CINDER_MIN_RADIUS_CELLS * cell_km)
                 } else {
                     stand_m / 1000.0 / (2.0 * CINDER_FRESH_HW)
@@ -3305,7 +2985,6 @@ fn place_sized_volcano(
         kind,
         crater,
         setting,
-        gully_cell_km,
         bare,
         aged,
     })
@@ -3400,7 +3079,7 @@ pub fn stamp_volcanoes_simple_shaped(
 /// `soft_top` (H2, owner Ruling CU item 1; the engine passes
 /// `TectonicParams::orogen_relief`): `true` leaves what a stamp adds above 1
 /// for `orogen::soft_ceiling` to saturate, `false` is the reference's clip at 1.
-/// `wrap` (LC-32, `WorldParams::seam_fit`): an edifice at a planet's date line is whole; `false` cuts it off at the edge.
+/// `wrap` (LC-32): an edifice at a planet's date line is whole; `false` cuts it off at the edge.
 #[allow(clippy::too_many_arguments)]
 pub fn stamp_volcanoes_simple_traced(
     gw: usize,
@@ -3926,7 +3605,7 @@ const CRATER_FEATURE_SHOCK: f64 = 2.0;
 /// right at the clamp boundary, the same trap `stamp_one_volcano` has.
 ///
 /// `form` says how deep, how high and how worn ([`crater_age::CraterForm`]): by size, below, or by the crater's own age and
-/// setting (`CraterParams::own_age`).
+/// setting ([`stamp_craters_on`]).
 ///
 /// # `tau` in `CraterForm::by_size`: geological degradation, and how it composes with `age`
 ///
@@ -3981,7 +3660,7 @@ fn stamp_one_crater(
     basin: bool,
     form: &crater_age::CraterForm,
     soft_top: bool,
-    // LC-32 (`WorldParams::seam_fit`): the disc goes on across a planet's date line. `false` cuts it off at the map's edge.
+    // LC-32: the disc goes on across a planet's date line. `false` cuts it off at the map's edge.
     wrap: bool,
 ) {
     // `CraterForm::by_size` is the arithmetic that stood here; on the reference path every share is exactly 1.0.
@@ -4529,11 +4208,10 @@ pub fn place_craters(gw: usize, gh: usize, seed: u32, map_width_km: f64, g: f64,
 }
 
 /// [`stamp_craters`] with each crater worn by its own age and by the ground it struck, when `ground` is given
-/// (`CraterParams::own_age`, R1.5 C-6b): its age is its existing draw times `surface_age_myr`, its depth the measured size
+/// (R1.5 C-6b): its age is its existing draw times `surface_age_myr`, its depth the measured size
 /// law's in metres, and `crater_age` sets the wear speed ([`crater_age`]). `None`, or `physical` off, is
-/// [`stamp_craters`] bit for bit. Position, size, count and the number of draws are the same either way, so the switch moves no
-/// crater.
-/// `wrap` (LC-32, `WorldParams::seam_fit`): a crater at a planet's date line is whole, its far part on the other side of the
+/// [`stamp_craters`] bit for bit. Position, size, count and the number of draws are the same either way.
+/// `wrap` (LC-32): a crater at a planet's date line is whole, its far part on the other side of the
 /// map; `false` cuts it off at the edge.
 #[allow(clippy::too_many_arguments)] // `stamp_craters`' own list and one more
 pub fn stamp_craters_on(
@@ -4860,10 +4538,8 @@ fn branch_count(a: &[u8], w: usize, h: usize, x: usize, y: usize, crossing: bool
 /// traces it into polylines — chains run between nodes (branch count != 2:
 /// endpoints 1, junctions 3+), pure loops (no node) traced separately.
 ///
-/// `crossing_number` picks the reference version, and is
-/// `TectonicParams::boundary_crossing_number` at the engine's call site (a
-/// §7p switch: on for new worlds, off on the parity path and for saves
-/// without the key):
+/// `crossing_number` picks the reference version. Generation passes `true` (§7p); `false` is what Carto's fault lines
+/// (`crate::vector::trace_fault_lines`) are still traced by:
 /// - `true`: v2.35 (reference v2.71 lines 3786-3836) — the crossing-number
 ///   branch count and its walk ([`branch_count`], [`walk`]) — **less one
 ///   defect**: when the loop pass meets an open chain (its walk ends on a
@@ -5255,7 +4931,7 @@ pub fn blur_once(src: &[f32], w: usize, h: usize, r: i64, wrap: bool) -> Vec<f32
 mod tests {
     use super::*;
 
-    /// Protects: CB-4's exact sea level ([`exact_world_structure_sea_level`], under `tect.belt_causal` only): exactly
+    /// Protects: CB-4's exact sea level ([`exact_world_structure_sea_level`], on maps with a belt only): exactly
     /// `floor((1 - continentality) n)` cells lie under it, whatever the field's shape, where the reference's 2 000-bin
     /// solve ([`apply_world_structure_sea_level`], which the switch-off path keeps) returns the lower edge of the coast's
     /// bin and puts the whole bin on land. The fixture is the bad case: the 700th smallest value and a hundred cells
@@ -6067,8 +5743,7 @@ mod crater_degradation_tests {
 
     /// Protects: **Golden safety.** The reference has no degradation term, so the
     /// reference path must ignore `surface_age_myr` entirely — bit for bit,
-    /// which is what keeps `golden_parity_volc_craters`, `golden_parity_carve`,
-    /// `golden_parity_pipeline` and the 16 `cartalith-civ` suites untouched.
+    /// which is what keeps `golden_parity_volc_craters` and the 16 `cartalith-civ` suites untouched.
     #[test]
     fn the_reference_path_ignores_the_surface_age() {
         // Protects: golden safety -- the reference path (physical_model
@@ -6101,9 +5776,9 @@ mod volcano_trace_tests {
             let mut t = traced.then_some(&mut trace);
             // A big young edifice, then a small old one overlapping its flank.
             stamp_one_volcano(gw, gh, Some(&mut field), &mut volc, 4000.0, 32.0, 32.0, 10.0, 2000.0, 0.0, None, None,
-                VolcanicSetting::Arc, t.as_deref_mut(), false, None, false, false, false);
+                VolcanicSetting::Arc, t.as_deref_mut(), false, false, false, false);
             stamp_one_volcano(gw, gh, Some(&mut field), &mut volc, 4000.0, 38.0, 32.0, 4.0, 500.0, 0.9, None, None,
-                VolcanicSetting::Hotspot, t.as_deref_mut(), false, None, false, false, false);
+                VolcanicSetting::Hotspot, t.as_deref_mut(), false, false, false, false);
             (field, volc, trace)
         };
         let (f0, v0, _) = run(false);
@@ -6128,7 +5803,7 @@ mod volcano_trace_tests {
         let mut volc = vec![0f32; gw * gh];
         let mut t2 = VolcanoTrace::new(gw * gh);
         stamp_one_volcano(gw, gh, Some(&mut field), &mut volc, 4000.0, 10.0, 10.0, 4.0, 500.0, 0.5, None, None,
-            VolcanicSetting::Rift, Some(&mut t2), false, None, false, false, false);
+            VolcanicSetting::Rift, Some(&mut t2), false, false, false, false);
         assert_eq!(t2.winner_at(10 * gw + 10).map(|e| e.setting), Some(VolcanicSetting::Rift));
     }
 
@@ -6143,7 +5818,7 @@ mod volcano_trace_tests {
         let (mut field, mut volc) = (vec![0.5f32; gw * gh], vec![0f32; gw * gh]);
         let mut t = VolcanoTrace::new(gw * gh);
         stamp_one_volcano(gw, gh, Some(&mut field), &mut volc, 4000.0, 32.0, 32.0, 6.0, 500.0, 0.1,
-            Some(EdificeKind::Cinder), None, VolcanicSetting::Arc, Some(&mut t), false, None, true, false, false);
+            Some(EdificeKind::Cinder), None, VolcanicSetting::Arc, Some(&mut t), false, true, false, false);
         assert_eq!(t.edifices.len(), 1, "the row is kept");
         assert_eq!((t.edifices[0].cx, t.edifices[0].r, t.edifices[0].kind), (32.0, 6.0, Some(EdificeKind::Cinder)));
         assert!(field.iter().all(|&v| v == 0.5), "no height");
@@ -6169,7 +5844,7 @@ mod orogen_soft_top_tests {
         let run = |soft: bool| {
             let mut field = vec![0.95f32; gw * gh];
             let mut volc = vec![0f32; gw * gh];
-            stamp_one_volcano(gw, gh, Some(&mut field), &mut volc, 4000.0, 24.0, 24.0, 10.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, soft, None, false, false, false);
+            stamp_one_volcano(gw, gh, Some(&mut field), &mut volc, 4000.0, 24.0, 24.0, 10.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, soft, false, false, false);
             field
         };
         let (clip, soft) = (run(false), run(true));

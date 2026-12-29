@@ -413,8 +413,8 @@ pub(crate) const GEO_CLOCK_INERT_REASON: &str = "No effect: the landform process
 
 /// `(active, counts, reason)` for the stage-06 readout.
 ///
-/// - `active`: whether the clock acts on this world (`geology_model` and
-///   `geology_processes` both on, the engine's own gate).
+/// - `active`: whether the clock acts on this world (`geology_processes` on,
+///   the engine's own gate).
 /// - `counts`: the counts at `tau` **as the clock would run them once
 ///   active** (with the gate forced on), one clause per process that runs,
 ///   a floored count marked "(floor)" (§4.12: "the clamp is not hidden").
@@ -445,7 +445,7 @@ pub(crate) const GEO_CLOCK_INERT_REASON: &str = "No effect: the landform process
 pub(crate) fn geo_clock_readout_parts(p: &cartalith_engine::WorldParams, tau: f64) -> (bool, String, &'static str) {
     use cartalith_engine::geo_clock::{effective_counts, Count, GeoClock};
     let active = effective_counts(p, tau).active;
-    let forced = WorldParams { geology_model: true, geology_processes: true, ..p.clone() };
+    let forced = WorldParams { geology_processes: true, ..p.clone() };
     let c = effective_counts(&forced, tau);
     let show = |n: Count, unit: &str| format!("{} {unit}{}", n.n, if n.floored { " (floor)" } else { "" });
     let first = if p.relief_model && !p.world_structure.enabled {

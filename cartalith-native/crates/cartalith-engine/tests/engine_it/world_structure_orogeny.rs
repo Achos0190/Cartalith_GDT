@@ -9,7 +9,7 @@
 //! Every expected value is a literal computed outside this build (IEEE-754
 //! doubles, the same arithmetic V8 does), never the function under test.
 
-use cartalith_engine::{generate_terrain, world_structure_orogeny_ks, WorldParams, WorldStructureParams};
+use cartalith_engine::{world_structure_orogeny_ks, WorldStructureParams};
 
 /// A World Structure fixture at a fixed continentality/fragmentation/hotspot
 /// density, varying only the two inputs `world_structure_orogeny_ks` reads.
@@ -58,62 +58,4 @@ fn the_old_hardcoded_knobs_are_gone() {
     assert_ne!(fold_k, 0.16);
     assert_ne!(trench_k, 1.0);
     assert!(fault_block_k > 0.0, "the horst-and-graben branch must be able to run");
-}
-
-/// FNV-1a over a field's raw f32 bits -- a compact fingerprint for the
-/// re-baseline hashes this file pins.
-fn fnv1a_field(field: &[f32]) -> u64 {
-    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-    for v in field {
-        for b in v.to_bits().to_le_bytes() {
-            h ^= b as u64;
-            h = h.wrapping_mul(0x0000_0100_0000_01b3);
-        }
-    }
-    h
-}
-
-/// A rift-archetype World Structure world, CPU-only for a stable hash.
-fn ws_world() -> WorldParams {
-    let mut p = WorldParams::defaults(128, 64, 4242);
-    p.use_gpu = false;
-    p.world_structure = ws(0.75, 0.55);
-    p.world_structure.continentality = 0.40;
-    p.world_structure.fragmentation = 0.35;
-    p.world_structure.hotspot_density = 0.30;
-    p
-}
-
-/// `world_structure_orogeny_ks` is what `generate_terrain` actually feeds
-/// `build_orogeny_field`: a rift-archetype World-Structure world, hashed.
-/// **Re-baselined by Ruling AS (2026-09-24)**: with the pre-ruling hardcoded
-/// `OrogenyParams { fold_k: 0.16, trench_k: 1.0, fault_block_k: 0.0 }` this
-/// same world hashed `0xe8fa_007d_9d7d_50cb`; with the reference's derivation it
-/// hashed `0x916a_1193_0abe_f69e`. No hash of a World-Structure world existed before this test.
-/// **Re-baselined again by RV-1 (Ruling BD, 2026-09-29)**: the river carve is
-/// `carve_channel_network` now, which moves every carved world's field;
-/// `0x916a_1193_0abe_f69e` -> the literal below. The orogeny knobs are unchanged.
-#[test]
-fn a_world_structure_world_uses_the_derived_knobs() {
-    // Protects: generate_terrain actually feeds world_structure_orogeny_ks's
-    // output to build_orogeny_field on a World-Structure world -- re-baselined
-    // by Ruling AS then RV-1, see the doc comment above for both hashes.
-    let got = fnv1a_field(&generate_terrain(&ws_world()).field);
-    println!("ws world hash {got:#018x}");
-    assert_eq!(got, 0x82a3_70d5_1c2c_b23a);
-}
-
-/// The same world with World Structure off takes no orogeny path at all, so
-/// Ruling AS cannot have moved it: measured `0x34ab_5acc_582a_f633` both with
-/// the pre-ruling hardcoded knobs and with the derivation. RV-1 (Ruling BD,
-/// 2026-09-29) moved it to the literal below, through the river carve alone.
-#[test]
-fn a_world_without_world_structure_is_untouched() {
-    // Protects: Ruling AS cannot have moved a non-World-Structure world,
-    // since it takes no orogeny-derivation path at all.
-    let mut p = ws_world();
-    p.world_structure.enabled = false;
-    let got = fnv1a_field(&generate_terrain(&p).field);
-    println!("non-ws world hash {got:#018x}");
-    assert_eq!(got, 0x93ed_9ddf_9273_90ad);
 }

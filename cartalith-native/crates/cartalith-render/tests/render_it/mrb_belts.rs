@@ -5,25 +5,13 @@
 //! "Earth-like", `cartalith-godot`'s `ARCHETYPES` row `earth`) on five seeds, at an 800 km region (2048 x 1311)
 //! and a 40 075 km world (2048 x 1024, wrapped); `region3200` and `region12800` (2048 x 1311) only when named in
 //! `MRB_WORLDS` (BR-1's plate count against map area). Arms (`MRB_ARMS`, `;`-separated):
-//! - `base`: the app's parameters with the port's switches off (the world before this work);
-//! - `b1`: `tect.boundary_crossing_number` on (source v2.35, §6b.1);
-//! - `w1`: `b1` with `tect.planet_window` on (BR-1, owner Ruling KC D1: a region is a window onto a planet's plates;
-//!   `base` and `b1` hold it off, so they stay the worlds they were);
-//! - `k1`: `w1` with `tect.belt_zones` on (BR-2 and LB-2, owner Rulings KC D2 and KE: belts as zones in km from the
-//!   margin's tectonics and foreland column; every other arm holds it off, so each stays the world it was);
-//! - `f1`: `k1` with `tect.belt_folds` on (BR-3 and LB-3: the fold field over the belts; every other arm holds it
-//!   off);
-//! - `c0`: `f1` with `tect.belt_causal` on (the causal belt pipeline as far as it is built, owner Rulings KK and KM:
-//!   CB-0's relief stage reading the belt zones; every other arm holds it off; `params::defaults` has had it on since CB-9, with the sheets and rock);
+//! - `app`: the app's parameters. The arms of the older belts (`base`, `b1`, `w1`, `k1`, `f1`, `c0`) went with their switches (RR-5);
+//!   what they measured stays in their evidence folders;
 //! - any arm may carry the mountain-belt study's ablation suffixes (`MOUNTAIN_BELT_REALISM_STUDY.md`): `+nr` turns
 //!   the orogen relief stage off, `+ns` sets `stream.iters` 0 (the light pass still runs its floor of 4 iterations, `geo_clock::STREAM_POWER_FLOOR`,
-//!   and the river carve runs: not "no stream-power erosion"), `+nh` no hypsometry remap (`b1+nr+ns`); and
-//!   CB-3b's: `+nil` turns Ruling IL's keep share off, `+ma` keeps the map's own unit anchor under the causal switch
-//!   (`c0+ma+nil`; `causal-belts-cb3b-2026-12-15/README.md` section 2); CB-6's `+nf` turns `tect.belt_folds` off; and
-//!   `+sh` turns the thrust sheets on wide bare flanks on (`tect.belt_sheets`, step 5b; read only under `c0` with the
-//!   folds on: `c0+sh`); and CB-7's `+rk` turns the rock types on (`tect.belt_rock`, study section 11.11; read only
-//!   under `c0` with the folds on: `c0+sh+rk`, whose rock-blind arm is `c0+sh`); and C-10's `+cv` turns the continents' sediments on
-//!   (`geology_cover`); and C-4's `+rr` lets the country outside the belts wear by its rock (`relief_reads_rock`, held off without it).
+//!   and the river carve runs: not "no stream-power erosion"), `+nh` no hypsometry remap (`app+nr+ns`); and
+//!   CB-3b's: `+nil` turns Ruling IL's keep share off. The
+//!   continents' sediments (C-10) and the country's wear by its rock (C-4) are in every arm since RR-5 took their switches.
 //!
 //! (A `b2` arm, the v2.36 thrust-sheet belt `tect.thrust_sheet_belt`, was measured here until the owner had MRB-2
 //! removed, Ruling KC D3, 2026-12-13; its numbers stay in the two evidence folders.)
@@ -46,7 +34,7 @@
 //!   `generate_terrain`'s wall time (one run; the trace timing above is the repeatable one);
 //! - with `MRB_OUT` set, frames at fit, x4 and x16 of fit about the middle of the world's longest collision margin
 //!   (with none, its longest subduction or island-arc margin), chosen on the first arm and kept for every arm so
-//!   frames compare (a planet-window arm, whose plates are other plates, frames its own), through the shipped tile path
+//!   frames compare, through the shipped tile path
 //!   (`pyramid_tile_padded` then `render_biome_tile_rgba_water`, Quality under Satellite), as
 //!   `<world>_s<seed>_<arm>_<view>.png`. `MRB_FRAME_AT=<fx>,<fy>` (fractions of the map's width and height) puts the
 //!   x4 and x16 frames there instead, on every arm (the BR-1 coast evidence frames a coast, not a margin).
@@ -99,75 +87,24 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
     p.world_structure =
         WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
     cartalith_engine::apply_world_structure_derivation(&mut p);
-    // An arm is `base` or `b1`, optionally followed by ablation suffixes (the mountain-belt study,
+    // An arm is `app`, optionally followed by ablation suffixes (the mountain-belt study,
     // `MOUNTAIN_BELT_REALISM_STUDY.md`): `+nr` turns the orogen relief stage off (`tect.orogen_relief`, Ruling CU:
     // the gully lattice and the dissection), `+ns` sets `stream.iters` 0 (the light pass keeps `STREAM_POWER_FLOOR`'s 4 iterations), `+nh` no hypsometry remap (`hypsometry_earth`, Ruling IH;
     // BR-2's diagnosis of where a belt's measured slope comes from).
     let mut parts = arm.split('+');
     match parts.next().unwrap_or("") {
-        "base" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (false, false, false),
-        "b1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, false, false),
-        "w1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, false),
-        "k1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
-        "f1" | "c0" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
+        "app" => {}
         other => panic!("unknown arm {other:?}"),
     }
-    // BR-3 and LB-3's fold field (`tect.belt_folds`, on in `params::defaults`): only `f1` and `c0` draw it, so every
-    // other arm stays the world it was measured as.
-    p.tect.belt_folds = matches!(arm.split('+').next(), Some("f1" | "c0"));
-    // The causal belt pipeline (`tect.belt_causal`, on in `params::defaults` since CB-9): only `c0` runs it, as far as
-    // it is built (CB-0's relief by zone, CB-2's envelope in metres, CB-3's levelling before it and the planet unit anchor,
-    // CB-3b's ground read at the stamped field's scale).
-    p.tect.belt_causal = arm.split('+').next() == Some("c0");
-    // CB-9 pin (2026-12-21): `params::defaults` now has the thrust sheets and the rock types on, so without this line
-    // `c0` would silently carry both and `+sh`/`+rk` would set what is already set. Off here, so `c0` stays CB-8's
-    // rock-free arm and `c0+sh+rk` is what ships (the CB-9 world).
-    (p.tect.belt_sheets, p.tect.belt_rock) = (false, false);
-    // C-4's pin (2026-12-26), for the same reason: `params::defaults` has the country's wear by its rock on, and only `+rr` may carry it.
-    p.relief_reads_rock = false;
-    // C-7's (2026-12-27): no arm lays the young volcanoes after the ice, so the belts are measured on the land they were measured on.
-    p.volc.young_after_ice = false;
-    // Nor do they limit a volcano's height, lead its lava or deepen the sea (C-11 and C-13, on in the app since 2026-12-27).
-    (p.volc.height_limit, p.volc.lava_course, p.sea_floor_earth) = (false, false, false);
-    // CB-3b's ablation (`causal-belts-cb3b-2026-12-15/README.md` section 2): `+nil` turns Ruling IL's keep share off
-    // (`hypsometry_il`, and with it Ruling KI's bound, which bounds that share's lift); `+ma` keeps the map's own unit
-    // anchor under the causal switch (the peak resolved as with `tect.belt_causal` off), so the planet anchor's share of
-    // a difference can be read apart from the ground's normalisation.
-    let mut map_anchor = false;
     for suffix in parts {
         match suffix {
             "nr" => p.tect.orogen_relief = false,
             "ns" => p.stream.iters = 0,
             "nh" => p.hypsometry_earth = false,
-            "nil" => p.hypsometry_il = false,
-            "ma" => map_anchor = true,
-            // CB-6 (study section 11.10): `tect.belt_folds` off. Under the causal switch that leaves CB-6's whalebacks out
-            // (stage 5 is stage 3's filled surface, the switch-off-identity arm of the specification); on any other arm
-            // it is BR-3's fold field off. Was an uncommitted line in rounds 1-4 of the Python prototype.
-            "nf" => p.tect.belt_folds = false,
-            // CB-6's step 5b (study section 11.10, "Thrust sheets on wide bare flanks"; Ruling LA (e)): the thrust sheets
-            // on wide bare flanks (`tect.belt_sheets`, off in `WorldParams::defaults`, held off here per arm). The engine reads it only under `c0`'s
-            // causal switch with the folds on.
-            "sh" => p.tect.belt_sheets = true,
-            // CB-7 (study section 11.11): the rock types (`tect.belt_rock`, off in `WorldParams::defaults`, held off here per arm); read only under `c0`
-            // with the folds on.
-            "rk" => p.tect.belt_rock = true,
-            // C-10: the continents' sediments (`WorldParams::geology_cover`), which the belt's own erosion reads off its folded beds: `c0+sh+rk+cv`
-            // against `c0+sh+rk`, the world that ships.
-            "cv" => p.geology_cover = true,
-            // C-4: the country outside the belts wears by its rock (`WorldParams::relief_reads_rock`).
-            "rr" => p.relief_reads_rock = true,
             other => panic!("unknown arm suffix {other:?}"),
         }
     }
-    if map_anchor {
-        let mut q = p.clone();
-        q.tect.belt_causal = false;
-        cartalith_engine::resolve_peak(&mut q);
-        p.peak_m = q.peak_m;
-    } else {
-        cartalith_engine::resolve_peak(&mut p);
-    }
+    cartalith_engine::resolve_peak(&mut p);
     p
 }
 
@@ -255,12 +192,12 @@ fn belt_stations(polys: &[cartalith_terrain::BoundaryPolyline], f: &[f32], gw: u
 /// plates, the window's placement and every cell's plate; median of five, min..max) at 800, 3 200, 12 800 and
 /// 39 000 km on 2048 x 1311 and 8192 x 5244, with the Earth-like archetype's 16 plates. The widest window is the
 /// worst case, since its warp lattice is sized in km (`MISTAKES.md`: time a loop whose size is in km at the planet's
-/// width). Then the whole `generate_terrain` at 800 km with the window off (`b1`) and on (`w1`), five each, interleaved.
+/// width).
 /// Run: `cargo test --release -p cartalith-render --test render_it time_planet_window -- --ignored --nocapture`.
 #[test]
 #[ignore]
 fn time_planet_window() {
-    let p = world_params(12345, 800.0, 2048, 1311, false, "w1");
+    let p = world_params(12345, 800.0, 2048, 1311, false, "app");
     // The Earth-like archetype's plate count, `round(4 + 24 * 0.5)` (`world_structure_derived`).
     let n = 16usize;
     for (gw, gh) in [(2048usize, 1311usize), (8192, 5244)] {
@@ -275,22 +212,6 @@ fn time_planet_window() {
             let (m, lo, hi) = med(t);
             println!("BR1 window_plates {gw}x{gh} {km} km: {m:.0} ms ({lo:.0}..{hi:.0})");
         }
-    }
-    // The whole `generate_terrain` at 800 km with and without the window, the arms interleaved so drift in the
-    // machine's load falls on both.
-    let arms = ["b1", "w1"];
-    let mut ts = [Vec::new(), Vec::new()];
-    for _ in 0..5 {
-        for (k, arm) in arms.iter().enumerate() {
-            let q = world_params(12345, 800.0, 2048, 1311, false, arm);
-            let t0 = Instant::now();
-            std::hint::black_box(cartalith_engine::generate_terrain(&q));
-            ts[k].push(t0.elapsed().as_secs_f64() * 1e3);
-        }
-    }
-    for (k, arm) in arms.iter().enumerate() {
-        let (m, lo, hi) = med(ts[k].clone());
-        println!("BR1 generate_terrain 2048x1311 800 km {arm}: {m:.0} ms ({lo:.0}..{hi:.0})");
     }
 }
 
@@ -313,7 +234,7 @@ fn measure_multi_ridge_belts() {
     ];
     let only = std::env::var("MRB_WORLDS").ok();
     let seeds: Vec<i32> = std::env::var("MRB_SEEDS").map(|s| s.split(',').map(|x| x.parse().expect("seed")).collect()).unwrap_or_else(|_| SEEDS.to_vec());
-    let arms: Vec<String> = std::env::var("MRB_ARMS").unwrap_or_else(|_| "base;b1".into()).split(';').map(str::to_string).collect();
+    let arms: Vec<String> = std::env::var("MRB_ARMS").unwrap_or_else(|_| "app".into()).split(';').map(str::to_string).collect();
     let frames: Vec<i32> = std::env::var("MRB_FRAME_SEEDS").map(|s| s.split(',').map(|x| x.parse().expect("seed")).collect()).unwrap_or_else(|_| vec![SEEDS[0]]);
     for &(tag, km, gw, gh, wrap) in &worlds {
         // The wide regions (BR-1's plate-count scaling) and CB-2's half-grid window run only when named.
@@ -330,8 +251,7 @@ fn measure_multi_ridge_belts() {
                 let t0 = Instant::now();
                 let ws = cartalith_engine::generate_terrain(&p);
                 let gen_ms = t0.elapsed().as_secs_f64() * 1e3;
-                let crossing = p.tect.boundary_crossing_number;
-                // `MRB_DUMP=<dir>`: the world's boundary mask as raw bytes, so the reference's own tracer can be run
+                            // `MRB_DUMP=<dir>`: the world's boundary mask as raw bytes, so the reference's own tracer can be run
                 // on the same real mask (`tools/mrb_real_mask_check.js`, which prints the reference's
                 // `trace digest` for the same mask).
                 if let Ok(d) = std::env::var("MRB_DUMP") {
@@ -340,10 +260,10 @@ fn measure_multi_ridge_belts() {
                 // The tracer, as `generate_terrain` calls it.
                 let skel = thin_mask(&ws.boundary_mask, gw, gh).iter().filter(|&&v| v != 0).count();
                 let mut times = Vec::new();
-                let mut graph = trace_boundaries(&ws.boundary_mask, gw, gh, crossing);
+                let mut graph = trace_boundaries(&ws.boundary_mask, gw, gh, true);
                 for _ in 0..5 {
                     let t = Instant::now();
-                    graph = trace_boundaries(&ws.boundary_mask, gw, gh, crossing);
+                    graph = trace_boundaries(&ws.boundary_mask, gw, gh, true);
                     times.push(t.elapsed().as_secs_f64() * 1e3);
                 }
                 // FNV-1a over (point count, then x and y of each point) per polyline, then the nodes, each value as
@@ -369,8 +289,7 @@ fn measure_multi_ridge_belts() {
                 }
                 println!("MRB {tag} s{seed} {arm}: trace digest {fnv:#018x}");
                 // Ruling KF's reading (`belt::window_reading`) of this world, and the gate's decision on it: printed on
-                // every arm (the substrate is the same with `tect.belt_zones` off or on), so `w1` and `k1` read alike;
-                // `k1`'s field differing from `w1`'s must agree with the decision.
+                // every arm.
                 if let Some((r, on)) = kf_reading(&p, &ws) {
                     println!(
                         "KF {tag} s{seed} {arm}: collision {:.0} km, belt width {} km ({} of the window), gate {}",
@@ -806,15 +725,13 @@ fn measure_multi_ridge_belts() {
                         (m.0 as f64, m.1 as f64)
                     })
                 };
-                // Arms on the same plates share the first arm's spot, so before and after frame the same ground; a
-                // planet-window arm has other plates altogether (BR-1), so it frames its own margin.
+                // Arms on the same plates share the first arm's spot, so before and after frame the same ground.
                 let at = std::env::var("MRB_FRAME_AT").ok().and_then(|v| {
                     let (fx, fy) = v.split_once(',')?;
                     Some((fx.trim().parse::<f64>().ok()? * gw as f64, fy.trim().parse::<f64>().ok()? * gh as f64))
                 });
                 let c = match at {
                     Some(c) => c,
-                    None if p.tect.planet_window => pick(),
                     None => *centre.get_or_insert_with(pick),
                 };
                 let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(LOOK_SATELLITE);
@@ -843,7 +760,7 @@ fn measure_multi_ridge_belts() {
 /// included (`cartalith_engine::gate_peak_m`: the map's own anchor under CB-3's planet anchor). `None` off a planet frame
 /// (no window and no world map) or without World Structure.
 fn kf_reading(p: &WorldParams, ws: &cartalith_engine::WorldState) -> Option<(cartalith_terrain::belt::WindowReading, bool)> {
-    if !p.world_structure.enabled || !(p.world || p.tect.planet_window) {
+    if !p.world_structure.enabled {
         return None;
     }
     let (gw, gh) = (p.gw, p.gh);
@@ -853,7 +770,7 @@ fn kf_reading(p: &WorldParams, ws: &cartalith_engine::WorldState) -> Option<(car
         let (pl, _, fr) = cartalith_terrain::planet_window::window_plates(gw, gh, p.map_width_km, p.tect.seed, p.tect.plates, p.tect.lloyd, p.tect.warp);
         (pl, fr)
     };
-    let mut graph = trace_boundaries(&ws.boundary_mask, gw, gh, p.tect.boundary_crossing_number);
+    let mut graph = trace_boundaries(&ws.boundary_mask, gw, gh, true);
     tag_boundary_types(&mut graph, &ws.boundary_type, gw);
     let (_, trench_k, _) = cartalith_engine::world_structure_orogeny_ks(&p.world_structure);
     let inp = cartalith_terrain::belt::BeltInputs {
@@ -871,7 +788,6 @@ fn kf_reading(p: &WorldParams, ws: &cartalith_engine::WorldState) -> Option<(car
         stress: &ws.stress_field,
         peak_m: cartalith_engine::gate_peak_m(p),
         trench_k,
-        folds: p.tect.belt_folds,
         causal: None,
     };
     Some((cartalith_terrain::belt::window_reading(&inp, &graph.polylines, p.map_width_km), cartalith_terrain::belt::belts_on(&inp, &graph.polylines, p.map_width_km)))

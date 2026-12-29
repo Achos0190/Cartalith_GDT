@@ -27,10 +27,9 @@ use crate::{faction_roster, regen_keep};
 /// and no territory, or if generation produced zero settlement candidates (a
 /// legitimate empty-map outcome, not an error).
 pub struct CivData {
-    /// C-8: whether this civilisation was placed on the world's rock column ([`cartalith_engine::CivParams::rock_column`]).
-    /// Every later reading of its soil and resources goes through [`CivData::lithology`], which follows this and not the
-    /// live switch: a civilisation from an older project keeps the rock it was made on until it is populated again (Ruling
-    /// LC item 7, Q-3). Saved in `entities/settlements.json`; absent there reads `false`.
+    /// C-8: whether this civilisation was placed on the world's rock column.
+    /// Every later reading of its soil and resources goes through [`CivData::lithology`], which follows this: a
+    /// civilisation from an older project keeps the rock it was made on until it is populated again (Ruling LC item 7, Q-3). Saved in `entities/settlements.json`; absent there reads `false`.
     pub rock_column: bool,
     pub settlements: Vec<crate::NamedSettlement>,
     /// Consolidated, classified, Catmull-Rom-smoothed, named road
@@ -560,7 +559,7 @@ pub fn faction_rgb_default(f: i32) -> (u8, u8, u8) {
 /// next method added here has to earn its own.
 impl CivData {
     /// The rock classes under this civilisation, for every reading of its soil, stone and ore after it was placed. Goes by
-    /// [`Self::rock_column`], never by the live switch, so what the panels and the trade say is what the towns were placed by.
+    /// [`Self::rock_column`], so what the panels and the trade say is what the towns were placed by.
     pub fn lithology(&self, ws: &cartalith_engine::WorldState, sea: f64, peak_m: f64) -> Vec<u8> {
         crate::civ_lithology(ws, sea, peak_m, self.rock_column)
     }

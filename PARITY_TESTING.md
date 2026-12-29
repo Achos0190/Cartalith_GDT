@@ -1,78 +1,50 @@
 # Parity testing
 
-> **This method is over (Ruling LE, owner, 2026-12-22; step RR-4 of `REFACTOR_PLAN.md`, merged 2026-12-29).** **Our own records
-> are the test standard; the HTML goldens are not.** The tests guard **our own
-> results at the app's settings**. The numbers the goldens hold are a record of ours: a step that is meant to move one writes it
-> again and says so, and no new switch is made only to keep parity. What each golden became, and the records at the app's
-> settings, are in `cartalith-native/docs/evidence/refactor-rr4-2026-12-28/` (`sorting.tsv`). The two records at the app's settings are
-> `cartalith-native/crates/cartalith-engine/tests/fixtures/stage_reference_app.txt` and
-> `cartalith-native/crates/cartalith-godot/tests/fixtures/civ_record_app.txt`. The golden tests of class (c), which only the HTML path
-> needs, still run; they leave with RR-5 (planned, not merged). Many of the goldens are one test over a table of cases since
-> RR-4: such a test stops at the first case that fails, and the cases after it do not run. The last case it printed is the one that
-> failed; mend it and run the test again before you call the others good. RR-5 removes the HTML path and rewrites this
-> document; until then the text below says where the numbers came from, not what holds.
+> **The comparison with the HTML is over (Ruling LE, owner, 2026-12-22).** RR-4 (2026-12-28) made the numbers our own record and RR-5
+> (2026-12-29) took the HTML's path out of the generator. This page says what the tests hold now and how a number may move. The second half
+> is history: how the port was proved against the JS engine, and which later changes of the source it knows.
 
-The port must reproduce the JS engine's numbers at fixed seeds, not merely look
-similar (`DECISIONS.md` §7). This is how that was done, **for the CPU reference pipeline**.
+## What the tests hold
 
-**GPU/optimized paths are a documented exception, not silently unmeasured**
-(`DECISIONS.md` §7a, added 2026-08-16). Where JS-array diffing is genuinely
-impractical — the GPU-compute pilot's `hash()` case, where JS's own
-double-precision rounding at ~2^61 has no `f32`/WGSL equivalent — the bar
-shifts to: same underlying academic principle (cite it, the way
-`PROVENANCE.md` already does), and an equal-or-better visual/qualitative
-result, judged by looking at it, not by an assertion. This is a narrower
-carve-out than it sounds: it applies when a real, understood, reported
-reason blocks numeric comparison, not as a default excuse to skip testing
-because writing a golden test is more work. If a GPU/optimized path *can*
-be tested against the CPU reference at a real tolerance, do that — this
-exception exists for the `hash()`-shaped case, not as blanket permission.
+**Our own results at the app's settings.** A test that pins a number pins what `params::defaults`, the settings of a new world, makes or, for
+one function, what the app's code returns for the inputs written in the test. No expected value is compared with the HTML any more.
 
-## Tolerance, not bit-identity
+- **Whole worlds.** `cartalith-engine/tests/fixtures/stage_reference_app.txt` holds nine worlds stage by stage (`stage_reference.rs`); the gates of
+  `REFACTOR_PLAN.md` §2 hold worlds, saves, exports, coasts and zoom tiles, with one record set in `docs/evidence/refactor-rr-2026-12-28/`.
+- **Functions.** Many tests are still named `golden_*`. Their values were first taken from the JS engine; the ones that stayed are those whose
+  code the app runs, and they are our record now. `docs/evidence/refactor-rr4-2026-12-28/sorting.tsv` says what became of each of them.
+- **`WorldParams::defaults` is a constructor, not a standard.** It holds the original's plain settings, `params::defaults` is built on it, and
+  no world of the app is made at it.
+- Many of these tests run a table of cases: such a test stops at the first case that fails, and the cases after it do not run. The last case it
+  printed is the one that failed; mend it and run the test again before you call the others good.
 
-`tests/perf/hash_gen1.js` asserts exact FNV-hash identity between HTML versions,
-which works because both sides run identical JavaScript doing identical operations
-in identical order. **That standard does not survive a language change.** Rust
-float arithmetic, LLVM's scheduling and vectorisation, and JS float semantics
-diverge on the same formula, and the pipeline is a long chain — substrate →
-height → erosion → hydrology — where per-step differences compound.
+## How a number may move
 
-Set the tolerance carefully. Too loose stops catching bugs; too tight fails on
-harmless noise and teaches whoever maintains this to ignore red tests.
+1. **A red test means: find the cause.** Never widen a tolerance and never write a record again to make a test green.
+2. **A change that is meant to move a world writes the record again in its own commit** and says which lines moved and why. A change of what the
+   app makes needs an owner ruling (`DECISIONS.md` §7p).
+3. **No switch is made to keep an old result.** The new behaviour replaces the old one. A switch exists when a user may choose, or when a project
+   that is opened must keep behaving as it did (`params::LOADS_WHEN_ABSENT`).
+4. **Prove that the test sees the code.** Swap the constant or the branch, and the test must go red.
+5. **Tolerance.** Height, temperature and flow each have their own; the reason stands beside it. Whole worlds are compared byte for byte, which
+   holds on one platform and, for the generator, across devices, because the maths goes through `cartalith-jsmath` (`JS_SEMANTICS_AUDIT.md`).
+   The graphics card's paths are judged by the same principle and an equal or better picture (`DECISIONS.md` §7a).
 
-## Extracting golden data
+Every test runs under plain `cargo test` with no Godot present; that is why no engine crate may depend on `gdext` (`ARCHITECTURE.md`).
 
-1. Use the newest `Cartalith Gen1 v*.html` (root `CLAUDE.md`'s file table names
-   it) as reference.
-2. Reuse the harness pattern in `tests/perf/hash_gen1.js` and `tests/stub_head.js`
-   — they already run the engine headlessly and read out `field`, `tempField`,
-   `rainField`, and `flowField` after `generate()`.
-3. Cover at least three configurations: the app's own default (reference seed,
-   512px, 800 km), one small map width, and one world-scale width. Scale extremes
-   are where v1.60, v2.05, and v2.07 all found real bugs.
-4. Dump raw float arrays in the `.f32` format `exportZip()` already writes, rather
-   than inventing one. Store them in the new repository under
-   `cartalith-engine/tests/golden/`. Commit at the smallest resolution that still
-   exercises the pipeline — 512px checks in comfortably, 2048px does not.
+---
 
-## What tolerance means
+# History: how the port was proved
 
-**Per field, not one global number.** Height sits in `[0,1]`, temperature spans
-roughly −40 to 40 °C, and flow covers orders of magnitude between a dry cell and a
-river mouth. Give each its own tolerance and record the reasoning, as this project
-does for every other constant.
-
-**Aggregates alongside per-cell checks.** Also assert distribution properties —
-mean, land fraction, min and max. The v1.25 sea-level fix and v1.34's food-shed
-calibration both turned on measuring the real distribution rather than an assumed
-one, and both are the kind of bug a per-cell check misses or over-flags.
-
-**A red test means re-read the JS, not widen the tolerance.** Loosening until
-green defeats the discipline. If a genuine, understood difference exists, document
-it and adjust deliberately — the same way the HTML CHANGELOG discloses every
-deliberate re-baseline.
+Until RR-4 the port had to reproduce the JS engine's numbers at fixed seeds, within a tolerance per field: Rust and V8 differ on the same formula,
+and the pipeline is long, so bit identity did not survive the change of language. The values were read out of the frozen snapshots in
+`reference/` by running the engine headlessly (the harness pattern of the source project's `tests/perf/hash_gen1.js`), one test per stage with the
+previous stage's known-good output as its input, so that a failure named the stage that broke. The random generator (`mulberry32`) went first and
+the noise second, because everything else is drawn from them.
 
 ## Deliberate re-baselines are decisions, not failures (`DECISIONS.md` §7n)
+
+*(History since RR-5: nothing in the tests is compared with the source any more. The register below still says what the source changed on purpose.)*
 
 A golden fixture is captured once, against a frozen reference (root
 `CLAUDE.md`'s Constraints section). The source engine keeps moving after that
@@ -144,32 +116,3 @@ it still changes the visible map at every scale, and `RC_ENGINE_CHANGES.md`
 that golden testing cannot see it at all, only that **no value a golden
 fixture currently asserts can fail on it**, since none of them capture the
 rendered river overlay.
-
-## Port the RNG first, and the noise second
-
-The JS engine uses **`mulberry32`**, and almost everything derives from it: plate
-placement, noise seeding, feature placement. A different PRNG — even a better one
-— makes every downstream comparison fail for reasons unrelated to whether the port
-is correct.
-
-Port `mulberry32` and test it alone before anything depends on it. Then do the
-same for `hash`, `vnoise`, `fbm`, and `ridged`, testing each against input/output
-pairs pulled from the JS engine.
-
-This is the single most expensive mistake available here, and the cheapest to
-avoid.
-
-## Test structure
-
-```
-cartalith-<stage>/tests/golden_parity.rs
-```
-
-One test per pipeline stage — substrate, height, climate, erosion, hydrology —
-each feeding that stage a known-good input from the *previous* stage rather than
-re-running the whole pipeline. A failure then names the stage that broke.
-
-Add one end-to-end test over the configurations above.
-
-Keep every one runnable under plain `cargo test` with no Godot present. That is
-exactly why no engine crate may depend on `gdext` (`ARCHITECTURE.md`).

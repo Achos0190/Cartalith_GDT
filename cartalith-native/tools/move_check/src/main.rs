@@ -50,6 +50,7 @@
 //! othertype cartalith-x/src/new.rs::S::f cap()             # f went from W to S, and its `self.cap()` is another function now
 //! test old::name => new::name                              # tests mode; `*` at both ends for a whole module
 //! testcopies some::name 2 => 1                             # a test that ran in two programs runs in one
+//! testgone some::name 1 #why                               # a test deleted with what it tested, all its copies; with its reason
 //! testprogram cartalith_godot => cartalith_render 120      # so many tests run in another program; each is printed
 //! ```
 //!

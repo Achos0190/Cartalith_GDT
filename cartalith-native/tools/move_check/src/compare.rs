@@ -13,11 +13,11 @@ pub struct List {
 }
 impl List {
     pub fn read(text: &str) -> Result<List, String> {
-        const WORDS: [&str; 32] = [
+        const WORDS: [&str; 33] = [
             "deleted", "added", "edited", "doc", "name", "glob", "place", "static", "static-twice", "cfg", "feature", "home", "file",
             "meaning", "test", "testcopies", "visibility", "notcompiled", "edition", "rewritten",
             "unprefixed", "profile", "depfeatures", "testprogram", "trait", "value", "othertype", "two-places", "notests",
-            "wider", "mod", "comment-gone",
+            "wider", "mod", "comment-gone", "testgone",
         ];
         let mut l = List::default();
         for (n, line) in text.lines().enumerate() {
@@ -35,8 +35,8 @@ impl List {
                 }
                 "self-prefix" => l.self_prefix = Some(rest.trim().into()),
                 w if WORDS.contains(&w) => {
-                    // No item's tokens show these three: each line must say why it is meant.
-                    if ["wider", "mod", "comment-gone"].contains(&w) && why.trim().is_empty() {
+                    // No item's tokens show the first three, and a deleted test shows nothing: each line must say why it is meant.
+                    if ["wider", "mod", "comment-gone", "testgone"].contains(&w) && why.trim().is_empty() {
                         return Err(format!("list line {}: `{w}` needs its reason after ` #`", n + 1));
                     }
                     if !l.lines.insert(line.to_string()) {

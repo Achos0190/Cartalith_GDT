@@ -147,7 +147,7 @@ pub struct TraceInput<'a> {
     /// Metres per normalised height unit, `peak_m / (1 - sea_level)`
     /// (`geology::m_to_norm`'s relation).
     pub m_per_unit: f64,
-    /// A flow keeps to the ground (`VolcanismParams::lava_course`): where its way leads up, at its end or on the way there, it looks all round for
+    /// A flow keeps to the ground (R1.5; always so in a world the app makes): where its way leads up, at its end or on the way there, it looks all round for
     /// the way down and turns there at once, and ends where its length does, not at the next half cell. `false` walks as before, by control flow.
     pub course: bool,
 }

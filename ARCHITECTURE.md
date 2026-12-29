@@ -12,8 +12,11 @@ Rust owns engine state and logic. Godot owns rendering, UI, input, and packaging
 - Rust never touches the scene tree. Communication runs Godot → Rust, which keeps
   the engine testable under `cargo test` with Godot absent.
 
-The HTML app already separates its engine block from its UI blocks (root
-`CLAUDE.md`). This makes that convention a compiler-enforced boundary.
+The original HTML app kept the same split by convention; here the compiler enforces it.
+
+**One path through the generator** (RR-5, 2026-12-29). `cartalith_engine::generate_terrain` runs the stages in one order, `tails::tail_causal` at its
+end, and a world is made at `params::defaults`, the app's settings. The HTML's order and its settings are not in the code any more;
+`WorldParams::defaults` is the constructor `params::defaults` is built on.
 
 **Two failure modes it prevents.** Logic drifting into GDScript reproduces the
 "two functions answering one question" problem the HTML CHANGELOG records hitting

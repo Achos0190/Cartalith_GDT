@@ -129,11 +129,11 @@ pub(crate) fn non_uniform(b: &[u8]) -> bool {
 
 /// The appearance a fresh session draws `look` with: `WorldGen::appearance_rebased` with no preset, ramp, layer stack
 /// or override. That is the tier's look with the SESSION's NPR block (`session_npr`, multi-sun on) **in place of** the
-/// look's own, the world's summit scale, lava course and settled sea floor, and its two lake switches.
+/// look's own, the world's summit scale and settled sea floor, with the flows that keep to the ground, and its two lake switches.
 pub(crate) fn session_look(p: &cartalith_engine::WorldParams, ws: &cartalith_engine::WorldState, look: &str) -> TerrainAppearance {
     let mut npr = crate::session_npr();
     npr.peak_m = p.peak_m;
-    npr.lava_course = p.volc.lava_course;
+    npr.lava_course = true;
     npr.sea_floor = ws.sea_floor_settled;
     TerrainAppearance { npr, lake_balance: p.lake_balance, lake_inflow_fill: p.lake_inflow_fill, ..TerrainAppearance::for_tier(QualityTier::Quality).with_look(look) }
 }

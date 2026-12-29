@@ -1,0 +1,13 @@
+tect.planet_window: off moves 2 of 2 on region200: region200 s6 app, region200 s31 app
+tect.belt_zones: off moves 2 of 2 on region200: region200 s6 app, region200 s31 app
+tect.belt_folds: off moves 2 of 2 on region200: region200 s6 app, region200 s31 app
+tect.belt_causal: off moves 2 of 2 on region200: region200 s6 app, region200 s31 app
+tect.belt_sheets: off moves 0 of 2 on region200: 
+tect.belt_sheets: off moves 3 of 5 on region800: region800 s31337 app, region800 s810621 app, region800 s71077345 app
+tect.belt_rock: off moves 2 of 2 on region200: region200 s6 app, region200 s31 app
+gen.relief_reads_rock: off moves 1 of 2 on region200: region200 s6 app
+volc.young_after_ice: off moves 2 of 2 on region200: region200 s6 app, region200 s31 app
+volc.height_limit: off moves 2 of 2 on region200: region200 s6 app, region200 s31 app
+volc.lava_course: off moves 2 of 2 on region200: region200 s6 app, region200 s31 app
+gen.sea_floor_earth: off moves 2 of 2 on region200: region200 s6 app, region200 s31 app
+full run on the parent: 107 lines, 107 equal, record 107; differ: []

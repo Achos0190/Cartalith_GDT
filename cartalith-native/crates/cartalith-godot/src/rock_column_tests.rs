@@ -7,11 +7,10 @@ use super::*;
 /// Grid width of the test world: about a second to generate in a debug build. A labelled choice.
 const GW: usize = 192;
 
-/// The app's own parameters for a small world, with C-8's switch as `on`.
-fn params(on: bool) -> cartalith_engine::WorldParams {
+/// The app's own parameters for a small world.
+fn params() -> cartalith_engine::WorldParams {
     let mut p = with_call_args(params::defaults(), 12345, 800.0, GW, reference_grid_h(GW, false));
     p.use_gpu = false;
-    p.civ.rock_column = on;
     p
 }
 
@@ -21,10 +20,10 @@ fn civ(ws: &cartalith_engine::WorldState, p: &cartalith_engine::WorldParams, kee
     compute_civilisation(ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], keep, (&o, &w), None, p.lake_balance, p.lake_inflow_fill)
 }
 
-/// `civ` as the keep path takes it.
-fn kept(civ: &CivData) -> KeptCiv {
+/// `civ` as the keep path takes it, placed on the column or, as before C-8, on `build_lithology`'s label.
+fn kept(civ: &CivData, rock_column: bool) -> KeptCiv {
     KeptCiv {
-        rock_column: civ.rock_column,
+        rock_column,
         seed_villages: false,
         settlements: civ.settlements.clone(),
         next_tid: civ.next_tid,
@@ -38,32 +37,33 @@ fn towns(c: &CivData) -> Vec<String> {
     c.settlements.iter().zip(&c.explanations).zip(&c.trade_balances).map(|((s, e), t)| format!("{:?} {:?} {t:?}", s.placement, e.suit)).collect()
 }
 
-/// Protects: the wiring. With the switch on a new civilisation is another one, and its towns' trade is what the resources of
-/// the rock on the **finished** land give (worked out again here from `column_lithology(.., &ws.field, ..)`); with it off, what
-/// `build_lithology`'s label gives. MUTATIONS: `false` for `rock_column` in `compute_civilisation`; `opts.rock_column` left out.
+/// Protects: the wiring. A new civilisation's trade is what the resources of the rock on the **finished** land give (worked out again here from
+/// `column_lithology(.., &ws.field, ..)`), and one from before C-8, recomputed, what `build_lithology`'s label gives. MUTATIONS: `false` for `rock_column` in
+/// `compute_civilisation`; `k.rock_column` as `true` there.
 #[test]
 fn a_new_civilisation_is_placed_on_the_rock_that_lies_open() {
-    let (off, on) = (params(false), params(true));
-    let ws = cartalith_engine::generate_terrain(&off);
-    let column = ws.geology.column().expect("the app's worlds have a rock column");
-    let (a, b) = (civ(&ws, &off, None), civ(&ws, &on, None));
+    let p = params();
+    let ws = cartalith_engine::generate_terrain(&p);
+    let column = ws.geology.column().expect("a generated world has a rock column");
+    let b = civ(&ws, &p, None);
+    let a = civ(&ws, &p, Some(kept(&b, false)));
     assert!(!a.rock_column && b.rock_column);
-    assert!(a.settlements.len() > 5 && b.settlements.len() > 5, "premise: {} and {} places", a.settlements.len(), b.settlements.len());
+    assert!(b.settlements.len() > 5, "premise: {} places", b.settlements.len());
 
     let label = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, ws.sea_level);
-    let open = cartalith_civ::column_lithology(column, &ws.field, ws.sea_level, on.peak_m);
+    let open = cartalith_civ::column_lithology(column, &ws.field, ws.sea_level, p.peak_m);
     assert_ne!(label, open, "premise: the label and the column differ on this world");
     // Each town's trade, by the calls `compute_civilisation` makes after it has placed them.
     let trade = |c: &CivData, lith: &[u8]| -> Vec<String> {
         let biome = cartalith_civ::build_biome_raster(&c.water_bodies, &ws.temperature, &ws.rainfall);
         let res = cartalith_civ::build_resource_potentials(
             lith, Some(&ws.boundary_type), Some(&ws.shear_field), Some(&ws.flow_discharge), Some(&biome), &ws.field, &ws.rainfall, &ws.age_field,
-            GW, off.gh, ws.sea_level, Some(&ws.volcanic_field), true, false, false,
+            GW, p.gh, ws.sea_level, Some(&ws.volcanic_field), true, false, false,
         );
         let mean = cartalith_civ::civ_world_mean_resources(&res, &ws.field, ws.sea_level);
         c.settlements.iter().map(|s| {
-            let r = cartalith_civ::civ_catchment_radius_cells(cartalith_civ::civ_catchment_km2(s.placement.kind), off.map_width_km, GW);
-            let here = cartalith_civ::civ_place_resource_context(&res, &ws.field, GW, off.gh, ws.sea_level, s.placement.x as i64, s.placement.y as i64, r, false);
+            let r = cartalith_civ::civ_catchment_radius_cells(cartalith_civ::civ_catchment_km2(s.placement.kind), p.map_width_km, GW);
+            let here = cartalith_civ::civ_place_resource_context(&res, &ws.field, GW, p.gh, ws.sea_level, s.placement.x as i64, s.placement.y as i64, r, false);
             format!("{:?}", cartalith_civ::civ_resource_trade_balance(&here, &mean))
         }).collect()
     };
@@ -71,46 +71,43 @@ fn a_new_civilisation_is_placed_on_the_rock_that_lies_open() {
     assert_eq!(said(&a), trade(&a, &label));
     assert_eq!(said(&b), trade(&b, &open));
     assert_ne!(said(&b), trade(&b, &label), "premise: the rock decides some town's trade");
-    // Later readings follow the civilisation, not the switch.
-    assert_eq!((a.lithology(&ws, ws.sea_level, on.peak_m), b.lithology(&ws, ws.sea_level, on.peak_m)), (label, open));
+    // Later readings follow the civilisation.
+    assert_eq!((a.lithology(&ws, ws.sea_level, p.peak_m), b.lithology(&ws, ws.sea_level, p.peak_m)), (label, open));
 }
 
-/// Protects: Ruling LC item 7, Q-3, in all four cases. A civilisation placed before the switch keeps its rock through Recompute
-/// civilisation, to the last term of every town, although the switch is on; one placed on the column stays on it with the switch
-/// on, and with it off (a switch-on that was taken back). MUTATIONS: `keep` left out of `rock_column` in `compute_civilisation`;
-/// `opts.rock_column &&` put before a kept layer's own.
+/// Protects: Ruling LC item 7, Q-3. A civilisation from before C-8 keeps its rock through every Recompute civilisation, to the last term of every town, and one placed on the
+/// column stays on it. MUTATION: `keep` left out of `rock_column` in `compute_civilisation`.
 #[test]
 fn a_kept_civilisation_keeps_the_rock_it_was_placed_on() {
-    let (off, on) = (params(false), params(true));
-    let ws = cartalith_engine::generate_terrain(&off);
-    let old = civ(&ws, &off, None);
-    let (was, now) = (civ(&ws, &off, Some(kept(&old))), civ(&ws, &on, Some(kept(&old))));
-    assert!(!now.rock_column);
-    assert_eq!(towns(&was), towns(&now), "an older civilisation was read on the new rock");
-    let new = civ(&ws, &on, None);
-    let (with, without) = (civ(&ws, &on, Some(kept(&new))), civ(&ws, &off, Some(kept(&new))));
-    assert!(with.rock_column, "a recompute put a new civilisation back on the label");
-    assert!(without.rock_column, "with the switch off, a recompute put a civilisation on the column back on the label");
-    assert_eq!(towns(&with), towns(&without), "the live switch reached a kept civilisation");
+    let p = params();
+    let ws = cartalith_engine::generate_terrain(&p);
+    let new = civ(&ws, &p, None);
+    let old = civ(&ws, &p, Some(kept(&new, false)));
+    let again = |c: &CivData| civ(&ws, &p, Some(kept(c, c.rock_column)));
+    let (was, now) = (again(&old), again(&new));
+    assert!(!was.rock_column, "an older civilisation was read on the new rock");
+    assert!(now.rock_column, "a recompute put a new civilisation back on the label");
+    assert_eq!((towns(&was), towns(&now)), (towns(&old), towns(&new)));
+    assert_ne!(towns(&old), towns(&new), "premise: the two rocks differ at some town");
 }
 
-/// Protects: a world without a rock column (a heightmap, an older project's world) keeps the label whatever the switch says, and
-/// says so. MUTATION: `ws.geology.column().is_some()` left out of `rock_column`.
+/// Protects: a world without a rock column (a heightmap, an older project's world) keeps the label, for a new civilisation and for a kept one, and says so.
+/// MUTATION: `ws.geology.column().is_some()` left out of `rock_column`.
 #[test]
 fn a_world_without_a_column_keeps_the_label() {
-    let (off, on) = (params(false), params(true));
-    let mut ws = cartalith_engine::generate_terrain(&off);
+    let p = params();
+    let mut ws = cartalith_engine::generate_terrain(&p);
+    let on = civ(&ws, &p, None);
     ws.geology = cartalith_engine::Geology::Absent(cartalith_engine::GeologyAbsent::Imported);
-    let (a, b) = (civ(&ws, &off, None), civ(&ws, &on, None));
-    assert!(!b.rock_column);
-    assert_eq!(towns(&a), towns(&b));
+    let (new, old) = (civ(&ws, &p, None), civ(&ws, &p, Some(kept(&on, true))));
+    assert!(!new.rock_column && !old.rock_column);
 }
 
 /// Protects: the record in the project file. It comes back as written, and a civilisation on the label writes no member, so
 /// projects saved before the switch-on do not change. MUTATIONS: `rock_column: false` in `civ_documents` or `civ_from_project`.
 #[test]
 fn the_rock_a_civilisation_was_placed_on_is_saved() {
-    let p = params(false);
+    let p = params();
     let ws = cartalith_engine::generate_terrain(&p);
     let mut c = civ(&ws, &p, None);
     for on in [false, true] {

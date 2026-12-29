@@ -1,4 +1,4 @@
-//! **Volcanoes on top of each other** (R1.5; owner, 2026-12-27: "Yes, limit groups too"), behind `VolcanismParams::height_limit`: how high the land rises where the discs of
+//! **Volcanoes on top of each other** (R1.5; owner, 2026-12-27: "Yes, limit groups too"): how high the land rises where the discs of
 //! several volcanoes overlap.
 //!
 //! # Why
@@ -92,12 +92,12 @@ pub(crate) fn is_old(years: f64) -> bool {
 }
 
 impl Cone {
-    /// The volcano of the row `e` as it was stamped: worn by its own years where the stamps were (`aged`), its gullies by kind with `gully_cell_km`. `None` for a row without a
+    /// The volcano of the row `e` as it was stamped: worn by its own years where the stamps were (`aged`). `None` for a row without a
     /// kind, whose shape is not known.
-    pub(crate) fn of(e: &PlacedEdifice, aged: bool, gully_cell_km: Option<f64>) -> Option<Cone> {
+    pub(crate) fn of(e: &PlacedEdifice, aged: bool) -> Option<Cone> {
         let (kind, shape) = (e.kind?, stamped_shape(e)?);
         let worn = weathering_of(e).filter(|_| aged);
-        Some(Cone { kind, cx: e.cx, cy: e.cy, r: e.r, old: is_old(years(e)), profile: stamped_edifice(shape, kind, worn, gully_cell_km, e.h, e.r, e.cx, e.cy, e.age) })
+        Some(Cone { kind, cx: e.cx, cy: e.cy, r: e.r, old: is_old(years(e)), profile: stamped_edifice(shape, kind, worn, e.h, e.r, e.cx, e.cy, e.age) })
     }
 
     /// The cells of the disc in row `y`: the column, its place as the disc sees it (past the map's edge where a planet goes on) and its distance from the centre as a share of
@@ -218,7 +218,7 @@ mod tests {
 
     const GW: usize = 120;
     const GH: usize = 90;
-    const MODEL: EdificeModel = EdificeModel::Morphometric { m_per_unit: 10_000.0, cinder_grid_law: true, gully_by_kind: false, cinder_floor_cull: false, age_weathering: true, height_limit: true };
+    const MODEL: EdificeModel = EdificeModel::Morphometric { m_per_unit: 10_000.0, cinder_grid_law: true, age_weathering: true, height_limit: true };
     const S: EdificeKind = EdificeKind::Strato;
     const H: EdificeKind = EdificeKind::Shield;
     const C: EdificeKind = EdificeKind::Cinder;
@@ -226,7 +226,7 @@ mod tests {
     /// A volcano `h` high and `years` old: a stratocone with its summit crater, or with a caldera where `caldera`.
     fn cone(kind: EdificeKind, (cx, cy, r): (f64, f64, f64), h: f64, years: f64, caldera: bool) -> Cone {
         let crater = (kind == S && !caldera).then_some((0.045, 0.1));
-        Cone::of(&PlacedEdifice { setting: VolcanicSetting::Arc, cx, cy, r, h, kind: Some(kind), age: 0.1, years: Some(years), crater, rift_bearing: None }, true, None).expect("a kind")
+        Cone::of(&PlacedEdifice { setting: VolcanicSetting::Arc, cx, cy, r, h, kind: Some(kind), age: 0.1, years: Some(years), crater, rift_bearing: None }, true).expect("a kind")
     }
 
     /// The same volcano with its crater filled to the rim.

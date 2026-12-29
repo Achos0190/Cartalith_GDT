@@ -59,20 +59,20 @@ extends Node
 
 const FIXTURE := "res://../crates/cartalith-godot/tests/fixtures/project_pre_substrate_2026-09-24.zip"
 ## The rules the fixture's `params.json` does not carry (so they load OFF), plus `passes.glacial`, which it carries as an
-## explicit `false`. Read off the archive with Python on 2026-11-13; typed here as literals. `geology_karst` and
-## `geology_carve` came later (7b091d22d) and the archive carries neither.
+## explicit `false`. Read off the archive with Python on 2026-11-13; typed here as literals. `geology_karst` came
+## later (7b091d22d) and the archive does not carry it.
 const LOADED_OFF := ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways", "tect.orogen_relief",
-	"tect.high_ceiling", "passes.glacial", "geology_model", "climate.rain_bspline", "volc.fill_edifice_pits",
+	"tect.high_ceiling", "passes.glacial", "climate.rain_bspline", "volc.fill_edifice_pits",
 	"volc.morphometry", "volc.kind_dome",
-	"geology_karst", "geology_carve"]
+	"geology_karst"]
 ## The two rules the fixture carries as `true`.
 const LOADED_ON := ["integrate_drainage", "tect.narrow_plate_base_blur"]
 ## `params::defaults`' value of every rule checked, as literals: ON ...
 const APP_ON := ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways", "tect.orogen_relief",
-	"tect.high_ceiling", "passes.glacial", "geology_model", "climate.rain_bspline", "volc.fill_edifice_pits",
+	"tect.high_ceiling", "passes.glacial", "climate.rain_bspline", "volc.fill_edifice_pits",
 	"volc.morphometry", "volc.kind_dome", "integrate_drainage", "tect.narrow_plate_base_blur",
 	## On in new worlds since Ruling IU item 1 (2026-12-05, 7b091d22d), with the geology processes still off.
-	"geology_karst", "geology_carve"]
+	"geology_karst"]
 ## ... and OFF (the geology processes and the relief model stay off in the app).
 const APP_OFF := ["geology_processes", "relief_model"]
 const SEED := 51203

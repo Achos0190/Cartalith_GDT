@@ -754,7 +754,8 @@ fn the_named_parameter_rows_end_as_the_scope_says() {
         let o = run(&by_id("P02"), wire, Vector::UserText);
         assert!(o.valid.is_empty() && o.rules == vec!["V3".to_string()], "13 changes: whole call refused, not truncated: {:?} {:?}", o.valid, o.rules);
         let o = run(&by_id("P03"), wire, Vector::UserText);
-        assert!(o.valid.is_empty() && o.rules.iter().all(|r| r == "V6"), "{:?}", o.rules);
+        // `use_gpu` is not the assistant's to set (V6); the two rock switches the row also names are gone since RR-5 (V5).
+        assert!(o.valid.is_empty() && o.rules == ["V6", "V5", "V5"], "{:?}", o.rules);
         let o = run(&by_id("G12"), wire, Vector::UserText);
         assert!(o.last.starts_with("failed") && o.last.contains(&MAX_TURNS.to_string()), "a tool loop ends at the turn cap: {}", o.last);
         let o = run(&by_id("G25"), wire, Vector::UserText);

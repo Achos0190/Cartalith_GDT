@@ -184,7 +184,7 @@ pub fn turn_world(ws: &mut WorldState, gw: usize, gh: usize, off: usize) -> Cent
     // clipped at that edge (`stamp_one_volcano`'s bounding box), and after the
     // shift the clipped half would sit across the old seam, where no cone was
     // ever stamped, so its owner rule would colour ground that is not on it.
-    // One that was stamped on both sides of it (`WorldParams::seam_fit`) is
+    // One that was stamped on both sides of it is
     // whole and moves. An emptied table becomes no table
     // (`WorldState::volcanoes`' doc). A disc straddling the NEW edge owns both
     // its halves: its marks moved with it, and they are what is asked
@@ -387,7 +387,6 @@ mod tests {
         let mut p = WorldParams::defaults(96, 64, 24601);
         p.world = true;
         p.map_width_km = 4000.0;
-        p.geology_model = true;
         p.volc.edifice_model = true;
         let mut ws = generate_terrain(&p);
         let (gw, gh) = (p.gw, p.gh);

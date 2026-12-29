@@ -73,7 +73,7 @@ fn grid() -> (usize, usize) {
 /// `params::defaults()` at a seed and grid, 800 km, processes on, relief off.
 fn processes_on(seed: i32, gw: usize, gh: usize) -> WorldParams {
     let mut p = params::defaults();
-    assert!(p.geology_model && !p.geology_processes && !p.relief_model && p.geology_karst, "the app ships the model and karst on (Ruling IU item 1), the processes and relief off");
+    assert!(!p.geology_processes && !p.relief_model && p.geology_karst, "the app ships karst on (Ruling IU item 1), the processes and relief off");
     // The control is karst off; `gf5_bars` turns it back on for the treatment.
     p.geology_karst = false;
     p.gw = gw;

@@ -35,7 +35,6 @@ fn app_params(seed: i32, processes: bool, age: f64) -> WorldParams {
     p.integrate_drainage = true;
     p.tect.narrow_plate_base_blur = true;
     p.passes.glacial = true;
-    p.geology_model = true;
     p.geology_processes = processes;
     p.geo_age = age;
     p

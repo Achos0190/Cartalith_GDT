@@ -11,10 +11,8 @@
 //!   lists by hand ([`the_drivers_do_nothing_else`]), a call of a sub-driver among them. A stage's argument is a name and no
 //!   expression ([`products`]). Any other statement or argument fails, and regenerating the file does not help. A progress mark that
 //!   moves shows in the generated part.
-//! - **The runtime order and the measured writes** come from `fixtures/stage_reference.txt`, `stage_reference_causal.txt` and `stage_reference_app.txt`, the traces of 19, 8 and
+//! - **The runtime order and the measured writes** come from `fixtures/stage_reference_app.txt`, the traces of
 //!   9 worlds, which `stage_reference.rs` compares with the running code. With the `stage-trace` feature this file runs three worlds itself.
-//! - **Two things are per order**: the tail driver ([`ORDERS`]) and so each graph, and the lines of the allow-list and the order
-//!   rules, which name the order they speak of or `both`.
 //! - **Stale values** are computed (see [`stale`]) and must equal the hand-written allow-list exactly: a new one fails, and so
 //!   does an allowance nothing needs any more.
 //! - **Order rules** are written by hand with their reasons (`FR1.md` section 5.6): the graph and the traces are regenerated
@@ -32,20 +30,16 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// This crate, for its sources and the two text files.
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
-/// How each generated part of `stage_graph.txt` starts, before its order's name. The text above the first is written by hand.
+/// How the generated part of `stage_graph.txt` starts. The text above it is written by hand.
 const BEGIN: &str = "# BEGIN GENERATED";
 
-/// The orders the tail can run in, as `(name, its driver in tails.rs)`: one generated part each, and one check each of the
-/// allow-list and the order rules.
-const ORDERS: [(&str, &str); 2] = [("reference", "tail_reference"), ("causal", "tail_causal")];
-
-/// How many order rules speak of each order, so that none is lost or added unseen. A step that writes a rule changes its number.
-const RULES: [(&str, usize); 2] = [("reference", 50), ("causal", 87)];
+/// How many order rules there are, so that none is lost or added unseen. A step that writes a rule changes the number.
+const RULES: usize = 87;
 
 /// The R1.5 steps (`REFACTOR_PLAN.md` §3.4) still to land, which an allowance may name as the one that ends it. A step takes its
 /// own id out in the commit that lands it, and every allowance that names it. C-1 landed as `e804693d2`, C-2 with the
 /// causal tail, C-8 on 2026-12-23 (both its switches on), C-4 with the commit that switched `relief_reads_rock` on (2026-12-26),
-/// C-7 with the one that switched `volc.young_after_ice` on. None is left, so an allowance may only say `stays`.
+/// C-7 with the one that switched it on. None is left, so an allowance may only say `stays`.
 const OPEN_STEPS: [&str; 0] = [];
 
 /// The modules of `src/stages/` that hold stages.
@@ -58,10 +52,9 @@ const HELPERS: [(&str, &str); 10] = [
     ("rock_context", "S14 rock gate"),
     ("climate_params_for", "S17 climate parameters"),
     ("weather_params_for", "S17 weather parameters"),
-    // OG-11c: prints no row, so that the recorded traces stand while its rule is off.
+    // OG-11c: prints no row.
     ("open_sea", "S21b open sea"),
-    // C-7: as the open sea. The recorded worlds run on `WorldParams::defaults`, where `volc.young_after_ice` is off.
-    // C-11, C-13: likewise, `volc.height_limit` and `sea_floor_earth` are off there.
+    // C-7, C-11, C-13: as the open sea.
     ("frame_as_drawn", "S6b frame"),
     ("land_before_ceiling", "K9 land before the ceiling"),
     ("ground_under_young", "K10 ground under young"),
@@ -70,16 +63,16 @@ const HELPERS: [(&str, &str); 10] = [
 ];
 
 /// Names in the drivers that stand for other products: a borrow of one, a flag read off one, or a bundle.
-const ALIASES: [(&str, &[&str]); 17] = [
+const ALIASES: [(&str, &[&str]); 18] = [
     ("warp_x", &["warp"]),
     ("warp_y", &["warp"]),
     ("world_structure_arg", &["continental_field"]),
     ("window_cf", &["continental_field"]),
     ("belt_frame", &["window_frame"]),
-    ("belt_rock", &["stamps", "window_frame"]),
+    ("belt_rock", &["zones", "window_frame"]),
     ("window", &["window_crust"]),
     ("stress_field", &["stress"]),
-    // RX-05: the stream power's uplift source, S4e's stress or (belt_causal, belt drawn, `stream.uplift` not 0) the belt's envelope.
+    // RX-05: the stream power's uplift source, S4e's stress or (belt drawn, `stream.uplift` not 0) the belt's envelope.
     ("uplift_field", &["stress", "uplift_env"]),
     ("gpu_device", &["gpu_set"]),
     // `HeightFormula`, which borrows the fields S4a to S4i made.
@@ -88,76 +81,36 @@ const ALIASES: [(&str, &[&str]); 17] = [
     ("causal_sea", &["sea"]),
     // The field as S19 found it (`light_block`'s copy). Never stale: the stages that read it want the old surface.
     ("pre", &[]),
-    // The field as the river carve found it (`tail_causal`'s copy for K5), and as the domes and maars found it (for K3). As `pre`.
+    // The field as the river carve found it (`tail`'s copy for K5), and as the domes and maars found it (for K3). As `pre`.
     ("uncut", &[]),
     ("ground", &[]),
     // The river cells, read off the network.
     ("chan", &["river"]),
     // The driver's own argument beside `p`: the map's real width.
     ("window_km", &[]),
+    // Likewise: a world asks for the cover, the New world preview does not.
+    ("with_cover", &[]),
 ];
 
-/// **Placement** (`stages::Here`): `(driver, stage, the value it passes)`, every one there is. The reference's order runs these
-/// at one place on some worlds and at another on the rest; the driver says which, never the stage. One more or less fails
-/// ([`the_placements_are_the_listed_ones`]). Here too, which rule a stage follows (`stages::Causal`) where the orders have one each.
-const PLACED: [(&str, &str, &str); 9] = [
-    ("generate_terrain_inner", "precarve_discharge", "!p.carve_rivers || force_precarve_flow"),
-    ("tail_reference", "rock_glacial", "s.rock.on"),
-    ("tail_reference", "glacial_pass", "!(s.rock.on && p.carve_rivers)"),
-    ("tail_reference", "coastal_pass", "!p.carve_rivers"),
-    // One place for the ice on every world, and the coastal pass needs none: S19f serves every world.
-    ("tail_causal", "glacial_pass", "true"),
-    // LC-31: how a river's bed falls, and whether the breach opens valleys that step over a corner.
-    ("tail_reference", "late_belt_breach", "false"),
-    ("tail_reference", "river_carve", "false"),
-    ("tail_causal", "late_belt_breach", "true"),
-    ("tail_causal", "river_carve", "true"),
-];
-
-/// **The stages of the reference's tail that the causal one does without**, each with the causal stage that does its work.
-const REPLACED_IN_CAUSAL: [(&str, &str); 4] = [
-    ("S19e rock glacial", "S20b glacial"),
-    ("S20c coastal", "S19f coastal"),
-    ("S19h refresh", "K1 climate on eroded"),
-    ("S20i refresh", "K6 closing refresh"),
-];
-
-/// The one line that reads `WorldParams::causal_tail` ([`the_tail_switch_is_read_once`]).
-const DISPATCH: &str = "let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };";
-
-/// The lines of the parameter table (`src/params.rs`) that name `causal_tail`, in their order: the app's default, the list of hidden
-/// keys, the row, its (empty) reference path and the list of the refactor's fixes ([`the_tail_switch_is_read_once`]).
-const TABLE_LINES: [&str; 6] = [
-    "p.causal_tail = true;",
-    "pub const NOT_OFFERED",
-    "ParamSpec { key: \"gen.causal_tail\", group: \"world\", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,",
-    "get_fn: |p| Value::Bool(p.causal_tail), set_fn: |p, v| p.causal_tail = v != 0.0 },",
-    "(\"gen.causal_tail\", \"\"),",
-    "pub const R15_FIXES",
-];
+/// **Placement** (`stages::Here`): `(driver, stage, the value it passes)`, every one there is. The driver says where a stage runs,
+/// never the stage. One more or less fails ([`the_placements_are_the_listed_ones`]).
+const PLACED: [(&str, &str, &str); 1] = [("generate_terrain_inner", "precarve_discharge", "!p.carve_rivers || force_precarve_flow")];
 
 /// The conditions a driver may put a stage call under: these and no other, so that a driver stays a list. A stage tests its own
-/// toggle; a process with two places takes a [`PLACED`] value. Any other `if`, loop, `match` or closure is read as one plain
+/// toggle; a process that runs on some worlds only takes a [`PLACED`] value. Any other `if`, loop, `match` or closure is read as one plain
 /// statement, so the stages in it vanish from the graph and the statement is on nobody's list.
 const GATES: [&str; 1] = ["p.carve_rivers"];
 
-/// The drivers another driver calls, with their files; the tail drivers beside these ([`ORDERS`]).
-const SUB_DRIVERS: [(&str, &str); 2] = [("tectonic_substrate", "lib"), ("light_block", "carve")];
+/// The drivers another driver calls, with their files. `tail` is also the name `generate_terrain_inner` calls it by.
+const SUB_DRIVERS: [(&str, &str); 3] = [("tectonic_substrate", "lib"), ("light_block", "carve"), ("tail", "tails")];
 
-/// The stages that **replace** what they take by `&mut`: the only writes that end a stale value, as `(stage, its toggle, what it
-/// replaces)`. A stage with a toggle counts as run, like every stage here; on a world with it off, the value it would have
-/// ended stands. The passes that refresh the climate inside an optional loop are not here, because on most worlds they do
+/// The stages that **replace** what they take by `&mut`: the only writes that end a stale value, as `(stage, what it
+/// replaces)`. The passes that refresh the climate inside an optional loop are not here, because on most worlds they do
 /// not run. [`replacing_stages_replace`] holds each to its body.
-const REPLACES: [(&str, Option<&str>, [&str; 3]); 4] = [
-    ("climate_on_eroded", None, ["temperature", "rainfall", "flow_discharge"]),
-    ("closing_refresh", None, ["temperature", "rainfall", "flow_discharge"]),
-    ("postcarve_refresh", None, ["flow_discharge", "temperature", "rainfall"]),
-    ("passes_refresh", Some("p.passes.any()"), ["temperature", "rainfall", "flow_discharge"]),
+const REPLACES: [(&str, [&str; 3]); 2] = [
+    ("climate_on_eroded", ["temperature", "rainfall", "flow_discharge"]),
+    ("closing_refresh", ["temperature", "rainfall", "flow_discharge"]),
 ];
-
-/// Of [`REPLACES`], what a stage reads before it replaces it: S19h weights its discharge by the first climate's rain, the
-/// reference's order, and only then simulates the new rain. `(stage, what it reads, the one product that depends on it)`.
-const READS_OLD: [(&str, &str, &str); 1] = [("postcarve_refresh", "rainfall", "flow_discharge")];
 
 /// A stage function as written: its parameters as `(name, type)`, and its body without comments.
 struct Fun {
@@ -176,7 +129,7 @@ struct Stage {
     traced: bool,
     /// The gate its driver puts it under ([`GATES`]); `""` for none.
     scope: String,
-    /// Products read and not written, and those of [`READS_OLD`].
+    /// Products read and not written.
     reads: BTreeSet<String>,
     /// Of `reads`, those taken by value: this stage is their last reader.
     takes: BTreeSet<String>,
@@ -358,13 +311,13 @@ fn mark(s: &str) -> Option<String> {
     call(s).map(|_| m.replace("crate::progress::", ""))
 }
 
-/// Reads the graph of the order whose tail driver is `tail` off the source.
-fn scan(tail: &str) -> Graph {
+/// Reads the graph off the source.
+fn scan() -> Graph {
     let mut texts: BTreeMap<&str, String> = MODULES.iter().map(|m| (*m, source(&format!("stages/{m}.rs")))).collect();
     texts.insert("lib", source("lib.rs"));
     texts.insert("tails", source("tails.rs"));
     let mut g = Graph::default();
-    let end = Walk { texts: &texts, tail }.driver("lib", "generate_terrain_inner", "", &mut g);
+    let end = Walk { texts: &texts }.driver("lib", "generate_terrain_inner", "", &mut g);
 
     // What the world keeps: the names the driver still uses after its last stage. The device handle is read there for its
     // usage, and nobody keeps it.
@@ -375,10 +328,9 @@ fn scan(tail: &str) -> Graph {
     g
 }
 
-/// What every step of a scan reads: the sources by module, and the tail driver of the order scanned.
+/// What every step of a scan reads: the sources by module.
 struct Walk<'a> {
     texts: &'a BTreeMap<&'a str, String>,
-    tail: &'a str,
 }
 
 impl Walk<'_> {
@@ -431,14 +383,11 @@ impl Walk<'_> {
         end
     }
 
-    /// Adds the driver the statement `s` calls to `g`, or says that it calls none. `tail` is the name the driver chosen by
-    /// [`DISPATCH`] goes by.
+    /// Adds the driver the statement `s` calls to `g`, or says that it calls none.
     fn sub_driver(&self, s: &str, scope: &str, g: &mut Graph) -> bool {
         let Some((_, path, _)) = call(s) else { return false };
         let func = path.rsplit("::").next().unwrap_or("");
-        let func = if path == "tail" { self.tail } else { func };
-        let home = if func == self.tail { Some("tails") } else { SUB_DRIVERS.iter().find(|(d, _)| *d == func).map(|(_, f)| *f) };
-        let Some(home) = home else { return false };
+        let Some((_, home)) = SUB_DRIVERS.iter().find(|(d, _)| *d == func) else { return false };
         self.driver(home, func, scope, g);
         true
     }
@@ -468,19 +417,20 @@ impl Walk<'_> {
             (None, Some((_, id))) => s.id = (*id).to_string(),
             (None, None) => return false,
         }
-        let replaced = REPLACES.iter().find(|(f, ..)| *f == func).map(|(.., r)| r);
+        let replaced = REPLACES.iter().find(|(f, _)| *f == func).map(|(_, r)| r);
         let made = |g: &Graph, p: &String| g.stages.iter().any(|q| q.writes().contains(p));
         assert_eq!(args.len(), fun.params.len(), "{func}: arguments against parameters");
         for (arg, (_, ty)) in args.iter().zip(&fun.params) {
-            if ty == "Here" || ty == "Causal" {
+            if ty == "Here" {
                 let value = arg.strip_prefix(ty.as_str()).and_then(|v| v.strip_prefix('(')?.strip_suffix(')'));
-                let value = value.unwrap_or_else(|| panic!("{name}: write {func}'s placement or rule at the call, not `{arg}`"));
+                let value = value.unwrap_or_else(|| panic!("{name}: write {func}'s placement at the call, not `{arg}`"));
                 g.placed.insert((name.to_string(), func.to_string(), value.to_string()));
                 continue;
             }
             // A write into a temporary is a write dropped (`&mut st.field.clone()`).
             assert!(!arg.starts_with("&mut ") || !arg.contains('('), "{func}: `{arg}` writes into a temporary");
-            for p in products(arg) {
+            // A literal is no product (S8 is told whether its heights are limited).
+            for p in products(arg).into_iter().filter(|p| p != "true" && p != "false") {
                 let rewritten = arg.starts_with("&mut ") || ty.contains("&mut ");
                 if rewritten && replaced.is_some_and(|r| r.contains(&p.as_str())) {
                     s.replaces.insert(p);
@@ -504,7 +454,6 @@ impl Walk<'_> {
         for w in s.writes() {
             s.reads.remove(&w);
         }
-        s.reads.extend(READS_OLD.iter().filter(|(f, ..)| *f == func).map(|(_, r, _)| (*r).to_string()));
         for r in &s.reads {
             assert!(made(g, r), "{} ({func}) reads `{r}`, which no earlier stage makes", s.id);
         }
@@ -535,8 +484,7 @@ fn ids(g: &Graph, at: &[usize]) -> String {
 /// Products a stage rewrites together are not inputs of each other: they moved together.
 fn inputs(g: &Graph, i: usize, p: &str) -> BTreeSet<(String, usize)> {
     let s = &g.stages[i];
-    let elsewhere = |f: &str| READS_OLD.iter().any(|&(func, old, to)| func == s.func && old == f && to != p);
-    let mut out: BTreeSet<(String, usize)> = s.reads.iter().filter(|f| !elsewhere(f)).map(|f| (f.clone(), i)).collect();
+    let mut out: BTreeSet<(String, usize)> = s.reads.iter().map(|f| (f.clone(), i)).collect();
     if s.makes.contains(p) {
         out.extend(s.rewrites.iter().map(|f| (f.clone(), i)));
     }
@@ -564,9 +512,8 @@ fn stale(g: &Graph) -> Stale {
         for p in s.writes() {
             let end = (i + 1..n).find(|&k| g.stages[k].replaces.contains(&p));
             for (f, at) in inputs(g, i, &p).into_iter().filter(|(f, _)| *f != p) {
-                // A stage that reads an input and then replaces it (S19h's rain) leaves its other products on the old one.
-                let moved: Vec<usize> = (at..end.unwrap_or(n))
-                    .filter(|&j| j > at && j != i || j == i && s.reads.contains(&f))
+                let moved: Vec<usize> = (at + 1..end.unwrap_or(n))
+                    .filter(|&j| j != i)
                     .filter(|&j| g.stages[j].replaces.contains(&f) || (p != "field" && g.stages[j].rewrites.contains(&f)))
                     .collect();
                 let Some(&first) = moved.first() else { continue };
@@ -589,7 +536,7 @@ fn stale(g: &Graph) -> Stale {
     out
 }
 
-/// The generated part of `stage_graph.txt` for one order, between its [`BEGIN`] and `END` lines.
+/// The generated part of `stage_graph.txt`, between its [`BEGIN`] and `END` lines.
 fn render(g: &Graph) -> String {
     let list = |v: &BTreeSet<String>, mark: &BTreeSet<String>| {
         let v: Vec<String> = v.iter().map(|x| if mark.contains(x) { format!("{x}*") } else { x.clone() }).collect();
@@ -657,26 +604,18 @@ fn file() -> String {
     std::fs::read_to_string(format!("{ROOT}/tests/stage_graph.txt")).expect("tests/stage_graph.txt").replace("\r\n", "\n")
 }
 
-/// Whether a hand-written line whose order column says `column` speaks of `order`. Panics on a name that is no order.
-fn speaks_of(column: &str, order: &str, line: &str) -> bool {
-    assert!(column == "both" || ORDERS.iter().any(|(o, _)| *o == column), "`{column}` is no order: {line}");
-    column == "both" || column == order
-}
-
-/// The allow-list's entries for `order`: `(product, input)`, the R1.5 step that ends it (`stays` for none), the reason.
-fn allowed(text: &str, order: &str) -> Vec<(String, String, String, String)> {
+/// The allow-list's entries: `(product, input)`.
+fn allowed(text: &str) -> Vec<(String, String)> {
     let part = text.split("\nALLOWED STALE VALUES").nth(1).expect("the allow-list").split(BEGIN).next().unwrap_or("");
     part.lines()
         .filter(|l| l.starts_with("    ") && l.contains(" <- "))
-        .filter_map(|l| {
+        .map(|l| {
             let c: Vec<&str> = l.split('|').map(str::trim).collect();
-            let [edge, column, step, reason] = c[..] else { panic!("an allowance is `product <- input | order | step | reason`: {l}") };
+            let [edge, step, reason] = c[..] else { panic!("an allowance is `product <- input | step | reason`: {l}") };
             let (p, f) = edge.split_once(" <- ").expect("product <- input");
-            // The reference order never changes, so no step can end what it carries.
-            let known = step == "stays" || OPEN_STEPS.contains(&step) && column == "causal";
-            assert!(known, "`{step}` is neither `stays` nor an open R1.5 step of the causal order: {l}");
+            assert!(step == "stays" || OPEN_STEPS.contains(&step), "`{step}` is neither `stays` nor an open R1.5 step: {l}");
             assert!(reason.len() > 10, "no reason: {l}");
-            speaks_of(column, order, l).then(|| (p.to_string(), f.to_string(), step.to_string(), reason.to_string()))
+            (p.to_string(), f.to_string())
         })
         .collect()
 }
@@ -687,10 +626,7 @@ fn allowed(text: &str, order: &str) -> Vec<(String, String, String, String)> {
 fn the_graph_file_matches_the_source() {
     let text = file();
     let head = text.split(BEGIN).next().expect("a header");
-    let part = |(order, tail): (&str, &str)| {
-        format!("{BEGIN} {order} (STAGE_GRAPH_WRITE=1 rewrites this part)\n{}\n# END GENERATED {order}\n", render(&scan(tail)))
-    };
-    let now = format!("{head}{}", ORDERS.map(part).join("\n"));
+    let now = format!("{head}{BEGIN} (STAGE_GRAPH_WRITE=1 rewrites this part)\n{}\n# END GENERATED\n", render(&scan()));
     if std::env::var_os("STAGE_GRAPH_WRITE").is_some() {
         std::fs::write(format!("{ROOT}/tests/stage_graph.txt"), now).expect("write the graph");
         return;
@@ -701,21 +637,19 @@ fn the_graph_file_matches_the_source() {
     assert_eq!(text, now, "stage_graph.txt no longer describes the code");
 }
 
-/// Protects the allow-list both ways, in each order: a stale value nobody allowed fails, and so does an allowance nothing needs,
+/// Protects the allow-list both ways: a stale value nobody allowed fails, and so does an allowance nothing needs,
 /// so a step that ends one must delete its line. Each entry names the open R1.5 step that ends it, or says `stays` and why.
 /// MUTATIONS: leave a line for an edge that does not exist; name C-1, which has landed, or C-9, which does not exist; red.
 #[test]
 fn the_stale_values_are_exactly_the_allowed_ones() {
-    for (order, tail) in ORDERS {
-        let found: BTreeSet<(String, String)> = stale(&scan(tail)).into_keys().collect();
-        let list = allowed(&file(), order);
-        let listed: BTreeSet<(String, String)> = list.iter().map(|(p, f, ..)| (p.clone(), f.clone())).collect();
-        assert_eq!(list.len(), listed.len(), "{order}: an allowance is listed twice");
-        let new: Vec<_> = found.difference(&listed).collect();
-        let dead: Vec<_> = listed.difference(&found).collect();
-        assert!(new.is_empty(), "{order}: stale values with no allowance: {new:?}");
-        assert!(dead.is_empty(), "{order}: allowances nothing needs any more, delete them: {dead:?}");
-    }
+    let found: BTreeSet<(String, String)> = stale(&scan()).into_keys().collect();
+    let list = allowed(&file());
+    let listed: BTreeSet<(String, String)> = list.iter().cloned().collect();
+    assert_eq!(list.len(), listed.len(), "an allowance is listed twice");
+    let new: Vec<_> = found.difference(&listed).collect();
+    let dead: Vec<_> = listed.difference(&found).collect();
+    assert!(new.is_empty(), "stale values with no allowance: {new:?}");
+    assert!(dead.is_empty(), "allowances nothing needs any more, delete them: {dead:?}");
 }
 
 /// The hand-written list of the drivers' plain statements: `(driver, text)`.
@@ -728,12 +662,12 @@ fn plain_statements(text: &str) -> BTreeSet<(String, String)> {
 /// Protects the scan itself: whatever a driver does beside calling stages is on the list a person wrote, so a kernel or a write
 /// put into a driver, a stage behind a new condition or in a closure, a stage without a trace row, a module or a sub-driver
 /// the scan does not know, and a product handed on under another name all fail here, also once the file is regenerated. The
-/// stage modules on disk are the listed ones. MUTATIONS: put S19h under `if p.climate.currents {`; hand the
+/// stage modules on disk are the listed ones. MUTATIONS: put K6 under `if p.climate.currents {`; hand the
 /// tail `None` for `orogen_belt`; red.
 #[test]
 fn the_drivers_do_nothing_else() {
     let listed = plain_statements(&file());
-    let found: BTreeSet<(String, String)> = ORDERS.iter().flat_map(|(_, tail)| scan(tail).plain).collect();
+    let found: BTreeSet<(String, String)> = scan().plain.into_iter().collect();
     let new: Vec<_> = found.difference(&listed).collect();
     let dead: Vec<_> = listed.difference(&found).collect();
     assert!(new.is_empty(), "a driver holds statements that are no stage the scan knows: {new:#?}");
@@ -749,167 +683,84 @@ fn the_drivers_do_nothing_else() {
     assert_eq!(files, modules, "a stage module the scan does not read");
 }
 
-/// The hand-written order rules for `order`: `(earlier, later, reason)`, each stage by its row name.
-fn rules(text: &str, order: &str) -> Vec<(String, String, String)> {
+/// The hand-written order rules: `(earlier, later, reason)`, each stage by its row name.
+fn rules(text: &str) -> Vec<(String, String, String)> {
     let part = text.split("\nORDER RULES").nth(1).expect("the order rules").split(BEGIN).next().unwrap_or("");
     part.lines()
         .filter(|l| l.starts_with("    "))
-        .filter_map(|l| {
+        .map(|l| {
             let c: Vec<&str> = l.split('|').map(str::trim).collect();
-            let [edge, column, reason] = c[..] else { panic!("a rule is `earlier < later | order | reason`: {l}") };
-            let (a, b) = edge.split_once(" < ").unwrap_or_else(|| panic!("a rule is `earlier < later | order | reason`: {l}"));
+            let [edge, reason] = c[..] else { panic!("a rule is `earlier < later | reason`: {l}") };
+            let (a, b) = edge.split_once(" < ").unwrap_or_else(|| panic!("a rule is `earlier < later | reason`: {l}"));
             assert!(reason.len() > 20, "no reason: {l}");
-            speaks_of(column, order, l).then(|| (a.to_string(), b.to_string(), reason.to_string()))
+            (a.to_string(), b.to_string(), reason.to_string())
         })
         .collect()
 }
 
-/// Protects **causality itself**: each hand-written rule holds in the scanned order it names, between stages that exist there, and says why.
+/// Protects **causality itself**: each hand-written rule holds in the scanned order, between stages that exist there, and says why.
 /// Regenerating the graph and re-recording the traces cannot make a wrong order pass here. MUTATION: put S7 back behind S6,
 /// regenerate the graph file; red.
 #[test]
 fn the_order_rules_hold() {
-    for (order, tail) in ORDERS {
-        let g = scan(tail);
-        let rules = rules(&file(), order);
-        assert!(RULES.contains(&(order, rules.len())), "{order}: {} order rules, not the number in `RULES`", rules.len());
-        let at = |id: &str| g.stages.iter().position(|s| s.id == id).unwrap_or_else(|| panic!("{order}: an order rule names `{id}`, which is no stage of it"));
-        for (a, b, reason) in &rules {
-            assert!(at(a) < at(b), "{order}: `{a}` must run before `{b}`: {reason}");
-        }
+    let g = scan();
+    let rules = rules(&file());
+    assert_eq!(rules.len(), RULES, "the number of order rules");
+    let at = |id: &str| g.stages.iter().position(|s| s.id == id).unwrap_or_else(|| panic!("an order rule names `{id}`, which is no stage"));
+    for (a, b, reason) in &rules {
+        assert!(at(a) < at(b), "`{a}` must run before `{b}`: {reason}");
     }
 }
 
-/// Protects the switch: `causal_tail` is declared, defaulted off and read in `lib.rs`'s [`DISPATCH`], and named nowhere else in this
-/// crate but on the parameter table's own lines ([`TABLE_LINES`]), so no stage and no driver can branch on the order it runs in,
-/// nor ask a helper beside the table. MUTATIONS, each red: `if p.causal_tail {` in a stage; in `params.rs` a function that returns
-/// `p.causal_tail`, called from `stages/carve.rs`.
-#[test]
-fn the_tail_switch_is_read_once() {
-    let mut found = Vec::new();
-    let src = std::path::PathBuf::from(format!("{ROOT}/src"));
-    let mut dirs = vec![src];
-    while let Some(d) = dirs.pop() {
-        for e in std::fs::read_dir(d).expect("this crate's sources") {
-            let path = e.expect("an entry").path();
-            if path.is_dir() {
-                dirs.push(path);
-                continue;
-            }
-            let text = std::fs::read_to_string(&path).expect("a source file");
-            for l in text.lines().map(|l| l.split("//").next().unwrap_or("").trim()) {
-                if l.split(|c| !ident(c)).any(|w| w == "causal_tail") {
-                    // A list of keys on one line grows with every key: its name is enough.
-                    let l = if l.ends_with("];") { l.split_once(": &[&str] = &[").map_or(l, |(name, _)| name) } else { l };
-                    found.push((path.file_name().expect("a name").to_string_lossy().into_owned(), l.to_string()));
-                }
-            }
-        }
-    }
-    found.sort_by(|a, b| a.0.cmp(&b.0)); // by file, each file's lines in their order: a folder is not read in the same order everywhere
-    let own = ["pub causal_tail: bool,", "causal_tail: false,", DISPATCH].map(|l| ("lib.rs".to_string(), l.to_string()));
-    let table = TABLE_LINES.map(|l| ("params.rs".to_string(), l.to_string()));
-    assert_eq!(found, [&own[..], &table[..]].concat());
-}
-
-/// Protects what the scan cannot see since T2-f: `generate_terrain`, which chooses the tail and is no driver, does nothing beside
+/// Protects what the scan cannot see since T2-f: `generate_terrain`, which hands the tail over and is no driver, does nothing beside
 /// that. The tail goes in bare (work wrapped round it would be on nobody's list), and nothing is kept: the last `false` is
 /// `generate_terrain_inner`'s `keep`, which no world shows, only its memory. MUTATIONS, each red: `keep` handed `true`; the tail
 /// wrapped in a closure that writes a field after it.
 #[test]
-fn generate_terrain_only_picks_the_tail() {
+fn generate_terrain_only_hands_over_the_tail() {
     let body = function(&source("lib.rs"), "generate_terrain").expect("the generator's entry").body;
-    assert_eq!(statements(&body[1..body.len() - 1]), [DISPATCH, "generate_terrain_inner(p, false, false, tail).0"]);
-}
-
-/// Protects the causal order against losing a process: every stage of the reference's tail runs in it too, unless
-/// [`REPLACED_IN_CAUSAL`] names the stage that took its work over, which must then run. MUTATION: drop `tidal_flats` from
-/// `tail_causal` and regenerate the graph file; red.
-// RR-4, class (c): only the HTML's order runs this, so it goes with RR-5.
-#[test]
-fn no_stage_is_lost_between_the_orders() {
-    let ids = |tail| scan(tail).stages.into_iter().map(|s| s.id).collect::<BTreeSet<_>>();
-    let (reference, causal) = (ids("tail_reference"), ids("tail_causal"));
-    for s in reference.difference(&causal) {
-        let by = REPLACED_IN_CAUSAL.iter().find(|(old, _)| old == s).map(|(_, new)| *new);
-        assert!(by.is_some_and(|new| causal.contains(new)), "`{s}` runs in the reference's order only, and no causal stage is named for its work");
-    }
+    assert_eq!(statements(&body[1..body.len() - 1]), ["generate_terrain_inner(p, false, false, tails::tail).0"]);
 }
 
 /// Protects the rule that a driver, and only a driver, holds a stage's place: the placements passed are exactly [`PLACED`].
-/// MUTATION: run S19e everywhere (`Here(true)`), which cuts a world with ice twice, or hand either carve the other's rule; red.
+/// MUTATION: `Here(true)` for S18; red.
 #[test]
 fn the_placements_are_the_listed_ones() {
     let listed: BTreeSet<_> = PLACED.iter().map(|(d, f, v)| (d.to_string(), f.to_string(), v.to_string())).collect();
-    let placed: BTreeSet<_> = ORDERS.iter().flat_map(|(_, tail)| scan(tail).placed).collect();
+    let placed: BTreeSet<_> = scan().placed;
     assert_eq!(placed, listed);
 }
 
-/// Protects [`REPLACES`] and [`READS_OLD`], on which every stale value's end rests: each body assigns each field whole, or
-/// hands all three to `refresh_climate_routed`, outside any condition or loop but the toggle named there, and names a field before
-/// assigning it only where [`READS_OLD`] says so. MUTATION: put S19h's assignment under an `if`; red.
+/// Protects [`REPLACES`], on which every stale value's end rests: each body hands all three to `refresh_climate_routed`, outside
+/// any condition or loop. MUTATION: put K6's call under an `if`; red.
 #[test]
 fn replacing_stages_replace() {
     let texts: Vec<String> = MODULES.iter().map(|m| source(&format!("stages/{m}.rs"))).collect();
-    for (func, toggle, fields) in REPLACES {
+    for (func, _) in REPLACES {
         let body = texts.iter().find_map(|t| function(t, func)).unwrap_or_else(|| panic!("no {func}")).body;
         // A top-level statement of a stage function is indented by four spaces.
-        let top: Vec<&str> = body.lines().filter(|l| l.starts_with("    ") && !l.starts_with("     ")).map(str::trim).collect();
-        let refresh = match toggle {
-            None => top.iter().any(|l| l.starts_with("refresh_climate_routed(")),
-            Some(t) => {
-                let flat = body.split_whitespace().collect::<Vec<_>>().join(" ");
-                let at = format!("if {t} {{ refresh_climate_routed(");
-                assert!(flat.contains(&at) && top.contains(&format!("if {t} {{").as_str()), "{func} does not refresh under `{t}` alone");
-                true
-            }
-        };
-        for f in fields {
-            let whole = format!("*{f} = ");
-            assert!(refresh || top.iter().any(|l| l.starts_with(&whole)), "{func} does not replace {f} unconditionally");
-            let before = body.split(&whole).next().unwrap_or("");
-            let read = !refresh && before.split(|c| !ident(c)).any(|w| w == f);
-            assert_eq!(read, READS_OLD.iter().any(|&(at, old, _)| at == func && old == f), "{func}: whether it reads the old {f}");
-        }
+        assert!(body.lines().any(|l| l.starts_with("    refresh_climate_routed(")), "{func} does not refresh the climate unconditionally");
     }
 }
-
-/// Protects the invariants of `CAUSAL_ORDER_DESIGN.md` §4.4 that hold in both orders, and the two facts only the
-/// reference's order has. The causal order's own are below; the checks on
-/// a generated world are in `stage_reference.rs`. MUTATION: call `settle_sea_level` a second time (I-5), or `planet_plates`
-/// in one more stage (I-7); red.
-#[test]
-fn the_invariants_of_both_orders_hold() {
-    for (_, tail) in ORDERS {
-        invariants_of_every_order(&scan(tail));
-    }
-    let g = scan("tail_reference");
-    // The coast hold is the last word on the land in the reference's order, or it does not hold the coast (Ruling IH).
-    assert_eq!(writers(&g, "field").last(), Some(&"S24 coast hold"), "the last field writer");
-    // I-4 as far as this order goes: one stage may come between a climate and the ice, the velocity pass (off in the app).
-    assert_eq!(between_climate_and_ice(&g), ["S20a velocity"], "I-4");
-}
-
-// **What only the causal order keeps** (C-2). Written before that order existed, as expected failures, and not touched since.
 
 /// Protects I-1: the river carve has the last word on the land, so the drawn rivers lie in the valleys the map shows.
 /// MUTATION: move S24 behind the carve and regenerate the graph file; red.
 #[test]
-fn causal_i1_the_carve_is_the_last_field_writer() {
-    assert_eq!(writers(&scan("tail_causal"), "field").last(), Some(&"S19g channels and carve"), "I-1:");
+fn i1_the_carve_is_the_last_field_writer() {
+    assert_eq!(writers(&scan(), "field").last(), Some(&"S19g channels and carve"), "I-1:");
 }
 
 /// Protects I-3 in the graph: temperature, rain and discharge are recomputed after the last change of the land, by a stage that
-/// runs on every world: under no gate and no toggle (the census's c3: the reference order's last refresh runs only with a pass on).
+/// runs on every world: under no gate and no toggle (the census's c3: the HTML's last refresh runs only with a pass on).
 /// MUTATION: put K6 inside the carve's gate and regenerate; red.
 #[test]
-fn causal_i3_every_world_ends_in_a_climate_refresh() {
-    let g = scan("tail_causal");
+fn i3_every_world_ends_in_a_climate_refresh() {
+    let g = scan();
     let land = g.stages.iter().rposition(|s| s.writes().contains("field")).expect("a field writer");
     for product in ["temperature", "rainfall", "flow_discharge"] {
         let last = g.stages.iter().rposition(|s| s.writes().contains(product)).expect("a climate stage");
         let s = &g.stages[last];
-        let always = s.scope.is_empty() && REPLACES.iter().any(|(f, toggle, _)| *f == s.func && toggle.is_none());
+        let always = s.scope.is_empty() && REPLACES.iter().any(|(f, _)| *f == s.func);
         assert!(last > land && always, "I-3: {product} is last written by `{}`, the land by `{}`", s.id, g.stages[land].id);
     }
 }
@@ -917,14 +768,14 @@ fn causal_i3_every_world_ends_in_a_climate_refresh() {
 /// Protects I-4: nothing moves the land between the climate the ice reads and the ice, so the ice lies where the climate of the
 /// land it meets puts it (owner, Ruling LC item 22). MUTATION: run S20a behind K1 and regenerate; red.
 #[test]
-fn causal_i4_the_ice_reads_the_climate_of_the_land_it_meets() {
-    assert!(between_climate_and_ice(&scan("tail_causal")).is_empty(), "I-4:");
+fn i4_the_ice_reads_the_climate_of_the_land_it_meets() {
+    assert!(between_climate_and_ice(&scan()).is_empty(), "I-4:");
 }
 
 /// Protects I-10 in the graph: the coast hold runs before the rivers are traced, so it lifts no river cell. MUTATION: as I-1's; red.
 #[test]
-fn causal_i10_the_coast_is_held_before_the_rivers() {
-    let g = scan("tail_causal");
+fn i10_the_coast_is_held_before_the_rivers() {
+    let g = scan();
     let at = |id: &str| g.stages.iter().position(|s| s.id == id).expect("a stage");
     assert!(at("S24 coast hold") < at("S19g1 river trace"), "I-10:");
 }
@@ -942,10 +793,13 @@ fn between_climate_and_ice(g: &Graph) -> Vec<&str> {
     g.stages[climate + 1..ice].iter().filter(|s| s.writes().contains("field")).map(|s| s.id.as_str()).collect()
 }
 
-/// The invariants no order may break: I-5 and I-7.
-fn invariants_of_every_order(g: &Graph) {
+/// Protects I-5 and I-7. The checks on a generated world are in `stage_reference.rs`. MUTATION: call `settle_sea_level` a second
+/// time (I-5), or `planet_plates` in one more stage (I-7); red.
+#[test]
+fn the_sea_level_is_written_once_and_each_stream_is_drawn_in_one_stage() {
+    let g = scan();
     // I-5: the sea level is written once.
-    assert_eq!(writers(g, "sea_level"), ["S11 sea level"], "I-5");
+    assert_eq!(writers(&g, "sea_level"), ["S11 sea level"], "I-5");
     // I-7: each seeded stream is drawn by one stage, so no re-order can shift another stage's draws. The plates are the known
     // exception: S4j makes the planet's plates again from the same seed for a causal belt, a second copy of the same draws
     // and not a continuation of S4b's.
@@ -986,35 +840,23 @@ fn expected_rows(g: &Graph, rows: &[String]) -> Vec<String> {
     g.rows.iter().filter(|(_, s)| ran(s)).map(|(r, _)| r.clone()).collect()
 }
 
-/// Protects the link between the graph and the running program, in each order: every recorded world printed the graph's rows in
+/// The rows S6b prints: it runs these four stages on a copy of the land first, for the sea level and the land curve the world
+/// keeps (`stages::relief::frame_as_drawn`). The graph has them once, in their own place.
+const REHEARSED: [&str; 4] = ["S8 volcanism", "S9 craters", "S10 ceiling", "S11 sea level"];
+
+/// Protects the link between the graph and the running program: every recorded world printed the graph's rows in
 /// the graph's order, and every value a trace shows changing was changed by a stage declared to write it.
 #[test]
 fn the_recorded_worlds_follow_the_graph() {
-    follow("tail_reference", "stage_reference", 19, false);
-    follow("tail_causal", "stage_reference_causal", 8, false);
-    // The two above go with RR-5 (RR-4, class (c)); this one, at the app's settings, stays.
-    follow("tail_causal", "stage_reference_app", 9, true);
-}
-
-/// The rows S6b prints: it runs these four stages on a copy of the land first, for the sea level and the land curve the world
-/// keeps (`stages::relief::frame_as_drawn`; with `volc.height_limit` or `sea_floor_earth`, so in every world of the app). The
-/// graph has them once, in their own place.
-const REHEARSED: [&str; 4] = ["S8 volcanism", "S9 craters", "S10 ceiling", "S11 sea level"];
-
-/// [`the_recorded_worlds_follow_the_graph`] for one tail driver and its record of at least `least` worlds, each with the rows of
-/// S6b in it or none of them.
-fn follow(tail: &str, file: &str, least: usize, rehearsed: bool) {
-    let g = scan(tail);
-    let mut worlds = recorded(file);
-    assert!(worlds.len() >= least, "{} worlds recorded", worlds.len());
+    let g = scan();
+    let mut worlds = recorded("stage_reference_app");
+    assert!(worlds.len() >= 9, "{} worlds recorded", worlds.len());
     let mut seen = 0usize;
     for (w, rows) in &mut worlds {
         let first = rows.iter().position(|(r, _)| r == REHEARSED[0]).expect("S8 prints its row in every world");
         let twice: Vec<&str> = rows[first..].iter().take(2 * REHEARSED.len()).map(|(r, _)| r.as_str()).collect();
-        assert_eq!(twice == [REHEARSED, REHEARSED].concat(), rehearsed, "{w}: S6b's rows: {twice:?}");
-        if rehearsed {
-            rows.drain(first..first + REHEARSED.len());
-        }
+        assert_eq!(twice, [REHEARSED, REHEARSED].concat(), "{w}: S6b's rows");
+        rows.drain(first..first + REHEARSED.len());
         let names: Vec<String> = rows.iter().map(|(r, _)| r.clone()).collect();
         assert_eq!(names, expected_rows(&g, &names), "{w}: the trace's order against the graph's");
         // Per stage that ran: the last row printed when it was done. Its own, or, of a stage that prints none (the young cones,
@@ -1045,8 +887,8 @@ fn follow(tail: &str, file: &str, least: usize, rehearsed: bool) {
             }
         }
     }
-    // At least 15 a world: 300 over 19 worlds was the floor when only the reference's order was recorded.
-    assert!(seen > 15 * least, "only {seen} changes seen: the traces were not read");
+    // At least 15 a world.
+    assert!(seen > 15 * worlds.len(), "only {seen} changes seen: the traces were not read");
 }
 
 /// Protects the same order on the running code, not on the record: with a carve, without one, and with an erosion pass on. A
@@ -1059,13 +901,12 @@ fn a_live_world_follows_the_graph() {
     let bare = WorldParams { carve_rivers: false, ..golden.clone() };
     let mut pass = golden.clone();
     pass.passes.hillslope = true;
-    for (p, want) in [(golden, [59, 59]), (bare, [50, 51]), (pass, [59, 59])] {
-        for ((_, tail), want) in ORDERS.into_iter().zip(want) {
-            let p = WorldParams { causal_tail: tail == "tail_causal", ..p.clone() };
-            let (_, lines) = cartalith_terrain::stage_trace::capture(|| generate_terrain(&p));
-            let names: Vec<String> = lines.iter().filter_map(|l| l.split('|').nth(2)).map(str::to_string).collect();
-            assert_eq!(names, expected_rows(&scan(tail), &names));
-            assert_eq!(names.len(), want, "{tail}: how many rows this shape of world prints");
-        }
+    for (p, want) in [(golden, 59), (bare, 51), (pass, 59)] {
+        let (_, lines) = cartalith_terrain::stage_trace::capture(|| generate_terrain(&p));
+        let mut names: Vec<String> = lines.iter().filter_map(|l| l.split('|').nth(2)).map(str::to_string).collect();
+        let first = names.iter().position(|r| r == REHEARSED[0]).expect("S8");
+        assert_eq!(names.drain(first..first + REHEARSED.len()).collect::<Vec<_>>(), REHEARSED, "S6b's rows");
+        assert_eq!(names, expected_rows(&scan(), &names));
+        assert_eq!(names.len(), want, "how many rows this shape of world prints");
     }
 }

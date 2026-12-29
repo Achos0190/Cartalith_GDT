@@ -8971,8 +8971,8 @@ mod tests {
         // Ruling FF items 5 and 6 (2026-11-15): an old archive sites on the rebuilt network and badges on the radius.
         assert!(!p.civ.map_rivers && !p.civ.harbour_box, "an old archive keeps the rebuilt network and the radius badge");
         assert_eq!(
-            (p.tect.orogen_relief, p.tect.high_ceiling, p.passes.glacial, p.geology_model, p.climate.rain_bspline, p.volc.fill_edifice_pits),
-            (false, false, false, false, false, false)
+            (p.tect.orogen_relief, p.tect.high_ceiling, p.passes.glacial, p.climate.rain_bspline, p.volc.fill_edifice_pits),
+            (false, false, false, false, false)
         );
         assert_eq!((p.volc.morphometry, p.volc.cinder_grid_law, p.volc.dry_active_craters, p.volc.lava_bench), (false, false, false, false));
         assert_eq!(
@@ -9004,8 +9004,8 @@ mod tests {
         assert!(p.peak_auto, "a new world derives its peak from the plates (Ruling GL / F29)");
         assert_eq!(p.civ.border_friction, 0.6, "a new world starts at the app's border friction, not the older save's 0 (Ruling HY)");
         assert_eq!(
-            (p.tect.orogen_relief, p.tect.high_ceiling, p.passes.glacial, p.geology_model, p.climate.rain_bspline, p.volc.fill_edifice_pits),
-            (true, true, true, true, true, true)
+            (p.tect.orogen_relief, p.tect.high_ceiling, p.passes.glacial, p.climate.rain_bspline, p.volc.fill_edifice_pits),
+            (true, true, true, true, true)
         );
         assert_eq!((p.volc.morphometry, p.volc.cinder_grid_law, p.volc.dry_active_craters, p.volc.lava_bench), (true, true, true, true));
         assert_eq!(
@@ -9013,23 +9013,20 @@ mod tests {
             (true, true, true, true, true)
         );
         assert!(p.integrate_drainage && p.tect.narrow_plate_base_blur);
-        // ... the causal mountain belts with their thrust sheets and rock types, all three (CB-9, Rulings KM O4 and
-        // LA (am), (ap), 2026-12-21; the fixture predates all three, so they load off) ...
-        assert_eq!((p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock), (true, true, true));
-        // ... the geology processes stay off, as the app ships them, while karst and the rock-dependent valley
-        // width run without them (Ruling IU item 1, 2026-12-05) ...
-        assert_eq!((p.geology_processes, p.relief_model, p.geology_karst, p.geology_carve), (false, false, true, true));
+        // ... the geology processes stay off, as the app ships them, while karst
+        // runs without them (Ruling IU item 1, 2026-12-05) ...
+        assert_eq!((p.geology_processes, p.relief_model, p.geology_karst), (false, false, true));
         // ... and the settings the open world carried are untouched.
         assert_eq!(settings(&p), carried, "a New World carries the world on screen's settings");
         changed.sort_unstable();
         let mut want = vec![
             "rough_routing", "basin_routing", "lake_balance", "civ.merge_ways", "tect.orogen_relief", "tect.high_ceiling", "passes.glacial",
-            "geology_model", "climate.rain_bspline", "volc.fill_edifice_pits", "volc.morphometry", "volc.cinder_grid_law",
+            "climate.rain_bspline", "volc.fill_edifice_pits", "volc.morphometry", "volc.cinder_grid_law",
             "volc.dry_active_craters", "volc.lava_bench", "volc.kind_dome", "volc.kind_maar", "volc.kind_caldera",
             "volc.kind_supervolcano", "volc.kind_flood_basalt", "urban_wall_hug", "civ.river_front", "urban_river_kind_map", "urban_riverbank",
             "urban_street_village", "urban_market_scale", "civ.map_rivers", "civ.harbour_box", "civ.port_shore", "civ.map_crossings",
             "urban_harbour_front", "civ.port_reach", "civ.sea_lanes", "civ.river_ports", "civ.site_map_terms", "civ.junction_settlements", "civ.bank_sites", "civ.planner_dominant_biome", "civ.founding_year", "urban_river_stretch", "urban_market_road_bank", "urban_growth_water_widen", "urban_town_bridge_search", "urban_coastal_setback", "urban_floodplain_setback", "urban_river_smooth", "name_unnamed_kinds", "ws_tect_editable",
-            "urban_parallel_streets", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "lake_inflow_fill", "glacier_ela_draw", "volc.cinder_floor_cull", "volc.super_scalloped_rim", "volc.maar_water_sites", "civ.loose_garrisons", "civ.city_states", "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "civ.border_friction", "urban_snap_inputs", "urban_landing", "urban_coarse_terrace", "urban_sheltered_surge", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "geology_karst", "geology_carve",
+            "urban_parallel_streets", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "lake_inflow_fill", "glacier_ela_draw", "civ.loose_garrisons", "civ.city_states", "peak_auto", "hypsometry_earth", "civ.border_friction", "urban_snap_inputs", "urban_landing", "urban_coarse_terrace", "urban_sheltered_surge", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "passes.glacial_ela", "geology_karst",
         ];
         want.sort_unstable();
         assert_eq!(changed, want, "the restore reports exactly the rules it put back");
@@ -12492,16 +12489,17 @@ mod geology_save_tests {
     }
 
     /// Protects: a reopened world's zoomed furrows agree with its ground (C-5; the check of C-5 and C-6b, fault 1). A project
-    /// remembers whether its volcanoes were stamped by age (`WorldState::volcanoes_aged`), and the tiles read that, never the
-    /// live switch, which opening a save turns on over a ground made without it (`params::R15_FIXES`). Both kinds go through
+    /// remembers whether its volcanoes were stamped by age (`WorldState::volcanoes_aged`), and the tiles read that: every
+    /// world made since RR-5 is stamped by age, and an old project's ground keeps the form it was made with. Both kinds go through
     /// save, reopen, save, reopen; the one stamped without ages writes the same member as an archive from before the key.
     /// MUTATIONS: `write_geology` passing `true`; `restore_into` leaving the record alone; `LithoSource::of` saying `true`; red.
     #[test]
     fn a_reopened_world_remembers_whether_its_volcanoes_were_stamped_by_age() {
         for aged in [false, true] {
-            let (mut p, _) = world(24601, false);
-            p.volc.age_weathering = aged;
-            let ws = cartalith_engine::generate_terrain(&p);
+            let (p, _) = world(24601, false);
+            let mut ws = cartalith_engine::generate_terrain(&p);
+            // An old project's world: stamped without ages, which no world is any more, so the record alone is set.
+            ws.volcanoes_aged = aged;
             let ages = |w: &cartalith_engine::WorldState| {
                 let l = crate::lod_worker::LithoSource::of(w);
                 assert!(l.volcanoes.is_some_and(|v| v.iter().any(|e| e.years.is_some())), "premise: the tiles are handed years to follow");
@@ -12511,13 +12509,12 @@ mod geology_save_tests {
             let (again, _, warning, data) = reopen(&archive(&p, &ws).0);
             assert_eq!((ages(&again), warning), (aged, None), "reopened");
             assert_eq!(data.geology.get("volcanoes_aged").is_some(), aged, "the key is written only where it is true");
-            // The app's next save of the old project: the live switch is on by now.
-            p.volc.age_weathering = true;
-            assert_eq!(ages(&reopen(&archive(&p, &again).0).0), aged, "saved again under the live switch");
+            // The app's next save of the old project.
+            assert_eq!(ages(&reopen(&archive(&p, &again).0).0), aged, "saved again");
         }
     }
 
-    /// Protects: a reopened world remembers whether its sea floor was settled (C-13, `WorldState::sea_floor_settled`), whatever the live switch says, which opening a save turns on: the looks, the height
+    /// Protects: a reopened world remembers whether its sea floor was settled (C-13, `WorldState::sea_floor_settled`), whatever the live table says: the looks, the height
     /// view, the currents and the tides read the sea by that record. An old project so keeps its floor and its colours until it is generated again. Both kinds go through save, reopen, save, reopen under
     /// the live switch; the unsettled one writes no key, as an archive from before it.
     /// MUTATIONS: `write_substrate` passing `true`, or leaving the key out; `world_from_project` saying `false`; red.
@@ -12525,15 +12522,16 @@ mod geology_save_tests {
     fn a_reopened_world_remembers_whether_its_sea_floor_was_settled() {
         for settled in [false, true] {
             let mut p = crate::params::defaults();
-            (p.gw, p.gh, p.tect.seed, p.use_gpu, p.map_width_km, p.sea_floor_earth) = (GW, GH, 7, false, 4000.0, settled);
+            (p.gw, p.gh, p.tect.seed, p.use_gpu, p.map_width_km) = (GW, GH, 7, false, 4000.0);
             p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: 0.05, fragmentation: 1.0, tectonic_energy: 0.9, ocean_depth: 0.8, hotspot_density: 1.0 };
-            let ws = cartalith_engine::generate_terrain(&p);
-            assert_eq!(ws.sea_floor_settled, settled, "as generated");
+            let mut ws = cartalith_engine::generate_terrain(&p);
+            assert!(ws.sea_floor_settled, "as generated");
+            ws.sea_floor_settled = settled; // `false`: a project from before the floor
             let (again, _, warning, data) = reopen(&archive(&p, &ws).0);
             assert_eq!((again.sea_floor_settled, warning), (settled, None), "reopened");
             assert_eq!(data.substrate.get("sea_floor_settled").is_some(), settled, "the key is written only where it is true");
-            // The app's next save of the old project: the live switch is on by now.
-            let live = cartalith_engine::WorldParams { sea_floor_earth: true, ..p.clone() };
+            // The app's next save: the live table's own word on the floor is not this world's.
+            let live = cartalith_engine::WorldParams { sea_floor_earth: !settled, ..p.clone() };
             let last = reopen(&archive(&live, &again).0).0;
             assert_eq!(last.sea_floor_settled, settled, "saved again under the live switch");
             assert!(last.field == ws.field, "the ground is the one that was saved");

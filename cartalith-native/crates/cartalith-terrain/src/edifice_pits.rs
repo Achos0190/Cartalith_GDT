@@ -96,7 +96,7 @@ impl EdificeFrame {
     /// than three cells in the radius band) is dropped and its cells are
     /// owned by nothing -- no stand-in radius.
     ///
-    /// `wrap` (OG-11b, `WorldParams::seam_fit`; a planet whose stamps went on over the date line): the ascent goes on over it
+    /// `wrap` (OG-11b; a planet whose stamps went on over the date line): the ascent goes on over it
     /// too. Without it the far half of such an edifice climbs to the map's edge and is recovered as a second volcano that
     /// stands there. Must be `false` for a planet stamped without the switch, where nothing stands over the line.
     pub fn from_volcanic_field(v: &[f32], gw: usize, gh: usize, wrap: bool) -> Self {
@@ -180,7 +180,7 @@ impl EdificeFrame {
     /// them (`crate::volcano_age`, C-5, CO-1), the gully share the stamp on the
     /// ground carries, so x16 and x64 show the volcano x1 shows. `rows` is the
     /// world's volcano table. For a world generated with
-    /// `VolcanismParams::age_weathering` only: on any other the ground is
+    /// a volcano stamped by its years only: on any other the ground is
     /// age-blind and so must the furrows be.
     ///
     /// An edifice takes the row whose centre is nearest its own, within
@@ -392,7 +392,7 @@ pub struct DryCraters {
 /// active edifice's summit zone, or raise a cell to or above its pool level
 /// (it stays a closed depression, so no new drainage is opened or closed).
 ///
-/// `crater_only` (`VolcanismParams::height_limit`): the zone is the crater itself (`volcano_attr::crater_t`) and not the whole summit
+/// `crater_only` (C-11): the zone is the crater itself (`volcano_attr::crater_t`) and not the whole summit
 /// zone. On a stratocone or a shield that zone reaches 0.4 of the radius, mostly slope, and there a pool is no crater's: a lake that
 /// lapped on the foot of a cone made it a flat terrace 600 m above the lake's bed (seed 24601's archipelago, 2026-12-27). The lower
 /// cones of the height limit stand in such lakes. `false` keeps a world made without the limit to the bit; it moved 45 cells on 3 of
@@ -403,7 +403,7 @@ pub struct DryCraters {
 /// whole rim on seed 71183, and lakes like it on ten of 50 small volcanic maps. A crater the sea stands in stays the sea's.
 /// Without `crater_only` a floor under the sea is left as it was made, a lake.
 ///
-/// `wrap` (LC-32, `WorldParams::seam_fit`; a planet only): the edifices were stamped across the date line, so a crater there is
+/// `wrap` (LC-32; a planet only): the edifices were stamped across the date line, so a crater there is
 /// dried on both sides.
 ///
 /// `open_sea` (OG-11b, F-14; [`crate::open_sea`]) is where water ends besides the map's edge. Without it, on a world whose ocean touches

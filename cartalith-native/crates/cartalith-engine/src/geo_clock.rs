@@ -229,8 +229,7 @@ impl GeoClock {
 /// re-deriving the formulas, so there is one copy of them.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EffectiveCounts {
-    /// Whether the clock acts on this world at all (`geology_model` and
-    /// `geology_processes` both on). When false every count below is today's.
+    /// Whether the clock acts on this world at all (`geology_processes` both on). When false every count below is today's.
     pub active: bool,
     /// Light-pass stream-power iterations (and per `evolve_cycles` cycle).
     pub stream_power: Count,
@@ -245,11 +244,10 @@ pub struct EffectiveCounts {
 }
 
 /// The counts `generate_terrain` would run for `p` with its age set to `tau`.
-/// `active` follows the same gate generation uses, except that it cannot see
-/// the column (none exists before generating), so it reads `geology_model`
-/// in its place, which is what builds the column.
+/// `active` follows the gate generation uses: every world it makes has a rock
+/// column, so the processes' switch decides.
 pub fn effective_counts(p: &crate::WorldParams, tau: f64) -> EffectiveCounts {
-    let active = p.geology_model && p.geology_processes;
+    let active = p.geology_processes;
     let c = GeoClock::new(active, tau);
     EffectiveCounts {
         active,
@@ -369,23 +367,14 @@ mod tests {
         assert!(!GeoClock::new(true, f64::INFINITY).is_scaling());
     }
 
-    /// Protects the readout's gate: it reports today's counts while either
-    /// switch is off, and the scaled ones only with both on.
+    /// Protects the readout's gate: it reports today's counts while the processes
+    /// are off, and the scaled ones only with them on.
     #[test]
     fn effective_counts_follow_the_gate() {
-        // Protects: effective_counts's gate -- both geology_model AND
-        // geology_processes must be on for the clock to act, since a column
-        // (built by geology_model) is what geology_processes reads.
         let mut p = crate::WorldParams::defaults(64, 40, 1);
         let off = effective_counts(&p, 4.0);
         assert!(!off.active);
         assert_eq!(off.stream_power.n, 9);
-        // Processes on without the model: no column, so no clock either.
-        p.geology_processes = true;
-        assert!(!effective_counts(&p, 4.0).active, "geology_model off: inactive");
-        p.geology_processes = false;
-        p.geology_model = true;
-        assert!(!effective_counts(&p, 4.0).active, "geology_processes off: inactive");
         p.geology_processes = true;
         let on = effective_counts(&p, 4.0);
         assert!(on.active);

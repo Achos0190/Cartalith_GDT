@@ -666,8 +666,8 @@ fn a_changed_parameter_moves_its_own_line_only() {
     let names: std::collections::BTreeSet<&str> = base.iter().map(|(k, _)| k.as_str()).collect();
     assert_eq!(names.len(), base.len(), "a name twice");
     let mut nested = p.clone();
-    nested.tect.belt_rock = !nested.tect.belt_rock;
-    for (q, want) in [(WorldParams { causal_tail: !p.causal_tail, ..p.clone() }, "params.causal_tail"), (nested, "params.tect.belt_rock")] {
+    nested.tect.orogen_relief = !nested.tect.orogen_relief;
+    for (q, want) in [(WorldParams { geology_karst: !p.geology_karst, ..p.clone() }, "params.geology_karst"), (nested, "params.tect.orogen_relief")] {
         let moved: Vec<String> = base.iter().zip(param_lines(&q)).filter(|(a, b)| **a != *b).map(|(a, _)| a.0.clone()).collect();
         assert_eq!(moved, [want]);
     }

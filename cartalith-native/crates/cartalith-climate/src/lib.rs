@@ -1175,9 +1175,7 @@ pub struct WeatherParams {
     /// exactly. **Defaults `true` here since 2026-08-15**
     /// (`cartalith-engine`'s `WorldParams::defaults()`), matching JS's own
     /// unconditional (always-on) behaviour: `golden_parity_deflect_flow.rs`
-    /// and the re-extracted `golden_parity_weather.rs`/`golden_parity_pipeline.rs`
-    /// cover it on. `golden_parity_carve.rs` alone still pins it `false`
-    /// explicitly, by choice (see that file), not by any remaining default.
+    /// and the re-extracted `golden_parity_weather.rs` cover it on.
     pub terrain_wind_deflection: bool,
     /// Gates folding `ocean_sst_anomaly` into `tc`/`sst_evap` before
     /// `build_wind` runs (reference HTML: `if(c.currents){...}` in
@@ -1203,8 +1201,7 @@ pub struct WeatherParams {
     /// reasoning `compute_temperature` already documents. **Defaults `true`
     /// here since 2026-08-15**, matching JS: `golden_parity_ocean_current.rs`
     /// and the re-extracted `golden_parity_weather.rs` (its own
-    /// `currents_case`) cover it on. `golden_parity_carve.rs` alone still
-    /// pins it `false` explicitly, by choice, not by any remaining default.
+    /// `currents_case`) cover it on.
     pub currents: bool,
     pub current_k: f64,
     /// [`OceanCurrentParams::shelf`] for these currents: [`shelf_over`] of this world.

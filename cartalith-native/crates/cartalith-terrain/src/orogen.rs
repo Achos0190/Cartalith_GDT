@@ -381,11 +381,11 @@ pub struct OrogenInputs<'a> {
     pub sea: f64,
     /// `compute_height`'s uplift term `t`, per cell.
     pub t: &'a [f32],
-    /// Ruling IQ item 2 (`WorldParams::tect.orogen_gully_irregular`): vary each
+    /// Ruling IQ item 2: vary each
     /// gully point's spacing, turn and strength ([`GULLY_IRREGULAR`]) where
     /// [`MIN_LATTICE_CELLS`] clamps the first lattice. Inert where it does not.
     pub irregular: bool,
-    /// CB-0 of the causal belt pipeline (`WorldParams::tect.belt_causal`, owner Rulings KK and KM;
+    /// CB-0 of the causal belt pipeline (owner Rulings KK and KM;
     /// `MOUNTAIN_BELT_REALISM_STUDY.md` sections 11.1, stage 7, and 11.7): the zones the belt drew, per cell
     /// ([`crate::belt::Belt::zone`]), or `None` for the relief as it was before. With them the gully term is held off
     /// every zone [`gully_zone`] rejects and the lift off every drawn zone, each ramped in over [`ZONE_RAMP_KM`], so
@@ -419,7 +419,7 @@ pub const ZONE_RAMP_KM: f64 = 10.0;
 /// Returns the belt weight it used (all zeros when the world has no belt),
 /// so the caller's dissection pass works on exactly the same belt.
 ///
-/// With [`OrogenInputs::zone`] (CB-0, `tect.belt_causal`), the lift is held off
+/// With [`OrogenInputs::zone`] (CB-0), the lift is held off
 /// every drawn belt zone and the gullies off the zones [`gully_zone`] rejects;
 /// the belt weight returned is unchanged, so the dissection still runs over the
 /// whole belt.
@@ -618,12 +618,12 @@ pub fn breach_belt_pits(gw: usize, gh: usize, wrap: bool, field: &mut [f32], mas
     breach(gw, gh, wrap, field, mask, sea, max_depth, false)
 }
 
-/// **The causal order's breach** (Ruling LC item 38): [`breach_belt_pits`], and water also passes over a corner.
+/// **The breach the generator runs** (Ruling LC item 38): [`breach_belt_pits`], and water also passes over a corner.
 ///
 /// The erosion before it cuts its valleys along eight directions, and the rivers after it are routed along eight; the flood
 /// here, like the water map, knows four. A valley that takes one diagonal step is therefore closed to it by the two cells beside
-/// that step, however deep the valley, and it filled whole canyons to 50 m under their rims: 67 m above the sea became 867 m. In
-/// the reference's order the rivers have opened those steps before it runs. Here it opens them itself: where two cells touch at a
+/// that step, however deep the valley, and it filled whole canyons to 50 m under their rims: 67 m above the sea became 867 m. The
+/// rivers run after it and cannot have opened those steps, so it opens them itself: where two cells touch at a
 /// corner and both cells beside it stand higher, the lower of these is cut down to the higher of the two, the level at which
 /// the water passes. A hollow that has no way out over a corner either is notched and filled as there.
 ///
@@ -647,7 +647,7 @@ pub(crate) fn beside4(i: usize, gw: usize, gh: usize, wrap: bool) -> [Option<usi
 
 /// The one body of [`breach_belt_pits`] and [`breach_belt_valleys`] (which passes `corners`).
 ///
-/// `wrap` (OG-11c, `WorldParams::seam_fit`; a whole planet): water passes over the date line, which is then no way off the map.
+/// `wrap` (OG-11c; a whole planet): water passes over the date line, which is then no way off the map.
 #[allow(clippy::too_many_arguments)] // the map, its mask and the breach's limits
 fn breach(gw: usize, gh: usize, wrap: bool, field: &mut [f32], mask: &[u8], sea: f64, max_depth: f64, corners: bool) -> (usize, usize) {
     use crate::edifice_pits::FLANK_FLANK;
@@ -800,46 +800,29 @@ pub fn soft_ceiling(v: f64) -> f64 {
     soft_ceiling_to(v, 1.0)
 }
 
-/// The headroom of the **higher world ceiling** (owner Ruling DB item 3,
-/// 2026-10-25; `TectonicParams::high_ceiling`), as a multiple of the world's
-/// land range above the sea: the top is [`high_ceiling_top`], `1 + (1 -
-/// sea)·HEADROOM` in field units, so in metres (`(h - sea)/(1 - sea)·peak_m`)
+/// The headroom of the **higher world ceiling** (owner Ruling DB item 3, 2026-10-25;
+/// `TectonicParams::high_ceiling`), as a multiple of the world's land range above the sea: the top is
+/// [`high_ceiling_top`], `1 + (1 - sea)·HEADROOM` in field units, so in metres (`(h - sea)/(1 - sea)·peak_m`)
 /// it is `(1 + HEADROOM)·peak_m` on every world whatever its sea level.
 ///
-/// With it on, [`soft_ceiling_to`] saturates toward that top instead of 1,
-/// so a tall cone stamped on ground already near 1 (71077345's stratocone
-/// #15: about 0.78 units on a plateau at about 1) keeps its shape instead of
-/// being squeezed into the last thousandths below 1, where `f32` rounds it
-/// to a flat cap edged by a contour of the ground beneath.
+/// With it on, [`soft_ceiling_to`] saturates toward that top instead of 1, so a tall cone stamped on ground
+/// already near 1 (71077345's stratocone #15: about 0.78 units on a plateau at about 1) keeps its shape instead
+/// of being squeezed into the last thousandths below 1, where `f32` rounds it to a flat cap edged by a contour
+/// of the ground beneath. Only heights above the knee (0.9) change; the knee itself is unchanged.
 ///
-/// 1.0 (a top at twice `peak_m`: 8 000 m at the default 4 000 m, against
-/// Everest's 8 849 m) is a labelled judgement, not a measurement. A fixed
-/// top in field units was tried first, 2.0 (2026-10-25,
-/// `summit_ceiling_census`): on the Hawaii-like seed 8, whose World
-/// Structure sea level is 0.858, the same 0.85-unit shield stamps then
-/// reached 1.80, about 26 600 m, because one field unit there is 28 000 m;
-/// relative to the sea the top stays a mountain-sized number everywhere.
-/// Only heights above the knee (0.9) change; the knee itself is unchanged.
-/// Under Ruling IE (`WorldParams::peak_earth`) the engine uses [`EARTH_CONE_HEADROOM`] instead.
-pub const HIGH_CEILING_HEADROOM: f64 = 1.0;
-
-/// The higher world ceiling's top, in field units, for a world whose sea
-/// level is `sea`: `1 + (1 - sea)·`[`HIGH_CEILING_HEADROOM`]. Never below 1
-/// (a sea at or above 1 leaves the old top), so never at or below the knee.
-pub fn high_ceiling_top(sea: f64) -> f64 {
-    high_ceiling_top_with(sea, HIGH_CEILING_HEADROOM)
-}
-
-/// **Ruling IE's cone cap** (owner, 2026-11-29: "about 1.3x the peak height"; `WorldParams::peak_earth`): the
-/// higher ceiling's headroom when the peaks stand at Earth-summit heights, so the tallest cone tops out near
-/// 1.3x `peak_m` (about 10 km under a 7.8 km planet crest) instead of twice it (15.6 km, where the planet's
-/// highest point had reached 13.7 km). The owner's figure; measured in `docs/evidence/peak-climate-ie-2026-11-29/`.
+/// Relative to the sea, not a fixed top in field units: at 2.0 units (2026-10-25, `summit_ceiling_census`) the
+/// Hawaii-like seed 8, whose sea level is 0.858, reached about 26 600 m, because one field unit there is 28 000 m.
+///
+/// **0.3 is Ruling IE's cone cap** (owner, 2026-11-29: "about 1.3x the peak height"): the tallest cone tops out
+/// near 1.3x `peak_m`, about 10 km under a 7.8 km planet crest. Twice the peak, the headroom before it, put the
+/// planet's highest point at 13.7 km. Measured in `docs/evidence/peak-climate-ie-2026-11-29/`.
 pub const EARTH_CONE_HEADROOM: f64 = 0.3;
 
-/// [`high_ceiling_top`] at any headroom: `1 + (1 - sea)·headroom`, never below 1. The engine passes
-/// [`HIGH_CEILING_HEADROOM`] or [`EARTH_CONE_HEADROOM`], both above the knee's 0.9 for every sea below 1.
-pub fn high_ceiling_top_with(sea: f64, headroom: f64) -> f64 {
-    1.0 + (1.0 - sea).max(0.0) * headroom
+/// The higher world ceiling's top, in field units, for a world whose sea
+/// level is `sea`: `1 + (1 - sea)·`[`EARTH_CONE_HEADROOM`]. Never below 1
+/// (a sea at or above 1 leaves the old top), so never at or below the knee.
+pub fn high_ceiling_top(sea: f64) -> f64 {
+    1.0 + (1.0 - sea).max(0.0) * EARTH_CONE_HEADROOM
 }
 
 /// The top a kernel or the tile synthesis clamps the height field to: 1 for every field that is at
@@ -916,22 +899,17 @@ mod tests {
         assert!(soft_ceiling(50.0) <= 1.0);
     }
 
-    /// Protects: Ruling DB item 3's higher ceiling -- the headroom is the
-    /// literal 1.0 and the top `1 + (1 - sea)` (literals at two sea levels,
-    /// not the formula re-derived), heights at or below the knee are
+    /// Protects: Ruling DB item 3's higher ceiling -- the top is 1.3x the
+    /// land range above the sea (literals at two sea levels, not the formula re-derived), heights at or below the knee are
     /// untouched, `top` 1.0 is `soft_ceiling` bit for bit, and under the
     /// higher top the curve is non-decreasing, never above the top, and keeps
     /// a cone's relief: a summit stamped at 1.73 stands well above ground at
     /// 1.0 instead of both rounding to the old cap.
     #[test]
     fn the_higher_ceiling_keeps_summits_apart_and_leaves_the_knee() {
-        assert_eq!(HIGH_CEILING_HEADROOM, 1.0);
-        assert!((high_ceiling_top(0.42) - 1.58).abs() < 1e-12);
-        assert!((high_ceiling_top(0.858) - 1.142).abs() < 1e-12);
+        assert!((high_ceiling_top(0.42) - 1.174).abs() < 1e-12);
+        assert!((high_ceiling_top(0.858) - 1.0426).abs() < 1e-12);
         assert_eq!(high_ceiling_top(1.2), 1.0);
-        // Ruling IE's cone cap: the literal 0.3, so a top at 1.3x the land range.
-        assert_eq!(EARTH_CONE_HEADROOM, 0.3);
-        assert!((high_ceiling_top_with(0.42, EARTH_CONE_HEADROOM) - 1.174).abs() < 1e-12);
         let top = high_ceiling_top(0.42);
         assert_eq!(soft_ceiling_to(0.9, top), 0.9);
         assert_eq!(soft_ceiling_to(0.42, top), 0.42);
@@ -947,7 +925,7 @@ mod tests {
             prev = s;
         }
         let (ground, summit) = (soft_ceiling_to(1.0, top), soft_ceiling_to(1.73, top));
-        assert!(summit - ground > 0.3, "ground {ground}, summit {summit}");
+        assert!(summit - ground > 0.15, "ground {ground}, summit {summit}");
         // Under the old top both sit within 0.025 of 1.
         assert!(soft_ceiling(1.73) - soft_ceiling(1.0) < 0.025);
     }
@@ -1135,7 +1113,7 @@ mod tests {
         assert!(plateau / 16.0 < 0.05 * dx / 24.0, "the plateau carries gullies: {plateau} vs flanks {dx}");
     }
 
-    /// Protects: CB-0's zones (`OrogenInputs::zone`, `tect.belt_causal`, owner Rulings KK and KM), on the flank
+    /// Protects: CB-0's zones (`OrogenInputs::zone`, owner Rulings KK and KM), on the flank
     /// fixture of `gullies_run_down_the_belt_flanks` (192 km over 96 cells, 2 km cells, a horizontal uplift line):
     /// (a) a zone map that draws no zone gives the relief without zones bit for bit (the switch moves no map whose belt
     /// is not drawn in zones); (b) with the west half fold belt and the east half core, the fold belt beyond the ramp's
@@ -1321,7 +1299,7 @@ mod tests {
     }
 
     /// Protects (Ruling LC item 38): a canyon whose steps are diagonal keeps its bed, and only cells beside a step are cut, each to
-    /// the bed and no lower. The breach of the reference's order (the control) fills the same canyon to under its rim.
+    /// the bed and no lower. [`breach_belt_pits`] (the control) fills the same canyon to under its rim.
     /// MUTATION: `field[c].max(field[j])` to `field[c].min(field[j])`, which cuts under the bed, or `corners` never read; red.
     #[test]
     fn a_canyon_that_steps_over_corners_keeps_its_bed() {
@@ -1369,7 +1347,7 @@ mod tests {
         }
     }
 
-    /// Protects: a hollow without a way out over a corner is treated as in the reference's order, and no wall is cut down to the
+    /// Protects: a hollow without a way out over a corner is treated as by [`breach_belt_pits`], and no wall is cut down to the
     /// sea, so an inlet never opens over a corner. MUTATION: `sea_bits + 1` to `0`; red.
     #[test]
     fn the_causal_breach_fills_a_true_hollow_and_opens_no_inlet() {

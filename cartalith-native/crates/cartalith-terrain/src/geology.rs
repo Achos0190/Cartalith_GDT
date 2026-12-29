@@ -23,7 +23,7 @@
 //! against it would find exactly what it defined (§5.1). Every input here
 //! exists before erosion and before any climate is computed. The legacy
 //! function stays, unchanged, for the drawn map (GF-9), for a world without a
-//! column, and for a civilisation placed before `CivParams::rock_column`
+//! column, and for a civilisation placed before C-8
 //! (`cartalith_civ::civ_lithology` chooses; `RockProps::legacy_class` projects).
 //!
 //! # Numbers
@@ -457,7 +457,7 @@ pub const ARC_CORE_T: f64 = 0.4;
 /// |latitude| below which a cover cap is limestone rather than sandstone,
 /// degrees. Present latitude stands in for palaeolatitude (disclosed, §2.4).
 pub const CARBONATE_LAT_DEG: f64 = 30.0;
-/// C-10 (`WorldParams::geology_cover`): the same bands in kilometres, read instead of the four `W_*` where the continents wear
+/// C-10: the same bands in kilometres, read instead of the four `W_*` where the continents wear
 /// their cover, so that one margin has one width on every map. All four are judgements. A collision no belt was drawn on: schist
 /// to the outer edge of a wide core (`belt::CORE_KM`), gneiss within [`GNEISS_HALF_KM`].
 pub const OROGEN_KM: f64 = 50.0;
@@ -794,8 +794,7 @@ pub struct GeologyInputs<'a> {
     /// Latitude in degrees for each row (`cartalith_climate::lat_at`).
     pub row_lat_deg: &'a [f64],
     pub blur_r: f64,
-    /// LB-4 (owner Ruling KE LD5): BR-2's belt, on a world whose belts were drawn (`tect.belt_zones` on and Ruling
-    /// KF's gate open). `None` elsewhere, and then the collision band is GF-1's (`W_CORE`, `W_OROGEN` in cells)
+    /// LB-4 (owner Ruling KE LD5): BR-2's belt, on a world whose belts were drawn. `None` elsewhere, and then the collision band is GF-1's (`W_CORE`, `W_OROGEN` in cells)
     /// exactly as before.
     pub belt: Option<BeltRock<'a>>,
     /// C-10: the continents' sedimentary cover. `None` keeps GF-1's rule (granite by default, cover in low ground, widths in
@@ -825,16 +824,12 @@ pub struct BeltRock<'a> {
     pub zone: &'a [u8],
     /// Where the map's cells lie on the planet (`cell_km` turns the chamfer distance into km).
     pub frame: crate::planet_window::PlanetFrame,
-    /// LB-3 (BR-3's fold field, [`crate::belt::Belt::fold`], metres): where a fold train's crest stands the cover's
-    /// competent member caps it; where the field is below its mean (a syncline, or a train plunged out) the weak beds
-    /// over the member floor the valley (shale), the Valley-and-Ridge effect by construction (study section 10.5).
-    /// Empty when the folds are off, and then every fold belt cell is capped as LB-4 drew it.
-    pub fold: &'a [f32],
-    /// **CB-7** (`tect.belt_rock`; `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.11): stage 6's beds and the cut CB-8 made
+    /// **CB-7** (`MOUNTAIN_BELT_REALISM_STUDY.md` section 11.11): stage 6's beds and the cut CB-8 made
     /// (metres per cell; empty: none, which is stage 6 itself). With it: the intersect ground takes the bed at its
     /// depth plus the cut (G-R5, G-R8, G-R12), the patch, cap and carbonate latitude are read at the warped point
     /// (G-R10 (a)), the cap is [`crate::foreland::MEMBER_K`] times as deep (G-R9), a collision core's gneiss edge bows
-    /// (G-R11 (a)) and the band's cover is schist (G-R11 (b)). `None`: LB-4 exactly as before.
+    /// (G-R11 (a)) and the band's cover is schist (G-R11 (b)). `None`: LB-4's zones alone (this module's tests; every
+    /// belt the engine draws has its beds).
     pub cb7: Option<Cb7Rock<'a>>,
 }
 
@@ -949,15 +944,8 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
                 let c = crate::foreland::column_at(xk, yk, inp.seed);
                 let t_c = c.competent_km * member_k * 1000.0;
                 let cap = if c.carbonate { Rock::Limestone } else { Rock::Sandstone };
-                if bz != zone::FORELAND_BASIN && b.fold.get(i).is_some_and(|&f| f < 0.0) {
-                    // LB-3: a syncline (or a plunged-out train) holds the weak beds over the member: the valley is
-                    // shale, the member a competent member's thickness below it; the crests stay capped.
-                    top = Rock::Shale;
-                    sub = Some((cap, surface - m(t_c)));
-                } else {
-                    top = if bz == zone::FORELAND_BASIN { Rock::Sandstone } else { cap };
-                    sub = Some((Rock::Shale, surface - m(t_c)));
-                }
+                top = if bz == zone::FORELAND_BASIN { Rock::Sandstone } else { cap };
+                sub = Some((Rock::Shale, surface - m(t_c)));
             }
         } else {
             top = Rock::Granite;
@@ -1355,16 +1343,11 @@ mod tests {
     /// columns (`zones[x]` for every row), 10 km cells, at a latitude (the frame placed there on the planet too, so the
     /// foreland column's patch is a patch at that latitude: [`belt_y0_km`]), the land from `field_at` over a 0.4 sea.
     fn derive_belt(zones: &[u8; 64], lat: f64, margin: u8, field_at: fn(usize, usize) -> f32) -> GeologyColumn {
-        derive_belt_folded(zones, lat, margin, field_at, &[])
+        derive_belt_cb7(zones, lat, margin, field_at, None)
     }
 
-    /// [`derive_belt`] with BR-3's fold field (metres per cell, LB-3), or none (`&[]`).
-    fn derive_belt_folded(zones: &[u8; 64], lat: f64, margin: u8, field_at: fn(usize, usize) -> f32, fold: &[f32]) -> GeologyColumn {
-        derive_belt_cb7(zones, lat, margin, field_at, fold, None)
-    }
-
-    /// [`derive_belt_folded`] with CB-7's rock read (`Some`) or LB-4's (`None`).
-    fn derive_belt_cb7(zones: &[u8; 64], lat: f64, margin: u8, field_at: fn(usize, usize) -> f32, fold: &[f32], cb7: Option<Cb7Rock<'_>>) -> GeologyColumn {
+    /// [`derive_belt`] with CB-7's rock read (`Some`) or LB-4's (`None`).
+    fn derive_belt_cb7(zones: &[u8; 64], lat: f64, margin: u8, field_at: fn(usize, usize) -> f32, cb7: Option<Cb7Rock<'_>>) -> GeologyColumn {
         let (gw, gh) = (64usize, 16usize);
         let n = gw * gh;
         let mut mask = vec![0u8; n];
@@ -1390,7 +1373,7 @@ mod tests {
             volcano: None,
             row_lat_deg: &vec![lat; gh],
             blur_r: 2.0,
-            belt: Some(BeltRock { zone: &zone, frame: crate::planet_window::PlanetFrame { x0_km: 5_000.0, y0_km: belt_y0_km(lat), cell_km: 10.0 }, fold, cb7 }),
+            belt: Some(BeltRock { zone: &zone, frame: crate::planet_window::PlanetFrame { x0_km: 5_000.0, y0_km: belt_y0_km(lat), cell_km: 10.0 }, cb7 }),
             cover: None,
         })
     }
@@ -1419,7 +1402,7 @@ mod tests {
             volcano: None,
             row_lat_deg: &vec![20.0; gh],
             blur_r,
-            belt: zone.map(|zone| BeltRock { zone, frame: crate::planet_window::PlanetFrame { x0_km: 5_000.0, y0_km: 9_000.0, cell_km: 10.0 }, fold: &[], cb7: None }),
+            belt: zone.map(|zone| BeltRock { zone, frame: crate::planet_window::PlanetFrame { x0_km: 5_000.0, y0_km: 9_000.0, cell_km: 10.0 }, cb7: None }),
             cover: Some(CoverRock { cover: &cover, cell_km: 10.0, cut_m }),
         })
     }
@@ -1564,7 +1547,7 @@ mod tests {
         (b.gw, b.gh) = (64, 16);
         b.band = (0..64 * 16).map(|i| matches!(i % 64, 9 | 10)).collect();
         let cb7 = Some(Cb7Rock { beds: &b, cut_m: &[] });
-        let col = derive_belt_cb7(&z, 10.0, btype::COLLISION, flat, &[], cb7);
+        let col = derive_belt_cb7(&z, 10.0, btype::COLLISION, flat, cb7);
         let row = 8 * 64;
         for x in [9, 10] {
             assert_eq!(col.top(row + x), Some(Rock::Schist), "x {x}: the band's cover is schist");
@@ -1572,37 +1555,8 @@ mod tests {
         for x in [8, 11] {
             assert!(matches!(col.top(row + x), Some(Rock::Limestone | Rock::Sandstone)), "x {x}: outside the band the cap stays: {:?}", col.top(row + x));
         }
-        let plain = derive_belt_cb7(&z, 10.0, btype::COLLISION, flat, &[], None);
+        let plain = derive_belt_cb7(&z, 10.0, btype::COLLISION, flat, None);
         assert!(matches!(plain.top(row + 9), Some(Rock::Limestone | Rock::Sandstone)), "without CB-7 the band mark is not read");
-    }
-
-    /// Protects: LB-3 (study section 10.5): with BR-3's fold field the fold belt's crests are the competent member and
-    /// its synclines (the field below its mean) are the weak beds over it, shale with the member beneath, the contact a
-    /// competent member's thickness down; the foreland basin stays clastic fill whatever the field; with no field every
-    /// fold-belt cell is capped (LB-4's rule, bit for bit). On the LB-4 fixture's warm belt: a fold of +200 m on x 8-9
-    /// and -100 m on x 10-11. MUTATIONS: `f < 0.0` as `f > 0.0` swaps crest and valley; dropping
-    /// `bz != zone::FORELAND_BASIN` turns a folded basin cell to shale.
-    #[test]
-    fn folds_put_the_member_on_the_crests_and_shale_in_the_valleys() {
-        use crate::belt::zone;
-        let mut z = [zone::NONE; 64];
-        z[8..12].fill(zone::FOLD_BELT);
-        z[14..18].fill(zone::FORELAND_BASIN);
-        let fold: Vec<f32> = (0..64 * 16)
-            .map(|i| match i % 64 {
-                8 | 9 => 200.0,
-                10 | 11 | 14 => -100.0,
-                _ => 0.0,
-            })
-            .collect();
-        let folded = derive_belt_folded(&z, 10.0, btype::COLLISION, flat, &fold);
-        let plain = derive_belt(&z, 10.0, btype::COLLISION, flat);
-        let row = 8 * 64;
-        assert_eq!([8, 9].map(|x| folded.top(row + x)), [Some(Rock::Limestone); 2], "the crests are the member");
-        assert_eq!([10, 11].map(|x| folded.top(row + x)), [Some(Rock::Shale); 2], "the syncline is shale");
-        assert_eq!(folded.substrate(row + 10).map(|s| s.0), Some(Rock::Limestone), "the member under the valley");
-        assert_eq!(folded.top(row + 14), Some(Rock::Sandstone), "the basin stays clastic fill");
-        assert_eq!([10, 11].map(|x| plain.top(row + x)), [Some(Rock::Limestone); 2], "no field: every cell capped");
     }
 
     /// A featureless field for [`derive`]'s `field_at`, at a height (0.6)
