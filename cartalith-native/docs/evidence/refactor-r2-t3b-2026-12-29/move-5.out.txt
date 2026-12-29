@@ -1,0 +1,223 @@
+note  doc cartalith-civ/src/lib.rs::civ_sea_routes: - (`sample_bridge::flow_fx_raster`) -- the same "derive when needed, keep
+note  doc cartalith-civ/src/lib.rs::civ_sea_routes: + (`cartalith_render::sample::flow_fx_raster`) -- the same "derive when needed, keep
+note  doc cartalith-civ/src/journey.rs::jp_wildlife_forage_mod: - the shipped caller is real: `cartalith-godot`'s
+note  doc cartalith-civ/src/journey.rs::jp_wildlife_forage_mod: - `sample_bridge::WildlifeCache::forage_mod` retains the segmentation and
+note  doc cartalith-civ/src/journey.rs::jp_wildlife_forage_mod: + the shipped caller is real:
+note  doc cartalith-civ/src/journey.rs::jp_wildlife_forage_mod: + `cartalith_render::sample::WildlifeCache::forage_mod` retains the segmentation and
+note  doc cartalith-civ/src/journey.rs::JpDerivedStage: - (`cartalith-godot`'s `sample_bridge::WildlifeCache`) because this crate is
+note  doc cartalith-civ/src/journey.rs::JpDerivedStage: + (`cartalith_render::sample::WildlifeCache`) because this crate is
+note  doc cartalith-civ/src/journey.rs::jp_plan: - `cartalith-godot`'s `sample_bridge::WildlifeCache`, so `|_, _| 1.0` is a
+note  doc cartalith-civ/src/journey.rs::jp_plan: + `cartalith_render::sample::WildlifeCache`, so `|_, _| 1.0` is a
+note  doc cartalith-climate/src/lib.rs::WindFieldResult: - `sample_bridge`'s own debug rasters already follow.
+note  doc cartalith-climate/src/lib.rs::WindFieldResult: + `cartalith_render::sample`'s own debug rasters already follow.
+note  doc cartalith-climate/src/lib.rs::tests::current_wind_field_is_real_non_uniform_and_deterministic: - (`sample_bridge.rs`, `LAYER_GROUPS`'s Climate group) — this is not a
+note  doc cartalith-climate/src/lib.rs::tests::current_wind_field_is_real_non_uniform_and_deterministic: + (`cartalith-render/src/sample.rs`, `LAYER_GROUPS`'s Climate group) — this is not a
+note  doc cartalith-climate/src/windthrow.rs::moddoc: - and `sample_bridge`'s own debug rasters follow.
+note  doc cartalith-climate/src/windthrow.rs::moddoc: + and `cartalith_render::sample`'s own debug rasters follow.
+note  doc cartalith-engine/src/lib.rs::ErosionPassParams: - `sample_bridge`'s Tides debug view already documents.
+note  doc cartalith-engine/src/lib.rs::ErosionPassParams: + `cartalith_render::sample`'s Tides debug view already documents.
+note  doc cartalith-engine/tests/thread_pool_setter_honesty.rs::moddoc: - `render.rs`, `sample_bridge.rs` and `bake.rs` do not.
+note  doc cartalith-engine/tests/thread_pool_setter_honesty.rs::moddoc: + `render.rs`, `cartalith-render/src/sample.rs` and `bake.rs` do not.
+note  doc cartalith-godot/src/lib.rs::implWorldGen: - See `sample_bridge.rs`'s own module doc for the memory rule this block
+note  doc cartalith-godot/src/lib.rs::implWorldGen: + See `cartalith_render::sample`'s own module doc for the memory rule this block
+note  doc cartalith-godot/src/lib.rs::WorldGen::refresh_wildlife_cache: - measured, in `sample_bridge.rs`'s own `timing_probe_*` tests.
+note  doc cartalith-godot/src/lib.rs::WorldGen::refresh_wildlife_cache: + measured, in `cartalith-render/src/sample.rs`'s own `timing_probe_*` tests.
+note  doc cartalith-godot/src/info_tile_digest.rs::moddoc: - `info_tile` (with `lod_bridge`'s pyramid and `sample_bridge`'s colour ramps) moves to `cartalith-render` at
+note  doc cartalith-godot/src/info_tile_digest.rs::moddoc: - T3-b; this is the record that the tiles it synthesises are the same bytes before and after.
+note  doc cartalith-godot/src/info_tile_digest.rs::moddoc: + `info_tile` (with `lod_bridge`'s pyramid; the colour ramps are in `cartalith_render::sample` already) moves to
+note  doc cartalith-godot/src/info_tile_digest.rs::moddoc: + `cartalith-render` at T3-c; this is the record that the tiles it synthesises are the same bytes before and after.
+note  doc cartalith-godot/src/town_water.rs::moddoc: - The point test, its build and the setback's switches name no Godot type and stand in `town_water_core.rs` since R2 T3-b
+note  doc cartalith-godot/src/town_water.rs::moddoc: - (`REFACTOR_PLAN.md`); this module passes their names on.
+note  doc cartalith-godot/src/town_water.rs::moddoc: + The point test, its build and the setback's switches name no Godot type and stand in `cartalith-render`'s
+note  doc cartalith-godot/src/town_water.rs::moddoc: + `town_water_core.rs` (`REFACTOR_PLAN.md`, T3-b); this module passes their names on.
+note  doc cartalith-godot/src/river_stroke.rs::moddoc: - `river_stroke_core.rs` since R2 T3-0 (`REFACTOR_PLAN.md`), so that T3-b can move that file whole to `cartalith-render`.
+note  doc cartalith-godot/src/river_stroke.rs::moddoc: + `cartalith-render`'s `river_stroke_core.rs` (`REFACTOR_PLAN.md`, T3-0 and T3-b).
+note  doc cartalith-godot/src/world_summary.rs::moddoc: - that three-line formula, deliberately: `sample_bridge.rs` cannot be included by a godot-free
+note  doc cartalith-godot/src/world_summary.rs::moddoc: - test, and the test pins this copy against the formula on literal numbers.
+note  doc cartalith-godot/src/world_summary.rs::moddoc: + that three-line formula, deliberately: the original stood in the Godot crate when
+note  doc cartalith-godot/src/world_summary.rs::moddoc: + this was written, out of a plain test's reach. The test pins this copy against the formula on literal numbers.
+note  doc cartalith-godot/tests/params_it/river_gate_measurement.rs::moddoc: - discharge, or both"*). Today `cartalith-godot/src/river_delta.rs`
+note  doc cartalith-godot/tests/params_it/river_gate_measurement.rs::moddoc: + discharge, or both"*). Today `cartalith-render/src/river_delta.rs`
+note  doc cartalith-hydrology/src/lib.rs::COMB_DISCHARGE_FRAC: - `cartalith_godot::river_delta::MIN_DISCHARGE_FRAC`** (2e-4: the owner
+note  doc cartalith-hydrology/src/lib.rs::COMB_DISCHARGE_FRAC: + `cartalith_render::river_delta::MIN_DISCHARGE_FRAC`** (2e-4: the owner
+note  doc cartalith-render/src/lib.rs::moddoc: - In these files' comments `lib.rs`, `export_raster.rs`, `river_stroke`, `lod_bridge` and `sample_bridge` are
+note  doc cartalith-render/src/lib.rs::moddoc: - `cartalith-godot`'s, where the pictures are asked for.
+note  doc cartalith-render/src/lib.rs::moddoc: + In these files' comments `WorldGen`, `lib.rs`, `export_raster.rs`, `river_stroke`, `town_water.rs`, `bank_site` and
+note  doc cartalith-render/src/lib.rs::moddoc: + `lod_bridge` are `cartalith-godot`'s, where the pictures are asked for.
+note  doc cartalith-render/src/render.rs::CART_BIOME_COLS: - **Canonical here, not in `sample_bridge.rs`**, which re-exports these two
+note  doc cartalith-render/src/render.rs::CART_BIOME_COLS: - consumer, and `sample_bridge.rs` is in `cartalith-godot`, above this crate.
+note  doc cartalith-render/src/render.rs::CART_BIOME_COLS: + **Canonical here, not in `sample.rs`**, which re-exports these two
+note  doc cartalith-render/src/render.rs::CART_BIOME_COLS: + consumer.
+note  doc cartalith-render/src/render.rs::RenderCtx<'a>::slope_rise_k: - (`sample_bridge::slope_k`'s relation, which the Sample panel's
+note  doc cartalith-render/src/render.rs::RenderCtx<'a>::slope_rise_k: + (`sample::slope_k`'s relation, which the Sample panel's
+note  doc cartalith-render/src/render.rs::hillshade_raster: - lives here rather than in `sample_bridge.rs` next to the other layer
+note  doc cartalith-render/src/render.rs::hillshade_raster: + lives here rather than in `sample.rs` next to the other layer
+note  doc cartalith-render/src/render.rs::CryoSample: - `sample_bridge::aspect_deg` documents (`+y` is south, so the downslope
+note  doc cartalith-render/src/render.rs::CryoSample: + `sample::aspect_deg` documents (`+y` is south, so the downslope
+note  doc cartalith-render/src/river_realism.rs::moddoc: - RR-0 measurement (`tests/params_it/river_realism_measurement.rs`), or a labelled
+note  doc cartalith-render/src/river_realism.rs::moddoc: + RR-0 measurement (`cartalith-godot/tests/params_it/river_realism_measurement.rs`), or a labelled
+note  doc cartalith-render/src/river_realism.rs::TURBID_CLEAR_PCTL: - (`tests/params_it/river_realism_measurement.rs`, 2026-11-12): an absolute gradient is
+note  doc cartalith-render/src/river_realism.rs::TURBID_CLEAR_PCTL: + (`cartalith-godot/tests/params_it/river_realism_measurement.rs`, 2026-11-12): an absolute gradient is
+note  doc cartalith-render/src/river_realism.rs::NetworkInputs<'a>::new: - nothing in the cdylib and `tests/params_it/river_realism_measurement.rs` can
+note  doc cartalith-render/src/river_realism.rs::NetworkInputs<'a>::new: - include it by path and measure the very law the map draws.
+note  doc cartalith-render/src/river_realism.rs::NetworkInputs<'a>::new: + nothing in the cdylib and `cartalith-godot/tests/params_it/river_realism_measurement.rs` can
+note  doc cartalith-render/src/river_realism.rs::NetworkInputs<'a>::new: + measure the very law the map draws.
+note  doc cartalith-render/src/river_stroke_core.rs::tests::moddoc: - they run under plain `cargo test -p cartalith-godot`.
+note  doc cartalith-render/src/river_stroke_core.rs::tests::moddoc: + they run under plain `cargo test -p cartalith-render`.
+note  doc cartalith-render/src/sample.rs::moddoc: - establish: `lib.rs` owns the thin `Variant` conversion, the `#[func]`
+note  doc cartalith-render/src/sample.rs::moddoc: - `cargo test -p cartalith-godot` with no Godot runtime involved.
+note  doc cartalith-render/src/sample.rs::moddoc: + establish: `cartalith-godot`'s `lib.rs` owns the thin `Variant` conversion, the `#[func]`
+note  doc cartalith-render/src/sample.rs::moddoc: + `cargo test -p cartalith-render` with no Godot runtime involved.
+note  doc cartalith-render/src/sample.rs::flow_fx_raster: - `lib.rs` is this crate's sole `godot` boundary (this module's own header
+note  doc cartalith-render/src/sample.rs::flow_fx_raster: + `cartalith-godot` is the sole `godot` boundary (this module's own header
+note  doc cartalith-render/src/sample.rs::tests::valley: - has to prove `sample_bridge.rs`'s own wiring, not the algorithm
+note  doc cartalith-render/src/sample.rs::tests::valley: + has to prove `sample.rs`'s own wiring, not the algorithm
+note  doc cartalith-terrain/src/lib.rs::bil_c: - (`cartalith-climate`), the map sampler in `cartalith-godot`
+note  doc cartalith-terrain/src/lib.rs::bil_c: - (`sample_bridge::bil_c`; FU-01, X-08, Ruling LC item 18) and, without
+note  doc cartalith-terrain/src/lib.rs::bil_c: + (`cartalith-climate`), the map sampler
+note  doc cartalith-terrain/src/lib.rs::bil_c: + (`cartalith_render::sample::bil_c`; FU-01, X-08, Ruling LC item 18) and, without
+note  doc cartalith-terrain/src/lib.rs::slope_at: - (`RenderCtx::slope_at`, `sample_bridge::slope_at` and `pack::slope_at` in `cartalith-godot`): they end in
+note  doc cartalith-terrain/src/lib.rs::slope_at: + (`RenderCtx::slope_at`, `sample::slope_at` and `pack::slope_at` in `cartalith-render`): they end in
+note  doc cartalith-terrain/src/region_edit.rs::to_metres: - and `sample_bridge` share): `(h - sea) / (1 - sea) x peak_m`.
+note  doc cartalith-terrain/src/region_edit.rs::to_metres: + and `cartalith_render::sample` share): `(h - sea) / (1 - sea) x peak_m`.
+note  comment line gone (1x) b3ad02e5: // Answered here because `build_debug_texture` is this crate's only
+note  comment line gone (1x) 23ea2bb3: // Read by `tests/params_it/river_realism_measurement.rs`; the diagnostic that read it was cut (Ruling KW (c)).
+note  comment line gone (1x) 34c2c7af: // Read by `tests/params_it/river_realism_measurement.rs`; the shell's diagnostic that read it was cut (Ruling KW (c)).
+note  comment line gone (1x) 0ca29a11: // `cartalith-godot`'s `sample_bridge::WildlifeCache` is that retained state,
+note  comment line gone (1x) d228b0c0: // `metersPerUnit()`'s anchoring (`sample_bridge::FieldRefs::elevation_m`): `1 - sea` maps to `peak_m`.
+note  comment line gone (1x) abc6b035: // `par_iter()` in `render.rs`/`sample_bridge.rs`/`bake.rs` builds it
+note  comment line gone (1x) 459902d9: // `sample_bridge.rs` and `bake.rs` also run `par_iter()` outside
+note  comment line gone (1x) f601025a: // `sample_bridge::FieldRefs::elevation_m` already use, not restated.
+note  comment line gone (1x) a3dfd6d1: // and its `lib.rs`'s `jp_compute` call site passes a live
+note  comment line gone (1x) 3d03e455: // passing through it -- `render.rs`, `sample_bridge.rs` and `bake.rs` all do,
+note  comment line gone (1x) cc62f56f: // shape `sample_bridge`'s own tests use for exactly this reason.
+note  comment line gone (1x) f5121358: // visualization audit, `sample_bridge.rs`'s module doc) --
+note  comment lines new: 12
+note  items: 28122 before, 28122 after; 28122 with equal tokens (0 moved), 0 edited (NOT proven by this tool)
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `sample_bridge.rs`'s Wind/Ocean-currents debug views (layer-visualization
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# pass, `CHANGELOG.md`): `current_wind_field`/`ocean_sst_anomaly` are real
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# functions this crate now calls at debug-view-select time, not just under
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `[dev-dependencies]` test harnesses -- promoted from dev-only to a regular
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# dependency for exactly that reason.
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: +# The civilisation's sea lanes read the wind and the currents (`lib.rs`: `current_wind_field`, `current_ocean_field`),
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: +# worked out when they are asked for.
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# Same views' coarse-grid sizing (`WW=min(GW,240), WH=round(WW*GH/GW)`,
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: +# Their coarse-grid sizing (`WW=min(GW,240), WH=round(WW*GH/GW)`,
+note  file cartalith-native/godot-project/_dashreason_probe.gd: -## found by the geology scope"): `sample_bridge::CellSample`'s `stress`,
+note  file cartalith-native/godot-project/_dashreason_probe.gd: +## found by the geology scope"): `cartalith_render::sample::CellSample`'s `stress`,
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -## `par_iter()` runs anywhere -- and `render.rs`/`sample_bridge.rs`/`bake.rs`
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: +## `par_iter()` runs anywhere -- and `render.rs`/`cartalith-render/src/sample.rs`/`bake.rs`
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: -# sample_bridge.rs
+note  file cartalith-native/godot-project/shell/engine_bridge.gd: +# cartalith-render/src/sample.rs
+note  file cartalith-native/godot-project/shell/journey_planner_view.gd: -##   going stale, are documented on `sample_bridge::WildlifeCache`.
+note  file cartalith-native/godot-project/shell/journey_planner_view.gd: +##   going stale, are documented on `cartalith_render::sample::WildlifeCache`.
+note  file cartalith-native/godot-project/shell/layers_popover.gd: -## `sample_bridge.rs` keeps the original's Base / Climate / Tectonics /
+note  file cartalith-native/godot-project/shell/layers_popover.gd: +## `cartalith-render/src/sample.rs` keeps the original's Base / Climate / Tectonics /
+note  file cartalith-native/godot-project/shell/layers_popover.gd: -## `LAYER_GROUPS` (`sample_bridge.rs`) is the *reference's* verbatim
+note  file cartalith-native/godot-project/shell/layers_popover.gd: +## `LAYER_GROUPS` (`cartalith-render/src/sample.rs`) is the *reference's* verbatim
+note  file cartalith-native/godot-project/shell/layers_popover.gd: -## Seven rows can come back unavailable (`sample_bridge.rs::layer_available`; the views no world can
+note  file cartalith-native/godot-project/shell/layers_popover.gd: +## Seven rows can come back unavailable (`cartalith_render::sample::layer_available`; the views no world can
+note  file cartalith-native/godot-project/shell/layers_popover.gd: -## for anyone reading `sample_bridge.rs`, a tooltip that names one, or this
+note  file cartalith-native/godot-project/shell/layers_popover.gd: +## for anyone reading `cartalith-render/src/sample.rs`, a tooltip that names one, or this
+note  file cartalith-native/godot-project/shell/paint_original.gd: -## (`sample_bridge.rs`). So the original needs no Rust: this asks
+note  file cartalith-native/godot-project/shell/paint_original.gd: +## (`cartalith-render/src/sample.rs`). So the original needs no Rust: this asks
+note  file cartalith-native/godot-project/shell/paint_original.gd: -## one's original is. Source: `sample_bridge.rs` `LAYER_GROUPS` ("bclass" is
+note  file cartalith-native/godot-project/shell/paint_original.gd: +## one's original is. Source: `cartalith-render/src/sample.rs` `LAYER_GROUPS` ("bclass" is
+note  file cartalith-native/godot-project/shell/paint_original.gd: -## own availability answer (`sample_bridge.rs::layer_available`).
+note  file cartalith-native/godot-project/shell/paint_original.gd: +## own availability answer (`cartalith_render::sample::layer_available`).
+note  file cartalith-native/godot-project/shell/right_dock.gd: -## does** (`sample_bridge.rs`, `bridge.sample_cell()`), so §6's Sample
+note  file cartalith-native/godot-project/shell/right_dock.gd: +## does** (`cartalith-render/src/sample.rs`, `bridge.sample_cell()`), so §6's Sample
+note  file cartalith-native/godot-project/shell/right_dock.gd: -## against a `WorldGen` that exported no field sampler; `sample_bridge.rs` is
+note  file cartalith-native/godot-project/shell/right_dock.gd: +## against a `WorldGen` that exported no field sampler; `cartalith-render/src/sample.rs` is
+note  file cartalith-native/godot-project/shell/right_dock.gd: -## `sample_cell()` actually reads (`sample_bridge::sample_cell()`, named
+note  file cartalith-native/godot-project/shell/right_dock.gd: +## `sample_cell()` actually reads (`cartalith_render::sample::sample_cell()`, named
+note  file cartalith-native/godot-project/shell/right_dock.gd: -## `"cterrain"`, `sample_bridge::legend()`) rather than invented -- there is
+note  file cartalith-native/godot-project/shell/right_dock.gd: +## `"cterrain"`, `cartalith_render::sample::legend()`) rather than invented -- there is
+note  file cartalith-native/godot-project/shell/section_strip.gd: -## (`sample_bridge.rs` already owns three) that nothing pins against.
+note  file cartalith-native/godot-project/shell/section_strip.gd: +## (`cartalith-render/src/sample.rs` already owns three) that nothing pins against.
+note  file cartalith-native/godot-project/shell/view3d_terrain.gd: -## `sample_bridge::FieldRefs::elevation_m` reports with, flattened at sea level
+note  file cartalith-native/godot-project/shell/view3d_terrain.gd: +## `cartalith_render::sample::FieldRefs::elevation_m` reports with, flattened at sea level
+note  file cartalith-native/godot-project/shell/view3d_terrain.gdshader: -//   turned into metres by `sample_bridge::FieldRefs::elevation_m`'s law,
+note  file cartalith-native/godot-project/shell/view3d_terrain.gdshader: +//   turned into metres by `cartalith_render::sample::FieldRefs::elevation_m`'s law,
+note  file cartalith-native/godot-project/shell/viewport_host.gd: -	## The Layers popover's field raster (`sample_bridge.rs`'s debug views),
+note  file cartalith-native/godot-project/shell/viewport_host.gd: +	## The Layers popover's field raster (`cartalith-render/src/sample.rs`'s debug views),
+note  file cartalith-native/godot-project/shell/viewport_host.gd: -## · temp · rain`; this shell's Layers popover is driven by `sample_bridge.rs`'s
+note  file cartalith-native/godot-project/shell/viewport_host.gd: +## · temp · rain`; this shell's Layers popover is driven by `cartalith-render/src/sample.rs`'s
+note  file cartalith-native/godot-project/shell/viewport_host.gd: -## `sample_cell()` reads only `WorldState::field` -- `sample_bridge.rs`'s own
+note  file cartalith-native/godot-project/shell/viewport_host.gd: +## `sample_cell()` reads only `WorldState::field` -- `cartalith-render/src/sample.rs`'s own
+note  file cartalith-native/godot-project/shell/viewport_host.gd: -## needs one new Rust entry point (something like `sample_bridge::
+note  file cartalith-native/godot-project/shell/viewport_host.gd: +## needs one new Rust entry point (something like `cartalith_render::sample::
+note  file cartalith-native/godot-project/shell/wind_fx_layer.gd: -## **The static rasters are untouched.** `sample_bridge.rs`'s hue-by-bearing
+note  file cartalith-native/godot-project/shell/wind_fx_layer.gd: +## **The static rasters are untouched.** `cartalith-render/src/sample.rs`'s hue-by-bearing
+note  file cartalith-native/godot-project/shell/wind_fx_layer.gd: -## keep nothing after" rule `sample_bridge.rs`'s own rasters follow. Polling
+note  file cartalith-native/godot-project/shell/wind_fx_layer.gd: +## keep nothing after" rule `cartalith-render/src/sample.rs`'s own rasters follow. Polling
+note  file cartalith-native/godot-project/shell/wind_fx_layer.gd: -## Must match `FLOWFX_SCALE` in `sample_bridge.rs` -- the half-range its
+note  file cartalith-native/godot-project/shell/wind_fx_layer.gd: +## Must match `FLOWFX_SCALE` in `cartalith-render/src/sample.rs` -- the half-range its
+note  file cartalith-native/godot-project/shell/wind_fx_layer.gd: -## `sample_bridge.rs`; the Rust round-trip test pins the encode side.
+note  file cartalith-native/godot-project/shell/wind_fx_layer.gd: +## `cartalith-render/src/sample.rs`; the Rust round-trip test pins the encode side.
+note  file cartalith-native/godot-project/shell/wind_fx_layer.gd: -## The 12/12/8 layout is `flow_fx_raster`'s (`sample_bridge.rs`); the two
+note  file cartalith-native/godot-project/shell/wind_fx_layer.gd: +## The 12/12/8 layout is `flow_fx_raster`'s (`cartalith-render/src/sample.rs`); the two
+note  file cartalith-native/godot-project/shell/workspaces/cartography_workspace.gd: -	## The contested-borders view (`sample_bridge.rs`'s "contested"), the one border drawing this category has.
+note  file cartalith-native/godot-project/shell/workspaces/cartography_workspace.gd: +	## The contested-borders view (`cartalith-render/src/sample.rs`'s "contested"), the one border drawing this category has.
+note  file cartalith-native/godot-project/tools/dock_value_wrap_drive.gd: -## + distance; `sample_bridge.rs` and `RightDock._sample_field_text`) into those rows' real value Labels and takes a frame.
+note  file cartalith-native/godot-project/tools/dock_value_wrap_drive.gd: +## + distance; `cartalith-render/src/sample.rs` and `RightDock._sample_field_text`) into those rows' real value Labels and takes a frame.
+note  48 files changed, 13 of them .md (not judged)
+listed  comment-gone 0ca29a11
+listed  comment-gone 23ea2bb3
+listed  comment-gone 34c2c7af
+listed  comment-gone 3d03e455
+listed  comment-gone 459902d9
+listed  comment-gone a3dfd6d1
+listed  comment-gone abc6b035
+listed  comment-gone b3ad02e5
+listed  comment-gone cc62f56f
+listed  comment-gone d228b0c0
+listed  comment-gone f5121358
+listed  comment-gone f601025a
+listed  doc cartalith-civ/src/journey.rs::JpDerivedStage
+listed  doc cartalith-civ/src/journey.rs::jp_plan
+listed  doc cartalith-civ/src/journey.rs::jp_wildlife_forage_mod
+listed  doc cartalith-civ/src/lib.rs::civ_sea_routes
+listed  doc cartalith-climate/src/lib.rs::WindFieldResult
+listed  doc cartalith-climate/src/lib.rs::tests::current_wind_field_is_real_non_uniform_and_deterministic
+listed  doc cartalith-climate/src/windthrow.rs::moddoc
+listed  doc cartalith-engine/src/lib.rs::ErosionPassParams
+listed  doc cartalith-engine/tests/thread_pool_setter_honesty.rs::moddoc
+listed  doc cartalith-godot/src/info_tile_digest.rs::moddoc
+listed  doc cartalith-godot/src/lib.rs::WorldGen::refresh_wildlife_cache
+listed  doc cartalith-godot/src/lib.rs::implWorldGen
+listed  doc cartalith-godot/src/river_stroke.rs::moddoc
+listed  doc cartalith-godot/src/town_water.rs::moddoc
+listed  doc cartalith-godot/src/world_summary.rs::moddoc
+listed  doc cartalith-godot/tests/params_it/river_gate_measurement.rs::moddoc
+listed  doc cartalith-hydrology/src/lib.rs::COMB_DISCHARGE_FRAC
+listed  doc cartalith-render/src/lib.rs::moddoc
+listed  doc cartalith-render/src/render.rs::CART_BIOME_COLS
+listed  doc cartalith-render/src/render.rs::CryoSample
+listed  doc cartalith-render/src/render.rs::RenderCtx<'a>::slope_rise_k
+listed  doc cartalith-render/src/render.rs::hillshade_raster
+listed  doc cartalith-render/src/river_realism.rs::NetworkInputs<'a>::new
+listed  doc cartalith-render/src/river_realism.rs::TURBID_CLEAR_PCTL
+listed  doc cartalith-render/src/river_realism.rs::moddoc
+listed  doc cartalith-render/src/river_stroke_core.rs::tests::moddoc
+listed  doc cartalith-render/src/sample.rs::flow_fx_raster
+listed  doc cartalith-render/src/sample.rs::moddoc
+listed  doc cartalith-render/src/sample.rs::tests::valley
+listed  doc cartalith-terrain/src/lib.rs::bil_c
+listed  doc cartalith-terrain/src/lib.rs::slope_at
+listed  doc cartalith-terrain/src/region_edit.rs::to_metres
+listed  file cartalith-native/crates/cartalith-godot/Cargo.toml
+listed  file cartalith-native/godot-project/_dashreason_probe.gd
+listed  file cartalith-native/godot-project/shell/engine_bridge.gd
+listed  file cartalith-native/godot-project/shell/journey_planner_view.gd
+listed  file cartalith-native/godot-project/shell/layers_popover.gd
+listed  file cartalith-native/godot-project/shell/paint_original.gd
+listed  file cartalith-native/godot-project/shell/right_dock.gd
+listed  file cartalith-native/godot-project/shell/section_strip.gd
+listed  file cartalith-native/godot-project/shell/view3d_terrain.gd
+listed  file cartalith-native/godot-project/shell/view3d_terrain.gdshader
+listed  file cartalith-native/godot-project/shell/viewport_host.gd
+listed  file cartalith-native/godot-project/shell/wind_fx_layer.gd
+listed  file cartalith-native/godot-project/shell/workspaces/cartography_workspace.gd
+listed  file cartalith-native/godot-project/tools/dock_value_wrap_drive.gd
+GREEN

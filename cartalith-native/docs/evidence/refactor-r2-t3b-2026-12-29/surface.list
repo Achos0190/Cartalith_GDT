@@ -1,0 +1,11 @@
+# T3-b: the public surface, 9cee3fd61 (T2-c merged, the parent of the sampling move) against the step.
+new cartalith_render::river_delta  # moved from cartalith-godot, whose own surface is no library's
+new cartalith_render::river_field  # moved from cartalith-godot, whose own surface is no library's
+new cartalith_render::river_meander  # moved from cartalith-godot, whose own surface is no library's
+new cartalith_render::river_realism  # moved from cartalith-godot, whose own surface is no library's
+new cartalith_render::river_straight  # moved from cartalith-godot, whose own surface is no library's
+new cartalith_render::river_stroke_core  # moved from cartalith-godot, whose own surface is no library's
+new cartalith_render::sample  # moved from cartalith-godot, whose own surface is no library's
+new cartalith_render::town_water_core  # moved from cartalith-godot, whose own surface is no library's
+new cartalith_render::valley_shade  # moved from cartalith-godot, whose own surface is no library's
+new cartalith_render::way_render  # moved from cartalith-godot, whose own surface is no library's

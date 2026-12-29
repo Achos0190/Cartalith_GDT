@@ -1,0 +1,32 @@
+# T3-b, 4: sample_bridge to cartalith-render, as sample. Parent: the merge of T2-c (b6ac7b304).
+added moddoc cartalith-render/src/lib.rs::sample::moddoc  # the module lines and their docs in the new crate
+comment-gone 3a69c4b1  # a note on the pin of a file that left the crate; its row went
+comment-gone 4197cda7  # a note on the pin of a file that left the crate; its row went
+comment-gone 4d8231ac  # a note on the pin of a file that left the crate; its row went
+comment-gone 71b1b5a4  # a note on the pin of a file that left the crate; its row went
+comment-gone 216aa043  # the note on the pin of `lib.rs`, one clause longer now
+comment-gone bfc68c6b  # a note on the pin of a file that left the crate; its row went
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 2 differences 7ff66609  # read: the rows of `sample_bridge.rs` and of its fixture went, `lib.rs` fell by the one `mod` line
+edited cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock 1 difference d36871a6  # read: the row names `sample.rs`; its three counts are the same
+edited cartalith-godot/tests/gui_text_words.rs::no_rust_text_for_the_screen_holds_a_developer_word 2 differences e6b78ed4  # read: the same text read from its new path; a mutant of a label turns it red
+edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED 1 difference 26aad449  # read: one path, the functions and reasons as they were
+edited cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED 1 difference ffb66656  # read: `cartalith-climate` in the row of `cartalith-render`; the target graph (`CRATE_GRAPH_TARGET.md`) has the edge
+file cartalith-native/crates/cartalith-render/Cargo.toml  # read: `cartalith-climate` from the test dependencies to the real ones
+glob cartalith-render::sample::tests super  # written in the file itself, moved with it
+home cartalith-native/crates/cartalith-render/src/sample/tests/world.rs + cartalith-native/crates/cartalith-godot/src/lib.rs  # the fixture is included by the test file that stayed
+mod + cartalith-render::sample Pub  # the module moved
+mod + cartalith-render::sample::tests Private  # the module moved
+mod + cartalith-render::sample::tests::world Private  # the module moved
+mod - cartalith-godot::sample_bridge Private  # the module moved
+mod - cartalith-godot::sample_bridge::tests Private  # the module moved
+mod - cartalith-godot::sample_bridge::tests::world Private  # the module moved
+name RIFT -> cartalith-terrain/src/geology.rs::setting_code::RIFT  # the file's own item, or named by its full path; the module moved whole
+name RIFT -> cartalith-terrain/src/lib.rs::btype::RIFT  # the file's own item, or named by its full path; the module moved whole
+name WeatherParams -> cartalith-climate/src/lib.rs::WeatherParams  # the file's own item, or named by its full path; the module moved whole
+name bil_c -> cartalith-terrain/src/lib.rs::bil_c  # the file's own item, or named by its full path; the module moved whole
+name local_relief -> cartalith-terrain/src/analysis.rs::local_relief  # the file's own item, or named by its full path; the module moved whole
+name owned -> cartalith-render/src/sample/tests/world.rs::owned  # the file's own item, or named by its full path; the module moved whole
+name setting_code -> unknown  # the file's own item, or named by its full path; the module moved whole
+name territory_influence -> cartalith-civ/src/lib.rs::territory_influence  # the file's own item, or named by its full path; the module moved whole
+name view -> cartalith-render/src/sample/tests/world.rs::view  # the file's own item, or named by its full path; the module moved whole
+static cartalith-render/src/sample/tests/world.rs::TEST_CLIMATE  # test data or a constant of the file, one per program before and after
