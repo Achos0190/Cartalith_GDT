@@ -128,7 +128,7 @@ pub(crate) fn coastal(
     // with the pass on, 154 to 1 933 ocean cells on river paths per seed
     // at 2048 x 1311 against B8's hard 0, and 0 on every seed after the
     // move (`cartalith-godot/tests/params_it/gf4_glacial_coastal.rs`, `gf4_bars`;
-    // `GEOLOGY_FIRST_SCOPE.md` §7 "GF-4 measured"). Off -- the app and the parity path today --
+    // `GEOLOGY_FIRST_SCOPE.md` §7 "GF-4 measured"). Off -- the app and the plain settings today --
     // nothing here runs.
     //
     // Its estuary cut reads a discharge; here that is the same quantity

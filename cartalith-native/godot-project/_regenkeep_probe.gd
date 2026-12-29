@@ -17,7 +17,6 @@ extends SceneTree
 ##   populated.ctl  after `civ_populate_keep` (Auto-populate keeping the edits)
 ##   old_before.ctl / old_again.ctl   the committed populated fixture (a save from before the placement record), opened
 ##                  and re-saved, and the same after a regenerate
-##   plain_before.ctl / plain_again.ctl   the same pair with the R1.5 fixes off, so on the ground the fixture was saved on
 ##   presub_*.ctl, legacy_*.ctl   the same pair for the two older fixtures, which open without their hydrology (`--presub`,
 ##                  `--legacy`): a regenerate is the only way they get it, so it must not cost their data
 ## and `rows.json`: `regenerate_unfitted()` after each run, for the gate.
@@ -118,20 +117,6 @@ func _init() -> void:
 	o.civ_goto_year(40)
 	_save(o, out.path_join("old_before.ctl"))
 	_regenerate(o, "old_again", out)
-	# The same without the R1.5 fixes: the ground is then the one the fixture was saved on, so every place must fit.
-	var p := WorldGen.new()
-	_step("open the old fixture again", bool(p.project_open(old).get("ok", false)))
-	# The engine names them (`params::R15_FIXES`): a list of the probe's own missed the four switched on on 2026-12-27, and nothing went red.
-	var info: Dictionary = p.get_param_info()
-	var off := {}
-	for k: String in info:
-		if info[k]["fix"]:
-			off[k] = false
-	p.set_params(off)
-	_step("its ground's fixes are off", not off.is_empty() and off.keys().all(func(k: String) -> bool: return p.get_params()[k] == false), off.keys())
-	p.civ_goto_year(40)
-	_save(p, out.path_join("plain_before.ctl"))
-	_regenerate(p, "plain_again", out)
 	for leg in ["presub", "legacy"]:
 		var e := WorldGen.new()
 		_step("open the %s fixture" % leg, bool(e.project_open(_arg(args, "--" + leg)).get("ok", false)))

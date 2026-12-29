@@ -118,24 +118,13 @@ pub struct ParamSpec {
     set_fn: fn(&mut WorldParams, f64),
 }
 
-/// The defaults every row's `default` is read from — `WorldParams::defaults`
-/// itself, at a zero grid/seed (neither of which is a settable parameter;
-/// both are `generate()` arguments).
-/// The **shipped app's** starting parameters.
+/// **The settings of a new world in the app**, which every row's `default` is read from (at a zero grid and seed: both are arguments of
+/// `generate`, not parameters).
 ///
-/// Deliberately not identical to `WorldParams::defaults`. That function is the
-/// goldens' parity baseline — some 28 golden suites call
-/// `generate_terrain(&WorldParams::defaults(..))` and compare against fixtures
-/// captured from the reference under Node, 16 of them in `cartalith-civ` alone.
-/// It therefore has to keep meaning "what the reference does".
-///
-/// This function is where the product's own rulings land instead: a divergence
-/// recorded in `DECISIONS.md` or `LARGE_ITEM_RULINGS.md` turns on here, not
-/// there, so it reaches every generated world without deleting the parity
-/// baseline underneath it. The flags are enumerated, not counted, by
-/// `cartalith-godot/tests/params_mapping.rs::exactly_the_ruled_divergences_ship_at_the_app_boundary`
-/// (a count written here went stale at thirteen); each is independently
-/// revertible by deleting its own line.
+/// Built on `WorldParams::defaults`, the plain constructor: each line below turns one rule on that a decision in `DECISIONS.md` or
+/// `LARGE_ITEM_RULINGS.md` gave the app, and names it. Our own results at these settings are what the tests hold (Ruling LE). Which fields
+/// differ from the constructor is listed, not counted, by
+/// `cartalith-godot/tests/params_mapping.rs::exactly_the_ruled_divergences_ship_at_the_app_boundary`.
 ///
 /// **A New World starts from these switches** (Ruling EV): the generation
 /// rules in [`LOADS_WHEN_ABSENT`] that opening an older save turned off are
@@ -350,14 +339,14 @@ pub fn defaults() -> WorldParams {
     // §4.6) runs in new worlds with
     // the processes off, since `85e480fe` (Ruling IR item 3); measured processes-off on five seeds, karst passed B5
     // and B8 and carve B8 on 5 of 5 (§7 "GF-9 after Ruling IR"). Off in
-    // `WorldParams::defaults` (the goldens' baseline); off when a save lacks the
+    // `WorldParams::defaults` (the plain settings); off when a save lacks the
     // key (`LOADS_WHEN_ABSENT`). Not user controls (`NOT_OFFERED`).
     p.geology_karst = true;
     // Owner Ruling CM (2026-10-18, `TERRAIN_STREAK_SPIKE_2026-10-18.md`
     // variant (a)): the rain field is brought up from the coarse weather grid
     // by a C2 cubic B-spline instead of the reference's bilinear, which creased
     // it on every weather-grid line (lattice index 2.617 -> 0.984, five app
-    // worlds). Off in `WorldParams::defaults`, the goldens' baseline.
+    // worlds). Off in `WorldParams::defaults`, the plain settings.
     p.climate.rain_bspline = true;
     // Owner Ruling CO (2026-10-18, `EDIFICE_AND_STREAKS_2026-10-18.md`
     // variant (c-late)): fill the closed hollows the edifice gullies leave on
@@ -378,7 +367,7 @@ pub fn defaults() -> WorldParams {
     // Owner Ruling DB item 3 (2026-10-25): the higher world ceiling -- H2's
     // smooth top saturates toward `orogen::high_ceiling_top` (twice `peak_m`) instead
     // of 1, so a tall volcano on high ground keeps its summit instead of a
-    // flat cap at 1. Off in `WorldParams::defaults`, the goldens' baseline. A
+    // flat cap at 1. Off in `WorldParams::defaults`, the plain settings. A
     // disclosed re-baseline of every app world with ground above the knee
     // (`STATUS.md`, Ruling DB). See `TectonicParams::high_ceiling`.
     p.tect.high_ceiling = true;
@@ -386,7 +375,7 @@ pub fn defaults() -> WorldParams {
     // `cartalith-native/docs/STATUS.md`): VA-5's volcano morphometry ON in the
     // app -- scoria cones sized from their height at the cited fresh H/W and a
     // summit crater on most stratocones instead of the caldera. Off in
-    // `WorldParams::defaults`, the goldens' baseline. A disclosed re-baseline
+    // `WorldParams::defaults`, the plain settings. A disclosed re-baseline
     // of every app world's volcanoes (`DECISIONS.md` §7p). See
     // `VolcanismParams::morphometry`.
     p.volc.morphometry = true;
@@ -424,8 +413,6 @@ pub fn defaults() -> WorldParams {
     p.volc.kind_maar = true;
     p.volc.kind_supervolcano = true;
     p.volc.kind_flood_basalt = true;
-    // R1.5 C-12 (owner Ruling LC items 62 and 68): no new town at a living crater. A fix, as above.
-    p.civ.crater_keep_out = true;
     // Owner Ruling EU item 1 (2026-11-12, `LARGE_ITEM_RULINGS.md`): the road
     // network's routes share trunks instead of running as parallel strokes
     // (`cartalith_civ::way_merge`). Off in `WorldParams::defaults`, the
@@ -553,7 +540,7 @@ pub fn reference_grid_h(gw: usize, world: bool) -> usize {
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. Which ruling hid a key, and which way it stands in the
 /// app, is on its row in [`PARAMS`] and its line in [`defaults`]. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "hypsometry_earth", "hypsometry_climate", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "civ.crater_keep_out"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "hypsometry_earth", "hypsometry_climate", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -979,7 +966,7 @@ pub const PARAMS: &[ParamSpec] = &[
     // control, because it never noticed it was placing arcs on transforms.
     // Defaulted ON at the app boundary on the owner's ruling 1 of 2026-09-02
     // (`DECISIONS.md` §7l-ii), and OFF in `WorldParams::defaults`, which stays
-    // the goldens' parity baseline -- same shape as `crater.physical_model`.
+    // the plain settings -- same shape as `crater.physical_model`.
     ParamSpec { key: "volc.exclude_transform", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Exclude transform margins", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.exclude_transform), set_fn: |p, v| p.volc.exclude_transform = v != 0.0 },
@@ -1521,10 +1508,6 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "civ.founding_year", group: "civ", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Settlements have a founding year", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.civ.founding_year), set_fn: |p, v| p.civ.founding_year = v != 0.0 },
-    // R1.5 C-12's switch. It asks where a new settlement may stand and moves none that stands.
-    ParamSpec { key: "civ.crater_keep_out", group: "civ", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "No new town at a living crater", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.civ.crater_keep_out), set_fn: |p, v| p.civ.crater_keep_out = v != 0.0 },
     ParamSpec { key: "civ.base_ag_tech", group: "civ", kind: Kind::Int, min: 0.0, max: 5.0, step: 1.0,
         label: "Base agricultural technology", unit: "", reference_control: "",
         get_fn: |p| Value::Num(f64::from(p.civ.base_ag_tech)), set_fn: |p, v| p.civ.base_ag_tech = v as i32 },
@@ -1699,8 +1682,6 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("relief_model", ""),
     // Port-only (GF-5); the reference has no lithology model.
     ("geology_karst", ""),
-    // Port-only (R1.5 C-12); the reference asks no volcano where a town may stand.
-    ("civ.crater_keep_out", ""),
     // Port-only (GF-7); the reference has no geological clock.
     ("geo.age", ""),
     // No reference equivalent: this port's own GPU switch.
@@ -2381,38 +2362,9 @@ pub fn saved_without(state: &serde_json::Value, key: &str) -> bool {
 /// in a hand-edited (or future-version) save is clamped or rejected on the
 /// same terms as a GUI write, and never panics.
 ///
-/// Ends by putting every key of [`R15_FIXES`] at the app's own value ([`settle_fixes`]), whatever the save said, also for a
-/// save with no native block.
+/// A key no row has is rejected and skipped: a save from before RR-5 (2026-12-29) carries up to 34 switches of older land rules
+/// (`resave_gate.rs`'s `REMOVED_KEYS`), and opens; generated again, its land takes today's rules (owner Ruling LE).
 pub fn apply_saved_state(p: &mut WorldParams, state: &serde_json::Value) -> usize {
-    let applied = apply_as_saved(p, state);
-    settle_fixes(p, R15_FIXES);
-    applied
-}
-
-/// **The switches of R1.5's fixes** (`REFACTOR_PLAN.md` D-2; owner Ruling LC items 1 and 12): a fix is on in every world of the app, saved
-/// ones included, so opening a save never turns one off. Its switch exists for the goldens alone.
-///
-/// Three things hold for a key here, and `every_fix_switch_is_on_whatever_a_save_says` checks them: on in [`defaults`], in
-/// [`NOT_OFFERED`], and **never** in [`LOADS_WHEN_ABSENT`], which would load it off from an older save.
-///
-/// Why absence alone does not do it: a key that is missing keeps the live table's value, and nothing resets that table when a
-/// project is opened. One save with an explicit `false` (made while the switch had a row and was off) would leave the fix off for
-/// every project opened after it and for every new world, until a restart, and each of those would save `false` again.
-pub const R15_FIXES: &[&str] = &["civ.crater_keep_out"];
-
-/// Puts each of `keys` at [`defaults`]' value. The end of [`apply_saved_state`]; a function of its own so that its rule can be tested
-/// on any switch.
-pub fn settle_fixes(p: &mut WorldParams, keys: &[&str]) {
-    let app = defaults();
-    for key in keys {
-        if let Some(v) = get(&app, key) {
-            set(p, key, v);
-        }
-    }
-}
-
-/// [`apply_saved_state`] without its last step: the save's own word on every key.
-fn apply_as_saved(p: &mut WorldParams, state: &serde_json::Value) -> usize {
     // Parameters whose *absence* is information (`LOADS_WHEN_ABSENT`, where
     // each row says why): every row is written first, so a key the save does
     // not carry keeps that value, and one it carries -- an explicit `false`

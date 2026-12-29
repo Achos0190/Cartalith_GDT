@@ -16,7 +16,7 @@ const SEEDS: [i32; 4] = [12345, 707, 314159, 404];
 /// generation chance and one run founds enough to test) with the real hook, then adopts as the `#[func]` does.
 /// Returns the world, the civ, and how many hamlets joined.
 fn recovered(seed: i32, stamp: bool) -> (CivData, usize, usize) {
-    let (civ, before, _) = recovered_among(seed, &[], false);
+    let (civ, before, _) = recovered_among(seed, &[]);
     let (mut civ, log) = civ;
     let n = adopt_junction_hamlets(&mut civ, log, stamp);
     (civ, before, n)
@@ -25,16 +25,15 @@ fn recovered(seed: i32, stamp: bool) -> (CivData, usize, usize) {
 /// A run's civilisation and the hamlets it founded, each with its year, not yet in the live list.
 type Founded = (CivData, Vec<(cartalith_civ::NamedSettlement, i64)>);
 
-/// [`recovered`]'s run on the seed's world with `volcanoes` in its table and `civ.crater_keep_out` as `keep_out`, before the hamlets join the live list; with
+/// [`recovered`]'s run on the seed's world with `volcanoes` in its table, before the hamlets join the live list; with
 /// the number of places that stood before it and the kilometres of a cell.
-fn recovered_among(seed: i32, volcanoes: &[cartalith_terrain::PlacedEdifice], keep_out: bool) -> (Founded, usize, f64) {
-    let (mut ws, mut civ, gh, mut p) = crate::fh_r2_baseline::generate_world_with(seed, 800.0, 6, GW, Some(false));
+fn recovered_among(seed: i32, volcanoes: &[cartalith_terrain::PlacedEdifice]) -> (Founded, usize, f64) {
+    let (mut ws, mut civ, gh, p) = crate::fh_r2_baseline::generate_world_with(seed, 800.0, 6, GW, Some(false));
     ws.volcanoes = Some(std::sync::Arc::new(volcanoes.to_vec()));
-    p.civ.crater_keep_out = keep_out;
     let before = civ.settlements.len();
     let flow_thresh = cartalith_hydrology::river_flow_thresh(GW, gh, GW, p.map_width_km);
     let (flow, sea) = (&ws.flow_discharge, ws.sea_level);
-    let ground = hamlet_ground(&ws, &civ, &p.civ, sea, p.peak_m, GW, gh, p.map_width_km, p.world);
+    let ground = hamlet_ground(&ws, &civ, sea, p.peak_m, GW, gh, p.map_width_km, p.world);
     let dry = |x: usize, y: usize| ground[y * GW + x];
     let river = |x: usize, y: usize| flow[y * GW + x] as f64 >= flow_thresh;
     let jw = cartalith_civ::junction::JunctionWorld { gw: GW, gh, map_width_km: p.map_width_km, dry: &dry, river: &river, cultures: &[] };
@@ -50,25 +49,24 @@ fn recovered_among(seed: i32, volcanoes: &[cartalith_terrain::PlacedEdifice], ke
     ((civ, log), before, p.map_width_km / GW as f64)
 }
 
-/// Protects: C-12 in a recovery run. A living volcano's cone is put under every hamlet the run founds. Without `civ.crater_keep_out` the run founds them there
-/// again (the premise); with it none stands within the crater's rim, 3 cells from the vent, or 4 km round it.
-/// MUTATION: in `hamlet_ground`, `opts.crater_keep_out.then` as `false.then`; `b[i] != ` as `true || b[i] != `.
+/// Protects: C-12 in a recovery run. A living volcano's cone is put under every hamlet the run founds. None stands there
+/// any more, nor within the crater's rim, 3 cells from the vent, or 4 km round it.
+/// MUTATION: in `hamlet_ground`, `b[i] != ` as `true || b[i] != `.
 #[test]
 fn a_recovery_run_founds_no_hamlet_beside_a_living_crater() {
-    let mut beside = [0, 0];
+    let (mut founded, mut beside) = (0, 0);
     for seed in SEEDS {
-        let bare = recovered_among(seed, &[], false).0.1;
+        let bare = recovered_among(seed, &[]).0.1;
+        founded += bare.len();
         let cones: Vec<_> = bare.iter().map(|(s, _)| cartalith_terrain::PlacedEdifice {
             setting: cartalith_terrain::VolcanicSetting::Arc, cx: s.placement.x as f64, cy: s.placement.y as f64, r: 12.0, h: 0.1,
             kind: Some(cartalith_terrain::EdificeKind::Strato), age: 0.0, years: Some(20.0), crater: Some((0.1, 0.25)), rift_bearing: None,
         }).collect();
-        for (n, keep_out) in beside.iter_mut().zip([false, true]) {
-            let ((_, log), _, km) = recovered_among(seed, &cones, keep_out);
-            *n += log.iter().filter(|(s, _)| cones.iter().any(|v| (v.cx - s.placement.x as f64).hypot(v.cy - s.placement.y as f64) * km <= 3.0 * km + 4.0)).count();
-        }
+        let ((_, log), _, km) = recovered_among(seed, &cones);
+        beside += log.iter().filter(|(s, _)| cones.iter().any(|v| (v.cx - s.placement.x as f64).hypot(v.cy - s.placement.y as f64) * km <= 3.0 * km + 4.0)).count();
     }
-    assert!(beside[0] > 0, "premise: no hamlet founded by a crater without the rule");
-    assert_eq!(beside[1], 0, "hamlets founded beside a living crater, of {} without the rule", beside[0]);
+    assert!(founded > 0, "premise: no hamlet founded without the volcanoes");
+    assert_eq!(beside, 0, "hamlets founded beside a living crater, of {founded} without volcanoes");
 }
 
 /// The first seed whose run founds a hamlet.

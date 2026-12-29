@@ -356,7 +356,7 @@ fn the_civ_group_defaults_are_the_references_own_constants() {
 #[test]
 fn the_civ_group_is_a_real_contiguous_group_of_twenty_five() {
     let rows: Vec<&params::ParamSpec> = params::PARAMS.iter().filter(|s| s.group == "civ").collect();
-    assert_eq!(rows.len(), 37, "the civ group is thirty-seven rows"); // 38 until RR-5 took `civ.rock_column` (2026-12-29); 37 until `civ.crater_keep_out` (R1.5 C-12, 2026-12-27); 36 until `civ.rock_column` (R1.5 SW-2, 2026-12-23); 35 until `civ.jp_river_reading_ki` (Ruling KI, 2026-12-13); 34 until `civ.river_ports` (Ruling JZ, 2026-12-12); 33 until `civ.jp_hull_pax_io` (Ruling IP follow-up, 2026-12-07); 32 until `civ.jp_hull_table_io` (Ruling IP, 2026-11-30); 31 until `civ.jp_river_current_im` (Ruling IM, 2026-11-30); 30 until `civ.bank_sites` (Ruling HG, 2026-11-22); 29 until `civ.city_states` (F26, 2026-11-22); 28 until `civ.junction_settlements` (F27, 2026-11-22); 27 until `civ.border_friction` (2026-11-22); 25 until `civ.sea_lanes` and `civ.site_map_terms` (2026-11-22)
+    assert_eq!(rows.len(), 36, "the civ group is thirty-six rows"); // 37 until RR-5 took `civ.crater_keep_out`, 38 until RR-5 took `civ.rock_column` (2026-12-29); 37 until `civ.crater_keep_out` (R1.5 C-12, 2026-12-27); 36 until `civ.rock_column` (R1.5 SW-2, 2026-12-23); 35 until `civ.jp_river_reading_ki` (Ruling KI, 2026-12-13); 34 until `civ.river_ports` (Ruling JZ, 2026-12-12); 33 until `civ.jp_hull_pax_io` (Ruling IP follow-up, 2026-12-07); 32 until `civ.jp_hull_table_io` (Ruling IP, 2026-11-30); 31 until `civ.jp_river_current_im` (Ruling IM, 2026-11-30); 30 until `civ.bank_sites` (Ruling HG, 2026-11-22); 29 until `civ.city_states` (F26, 2026-11-22); 28 until `civ.junction_settlements` (F27, 2026-11-22); 27 until `civ.border_friction` (2026-11-22); 25 until `civ.sea_lanes` and `civ.site_map_terms` (2026-11-22)
     assert!(params::groups().contains(&"civ"), "the GUI builds its sections from groups()");
     assert!(
         rows.iter().all(|s| s.key.starts_with("civ.")),
@@ -547,8 +547,6 @@ fn a_fully_non_default_table_round_trips_exactly() {
     let applied = params::apply_saved_state(&mut restored, &state);
 
     assert_eq!(applied, params::PARAMS.len(), "every parameter should have been applied");
-    // All but R1.5's fixes, which no save turns off (`params::R15_FIXES`).
-    params::settle_fixes(&mut original, params::R15_FIXES);
     assert_eq!(restored, original, "a saved world's parameters must restore exactly");
 }
 
@@ -1250,7 +1248,6 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.climate.rain_bspline = false;
     neutral.volc.fill_edifice_pits = false;
     neutral.tect.orogen_relief = false;
-    neutral.civ.crater_keep_out = false; // R1.5 C-12, Ruling LC items 62 and 68 (2026-12-27)
     neutral.passes.glacial_ela = false; // Ruling IQ item 1 (2026-12-01)
     neutral.geology_karst = false; // Ruling IU item 1 (2026-12-05)
     neutral.volc.morphometry = false;
@@ -1644,79 +1641,48 @@ fn small_world(mut p: cartalith_engine::WorldParams, earth: bool) -> cartalith_e
     p
 }
 
-/// Protects: the load rule of R1.5's fixes (`REFACTOR_PLAN.md` D-2): whatever a save says about a fix's switch, or does not say, the
-/// fix is on after it is opened, so it is on for the next project and the next new world too. The rule itself is shown on a
-/// switch that saves do carry (`geology_karst`), so it is tested whether or not the list has a key; then every listed key
-/// is held to the three conditions `R15_FIXES` states.
-/// MUTATIONS: `settle_fixes` that does nothing; `apply_saved_state` without its call; a listed key in `LOADS_WHEN_ABSENT`; red.
-#[test]
-fn every_fix_switch_is_on_whatever_a_save_says() {
-    let mut p = params::defaults();
-    params::set(&mut p, "geology_karst", Value::Bool(false));
-    params::settle_fixes(&mut p, &["geology_karst"]);
-    assert!(p.geology_karst, "the rule puts a switch back to the app's value");
-    for key in params::R15_FIXES {
-        let on = params::get(&params::defaults(), key);
-        assert_eq!(on, Some(Value::Bool(true)), "{key} is on in the app");
-        assert!(params::NOT_OFFERED.contains(key), "{key} is offered nowhere");
-        assert!(!params::LOADS_WHEN_ABSENT.iter().any(|(k, _)| k == key), "{key} must not load off from an older save");
-        // One live table, as the app keeps: a save with an explicit false, one without the key, one with no native block at
-        // all, then a new world.
-        let mut live = params::defaults();
-        let mut off = params::save_state(&params::defaults());
-        off[params::NATIVE_PARAMS_KEY][*key] = serde_json::json!(false);
-        for (what, state) in [("says false", off), ("lacks the key", old_save_without(&[*key])), ("has no native block", serde_json::json!({}))] {
-            params::set(&mut live, key, Value::Bool(false));
-            params::apply_saved_state(&mut live, &state);
-            assert_eq!(params::get(&live, key), on, "{key} after a save that {what}");
-        }
-        params::restore_new_world_rules(&mut live, &|_| None);
-        assert_eq!(params::get(&live, key), on, "{key} in the next new world");
-    }
-}
+/// The keys RR-5 took out of the table (2026-12-29; `resave_gate.rs`'s `REMOVED_KEYS`, typed again: this file may not read that one).
+const REMOVED: [&str; 34] = [
+    "peak_earth", "hypsometry_ii", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "geology_carve", "geology_model",
+    "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds",
+    "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock",
+    "volc.gully_by_kind", "volc.cinder_floor_cull", "volc.super_scalloped_rim", "volc.maar_water_sites",
+    "gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open", "gen.geology_cover",
+    "gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice",
+    "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth",
+];
 
-/// Protects: SW-1's load rule on a generated world (Ruling LC item 1: "saved worlds regenerate with the fix"). A project the app
-/// made comes back from its own save as itself, and regenerates equal to itself: the check of LC-31 found that a reopened one said
-/// a fix was off and regenerated today's land. A project from before the fixes, whether its save lacks the keys or says `false`,
-/// regenerates exactly as a new world with its settings does, and not as the land it was made with.
-/// MUTATIONS: `R15_FIXES` without any one of its keys; `apply_saved_state` without `settle_fixes`; red.
+/// Protects: a save that still carries a removed switch opens, and the switch does nothing, whatever it says (Ruling LE: an old project generated
+/// again takes today's rules for the land). Everything else in the save is still applied, a rule the user turned off included; nothing asks about
+/// the removed ones; the project's next save no longer names them; and the world generated from it is today's.
+/// MUTATIONS: `apply_saved_state` returning at the first key it does not know; a removed key's row back in `PARAMS`; red.
 #[test]
-fn an_old_save_regenerates_with_the_fixes() {
-    // Named here, not read from `R15_FIXES`: the test must notice a key that falls out of that list.
-    const FIXES: [&str; 1] = ["civ.crater_keep_out"];
-    let settled = |p: &cartalith_engine::WorldParams| small_world(p.clone(), true);
-    let land = |p: &cartalith_engine::WorldParams| height_digest(&cartalith_engine::generate_terrain(p).field);
-    let new = land(&settled(&params::defaults()));
-    let reopened = |state: &serde_json::Value| {
-        // The live table as it may stand, a fix off: opening settles it.
-        let mut live = params::defaults();
-        for k in FIXES {
-            assert!(params::set(&mut live, k, Value::Bool(false)) == params::Outcome::Applied, "{k}");
-        }
-        params::apply_saved_state(&mut live, state);
-        live
-    };
-    let own = reopened(&params::save_state(&params::defaults()));
-    assert_eq!(own, params::defaults(), "the app's own project reopens as itself");
-    assert_eq!(land(&settled(&own)), new, "and regenerates equal to itself");
-    let mut says_off = params::save_state(&params::defaults());
-    FIXES.iter().for_each(|k| says_off[params::NATIVE_PARAMS_KEY][*k] = serde_json::json!(false));
-    for (what, state) in [("lacks the keys", old_save_without(&FIXES)), ("says false", says_off)] {
-        let p = reopened(&state);
-        assert_eq!(FIXES.map(|k| params::get(&p, k)), FIXES.map(|_| Some(Value::Bool(true))), "a save that {what}");
-        assert_eq!(land(&settled(&p)), new, "a save that {what}");
-    }
-    // Each fix moves its world by itself, so the equalities above are worth something.
-    for k in FIXES {
-        let made: &dyn Fn(&cartalith_engine::WorldParams) -> cartalith_engine::WorldParams = match k {
-            // It moves towns and no land: `crater_keep_out_tests` holds it.
-            "civ.crater_keep_out" => continue,
-            _ => &settled,
-        };
+fn a_save_that_carries_a_removed_switch_opens_and_the_switch_does_nothing() {
+    let plain = || {
         let mut p = params::defaults();
-        params::set(&mut p, k, Value::Bool(false));
-        assert_eq!(FIXES.map(|q| params::get(&p, q)), FIXES.map(|q| Some(Value::Bool(q != k))), "each key reads and writes its own switch");
-        assert_ne!(land(&made(&p)), land(&made(&params::defaults())), "{k} moves nothing here: the fixture does not hold it");
+        p.volc.count = 23;
+        p.lake_balance = false;
+        params::save_state(&p)
+    };
+    let open = |state: &serde_json::Value| {
+        let mut live = params::defaults();
+        let applied = params::apply_saved_state(&mut live, state);
+        (live, applied, params::rules_absent_from(state))
+    };
+    let want = open(&plain());
+    assert_eq!((want.0.volc.count, want.0.lake_balance, want.1), (23, false, params::PARAMS.len()), "premise: the save says something");
+    let new = height_digest(&cartalith_engine::generate_terrain(&small_world(want.0.clone(), true)).field);
+    for said in [serde_json::json!(false), serde_json::json!(true), serde_json::json!(0), serde_json::json!("off"), serde_json::Value::Null] {
+        let mut state = plain();
+        for k in REMOVED {
+            assert!(params::spec(k).is_none(), "{k} still has a row");
+            assert!(state[params::NATIVE_PARAMS_KEY].get(k).is_none(), "{k} is still written");
+            state[params::NATIVE_PARAMS_KEY][k] = said.clone();
+        }
+        let got = open(&state);
+        assert_eq!(got, want, "a save that says {said} of every removed switch");
+        assert_eq!(params::save_state(&got.0), plain(), "saved again");
+        assert_eq!(height_digest(&cartalith_engine::generate_terrain(&small_world(got.0, true)).field), new, "generated again");
     }
 }
 

@@ -83,8 +83,6 @@ pub const EXCLUDED: &[&str] = &[
     "landmark_pilgrim_belief",
     "lake_inflow_fill",
     "glacier_ela_draw",
-    // R1.5: the towns at craters; on in every world of the app (`params::R15_FIXES`).
-    "civ.crater_keep_out",
 ];
 
 /// One line per registry group: what a user means by it, in their words (scope

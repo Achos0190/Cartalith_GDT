@@ -325,7 +325,7 @@ mod tests {
 
     /// A small region with the app's two shipped divergences that reach the
     /// substrate (`narrow_plate_base_blur`), so the tests exercise the path the
-    /// app runs rather than only the parity baseline.
+    /// app runs rather than only the plain settings.
     fn region(seed: i32, gw: usize, gh: usize) -> WorldParams {
         let mut p = WorldParams::defaults(gw, gh, seed);
         p.tect.narrow_plate_base_blur = true;

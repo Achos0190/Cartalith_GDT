@@ -93,8 +93,8 @@ pub(crate) struct GeologyManifest {
     /// The table's volcanoes were weathered by their own years when they were stamped (`WorldState::volcanoes_aged`, C-5).
     /// Written only when `true`; absent means stamped without their age, which is true of every archive written before
     /// 2026-12-23, so an old project keeps the furrows it was made with at every zoom. Additive: no version bump, and an older
-    /// build ignores it. `params.json` cannot say it: opening a save turns that switch on (`params::R15_FIXES`), and saving again
-    /// would then claim it of the old ground.
+    /// build ignores it. `params.json` cannot say it: no switch asks since RR-5, every world generated now is
+    /// weathered so.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub volcanoes_aged: bool,
 }

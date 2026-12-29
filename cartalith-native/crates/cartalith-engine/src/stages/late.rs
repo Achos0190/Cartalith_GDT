@@ -68,7 +68,7 @@ pub(crate) fn edifice_pit_fill(p: &WorldParams, volcanic_field: &[f32], field: &
     // flanks in the FINAL field, after every stage that can re-cut them (a
     // stamp-time fill measured almost no change in the 1-3-cell lakes on
     // edifices: erosion and the carve cut them again downstream). See `VolcanismParams::fill_edifice_pits`; off in
-    // `WorldParams::defaults`, so the parity path skips it by control flow.
+    // `WorldParams::defaults`, so the plain settings skip it by control flow.
     if p.volc.fill_edifice_pits && p.volc.edifice_model {
         cartalith_terrain::edifice_pits::fill_edifice_pits(gw, gh, p.world, field, volcanic_field);
     }
@@ -119,7 +119,7 @@ pub(crate) fn late_belt_breach(
     // fill's Priority-Flood+ε, which left every filled hollow dead flat (flat
     // basins at x4-x16); the breach notches the sill instead and fills only
     // what it must (below-sea floors, the part of a hollow deeper than the
-    // notch cap). Off (`tect.orogen_relief` false: the parity path),
+    // notch cap). Off (`tect.orogen_relief` false: the plain settings),
     // `orogen_belt` is `None`. Under CB-0 (a belt drawn) the mask also
     // takes every belt zone cell ([`late_breach_cells`]); and, with a causal belt drawn (CB-4), a cell more than the notch cap
     // under the sea is left out of the mask whatever put it in (an enclosed forearc sea is a sea, not a hollow to fill).
@@ -249,7 +249,7 @@ pub(crate) fn dry_active_craters(
     // crater. After the field's other shaping steps, so nothing after it can pool
     // the crater again; it reads the volcano table (so it needs the geology
     // model's trace) and moves only active craters. Off in
-    // `WorldParams::defaults` (the parity path skips it by control flow).
+    // `WorldParams::defaults` (the plain settings skip it by control flow).
     // See `VolcanismParams::dry_active_craters`.
     if p.volc.dry_active_craters
         && let Some(v) = volcanoes

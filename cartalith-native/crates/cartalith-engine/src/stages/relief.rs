@@ -144,7 +144,7 @@ pub(crate) fn arc_islands_sea(p: &WorldParams, belt_env: Option<&BeltEnvelope>, 
 ///
 /// - Reads: `oro` and `stress` (`compute_height`'s uplift term), `belt_rock`'s zones, `belt_env` (CB-8's envelope, rise
 ///   and beds), and `sea0`, an estimate of the level S11 settles (`CAUSAL_ORDER_DESIGN.md` §4.5 keeps it, named).
-/// - Writes: `field`, and [`OrogenRelief`]. Nothing with `tect.orogen_relief` off (the parity path).
+/// - Writes: `field`, and [`OrogenRelief`]. Nothing with `tect.orogen_relief` off (the plain settings).
 ///
 /// After the substrate and before volcanism, so the cones stand on the ridged belt. Takes `oro` and `belt_env` by value
 /// because it is their last reader and must free both before the volcano fields are allocated. Outside the drawn
@@ -160,7 +160,7 @@ pub(crate) fn orogen_relief(
     let (gw, gh, world) = (p.gw, p.gh, p.world);
     // ---- OROGEN RELIEF (Ruling CU item 1; `TectonicParams::orogen_relief`) ----
     // After the substrate and before volcanism, so the cones stand on the
-    // ridged belt. Off (the parity path) nothing here runs. The term reads
+    // ridged belt. Off (the plain settings) nothing here runs. The term reads
     // `compute_height`'s own uplift term `t` (rebuilt here exactly as that
     // function forms it) and judges land against the sea level this world will
     // be split at: `p.sea_level` on a classic world, the archetype's histogram
@@ -824,7 +824,7 @@ pub(crate) fn old_volcano_kinds(
     // After the sea level is settled, so a World Structure world's solve
     // reads the field without them and no coast moves through it; before the
     // geology column and erosion, which act on them as on every edifice.
-    // Each is off in `WorldParams::defaults`, so the parity path skips them
+    // Each is off in `WorldParams::defaults`, so the plain settings skip them
     // by control flow. See `VolcanismParams::kind_caldera`. The flood basalt
     // (Ruling DJ item 4) is render-only and placed with the late kinds.
     // The supervolcano's site, kept for its table row, which is written

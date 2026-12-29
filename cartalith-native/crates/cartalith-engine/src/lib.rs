@@ -291,9 +291,8 @@ pub struct TectonicParams {
     /// rather than [`PLATE_BASE_BLUR_K_V2_10`] -- see [`plate_base_blur_r`].
     ///
     /// **`false` here and `true` in the shipped app** (the app's
-    /// `params::defaults`), the same split as `integrate_drainage`: this
-    /// function is the goldens' parity baseline, captured from the v2.10/v2.11
-    /// reference, which blurred at 0.35. `DECISIONS.md` §7n registers v2.57
+    /// `params::defaults`), the same split as `integrate_drainage`: the
+    /// original blurred at 0.35. `DECISIONS.md` §7n registers v2.57
     /// as a re-baseline to carry; Ruling AP authorises carrying it.
     pub narrow_plate_base_blur: bool,
     /// **Orogen relief** (owner Ruling CU item 1, 2026-10-19;
@@ -307,8 +306,8 @@ pub struct TectonicParams {
     /// decile median slope 0.3-2.8°, crests no denser than the lowlands).
     ///
     /// **`false` here and `true` in the shipped app** (`params::defaults`), the
-    /// `integrate_drainage` split (`DECISIONS.md` §7p): this function is the
-    /// goldens' parity baseline and the reference has no such term. A save
+    /// `integrate_drainage` split (`DECISIONS.md` §7p): the
+    /// original has no such term. A save
     /// without the key reloads `false`, so a project saved before the ruling
     /// regenerates as it was saved. It never changes the land mask (see the
     /// orogen module's doc).
@@ -413,7 +412,7 @@ pub struct VolcanismParams {
     /// lithology, biomes, carrying capacity, settlements, roads and sea routes;
     /// §7l's authorisation was **for craters**, so this needed its own — which
     /// it has, as owner ruling 1 of 2026-09-02 (`DECISIONS.md` §7l-ii). It
-    /// ships at the app boundary and this function stays the parity baseline.
+    /// ships at the app boundary.
     pub edifice_model: bool,
 
     /// **Fill the closed hollows on edifice flanks in the final height
@@ -1083,14 +1082,6 @@ pub struct CivParams {
     /// **`false` here, `true` in the shipped app**, the same §7p split. A save
     /// without the key loads it off.
     pub map_crossings: bool,
-    /// **No new settlement in or right beside the crater of a living volcano; a dead one's crater may hold one where its soil is good**
-    /// (`REFACTOR_PLAN.md` C-12; owner Ruling LC item 62, `cartalith_civ::crater_zone`). Read by every pass that places a settlement: the first
-    /// placement, the junction hamlets, the villages, and the hamlets a recovery run founds. Never moves or removes a settlement that stands, and
-    /// never asks one the user puts down. Needs the volcano table.
-    ///
-    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (Ruling LC item 68), saved ones included at their
-    /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
-    pub crater_keep_out: bool,
     /// Owner Ruling FK item 2 (2026-11-16, `LARGE_ITEM_RULINGS.md`): a town is
     /// a port candidate (`civ_is_coastal`'s badge, which the shore nudge and
     /// `harbour_box` then read) only with the ocean within about 4 km
@@ -1308,7 +1299,7 @@ pub struct WorldParams {
     /// is the user's override (the 4 000 m default was a cap that ignored the plates).
     /// `generate_terrain` itself never reads this: it takes `peak_m` as given, so every
     /// direct caller (tests, goldens, tools) is unchanged. **`false` here** (the
-    /// goldens' baseline), `true` in the app's `params::defaults`, and
+    /// plain settings), `true` in the app's `params::defaults`, and
     /// `false` when a save lacks the key (`LOADS_WHEN_ABSENT`). `DECISIONS.md` §7p.
     pub peak_auto: bool,
     /// **Ruling IH: land heights toward Earth's hypsometric curve** (owner, 2026-11-29;
@@ -1318,7 +1309,7 @@ pub struct WorldParams {
     /// Earth's 420.5 m, with the coast and the highest point fixed and the orogen belt
     /// (`tect.orogen_relief`'s belt weight) protected by a blend, so high plateaus inside ranges stay
     /// high. No climate term: plateaus follow the climate simulation at their real height (Ruling
-    /// IH). A hidden key (`params::NOT_OFFERED`): **`false` here** (the goldens' baseline), `true` in
+    /// IH). A hidden key (`params::NOT_OFFERED`): **`false` here** (the plain settings), `true` in
     /// the app's `params::defaults`, `false` when a save lacks the key. Must never move a
     /// world generated with it off. `DECISIONS.md` §7p.
     pub hypsometry_earth: bool,
@@ -1354,9 +1345,8 @@ pub struct WorldParams {
     /// pits; only routing sees them filled.
     ///
     /// **`false` here and `true` in the shipped app** (the app's
-    /// `params::defaults`), the same split as `crater.physical_model`: this
-    /// function is the goldens' parity baseline and the v2.10/v2.11 reference
-    /// they were captured from has no fill. The source itself shipped the fill
+    /// `params::defaults`), the same split as `crater.physical_model`: the
+    /// original of v2.10/v2.11 has no fill. The source itself shipped the fill
     /// off (v2.41) and then on (v2.59) while its loader kept defaulting a save
     /// without the key to off. This port followed that until Ruling BW item 4
     /// (owner, 2026-10-10): `params::apply_saved_state` now loads a save whose
@@ -1901,7 +1891,7 @@ pub struct WorldParams {
     /// passed its own bars on the 2026-11-30 re-measure while the processes
     /// failed theirs.
     ///
-    /// **`false` here** (the goldens' baseline), **`true` in the shipped app**
+    /// **`false` here** (the plain settings), **`true` in the shipped app**
     /// (the app's `params::defaults`, owner Ruling IU item 1,
     /// 2026-12-05, after its bars held processes-off; `DECISIONS.md` §7p). Its
     /// own switch so that a world without it stays the pre-GF-5 world, and
@@ -1926,7 +1916,7 @@ pub struct WorldParams {
     /// instead of the CPU (plate assignment and the plate-base blur since
     /// Ruling EZ item 3, 2026-11-15; see that constant for why only those). Default `false` -- with this flag at its
     /// default, `generate_terrain`'s behaviour and output are byte-for-byte
-    /// those of the golden-parity path. **Not a performance-only switch**:
+    /// those without the card. **Not a performance-only switch**:
     /// plate assignment's double-buffered jump flood and the f32 blur give
     /// a slightly different plate map and base field (`DECISIONS.md` §7a's
     /// principled equivalence), so `use_gpu: true` produces a different
@@ -1992,11 +1982,15 @@ pub struct StreakSpikeParams {
 }
 
 impl WorldParams {
-    /// `state`'s own literal defaults (reference HTML lines 2258-2310) at
-    /// the given grid size and seed — `state.tect.seed` is normally
-    /// `(Math.random()*99999)|0` in JS; the caller supplies it here since
-    /// this port has no equivalent of reading real time/entropy inside a
-    /// deterministic-by-construction crate.
+    /// **The constructor: every field at its plain value**, on a grid of `gw` x `gh` cells with `seed`.
+    ///
+    /// The numbers are the original's own literals (reference HTML lines 2258-2310) and every rule this port added since that has a switch stands off,
+    /// so the app's settings, `params::defaults`, can say line by line what a new world has beyond them, each with its ruling. They are
+    /// a starting point to build settings on, not a standard: no world of the app is made at them, and the tests that use them say what
+    /// they pin. (Until RR-4 they were what the values taken from the HTML were compared at.)
+    ///
+    /// Must never be handed to a caller that means "a new world": that is `params::defaults`. The caller gives the seed, because this crate
+    /// reads no clock and no random source.
     pub fn defaults(gw: usize, gh: usize, seed: i32) -> Self {
         WorldParams {
             gw,
@@ -2080,8 +2074,7 @@ impl WorldParams {
             lake_inflow_fill: false,
             // Off: the glacier layer and landmark read the share of the peak, as before Ruling JQ item 4.
             glacier_ela_draw: false,
-            // Off: the parity baseline. On at the app boundary (§6.1).
-            // Off: the parity baseline, and off in the app too until §5.6's
+            // Off here, and off in the app too until §5.6's
             // bars pass (the field's doc comment).
             geology_processes: false,
             // GF-7 (§4.12): the identity age; see the field's doc comment.
@@ -2122,25 +2115,24 @@ impl WorldParams {
             // (cartalith-terrain/tests/terrain_it/golden_parity_volc_provinces.rs --
             // captured by driving the real reference `generate()` under
             // Node with a small grid, bit-exact).
-            // `exclude_transform: false` is the parity baseline: the
-            // reference puts volcanoes on transform margins and the goldens
-            // pin that. See `VolcanismParams::exclude_transform`.
-            // `edifice_model: false` for the same reason: the goldens pin the
-            // reference's single cone shape. See `VolcanismParams::edifice_model`.
+            // `exclude_transform: false`: the original puts volcanoes on
+            // transform margins. See `VolcanismParams::exclude_transform`.
+            // `edifice_model: false` for the same reason: the original has
+            // one cone shape. See `VolcanismParams::edifice_model`.
             volc: VolcanismParams {
                 count: 20,
                 age: 0.40,
                 provinces: true,
                 exclude_transform: false,
                 edifice_model: false,
-                // Ruling CO's pit fill: off on the parity path, like the
+                // Ruling CO's pit fill: off in the plain settings, like the
                 // edifice it fills. See `VolcanismParams::fill_edifice_pits`.
                 fill_edifice_pits: false,
-                // VA-5: off on the parity path (on in the app, Ruling CX).
+                // VA-5: off in the plain settings (on in the app, Ruling CX).
                 morphometry: false,
-                // Ruling CX item 4: off on the parity path (see the field).
+                // Ruling CX item 4: off in the plain settings (see the field).
                 cinder_grid_law: false,
-                // Ruling CX item 6: off on the parity path (see the field).
+                // Ruling CX item 6: off in the plain settings (see the field).
                 dry_active_craters: false,
                 lava_bench: false,
                 kind_caldera: false,
@@ -2157,10 +2149,8 @@ impl WorldParams {
             // layer against fixtures captured from the reference under Node.
             // Flipping this here changes the height field, so lithology,
             // biomes, carrying capacity, settlement placement, roads and sea
-            // routes all move, and every one of those goldens stops being a
-            // parity test. The owner's §7l ruling was to change the *shipped
-            // generation*, not to delete the parity baseline; so the divergence
-            // lives at the app boundary (`params.rs`'s `crater.physical_model`,
+            // routes all move, and every one of those records moves.
+            // The owner's §7l ruling lives at the app boundary (`params.rs`'s `crater.physical_model`,
             // default on) and this stays the reference's own behaviour.
             crater: CraterParams {
                 count: 100,
@@ -2243,9 +2233,6 @@ impl WorldParams {
                 bank_sites: false,
                 // Ruling FI item 2: the reference charges a crossing only above the flow threshold.
                 map_crossings: false,
-                // C-8: the reference has no rock column.
-                // C-12: off on the parity path (see the field).
-                crater_keep_out: false,
                 // Ruling FK item 2: the reference badges ports within its own radius.
                 port_reach: false,
                 // F33: the reference names a merged stage for the survivor's biome.
@@ -2857,7 +2844,7 @@ pub(crate) fn flexure_gpu(
 /// Why one gate for every site: §6.1 ships the model behind
 /// `WorldParams::geology_model`, and GF-2's processes behind
 /// `WorldParams::geology_processes` (off at both boundaries until §5.6's bars
-/// pass). The parity path and today's app worlds must stay bit-identical by
+/// pass). A world without the processes, the app's included, must stay bit-identical by
 /// control flow: with `on` false every method is exactly the pre-GF-2
 /// statement it replaced.
 ///
@@ -2948,7 +2935,7 @@ impl RockContext {
     /// Why it is a stage only when on: it is new to generation (§1.3: thermal
     /// erosion "is not in generation at all" today), so off there is **no
     /// statement** to keep verbatim -- the method returns without touching
-    /// `field`, and the parity path and the app's gated-off world are
+    /// `field`, and a world without the processes is
     /// bit-identical by control flow.
     ///
     /// Must never be followed by `isostatic_rebound`: the stage moves mass
@@ -3044,7 +3031,7 @@ impl RockContext {
     /// When on (GF-4, Ruling CH; `GEOLOGY_FIRST_SCOPE.md` §4.4) the kernel is
     /// `glacial_kernel_rock`: every lowering term times the exposed rock's
     /// `γ^c`. Off, `glacial_kernel` verbatim and the strip is skipped, so a
-    /// world with the processes off (the app, the parity path) runs the
+    /// world with the processes off (the app's) runs the
     /// pre-GF-4 statements by control flow.
     #[allow(clippy::too_many_arguments)]
     fn glacial(
@@ -4589,7 +4576,7 @@ mod tests {
     #[test]
     fn the_basin_routing_switch_reaches_generation_and_only_with_the_fill() {
         let mut base = WorldParams::defaults(192, 124, 314_159);
-        assert!(!base.basin_routing, "the parity baseline fills breadth-first");
+        assert!(!base.basin_routing, "the plain settings fill breadth-first");
         base.integrate_drainage = true;
         let off = generate_terrain(&base);
         let mut p = base.clone();
@@ -5402,7 +5389,7 @@ mod tests {
         let mut base = WorldParams::defaults(192, 124, 314_159);
         base.integrate_drainage = true;
         assert_eq!(base.streak, StreakSpikeParams { skip_light_pass: false, skip_channel_carve: false });
-        assert!(!base.climate.rain_bspline, "the parity baseline is the reference's bilinear");
+        assert!(!base.climate.rain_bspline, "the plain settings are the reference's bilinear");
         let head = generate_terrain(&base);
         let arms: [(&str, fn(&mut WorldParams)); 3] = [
             ("skip_light_pass", |p| p.streak.skip_light_pass = true),
@@ -5430,7 +5417,7 @@ mod tests {
         // configured one (implied from each sized cone's radius, it matches
         // `WorldState::sea_level` within 0.05; the configured 0.42 is 0.33
         // off on this fixture).
-        assert!(!WorldParams::defaults(0, 0, 0).volc.cinder_grid_law, "the parity baseline must not carry the law");
+        assert!(!WorldParams::defaults(0, 0, 0).volc.cinder_grid_law, "the plain settings must not carry the law");
         let mut base = WorldParams::defaults(256, 164, 24_611);
         base.volc.edifice_model = true;
         base.volc.morphometry = true;
@@ -5506,7 +5493,7 @@ mod tests {
     #[test]
     fn fill_edifice_pits_raises_only_edifice_ground() {
         let mut base = WorldParams::defaults(256, 164, 71_077_345);
-        assert!(!base.volc.fill_edifice_pits, "the parity baseline must not fill");
+        assert!(!base.volc.fill_edifice_pits, "the plain settings must not fill");
         base.volc.edifice_model = true;
         base.volc.count = 12;
         base.integrate_drainage = true;
@@ -5574,7 +5561,7 @@ mod tests {
     #[test]
     fn the_higher_ceiling_keeps_the_sea_level_and_lifts_only_summits() {
         let mut base = WorldParams::defaults(512, 328, 24_601);
-        assert!(!base.tect.high_ceiling, "the parity baseline keeps the top at 1");
+        assert!(!base.tect.high_ceiling, "the plain settings keep the top at 1");
         base.world_structure = WorldStructureParams {
             enabled: true,
             continentality: 0.15,
@@ -5615,7 +5602,7 @@ mod tests {
     #[test]
     fn orogen_relief_is_off_on_the_parity_path_and_bounded_when_on() {
         let base = WorldParams::defaults(512, 328, 71_077_345);
-        assert!(!base.tect.orogen_relief, "the parity baseline must not add orogen relief");
+        assert!(!base.tect.orogen_relief, "the plain settings must not add orogen relief");
         let off = generate_terrain(&base);
         let mut p = base.clone();
         p.tect.orogen_relief = true;
@@ -5964,8 +5951,7 @@ mod tests {
 
     /// GF-3's gate (`GEOLOGY_FIRST_SCOPE.md` §4.3, §6.1): with the processes
     /// off the stage does not exist -- `field` and the column are untouched,
-    /// bit for bit -- which is what keeps the app's gated-off world and the
-    /// parity path identical by control flow.
+    /// bit for bit -- which is what keeps a world without the processes identical by control flow.
     #[test]
     fn gf3_threshold_stage_off_touches_nothing() {
         // Protects: with geology_processes off, RockContext::threshold_hillslope
@@ -6700,7 +6686,7 @@ mod tests {
         // Protects: plate_base_blur_r's two constants (PLATE_BASE_BLUR_K,
         // PLATE_BASE_BLUR_K_V2_10) and the 2-cell floor, pinned as literals.
         let parity = WorldParams::defaults(8, 8, 1).tect;
-        assert!(!parity.narrow_plate_base_blur, "the parity baseline must keep the v2.10/v2.11 blur");
+        assert!(!parity.narrow_plate_base_blur, "the plain settings must keep the v2.10/v2.11 blur");
         assert_eq!(parity.blur_r, 18.0);
         let mut narrow = parity.clone();
         narrow.narrow_plate_base_blur = true;
