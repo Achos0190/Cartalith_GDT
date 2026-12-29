@@ -6313,7 +6313,7 @@ func _build_atlas_tiles_menu(p: PopupMenu) -> void:
 	_lod_levels_popup = _tile_size_popup
 	for d in range(0, 9):
 		_lod_levels_popup.add_radio_check_item("LOD 0–%d   %s tile%s" % [
-			d, _pyramid_tiles(d), "" if d == 0 else "s"], ID_LOD_LEVEL_FIRST + d)
+			d, DccUnits.pyramid_tiles(d), "" if d == 0 else "s"], ID_LOD_LEVEL_FIRST + d)
 		_lod_levels_popup.set_item_tooltip(_lod_levels_popup.item_count - 1,
 			"How many zoom levels a bake makes.")
 	_tile_size_popup.id_pressed.connect(_on_lod_levels)
@@ -6323,18 +6323,6 @@ func _build_atlas_tiles_menu(p: PopupMenu) -> void:
 	p.add_child(_tile_size_popup)
 	p.add_submenu_item("Tile size · LOD levels", "AtlasTileSize")
 	_refresh_tile_size_menu()
-
-## Tiles in a pyramid of `depth` levels: (4^(depth+1) - 1) / 3, thousands
-## separated. Duplicated from `world_workspace.gd::_pyramid_tiles` on purpose
-## and it is four lines of exact arithmetic, not a shared value: making this a
-## helper on a third object to serve two label builders is the abstraction the
-## `/ponytail` rule exists to refuse. The NUMBER that must not diverge is the
-## depth, and that is a settings key, not this.
-func _pyramid_tiles(depth: int) -> String:
-	var n := 0
-	for z in range(0, depth + 1):
-		n += (1 << z) * (1 << z)
-	return DccUnits.thousands(n)
 
 ## Ticks the bake-depth ladder (LOD 0-8) from `DccSettings.bake_depth()`, the same key
 ## the WORLD dock's Finalize foot reads. Settings only; baking is not triggered here.
@@ -6360,7 +6348,7 @@ func _on_lod_levels(id: int) -> void:
 	if _host != null and _host.has_method("refresh_atlas_status"):
 		_host.refresh_atlas_status()
 	_host.set_status("hint", "bake depth set to LOD 0–%d (%s tile%s)" % [
-		d, _pyramid_tiles(d), "" if d == 0 else "s"], "text_dim")
+		d, DccUnits.pyramid_tiles(d), "" if d == 0 else "s"], "text_dim")
 
 ## Locked once anything is baked, and this is a real constraint rather than
 ## caution: `atlas_set_tile_size()` writes `bake.tile_size` and nothing else

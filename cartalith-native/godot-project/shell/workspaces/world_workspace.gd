@@ -1350,17 +1350,7 @@ func _build_crs(parent: Control) -> void:
 ## The depth row shows the tile count *before* the user commits, because depth 5
 ## is 1365 tiles and finding that out by waiting is not an acceptable way to
 ## learn it.
-## Tiles in a pyramid of `depth` levels: (4^(depth+1) - 1) / 3, thousands
-## separated. Written out rather than read from `bake_estimate()` because this
-## builds NINE labels at once and `bake_estimate` opens the atlas directory --
-## the arithmetic is exact and the estimate's other fields (bytes, seconds) are
-## world-dependent, so those stay on the status line where a world exists.
-func _pyramid_tiles(depth: int) -> String:
-	var n := 0
-	for z in range(0, depth + 1):
-		n += (1 << z) * (1 << z)
-	return DccUnits.thousands(n)
-
+##
 ## Builds the Finalize section: bake-depth choice (LOD 0-8, tile cost in the
 ## label), the Bake ALL button, Un-finalize, Clear atlas and status notes.
 ## Serves the reference's finalize flow; buttons call `_on_bake_all`,
@@ -1389,7 +1379,7 @@ func _build_finalize(parent: Control) -> void:
 	var depth_labels: Array[String] = []
 	for d in range(0, 9):
 		depth_labels.append("LOD 0–%d   %s tile%s" % [
-			d, _pyramid_tiles(d), "" if d == 0 else "s"])
+			d, DccUnits.pyramid_tiles(d), "" if d == 0 else "s"])
 	_bake_depth_choice = DccWidgets.choice(foot, "Bake depth", depth_labels,
 		clampi(_bake_depth, 0, 8),
 		func(i: int):
