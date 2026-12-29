@@ -605,7 +605,9 @@ fn a_factions_own_colour_goes_before_the_palettes() {
 #[test]
 fn a_place_stands_from_the_year_of_its_founding() {
     let mut civ = empty_civ(vec![mk_settlement(1, 0, "Alpha")], vec![0; 4]);
-    [100, 200, 300].map(|y| civ.civ_add_year(y));
+    for y in [100, 200, 300] {
+        civ.civ_add_year(y);
+    }
     civ.place_extras.set_founded(1, Some(200));
     civ.prune_unfounded();
     assert_eq!(civ.timeline.iter().map(|s| (s.year, s.settlements.len())).collect::<Vec<_>>(), [(100, 0), (200, 1), (300, 1)]);
