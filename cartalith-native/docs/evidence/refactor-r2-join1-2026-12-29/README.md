@@ -72,3 +72,45 @@ Nothing was tuned for it.
 ## Not run
 
 The other 32 cells of GT-frame, `bench-gpu`, `time`, any device; the debug speed of the info tiles after the `#[inline]` hints.
+
+## Independent check (2026-12-29)
+
+Branch `r2-join1chk`, on `5cf75ffe9`. **Verdict: PASS.** No world, saved byte or picture moved, nothing RR-5 took away is back, nothing of the two steps is lost. All comparisons with programs of my own unless a gate is named.
+
+**The code.** Every item of the workspace, token by token, join against `1a72dfa8b` (31 682 against 31 654 items): the count of each (kind, name, impl) is equal but for the one new test. 206 items are not equal as they stand:
+path words, `pub`, `compute_civilisation` written as `compute_civilisation_with(&|_| {}, ..)` in moved tests, `#[inline]` on the six functions, and the edits this page names. The 945 functions and signals the shell can call have the
+same names and arguments in the same order. The scripts and shaders differ in comments only.
+
+**RR-5's side.** The 11 993 distinct lines `f64c212ac` removed and the 2 355 it added (Rust, GDScript, Python, tables, pages), looked up in the join: none is back, none is missing but two counts of `clippy_list.tsv`, which are meant.
+`git merge-tree` of the two tips gives the three switch reads and the `opts` argument this page tells of, in `pipeline.rs` alone.
+
+**The additions.**
+
+- The seven ceilings counted anew: each equals its file to the line.
+- Mutants, the whole library suite of cartalith-godot each time (control: 1 264 pass): the wrapper drops the forced lakes; it drops the cultures: red in the new test alone. `coarse_ocean_wind_fields` reads `p.sea_floor_earth`: red in
+  the sea floor test alone. Two more, the wrapper drops `keep` or the progress marks: red in three tests and in one.
+- `frame_gate.py`: 14 cases of my own. A path that only resembles a run root (`desktops`, `myframes`, `frames2`, another form, another file) is reported; the old pattern hid three of them. The 101 self-tests pass.
+- Tests by name: 7 609 in the list, 226 ignored, 7 383 run and passed. Against an RR-5 run's list exactly the 15 second copies are gone and the one test is new.
+
+**Gates** (`--parent 1a72dfa8b`): names, layer, lint, par, world, trace, coast, switch, save, export, lod, info, deny, has, android, surface, and windowed save-app and func: 18 of 18 green.
+
+**Worlds beyond the gates.**
+
+- Twelve, seeds and sizes of my own (512 and 1024, six structures, 90 km to a planet, two of them planets; forced lakes in seven, cultures in seven), parent and join: 7 235 stage digests equal, over generation, the dressed pass, the
+  military and economy reading, towns, villages, routes and replacement. The first run differed in `agg` and `economy`; that was the print order of a hash map, which differs between two runs of the parent too. With sorted keys all are equal.
+- Five through the built library in Godot, fresh, recomputed and populated: 971 readings equal, among them all 39 info layers to the pixel, the cell sampler at 1 980 to 13 818 cells, rivers, roads, routes, garrisons, planner tables.
+- The map tiles (324) and the info tiles on another gate world (97, up to the volcano part, which that world lacks): equal.
+
+**GT-frame**, seven cells the page above does not have, against `C:/cw/rr_ref/gui2`: viewerframe desktop (rivers), declutter tablet and phone, plateframe phone, ctxphone phone, packclip desktop: PASS, 61 frames and saves compared.
+townpins phone passes by its 106 check lines alone; the masks leave out all its eight frames.
+
+**Findings, none in the way.**
+
+1. *Low, a gap of the new test.* The wrapper hands on `lake_balance` and `lake_inflow_fill`, two switches side by side. Swapped, the whole suite of the crate stays green, as the test's world has both alike. They stand right today.
+2. *Low, a sentence.* "The nine are T3-b's second copies" (lint) holds for four. The other five are `dead_code`: `HEAD_GATE_HI_Z`, `HEAD_GATE_LO_Z`, `VOLUME_ALPHA_HEAD`, `sample::legend`, `ref_fit_ppc` are as unused as before, but `pub` in a
+   library now, so the compiler no longer says so.
+3. *Low, a stale comment.* `cartalith-godot/Cargo.toml` says `lib.rs` reads `current_wind_field` and `current_ocean_field`; that code is in `cartalith-civ`. Only `tests/planner_audit_journey.rs` still uses `cartalith-climate` here, so it could be a dev-dependency.
+4. *Low, a count.* `STATUS.md` calls T2-d and T3-b merged in their rows and still counts them among the 24 open steps.
+5. *Known limit.* The sea floor test reads `lib.rs` and `pipeline.rs` only, not `story_bridge.rs`, which calls the same function (rightly).
+
+**Not run:** `gold`, the benches, the tile timing, any device, the other cells of GT-frame.
