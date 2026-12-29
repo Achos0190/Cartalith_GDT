@@ -22,3 +22,17 @@ pub mod print_gamut;
 pub mod print_sheet;
 /// The renderer: the look, the per-pixel pass, the tiles, the export bands. Holds `adjust` and `volcano_look`.
 pub mod render;
+/// The river deltas: the extra runs a mouth splits into.
+pub mod river_delta;
+/// The painted river: the distance field the screen's shader, the tiles and an export all contour.
+pub mod river_field;
+/// The small wander a drawn river gets at close zoom.
+pub mod river_meander;
+/// The laws of a drawn river's width, tone, turbidity, heads and white water.
+pub mod river_realism;
+/// How straight and how comb-like drawn rivers are: measurement only, nothing draws from it.
+pub mod river_straight;
+/// The river stroke: its geometry, which rivers show at a zoom and how wide, and the rasters of it.
+pub mod river_stroke_core;
+/// The ground the light falls on along a drawn river; the world keeps its own heights.
+pub mod valley_shade;

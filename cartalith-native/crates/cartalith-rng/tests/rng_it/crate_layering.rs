@@ -93,6 +93,7 @@ const ALLOWED: &[(&str, &[&str])] = &[
         &[
             "cartalith-assets",
             "cartalith-civ",
+            "cartalith-engine",
             "cartalith-hydrology",
             "cartalith-io",
             "cartalith-jsmath",

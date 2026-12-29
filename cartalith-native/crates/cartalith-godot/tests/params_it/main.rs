@@ -10,8 +10,9 @@
 //! Left separate: `params_mapping.rs` (a guard of the HTML path: `REFACTOR_PLAN.md` RR-4 decides it) and `coast_detail.rs` (a gate
 //! called by its own name).
 
-// The modules below say `use crate::params;`.
+// The modules below say `use crate::params;`, `use crate::river_realism;` and `use crate::river_straight;`.
 use cartalith_engine::params;
+use cartalith_render::{river_realism, river_straight};
 
 /// `param_catalogue.rs`, compiled once here and shared by the modules below (they `use crate::param_catalogue;`).
 #[path = "../../src/param_catalogue.rs"]
@@ -37,16 +38,6 @@ mod substrate;
 #[path = "../../src/geology_save.rs"]
 #[allow(dead_code)]
 mod geology_save;
-
-/// `river_straight.rs`, compiled once here and shared by the modules below (they `use crate::river_straight;`).
-#[path = "../../src/river_straight.rs"]
-#[allow(dead_code)]
-mod river_straight;
-
-/// `river_realism.rs`, compiled once here and shared by the modules below (they `use crate::river_realism;`).
-#[path = "../../src/river_realism.rs"]
-#[allow(dead_code)]
-mod river_realism;
 
 mod ac2_actions;
 mod ac2_live;

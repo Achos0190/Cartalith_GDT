@@ -19,7 +19,7 @@ use godot::classes::{IRefCounted, INode, Image, ImageTexture, Node, RefCounted};
 use godot::init::{ExtensionLibrary, InitStage, gdextension};
 use godot::prelude::*;
 // The renderer (T3-a). Named here so that `crate::render::...` still leads there from every file of this crate.
-pub(crate) use cartalith_render::{export_options, export_stream, pack, print_gamut, print_sheet, render};
+pub(crate) use cartalith_render::{export_options, export_stream, pack, print_gamut, print_sheet, render, river_delta, river_field, river_meander, river_realism, river_straight, river_stroke_core, valley_shade};
 
 // The adjustment stacks (ET-C1/C2) are `render::adjust`; see that declaration's doc.
 mod annotation_bridge;
@@ -160,13 +160,7 @@ mod param_catalogue;
 mod popout_close;
 mod progress_bridge;
 mod project_bridge;
-mod river_delta;
-mod river_meander;
-mod river_realism;
-mod river_field;
 mod river_stroke;
-mod river_stroke_core;
-mod river_straight;
 mod sample_bridge;
 #[cfg(test)]
 mod sample_journey_tests;
@@ -191,7 +185,6 @@ mod travel_bridge;
 mod undo;
 mod undo_group_bridge;
 mod urban_bridge;
-mod valley_shade;
 mod way_render;
 mod vault_bridge;
 mod chronos_bridge;

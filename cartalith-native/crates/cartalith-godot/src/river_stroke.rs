@@ -10,7 +10,7 @@
 use godot::prelude::*;
 
 use crate::WorldGen;
-pub(crate) use crate::river_stroke_core::*;
+pub(crate) use cartalith_render::river_stroke_core::*;
 
 #[godot_api(secondary)]
 impl WorldGen {
