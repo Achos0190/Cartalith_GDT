@@ -1,0 +1,113 @@
+# T3-a, 2: the move to cartalith-render. Parent: the in-place commit.
+added moddoc cartalith-render/src/lib.rs::export_options::moddoc  # the crate's and its modules' own doc
+added moddoc cartalith-render/src/lib.rs::export_stream::moddoc  # the crate's and its modules' own doc
+added moddoc cartalith-render/src/lib.rs::moddoc  # the crate's and its modules' own doc
+added moddoc cartalith-render/src/lib.rs::pack::moddoc  # the crate's and its modules' own doc
+added moddoc cartalith-render/src/lib.rs::render::moddoc  # the crate's and its modules' own doc
+comment-gone 066b02c6  # it counted the includes: 13 became 9
+comment-gone d829c3fa  # reworded: it names the renderer too
+deleted moddoc cartalith-godot/tests/render_it/main.rs::export_options::moddoc  # the module line went: the test program uses the library
+deleted moddoc cartalith-godot/tests/render_it/main.rs::export_stream::moddoc  # the module line went: the test program uses the library
+deleted moddoc cartalith-godot/tests/render_it/main.rs::pack::moddoc  # the module line went: the test program uses the library
+deleted moddoc cartalith-godot/tests/render_it/main.rs::render::moddoc  # the module line went: the test program uses the library
+doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES  # the count of includes is 9, and `cartalith-render` exists
+doc cartalith-engine/tests/layering.rs::RANKS  # the count of includes is 9, and `cartalith-render` exists
+doc cartalith-engine/tests/layering.rs::a_same_line_path_include_is_seen_and_a_comment_is_not  # the count of includes is 9, and `cartalith-render` exists
+doc cartalith-engine/tests/layering.rs::moddoc  # the count of includes is 9, and `cartalith-render` exists
+doc cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones  # the count of includes is 9, and `cartalith-render` exists
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 10 differences ff1c4240  # read: the ten files' rows went, `lib.rs` fell by 5, `rock_column_tests.rs` rose by 3
+edited cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES 1 difference 51bdbcf7  # read: the four rows of the renderer went
+edited cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held 3 differences 67f591e3  # read: the case of a crate that does not exist yet is `cartalith-app` now
+edited cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones 1 difference e127c784  # read: 13 became 9, twice
+edited cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock 5 differences 830beb03  # read: the scan reads two folders, and stops if the renderer is not in the second
+edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED 7 differences b14d7599  # read: seven paths, the reasons and functions as they were
+edited cartalith-jsmath/tests/std_maths_ban.rs::WORLD_CRATES 1 difference ed84c02d  # read: the new crate is scanned, or its files would leave the ban
+edited cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED 2 differences 70538846  # read: the new crate's row, and the glue crate may name it
+file cartalith-native/Cargo.lock  # the new crate; `pdf-writer` and `lopdf` went to it with `print_sheet.rs`
+file cartalith-native/crates/cartalith-godot/Cargo.toml  # the new crate; `pdf-writer` and `lopdf` went to it with `print_sheet.rs`
+file cartalith-native/crates/cartalith-render/Cargo.toml  # the new crate; `pdf-writer` and `lopdf` went to it with `print_sheet.rs`
+glob cartalith-render - godot::prelude  # the glob of `lib.rs` in the old crate; a glob does not reach a child module
+glob cartalith-render - rayon::prelude  # the glob of `lib.rs` in the old crate; a glob does not reach a child module
+glob cartalith-render::print_gamut::tests super  # written in the file itself, moved with it
+glob cartalith-render::print_sheet::tests super  # written in the file itself, moved with it
+glob cartalith-render::render rayon::prelude  # written in the file itself, moved with it
+glob cartalith-render::render::adjust::tests super  # written in the file itself, moved with it
+glob cartalith-render::render::climate_ecotone_tests super  # written in the file itself, moved with it
+glob cartalith-render::render::planet_look_tests super  # written in the file itself, moved with it
+glob cartalith-render::render::shore_tests super  # written in the file itself, moved with it
+glob cartalith-render::render::valley_split_tests super  # written in the file itself, moved with it
+glob cartalith-render::render::volcano_look::tests super  # written in the file itself, moved with it
+home cartalith-native/crates/cartalith-render/src/adjust.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs  # the test program compiled the file itself; it reads the library now
+home cartalith-native/crates/cartalith-render/src/colour_import.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs  # the test program compiled the file itself; it reads the library now
+home cartalith-native/crates/cartalith-render/src/export_options.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs  # the test program compiled the file itself; it reads the library now
+home cartalith-native/crates/cartalith-render/src/export_stream.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs  # the test program compiled the file itself; it reads the library now
+home cartalith-native/crates/cartalith-render/src/pack.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs  # the test program compiled the file itself; it reads the library now
+home cartalith-native/crates/cartalith-render/src/render.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs  # the test program compiled the file itself; it reads the library now
+home cartalith-native/crates/cartalith-render/src/volcano_look.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs  # the test program compiled the file itself; it reads the library now
+mod + cartalith-render::export_options Pub  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::export_stream Pub  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::pack Pub  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::pack::colour_import Pub  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::print_gamut Pub  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::print_gamut::tests Private  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::print_sheet Pub  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::print_sheet::tests Private  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::render Pub  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::render::adjust Pub  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::render::adjust::tests Private  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::render::climate_ecotone_tests Private  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::render::planet_look_tests Private  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::render::shore_tests Private  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::render::valley_split_tests Private  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::render::volcano_look Pub  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod + cartalith-render::render::volcano_look::tests Private  # the module in its new crate; the visibility is the old one, or `pub` where the glue crate names it
+mod - cartalith-godot/tests/render_it/main.rs::export_options Private  # the second compilation of the file is over
+mod - cartalith-godot/tests/render_it/main.rs::export_stream Private  # the second compilation of the file is over
+mod - cartalith-godot/tests/render_it/main.rs::pack Private  # the second compilation of the file is over
+mod - cartalith-godot/tests/render_it/main.rs::pack::colour_import Pub  # the second compilation of the file is over
+mod - cartalith-godot/tests/render_it/main.rs::render Private  # the second compilation of the file is over
+mod - cartalith-godot/tests/render_it/main.rs::render::adjust Pub  # the second compilation of the file is over
+mod - cartalith-godot/tests/render_it/main.rs::render::adjust::tests Private  # the second compilation of the file is over
+mod - cartalith-godot/tests/render_it/main.rs::render::climate_ecotone_tests Private  # the second compilation of the file is over
+mod - cartalith-godot/tests/render_it/main.rs::render::planet_look_tests Private  # the second compilation of the file is over
+mod - cartalith-godot/tests/render_it/main.rs::render::shore_tests Private  # the second compilation of the file is over
+mod - cartalith-godot/tests/render_it/main.rs::render::valley_split_tests Private  # the second compilation of the file is over
+mod - cartalith-godot/tests/render_it/main.rs::render::volcano_look Pub  # the second compilation of the file is over
+mod - cartalith-godot/tests/render_it/main.rs::render::volcano_look::tests Private  # the second compilation of the file is over
+mod - cartalith-godot::export_options Private  # it went to cartalith-render
+mod - cartalith-godot::export_stream Private  # it went to cartalith-render
+mod - cartalith-godot::pack Private  # it went to cartalith-render
+mod - cartalith-godot::pack::colour_import Pub  # it went to cartalith-render
+mod - cartalith-godot::print_gamut Private  # it went to cartalith-render
+mod - cartalith-godot::print_gamut::tests Private  # it went to cartalith-render
+mod - cartalith-godot::print_sheet Private  # it went to cartalith-render
+mod - cartalith-godot::print_sheet::tests Private  # it went to cartalith-render
+mod - cartalith-godot::render Private  # it went to cartalith-render
+mod - cartalith-godot::render::adjust Pub  # it went to cartalith-render
+mod - cartalith-godot::render::adjust::tests Private  # it went to cartalith-render
+mod - cartalith-godot::render::climate_ecotone_tests Private  # it went to cartalith-render
+mod - cartalith-godot::render::planet_look_tests Private  # it went to cartalith-render
+mod - cartalith-godot::render::shore_tests Private  # it went to cartalith-render
+mod - cartalith-godot::render::valley_split_tests Private  # it went to cartalith-render
+mod - cartalith-godot::render::volcano_look Pub  # it went to cartalith-render
+mod - cartalith-godot::render::volcano_look::tests Private  # it went to cartalith-render
+name Item -> unknown  # an associated type of a trait, and a `const` inside its function: neither is looked up in the crate
+name LAKE_DEPTH -> cartalith-civ/src/lib.rs::LAKE_DEPTH  # reached by the file's own `use` or full path, which names the crate it always named
+name NYQ_PX -> cartalith-spatial/src/colour_paint/material.rs::NYQ_PX  # reached by the file's own `use` or full path, which names the crate it always named
+name Rgb -> cartalith-render/src/render.rs::Rgb  # the file's own item or its own `use` from `render.rs`, which moved too
+name W -> unknown  # an associated type of a trait, and a `const` inside its function: neither is looked up in the crate
+name box_h -> cartalith-terrain/src/lib.rs::box_h  # reached by the file's own `use` or full path, which names the crate it always named
+name box_v -> cartalith-terrain/src/lib.rs::box_v  # reached by the file's own `use` or full path, which names the crate it always named
+name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies  # reached by the file's own `use` or full path, which names the crate it always named
+name cell_km -> cartalith-spatial/src/measure.rs::cell_km  # reached by the file's own `use` or full path, which names the crate it always named
+name decode_png -> cartalith-assets/src/raster.rs::decode_png  # reached by the file's own `use` or full path, which names the crate it always named
+name fbm -> cartalith-noise/src/lib.rs::fbm  # reached by the file's own `use` or full path, which names the crate it always named
+name hash -> cartalith-noise/src/lib.rs::hash  # reached by the file's own `use` or full path, which names the crate it always named
+name lerp -> cartalith-render/src/render.rs::lerp  # the file's own item or its own `use` from `render.rs`, which moved too
+name luma -> cartalith-render/src/render.rs::luma  # the file's own item or its own `use` from `render.rs`, which moved too
+name measure -> cartalith-spatial/src/measure.rs::measure  # reached by the file's own `use` or full path, which names the crate it always named
+name mix -> cartalith-render/src/render.rs::mix  # the file's own item or its own `use` from `render.rs`, which moved too
+name smoothstep -> cartalith-jsmath/src/lib.rs::smoothstep  # reached by the file's own `use` or full path, which names the crate it always named
+static cartalith-render/src/export_stream.rs::display_p3_icc  # one per program before and after; the test program had a second one and shares the library's now
+static cartalith-render/src/print_gamut.rs::engine  # one per program before and after; the test program had a second one and shares the library's now
+static cartalith-render/src/render.rs::ramp_is_shipped_default  # one per program before and after; the test program had a second one and shares the library's now

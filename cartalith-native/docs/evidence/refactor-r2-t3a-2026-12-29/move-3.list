@@ -1,0 +1,78 @@
+# T3-a, 3: prose. Parent: the move.
+comment-gone 0c340333  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone 0d19e786  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone 2dc916e8  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone 40634370  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone 4cfcb081  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone 58ed88c3  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone 62fc9783  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone 747e4a6d  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone 7893fa6a  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone 7d42f217  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone 7f259335  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone 8794b8a1  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone 8d103d3f  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone 970404a4  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone 985a7690  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone a2a745e2 x2  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone a33f44c8  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone bd547df9  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone c774a62c  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone ca49f330  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone d22a928d  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone ecfd4798  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone eef5eb60  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone eefe8fad  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone f16d1440  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone fd91bc9a  # it spoke of the second compilation, of the old crate or of the old visibility
+comment-gone fe97602e  # it spoke of the second compilation, of the old crate or of the old visibility
+doc cartalith-assets/src/pack_report.rs::not_drawn_reason  # names the renderer's crate
+doc cartalith-climate/src/lib.rs::tests::old_render_sample_arr  # names the renderer's crate
+doc cartalith-godot/src/colour_import_tests.rs::moddoc  # the second compilation it gave as its reason is over
+doc cartalith-godot/src/lib.rs::colour_import_tests::moddoc  # the second compilation it gave as its reason is over
+doc cartalith-godot/tests/render_it/main.rs::moddoc  # the second compilation it gave as its reason is over
+doc cartalith-render/src/adjust.rs::moddoc  # the second compilation is over
+doc cartalith-render/src/colour_import.rs::moddoc  # the second compilation is over
+doc cartalith-render/src/export_options.rs::moddoc  # the second compilation is over
+doc cartalith-render/src/export_stream.rs::moddoc  # the second compilation is over
+doc cartalith-render/src/lib.rs::moddoc  # says whose files the comments name
+doc cartalith-render/src/pack.rs::colour_import::moddoc  # the second compilation it gave as its reason is over
+doc cartalith-render/src/render.rs::ADJUST_LAYERS  # the second compilation it gave as its reason is over
+doc cartalith-render/src/render.rs::CART_BIOME_COLS  # the second compilation it gave as its reason is over
+doc cartalith-render/src/render.rs::CryoSample  # the second compilation it gave as its reason is over
+doc cartalith-render/src/render.rs::GroundTile  # the second compilation it gave as its reason is over
+doc cartalith-render/src/render.rs::LITHO_PALETTE_ORDER  # the second compilation it gave as its reason is over
+doc cartalith-render/src/render.rs::RenderCtx<'a>::with_paint  # the second compilation it gave as its reason is over
+doc cartalith-render/src/render.rs::SplatChannel  # the second compilation it gave as its reason is over
+doc cartalith-render/src/render.rs::VectorRivers  # the second compilation it gave as its reason is over
+doc cartalith-render/src/render.rs::Weights  # says `pub`, as the item is now
+doc cartalith-render/src/render.rs::adjust::moddoc  # the second compilation it gave as its reason is over
+doc cartalith-render/src/render.rs::build_ao  # says `pub`, as the item is now
+doc cartalith-render/src/render.rs::build_hydro_wetness  # says `pub`, as the item is now
+doc cartalith-render/src/render.rs::fold_lighting_fields  # says `pub`, as the item is now
+doc cartalith-render/src/render.rs::moddoc  # the second compilation it gave as its reason is over
+doc cartalith-render/src/render.rs::paint_vector_rivers  # the second compilation it gave as its reason is over
+doc cartalith-render/src/render.rs::sea_color_core  # says `pub`, as the item is now
+doc cartalith-render/src/render.rs::smooth_sea_h  # says `pub`, as the item is now
+doc cartalith-render/src/render.rs::snow_material_col  # says `pub`, as the item is now
+doc cartalith-render/src/render.rs::tile_river_seeds  # the second compilation it gave as its reason is over
+doc cartalith-render/src/render.rs::volcano_look::moddoc  # the second compilation it gave as its reason is over
+doc cartalith-terrain/src/analysis.rs::moddoc  # names the renderer's crate
+doc cartalith-terrain/src/lib.rs::blur_tests::old_render_box_h  # names the renderer's crate
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 2 differences 99d55288  # read: `lib.rs` 8831 became 8826, `colour_import_tests.rs` 704 became 703
+edited cartalith-render/src/render.rs::ADJUST_LAYERS 1 difference 5fe46e89  # read: only `allow(dead_code)` went; a public item of a library does not need it
+edited cartalith-render/src/render.rs::COLOR_SPACES 1 difference b7277a8f  # read: only `allow(dead_code)` went; a public item of a library does not need it
+edited cartalith-render/src/render.rs::CryoSample 1 difference 411fd697  # read: only `allow(dead_code)` went; a public item of a library does not need it
+edited cartalith-render/src/render.rs::LITHO_PALETTE_ORDER 1 difference 6b5d3d23  # read: only `allow(dead_code)` went; a public item of a library does not need it
+edited cartalith-render/src/render.rs::LOOK_PRESETS 1 difference 2743a10b  # read: only `allow(dead_code)` went; a public item of a library does not need it
+edited cartalith-render/src/render.rs::QualityTier 1 difference 411fd697  # read: only `allow(dead_code)` went; a public item of a library does not need it
+edited cartalith-render/src/render.rs::RenderCtx<'a>::new 1 difference 429e5350  # read: only `allow(dead_code)` went; a public item of a library does not need it
+edited cartalith-render/src/render.rs::RenderCtx<'a>::with_paint 1 difference b47cc825  # read: only `allow(dead_code)` went; a public item of a library does not need it
+edited cartalith-render/src/render.rs::RenderCtx<'a>::with_splat 1 difference f47fd335  # read: only `allow(dead_code)` went; a public item of a library does not need it
+edited cartalith-render/src/render.rs::TUNABLE_LIGHTS 1 difference 8c801997  # read: only `allow(dead_code)` went; a public item of a library does not need it
+edited cartalith-render/src/render.rs::paint_vector_rivers 1 difference 59a9b0eb  # read: only `allow(dead_code)` went; a public item of a library does not need it
+edited cartalith-render/src/render.rs::tile_river_seeds 1 difference da69d90b  # read: only `allow(dead_code)` went; a public item of a library does not need it
+edited cartalith-render/src/volcano_look.rs::MARGIN_AMP 1 difference f7a66fa8  # read: `cfg_attr(not(test), allow(dead_code))` came; one test reads it, and the allow on the whole module hid that
+file cartalith-native/crates/cartalith-godot/Cargo.toml  # comments only
+file cartalith-native/godot-project/shell/adjust_panel.gd  # comments only: the path of the renderer's files
+file cartalith-native/godot-project/shell/overlay_adjust.gd  # comments only: the path of the renderer's files

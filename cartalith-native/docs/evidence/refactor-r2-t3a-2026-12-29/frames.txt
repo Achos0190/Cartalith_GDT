@@ -1,0 +1,26 @@
+T3-a: 21 of the 40 screen cells against C:/cw/rr_ref/gui2 (frame_gate.py --rust-step), library 41f8253290a6 of 753770345. The cells of the other 19 rows were not run.
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+civilcensus desktop           1      0    0          0        0       65          0  PASS
+civilcensus phone             1      0    0          0        0       68          0  PASS
+ctxphone phone                0      0    0          0        0        0          0  FAIL
+civilcensus desktop           1      0    0          0        0       65          0  PASS
+civilcensus phone             1      0    0          0        0       68          0  PASS
+declutter desktop             2      2    1        310        0       70          0  PASS
+declutter phone               2      2    1        680        0       70          0  PASS
+declutter tablet              2      2    1        602        0       70          0  PASS
+exportdialog desktop          0      5    0          0        0       60          0  PASS
+exportdialog phone            0      5    0          0        0       60          0  PASS
+exportdialog tablet           0      5    0          0        0       60          0  PASS
+fgui2_walk desktop            0      0    0          0        0        3          0  PASS
+fgui2_walk phone              0      0    0          0        0        3          0  PASS
+lmglyph desktop               0      4    0          0        0       21          0  PASS
+newworld_sync desktop         0      0    0          0        0      134          0  PASS
+packclip desktop              0     13    4          0        0       34          0  PASS
+plateframe desktop            0     13    2          0        0       65          0  PASS
+plateframe phone              0     13    2          0        0       64          0  PASS
+savereopen headless           0      0    0          0        0        1          0  PASS
+townpins desktop              0      4    4        928        0      106          0  PASS
+townpins phone                0      0    8          0        0      106          0  PASS
+view3d_quadtree desktop       0     57   21          0   468851       75          0  PASS
+viewerframe desktop           5      0    0          0        0       11          0  PASS
+viewkeep desktop              0      0    0          0        0       69          0  PASS

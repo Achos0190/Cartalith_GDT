@@ -40,7 +40,7 @@ applying itself: `watercolor`, `contours`, `contour_m`, `ink`, `hachure`,
 
 ### 1.2 The engine's looks
 
-`crates/cartalith-godot/src/render.rs`'s `LOOK_PRESETS` — three names when
+`crates/cartalith-render/src/render.rs`'s `LOOK_PRESETS` — three names when
 this was written (a fourth, `"Satellite relief"`, was added 2026-10-18; see §4
 item 9):
 `"Quality tier"` (`LOOK_TIER`), `"Natural Vibrant"` (`LOOK_VIBRANT`, the

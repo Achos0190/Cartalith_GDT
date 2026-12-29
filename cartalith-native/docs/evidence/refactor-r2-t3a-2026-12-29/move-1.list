@@ -1,0 +1,89 @@
+# T3-a, 1: in place, before the move. Parent 982448b1b. The compiler named every item that is made public.
+added moddoc cartalith-godot/src/lib.rs::png_chunks::moddoc  # the doc line of the two `mod png_chunks`
+added moddoc cartalith-godot/tests/render_it/main.rs::png_chunks::moddoc  # the doc line of the two `mod png_chunks`
+cfg cfg(test) => -  # read: `glacier_field` compiles always; the eight functions of `png_chunks` have the condition on the `mod` line of the library, and the test program is a test anyway
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 1 difference aaba2bfe  # read: the pin of `lib.rs` rises by the four lines that declare `png_chunks`
+edited cartalith-godot/src/export_session.rs::tests::a_p3_session_writes_export_banded_s_p3_file 1 difference 5184dcb7  # read: `crate::export_stream::png_chunks` became `crate::png_chunks`
+edited cartalith-godot/src/render.rs::TileFields<'a>::glacier_field 1 difference cd698a8a  # read: only `#[cfg(test)]` went
+mod + cartalith-godot/tests/render_it/main.rs::png_chunks Private  # the module stands in a file of its own, private to the program that reads it
+mod + cartalith-godot::png_chunks Private  # the module stands in a file of its own, private to the program that reads it
+mod - cartalith-godot/tests/render_it/main.rs::export_stream::png_chunks Crate  # the module stands in a file of its own, private to the program that reads it
+mod - cartalith-godot::export_stream::png_chunks Crate  # the module stands in a file of its own, private to the program that reads it
+visibility cartalith-godot/src/render.rs::BlendMode::apply  # read: a method of the type itself is chosen before any trait's, so no call means another one
+wider cartalith-godot/src/render.rs::BlendMode::apply: Crate to Pub  # read by `render_it/layer_stack.rs`
+wider cartalith-godot/src/render.rs::CANOPY_BASE_KM: Crate to Pub  # read by `render_it/canopy_and_mottle.rs`
+wider cartalith-godot/src/render.rs::GridPrecompute field biome_bd: Crate to Pub  # read by `render_it/sdf_river_and_biome.rs`
+wider cartalith-godot/src/render.rs::LithoSample: Crate to Pub  # read by `render_it/litho_blend.rs`, `render_it/volcano_appearance.rs`
+wider cartalith-godot/src/render.rs::LithoSample::from_corners: Crate to Pub  # read by `render_it/litho_blend.rs`
+wider cartalith-godot/src/render.rs::LithoSample::microtexture: Crate to Pub  # read by `render_it/litho_blend.rs`
+wider cartalith-godot/src/render.rs::LithoSample::ramp: Crate to Pub  # read by `render_it/litho_blend.rs`, `render_it/volcano_appearance.rs`
+wider cartalith-godot/src/render.rs::MESO_STEP_DIV: Crate to Pub  # `lod_bridge.rs` calls it
+wider cartalith-godot/src/render.rs::RenderCtx field biome_bd: Crate to Pub  # read by `render_it/sdf_river_and_biome.rs`
+wider cartalith-godot/src/render.rs::RenderCtx<'a>::coast_edge_at: Crate to Pub  # read by `render_it/natural_vibrant_sea.rs`
+wider cartalith-godot/src/render.rs::RenderCtx<'a>::litho_at_f: Crate to Pub  # read by `render_it/litho_blend.rs`
+wider cartalith-godot/src/render.rs::SNOW_ASPECT_KNEE_GRADIENT: Crate to Pub  # read by `render_it/lod_d4_ice_and_snow.rs`
+wider cartalith-godot/src/render.rs::TILE_SEA: Crate to Pub  # `lod_bridge.rs` calls it
+wider cartalith-godot/src/render.rs::TileFields<'a>::glacier_field: Crate to Pub  # a test of `lod_worker.rs` reads it
+wider cartalith-godot/src/render.rs::Weights field c: Crate to Pub  # read by `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::Weights field canopy: Crate to Pub  # read by `render_it/canopy_and_mottle.rs`, `render_it/lod_d4_ice_and_snow.rs`, `render_it/satellite_relief.rs`, `render_it/zoom_detail_ladder.rs`
+wider cartalith-godot/src/render.rs::Weights field grass: Crate to Pub  # read by `render_it/lod_d4_ice_and_snow.rs`, `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::Weights field is_mangrove: Crate to Pub  # read by `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::Weights field meff: Crate to Pub  # read by `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::Weights field rock: Crate to Pub  # read by `render_it/lod_d4_ice_and_snow.rs`, `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::Weights field sand: Crate to Pub  # read by `render_it/lod_d4_ice_and_snow.rs`, `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::Weights field snow: Crate to Pub  # read by `render_it/lod_d4_ice_and_snow.rs`, `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::Weights field wetland: Crate to Pub  # read by `render_it/lod_d4_ice_and_snow.rs`, `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::Weights: Crate to Pub  # read by `render_it/lod_d4_ice_and_snow.rs`, `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::apply_canopy: Crate to Pub  # read by `render_it/canopy_and_mottle.rs`
+wider cartalith-godot/src/render.rs::apply_ice_cover: Crate to Pub  # read by `render_it/lod_d4_ice_and_snow.rs`
+wider cartalith-godot/src/render.rs::apply_micro_tone: Crate to Pub  # read by `render_it/canopy_and_mottle.rs`
+wider cartalith-godot/src/render.rs::apply_river_sdf: Crate to Pub  # read by `render_it/sdf_river_and_biome.rs`
+wider cartalith-godot/src/render.rs::apply_wetness: Crate to Pub  # read by `render_it/slope_rock_and_wetness.rs`
+wider cartalith-godot/src/render.rs::build_ao: Crate to Pub  # read by `render_it/sculpt_live_l0_bench.rs`
+wider cartalith-godot/src/render.rs::build_biome_boundary_dist: Crate to Pub  # read by `render_it/sdf_river_and_biome.rs`
+wider cartalith-godot/src/render.rs::build_hydro_wetness: Crate to Pub  # read by `render_it/sculpt_live_l0_bench.rs`
+wider cartalith-godot/src/render.rs::build_river_sdf: Crate to Pub  # read by `render_it/sdf_river_and_biome.rs`
+wider cartalith-godot/src/render.rs::build_sun_shadow: Crate to Pub  # read by `render_it/geology_micro_and_sky_fields.rs`, `render_it/natural_vibrant_sea.rs`
+wider cartalith-godot/src/render.rs::build_svf: Crate to Pub  # read by `render_it/geology_micro_and_sky_fields.rs`, `render_it/natural_vibrant_sea.rs`
+wider cartalith-godot/src/render.rs::canopy_relief: Crate to Pub  # read by `render_it/canopy_and_mottle.rs`
+wider cartalith-godot/src/render.rs::coarse_grad_f: Crate to Pub  # read by `render_it/canopy_and_mottle.rs`
+wider cartalith-godot/src/render.rs::coast_edge_fall: Crate to Pub  # read by `render_it/natural_vibrant_sea.rs`
+wider cartalith-godot/src/render.rs::crest_step_for_scale: Crate to Pub  # read by `render_it/lod_d5_scale_aware.rs`
+wider cartalith-godot/src/render.rs::detail_scale_u: Crate to Pub  # read by `render_it/lod_d5_scale_aware.rs`
+wider cartalith-godot/src/render.rs::flat_land_light: Crate to Pub  # read by `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::fold_lighting_fields: Crate to Pub  # read by `render_it/geology_micro_and_sky_fields.rs`
+wider cartalith-godot/src/render.rs::geo_exposure: Crate to Pub  # read by `render_it/geology_micro_and_sky_fields.rs`
+wider cartalith-godot/src/render.rs::grain_lattice: Crate to Pub  # read by `render_it/canopy_and_mottle.rs`
+wider cartalith-godot/src/render.rs::grain_lattice_relief: Crate to Pub  # read by `render_it/canopy_and_mottle.rs`
+wider cartalith-godot/src/render.rs::grain_relief_keep: Crate to Pub  # read by `render_it/canopy_and_mottle.rs`
+wider cartalith-godot/src/render.rs::lake_color_depth: Crate to Pub  # read by `render_it/natural_vibrant_sea.rs`
+wider cartalith-godot/src/render.rs::lake_depth_for: Crate to Pub  # read by `render_it/playa_and_lake_depth.rs`
+wider cartalith-godot/src/render.rs::land_grain: Crate to Pub  # read by `render_it/canopy_and_mottle.rs`
+wider cartalith-godot/src/render.rs::land_grain_at: Crate to Pub  # read by `render_it/canopy_and_mottle.rs`
+wider cartalith-godot/src/render.rs::land_tone: Crate to Pub  # read by `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::litho_magnified: Crate to Pub  # read by `render_it/litho_blend.rs`
+wider cartalith-godot/src/render.rs::litho_microtexture: Crate to Pub  # read by `render_it/geology_micro_and_sky_fields.rs`
+wider cartalith-godot/src/render.rs::material_weights: Crate to Pub  # read by `render_it/canopy_and_mottle.rs`, `render_it/lod_d4_ice_and_snow.rs`, `render_it/zoom_detail_ladder.rs`
+wider cartalith-godot/src/render.rs::micro_full_scale: Crate to Pub  # read by `render_it/lod_d5_scale_aware.rs`
+wider cartalith-godot/src/render.rs::micro_n_from_residual: Crate to Pub  # read by `render_it/lod_d5_scale_aware.rs`
+wider cartalith-godot/src/render.rs::micro_relief_tone: Crate to Pub  # read by `render_it/canopy_and_mottle.rs`
+wider cartalith-godot/src/render.rs::playa_apply: Crate to Pub  # read by `render_it/playa_and_lake_depth.rs`
+wider cartalith-godot/src/render.rs::playa_cover: Crate to Pub  # read by `render_it/playa_and_lake_depth.rs`
+wider cartalith-godot/src/render.rs::relief_lowpass: Crate to Pub  # read by `render_it/nonsquare.rs`
+wider cartalith-godot/src/render.rs::rock_knee_deg: Crate to Pub  # read by `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::rock_slope_mix: Crate to Pub  # read by `render_it/slope_rock_and_wetness.rs`
+wider cartalith-godot/src/render.rs::rock_slope_mix_deg: Crate to Pub  # read by `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::rock_slope_mix_held: Crate to Pub  # read by `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::scaled_detail_weights: Crate to Pub  # read by `render_it/lod_d5_scale_aware.rs`
+wider cartalith-godot/src/render.rs::sdf_eco_k: Crate to Pub  # read by `render_it/sdf_river_and_biome.rs`
+wider cartalith-godot/src/render.rs::sea_color_core: Crate to Pub  # read by `render_it/natural_vibrant_sea.rs`, `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::sea_ramp_by_metres: Crate to Pub  # read by `render_it/natural_vibrant_sea.rs`
+wider cartalith-godot/src/render.rs::shading_tile: Crate to Pub  # `lod_bridge.rs` calls it
+wider cartalith-godot/src/render.rs::shed_snow: Crate to Pub  # read by `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::smooth_sea_h: Crate to Pub  # read by `render_it/nonsquare.rs`, `render_it/sculpt_live_l0_bench.rs`
+wider cartalith-godot/src/render.rs::snow_aspect_shift: Crate to Pub  # read by `render_it/lod_d4_ice_and_snow.rs`
+wider cartalith-godot/src/render.rs::snow_material_col: Crate to Pub  # read by `render_it/lod_d4_ice_and_snow.rs`
+wider cartalith-godot/src/render.rs::snow_shed_frac: Crate to Pub  # read by `render_it/satellite_relief.rs`
+wider cartalith-godot/src/render.rs::tile_micro_tone: Crate to Pub  # read by `render_it/canopy_and_mottle.rs`
+wider cartalith-godot/src/render.rs::tile_river_thresh: Crate to Pub  # read by `render_it/lod_d5_scale_aware.rs`
+wider cartalith-godot/src/render.rs::zoom_detail_peak_amplitude: Crate to Pub  # read by `render_it/lod_d5_scale_aware.rs`

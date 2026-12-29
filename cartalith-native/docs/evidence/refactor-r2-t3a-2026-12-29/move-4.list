@@ -1,0 +1,171 @@
+# T3-a, 5: the renderer's tests to cartalith-render. Parent: the merge of RR-4 (3c44192c5).
+added moddoc cartalith-godot/tests/render_it/main.rs::moddoc  # the glue crate's remaining test program says what is left and until when
+file cartalith-native/Cargo.lock  # the test-only dependencies went with the tests
+file cartalith-native/crates/cartalith-godot/Cargo.toml  # the test-only dependencies went with the tests
+file cartalith-native/crates/cartalith-render/Cargo.toml  # the test-only dependencies went with the tests
+glob cartalith-render/tests/render_it/main.rs::appearance_ab_dump rayon::prelude  # written in the file itself, moved with it
+glob cartalith-render/tests/render_it/main.rs::appearance_tiers rayon::prelude  # written in the file itself, moved with it
+glob cartalith-render/tests/render_it/main.rs::color_space rayon::prelude  # written in the file itself, moved with it
+glob cartalith-render/tests/render_it/main.rs::ruling_bi_style_presets rayon::prelude  # written in the file itself, moved with it
+glob cartalith-render/tests/render_it/main.rs::sculpt_live_l0_bench rayon::prelude  # written in the file itself, moved with it
+glob cartalith-render/tests/render_it/main.rs::tanaka_contours rayon::prelude  # written in the file itself, moved with it
+glob cartalith-render/tests/render_it/main.rs::volcano_appearance::crater_age_frames super  # written in the file itself, moved with it
+glob cartalith-render/tests/render_it/main.rs::zr0_refine rayon::prelude  # written in the file itself, moved with it
+home cartalith-native/crates/cartalith-render/tests/support/png_chunks.rs + cartalith-native/crates/cartalith-render/tests/render_it/main.rs  # the new program compiles the helper beside it, as the old one did
+home cartalith-native/crates/cartalith-render/tests/support/png_chunks.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs  # the new program compiles the helper beside it, as the old one did
+mod + cartalith-render/tests/render_it/main.rs::appearance_ab_dump Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::appearance_tiers Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::bake_raster Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::balanced_lake_shore Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::base_lake_stamp Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::canopy_and_mottle Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::cel_toon Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::co2_volcano_gullies Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::color_space Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::colour_paint Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::colour_paint_frames Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::edifice_furrow_tiles Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::export_bands Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::export_options_tests Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::export_stream_tests Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::feature_icon_overlay Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::fx Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::fx15_overlay_adjust Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::geology_micro_and_sky_fields Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::gf6_rock_detail Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::gf6_rock_ladder Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::gf9_karst_carve Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::golden_parity_npr Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::golden_parity_render Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::golden_parity_tile_biome Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::hatch_shade_diag Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::iq_snowline_gully Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::iu4_cinder_cull Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::jq_glacier_frames Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::ki_frames Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::lake_balance_generation Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::lattice_diag Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::lava_flows Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::layer_stack Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::litho_blend Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::lod_d4_ice_and_snow Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::lod_d5_scale_aware Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::mrb_belts Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::natural_vibrant_sea Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::nonsquare Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::pack_compositing Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::pack_marker_art Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::pack_trait_badges Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::paint_blend Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::playa_and_lake_depth Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::png_chunks Private  # the helper is compiled by the program that reads it
+mod + cartalith-render/tests/render_it/main.rs::river_lake_followup_measurement Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::river_solid_tile Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::ruling_bi_style_presets Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::satellite_relief Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::sculpt_live_l0_bench Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::sdf_river_and_biome Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::slope_rock_and_wetness Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::sprite_filter Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::tanaka_contours Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::terrain_streak_spike Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::tile_shade_exag Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::village_bands Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::volcano_appearance Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::volcano_appearance::crater_age_frames Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::zoom_detail_ladder Private  # the module in its new crate's program, private as it was
+mod + cartalith-render/tests/render_it/main.rs::zr0_refine Private  # the module in its new crate's program, private as it was
+mod - cartalith-godot/tests/render_it/main.rs::appearance_ab_dump Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::appearance_tiers Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::bake_raster Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::balanced_lake_shore Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::base_lake_stamp Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::canopy_and_mottle Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::cel_toon Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::co2_volcano_gullies Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::color_space Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::colour_paint Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::colour_paint_frames Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::edifice_furrow_tiles Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::export_bands Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::export_options_tests Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::export_stream_tests Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::feature_icon_overlay Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::fx Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::fx15_overlay_adjust Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::geology_micro_and_sky_fields Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::gf6_rock_detail Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::gf6_rock_ladder Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::gf9_karst_carve Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::golden_parity_npr Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::golden_parity_render Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::golden_parity_tile_biome Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::hatch_shade_diag Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::iq_snowline_gully Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::iu4_cinder_cull Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::jq_glacier_frames Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::ki_frames Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::lake_balance_generation Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::lattice_diag Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::lava_flows Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::layer_stack Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::litho_blend Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::lod_d4_ice_and_snow Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::lod_d5_scale_aware Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::mrb_belts Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::natural_vibrant_sea Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::nonsquare Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::pack_compositing Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::pack_marker_art Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::pack_trait_badges Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::paint_blend Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::playa_and_lake_depth Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::png_chunks Private  # the helper is compiled by the program that reads it
+mod - cartalith-godot/tests/render_it/main.rs::river_lake_followup_measurement Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::river_solid_tile Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::ruling_bi_style_presets Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::satellite_relief Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::sculpt_live_l0_bench Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::sdf_river_and_biome Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::slope_rock_and_wetness Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::sprite_filter Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::tanaka_contours Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::terrain_streak_spike Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::tile_shade_exag Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::village_bands Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::volcano_appearance Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::volcano_appearance::crater_age_frames Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::zoom_detail_ladder Private  # it went to cartalith-render's program
+mod - cartalith-godot/tests/render_it/main.rs::zr0_refine Private  # it went to cartalith-render's program
+name ARCHIPELAGO -> cartalith-render/tests/render_it/volcano_appearance.rs::ARCHIPELAGO  # the file's own item, or reached by its own `use` or full path, which moved with it
+name DOC_VERSION -> cartalith-spatial/src/colour_paint.rs::DOC_VERSION  # the file's own item, or reached by its own `use` or full path, which moved with it
+name EXAG -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::EXAG  # the file's own item, or reached by its own `use` or full path, which moved with it
+name Erosion -> cartalith-terrain/src/geology/beds.rs::Erosion  # the file's own item, or reached by its own `use` or full path, which moved with it
+name FIELD -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::FIELD  # the file's own item, or reached by its own `use` or full path, which moved with it
+name FLOW -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::FLOW  # the file's own item, or reached by its own `use` or full path, which moved with it
+name GH -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::GH  # the file's own item, or reached by its own `use` or full path, which moved with it
+name GW -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::GW  # the file's own item, or reached by its own `use` or full path, which moved with it
+name LAKE_DEPTH -> cartalith-civ/src/lib.rs::LAKE_DEPTH  # the file's own item, or reached by its own `use` or full path, which moved with it
+name LAT_N -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::LAT_N  # the file's own item, or reached by its own `use` or full path, which moved with it
+name LAT_S -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::LAT_S  # the file's own item, or reached by its own `use` or full path, which moved with it
+name MAP_WIDTH_KM -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::MAP_WIDTH_KM  # the file's own item, or reached by its own `use` or full path, which moved with it
+name PaintLayer -> cartalith-spatial/src/colour_paint.rs::PaintLayer  # the file's own item, or reached by its own `use` or full path, which moved with it
+name RAINFALL -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::RAINFALL  # the file's own item, or reached by its own `use` or full path, which moved with it
+name SCREEN_H -> cartalith-render/tests/render_it/volcano_appearance.rs::SCREEN_H  # the file's own item, or reached by its own `use` or full path, which moved with it
+name SCREEN_W -> cartalith-render/tests/render_it/volcano_appearance.rs::SCREEN_W  # the file's own item, or reached by its own `use` or full path, which moved with it
+name SUN_AZ_DEG -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::SUN_AZ_DEG  # the file's own item, or reached by its own `use` or full path, which moved with it
+name TEMPERATURE -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::TEMPERATURE  # the file's own item, or reached by its own `use` or full path, which moved with it
+name WeatherParams -> cartalith-climate/src/lib.rs::WeatherParams  # the file's own item, or reached by its own `use` or full path, which moved with it
+name base_frame -> cartalith-render/tests/render_it/volcano_appearance.rs::base_frame  # the file's own item, or reached by its own `use` or full path, which moved with it
+name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies  # the file's own item, or reached by its own `use` or full path, which moved with it
+name cell_km -> cartalith-spatial/src/measure.rs::cell_km  # the file's own item, or reached by its own `use` or full path, which moved with it
+name flow_px -> cartalith-render/src/volcano_look.rs::flow_px  # the file's own item, or reached by its own `use` or full path, which moved with it
+name frame -> cartalith-render/tests/render_it/volcano_appearance.rs::frame  # the file's own item, or reached by its own `use` or full path, which moved with it
+name ground -> cartalith-render/src/volcano_look.rs::ground  # the file's own item, or reached by its own `use` or full path, which moved with it
+name kept -> cartalith-terrain/src/crater_age.rs::kept  # the file's own item, or reached by its own `use` or full path, which moved with it
+name lava_benches -> cartalith-terrain/src/lava_flows.rs::lava_benches  # the file's own item, or reached by its own `use` or full path, which moved with it
+name measure -> cartalith-spatial/src/measure.rs::measure  # the file's own item, or reached by its own `use` or full path, which moved with it
+name sample -> cartalith-render/src/volcano_look.rs::sample  # the file's own item, or reached by its own `use` or full path, which moved with it
+name world -> cartalith-render/tests/render_it/volcano_appearance.rs::world  # the file's own item, or reached by its own `use` or full path, which moved with it
+name write_png -> cartalith-render/tests/render_it/volcano_appearance.rs::write_png  # the file's own item, or reached by its own `use` or full path, which moved with it
+place cartalith-render/tests/render_it/golden_parity_tile_biome.rs::the_reference_line_range_is_where_the_scope_says_it_is env!(CARGO_MANIFEST_DIR)  # read: the path climbs three folders from the crate, and the new crate stands beside the old one

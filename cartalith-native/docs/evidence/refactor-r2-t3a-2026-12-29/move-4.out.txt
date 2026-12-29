@@ -1,0 +1,634 @@
+note  comment lines new: 1
+note  moved 24: cartalith-native/crates/cartalith-godot/tests/fixtures/tile_biome_fixture.rs  -> cartalith-native/crates/cartalith-render/tests/fixtures/tile_biome_fixture.rs 
+note  moved 10: cartalith-native/crates/cartalith-godot/tests/render_it/appearance_ab_dump.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/appearance_ab_dump.rs 
+note  moved 53: cartalith-native/crates/cartalith-godot/tests/render_it/appearance_tiers.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs 
+note  moved 20: cartalith-native/crates/cartalith-godot/tests/render_it/bake_raster.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/bake_raster.rs 
+note  moved 13: cartalith-native/crates/cartalith-godot/tests/render_it/balanced_lake_shore.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/balanced_lake_shore.rs 
+note  moved 7: cartalith-native/crates/cartalith-godot/tests/render_it/base_lake_stamp.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/base_lake_stamp.rs 
+note  moved 49: cartalith-native/crates/cartalith-godot/tests/render_it/canopy_and_mottle.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/canopy_and_mottle.rs 
+note  moved 35: cartalith-native/crates/cartalith-godot/tests/render_it/cel_toon.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/cel_toon.rs 
+note  moved 15: cartalith-native/crates/cartalith-godot/tests/render_it/co2_volcano_gullies.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/co2_volcano_gullies.rs 
+note  moved 30: cartalith-native/crates/cartalith-godot/tests/render_it/color_space.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/color_space.rs 
+note  moved 37: cartalith-native/crates/cartalith-godot/tests/render_it/colour_paint.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/colour_paint.rs 
+note  moved 38: cartalith-native/crates/cartalith-godot/tests/render_it/colour_paint_frames.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/colour_paint_frames.rs 
+note  moved 8: cartalith-native/crates/cartalith-godot/tests/render_it/edifice_furrow_tiles.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/edifice_furrow_tiles.rs 
+note  moved 18: cartalith-native/crates/cartalith-godot/tests/render_it/export_bands.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/export_bands.rs 
+note  moved 18: cartalith-native/crates/cartalith-godot/tests/render_it/export_options.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/export_options.rs 
+note  moved 50: cartalith-native/crates/cartalith-godot/tests/render_it/export_stream.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/export_stream.rs 
+note  moved 17: cartalith-native/crates/cartalith-godot/tests/render_it/feature_icon_overlay.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/feature_icon_overlay.rs 
+note  moved 10: cartalith-native/crates/cartalith-godot/tests/render_it/fx15_overlay_adjust.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/fx15_overlay_adjust.rs 
+note  moved 16: cartalith-native/crates/cartalith-godot/tests/render_it/geology_micro_and_sky_fields.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/geology_micro_and_sky_fields.rs 
+note  moved 24: cartalith-native/crates/cartalith-godot/tests/render_it/gf6_rock_detail.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/gf6_rock_detail.rs 
+note  moved 12: cartalith-native/crates/cartalith-godot/tests/render_it/gf6_rock_ladder.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/gf6_rock_ladder.rs 
+note  moved 12: cartalith-native/crates/cartalith-godot/tests/render_it/gf9_karst_carve.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/gf9_karst_carve.rs 
+note  moved 18: cartalith-native/crates/cartalith-godot/tests/render_it/golden_parity_npr.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/golden_parity_npr.rs 
+note  moved 13: cartalith-native/crates/cartalith-godot/tests/render_it/golden_parity_render.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/golden_parity_render.rs 
+note  moved 32: cartalith-native/crates/cartalith-godot/tests/render_it/golden_parity_tile_biome.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/golden_parity_tile_biome.rs 
+note  moved 11: cartalith-native/crates/cartalith-godot/tests/render_it/hatch_shade_diag.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/hatch_shade_diag.rs 
+note  moved 10: cartalith-native/crates/cartalith-godot/tests/render_it/iq_snowline_gully.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/iq_snowline_gully.rs 
+note  moved 11: cartalith-native/crates/cartalith-godot/tests/render_it/iu4_cinder_cull.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/iu4_cinder_cull.rs 
+note  moved 10: cartalith-native/crates/cartalith-godot/tests/render_it/jq_glacier_frames.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/jq_glacier_frames.rs 
+note  moved 14: cartalith-native/crates/cartalith-godot/tests/render_it/ki_frames.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/ki_frames.rs 
+note  moved 3: cartalith-native/crates/cartalith-godot/tests/render_it/lake_balance_generation.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/lake_balance_generation.rs 
+note  moved 8: cartalith-native/crates/cartalith-godot/tests/render_it/lattice_diag.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/lattice_diag.rs 
+note  moved 60: cartalith-native/crates/cartalith-godot/tests/render_it/lava_flows.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/lava_flows.rs 
+note  moved 26: cartalith-native/crates/cartalith-godot/tests/render_it/layer_stack.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/layer_stack.rs 
+note  moved 11: cartalith-native/crates/cartalith-godot/tests/render_it/litho_blend.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/litho_blend.rs 
+note  moved 38: cartalith-native/crates/cartalith-godot/tests/render_it/lod_d4_ice_and_snow.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/lod_d4_ice_and_snow.rs 
+note  moved 30: cartalith-native/crates/cartalith-godot/tests/render_it/lod_d5_scale_aware.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/lod_d5_scale_aware.rs 
+note  moved 1: cartalith-native/crates/cartalith-godot/tests/render_it/main.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/main.rs 
+note  moved 1: cartalith-native/crates/cartalith-godot/tests/render_it/main.rs fx -> cartalith-native/crates/cartalith-render/tests/render_it/main.rs fx
+note  moved 1: cartalith-native/crates/cartalith-godot/tests/render_it/main.rs png_chunks -> cartalith-native/crates/cartalith-render/tests/render_it/main.rs png_chunks
+note  moved 24: cartalith-native/crates/cartalith-godot/tests/render_it/mrb_belts.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/mrb_belts.rs 
+note  moved 21: cartalith-native/crates/cartalith-godot/tests/render_it/natural_vibrant_sea.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/natural_vibrant_sea.rs 
+note  moved 14: cartalith-native/crates/cartalith-godot/tests/render_it/nonsquare.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/nonsquare.rs 
+note  moved 9: cartalith-native/crates/cartalith-godot/tests/render_it/pack_compositing.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/pack_compositing.rs 
+note  moved 11: cartalith-native/crates/cartalith-godot/tests/render_it/pack_marker_art.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/pack_marker_art.rs 
+note  moved 23: cartalith-native/crates/cartalith-godot/tests/render_it/pack_trait_badges.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/pack_trait_badges.rs 
+note  moved 34: cartalith-native/crates/cartalith-godot/tests/render_it/paint_blend.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/paint_blend.rs 
+note  moved 22: cartalith-native/crates/cartalith-godot/tests/render_it/playa_and_lake_depth.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/playa_and_lake_depth.rs 
+note  moved 6: cartalith-native/crates/cartalith-godot/tests/render_it/river_lake_followup_measurement.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/river_lake_followup_measurement.rs 
+note  moved 12: cartalith-native/crates/cartalith-godot/tests/render_it/river_solid_tile.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/river_solid_tile.rs 
+note  moved 13: cartalith-native/crates/cartalith-godot/tests/render_it/ruling_bi_style_presets.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/ruling_bi_style_presets.rs 
+note  moved 38: cartalith-native/crates/cartalith-godot/tests/render_it/satellite_relief.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/satellite_relief.rs 
+note  moved 19: cartalith-native/crates/cartalith-godot/tests/render_it/sculpt_live_l0_bench.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/sculpt_live_l0_bench.rs 
+note  moved 28: cartalith-native/crates/cartalith-godot/tests/render_it/sdf_river_and_biome.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/sdf_river_and_biome.rs 
+note  moved 4: cartalith-native/crates/cartalith-godot/tests/render_it/slope_rock_and_wetness.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/slope_rock_and_wetness.rs 
+note  moved 19: cartalith-native/crates/cartalith-godot/tests/render_it/sprite_filter.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/sprite_filter.rs 
+note  moved 28: cartalith-native/crates/cartalith-godot/tests/render_it/tanaka_contours.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/tanaka_contours.rs 
+note  moved 36: cartalith-native/crates/cartalith-godot/tests/render_it/terrain_streak_spike.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/terrain_streak_spike.rs 
+note  moved 19: cartalith-native/crates/cartalith-godot/tests/render_it/tile_shade_exag.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/tile_shade_exag.rs 
+note  moved 5: cartalith-native/crates/cartalith-godot/tests/render_it/village_bands.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/village_bands.rs 
+note  moved 60: cartalith-native/crates/cartalith-godot/tests/render_it/volcano_appearance.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/volcano_appearance.rs 
+note  moved 1: cartalith-native/crates/cartalith-godot/tests/render_it/volcano_appearance.rs crater_age_frames -> cartalith-native/crates/cartalith-render/tests/render_it/volcano_appearance.rs crater_age_frames
+note  moved 22: cartalith-native/crates/cartalith-godot/tests/render_it/zoom_detail_ladder.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/zoom_detail_ladder.rs 
+note  moved 89: cartalith-native/crates/cartalith-godot/tests/render_it/zr0_refine.rs  -> cartalith-native/crates/cartalith-render/tests/render_it/zr0_refine.rs 
+note  moved 12: cartalith-native/crates/cartalith-godot/tests/support/crater_age_frames.rs  -> cartalith-native/crates/cartalith-render/tests/support/crater_age_frames.rs 
+note  moved 9: cartalith-native/crates/cartalith-godot/tests/support/png_chunks.rs  -> cartalith-native/crates/cartalith-render/tests/support/png_chunks.rs 
+note  items: 28090 before, 28091 after; 28090 with equal tokens (1392 moved), 0 edited (NOT proven by this tool)
+note  file cartalith-native/Cargo.lock: - "jpeg-decoder",
+note  file cartalith-native/Cargo.lock: + "cartalith-climate",
+note  file cartalith-native/Cargo.lock: + "cartalith-engine",
+note  file cartalith-native/Cargo.lock: + "cartalith-erosion",
+note  file cartalith-native/Cargo.lock: + "cartalith-gpu",
+note  file cartalith-native/Cargo.lock: + "flate2",
+note  file cartalith-native/Cargo.lock: + "jpeg-decoder",
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `tests/render_it/export_stream.rs`' own PNG and BigTIFF decoders inflate with it;
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: +# The export tests' ICC profile check (`cartalith-render/tests/support/png_chunks.rs`) and the imported-colour tests inflate with it;
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `tests/render_it/export_stream.rs`' JPEG checks (E5) decode with the image-rs
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# project's decoder, not the encoder's own author's code -- E2's "decode with a
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# different decoder than the encoder" bar -- and read the embedded ICC profile
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# back through its `icc_profile()`. Test-only and new to the tree; MIT OR
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# Apache-2.0. `default-features = false` drops its `rayon` feature, which a
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# decode of a test fixture does not need.
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -jpeg-decoder = { version = "0.3.2", default-features = false }
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `SCULPT_LIVE_SCOPE.md` milestone L0's timing harness
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# (`tests/render_it/sculpt_live_l0_bench.rs`) needs `compute_temperature`/
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `simulate_weather`/`apply_climate_moisture_correctors` directly to measure
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# a standalone "climate refresh" the same way `generate_terrain` chains
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# them (`cartalith-climate` itself moved to `[dependencies]` above once
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `sample_bridge.rs` started calling it outside tests too), and
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `cartalith-gpu`'s `_with` GPU flow/weather entry points to measure the
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# CPU-vs-GPU comparison the scope asks for -- now a regular dependency
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# above (see its comment there), so it is no longer listed here.
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# `tests/render_it/export_stream.rs`' own PNG and BigTIFF decoders inflate with it;
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# already in the lockfile through `png`/`zip`.
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +flate2 = "1"
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# `tests/render_it/export_stream.rs`' JPEG checks (E5) decode with the image-rs
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# project's decoder, not the encoder's own author's code -- E2's "decode with a
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# different decoder than the encoder" bar -- and read the embedded ICC profile
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# back through its `icc_profile()`. Test-only and new to the tree; MIT OR
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# Apache-2.0. `default-features = false` drops its `rayon` feature, which a
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# decode of a test fixture does not need.
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +jpeg-decoder = { version = "0.3.2", default-features = false }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# The renderer's tests (`tests/render_it`) draw worlds the engine generates; `sculpt_live_l0_bench.rs` measures its climate,
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# weather (also on the card) by themselves, and some harnesses erode or shape a field alone. Test-only: the crate itself
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# is handed its rasters.
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +cartalith-engine = { path = "../cartalith-engine" }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +cartalith-climate = { path = "../cartalith-climate" }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +cartalith-erosion = { path = "../cartalith-erosion" }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +cartalith-gpu = { path = "../cartalith-gpu" }
+note  130 files changed, 0 of them .md (not judged)
+note  named as text: 72578552d:cartalith-native/crates/cartalith-civ/tests/civ_it/volcano_cx_bars.rs:13://!   (`terrain_streak_spike.rs`' measure, copied): exact outlet cell, and the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-civ/tests/civ_it/volcano_cx_bars.rs:47:/// The VA-0 census worlds (`cartalith-godot/tests/render_it/volcano_appearance.rs`'
+note  named as text: 72578552d:cartalith-native/crates/cartalith-civ/tests/civ_it/volcano_cx_bars.rs:55:    // VA-6's fifth world (the brief's): `lava_flows.rs`' Hawaii-like seed 8.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-civ/tests/civ_it/volcano_cx_bars.rs:59:/// `cartalith-godot/tests/render_it/lava_flows.rs`' `HAWAII_LIKE`, quoted: the World
+note  named as text: 72578552d:cartalith-native/crates/cartalith-civ/tests/civ_it/volcano_cx_bars.rs:65:/// as `volcano_appearance.rs` generates them), then the arm's change.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-civ/tests/civ_it/volcano_cx_bars.rs:223:/// over (`terrain_streak_spike.rs`' `outlets`, copied): follow the D8
+note  named as text: 72578552d:cartalith-native/crates/cartalith-engine/src/lib.rs:2332:/// (`cartalith-godot/tests/render_it/terrain_streak_spike.rs`) can measure what that
+note  named as text: 72578552d:cartalith-native/crates/cartalith-engine/src/region_export.rs:756:        // (`DECISIONS.md` §7c) -- `nonsquare.rs`' own reasoning.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-engine/tests/layering.rs:1069:    // 8832 + 4: R2 T3-a, the declaration of the export tests' `png_chunks`, which `export_stream.rs` (805, was 931) no longer
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/examples/ws_tile_timing.rs:11://! restatement of `tests/render_it/zr0_refine.rs`'s non-overshooting cubic; the noise band and the mean correction are
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/examples/ws_tile_timing.rs:242:/// Catmull-Rom at child offsets 3/4 and 1/4 of a parent step, clamped to the two bracketing taps (`zr0_refine.rs`'s
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/examples/ws_tile_timing.rs:277:/// Integer-hash value noise in `[-0.5, 0.5)` (`zr0_refine.rs`'s `hash01`), bit-identical on every machine.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/export_digest.rs:2://! 2026-12-21). The refactor moves `render.rs`, `export_session.rs`, `export_stream.rs`, `export_options.rs`, the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/export_raster.rs:223:    /// for it. `tests/render_it/layer_stack.rs`'s
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/export_raster.rs:256:    /// session's — the export's style override (`export_options.rs`), which
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/export_raster.rs:507:// that needs no Godot are in `export_options.rs`; this is only the walk.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/export_raster_core.rs:7://! the band export itself is `export_stream.rs` and `render::bake_export_band`. The colour space of every file is
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/export_raster_core.rs:1828:    /// that is `tests/render_it/canopy_and_mottle.rs`'s
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/export_raster_core.rs:1894:    /// RE-BASELINED 2026-11-22 (F23, `tests/render_it/river_solid_tile.rs`): the TILE column of four rows moved, nothi
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/export_raster_core.rs:2564:/// functions). `tests/render_it/export_bands.rs` proves the identity for the terrain
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/export_session.rs:930:    /// `tests/render_it/export_stream.rs`' 61 × 43 closed-form world, plus a tectonic
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/export_session.rs:936:    // Sea level copied from `tests/render_it/export_stream.rs` (`const SEA`), so the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/lib.rs:201:#[path = "../../cartalith-render/tests/support/png_chunks.rs"]
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/lib.rs:7719:    /// `tests/render_it/color_space.rs`, not merely asserted.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/lib.rs:13522:    /// `tests/render_it/layer_stack.rs`.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/lib.rs:13871:        // override (`export_options.rs`), so the two cannot read a file
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/lib.rs:14360:        // `render_parallel_matches_serial` in `tests/render_it/appearance_tiers.rs`).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/lib.rs:16022:        // (Fowler/Noll/Vo), the same pair `tests/render_it/color_space.rs::fnv1a` uses.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/lib.rs:17237:    /// `render.rs`, a file `golden_parity_render.rs` already pins bit-for-
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/lib.rs:17243:    /// (produced by `tests/render_it/sculpt_live_l0_bench.rs`) puts the three
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/lib.rs:18750:    /// `tests/render_it/sculpt_live_l0_bench.rs` records). One 20-dab drag at the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/lod_bridge.rs:1665:    /// `tests/render_it/golden_parity_tile_biome.rs`'s job, against the real reference.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/lod_bridge.rs:2844:    /// test — the same reasoning `golden_parity_tile_biome.rs`'s own timing
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/rock_detail_bridge.rs:79:    /// targets `tests/render_it/gf6_rock_ladder.rs` picks, by the same rule, as
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/rock_detail_bridge.rs:139:/// `tests/render_it/gf6_rock_ladder.rs`' `pick`, restated because a test file cannot be
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/undo_group_bridge.rs:53:/// `tests/render_it/color_space.rs::fnv1a` use).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/src/volcano_wire_tests.rs:2://! and the export session build the same index from their own snapshot; what the renderer then draws is tested in `tests/
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/tests/coast_detail.rs:5://! Worlds: the Earth-like World Structure archetype (`mrb_belts.rs`' `world_params`, the New World dialog's
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/tests/coast_detail.rs:27:/// `mrb_belts.rs`' five seeds (its doc says why each).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/tests/coast_detail.rs:30:/// `mrb_belts.rs`' `world_params`, restated: the app's `params::defaults()`, the Earth-like archetype, CPU only, the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/tests/godot_it/river_entities.rs:16://! the same reason `nonsquare.rs` `#[path]`-includes what it needs. What is
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/tests/params_it/lake_floor_measurement.rs:82:/// `gf9_karst_carve.rs::lake_bodies`, `integrated_drainage.rs::lake_cells`, `sea_live_bridge::water_coun
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/tests/params_it/mountain_relief.rs:80:/// The app's parameters for one world, as `zoom_detail_ladder.rs`' own
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/tests/render_it/paint_preview_cost.rs:8://! (`tests/render_it/sculpt_live_l0_bench.rs`) breaks its cost down, L1 owns the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-godot/tests/render_it/paint_preview_cost.rs:49://! limit `sculpt_live_l0_bench.rs`'s module doc records; they move a
+note  named as text: 72578552d:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:58:    ("cartalith-spatial/src/colour_paint.rs", &["prepare", "covers_bucket"], "draw only: how a stored colour mark is painte
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/colour_import.rs:84:/// `render.rs`'s `SRGB_TO_P3` and `export_stream.rs`'s `D65` already use.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/export_options.rs:10://! Tests: `cartalith-godot/tests/render_it/export_options.rs`.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/export_options.rs:57:/// Pure so `tests/render_it/export_options.rs` reaches it; `export_raster.rs`' dictionary
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/export_options.rs:166:/// Pure so `tests/render_it/export_options.rs` can reach it; `export_raster.rs`'s
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/export_stream.rs:25://! which reads E3's options dictionary (`export_options.rs`) and hands
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/export_stream.rs:38://! every band plan — `tests/render_it/export_stream.rs` asserts that, not only that the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/export_stream.rs:78:/// profile back in `tests/render_it/export_stream.rs` and each needed so the profile
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/export_stream.rs:524:///   averaged with its neighbours' hue. `tests/render_it/export_stream.rs`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/pack.rs:104://! `golden_parity_render.rs` never enters the branch.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/pack.rs:917:/// (`pack_compositing.rs`, `nonsquare.rs`, `feature_icon_overlay.rs`) drive.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/pack.rs:925:    // flow; pinned by `tests/render_it/feature_icon_overlay.rs`).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/print_gamut.rs:368:/// stamps at every `encode()` (see `export_stream.rs`'s note on it).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:99://! verified byte-identical against `golden_parity_render.rs` (unmodified).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:183://! milestones 1-7 tuned and `golden_parity_render.rs` is untouched and still
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:336:/// JS-parity state, so `golden_parity_render.rs` needed no change.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:487:/// `golden_parity_render.rs` never enters a single line of it.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:525:    /// `golden_parity_npr.rs`, kept as it is. It is **not** the "Cel / Toon"
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:1056:// `tests/render_it/layer_stack.rs` pins both halves — a digest literal transcribed from
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:1175:    // `pub` only so `cartalith-godot/tests/render_it/layer_stack.rs` can assert the five
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:1234:    /// golden fixture and both digest literals in `tests/render_it/layer_stack.rs` pin.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:1520:    /// `golden_parity_tile_biome.rs`'s screen-identity check unaffected by
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:1611:    /// `tests/render_it/golden_parity_tile_biome.rs` pins byte for byte. **At one tile
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:1666:    /// tile lake band `tests/render_it/golden_parity_tile_biome.rs` pins to the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:1718:    /// **Measured** (`tests/render_it/hatch_shade_diag.rs`, seed 483920 at 1024x768,
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:1733:    /// AO-free render `golden_parity_render.rs` pins.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:2008:    /// caller and for `golden_parity_render.rs`, which never attaches a
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:2050:    // reference image are byte-for-byte what they were. `tests/render_it/color_space.rs`'s
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:2051:    // `FINISHED_RENDER_FNV1A` and `tests/render_it/layer_stack.rs`'s
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:2443:    /// crops of three worlds (`zoom_detail_ladder.rs`' `flatforest` picks;
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:2453:    /// `tests/render_it/canopy_and_mottle.rs`). Unread while `canopy_texture` is `0.0`.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:2552:    /// cannot see it, so `tests/render_it/appearance_tiers.rs` lists it as exempt. Must
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:2640:    /// port pinned by `golden_parity_npr.rs`, so it cannot be reworked. Toon
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:2646:    /// tree before it existed (`tests/render_it/cel_toon.rs` pins the digests).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:2939:            // `appearance_tiers.rs`. `js_reference()` pins it back to 0.0.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:2952:            // that makes them a no-op — `tests/render_it/color_space.rs`'s
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:2961:            // already were. `color_space.rs`'s `FINISHED_RENDER_FNV1A` is the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:3189:                // `appearance_ab_dump.rs` (best of three, all three test
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:3238:    /// default is pinned in `appearance_tiers.rs::ramp_ships_visible_at_point_three`.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:3255:    /// This exists so `golden_parity_render.rs` keeps verifying real JS
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:4006:    // like its neighbours; shader-only (`appearance_tiers.rs` exempts it) --
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:4125:/// the L0 timing harness (`tests/render_it/sculpt_live_l0_bench.rs`) needs to call
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:4143:/// judgement from a measurement** (`tests/render_it/hatch_shade_diag.rs`, seed 483920
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:4398:/// `pub` rather than private so `geology_micro_and_sky_fields.rs` can
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:4460:/// see `appearance_ab_dump.rs`'s `hydro_wetness_visibility_by_resolution`,
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:4542:/// (`golden_parity_tile_biome.rs`'s
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:4544:/// screen path, and `tests/render_it/lod_d5_scale_aware.rs`'s
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:4727:/// in `sdf_river_and_biome.rs`. Reproducing those misses is the requirement,
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:5023:    /// by `golden_parity_render.rs`, so the pinned JS-parity path never
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:5056:    /// every existing caller (and `golden_parity_render.rs`, which never
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:5323:    /// default-settings output (what `golden_parity_render.rs` pins).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:5546:    /// [`Self::with_lithology`] already records: `golden_parity_render.rs`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:5836:    /// (`tests/render_it/appearance_tiers.rs`); it must never be attached on a golden or
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:5847:    /// the same reason `with_splat` is one: `golden_parity_render.rs`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:5946:    /// caller — including `golden_parity_render.rs`, which constructs a
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:6263:    // `tests/render_it/bake_raster.rs` asserts rather than assumes. The reference
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:6345:    ///   byte (`tests/render_it/bake_raster.rs`). This is also the reference's own
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:6488:/// Spelled out here as data; `appearance_ab_dump.rs` asserts the two orders
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:6750:/// `pub` so `tests/render_it/lod_d4_ice_and_snow.rs`'s
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:6793:/// `pub` so `tests/render_it/lod_d4_ice_and_snow.rs` can assert that LOD-D4's
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:7362:/// about one half (0.56 measured at the shipped gain). Measured, not derived: `tests/render_it/canopy_and_mottle.rs`'
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:7937:    // near balance. Measured on `tests/render_it/cel_toon.rs`'s flat temperate fixture
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:8343:        // `appearance_tiers.rs` is far too cold for `material_weights`' own
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:8345:        // its own fixture in `geology_micro_and_sky_fields.rs` rather than
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:9490:/// `tests/render_it/satellite_relief.rs`, which checks the shelf's order against the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:9885:/// signature and behaviour are untouched — `golden_parity_render.rs` never
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:10044:/// digests through it (`tests/render_it/color_space.rs`, `tests/render_it/layer_stack.rs`) need.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:10357:/// `tests/render_it/color_space.rs`, which measures both quantised pipelines against it
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:10711:// rounding decision. `tests/render_it/color_space.rs` pins a hash of the finished default
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:10789:/// on 8-bit data, and both are asserted in `tests/render_it/color_space.rs`:**
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:10801:// `pub` so `tests/render_it/color_space.rs` can assert properties 1 and 2 of the matrix
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:10867:/// neutrals exactly, so the error is confined to chroma; `tests/render_it/color_space.rs`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:11162:// `tests/render_it/bake_raster.rs` pins it: [`BakeFields::pixel`] at every integer
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:11289:    /// the bit. `tests/render_it/bake_raster.rs` asserts the exact form cell-by-cell
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:11547:                // bake's own golden (`tests/render_it/bake_raster.rs`) is the second
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:12377:// monolithic render (§4.2 has the exactness argument; `tests/render_it/export_bands.rs`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:12647://    quietly corrected; `tests/render_it/golden_parity_tile_biome.rs` attributes the screen-identity
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:12657://    `tests/render_it/tile_shade_exag.rs` measures both.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:12842:/// zero, which is why `golden_parity_tile_biome.rs`'s screen-identity check
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:12876:/// screen-identity check in `tests/render_it/golden_parity_tile_biome.rs` expressible at all.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:13082:/// renderer divided by. `tests/render_it/lod_d5_scale_aware.rs`'s
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:13119:/// `tests/render_it/lod_d5_scale_aware.rs`'s
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:13264:    /// differs from the screen by exactly that stage, and `tests/render_it/golden_parity_tile_biome.rs`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:13504:/// path introduces. Both goldens in `tests/render_it/golden_parity_tile_biome.rs` turn
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:13528:/// Its only callers are in `cartalith-godot/tests/render_it/lod_d4_ice_and_snow.rs`:
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:13701:/// Its only caller is `cartalith-godot/tests/render_it/lod_d5_scale_aware.rs`.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:13773:/// harness (`tests/render_it/zoom_detail_ladder.rs`) get them from, so the drawn
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:13827:/// (`tests/render_it/zoom_detail_ladder.rs`, Natural Vibrant, seeds 24601, 314159 and
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:13900:/// (`lod_d5_scale_aware.rs`'
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:14088:/// (`tests/render_it/gf6_rock_ladder.rs` prints them) and frames: ridging every granite
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:14445:/// seam fixture (`golden_parity_tile_biome.rs`, 2026-12-20) the coast band
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:14591:/// reference's `renderBiomeTileRGBA`, and `golden_parity_tile_biome.rs` pins
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:15037:                        // `golden_parity_tile_biome.rs`'s reference goldens
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:15040:                        // `tests/render_it/lod_d5_scale_aware.rs`.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:15161:            // `tests/render_it/golden_parity_tile_biome.rs`.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/src/render.rs:16212:    /// A context with the `sdf_biomes` leg on at 0.4 (`golden_parity_tile_biome.rs`'s
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/fixtures/tile_biome_fixture.rs:10://! **The same world `golden_parity_render.rs` uses**, deliberately, so a
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/fixtures/tile_biome_fixture.rs:24:/// deliberately tiny and is the same one `golden_parity_render.rs` uses.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/appearance_ab_dump.rs:90:/// `#[path]`-included standalone by `golden_parity_render.rs`, so it spells
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:460:/// `appearance_ab_dump.rs`'s `hydro_wetness_visibility_by_resolution` is the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:489:    // `tests/render_it/lod_d5_scale_aware.rs` is where the four stages are held to their
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:522:    // `tests/render_it/satellite_relief.rs`: `the_shelf_brightens_the_coast_and_touches_only_the_sea`,
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:530:    // `tests/render_it/canopy_and_mottle.rs`:
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:538:    // `tests/render_it/edifice_furrow_tiles.rs`:
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:545:    // `tests/render_it/satellite_relief.rs`:
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:552:    // `tests/render_it/canopy_and_mottle.rs`: `the_coarse_cut_is_a_high_pass_of_one_texture`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:558:    // here. Its replacement proofs are in `tests/render_it/volcano_appearance.rs`:
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:567:    // replacement proofs are in `tests/render_it/lava_flows.rs`:
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:586:    // `tests/render_it/playa_and_lake_depth.rs` and `river_field::tests::the_wet_bank_*`.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:594:    // this fixture's context does not carry (off by control flow). Its proofs are `tests/render_it/natural_v
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:597:    // `tests/render_it/tile_shade_exag.rs` (`a_matched_middle_band_stands_no_higher_than_the_maps`,
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:763:    // `tests/render_it/lod_d4_ice_and_snow.rs` is where the gate itself is asserted.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:830:            // the same trap `tests/render_it/lod_d5_scale_aware.rs` records measuring.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/bake_raster.rs:20://! golden-verified against the JS engine by `golden_parity_render.rs` — and
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/bake_raster.rs:178:/// Protects: at one output pixel per cell the lithology and paint layers are read nearest-cell (not blended) by t
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/bake_raster.rs:422:/// The stages themselves are covered by `appearance_tiers.rs`; what is
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/balanced_lake_shore.rs:19://! `#[path]`-includes `render.rs` for the reason `base_lake_stamp.rs` gives: `cartalith-godot` is `cdylib`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/base_lake_stamp.rs:6://! `#[path]`-includes `render.rs` for the reason `nonsquare.rs` gives:
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/canopy_and_mottle.rs:26://! (`export_raster_core.rs`' census, `color_space.rs`); this file pins behaviour.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/canopy_and_mottle.rs:425:/// prologue's f32 bound, as `bake_raster.rs` documents), and the export at
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/canopy_and_mottle.rs:452:/// within one quantization level (`exag 0`, as `satellite_relief.rs` holds the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/cel_toon.rs:32:// Grid size copied from `appearance_tiers.rs` (128 x 79, its own constants), so the synthetic world
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/cel_toon.rs:38:/// `appearance_tiers.rs`'s synthetic world, verbatim: real relief, a real
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/cel_toon.rs:52:/// lithology bands (`(x/13 + y/9) % 7`). Deterministic; the coefficients are labelled judgements copied from `appeara
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/cel_toon.rs:104:/// The app's own attachments (`appearance_tiers.rs`'s `ctx`, same reasons).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/cel_toon.rs:150:/// FNV-1a, 64-bit (`color_space.rs`'s, for the same reason: reproducible by
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/cel_toon.rs:542:/// (`bake_raster.rs`), so with the full cel look on the two must agree within
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/co2_volcano_gullies.rs:35:/// The app's tile edge in pixels, `lod_bridge::TILE_PX` restated (a test target cannot share it; `zoom_det
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/co2_volcano_gullies.rs:37:/// The deepest pyramid level measured: `lod_bridge::BASE_MAX_LEVEL`'s restatement, as in `zoom_detail_ladd
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/co2_volcano_gullies.rs:39:/// The frame width in pixels: the render assessment's own capture width (`zoom_detail_ladder.rs`'s `SCREEN
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/co2_volcano_gullies.rs:41:/// The frame height in pixels. A labelled judgement (this harness's own frame; `zoom_detail_ladder.rs` use
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/co2_volcano_gullies.rs:51:/// The Archipelago archetype's five sliders, quoted from the shell's table (as `terrain_streak_spike.rs`).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/co2_volcano_gullies.rs:281:/// One tile through the shipped path (`pyramid_tile_padded` then the water-aware colouriser); `volcano_ap
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/co2_volcano_gullies.rs:310:/// A `SCREEN_W` x `SCREEN_H` RGB frame at pyramid level `z`, bilinear from the level's tiles; `volcano_ap
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/color_space.rs:31:/// Non-square on purpose, matching `appearance_tiers.rs`: non-square maps are
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/color_space.rs:35:/// Fixture grid height; 79 is the odd, non-square companion of `GW` (see its note), matching `appearance_tiers.rs`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/color_space.rs:38:/// The synthetic world's rasters (height, temperature, rainfall, discharge, lithology). Copy of `appearance_tiers.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/color_space.rs:47:/// `appearance_tiers.rs`'s own synthetic world, byte for byte — deliberately
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/colour_paint.rs:21://! Compiled standalone through the `#[path]` trick `tests/render_it/export_bands.rs`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/colour_paint_frames.rs:7://! The deep-zoom tile path is `tests/render_it/zoom_detail_ladder.rs`'s, restated (its
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/colour_paint_frames.rs:32:/// `lod_bridge::TILE_PX`, restated (see `zoom_detail_ladder.rs`).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/export_bands.rs:22://! Compiled standalone through the same `#[path]` trick `tests/render_it/bake_raster.rs`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/export_bands.rs:39:/// `tests/render_it/bake_raster.rs`'s closed-form world, at this file's grid size: two
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/export_options.rs:2://! half in `export_options.rs`. The `Dictionary` walk, `export_image` and the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/export_options.rs:14:// Ruling KH: `export_stream` is compiled once, in this binary's main.rs, from src/export_stream.rs.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/export_options.rs:17:// Ruling KH: `export_options` is compiled once, in this binary's main.rs, from src/export_options.rs.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/export_stream.rs:27://!   `tests/render_it/export_bands.rs`), not sampled.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/export_stream.rs:39:/// The streaming writer under test, compiled straight from `src/export_stream.rs` (via `#[path]`) because `carta
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/export_stream.rs:40:// Ruling KH (test trim): `export_stream` is compiled once, in this binary's main.rs, from `export_stream.rs`.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/export_stream.rs:49:/// `tests/render_it/export_bands.rs`'s fixture: a 61 × 43 closed-form world.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/export_stream.rs:51:// Fixture grid height (cells); with `GW`, a 61x43 world shared with `tests/render_it/export_bands.rs`. Odd and n
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/export_stream.rs:56:/// The closed-form synthetic world (height, temperature, rainfall, discharge) at `gw`x`gh`; same formulae as `te
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/export_stream.rs:659:/// (`git show HEAD:…/export_stream.rs`) against `png` 0.18.1 -- never by the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/export_stream.rs:904:/// (`export_stream.rs` module doc). Also: baseline (SOF0, never progressive
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/feature_icon_overlay.rs:10://! Same `#[path]`-include technique as `pack_compositing.rs` (this crate is a
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/feature_icon_overlay.rs:56:/// `pack_compositing.rs`'s 24 x 24 world: a peak (mountain sprites),
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/gf6_rock_ladder.rs:2://! GF-6): the zoom ladder of `zoom_detail_ladder.rs`, over worlds generated
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/gf6_rock_ladder.rs:7://! Same tile path as `zoom_detail_ladder.rs` (`pyramid_tile_padded` with
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/gf6_rock_ladder.rs:47:/// `lod_bridge::TILE_PX`, restated for the reason `zoom_detail_ladder.rs`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/gf6_rock_ladder.rs:52:/// The zoom ladder's capture size and rungs (`zoom_detail_ladder.rs`).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/gf6_rock_ladder.rs:56:// The assessment's zoom rungs as screen pixels per coarse cell (x4 1.86, x16 7.42, x64 29.7), as `zoom_detail_
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/gf6_rock_ladder.rs:98:/// One synthesized tile, exactly `zoom_detail_ladder.rs`' `tile`.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/gf6_rock_ladder.rs:113:/// `zoom_detail_ladder.rs`' `frame`: one screen frame with LOD-D3's morph.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/gf6_rock_ladder.rs:127:/// `zoom_detail_ladder.rs`' `level_frame`.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/gf9_karst_carve.rs:32:/// The app's tile edge in pixels, `lod_bridge::TILE_PX` restated (a test target cannot share it; `zoom_detail_
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/gf9_karst_carve.rs:34:/// The deepest pyramid level measured: `lod_bridge::BASE_MAX_LEVEL`'s restatement, as in `zoom_detail_ladder.r
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/gf9_karst_carve.rs:36:/// The frame width in pixels: the render assessment's own capture width (`zoom_detail_ladder.rs`'s `SCREEN_W`,
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/gf9_karst_carve.rs:38:/// The frame height in pixels. A labelled judgement (this harness's own frame; `zoom_detail_ladder.rs` uses 85
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/gf9_karst_carve.rs:212:/// One tile through the shipped path; `iq_snowline_gully.rs`'s, unchanged.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/gf9_karst_carve.rs:228:/// `iq_snowline_gully.rs`'s, unchanged.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/gf9_karst_carve.rs:243:/// `iq_snowline_gully.rs`'s, unchanged.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/golden_parity_npr.rs:8://! running them under Node's `vm`, the same technique `golden_parity_render.rs`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/golden_parity_npr.rs:99:    // scale -- far tighter than `golden_parity_render.rs`'s own 1e-4, because
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/golden_parity_tile_biome.rs:11://!   `tests/fixtures/tile_biome_fixture.rs`, captured by
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/golden_parity_tile_biome.rs:44:// Ruling KH (test trim): `fx` is compiled once, in this binary's main.rs, from `tile_biome_fixture.rs
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/golden_parity_tile_biome.rs:181:    // `bake_raster.rs`'s own precedent in this crate (*"Bit-exact on this file's
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/golden_parity_tile_biome.rs:907:/// parameters existed. `golden_parity_render.rs` runs at `crest_strength = 0`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/hatch_shade_diag.rs:150:/// golden-parity path (`golden_parity_render.rs` renders `js_reference()`).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/iq_snowline_gully.rs:29:/// The app's tile edge in pixels, `lod_bridge::TILE_PX` restated (a test target cannot share it; `zoom_detai
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/iq_snowline_gully.rs:31:/// The deepest pyramid level measured: `lod_bridge::BASE_MAX_LEVEL`'s restatement, as in `zoom_detail_ladder
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/iq_snowline_gully.rs:33:/// The frame width in pixels: the render assessment's own capture width (`zoom_detail_ladder.rs`'s `SCREEN_W
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/iq_snowline_gully.rs:35:/// The frame height in pixels. A labelled judgement (this harness's own frame; `zoom_detail_ladder.rs` uses 
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/iq_snowline_gully.rs:196:/// One tile through the shipped path (`pyramid_tile_padded` then the water-aware colouriser); `volcano_appe
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/iq_snowline_gully.rs:225:/// A `SCREEN_W` x `SCREEN_H` RGB frame at pyramid level `z`, bilinear from the level's tiles; `volcano_appe
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/iu4_cinder_cull.rs:27:/// The app's tile edge in pixels, `lod_bridge::TILE_PX` restated (a test target cannot share it; `zoom_detail_
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/iu4_cinder_cull.rs:29:/// The deepest pyramid level measured: `lod_bridge::BASE_MAX_LEVEL`'s restatement, as in `zoom_detail_ladder.r
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/iu4_cinder_cull.rs:31:/// The frame width in pixels: the render assessment's own capture width (`zoom_detail_ladder.rs`'s `SCREEN_W`,
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/iu4_cinder_cull.rs:33:/// The frame height in pixels. A labelled judgement (this harness's own frame; `zoom_detail_ladder.rs` uses 85
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/iu4_cinder_cull.rs:214:/// One tile through the shipped path (`pyramid_tile_padded` then the water-aware colouriser); `volcano_appear
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/iu4_cinder_cull.rs:243:/// A `SCREEN_W` x `SCREEN_H` RGB frame at pyramid level `z`, bilinear from the level's tiles; `volcano_appear
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/jq_glacier_frames.rs:123:/// One tile through the shipped path (`pyramid_tile_padded` then the water-aware colouriser); `volcano_appe
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/jq_glacier_frames.rs:152:/// A `SCREEN_W` x `SCREEN_H` RGB frame at pyramid level `z`, bilinear from the level's tiles; `volcano_appe
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/ki_frames.rs:37:/// The app's tile edge in pixels (`lod_bridge::TILE_PX`, restated as `mrb_belts.rs` does).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/ki_frames.rs:41:/// Frame size in pixels (`mrb_belts.rs`'s, the map viewport at its window).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/ki_frames.rs:241:/// One tile through the shipped path (`pyramid_tile_padded` then the water-aware colouriser); `mrb_belts.rs`'s.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/ki_frames.rs:257:/// (`mrb_belts.rs`'s).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/ki_frames.rs:271:/// A `SCREEN_W` x `SCREEN_H` RGB frame at pyramid level `z`, bilinear from the level's tiles (`mrb_belts.rs`'s).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/lava_flows.rs:726:/// `lod_bridge::TILE_PX`, restated (as `zoom_detail_ladder.rs` does).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/layer_stack.rs:17:// The same synthetic world `appearance_tiers.rs` renders against, reproduced
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/lod_d5_scale_aware.rs:209:/// `golden_parity_tile_biome.rs`'s two reference goldens are the other half of
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/lod_d5_scale_aware.rs:255:/// This is the check that makes `golden_parity_tile_biome.rs`'s
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/lod_d5_scale_aware.rs:291:/// forbids and what `golden_parity_render.rs` would only catch at
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/lod_d5_scale_aware.rs:534:/// `golden_parity_tile_biome.rs::build_crest_at_unit_scale_leaves_the_screen_unchanged`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/main.rs:21:/// `tile_biome_fixture.rs`, compiled once here and shared by the modules below (they `use crate::fx;`).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/main.rs:22:#[path = "../fixtures/tile_biome_fixture.rs"]
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/main.rs:27:#[path = "../support/png_chunks.rs"]
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/main.rs:43:#[path = "export_options.rs"]
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/main.rs:45:#[path = "export_stream.rs"]
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/mrb_belts.rs:76:/// The app's tile edge in pixels (`lod_bridge::TILE_PX`, restated as `iq_snowline_gully.rs` does).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/mrb_belts.rs:80:/// Frame width in pixels (`iq_snowline_gully.rs`'s, the map viewport at its window).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/mrb_belts.rs:82:/// Frame height in pixels (`iq_snowline_gully.rs`'s; a labelled judgement there).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/mrb_belts.rs:85:/// world-extent seed (`iq_snowline_gully.rs`); 71077345 is the mountain-relief investigation's.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/mrb_belts.rs:1179:/// One tile through the shipped path (`pyramid_tile_padded` then the water-aware colouriser); `iq_snowline_gully.r
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/nonsquare.rs:15://! renderer (`golden_parity_render.rs` runs at 10×10 and 12×12) and
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/nonsquare.rs:16://! `pack.rs`'s sprite compositing (`pack_compositing.rs` runs at 24×24). So
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/nonsquare.rs:22://! `pack_compositing.rs` does: `cartalith-godot` is `cdylib`-only
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/nonsquare.rs:248:        // A synthetic world in the same spirit as `pack_compositing.rs`'s:
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/nonsquare.rs:268:/// `appearance_ab_dump.rs` established. `#[ignore]` because it generates
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/pack_compositing.rs:13://! `golden_parity_render.rs` already uses, since `cartalith-godot` is
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/pack_compositing.rs:17://! (`golden_parity_render.rs` already covers that) -- `render.rs` is pulled
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/pack_compositing.rs:35:/// `terrains` tiles are decoded too and are asserted in `paint_blend.rs`,
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/pack_marker_art.rs:7://! Same `#[path]`-include technique as `pack_trait_badges.rs` (this crate is
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/pack_trait_badges.rs:5://! Same `#[path]`-include technique as `pack_compositing.rs` (this crate is
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/paint_blend.rs:19://! `golden_parity_render.rs` already pins) and sensitive to exactly the four
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/paint_blend.rs:137:    // The property that let `golden_parity_render.rs` pass untouched, made
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/paint_blend.rs:398:    // fallback, and what keeps `golden_parity_render.rs` out of this branch.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/playa_and_lake_depth.rs:11://! `#[path]`-includes `render.rs` for the reason `base_lake_stamp.rs` gives:
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/playa_and_lake_depth.rs:31:/// A 0.70 plateau with a closed 0.50 bowl (the `base_lake_stamp.rs` shape):
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/ruling_bi_style_presets.rs:183:    // `appearance_tiers.rs` already uses for `LOOK_PRESETS`.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/satellite_relief.rs:25://! (four looks, eight consumers, plus the fingerprint), `color_space.rs`'s
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/satellite_relief.rs:26://! `FINISHED_RENDER_FNV1A` and `golden_parity_render.rs`.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/satellite_relief.rs:349:/// replacement proof `appearance_tiers.rs`'s `every_tunable_is_load_bearing`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/satellite_relief.rs:513:/// prologue's f32 rounding (the bound `bake_raster.rs` documents) -- so the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/satellite_relief.rs:535:/// level), the same identity `golden_parity_tile_biome.rs` holds for the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/sculpt_live_l0_bench.rs:17://! fresh into the test binary itself (`golden_parity_render.rs`,
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/sculpt_live_l0_bench.rs:18://! `appearance_ab_dump.rs`, `pack_compositing.rs`, `nonsquare.rs`,
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/sculpt_live_l0_bench.rs:19://! `appearance_tiers.rs` all already do this) — followed here rather than
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/sculpt_live_l0_bench.rs:112:/// sample: `appearance_ab_dump.rs`'s own `cost_table` found a single
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/sdf_river_and_biome.rs:29://!    `color_space.rs`'s `FINISHED_RENDER_FNV1A` covers the never-attached
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/sdf_river_and_biome.rs:402:// Synthetic render-grid width in cells (judgement; the same world `appearance_tiers.rs` uses).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/sdf_river_and_biome.rs:417:/// The same synthetic world `appearance_tiers.rs` and `layer_stack.rs` render
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/slope_rock_and_wetness.rs:4://! `appearance_tiers.rs`'s `every_tunable_is_load_bearing` already proves both
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/slope_rock_and_wetness.rs:22://! and reference images are guarded by `color_space.rs`'s own
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/slope_rock_and_wetness.rs:23://! `FINISHED_RENDER_FNV1A` digest and by `golden_parity_render.rs`, and both
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/sprite_filter.rs:21://! Same `#[path]`-include technique as `pack_compositing.rs` (this crate is a
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/sprite_filter.rs:325:/// as the shipped compositor by `feature_icon_overlay.rs`'s FNV digest).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/tanaka_contours.rs:3://! `render.rs` is compiled into this file (`#[path]`), as `color_space.rs`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/tanaka_contours.rs:19://! work: `color_space.rs`'s `FINISHED_RENDER_FNV1A` and `ANTIQUE_P3_FNV1A`.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/tanaka_contours.rs:264:// See `GW`: 128 x 79 are the grid constants of `color_space.rs`'s synthetic world, which this reuses.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/tanaka_contours.rs:275:/// `color_space.rs`'s synthetic world (same ridges and bowl), without the
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/terrain_streak_spike.rs:389:/// as `zoom_detail_ladder.rs` quotes them.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/tile_shade_exag.rs:11://!   `golden_parity_tile_biome.rs` pins that path byte for byte), `default()`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/tile_shade_exag.rs:191:/// `golden_parity_tile_biome.rs`'s `screen_residual_at_lod_entry_*` measures.
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/village_bands.rs:30:/// `golden_parity_npr.rs`'s `NPR_CASES` (a subset), plus two hand-picked
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/volcano_appearance.rs:37:#[path = "../support/crater_age_frames.rs"]
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/volcano_appearance.rs:184:/// (`lava_style`, owner Ruling LC item 70, tested in `render_it/lava_flows.rs`), is taken
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/volcano_appearance.rs:650:/// `lod_bridge::TILE_PX`, restated (as `zoom_detail_ladder.rs` does).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/volcano_appearance.rs:679:    // VA-6's brief added the Hawaii-like seed 8 (`lava_flows.rs`' world).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/zoom_detail_ladder.rs:96:/// `terrain_streak_spike.rs`' `write_fit_rgb` writes, here so the ladder's
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/zr0_refine.rs:79:/// (the bridge cannot be `#[path]`-included; `zoom_detail_ladder.rs` restates
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/zr0_refine.rs:1058:/// deep-zoom colouriser, no river layer, as `zoom_detail_ladder.rs`), then
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/zr0_refine.rs:1125:/// The shipped deep-zoom tile (`zoom_detail_ladder.rs`' `tile`, the FG law):
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/zr0_refine.rs:1144:/// The shell's frame of the shipped tiles (`zoom_detail_ladder.rs`' `frame`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/render_it/zr0_refine.rs:1201:/// An **input** land mask for a frame (`zoom_detail_ladder.rs`' `mask_frame`):
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/support/crater_age_frames.rs:1://! **C-6b's measurements and frames** (`crater.own_age`; `REFACTOR_PLAN.md`), a child of `volcano_appearance.rs
+note  named as text: 72578552d:cartalith-native/crates/cartalith-render/tests/support/png_chunks.rs:3://! `export_session.rs`'s unit tests and `tests/render_it/export_stream.rs`. Written
+note  named as text: 72578552d:cartalith-native/crates/cartalith-spatial/src/colour_paint/fill.rs:27://! The algorithm is the prototype in `cartalith-godot/tests/render_it/colour_paint_frames.rs`
+note  named as text: 72578552d:cartalith-native/crates/cartalith-spatial/src/colour_paint/fill.rs:323:    // cone, `colour_paint_frames.rs`).
+note  named as text: 72578552d:cartalith-native/crates/cartalith-terrain/src/amplify.rs:300:/// (`cartalith-godot`'s `tests/render_it/zoom_detail_ladder.rs`, `ZD_LAWS=2`, the three
+note  named as text: 72578552d:cartalith-native/crates/cartalith-terrain/src/lib.rs:2238:                // Measured (2026-12-06, `tests/render_it/co2_volcano_gullies.rs`): begun
+note  named as text: 72578552d:cartalith-native/crates/cartalith-terrain/src/lib.rs:2523:    /// (2026-12-06, `tests/render_it/co2_volcano_gullies.rs`). A stratocone (rim 0.24)
+note  named as text: 72578552d:cartalith-native/godot-project/_colorspace_probe.gd:11:## synthetic field (`tests/color_space.rs`, a pinned FNV-1a of the finished
+note  named as text: 72578552d:cartalith-native/godot-project/_exportoptions_probe.gd:20:##     2048 x 1311 grid (tests/export_options.rs has the arithmetic), and a real
+note  named as text: 72578552d:cartalith-native/godot-project/_exportraster_probe.gd:467:	## The exact statement bake_raster.rs makes as a unit test, made here
+note  named as text: 72578552d:cartalith-native/godot-project/_exportraster_probe.gd:592:			## bake_raster.rs measures the same thing offline: 51% of cells
+note  named as text: 72578552d:cartalith-native/godot-project/_gf6lod_probe.gd:24:## `tests/gf6_rock_ladder.rs` uses), or `--at` targets. Every capture is the map viewport only, overlays but rivers hidden
+note  named as text: 72578552d:cartalith-native/godot-project/_gf6lod_probe.gd:46:## ladder (`tests/gf6_rock_ladder.rs`) moved 25-97 % of x16/x64 frames over
+note  named as text: 72578552d:cartalith-native/godot-project/_gf6lod_probe.gd:55:## in phase B -- e.g. `tests/gf6_rock_ladder.rs`' TARGETS line for the seed, so
+note  named as text: 72578552d:cartalith-native/godot-project/_gf6lod_probe.gd:139:	# (`rock_lod_detail_stats`, `tests/gf6_rock_ladder.rs`' rule: the steepest
+note  named as text: 72578552d:cartalith-native/godot-project/_gf6lod_probe.gd:284:		# cells), as `tests/gf6_rock_ladder.rs` keeps its granite pick 20 cells
+note  named as text: 72578552d:cartalith-native/godot-project/_gradeexport_probe.gd:287:	## prologue, exactly as bake_raster.rs and _exportraster_probe.gd section
+note  named as text: 72578552d:cartalith-native/godot-project/_layerstack_probe.gd:9:# below the boundary is covered by crates/cartalith-godot/tests/layer_stack.rs;
+note  named as text: 72578552d:cartalith-native/godot-project/_stylepresets_probe.gd:73:## `ruling_bi_style_presets.rs`, chosen loosely (a whole-viewport screenshot
+note  named as text: 72578552d:cartalith-native/godot-project/_tanaka_probe.gd:6:## `tests/tanaka_contours.rs` proves the law on literals and on a synthetic
+note  named as text: 72578552d:cartalith-native/godot-project/_tanaka_probe.gd:123:	## count is printed beside it. `tests/tanaka_contours.rs` proves the strict
+note  named as text: 72578552d:cartalith-native/godot-project/_zoomdetail_probe.gd:5:## same script that reads `tests/zoom_detail_ladder.rs`' frames).
+note  named as text: 72578552d:cartalith-native/godot-project/map_overlay.gd:6036:## villages draw only at tier `"all"` (`export_options.rs`'s
+note  named as text: 72578552d:cartalith-native/godot-project/map_overlay.gd:12395:## `export_options.rs`'s `SettlementTier::ALL` without its `"all"`, which
+note  named as text: 72578552d:cartalith-native/godot-project/map_overlay.gd:12420:## export contains. `content` uses `export_options.rs`'s content keys:
+note  named as text: 72578552d:cartalith-native/godot-project/shell/data_manager_window.gd:584:## `export_options.rs`) lives in `wd_space_problem()` and is exercised, instead
+note  named as text: 72578552d:cartalith-native/godot-project/shell/data_manager_window.gd:594:const WD_BIGTIFF_P3 := "BigTIFF cannot carry a P3 profile: use PNG"  ## Problem text `wd_space_problem()` gives for BigTIFF wi
+note  named as text: 72578552d:cartalith-native/godot-project/shell/dcc_settings.gd:897:## `strength`, `cartalith-spatial` `colour_paint.rs` `ColourMark::strength`; its radius stays one value per stroke, so it
+note  named as text: 72578552d:cartalith-native/godot-project/shell/export_dialog.gd:34:## a PNG is refused by the engine, `export_options.rs::format_with_quality`).
+note  named as text: 72578552d:cartalith-native/godot-project/shell/export_dialog.gd:45:## the screen); a named look sends `style: {look: name}` (`export_options.rs::
+note  named as text: 72578552d:cartalith-native/godot-project/shell/export_dialog.gd:85:## format, the default). The engine names are `export_options.rs::FORMAT_NAMES`'.
+note  named as text: 72578552d:cartalith-native/godot-project/shell/export_dialog.gd:96:## Must equal `export_stream.rs::JPEG_QUALITY_DEFAULT` (90, a labelled judgement
+note  named as text: 72578552d:cartalith-native/godot-project/shell/export_dialog.gd:119:## `export_options.rs::SettlementTier::ALL`'s names, largest first, with the
+note  named as text: 72578552d:cartalith-native/godot-project/shell/export_dialog.gd:125:## towns)". Must equal `export_options.rs::SettlementTier::DEFAULT`'s name.
+note  named as text: 72578552d:cartalith-native/godot-project/shell/export_dialog.gd:639:## (`export_options.rs::ExportOptions`), from the dialog's controls.
+note  named as text: 72578552d:cartalith-native/godot-project/shell/export_overlay.gd:174:## `export_options.rs`'s `content` dictionary as `map_overlay.gd::prepare_export`
+note  named as text: 72578552d:cartalith-native/godot-project/shell/export_overlay.gd:176:## `"town"` -- the Rust parser's own default (`export_options.rs::
+note  named as text: 72578552d:cartalith-native/godot-project/shell/right_dock.gd:3827:	## every new world's picture, and `appearance_tiers.rs` pins the current
+note  named as text: 72578552d:cartalith-native/tools/tile_biome_capture.js:32: *     > crates/cartalith-godot/tests/fixtures/tile_biome_fixture.rs
+note  named as text: 72578552d:cartalith-native/tools/tile_biome_capture.js:36: * target and this file has no tests in it -- `golden_parity_tile_biome.rs`
+note  named as text: 72578552d:cartalith-native/tools/tile_biome_capture.js:148:// world `golden_parity_render.rs` was captured against, so a divergence
+note  named as text: 72578552d:cartalith-native/tools/tile_biome_capture.js:290:  P.push(`//! **The same world \`golden_parity_render.rs\` uses**, deliberately, so a`);
+note  named as text: 72578552d:cartalith-native/tools/tile_biome_capture.js:304:  P.push(`/// deliberately tiny and is the same one \`golden_parity_render.rs\` uses.`);
+listed  added moddoc cartalith-godot/tests/render_it/main.rs::moddoc
+listed  file cartalith-native/Cargo.lock
+listed  file cartalith-native/crates/cartalith-godot/Cargo.toml
+listed  file cartalith-native/crates/cartalith-render/Cargo.toml
+listed  glob cartalith-render/tests/render_it/main.rs::appearance_ab_dump rayon::prelude
+listed  glob cartalith-render/tests/render_it/main.rs::appearance_tiers rayon::prelude
+listed  glob cartalith-render/tests/render_it/main.rs::color_space rayon::prelude
+listed  glob cartalith-render/tests/render_it/main.rs::ruling_bi_style_presets rayon::prelude
+listed  glob cartalith-render/tests/render_it/main.rs::sculpt_live_l0_bench rayon::prelude
+listed  glob cartalith-render/tests/render_it/main.rs::tanaka_contours rayon::prelude
+listed  glob cartalith-render/tests/render_it/main.rs::volcano_appearance::crater_age_frames super
+listed  glob cartalith-render/tests/render_it/main.rs::zr0_refine rayon::prelude
+listed  home cartalith-native/crates/cartalith-render/tests/support/png_chunks.rs + cartalith-native/crates/cartalith-render/tests/render_it/main.rs
+listed  home cartalith-native/crates/cartalith-render/tests/support/png_chunks.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+listed  mod + cartalith-render/tests/render_it/main.rs::appearance_ab_dump Private
+listed  mod + cartalith-render/tests/render_it/main.rs::appearance_tiers Private
+listed  mod + cartalith-render/tests/render_it/main.rs::bake_raster Private
+listed  mod + cartalith-render/tests/render_it/main.rs::balanced_lake_shore Private
+listed  mod + cartalith-render/tests/render_it/main.rs::base_lake_stamp Private
+listed  mod + cartalith-render/tests/render_it/main.rs::canopy_and_mottle Private
+listed  mod + cartalith-render/tests/render_it/main.rs::cel_toon Private
+listed  mod + cartalith-render/tests/render_it/main.rs::co2_volcano_gullies Private
+listed  mod + cartalith-render/tests/render_it/main.rs::color_space Private
+listed  mod + cartalith-render/tests/render_it/main.rs::colour_paint Private
+listed  mod + cartalith-render/tests/render_it/main.rs::colour_paint_frames Private
+listed  mod + cartalith-render/tests/render_it/main.rs::edifice_furrow_tiles Private
+listed  mod + cartalith-render/tests/render_it/main.rs::export_bands Private
+listed  mod + cartalith-render/tests/render_it/main.rs::export_options_tests Private
+listed  mod + cartalith-render/tests/render_it/main.rs::export_stream_tests Private
+listed  mod + cartalith-render/tests/render_it/main.rs::feature_icon_overlay Private
+listed  mod + cartalith-render/tests/render_it/main.rs::fx Private
+listed  mod + cartalith-render/tests/render_it/main.rs::fx15_overlay_adjust Private
+listed  mod + cartalith-render/tests/render_it/main.rs::geology_micro_and_sky_fields Private
+listed  mod + cartalith-render/tests/render_it/main.rs::gf6_rock_detail Private
+listed  mod + cartalith-render/tests/render_it/main.rs::gf6_rock_ladder Private
+listed  mod + cartalith-render/tests/render_it/main.rs::gf9_karst_carve Private
+listed  mod + cartalith-render/tests/render_it/main.rs::golden_parity_npr Private
+listed  mod + cartalith-render/tests/render_it/main.rs::golden_parity_render Private
+listed  mod + cartalith-render/tests/render_it/main.rs::golden_parity_tile_biome Private
+listed  mod + cartalith-render/tests/render_it/main.rs::hatch_shade_diag Private
+listed  mod + cartalith-render/tests/render_it/main.rs::iq_snowline_gully Private
+listed  mod + cartalith-render/tests/render_it/main.rs::iu4_cinder_cull Private
+listed  mod + cartalith-render/tests/render_it/main.rs::jq_glacier_frames Private
+listed  mod + cartalith-render/tests/render_it/main.rs::ki_frames Private
+listed  mod + cartalith-render/tests/render_it/main.rs::lake_balance_generation Private
+listed  mod + cartalith-render/tests/render_it/main.rs::lattice_diag Private
+listed  mod + cartalith-render/tests/render_it/main.rs::lava_flows Private
+listed  mod + cartalith-render/tests/render_it/main.rs::layer_stack Private
+listed  mod + cartalith-render/tests/render_it/main.rs::litho_blend Private
+listed  mod + cartalith-render/tests/render_it/main.rs::lod_d4_ice_and_snow Private
+listed  mod + cartalith-render/tests/render_it/main.rs::lod_d5_scale_aware Private
+listed  mod + cartalith-render/tests/render_it/main.rs::mrb_belts Private
+listed  mod + cartalith-render/tests/render_it/main.rs::natural_vibrant_sea Private
+listed  mod + cartalith-render/tests/render_it/main.rs::nonsquare Private
+listed  mod + cartalith-render/tests/render_it/main.rs::pack_compositing Private
+listed  mod + cartalith-render/tests/render_it/main.rs::pack_marker_art Private
+listed  mod + cartalith-render/tests/render_it/main.rs::pack_trait_badges Private
+listed  mod + cartalith-render/tests/render_it/main.rs::paint_blend Private
+listed  mod + cartalith-render/tests/render_it/main.rs::playa_and_lake_depth Private
+listed  mod + cartalith-render/tests/render_it/main.rs::png_chunks Private
+listed  mod + cartalith-render/tests/render_it/main.rs::river_lake_followup_measurement Private
+listed  mod + cartalith-render/tests/render_it/main.rs::river_solid_tile Private
+listed  mod + cartalith-render/tests/render_it/main.rs::ruling_bi_style_presets Private
+listed  mod + cartalith-render/tests/render_it/main.rs::satellite_relief Private
+listed  mod + cartalith-render/tests/render_it/main.rs::sculpt_live_l0_bench Private
+listed  mod + cartalith-render/tests/render_it/main.rs::sdf_river_and_biome Private
+listed  mod + cartalith-render/tests/render_it/main.rs::slope_rock_and_wetness Private
+listed  mod + cartalith-render/tests/render_it/main.rs::sprite_filter Private
+listed  mod + cartalith-render/tests/render_it/main.rs::tanaka_contours Private
+listed  mod + cartalith-render/tests/render_it/main.rs::terrain_streak_spike Private
+listed  mod + cartalith-render/tests/render_it/main.rs::tile_shade_exag Private
+listed  mod + cartalith-render/tests/render_it/main.rs::village_bands Private
+listed  mod + cartalith-render/tests/render_it/main.rs::volcano_appearance Private
+listed  mod + cartalith-render/tests/render_it/main.rs::volcano_appearance::crater_age_frames Private
+listed  mod + cartalith-render/tests/render_it/main.rs::zoom_detail_ladder Private
+listed  mod + cartalith-render/tests/render_it/main.rs::zr0_refine Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::appearance_ab_dump Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::appearance_tiers Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::bake_raster Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::balanced_lake_shore Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::base_lake_stamp Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::canopy_and_mottle Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::cel_toon Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::co2_volcano_gullies Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::color_space Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::colour_paint Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::colour_paint_frames Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::edifice_furrow_tiles Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::export_bands Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::export_options_tests Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::export_stream_tests Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::feature_icon_overlay Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::fx Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::fx15_overlay_adjust Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::geology_micro_and_sky_fields Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::gf6_rock_detail Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::gf6_rock_ladder Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::gf9_karst_carve Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::golden_parity_npr Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::golden_parity_render Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::golden_parity_tile_biome Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::hatch_shade_diag Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::iq_snowline_gully Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::iu4_cinder_cull Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::jq_glacier_frames Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::ki_frames Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::lake_balance_generation Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::lattice_diag Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::lava_flows Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::layer_stack Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::litho_blend Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::lod_d4_ice_and_snow Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::lod_d5_scale_aware Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::mrb_belts Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::natural_vibrant_sea Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::nonsquare Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::pack_compositing Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::pack_marker_art Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::pack_trait_badges Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::paint_blend Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::playa_and_lake_depth Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::png_chunks Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::river_lake_followup_measurement Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::river_solid_tile Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::ruling_bi_style_presets Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::satellite_relief Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::sculpt_live_l0_bench Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::sdf_river_and_biome Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::slope_rock_and_wetness Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::sprite_filter Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::tanaka_contours Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::terrain_streak_spike Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::tile_shade_exag Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::village_bands Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::volcano_appearance Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::volcano_appearance::crater_age_frames Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::zoom_detail_ladder Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::zr0_refine Private
+listed  name ARCHIPELAGO -> cartalith-render/tests/render_it/volcano_appearance.rs::ARCHIPELAGO
+listed  name DOC_VERSION -> cartalith-spatial/src/colour_paint.rs::DOC_VERSION
+listed  name EXAG -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::EXAG
+listed  name Erosion -> cartalith-terrain/src/geology/beds.rs::Erosion
+listed  name FIELD -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::FIELD
+listed  name FLOW -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::FLOW
+listed  name GH -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::GH
+listed  name GW -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::GW
+listed  name LAKE_DEPTH -> cartalith-civ/src/lib.rs::LAKE_DEPTH
+listed  name LAT_N -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::LAT_N
+listed  name LAT_S -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::LAT_S
+listed  name MAP_WIDTH_KM -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::MAP_WIDTH_KM
+listed  name PaintLayer -> cartalith-spatial/src/colour_paint.rs::PaintLayer
+listed  name RAINFALL -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::RAINFALL
+listed  name SCREEN_H -> cartalith-render/tests/render_it/volcano_appearance.rs::SCREEN_H
+listed  name SCREEN_W -> cartalith-render/tests/render_it/volcano_appearance.rs::SCREEN_W
+listed  name SUN_AZ_DEG -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::SUN_AZ_DEG
+listed  name TEMPERATURE -> cartalith-render/tests/fixtures/tile_biome_fixture.rs::TEMPERATURE
+listed  name WeatherParams -> cartalith-climate/src/lib.rs::WeatherParams
+listed  name base_frame -> cartalith-render/tests/render_it/volcano_appearance.rs::base_frame
+listed  name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies
+listed  name cell_km -> cartalith-spatial/src/measure.rs::cell_km
+listed  name flow_px -> cartalith-render/src/volcano_look.rs::flow_px
+listed  name frame -> cartalith-render/tests/render_it/volcano_appearance.rs::frame
+listed  name ground -> cartalith-render/src/volcano_look.rs::ground
+listed  name kept -> cartalith-terrain/src/crater_age.rs::kept
+listed  name lava_benches -> cartalith-terrain/src/lava_flows.rs::lava_benches
+listed  name measure -> cartalith-spatial/src/measure.rs::measure
+listed  name sample -> cartalith-render/src/volcano_look.rs::sample
+listed  name world -> cartalith-render/tests/render_it/volcano_appearance.rs::world
+listed  name write_png -> cartalith-render/tests/render_it/volcano_appearance.rs::write_png
+listed  place cartalith-render/tests/render_it/golden_parity_tile_biome.rs::the_reference_line_range_is_where_the_scope_says_it_is env!(CARGO_MANIFEST_DIR)
+GREEN
