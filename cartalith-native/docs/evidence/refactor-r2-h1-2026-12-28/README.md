@@ -66,3 +66,47 @@ Wall time says little: other lanes took the whole processor in the first round (
 **Taken back apart** (`reverts.txt`, on a detached head, then `cargo check --workspace --all-targets`): T2-a comes off alone and leaves H1; H1 comes off whole and leaves T2-a; its commits 2 and 3 come off alone. All four compile. Commit 1 comes off only after 2 and 3, for it holds the heap.
 
 **Not run:** a window (GT-frame, GT-func, the save gate's app route), a device. No `#[func]` was touched.
+
+## Independent check (2026-12-29)
+
+By a second agent that did not build it, on `6dc4cac3b`. **Pass.** No code was changed. The worlds, the five gates, GT-func and GT-frame are in T2-a's README: one run covers both steps, all equal.
+
+| Checked | Result |
+|---|---|
+| `move_check` on the three commits, every list line read | green, exit 0 |
+| Pop order, each old heap cut from `1b477f52b` by script | 288 sequences and 864,887 pops a heap, pushes and pops mixed, heavy ties, equal priorities with different cells, -0.0 with 0.0, both infinities, tiny values, one-entry heaps: 0 differ for all four, in debug and in release. An empty heap panics in old and new |
+| Were two of the old heaps different on purpose? | no: the same comparisons and the same tie rule in all four, and civ's gave the same order as erosion's. Priority width is kept a caller |
+| 60 made-up fields with few levels, so that most priorities tie | lakes, roads, territory, town paths, stream power and ice: 0 differ |
+
+**The cell number as `u32`.** The New World dialog allows 8192 x 8192, 67 million cells; `u32` holds 4,295 million, and even 32768 x 32768 is a quarter of that. Exports read the world's own
+grid. The casts in `wb_seed`, `wb_visit` and `build_water_bodies` are plain `as`: past the limit they would wrap without a word, and `generate_sized` has no upper bound of its own. Not
+reachable from the app; one height field of that size is 17 GB.
+
+**NaN, debug build.** No world the app can open panics now that did not before. `build_water_bodies` and erosion's heap refused a NaN height already. The road and town searches push only what
+compared as smaller; 60 fields with NaN and infinite travel costs went through roads, territory and town paths in debug without a panic, and gave the parent's results.
+
+**NaN, release build.** Not exactly the parent, for the lake flood only: with NaN and infinite heights the lakes differed in 50 of 60 made-up fields (erosion's order does not change). The app does not get
+there by opening a save: `load_save` and `project_open` both read through `read_project_repaired`, which fills in damaged heights first. A new caller that skips the repair would.
+
+**Heaps that remain:** `LegacyMinHeap` in civ's golden tests is an oracle. All others in production code are `std::collections::BinaryHeap` with the cell or a number in the key, so their order between
+equals is another rule, kept on purpose (`REFACTOR_DESIGN.md` §5 H1): civ `city_states`, `sea_lanes` (one search), `way_merge`; erosion `construction`; hydrology; spatial `colour_paint/fill`;
+urban `setback`; godot `river_stroke`; seven files of terrain.
+
+**Mutants of the check** (none is one of the builder's), taken back byte for byte; the tree equals the commit. All nine caught.
+
+| Mutant | Caught by |
+|---|---|
+| `pop` goes on past an equal child (`>=` to `>`) | 3 heap tests |
+| `pop` never looks at the last right child | the same 3 |
+| `push` takes the wrong parent | the same 3 |
+| `push` accepts a NaN | `minheap_push_refuses_a_nan_priority` |
+| `wb_visit` queues a cell at the level it came from | 35 of civ |
+| `wb_seed` cuts the cell number to 16 bits | 1: `dry_active_craters::living_craters_are_dry_on_app_worlds`, the only test that sees it |
+| `stream_power_routing` queues the height before the raise | 1: `stream_power_refresh::a_long_run_leaves_fewer_pits_when_the_routing_is_refreshed` |
+| `road_dijkstra_multi` takes the farthest first | 27 of civ |
+| `astar` without its distance term | 2, the golden among them |
+
+**Prose left behind:** `ef3_tile_erosion.rs::network` says `JsMinHeap` has "an unspecified tie-break"; the heap's doc specifies it. `PERFORMANCE_TECHNIQUES_RESEARCH.md`, `PERFORMANCE_BENCHMARKS.md`,
+`MEMORY_OPTIMIZATION_SCOPE.md` and two rows of `STATUS.md` still name the old heaps; they are dated records.
+
+**Not run:** the timing (not repeated, by order), a device.
