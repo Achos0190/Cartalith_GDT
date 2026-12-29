@@ -211,6 +211,13 @@ fn the_test_lists() {
     let twice = format!("{NAMES}     Running tests/t.rs (t-1.exe)\ntests::quick: test\n\n1 test, 0 benchmarks\n");
     assert!(!names(&twice, IGNORED, ""));
     assert!(names(&twice, IGNORED, "testcopies tests::quick 1 => 2"));
+    // A deleted test: only with its line, its right number of copies and its reason; and the line is stale while the test is there.
+    let less = NAMES.replace("tests::quick: test\n", "").replace("2 tests, 0", "1 test, 0");
+    assert!(!names(&less, IGNORED, ""), "a lost test");
+    assert!(names(&less, IGNORED, "testgone tests::quick 1 # its code went"));
+    assert!(!names(&less, IGNORED, "testgone tests::quick 2 # its code went"));
+    assert!(!names(NAMES, IGNORED, "testgone tests::quick 1 # it stands"));
+    assert!(List::read("testgone tests::quick 1").is_err(), "no reason");
 }
 #[test]
 fn docs_ignore_and_what_a_program_no_longer_compiles() {
