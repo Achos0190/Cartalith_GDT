@@ -38,7 +38,7 @@ judgement; every test says what it protects.
 | Colour picker with the print-gamut row | `shell/dcc_widgets.gd::confirmable_color` (ET-E3; the bridge's `color_print_gamut`) | CP-2's picker, reused as is |
 | Look history / undo | `shell/look_history.gd` (`begin_gesture`, `commit`, `undo`, `redo`) | CP-2's undo model (§8) |
 | Additive optional project slot precedent | `cartalith-io/src/project.rs` `DOCUMENT_SLOTS` (`appearance_style.json`, `appearance_overlay_adjust.json`); `SAVEFILE_COMPAT.md` | CP-3's `appearance_paint.json` (§9) |
-| Banded export, look census, deep-zoom tile path | `render.rs` (`bake_export_band`, `render_biome_tile_rgba_water`), `export_raster.rs` (`adjust_census_tests`) | The three consumers; the census literals hold the absent case |
+| Banded export, look census, deep-zoom tile path | `render.rs` (`bake_export_band`, `render_biome_tile_rgba_water`), `export_raster_core.rs` (`adjust_census_tests`) | The three consumers; the census literals hold the absent case |
 | The kilometre zoom-detail law | `render.rs::zoom_detail_km_law` | Not read: marks are kilometres already, so a mark gains nothing from the law and loses nothing to it |
 | Level-set contours | `cartalith-spatial/src/contour.rs::contour_polylines` | CP-5's fill helper traces its region with it |
 
@@ -240,7 +240,7 @@ Replace mark.
    layer whose marks reach nothing draw the same bytes on the screen, export
    and tile paths (`absent_hidden_empty_and_unreached_layers_draw_the_same_bytes`);
    the absent case is held against HEAD by the existing literal censuses
-   (`export_raster.rs::adjust_census_tests`, `cel_toon.rs` digests,
+   (`export_raster_core.rs::adjust_census_tests`, `cel_toon.rs` digests,
    `golden_parity_*`), all green with CP-1. js_reference and every golden are
    untouched: the layer is absent by default.
 2. **Same km at every zoom** (§6), tile edge 10 %→50 % within two texels at 384

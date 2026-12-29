@@ -898,7 +898,7 @@ and `cartalith-terrain`, so it lives **outside** `cartalith-urban`, in
 **Settlement data the reference reads**: `p.specialisation` (→ `opts.economy`,
 thence districts and details) and `p.traits` (→ `fortified`) reach the adapter
 through `PlaceOverrides` (`specialisation`, `fortified_trait`), written by the
-place editor into `cartalith-godot`'s `civ_roster_bridge::PlaceExtrasTable`.
+place editor into `cartalith_civ::faction_roster::PlaceExtrasTable`.
 Absent, the fallback is the reference's own — `economy: null`,
 `fortified: false` — exactly the reference running on a world where nobody set
 them. `civFactionCulture[p.faction]` has no counterpart (this port has no

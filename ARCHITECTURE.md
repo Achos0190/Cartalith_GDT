@@ -31,7 +31,7 @@ an edge that points up.
 
 ```
 cartalith-native/                 (workspace root, new repository)
-├── crates/                       19 crates (2026-11-16; `ls` it for the live set);
+├── crates/                       21 crates (`ls` it for the live set);
 │                                 internal [dependencies] in brackets
 │   ├── cartalith-jsmath/         Math.hypot/exp/sin/cos/log/atan2/round/toFixed
 │   │                             with V8's semantics, and the reference's min-heap
@@ -39,13 +39,13 @@ cartalith-native/                 (workspace root, new repository)
 │   ├── cartalith-noise/          hash/vnoise/fbm/ridged — hand-ported, see below  []
 │   ├── cartalith-rng/            mulberry32, ported exactly (PARITY_TESTING.md)   []
 │   ├── cartalith-vault/          Markdown Vault: sections, links, fs provider      []
+│   ├── cartalith-trace/          opt-in JSON-lines trace of spans/events, allowlisted
+│   │                             fields only; off by default (archive/TOOLING_PLAN.md M1)  []
 │   ├── cartalith-knowledge/      retrieval: BM25, world documents, Vault chunks [vault]
 │   ├── cartalith-llm/            LLM assistant protocol: request builder, SSE decoder,
 │   │                             redaction, mock transport; no sockets      [vault]
 │   ├── cartalith-llm-loopback/   test-only: cartalith-llm over a real loopback
 │   │                             socket; nothing depends on it              [llm]
-│   ├── cartalith-trace/          opt-in JSON-lines trace of spans/events, allowlisted
-│   │                             fields only; off by default (archive/TOOLING_PLAN.md M1)
 │   ├── cartalith-spatial/        tiling, dirty-tracking, draft stack, geometry [jsmath]
 │   ├── cartalith-urban/          urban morphology (UME engine)        [jsmath, rng]
 │   ├── cartalith-assets/         asset packs, library, PNG            [jsmath, noise]
@@ -57,25 +57,33 @@ cartalith-native/                 (workspace root, new repository)
 │   │                             [jsmath, noise, rng, terrain]
 │   ├── cartalith-hydrology/      flow accumulation, river network, channel width
 │   │                             [jsmath, terrain]
-│   ├── cartalith-gpu/            wgpu compute stages, CPU fallback elsewhere  [noise]
-│   │                             (dev-deps: terrain, climate, hydrology, engine, civ)
-│   ├── cartalith-engine/         orchestrator: owns WorldState, runs the pipeline
+│   ├── cartalith-gpu/            wgpu compute stages, CPU fallback elsewhere
+│   │                             [jsmath, noise] (dev-deps: terrain, climate, hydrology)
+│   ├── cartalith-engine/         orchestrator: owns WorldState, runs the pipeline, holds
+│   │                             the app's parameter table (`params`)
 │   │                             [jsmath, terrain, climate, hydrology, erosion,
 │   │                              spatial, io, assets, gpu]
-│   ├── cartalith-civ/            civilisation layer [jsmath, engine, erosion, hydrology,
-│   │                             rng, terrain, urban, noise] (dev-dep: spatial)
+│   ├── cartalith-civ/            civilisation layer: its data (`pipeline::CivData`),
+│   │                             faction roster, keep rules for a rebuild
+│   │                             (`regen_keep`), water classification (`water`),
+│   │                             journey planner [jsmath, engine, erosion, hydrology,
+│   │                             rng, terrain, urban, vault, noise] (dev-deps: spatial, gpu)
 │   ├── cartalith-render/         the picture: renderer, looks, icon packs, export
-│   │                             writers, print; no Godot  [jsmath, noise, spatial,
-│   │                             terrain, hydrology, civ, assets, io] (dev-deps:
+│   │                             writers, print; no Godot  [assets, civ, hydrology,
+│   │                             io, jsmath, noise, spatial, terrain] (dev-deps:
 │   │                             engine, climate, erosion, gpu)
-│   └── cartalith-godot/          the only crate that depends on gdext; depends on
-│                                 every crate above except urban, erosion (a
-│                                 dev-dependency) and llm-loopback; urban and
-│                                 erosion are reached through civ and engine
+│   └── cartalith-godot/          the only crate that depends on gdext; the `#[func]`
+│                                 surface, and for now the civilisation pass and more
+│                                 Godot-free code; depends on every crate above except
+│                                 urban, erosion (a dev-dependency) and llm-loopback
 ├── godot-project/                scenes, GDScript glue, export presets
-└── docs/                         STATUS.md, the retired CHANGELOG.md,
+└── docs/                         STATUS.md, evidence/,
                                   3D_TERRAIN_RENDER_RESEARCH.md
 ```
+
+**Planned, not built** (`REFACTOR_PLAN.md`): a Godot-free `cartalith-app` crate that
+holds the session state (T4, T5), and the move of the rest of the Godot-free drawing
+and export code into `cartalith-render` (T3-b to T3-d).
 
 **`cartalith-jsmath` is a true leaf, and that is the point.** It has **no
 dependencies** — not on another Cartalith crate, not on a third-party crate, not
@@ -87,7 +95,7 @@ three of `js_min`/`js_max`, two of `toFixed`, and one each of `js_exp`,
 `js_sin`, `js_cos`, `js_log` and `js_atan2` that nothing outside their own crate
 could reach. The copies had already drifted apart in three measurable ways.
 
-A dependency-free crate is the only shape that reaches all fifteen without
+A dependency-free crate is the only shape that reaches every crate without
 disturbing the one-way ordering above: `cartalith-urban` otherwise depends
 only on `cartalith-rng`, and `cartalith-assets` only on `cartalith-noise`, so
 neither can see `cartalith-spatial` or `cartalith-hydrology`, where two of those helpers
@@ -107,8 +115,8 @@ effects where matching is not the goal (`ROADMAP.md`).
 - Each crate golden-parity-verifies in isolation, which is what makes
   `PARITY_TESTING.md`'s one-stage-at-a-time structure natural rather than forced.
 - Later subsystems (civ, urban morphology, assets, vault) arrive as new crates
-  without touching terrain or climate. Only `cartalith-civ` depends on
-  `cartalith-engine`'s public types; `-urban`, `-assets` and `-vault` depend on
+  without touching terrain or climate. Below `cartalith-godot`, only `cartalith-civ`
+  depends on `cartalith-engine` (`-render` only in its tests); `-urban`, `-assets` and `-vault` depend on
   no pipeline crate at all, and `cartalith-engine` itself depends on `-assets`
   (region export's PNG/zip) and `-gpu`. The
   boundary makes accidental duplication harder: you would have to add a
