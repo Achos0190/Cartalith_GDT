@@ -720,28 +720,6 @@ static func _clear_body(node: Control) -> void:
 		node.remove_child(c)
 		c.queue_free()
 
-## Ruling L lifts three expanders to category level -- Sea lanes (L178), By
-## faction (L232), Simulate collapse / recovery (L241) -- where a bare
-## `DccWidgets.group()` draws flush against the dock edge while every `§`
-## section beside it sits 14 px in. This gives such an expander a section's
-## geometry: its heading at `DccWidgets.section()`'s own 14, and its rows at
-## that same 14 rather than the 10 further in that a group nested inside a
-## section takes -- what `§ By faction` drew before L232 made it an expander,
-## so `› Territory, food and resources` inside it keeps its place, and the one
-## content wider than the dock (the simulator form, 290 at 800x1280) is not
-## pushed 10 more. Presentation only: the same `group()` node in the same body,
-## with the same refresh owner. Public because `_infra` builds one of the three
-## (`_build_sea_lanes`).
-static func category_expander(parent: Control, title: String, open: bool = true) -> VBoxContainer:
-	var pad := MarginContainer.new()
-	pad.add_theme_constant_override("margin_left", 14)
-	parent.add_child(pad)
-	var col := VBoxContainer.new()
-	pad.add_child(col)
-	var body := DccWidgets.group(col, title, open)
-	(body.get_parent() as MarginContainer).add_theme_constant_override("margin_left", 0)
-	return body
-
 # -- Selection, right-click menu, Delete key ---------------------------------
 
 ## `app.gd`'s `_wire_selection` forwards every map selection here (this

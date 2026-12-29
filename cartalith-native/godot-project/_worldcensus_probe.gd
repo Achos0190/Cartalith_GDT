@@ -142,7 +142,7 @@ const ENABLED_TRAPS: Array = [["a", "Erode (droplet)"], ["b", "Count painted lak
 
 ## A category-level expander draws with a section's geometry: heading and rows
 ## at the § inset, 14 px in from the body's edge like the sections beside it
-## (`CivilizationWorkspace.category_expander()`). `[mode, category, heading]`.
+## (`Workspace.category_expander()`). `[mode, category, heading]`.
 const INSET_EXPANDERS: Array = [["a", "Geology", "› 06 EROSION · HILLSLOPE DIFFUSE"]]
 
 ## Every error the engine reports, from any thread (the generation worker logs

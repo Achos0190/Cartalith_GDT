@@ -1727,11 +1727,11 @@ func _build_erosion_water_ice(parent: Control) -> void:
 ##
 ## `category_expander()` rather than a bare `DccWidgets.group()`: this is an
 ## expander at category level, beside two `§` sections, and a bare group draws
-## flush against the dock edge while a section sits 14 px in. That is L2 of the
-## CIVIL half's own repair round, and the helper is the one it added.
+## flush against the dock edge while a section sits 14 px in. That was L2 of
+## the CIVIL half's own repair round, which added the helper.
 func _build_erosion_hillslope(parent: Control) -> void:
 	DccWidgets.note(
-		CivilizationWorkspace.category_expander(parent, "06 Erosion · hillslope diffuse", false),
+		category_expander(parent, "06 Erosion · hillslope diffuse", false),
 		_erosion_pass_note())
 
 ## The one sentence the four note-only erosion passes share. One copy, because
