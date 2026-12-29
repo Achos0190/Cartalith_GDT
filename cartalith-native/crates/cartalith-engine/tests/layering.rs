@@ -909,7 +909,9 @@ fn measure_godot_free() -> BTreeMap<String, usize> {
     let src = workspace_root().join("crates/cartalith-godot/src");
     let mut files = Vec::new();
     rs_files(&src, &mut files);
-    assert!(files.len() >= 120, "found only {} files under cartalith-godot/src (REFACTOR_PLAN.md §4.1 counts 126 at R0): the scan is broken", files.len());
+    // 70: the files whose target in REFACTOR_PLAN.md §4.1 names `godot`, so the steps that empty the crate never reach it. It was
+    // 120 (of R0's 126) until R2 T3-c left 119.
+    assert!(files.len() >= 70, "found only {} files under cartalith-godot/src (REFACTOR_PLAN.md §4.1 leaves 70 there): the scan is broken", files.len());
     files
         .iter()
         .filter_map(|f| {
@@ -1002,10 +1004,6 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +7: R1.5, the volcano and sea switch-on (2026-12-27): the notes of its new pins.
     // +4: R1.5, the crater mend (2026-12-28): the same.
     ("g1_baseline.rs", 1347),
-    // 73 + 27: P-2, test-only: the young-volcano world.
-    // 100 + 84: P-2 after its independent check (2026-12-28), test-only: the live set-up the gates share.
-    // 184 + 102: P-2, the recheck's gaps (2026-12-28), test-only: the delta run and fans, the grid raster, the acid lake and the planet.
-    ("gate_world.rs", 286),
     ("gen_watch.rs", 216),
     ("geojson_apply.rs", 893),
     ("geojson_bridge.rs", 78),
@@ -1015,13 +1013,6 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("icon_bridge/brush.rs", 5),
     ("icon_bridge/generate.rs", 151),
     ("icon_bridge/pick.rs", 2),
-    // +3: R1.5 C-13: the height view over a settled sea floor, handed on to it and to the flow view.
-    // 536 + 3: R1.5, the softer relief's `zoom_detail_hold` handed on, so the info tile shades the bumps the map draws.
-    ("info_tile.rs", 542),
-    // +1: as `info_tile.rs`.
-    // 91 + 1: R1.5, the same.
-    // 93 + 11: P-2, test-only: the second world.
-    ("info_tile_digest.rs", 104),
     // 2439 + 8: R1.5 FX-08a (as `regen_keep.rs`).
     ("infra_tools_bridge.rs", 2447),
     ("journey_bridge.rs", 1290),
@@ -1077,30 +1068,17 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 6930 - 3: RR-5, the forced fixes and the switch list, counted on the joined tree.
     // 6927 - 3096: R2 T2-d, the civilisation pass, its helpers, `CivData`'s Godot-free operations and their tests to `cartalith_civ::pipeline`.
     // 3831 + 23: the test that holds what the wrapper hands on (T2-d's check, 2026-12-29); it reads `compute_civilisation`, which stays here.
-    ("lib.rs", 3854),
+    // 3854 - 4: R2 T3-c, in place: `session_npr` to the renderer, less the declaration of that cone.
+    // 3850 - 6: the same step, the `mod` lines of the six files that went to `cartalith-render`, less the include of `gate_world.rs`.
+    ("lib.rs", 3844),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
     ("llm_models.rs", 50),
     ("llm_stream.rs", 227),
-    // 3485 + 14: R1.5, the softer relief (Ruling LC item 65), test-only: two tests measure a stage on the relief from before it.
-    // 3499 + 49: R1.5, the 3D view keeps half of the added fine relief close up (item 65): 16 of code beside the fade it changes, 33 of test.
-    // 3548 - 10: the added fine relief is off again close up in 3D (Ruling LC item 66): the half and its furrow curve are gone.
-    ("lod_bridge.rs", 3538),
-    ("lod_sweep.rs", 927),
-    // 169 + 14: P-2 after its independent check (2026-12-28), test-only: the tile gate draws the river and the valley.
-    // 183 + 31: P-2, the recheck's gaps (2026-12-28), test-only: the grid raster, delta fans and the young-volcano world.
-    // 214 + 13: R2 T3-0's first commit (2026-12-28), test-only: tiles on both sides of a planet's seam.
-    ("lod_tile_bench.rs", 227),
-    // +42: R1.5 C-5 (REFACTOR_PLAN.md): the snapshot carries whether the world's volcanoes were aged, its fingerprint reads
-    // their years, and the test of it. The law itself is in `cartalith_terrain::volcano_age`.
-    // +39: R1.5 SW-1, a world records how its volcanoes were stamped: `LithoSource::of`, and the test that the tiles follow the years.
-    // +21: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the tiles.
-    // +15: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): its tests.
-    // +1: R1.5 C-13: the tiles read the settled sea floor.
-    // 3914 + 1: R1.5, the same.
-    ("lod_worker.rs", 3931),
-    // +1: as `info_tile.rs`.
+    // 905 counted, - 54: R2 T3-c, the detail statistic to `cartalith_render::tile_detail`.
+    ("lod_sweep.rs", 851),
+    // +1: R1.5 C-13: the height view over a settled sea floor.
     ("measure_bridge.rs", 1177),
     // 587 + 2: R1.5 FX-08a (as `regen_keep.rs`).
     // 589 + 59: R1.5 date-line names, one name for the sides of a river or a range (`join_chains`, `share_range_names`)
@@ -1195,7 +1173,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("seam_wiring_civ_tests.rs", 39),
     // Test-only: the app passes the seam fixes their `wrap` (RX-07, RX-08).
     // + 25: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line under the Sample panel, and the cone the other two share.
-    ("seam_wiring_tests.rs", 137),
+    // 137 - 12: R2 T3-c, the cone to a file the tests of both crates compile (`cartalith-render/tests/support/date_line_cone.rs`).
+    ("seam_wiring_tests.rs", 125),
     ("selection.rs", 390),
     // 516 + 4: R1.5 FX-08a (as `regen_keep.rs`).
     ("story_bridge.rs", 520),

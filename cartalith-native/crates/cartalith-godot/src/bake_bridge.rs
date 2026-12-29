@@ -3,7 +3,7 @@
 //! size · atlas cache*), S5 and SH-07's `atlas` status slot.
 //!
 //! Deliberately **free of any `godot` dependency**, the same isolation
-//! `sculpt_bridge.rs` and `lod_bridge.rs` argue for: `lib.rs` owns the thin
+//! `sculpt_bridge.rs` and `cartalith-render`'s `lod_bridge.rs` argue for: `lib.rs` owns the thin
 //! `Variant`↔Rust conversion and the `#[func]` surface; this module owns where
 //! the atlas lives, what the world's key is, and whether the world is locked.
 //! Its `#[cfg(test)]` suite runs under plain `cargo test -p cartalith-godot`

@@ -95,7 +95,7 @@
 //!
 //! # Not in this pass
 //!
-//! No Godot bridge and no `.gd`: `cartalith_godot::lod_bridge` already
+//! No Godot bridge and no `.gd`: `cartalith_render::lod_bridge` already
 //! synthesises interactive tiles through [`crate::bake::pyramid_tile`] and
 //! would be the natural consumer of [`world_elevation_tile`], but wiring it is
 //! a deliberate follow-up. Nothing in this module is called by shipping code
@@ -170,7 +170,7 @@ const MAX_Z: u32 = 31;
 ///
 /// [`world_elevation_tile`] composes `pyramidTile`, so `lodTileOpts` is the
 /// caller it corresponds to, and this port's shipped tile path agrees:
-/// `cartalith_godot::lod_bridge`'s tile synthesis builds
+/// `cartalith_render::lod_bridge`'s tile synthesis builds
 /// `AmplifyOpts { seed, sea, z_base, ..default() }` and no more. Deriving
 /// `ridged` here would therefore make EF-0's tiles disagree with the tiles the
 /// viewport already draws, on every ridged world — a change to generated
@@ -1288,7 +1288,7 @@ mod tests {
     fn same_level_neighbour_rects_conform_exactly_as_the_coarse_tile_does() {
         // Protects: EF-9.4's encoding of a promoted child's coarse ground as an
         // 8-neighbour mask AT THE CHILD'S OWN LEVEL (`cartalith_engine::subdivision::conform_plan`
-        // and `cartalith_godot`'s `lod_bridge` resolve the bits to same-level
+        // and `cartalith_render`'s `lod_bridge` resolve the bits to same-level
         // rects). Within the 16-texel band the distance to the union of the
         // adjacent sub-rects is the distance to the coarse rect, so the tiles
         // must agree bit for bit; if they did not, every live conformed tile
@@ -1396,7 +1396,7 @@ mod tests {
     /// bilinear upsample of the coarse field and nothing else, reusing
     /// `refine_tile` rather than reimplementing bilinear so the two can differ
     /// only by the detail. That is the same construction
-    /// `cartalith_godot::lod_bridge::synthesize_tile_rgba` already uses for
+    /// `cartalith_render::lod_bridge::synthesize_tile_rgba` already uses for
     /// its "plain half", for the same reason.
     ///
     /// Three seeds, because one measurement is one sample.

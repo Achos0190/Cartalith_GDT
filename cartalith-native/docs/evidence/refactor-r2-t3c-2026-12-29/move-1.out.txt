@@ -1,0 +1,85 @@
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 922, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:922): `, ( "lib.rs" , 3854 ) , ( "llm_bridge.rs"` became `, ( "lib.rs" , 3850 ) , ( "llm_bridge.rs"`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 922, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:922): `, ( "lod_sweep.rs" , 927 ) , ( "lod_tile_bench.rs"` became `, ( "lod_sweep.rs" , 851 ) , ( "lod_tile_bench.rs"`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 922, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:922): `, ( "seam_wiring_tests.rs" , 137 ) , ( "selection.rs"` became `, ( "seam_wiring_tests.rs" , 125 ) , ( "selection.rs"`
+note  edited cartalith-render/src/render.rs::session_npr (line 602, was cartalith-godot/src/lib.rs::session_npr:4192): `session_npr ( ) -> render::Npr { render::Npr { multi_sun : true` became `session_npr ( ) -> Npr { Npr { multi_sun : true`
+note  edited cartalith-render/src/render.rs::session_npr (line 602, was cartalith-godot/src/lib.rs::session_npr:4192): `: true , .. render::Npr::default ( ) } }` became `: true , .. Npr::default ( ) } }`
+note  edited cartalith-godot/src/gate_world.rs::world_with (line 93, was cartalith-godot/src/gate_world.rs::world_with:93): `let mut p = crate::params::defaults ( ) ; p` became `let mut p = cartalith_engine::params::defaults ( ) ; p`
+note  edited cartalith-godot/src/gate_world.rs::session_look (line 130, was cartalith-godot/src/gate_world.rs::session_look:130): `let mut npr = crate::session_npr ( ) ; npr` became `let mut npr = render::session_npr ( ) ; npr`
+note  edited cartalith-godot/src/gate_world.rs::drawn_water (line 146, was cartalith-godot/src/gate_world.rs::drawn_water:146): `( ) ) ; crate::sea_live_bridge::water_bodies_at ( & ws .` became `( ) ) ; cartalith_civ::water::water_bodies_at ( & ws .`
+note  edited cartalith-godot/src/info_tile_digest.rs::record (line 49, was cartalith-godot/src/info_tile_digest.rs::record:49): `) , flow_log_max : crate::sample_bridge::flow_log_max ( & ws .` became `) , flow_log_max : crate::sample::flow_log_max ( & ws .`
+note  edited cartalith-godot/src/export_session.rs::tests::a_snapshot_knows_the_far_half_of_a_volcano_over_the_line (line 1166, was cartalith-godot/src/export_session.rs::tests::a_snapshot_knows_the_far_half_of_a_volcano_over_the_line:1166): `, marks ) = crate::seam_wiring_tests::cone_over_the_line ( GW , GH` became `, marks ) = crate::date_line_cone::cone_over_the_line ( GW , GH`
+note  edited cartalith-godot/src/lod_bridge.rs::tests::lod_d5_detail_per_screen_pixel_and_the_bar_it_does_not_meet (line 3168, was cartalith-godot/src/lod_bridge.rs::tests::lod_d5_detail_per_screen_pixel_and_the_bar_it_does_not_meet:3168): `; let d = crate::lod_sweep::detail_per_pixel ( & rgba ,` became `; let d = crate::tile_detail::detail_per_pixel ( & rgba ,`
+note  edited cartalith-godot/src/lod_worker.rs::LodSnapshot::build (line 919, was cartalith-godot/src/lod_worker.rs::LodSnapshot::build:919): `; let info_flow_log_max = crate::sample_bridge::flow_log_max ( flow . as_ref` became `; let info_flow_log_max = crate::sample::flow_log_max ( flow . as_ref`
+note  edited cartalith-godot/src/lod_worker.rs::tests::the_tiles_know_a_volcano_over_the_date_line_as_one (line 2579, was cartalith-godot/src/lod_worker.rs::tests::the_tiles_know_a_volcano_over_the_date_line_as_one:2579): `, marks ) = crate::seam_wiring_tests::cone_over_the_line ( gw , gh` became `, marks ) = crate::date_line_cone::cone_over_the_line ( gw , gh`
+note  comment line gone (1x) 90219f88: // `crate::lod_sweep::detail_per_pixel` and not a local
+note  comment lines new: 4
+note  moved 1: cartalith-native/crates/cartalith-godot/src/lib.rs  -> cartalith-native/crates/cartalith-render/src/render.rs 
+note  moved 5: cartalith-native/crates/cartalith-godot/src/lod_sweep.rs  -> cartalith-native/crates/cartalith-render/src/tile_detail.rs 
+note  moved 1: cartalith-native/crates/cartalith-godot/src/seam_wiring_tests.rs  -> cartalith-native/crates/cartalith-render/tests/support/date_line_cone.rs 
+note  items: 27846 before, 27850 after; 27836 with equal tokens (7 moved), 10 edited (NOT proven by this tool)
+note  15 files changed, 0 of them .md (not judged)
+note  named as text: 2ffcddc97:cartalith-native/crates/cartalith-engine/src/region_export.rs:969:    /// `grid_w.max(4)` (`cartalith-godot/src/lib.rs`, the `generate()`
+note  named as text: 2ffcddc97:cartalith-native/crates/cartalith-engine/tests/layering.rs:831:    assert_eq!((added, stale.len()), (vec![("cartalith-godot/tests/params_mapping.rs".to_string(), "cartalith-godot/src/lib.rs"
+note  named as text: 2ffcddc97:cartalith-native/crates/cartalith-godot/tests/params_it/nwprev_cost.rs:92:/// `ARCHETYPES` in `cartalith-godot/src/lib.rs` (the reference's five presets), as
+note  named as text: 2ffcddc97:cartalith-native/crates/cartalith-godot/tests/params_it/nwprev_cost.rs:340:    }; // `ARCHETYPES["earth"]`, `cartalith-godot/src/lib.rs`
+note  named as text: 2ffcddc97:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:85:    ("cartalith-godot/src/lod_sweep.rs", &["linearize", "lstar_lut"], "measurement only: the lightness of drawn tiles"),
+note  named as text: 2ffcddc97:cartalith-native/crates/cartalith-render/tests/render_it/mrb_belts.rs:86:    // `ARCHETYPES`' `earth` row (cartalith-godot/src/lib.rs), the reference's own preset.
+note  named as text: 2ffcddc97:cartalith-native/crates/cartalith-vault/src/links.rs:126:    /// `grep -n "landmark_store.invalidate" crates/cartalith-godot/src/lib.rs`
+note  named as text: 2ffcddc97:cartalith-native/godot-project/_glaciallodkey_probe.gd:2:## Mutation-testing gap in `WorldGen::lod_cache_key` (`cartalith-godot/src/lib.rs`,
+note  named as text: 2ffcddc97:cartalith-native/godot-project/_lodshowcase_probe.gd:100:	# sample_cell's own wrapper (cartalith-godot/src/lib.rs, the
+note  named as text: 2ffcddc97:cartalith-native/godot-project/_newworld_sync_probe.gd:15:## Expected values are LITERALS written here (the archetype table is `ARCHETYPES` in `cartalith-godot/src/lib.rs`), never read back
+note  named as text: 2ffcddc97:cartalith-native/godot-project/_newworld_sync_probe.gd:27:## `cartalith-godot/src/lib.rs`). Typed here on purpose.
+note  named as text: 2ffcddc97:cartalith-native/godot-project/shell/dcc_shell.gd:7043:# (`cartalith-godot/src/lib.rs:400 CivData::civ_goto_year` -- note there are
+note  named as text: 2ffcddc97:cartalith-native/godot-project/shell/dcc_shell.gd:7128:## (`cartalith-godot/src/lib.rs:11062 WorldGen::civ_goto_year` -- the
+note  named as text: 2ffcddc97:cartalith-native/godot-project/shell/engine_bridge.gd:1023:	## `set_params` (`cartalith-godot/src/lib.rs`) returns `{"rejected": [...],
+note  named as text: 2ffcddc97:cartalith-native/godot-project/shell/gen_info_dialog.gd:14:## show it" -- `WorldGen.get_params()` (`cartalith-godot/src/lib.rs`) is
+note  named as text: 2ffcddc97:cartalith-native/godot-project/shell/right_dock.gd:4506:## `get_factions()` enumerates `1..roster.len` (`cartalith-godot/src/lib.rs`,
+note  named as text: 2ffcddc97:cartalith-native/godot-project/shell/right_dock.gd:5778:	## (`cartalith-godot/src/lib.rs:6559 fn get_factions`) carries the real
+note  named as text: 2ffcddc97:cartalith-native/godot-project/shell/right_dock.gd:5799:	## `dict!` (`cartalith-godot/src/lib.rs:6578-6579`, the `"government"` and
+note  named as text: 2ffcddc97:cartalith-native/godot-project/shell/right_dock.gd:5873:	## `get_factions`'s `dict!` (`cartalith-godot/src/lib.rs:6578`, the
+note  named as text: 2ffcddc97:cartalith-native/godot-project/shell/right_dock.gd:7144:	## (`cartalith-godot/src/lib.rs`, `fn region_get`) has carried `x`/`y` all
+note  named as text: 2ffcddc97:cartalith-native/godot-project/shell/workspaces/civilization_workspace.gd:6175:## `explain_settlement`'s (`cartalith-godot/src/lib.rs:4920`), whose own doc
+note  named as text: 2ffcddc97:cartalith-native/godot-project/shell/workspaces/civilization_workspace.gd:6746:## side, `cartalith-godot/src/lib.rs::stale_stages`) for
+note  named as text: 2ffcddc97:cartalith-native/tools/run_probe.py:209:                 f"in no build, such as a #[cfg(test)] module, touch crates/cartalith-godot/src/lib.rs first).")
+listed  added moddoc cartalith-godot/src/lib.rs::date_line_cone::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::tile_detail::moddoc
+listed  added moddoc cartalith-render/src/tile_detail.rs::moddoc
+listed  added moddoc cartalith-render/tests/support/date_line_cone.rs::moddoc
+listed  comment-gone 90219f88
+listed  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 3 differences 6dcbdceb
+listed  edited cartalith-godot/src/export_session.rs::tests::a_snapshot_knows_the_far_half_of_a_volcano_over_the_line 1 difference 8c0ea43a
+listed  edited cartalith-godot/src/gate_world.rs::drawn_water 1 difference 08869703
+listed  edited cartalith-godot/src/gate_world.rs::session_look 1 difference f345ef4b
+listed  edited cartalith-godot/src/gate_world.rs::world_with 1 difference cba34838
+listed  edited cartalith-godot/src/info_tile_digest.rs::record 1 difference 9cfb9f58
+listed  edited cartalith-godot/src/lod_bridge.rs::tests::lod_d5_detail_per_screen_pixel_and_the_bar_it_does_not_meet 1 difference 4a24be92
+listed  edited cartalith-godot/src/lod_worker.rs::LodSnapshot::build 1 difference ba42ea1c
+listed  edited cartalith-godot/src/lod_worker.rs::tests::the_tiles_know_a_volcano_over_the_date_line_as_one 1 difference d292fa7a
+listed  edited cartalith-render/src/render.rs::session_npr 2 differences 4134f56f
+listed  glob cartalith-godot::date_line_cone - godot::prelude
+listed  glob cartalith-godot::date_line_cone - rayon::prelude
+listed  glob cartalith-render::render - godot::prelude
+listed  glob cartalith-render::render rayon::prelude
+listed  glob cartalith-render::tile_detail - godot::prelude
+listed  mod + cartalith-godot::date_line_cone Private
+listed  mod + cartalith-render::tile_detail Pub
+listed  trait cartalith-godot::date_line_cone - godot::classes::INode
+listed  trait cartalith-godot::date_line_cone - godot::classes::IRefCounted
+listed  trait cartalith-godot::date_line_cone - godot::classes::Image
+listed  trait cartalith-godot::date_line_cone - godot::classes::ImageTexture
+listed  trait cartalith-godot::date_line_cone - godot::classes::Node
+listed  trait cartalith-godot::date_line_cone - godot::classes::RefCounted
+listed  trait cartalith-godot::date_line_cone - godot::classes::image::Format
+listed  trait cartalith-godot::date_line_cone - godot::init::ExtensionLibrary
+listed  trait cartalith-godot::date_line_cone - godot::init::InitStage
+listed  value cartalith-godot/src/export_session.rs::tests::a_snapshot_knows_the_far_half_of_a_volcano_over_the_line look: f64 | { let ( e , marks ) = crate::seam_wiring_tests::cone_over_the_line ( GW , GH , cut ) ; let mut i = inputs ( & w , ... 40d03390 => f64 | { let ( e , marks ) = crate::date_line_cone::cone_over_the_line ( GW , GH , cut ) ; let mut i = inputs ( & w , 800... 94eab32a
+listed  value cartalith-godot/src/info_tile_digest.rs::record flow_log_max: crate::sample_bridge::flow_log_max ( & ws . flow_discharge ) => crate::sample::flow_log_max ( & ws . flow_discharge )
+listed  value cartalith-godot/src/lod_bridge.rs::tests::lod_d5_detail_per_screen_pixel_and_the_bar_it_does_not_meet crest: f64 | -> Vec < ( f64 , i32 , f64 ) > { let a = render::TerrainAppearance { , } ; let field = relief_field ( gw , gh ) ; ... f7f4cc6d => f64 | -> Vec < ( f64 , i32 , f64 ) > { let a = render::TerrainAppearance { , } ; let field = relief_field ( gw , gh ) ; ... ca9a0d31
+listed  value cartalith-godot/src/lod_worker.rs::tests::the_tiles_know_a_volcano_over_the_date_line_as_one look: f64 | { let ( e , marks ) = crate::seam_wiring_tests::cone_over_the_line ( gw , gh , cut ) ; let mut i = inputs_with_lit... 5f2ade37 => f64 | { let ( e , marks ) = crate::date_line_cone::cone_over_the_line ( gw , gh , cut ) ; let mut i = inputs_with_litho ... f01e7ec1
+listed  value cartalith-render/src/render.rs::session_npr ..: render::Npr::default ( ) => Npr::default ( )
+listed  wider cartalith-godot/src/lod_bridge.rs::appearance_fingerprint: Crate to Pub
+listed  wider cartalith-godot/src/lod_worker.rs::OwnedSplat::as_textures: Crate to Pub
+listed  wider cartalith-godot/src/lod_worker.rs::spawn_tracked: Crate to Pub
+listed  wider cartalith-render/src/render.rs::session_npr: Private to Pub
+listed  wider cartalith-render/src/tile_detail.rs::mapsharp_lum: Private to Pub
+GREEN

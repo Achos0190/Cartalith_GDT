@@ -14,7 +14,7 @@
 //! synthesis-bound"), so the number that matters is one tile's synthesis
 //! time on one thread; the pool only multiplies it.
 //!
-//! **Drawn as the app's tiles are** (`lib.rs::lod_snapshot_inputs`, through
+//! **Drawn as the app's tiles are** (`cartalith-godot`'s `lib.rs::lod_snapshot_inputs`, through
 //! `gate_world`'s set-up functions, since P-2): the session's NPR block
 //! (multi-sun on), the valley-shaded height, the painted river and its delta
 //! fans, and the finished grid raster the local-contrast band is measured
@@ -34,7 +34,7 @@
 //!
 //! Its digest is GT-lod (`REFACTOR_PLAN.md` §2); its **times** gate nothing,
 //! they depend on the machine. `#[ignore]`d. Run alone, release:
-//! `cargo test --release -p cartalith-godot --lib lod_tile_bench -- --ignored --nocapture --test-threads 1`.
+//! `cargo test --release -p cartalith-render --lib lod_tile_bench -- --ignored --nocapture --test-threads 1`.
 //! Environment: `TILE_REPS` (default 5), `TILE_DIGESTS` (a path to write the
 //! digest list to), `TILE_LOOK` (default `vibrant`, the session's boot look),
 //! `TILE_PNG` (a folder to write one plain tile per world and zoom to).
@@ -42,7 +42,7 @@
 use crate::gate_world::{GATE_GH, GATE_GW, GATE_KM, GATE_VOLCANO_SEED, GateWorld, delta_fans_of, delta_run, drawn_water, hand_river, paint_source, screen_grid, session_look, tinted_lake_cell, valley_shade};
 use crate::lod_bridge;
 use crate::lod_worker::{LithoSource, LodSnapshot, SnapshotInputs};
-use crate::params;
+use cartalith_engine::params;
 use crate::render::{self, ColorSpace};
 use std::sync::Arc;
 use std::time::Instant;

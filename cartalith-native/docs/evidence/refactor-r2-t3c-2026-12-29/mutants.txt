@@ -1,0 +1,38 @@
+T3-c's mutants, by script in an exported copy of the step (debug build, one at a time, each file put back; the filters green before and after).
+RED: the tests named turn red. A survivor was run on the parent 5cf75ffe9 too, in the file where the code stood there.
+
+control: green
+w1 a tile of the world before is accepted: SURVIVED
+    crates/cartalith-render/src/lod_worker.rs: `if me.generation.load(Ordering::SeqCst) != generation {` => `if false {`
+    on the parent: SURVIVED
+w2 the cap on tiles in flight is gone: RED  lod_worker::tests::the_in_flight_cap_refuses_rather_than_queueing_without_bound
+    crates/cartalith-render/src/lod_worker.rs: `if st.in_flight.len() >= max_in_flight.max(1) {` => `if false {`
+w3 the exit does not wait for a detached job: RED  lod_worker::tests::shutdown_jobs_waits_for_a_detached_job
+    crates/cartalith-render/src/lod_worker.rs: `while LIVE_JOBS.load(Ordering::SeqCst) > 0 {` => `while false {`
+w4 finished tiles are handed out last first: SURVIVED
+    crates/cartalith-render/src/lod_worker.rs: `st.ready.drain(..n).collect()` => `{ let k = st.ready.len() - n; st.ready.drain(k..).rev().collect() }`
+    on the parent: SURVIVED
+w5 the exit does not join the pool's threads: SURVIVED
+    crates/cartalith-render/src/lod_worker.rs: `let _ = h.join();` => `drop(h);`
+    on the parent: SURVIVED
+b1 one level less on a map of wide cells: RED  lod_bridge::tests::the_depth_is_counted_in_ground_units
+    crates/cartalith-render/src/lod_bridge.rs: `(z.ceil() as i32).clamp(BASE_MAX_LEVEL, MAX_LEVEL)` => `(z.floor() as i32).clamp(BASE_MAX_LEVEL, MAX_LEVEL)`
+i1 the slope of an information tile without its pixel pitch: SURVIVED
+    crates/cartalith-render/src/info_tile.rs: `((r - l) * 0.5 / cx, (d - u) * 0.5 / cy)` => `((r - l) * 0.5, (d - u) * 0.5 / cy)`
+    on the parent: SURVIVED
+    GT-info (ignored in the suite) sees it: af3424ff8f2191a9 and 0b907a52436a64bd for 6a1dcb2133c099f2 and 48d99273bbd7034f
+s1 the detail statistic reads every third row: RED  lod_sweep::tests::detail_strides_rows_by_two
+    crates/cartalith-render/src/tile_detail.rs: `pub const DETAIL_ROW_STRIDE: usize = 2;` => `pub const DETAIL_ROW_STRIDE: usize = 3;`
+s2 the session's look without its second sun: RED  GT-lod's digest d539abc20a012897
+    crates/cartalith-render/src/render.rs: `Npr { multi_sun: true, ..Npr::default() }` => `Npr { multi_sun: false, ..Npr::default() }`
+s3 the trace names the new module: SURVIVED
+    crates/cartalith-render/src/lod_worker.rs: `"cartalith_godot::lod_worker", "lod::job", kind = "tile"` => `"cartalith_render::lod_worker", "lod::job", kind = "tile"`
+    on the parent: SURVIVED
+    the parent took the name from the module; there the mutant writes the other name out. `_tracepref_probe.gd` reads the span's name and kind, not this
+g1 the platform's own logarithm in a moved file: RED  world_shaping_code_calls_no_platform_maths
+    crates/cartalith-render/src/lod_bridge.rs: a line `let px_per_cell = px_per_cell.ln().exp();` at the top of `level_for_zoom_to`
+g2 a second choice of rock in a moved file: RED  rock_column_tests::nothing_else_chooses_a_civilisations_rock
+    crates/cartalith-render/src/info_tile.rs: a text `build_lithology(` in the body of `synthesize_info_tile`
+g3 a line without Godot comes back to lib.rs: RED  godot_free_lines_never_rise, the_ratchets_fail_on_growth_and_on_a_new_include
+    crates/cartalith-godot/src/lib.rs: a line `const _T3C: u8 = 0;` after `mod lod_sweep;`
+control after: green

@@ -1114,7 +1114,7 @@ fn km_texel_delta(coarse: &[f32], cw: usize, ch: usize, cx: f64, cy: f64, base: 
 /// value [`AmplifyOpts::default`] already carries — so it only stops a
 /// differently-sized tile from getting the wrong schedule.
 ///
-/// `cartalith_godot::lod_bridge::z_base()` already derives this same quantity
+/// `cartalith_render::lod_bridge::z_base()` already derives this same quantity
 /// for its own fixed `TILE_PX`, by the same argument and to the same number
 /// (`z_base_for_tile_size(256) == 4`). Routing that call site through here is
 /// a follow-up: this pass deliberately touches no Godot bridge, so there are
@@ -1891,7 +1891,7 @@ mod tests {
     fn z_base_for_tile_size_matches_the_references_own_quoted_sizes() {
         assert_eq!(z_base_for_tile_size(1024), 2, "the reference's own _lodTile");
         assert_eq!(z_base_for_tile_size(512), 3);
-        assert_eq!(z_base_for_tile_size(256), 4, "cartalith_godot::lod_bridge::TILE_PX");
+        assert_eq!(z_base_for_tile_size(256), 4, "cartalith_render::lod_bridge::TILE_PX");
         assert_eq!(z_base_for_tile_size(2048), 1);
         // Halving the tile size is exactly one level deeper, by construction.
         for (a, b) in [(1024, 512), (512, 256), (256, 128)] {

@@ -1168,7 +1168,7 @@ mod tests {
     fn a_snapshot_knows_the_far_half_of_a_volcano_over_the_line() {
         let w = world();
         let far = |cut: bool, look: f64| {
-            let (e, marks) = crate::seam_wiring_tests::cone_over_the_line(GW, GH, cut);
+            let (e, marks) = crate::date_line_cone::cone_over_the_line(GW, GH, cut);
             let mut i = inputs(&w, 800.0, true);
             (i.world, i.appearance.volcano_look, i.appearance.lava_style) = (true, look, 1.0 - look);
             let l = i.litho.as_mut().expect("lithology");

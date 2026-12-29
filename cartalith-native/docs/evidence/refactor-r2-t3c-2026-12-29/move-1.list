@@ -1,0 +1,42 @@
+# T3-c, 1: in place, the seams. Parent 5cf75ffe9.
+added moddoc cartalith-godot/src/lib.rs::date_line_cone::moddoc  # the doc of a new file, or of the `mod` line that declares it
+added moddoc cartalith-render/src/lib.rs::tile_detail::moddoc  # the doc of a new file, or of the `mod` line that declares it
+added moddoc cartalith-render/src/tile_detail.rs::moddoc  # the doc of a new file, or of the `mod` line that declares it
+added moddoc cartalith-render/tests/support/date_line_cone.rs::moddoc  # the doc of a new file, or of the `mod` line that declares it
+comment-gone 90219f88  # it named the statistic by its old place; the new text stands in its line
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 3 differences 6dcbdceb  # read: three pins fall, `lib.rs`, `lod_sweep.rs` (927 was above its count of 905) and `seam_wiring_tests.rs`
+edited cartalith-godot/src/export_session.rs::tests::a_snapshot_knows_the_far_half_of_a_volcano_over_the_line 1 difference 8c0ea43a  # read: the cone by its new path, the same function
+edited cartalith-godot/src/gate_world.rs::drawn_water 1 difference 08869703  # read: `sea_live_bridge::water_bodies_at` was a `pub(crate) use` of `cartalith_civ::water::water_bodies_at`; the path names the function itself
+edited cartalith-godot/src/gate_world.rs::session_look 1 difference f345ef4b  # read: the function by its new path
+edited cartalith-godot/src/gate_world.rs::world_with 1 difference cba34838  # read: `crate::params` was a `use` of `cartalith_engine::params`
+edited cartalith-godot/src/info_tile_digest.rs::record 1 difference 9cfb9f58  # read: `sample_bridge` is another name for `sample`, the same module
+edited cartalith-godot/src/lod_bridge.rs::tests::lod_d5_detail_per_screen_pixel_and_the_bar_it_does_not_meet 1 difference 4a24be92  # read: the statistic by its new path
+edited cartalith-godot/src/lod_worker.rs::LodSnapshot::build 1 difference ba42ea1c  # read: `sample_bridge` is another name for `sample`, the same module
+edited cartalith-godot/src/lod_worker.rs::tests::the_tiles_know_a_volcano_over_the_date_line_as_one 1 difference d292fa7a  # read: the cone by its new path, the same function
+edited cartalith-render/src/render.rs::session_npr 2 differences 4134f56f  # read: `render::Npr` is `Npr` inside `render`
+glob cartalith-godot::date_line_cone - godot::prelude  # `lib.rs` globs the two preludes and the new files do not: the compiler names every trait method that would be missing
+glob cartalith-godot::date_line_cone - rayon::prelude  # `lib.rs` globs the two preludes and the new files do not: the compiler names every trait method that would be missing
+glob cartalith-render::render - godot::prelude  # `lib.rs` globs the two preludes and the new files do not: the compiler names every trait method that would be missing
+glob cartalith-render::render rayon::prelude  # `lib.rs` globs the two preludes and the new files do not: the compiler names every trait method that would be missing
+glob cartalith-render::tile_detail - godot::prelude  # `lib.rs` globs the two preludes and the new files do not: the compiler names every trait method that would be missing
+mod + cartalith-godot::date_line_cone Private  # the shared test file, private to the crate's unit tests
+mod + cartalith-render::tile_detail Pub  # the new file; `cartalith-godot`'s sweep reads it
+trait cartalith-godot::date_line_cone - godot::classes::INode  # `lib.rs` imports these for its own `#[func]`s; the cone needs none, and it compiles in both crates
+trait cartalith-godot::date_line_cone - godot::classes::IRefCounted  # `lib.rs` imports these for its own `#[func]`s; the cone needs none, and it compiles in both crates
+trait cartalith-godot::date_line_cone - godot::classes::Image  # `lib.rs` imports these for its own `#[func]`s; the cone needs none, and it compiles in both crates
+trait cartalith-godot::date_line_cone - godot::classes::ImageTexture  # `lib.rs` imports these for its own `#[func]`s; the cone needs none, and it compiles in both crates
+trait cartalith-godot::date_line_cone - godot::classes::Node  # `lib.rs` imports these for its own `#[func]`s; the cone needs none, and it compiles in both crates
+trait cartalith-godot::date_line_cone - godot::classes::RefCounted  # `lib.rs` imports these for its own `#[func]`s; the cone needs none, and it compiles in both crates
+trait cartalith-godot::date_line_cone - godot::classes::image::Format  # `lib.rs` imports these for its own `#[func]`s; the cone needs none, and it compiles in both crates
+trait cartalith-godot::date_line_cone - godot::init::ExtensionLibrary  # `lib.rs` imports these for its own `#[func]`s; the cone needs none, and it compiles in both crates
+trait cartalith-godot::date_line_cone - godot::init::InitStage  # `lib.rs` imports these for its own `#[func]`s; the cone needs none, and it compiles in both crates
+value cartalith-godot/src/export_session.rs::tests::a_snapshot_knows_the_far_half_of_a_volcano_over_the_line look: f64 | { let ( e , marks ) = crate::seam_wiring_tests::cone_over_the_line ( GW , GH , cut ) ; let mut i = inputs ( & w , ... 40d03390 => f64 | { let ( e , marks ) = crate::date_line_cone::cone_over_the_line ( GW , GH , cut ) ; let mut i = inputs ( & w , 800... 94eab32a  # read: a path in the test, the same function
+value cartalith-godot/src/info_tile_digest.rs::record flow_log_max: crate::sample_bridge::flow_log_max ( & ws . flow_discharge ) => crate::sample::flow_log_max ( & ws . flow_discharge )  # read: `sample_bridge` is another name for `sample`, the same module
+value cartalith-godot/src/lod_bridge.rs::tests::lod_d5_detail_per_screen_pixel_and_the_bar_it_does_not_meet crest: f64 | -> Vec < ( f64 , i32 , f64 ) > { let a = render::TerrainAppearance { , } ; let field = relief_field ( gw , gh ) ; ... f7f4cc6d => f64 | -> Vec < ( f64 , i32 , f64 ) > { let a = render::TerrainAppearance { , } ; let field = relief_field ( gw , gh ) ; ... ca9a0d31  # read: a path in the test, the same function
+value cartalith-godot/src/lod_worker.rs::tests::the_tiles_know_a_volcano_over_the_date_line_as_one look: f64 | { let ( e , marks ) = crate::seam_wiring_tests::cone_over_the_line ( gw , gh , cut ) ; let mut i = inputs_with_lit... 5f2ade37 => f64 | { let ( e , marks ) = crate::date_line_cone::cone_over_the_line ( gw , gh , cut ) ; let mut i = inputs_with_litho ... f01e7ec1  # read: a path in the test, the same function
+value cartalith-render/src/render.rs::session_npr ..: render::Npr::default ( ) => Npr::default ( )  # read: `render::Npr` is `Npr` inside `render`
+wider cartalith-godot/src/lod_bridge.rs::appearance_fingerprint: Crate to Pub  # read by `export_raster_core.rs`, `lib.rs`
+wider cartalith-godot/src/lod_worker.rs::OwnedSplat::as_textures: Crate to Pub  # read by `export_session.rs`
+wider cartalith-godot/src/lod_worker.rs::spawn_tracked: Crate to Pub  # read by `bank_site.rs`, `ef9_bridge.rs`
+wider cartalith-render/src/render.rs::session_npr: Private to Pub  # read by `cartalith-godot`'s `lib.rs`, and by the gates' world
+wider cartalith-render/src/tile_detail.rs::mapsharp_lum: Private to Pub  # read by `lod_sweep.rs`

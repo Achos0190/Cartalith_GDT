@@ -1,0 +1,159 @@
+note  doc cartalith-civ/tests/civ_it/ef9_mixed_edges.rs::TILE_PX: - Shipped tile size in texels: `cartalith_godot::lod_bridge::TILE_PX`.
+note  doc cartalith-civ/tests/civ_it/ef9_mixed_edges.rs::TILE_PX: - Restated because `cartalith-godot` is not a dependency of this crate.
+note  doc cartalith-civ/tests/civ_it/ef9_mixed_edges.rs::TILE_PX: + Shipped tile size in texels: `cartalith_render::lod_bridge::TILE_PX`.
+note  doc cartalith-civ/tests/civ_it/ef9_mixed_edges.rs::TILE_PX: + Restated because `cartalith-render` is not a dependency of this crate.
+note  doc cartalith-civ/tests/civ_it/ef9_mixed_edges.rs::Z_CAP: - `cartalith_godot::lod_bridge::MAX_LEVEL`, the deepest displayed level, used
+note  doc cartalith-civ/tests/civ_it/ef9_mixed_edges.rs::Z_CAP: + `cartalith_render::lod_bridge::MAX_LEVEL`, the deepest displayed level, used
+note  doc cartalith-civ/tests/civ_it/ef9_refinement_gain.rs::TILE_PX: - Shipped tile size in texels: `cartalith_godot::lod_bridge::TILE_PX` (256).
+note  doc cartalith-civ/tests/civ_it/ef9_refinement_gain.rs::TILE_PX: - Restated because `cartalith-godot` is not a dependency of this crate; the
+note  doc cartalith-civ/tests/civ_it/ef9_refinement_gain.rs::TILE_PX: + Shipped tile size in texels: `cartalith_render::lod_bridge::TILE_PX` (256).
+note  doc cartalith-civ/tests/civ_it/ef9_refinement_gain.rs::TILE_PX: + Restated because `cartalith-render` is not a dependency of this crate; the
+note  doc cartalith-engine/src/lib.rs::WorldState: - worker needs a whole copy of (`cartalith_godot::lod_worker::
+note  doc cartalith-engine/src/lib.rs::WorldState: - `cartalith_godot::lod_worker::LithoSource` needs, for the one call
+note  doc cartalith-engine/src/lib.rs::WorldState: + worker needs a whole copy of (`cartalith_render::lod_worker::
+note  doc cartalith-engine/src/lib.rs::WorldState: + `cartalith_render::lod_worker::LithoSource` needs, for the one call
+note  doc cartalith-engine/src/elevation.rs::moddoc: - No Godot bridge and no `.gd`: `cartalith_godot::lod_bridge` already
+note  doc cartalith-engine/src/elevation.rs::moddoc: + No Godot bridge and no `.gd`: `cartalith_render::lod_bridge` already
+note  doc cartalith-engine/src/elevation.rs::world_amplify_opts: - `cartalith_godot::lod_bridge`'s tile synthesis builds
+note  doc cartalith-engine/src/elevation.rs::world_amplify_opts: + `cartalith_render::lod_bridge`'s tile synthesis builds
+note  doc cartalith-engine/src/elevation.rs::tests::a_deep_tile_is_not_a_bilinear_upsample_of_the_coarse_tile: - `cartalith_godot::lod_bridge::synthesize_tile_rgba` already uses for
+note  doc cartalith-engine/src/elevation.rs::tests::a_deep_tile_is_not_a_bilinear_upsample_of_the_coarse_tile: + `cartalith_render::lod_bridge::synthesize_tile_rgba` already uses for
+note  doc cartalith-engine/src/subdivision.rs::moddoc: - * `z = lod_level_for_zoom(...)` (`cartalith_godot::lod_bridge::level_for_zoom`,
+note  doc cartalith-engine/src/subdivision.rs::moddoc: + * `z = lod_level_for_zoom(...)` (`cartalith_render::lod_bridge::level_for_zoom`,
+note  doc cartalith-engine/src/subdivision.rs::NEIGHBOUR_OFFSETS: - and `cartalith_godot`'s tile path resolves each set bit to that
+note  doc cartalith-engine/src/subdivision.rs::NEIGHBOUR_OFFSETS: + and `cartalith_render`'s tile path resolves each set bit to that
+note  doc cartalith-engine/src/continuous_lod.rs::smoothstep01: - `cartalith_godot::lod_bridge`'s private `smoothstep01` (LOD-D3's morph), and
+note  doc cartalith-engine/src/continuous_lod.rs::smoothstep01: + `cartalith_render::lod_bridge`'s private `smoothstep01` (LOD-D3's morph), and
+note  doc cartalith-godot/src/bake_bridge.rs::moddoc: - `sculpt_bridge.rs` and `lod_bridge.rs` argue for: `lib.rs` owns the thin
+note  doc cartalith-godot/src/bake_bridge.rs::moddoc: + `sculpt_bridge.rs` and `cartalith-render`'s `lod_bridge.rs` argue for: `lib.rs` owns the thin
+note  doc cartalith-render/src/gate_world.rs::moddoc: - Only built under `cfg(test)` (`lib.rs` declares it so).
+note  doc cartalith-render/src/gate_world.rs::moddoc: + Only built under `cfg(test)` (`lib.rs` declares it so), and by the unit tests of two crates: this one's, and until T3-d
+note  doc cartalith-render/src/gate_world.rs::moddoc: + `cartalith-godot`'s, whose `export_digest.rs` reads it: every `crate::` path here must hold in both.
+note  doc cartalith-io/src/project.rs::LOD_TILE_EXT: - `cartalith_godot::lod_bridge::tile_mask` now emits three `u8` bytes per
+note  doc cartalith-io/src/project.rs::LOD_TILE_EXT: + `cartalith_render::lod_bridge::tile_mask` now emits three `u8` bytes per
+note  doc cartalith-io/src/project.rs::LodTiles: - the real target grid (`cartalith_godot::lod_bridge::pyramid_mask_bytes`'s
+note  doc cartalith-io/src/project.rs::LodTiles: - `cartalith_godot::lod_bridge::SAVE_PYRAMID_MAX_LEVEL` (`4`) is where the
+note  doc cartalith-io/src/project.rs::LodTiles: + the real target grid (`cartalith_render::lod_bridge::pyramid_mask_bytes`'s
+note  doc cartalith-io/src/project.rs::LodTiles: + `cartalith_render::lod_bridge::SAVE_PYRAMID_MAX_LEVEL` (`4`) is where the
+note  doc cartalith-io/src/project.rs::lod_source_key: - what matters: `cartalith_godot::lod_bridge::synthesize_tile_rgba` takes
+note  doc cartalith-io/src/project.rs::lod_source_key: + what matters: `cartalith_render::lod_bridge::synthesize_tile_rgba` takes
+note  doc cartalith-render/src/lib.rs::moddoc: - In these files' comments `WorldGen`, `lib.rs`, `export_raster.rs`, `river_stroke`, `town_water.rs`, `bank_site` and
+note  doc cartalith-render/src/lib.rs::moddoc: - `lod_bridge` are `cartalith-godot`'s, where the pictures are asked for.
+note  doc cartalith-render/src/lib.rs::moddoc: + In these files' comments `WorldGen`, `lib.rs`, `export_raster.rs`, `river_stroke`, `town_water.rs`, `bank_site`,
+note  doc cartalith-render/src/lib.rs::moddoc: + `project_bridge.rs` and `ef9_bridge` are `cartalith-godot`'s, where the pictures are asked for.
+note  doc cartalith-render/src/info_tile.rs::moddoc: - `sample_bridge::debug_raster_with` at the **map's own resolution** and then
+note  doc cartalith-render/src/info_tile.rs::moddoc: - `sample_bridge`'s `*_px` functions, the ones the raster uses, so a tile
+note  doc cartalith-render/src/info_tile.rs::moddoc: + `sample::debug_raster_with` at the **map's own resolution** and then
+note  doc cartalith-render/src/info_tile.rs::moddoc: + `sample`'s `*_px` functions, the ones the raster uses, so a tile
+note  doc cartalith-render/src/info_tile.rs::InfoView: - The info views that can be tiled. Ids are `sample_bridge`'s view ids.
+note  doc cartalith-render/src/info_tile.rs::InfoView: + The info views that can be tiled. Ids are `sample`'s view ids.
+note  doc cartalith-render/src/info_tile.rs::InfoView::id: - The view id `sample_bridge` and the shell use.
+note  doc cartalith-render/src/info_tile.rs::InfoView::id: + The view id `sample` and the shell use.
+note  doc cartalith-render/src/info_tile.rs::InfoSource: - `sample_bridge::flow_log_max` of the whole flow field, computed once per
+note  doc cartalith-render/src/info_tile.rs::InfoSource: + `sample::flow_log_max` of the whole flow field, computed once per
+note  doc cartalith-render/src/lod_bridge.rs::moddoc: - `sculpt_bridge.rs`'s own module doc argues for: `lib.rs` owns the thin
+note  doc cartalith-render/src/lod_bridge.rs::moddoc: - `#[cfg(test)]` suite, exercised by plain `cargo test -p cartalith-godot`
+note  doc cartalith-render/src/lod_bridge.rs::moddoc: + `sculpt_bridge.rs`'s own module doc argues for: `cartalith-godot`'s `lib.rs` owns the thin
+note  doc cartalith-render/src/lod_bridge.rs::moddoc: + `#[cfg(test)]` suite, exercised by plain `cargo test -p cartalith-render`
+note  doc cartalith-render/src/lod_bridge.rs::SAVE_PYRAMID_MAX_LEVEL: - cartalith-godot --release --lib -- --ignored --nocapture
+note  doc cartalith-render/src/lod_bridge.rs::SAVE_PYRAMID_MAX_LEVEL: + cartalith-render --release --lib -- --ignored --nocapture
+note  doc cartalith-render/src/lod_bridge.rs::pyramid_mask_bytes: - cargo test -p cartalith-godot --release --lib -- --ignored --nocapture
+note  doc cartalith-render/src/lod_bridge.rs::pyramid_mask_bytes: + cargo test -p cartalith-render --release --lib -- --ignored --nocapture
+note  doc cartalith-render/src/lod_bridge.rs::synthesize_pyramid_masks: - its own tests; the `#[warn(dead_code)]` on it outside `#[cfg(test)]` is
+note  doc cartalith-render/src/lod_bridge.rs::synthesize_pyramid_masks: - the accurate report that nothing in the shipped save path calls it any
+note  doc cartalith-render/src/lod_bridge.rs::synthesize_pyramid_masks: - more, not a sign it should be deleted.
+note  doc cartalith-render/src/lod_bridge.rs::synthesize_pyramid_masks: + its own tests; that nothing in the shipped save path calls it any more is
+note  doc cartalith-render/src/lod_bridge.rs::synthesize_pyramid_masks: + not a sign it should be deleted. (The compiler reported it until R2 T3-c;
+note  doc cartalith-render/src/lod_bridge.rs::synthesize_pyramid_masks: + it does not for a `pub` function of a library.)
+note  doc cartalith-render/src/lod_bridge.rs::tests::the_tile_context_costs_an_order_of_magnitude_more_than_the_tile_it_serves: - cargo test -p cartalith-godot --release --lib -- --ignored --nocapture --test-threads=1 the_tile_context_costs
+note  doc cartalith-render/src/lod_bridge.rs::tests::the_tile_context_costs_an_order_of_magnitude_more_than_the_tile_it_serves: + cargo test -p cartalith-render --release --lib -- --ignored --nocapture --test-threads=1 the_tile_context_costs
+note  doc cartalith-render/src/lod_bridge.rs::tests::deep_tile_cost_by_level: - cargo test -p cartalith-godot --release --lib -- --ignored --nocapture --test-threads=1 deep_tile_cost_by_level
+note  doc cartalith-render/src/lod_bridge.rs::tests::deep_tile_cost_by_level: + cargo test -p cartalith-render --release --lib -- --ignored --nocapture --test-threads=1 deep_tile_cost_by_level
+note  doc cartalith-render/src/lod_bridge.rs::tests::measure_a_stored_pyramid: - cargo test -p cartalith-godot --release --lib -- --ignored --nocapture measure_a_stored_pyramid
+note  doc cartalith-render/src/lod_bridge.rs::tests::measure_a_stored_pyramid: + cargo test -p cartalith-render --release --lib -- --ignored --nocapture measure_a_stored_pyramid
+note  doc cartalith-render/src/lod_worker.rs::LodSnapshot: - (`sample_bridge::flow_log_max`), scanned ONCE here so every tile shares
+note  doc cartalith-render/src/lod_worker.rs::LodSnapshot: + (`sample::flow_log_max`), scanned ONCE here so every tile shares
+note  doc cartalith-render/src/lod_worker.rs::LodSnapshot::sea_and_peak: - against: `sample_bridge::FieldRefs::elevation_m`'s law,
+note  doc cartalith-render/src/lod_worker.rs::LodSnapshot::sea_and_peak: + against: `sample::FieldRefs::elevation_m`'s law,
+note  doc cartalith-render/src/info_tile_digest.rs::moddoc: - `info_tile` (with `lod_bridge`'s pyramid; the colour ramps are in `cartalith_render::sample` already) moves to
+note  doc cartalith-render/src/info_tile_digest.rs::moddoc: - `cartalith-render` at T3-c; this is the record that the tiles it synthesises are the same bytes before and after.
+note  doc cartalith-render/src/info_tile_digest.rs::moddoc: - `cargo test --release -p cartalith-godot --lib info_tile_digest -- --ignored --nocapture --test-threads 1`.
+note  doc cartalith-render/src/info_tile_digest.rs::moddoc: + The record that the tiles `info_tile` synthesises (over `lod_bridge`'s pyramid, with `sample`'s colour ramps) stay the
+note  doc cartalith-render/src/info_tile_digest.rs::moddoc: + same bytes. It came here from `cartalith-godot` with them at T3-c.
+note  doc cartalith-render/src/info_tile_digest.rs::moddoc: + `cargo test --release -p cartalith-render --lib info_tile_digest -- --ignored --nocapture --test-threads 1`.
+note  doc cartalith-render/src/lod_tile_bench.rs::moddoc: - **Drawn as the app's tiles are** (`lib.rs::lod_snapshot_inputs`, through
+note  doc cartalith-render/src/lod_tile_bench.rs::moddoc: - `cargo test --release -p cartalith-godot --lib lod_tile_bench -- --ignored --nocapture --test-threads 1`.
+note  doc cartalith-render/src/lod_tile_bench.rs::moddoc: + **Drawn as the app's tiles are** (`cartalith-godot`'s `lib.rs::lod_snapshot_inputs`, through
+note  doc cartalith-render/src/lod_tile_bench.rs::moddoc: + `cargo test --release -p cartalith-render --lib lod_tile_bench -- --ignored --nocapture --test-threads 1`.
+note  doc cartalith-render/tests/render_it/main.rs::moddoc: - In these files `lib.rs`, `lod_bridge` and `river_stroke` are `cartalith-godot`'s. That crate keeps a `render_it` of its
+note  doc cartalith-render/tests/render_it/main.rs::moddoc: + In these files `lib.rs` and `river_stroke` are `cartalith-godot`'s. That crate keeps a `render_it` of its
+note  doc cartalith-render/tests/render_it/gf6_rock_ladder.rs::TILE_PX: - gives (`lod_bridge.rs` is above this crate).
+note  doc cartalith-render/tests/render_it/gf6_rock_ladder.rs::TILE_PX: + gives (`lod_bridge.rs` was above this crate).
+note  doc cartalith-render/tests/render_it/lod_d5_scale_aware.rs::moddoc: - `src/lod_bridge.rs`'s own test module, where `lod_sweep::detail_per_pixel`
+note  doc cartalith-render/tests/render_it/lod_d5_scale_aware.rs::moddoc: - — the LOD-D0 harness's own statistic — is reachable. Bar 3 (*"pops stay at
+note  doc cartalith-render/tests/render_it/lod_d5_scale_aware.rs::moddoc: + `src/lod_bridge.rs`'s own test module, which reads `tile_detail::detail_per_pixel`,
+note  doc cartalith-render/tests/render_it/lod_d5_scale_aware.rs::moddoc: + the LOD-D0 harness's own statistic. Bar 3 (*"pops stay at
+note  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::TILE_PX: - because `lod_bridge.rs` is in `cartalith-godot`, above this crate; `the_harness_constants_are_the_bridges` is not
+note  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::TILE_PX: - possible from here, so the value is quoted with its source.
+note  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::TILE_PX: + because `lod_bridge.rs` stood in `cartalith-godot`, above this crate, until R2 T3-c.
+note  doc cartalith-spatial/src/lib.rs::moddoc: - `cartalith_godot::lod_bridge` resolves visible chunks with `pyramid`
+note  doc cartalith-spatial/src/lib.rs::moddoc: + `cartalith_render::lod_bridge` resolves visible chunks with `pyramid`
+note  doc cartalith-terrain/src/amplify.rs::z_base_for_tile_size: - `cartalith_godot::lod_bridge::z_base()` already derives this same quantity
+note  doc cartalith-terrain/src/amplify.rs::z_base_for_tile_size: + `cartalith_render::lod_bridge::z_base()` already derives this same quantity
+note  edited cartalith-terrain/src/amplify.rs::tests::z_base_for_tile_size_matches_the_references_own_quoted_sizes (line 1885, was cartalith-terrain/src/amplify.rs::tests::z_base_for_tile_size_matches_the_references_own_quoted_sizes:1885): `) , 4 , "cartalith_godot::lod_bridge::TILE_PX" ) ; assert_eq !` became `) , 4 , "cartalith_render::lod_bridge::TILE_PX" ) ; assert_eq !`
+note  comment line gone (1x) 4d2d7b1e: // Where the live code has a free function, it is called: `session_npr`, `sea_live_bridge::water_bodies_at`,
+note  comment line gone (1x) 534befe2: // and `cartalith_godot`'s `lod_bridge` resolve the bits to same-level
+note  comment lines new: 2
+note  items: 27857 before, 27857 after; 27856 with equal tokens (0 moved), 1 edited (NOT proven by this tool)
+note  file cartalith-native/godot-project/_lodshowcase_probe.gd: -## TILE_PX (cartalith-godot/src/lod_bridge.rs) is 256, not 512 -- reported
+note  file cartalith-native/godot-project/_lodshowcase_probe.gd: +## TILE_PX (cartalith-render/src/lod_bridge.rs) is 256, not 512 -- reported
+note  file cartalith-native/tools/gate_check.py: +# The harnesses of the map's tiles stand beside the tiles since R2 T3-c.
+note  file cartalith-native/tools/gate_check.py: +_REL_RENDER = ["cargo", "test", "--release", "-p", "cartalith-render", "--lib"]
+note  file cartalith-native/tools/gate_check.py: -            [({"TILE_REPS": "7", "TILE_DIGESTS": "{dir}/lod.txt"}, _REL + ["lod_tile_bench"] + _ALONE)] * 3),
+note  file cartalith-native/tools/gate_check.py: +            [({"TILE_REPS": "7", "TILE_DIGESTS": "{dir}/lod.txt"}, _REL_RENDER + ["lod_tile_bench"] + _ALONE)] * 3),
+note  file cartalith-native/tools/gate_check.py: -    "info": (r"INFO (?:\S+\s+x\d|digest-of-digests)", True, [({}, _REL + ["info_tile_digest"] + _ALONE)]),
+note  file cartalith-native/tools/gate_check.py: +    "info": (r"INFO (?:\S+\s+x\d|digest-of-digests)", True, [({}, _REL_RENDER + ["info_tile_digest"] + _ALONE)]),
+note  31 files changed, 8 of them .md (not judged)
+listed  comment-gone 4d2d7b1e
+listed  comment-gone 534befe2
+listed  doc cartalith-civ/tests/civ_it/ef9_mixed_edges.rs::TILE_PX
+listed  doc cartalith-civ/tests/civ_it/ef9_mixed_edges.rs::Z_CAP
+listed  doc cartalith-civ/tests/civ_it/ef9_refinement_gain.rs::TILE_PX
+listed  doc cartalith-engine/src/continuous_lod.rs::smoothstep01
+listed  doc cartalith-engine/src/elevation.rs::moddoc
+listed  doc cartalith-engine/src/elevation.rs::tests::a_deep_tile_is_not_a_bilinear_upsample_of_the_coarse_tile
+listed  doc cartalith-engine/src/elevation.rs::world_amplify_opts
+listed  doc cartalith-engine/src/lib.rs::WorldState
+listed  doc cartalith-engine/src/subdivision.rs::NEIGHBOUR_OFFSETS
+listed  doc cartalith-engine/src/subdivision.rs::moddoc
+listed  doc cartalith-godot/src/bake_bridge.rs::moddoc
+listed  doc cartalith-io/src/project.rs::LOD_TILE_EXT
+listed  doc cartalith-io/src/project.rs::LodTiles
+listed  doc cartalith-io/src/project.rs::lod_source_key
+listed  doc cartalith-render/src/gate_world.rs::moddoc
+listed  doc cartalith-render/src/info_tile.rs::InfoSource
+listed  doc cartalith-render/src/info_tile.rs::InfoView
+listed  doc cartalith-render/src/info_tile.rs::InfoView::id
+listed  doc cartalith-render/src/info_tile.rs::moddoc
+listed  doc cartalith-render/src/info_tile_digest.rs::moddoc
+listed  doc cartalith-render/src/lib.rs::moddoc
+listed  doc cartalith-render/src/lod_bridge.rs::SAVE_PYRAMID_MAX_LEVEL
+listed  doc cartalith-render/src/lod_bridge.rs::moddoc
+listed  doc cartalith-render/src/lod_bridge.rs::pyramid_mask_bytes
+listed  doc cartalith-render/src/lod_bridge.rs::synthesize_pyramid_masks
+listed  doc cartalith-render/src/lod_bridge.rs::tests::deep_tile_cost_by_level
+listed  doc cartalith-render/src/lod_bridge.rs::tests::measure_a_stored_pyramid
+listed  doc cartalith-render/src/lod_bridge.rs::tests::the_tile_context_costs_an_order_of_magnitude_more_than_the_tile_it_serves
+listed  doc cartalith-render/src/lod_tile_bench.rs::moddoc
+listed  doc cartalith-render/src/lod_worker.rs::LodSnapshot
+listed  doc cartalith-render/src/lod_worker.rs::LodSnapshot::sea_and_peak
+listed  doc cartalith-render/tests/render_it/gf6_rock_ladder.rs::TILE_PX
+listed  doc cartalith-render/tests/render_it/lod_d5_scale_aware.rs::moddoc
+listed  doc cartalith-render/tests/render_it/main.rs::moddoc
+listed  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::TILE_PX
+listed  doc cartalith-spatial/src/lib.rs::moddoc
+listed  doc cartalith-terrain/src/amplify.rs::z_base_for_tile_size
+listed  edited cartalith-terrain/src/amplify.rs::tests::z_base_for_tile_size_matches_the_references_own_quoted_sizes 1 difference a1dc0ba9
+listed  file cartalith-native/godot-project/_lodshowcase_probe.gd
+listed  file cartalith-native/tools/gate_check.py
+GREEN

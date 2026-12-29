@@ -56,8 +56,7 @@ use cartalith_spatial::{tile_dims, Region};
 use render::{GridPrecompute, QualityTier, RenderCtx, TerrainAppearance, TileBounds, TileFields};
 
 /// `lod_bridge::TILE_PX` -- the interactive tile's pixel size. Restated
-/// because `lod_bridge.rs` is in `cartalith-godot`, above this crate; `the_harness_constants_are_the_bridges` is not
-/// possible from here, so the value is quoted with its source.
+/// because `lod_bridge.rs` stood in `cartalith-godot`, above this crate, until R2 T3-c.
 const TILE_PX: usize = 256;
 /// `lod_bridge::BASE_MAX_LEVEL`, same reason: the anchor maps this harness
 /// measures stay at the base depth under Ruling FG's F2.

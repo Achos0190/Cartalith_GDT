@@ -66,7 +66,7 @@ structure — rather than a smoother rendering of the same coarse samples.
 - *(Corrected 2026-09-27, at the symbol: `QuadTree` and `TiledField` no
   longer exist. Both were retired from `cartalith-spatial` in `5c99cc9`
   (2026-09-22, "Retire QuadTree and TiledField; DirtyTracker kept (has real
-  callers)"); `cartalith_godot::lod_bridge`'s module doc keeps the reasoning.
+  callers)"); `cartalith_render::lod_bridge`'s module doc keeps the reasoning.
   `DirtyTracker` remains, called from `cartalith-engine/src/sculpt_commit.rs`.
   The bullet below is kept as written.)*
 - **`cartalith_spatial::{QuadTree<T>, TiledField<T>, DirtyTracker}`** are

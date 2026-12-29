@@ -3,7 +3,7 @@
 //! # What this is
 //!
 //! An info view (Temperature, Rainfall, River flow, ...) is drawn by
-//! `sample_bridge::debug_raster_with` at the **map's own resolution** and then
+//! `sample::debug_raster_with` at the **map's own resolution** and then
 //! stretched by the camera, so zooming in only ever magnifies one texel per
 //! cell. This module draws the same views at a *tile's* resolution, so a view
 //! stays as crisp as the terrain beneath it.
@@ -33,7 +33,7 @@
 //! # What it must never do
 //!
 //! * Colour a value with its own ramp: every colour comes from
-//!   `sample_bridge`'s `*_px` functions, the ones the raster uses, so a tile
+//!   `sample`'s `*_px` functions, the ones the raster uses, so a tile
 //!   and the raster beneath it can never disagree about what a value looks like.
 //! * Normalise per tile: the River-flow `log_max` is a whole-map number passed
 //!   IN ([`InfoSource::flow_log_max`]); a per-tile maximum would seam every edge.
@@ -47,7 +47,7 @@ use cartalith_spatial::pyramid::ChunkId;
 use cartalith_terrain::amplify::AmplifyOpts;
 
 use crate::lod_bridge;
-use crate::sample_bridge::{self as sb, Rgb};
+use crate::sample::{self as sb, Rgb};
 
 /// Bumped whenever an info tile's output changes for the same inputs (a ramp, a
 /// sampling rule, a pixel mapping). It is the first thing in [`cache_tag`], so
@@ -66,7 +66,7 @@ pub enum Refinement {
     Mixed,
 }
 
-/// The info views that can be tiled. Ids are `sample_bridge`'s view ids.
+/// The info views that can be tiled. Ids are `sample`'s view ids.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum InfoView {
     Elevation,
@@ -96,7 +96,7 @@ pub const DEFERRED_VIEWS: [(&str, &str); 6] = [
 ];
 
 impl InfoView {
-    /// The view id `sample_bridge` and the shell use.
+    /// The view id `sample` and the shell use.
     pub fn id(self) -> &'static str {
         match self {
             InfoView::Elevation => "elevation",
@@ -163,7 +163,7 @@ pub struct InfoSource<'a> {
     pub flow: Option<&'a [f32]>,
     pub age: Option<&'a [f32]>,
     pub resistance: Option<&'a [f32]>,
-    /// `sample_bridge::flow_log_max` of the whole flow field, computed once per
+    /// `sample::flow_log_max` of the whole flow field, computed once per
     /// snapshot (see the module doc: no per-tile normalisation).
     pub flow_log_max: f64,
     /// The look's `TerrainAppearance::zoom_detail_km` (Ruling CI): the

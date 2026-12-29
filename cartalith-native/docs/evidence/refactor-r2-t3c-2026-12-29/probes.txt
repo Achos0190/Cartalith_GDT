@@ -1,0 +1,43 @@
+One window at a time, 1600x900, opengl3, debug library.
+
+The step:
+_d6async: exit 1, 39 s, ok lines 28, fail lines 1, ['RESULT 28 checks, 1 failed']
+       FAIL [EF-9 off] panning back restores them with no new synthesis  [built 438 -> 444, 10 tiles live]
+_infotiles: exit 1, 16 s, ok lines 77, fail lines 4, ['RESULT: RED (4 failure(s))']
+     PROBE-FAIL: rain: the tile frame differs from the raster frame (mean 0.040 > 0.5)
+     PROBE-FAIL: rain: no blockier than the raster (eqfrac 0.9803 <= 0.9803)
+     PROBE-FAIL: resistance: smoother than the raster's blocks (eqfrac 0.9207 < 0.9599 - 0.05)
+     PROBE-FAIL: resistance: the difference is concentrated where the field varies (0.747 >= 4 x max(0.000, 0.25))
+_lodredrop: exit 0, 11 s, ok lines 9, fail lines 0, ['RESULT 9 checks, 0 failed']
+_glaciallodkey: exit 1, 10 s, ok lines 14, fail lines 2, ['RESULT 16 checks, 2 failed']
+       FAIL a real region of pixels changed, not a stray one or two (ice ON)  [differing=0 of 49152 px]
+       FAIL the single biggest change is a real visible step, not rounding noise  [max_diff=7 at (131, 1)]
+_sculptlodcache: exit 0, 20 s, ok lines 29, fail lines 0, ['_sculptlodcache_probe: PASS']
+_tracepref: exit 0, 10 s, ok lines 15, fail lines 0, ['RESULT: PASS (0 failed)']
+
+The parent 5cf75ffe9:
+_infotiles: exit 1, 16 s, ok lines 77, fail lines 4, ['RESULT: RED (4 failure(s))']
+     PROBE-FAIL: rain: the tile frame differs from the raster frame (mean 0.040 > 0.5)
+     PROBE-FAIL: rain: no blockier than the raster (eqfrac 0.9803 <= 0.9803)
+     PROBE-FAIL: resistance: smoother than the raster's blocks (eqfrac 0.9207 < 0.9599 - 0.05)
+     PROBE-FAIL: resistance: the difference is concentrated where the field varies (0.747 >= 4 x max(0.000, 0.25))
+_lodredrop: exit 0, 12 s, ok lines 9, fail lines 0, ['RESULT 9 checks, 0 failed']
+_glaciallodkey: exit 1, 10 s, ok lines 14, fail lines 2, ['RESULT 16 checks, 2 failed']
+       FAIL a real region of pixels changed, not a stray one or two (ice ON)  [differing=0 of 49152 px]
+       FAIL the single biggest change is a real visible step, not rounding noise  [max_diff=7 at (131, 1)]
+_sculptlodcache: exit 0, 20 s, ok lines 29, fail lines 0, ['_sculptlodcache_probe: PASS']
+_tracepref: exit 0, 11 s, ok lines 15, fail lines 0, ['RESULT: PASS (0 failed)']
+
+`_d6async` by turns, parent then step, three rounds:
+_d6async: exit 1, 36 s, ok lines 28, fail lines 1, ['RESULT 28 checks, 1 failed']
+       FAIL [EF-9 off] panning back restores them with no new synthesis  [built 438 -> 443, 6 tiles live]
+_d6async: exit 1, 41 s, ok lines 28, fail lines 1, ['RESULT 28 checks, 1 failed']
+       FAIL [EF-9 off] panning back restores them with no new synthesis  [built 438 -> 441, 8 tiles live]
+_d6async: exit 1, 36 s, ok lines 28, fail lines 1, ['RESULT 28 checks, 1 failed']
+       FAIL [EF-9 off] panning back restores them with no new synthesis  [built 438 -> 443, 6 tiles live]
+_d6async: exit 1, 36 s, ok lines 28, fail lines 1, ['RESULT 28 checks, 1 failed']
+       FAIL [EF-9 off] panning back restores them with no new synthesis  [built 438 -> 442, 8 tiles live]
+_d6async: exit 1, 36 s, ok lines 28, fail lines 1, ['RESULT 28 checks, 1 failed']
+       FAIL [EF-9 off] panning back restores them with no new synthesis  [built 438 -> 443, 6 tiles live]
+_d6async: exit 1, 35 s, ok lines 28, fail lines 1, ['RESULT 28 checks, 1 failed']
+       FAIL [EF-9 off] panning back restores them with no new synthesis  [built 438 -> 444, 6 tiles live]

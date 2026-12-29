@@ -1,6 +1,6 @@
 //! **GT-info: byte digests of the deep-zoom info tiles** (`REFACTOR_PLAN.md` §2 GT-info, §3.1 G0-h, 2026-12-21).
-//! `info_tile` (with `lod_bridge`'s pyramid; the colour ramps are in `cartalith_render::sample` already) moves to
-//! `cartalith-render` at T3-c; this is the record that the tiles it synthesises are the same bytes before and after.
+//! The record that the tiles `info_tile` synthesises (over `lod_bridge`'s pyramid, with `sample`'s colour ramps) stay the
+//! same bytes. It came here from `cartalith-godot` with them at T3-c.
 //!
 //! **What it covers:** all eight tiled views (`info_tile::TILED_VIEWS`: elevation, temperature, rain, flow,
 //! slope, aspect, crust age, rock resistance) at the three zoom levels the plan names, **x1, x4 and x16 on the
@@ -18,7 +18,7 @@
 //!
 //! **Must never:** skip a view or a level silently, assert a digest (the record is the gate's: G0-k keeps it),
 //! or run under a parallel suite. Run alone, release:
-//! `cargo test --release -p cartalith-godot --lib info_tile_digest -- --ignored --nocapture --test-threads 1`.
+//! `cargo test --release -p cartalith-render --lib info_tile_digest -- --ignored --nocapture --test-threads 1`.
 
 use crate::gate_world::{GATE_GH, GATE_GW, GATE_KM, GateWorld, fnv, gate_world, non_uniform, volcano_world, young_cone};
 use crate::info_tile::{InfoSource, TILED_VIEWS, synthesize_info_tile};
@@ -67,7 +67,7 @@ fn record(w: &GateWorld, prefix: &str, x: f64, y: f64, note: &str) {
         flow: Some(&ws.flow_discharge),
         age: Some(&ws.age_field),
         resistance: Some(&ws.resistance_field),
-        flow_log_max: crate::sample_bridge::flow_log_max(&ws.flow_discharge),
+        flow_log_max: crate::sample::flow_log_max(&ws.flow_discharge),
         zoom_detail_km: a.zoom_detail_km,
         zoom_detail_hold: a.zoom_detail_hold,
     };

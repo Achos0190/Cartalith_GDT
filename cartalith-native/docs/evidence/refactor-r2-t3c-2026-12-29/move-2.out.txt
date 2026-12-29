@@ -1,0 +1,14 @@
+note  edited cartalith-godot/src/lod_worker.rs::LodWorker::prepare (line 1741, was cartalith-godot/src/lod_worker.rs::LodWorker::prepare:1741): `= tracing::info_span ! ( "lod::job" , kind =` became `= tracing::info_span ! ( target : "cartalith_godot::lod_worker" , "lod::job" , kind =`
+note  edited cartalith-godot/src/lod_worker.rs::LodWorker::request_conformed (line 1856, was cartalith-godot/src/lod_worker.rs::LodWorker::request_conformed:1856): `= tracing::info_span ! ( "lod::job" , kind =` became `= tracing::info_span ! ( target : "cartalith_godot::lod_worker" , "lod::job" , kind =`
+note  edited cartalith-godot/src/lod_worker.rs::LodWorker::request_info (line 1909, was cartalith-godot/src/lod_worker.rs::LodWorker::request_info:1909): `= tracing::info_span ! ( "lod::job" , kind =` became `= tracing::info_span ! ( target : "cartalith_godot::lod_worker" , "lod::job" , kind =`
+note  edited cartalith-godot/src/lod_worker.rs::LodWorker::request_relief (line 2135, was cartalith-godot/src/lod_worker.rs::LodWorker::request_relief:2135): `= tracing::info_span ! ( "lod::job" , kind =` became `= tracing::info_span ! ( target : "cartalith_godot::lod_worker" , "lod::job" , kind =`
+note  comment line gone (4x) dc15074c: // job's own run time. Fields are the allowlisted `kind` name and `level`; never a tile's pixels or a path.
+note  comment lines new: 4
+note  items: 27850 before, 27850 after; 27846 with equal tokens (0 moved), 4 edited (NOT proven by this tool)
+note  1 files changed, 0 of them .md (not judged)
+listed  comment-gone dc15074c x4
+listed  edited cartalith-godot/src/lod_worker.rs::LodWorker::prepare 1 difference ab41435d
+listed  edited cartalith-godot/src/lod_worker.rs::LodWorker::request_conformed 1 difference ab41435d
+listed  edited cartalith-godot/src/lod_worker.rs::LodWorker::request_info 1 difference ab41435d
+listed  edited cartalith-godot/src/lod_worker.rs::LodWorker::request_relief 1 difference ab41435d
+GREEN

@@ -18,7 +18,7 @@ use godot::classes::{IRefCounted, INode, Image, ImageTexture, Node, RefCounted};
 use godot::init::{ExtensionLibrary, InitStage, gdextension};
 use godot::prelude::*;
 // The renderer (T3-a). Named here so that `crate::render::...` still leads there from every file of this crate.
-pub(crate) use cartalith_render::{export_options, export_stream, pack, print_gamut, print_sheet, render, river_delta, river_field, river_meander, river_realism, river_straight, river_stroke_core, sample as sample_bridge, valley_shade, way_render};
+pub(crate) use cartalith_render::{export_options, export_stream, info_tile, lod_bridge, lod_worker, pack, print_gamut, print_sheet, render, river_delta, river_field, river_meander, river_realism, river_straight, river_stroke_core, sample as sample_bridge, tile_detail, valley_shade, way_render};
 
 // The adjustment stacks (ET-C1/C2) are `render::adjust`; see that declaration's doc.
 mod annotation_bridge;
@@ -44,18 +44,15 @@ mod device_stage_bench;
 // world and the civ layer by four routes, an ignored harness.
 #[cfg(test)]
 mod world_digest;
-// Zoom fill speed (2026-12-19): deep-zoom tile synthesis time and byte
-// digests, an ignored measurement (`lod_tile_bench.rs`).
+// REFACTOR_PLAN.md G0-g (2026-12-21): GT-export, the files every export path writes; an ignored record, test-only. The
+// generated world it reads stands in `cartalith-render`, whose own two gates (GT-lod, GT-info) read it too; compiled here as well until T3-d.
+// `screen_grid` and `tinted_lake_cell` are read there only, hence the `allow`.
 #[cfg(test)]
-mod lod_tile_bench;
-// REFACTOR_PLAN.md G0-g and G0-h (2026-12-21): the generated world the two digest gates read, GT-export (the files
-// every export path writes) and GT-info (the deep-zoom info tiles); ignored records, test-only.
-#[cfg(test)]
+#[allow(dead_code)]
+#[path = "../../cartalith-render/src/gate_world.rs"]
 mod gate_world;
 #[cfg(test)]
 mod export_digest;
-#[cfg(test)]
-mod info_tile_digest;
 // G1-0 (GOVERNMENTS_SCOPE.md §8, Ruling CZ): the roster-government and
 // manpower columns over the same 20 worlds, an ignored measurement.
 #[cfg(test)]
@@ -140,7 +137,6 @@ mod export_session;
 mod geojson_apply;
 mod geojson_bridge;
 mod icon_bridge;
-mod info_tile;
 mod infra_tools_bridge;
 mod journey_bridge;
 mod knowledge_bridge;
@@ -154,9 +150,7 @@ mod llm_keystore;
 mod llm_models;
 mod llm_keystore_android;
 mod llm_stream;
-mod lod_bridge;
 mod lod_sweep;
-mod lod_worker;
 mod measure_bridge;
 mod ops_bridge;
 mod paint_bridge;
@@ -199,8 +193,12 @@ mod colour_import_tests;
 #[cfg(test)]
 #[path = "../../cartalith-render/tests/support/png_chunks.rs"]
 mod png_chunks;
+/// The test volcano over the date line; `cartalith-render`'s unit tests compile the same file.
+#[cfg(test)]
+#[path = "../../cartalith-render/tests/support/date_line_cone.rs"]
+mod date_line_cone;
 use cartalith_terrain::sculpt::{Feature, FeatureParams, FreehandMode, SCULPT_PRESETS};
-use render::{QualityTier, RenderCtx, SplatTextures, TerrainAppearance};
+use render::{session_npr, QualityTier, RenderCtx, SplatTextures, TerrainAppearance};
 use rayon::prelude::*;
 pub(crate) use way_render::{river_render_polyline, way_render_polyline};
 
@@ -4187,14 +4185,6 @@ impl IRefCounted for WorldGen {
 /// bindings (`appearance_get_adjust`, `appearance_set_adjust`).
 fn adjust_refusal(msg: String) -> VarDictionary {
     dict! { "ok" => false, "error" => msg.as_str() }
-}
-
-/// The NPR block a fresh session starts with: multi-sun on, everything else
-/// `Npr::default()`. One function because two places need it -- `init` and
-/// `load_save`'s reset of the project-owned look -- and two literals would be
-/// two defaults that drift.
-fn session_npr() -> render::Npr {
-    render::Npr { multi_sun: true, ..render::Npr::default() }
 }
 
 /// `sample_cell`'s `water` word for one drawn classification byte: `1`

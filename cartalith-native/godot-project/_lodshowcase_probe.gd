@@ -5,7 +5,7 @@ extends Node
 ##
 ##   Godot_v4.7.1 --path . --resolution 2048x1152 --rendering-driver opengl3 _lodshowcase_probe.tscn -- --out <path.png>
 ##
-## TILE_PX (cartalith-godot/src/lod_bridge.rs) is 256, not 512 -- reported
+## TILE_PX (cartalith-render/src/lod_bridge.rs) is 256, not 512 -- reported
 ## honestly rather than silently matched to the request.
 ##
 ## Result: a screenshot capture, not an assertion. `--out <path.png>` names the final shot. Prints `[gen] ...`, `[boot] window size = <size>`, `[shot-full] save_png(<path>) -> <err> size=<size>`, `[land] scan

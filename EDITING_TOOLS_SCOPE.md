@@ -280,7 +280,7 @@ Built: the adjustment model and its maths in Rust (`adjust.rs`: levels, curves, 
 - `crates/cartalith-godot/src/lib.rs` (`build_color_texture`, the river colour
   texture, `#[func] get/set_adjust_stack(layer)`)
 - `crates/cartalith-godot/src/export_raster.rs`
-- `crates/cartalith-godot/src/lod_bridge.rs` (tile caller)
+- `crates/cartalith-render/src/lod_bridge.rs` (tile caller)
 - `crates/cartalith-render/src/river_field.rs` (only if the weight is read
   there)
 

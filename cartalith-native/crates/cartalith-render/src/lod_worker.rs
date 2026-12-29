@@ -223,7 +223,7 @@ pub struct OwnedSplat {
 impl OwnedSplat {
     /// Borrows the owned channels as the `render::SplatTextures` view the tile
     /// coloriser takes. Pure re-borrow; it must never copy a channel.
-    pub(crate) fn as_textures(&self) -> SplatTextures<'_> {
+    pub fn as_textures(&self) -> SplatTextures<'_> {
         SplatTextures {
             grass: self.grass.as_ref(),
             rock: self.rock.as_ref(),
@@ -881,7 +881,7 @@ pub struct LodSnapshot {
     age: Option<Arc<Vec<f32>>>,
     resistance: Option<Arc<Vec<f32>>>,
     /// LOD-D7: the River-flow view's whole-map normaliser
-    /// (`sample_bridge::flow_log_max`), scanned ONCE here so every tile shares
+    /// (`sample::flow_log_max`), scanned ONCE here so every tile shares
     /// one scale and no edge seams. The `1e-6` floor when there is no flow.
     flow_log_max: f64,
     /// EF-9.4's colour half (2026-10-18): the last few PLAIN tiles this
@@ -999,7 +999,7 @@ impl LodSnapshot {
             .map(|(v, marks)| render::volcano_index_for(v, &field, gw, gh, sea_level, Some(map_width_km), &appearance, world.then_some(marks.as_slice())));
         let info_age = litho.as_ref().map(|l| Arc::clone(&l.age));
         let info_resistance = litho.as_ref().map(|l| Arc::clone(&l.resistance));
-        let info_flow_log_max = crate::sample_bridge::flow_log_max(flow.as_ref().map_or(&[][..], |v| v.as_slice()));
+        let info_flow_log_max = crate::sample::flow_log_max(flow.as_ref().map_or(&[][..], |v| v.as_slice()));
         // A throwaway context, only so `TileFields::new` has the `ctx` its
         // signature takes. It borrows everything above, which is why the
         // struct is assembled after this block and not before it.
@@ -1238,7 +1238,7 @@ impl LodSnapshot {
     }
 
     /// The sea level and peak height this snapshot's heights are read
-    /// against: `sample_bridge::FieldRefs::elevation_m`'s law,
+    /// against: `sample::FieldRefs::elevation_m`'s law,
     /// `(h - sea) / (1 - sea) * peak_m`, is how the 3D view turns a relief
     /// tile into metres (3D-2).
     pub fn sea_and_peak(&self) -> (f64, f64) {
@@ -1575,7 +1575,7 @@ impl Drop for LiveJob {
 /// starts the markers' job, then quits within a second; Godot unmaps the library under the running thread and the
 /// process dies after the probe printed its verdict (the same probe with an 8 s wait before `quit` exits cleanly).
 /// Must never: be used for a job that calls a Godot API (none of these does; they run on snapshots).
-pub(crate) fn spawn_tracked<T, F>(name: &str, f: F) -> std::io::Result<std::thread::JoinHandle<T>>
+pub fn spawn_tracked<T, F>(name: &str, f: F) -> std::io::Result<std::thread::JoinHandle<T>>
 where
     F: FnOnce() -> T + Send + 'static,
     T: Send + 'static,
@@ -1800,8 +1800,8 @@ impl LodWorker {
         let me = Arc::clone(self);
         pool.spawn(move || {
             // TR-3/M1 (TOOLING_PLAN.md): one `lod::job` span per worker job, closed when the job ends, so the trace shows each
-            // job's own run time. Fields are the allowlisted `kind` name and `level`; never a tile's pixels or a path.
-            let _span = tracing::info_span!("lod::job", kind = "snapshot").entered();
+            // job's own run time. Fields are the allowlisted `kind` name and `level`; never a tile's pixels or a path. `target` is written into the trace file: this module's name until R2 T3-c, kept so that a trace reads as before.
+            let _span = tracing::info_span!(target: "cartalith_godot::lod_worker", "lod::job", kind = "snapshot").entered();
             let built = LodSnapshot::build(inputs);
             let Ok(mut st) = me.state.lock() else { return };
             // The generation check is the whole staleness rule: if the world,
@@ -1886,8 +1886,8 @@ impl LodWorker {
         pool.spawn(move || {
             me.synthesized.fetch_add(1, Ordering::SeqCst);
             // TR-3/M1 (TOOLING_PLAN.md): one `lod::job` span per worker job, closed when the job ends, so the trace shows each
-            // job's own run time. Fields are the allowlisted `kind` name and `level`; never a tile's pixels or a path.
-            let _span = tracing::info_span!("lod::job", kind = "tile", level = z as i64).entered();
+            // job's own run time. Fields are the allowlisted `kind` name and `level`; never a tile's pixels or a path. `target` is written into the trace file: this module's name until R2 T3-c, kept so that a trace reads as before.
+            let _span = tracing::info_span!(target: "cartalith_godot::lod_worker", "lod::job", kind = "tile", level = z as i64).entered();
             let out = snap.render_tile_conformed(z, col, row, conform);
             let Ok(mut st) = me.state.lock() else { return };
             st.in_flight.remove(&(z, col, row, conform));
@@ -1934,8 +1934,8 @@ impl LodWorker {
         let me = Arc::clone(self);
         pool.spawn(move || {
             // TR-3/M1 (TOOLING_PLAN.md): one `lod::job` span per worker job, closed when the job ends, so the trace shows each
-            // job's own run time. Fields are the allowlisted `kind` name and `level`; never a tile's pixels or a path.
-            let _span = tracing::info_span!("lod::job", kind = "info", level = z as i64).entered();
+            // job's own run time. Fields are the allowlisted `kind` name and `level`; never a tile's pixels or a path. `target` is written into the trace file: this module's name until R2 T3-c, kept so that a trace reads as before.
+            let _span = tracing::info_span!(target: "cartalith_godot::lod_worker", "lod::job", kind = "info", level = z as i64).entered();
             let out = snap.render_info_tile(view, z, col, row);
             let tag = snap.info_tag(view);
             let Ok(mut st) = me.state.lock() else { return };
@@ -2100,7 +2100,7 @@ impl LodWorker {
     /// needed — never by a cache hit. A probe reading this before and after
     /// a call is the "rebuilt, not just happened to match" signal that
     /// `_glaciallodkey_probe.gd` needs and no `#[func]` otherwise exposes;
-    /// exposed through [`crate::WorldGen::lod_worker_stats`] the same way
+    /// exposed through `WorldGen::lod_worker_stats` the same way
     /// `built`/`dropped` already are, rather than inventing a second
     /// counter.
     pub fn generation(&self) -> u64 {
@@ -2163,8 +2163,8 @@ impl LodWorker {
         let me = Arc::clone(self);
         pool.spawn(move || {
             // TR-3/M1 (TOOLING_PLAN.md): one `lod::job` span per worker job, closed when the job ends, so the trace shows each
-            // job's own run time. Fields are the allowlisted `kind` name and `level`; never a tile's pixels or a path.
-            let _span = tracing::info_span!("lod::job", kind = "relief", level = z as i64).entered();
+            // job's own run time. Fields are the allowlisted `kind` name and `level`; never a tile's pixels or a path. `target` is written into the trace file: this module's name until R2 T3-c, kept so that a trace reads as before.
+            let _span = tracing::info_span!(target: "cartalith_godot::lod_worker", "lod::job", kind = "relief", level = z as i64).entered();
             let out = relief_job(&snap, z, col, row, grid);
             let Ok(mut st) = me.state.lock() else { return };
             st.relief_in_flight.remove(&(z, col, row, grid));
@@ -2583,7 +2583,7 @@ mod tests {
     fn the_tiles_know_a_volcano_over_the_date_line_as_one() {
         let (gw, gh) = (64usize, 40usize);
         let built = |cut: bool, world: bool, look: f64| {
-            let (e, marks) = crate::seam_wiring_tests::cone_over_the_line(gw, gh, cut);
+            let (e, marks) = crate::date_line_cone::cone_over_the_line(gw, gh, cut);
             let mut i = inputs_with_litho(gw, gh);
             (i.world, i.appearance.volcano_look, i.appearance.lava_style, i.appearance.edifice_furrows) = (world, look, 1.0 - look, 1.0);
             if let Some(l) = i.litho.as_mut() {

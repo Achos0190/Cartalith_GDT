@@ -1,0 +1,43 @@
+# T3-c, 4: prose. Parent 29672e009.
+comment-gone 4d2d7b1e  # it named the file by its old place, or the old crate; the new text stands in its line
+comment-gone 534befe2  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-civ/tests/civ_it/ef9_mixed_edges.rs::TILE_PX  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-civ/tests/civ_it/ef9_mixed_edges.rs::Z_CAP  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-civ/tests/civ_it/ef9_refinement_gain.rs::TILE_PX  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-engine/src/continuous_lod.rs::smoothstep01  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-engine/src/elevation.rs::moddoc  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-engine/src/elevation.rs::tests::a_deep_tile_is_not_a_bilinear_upsample_of_the_coarse_tile  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-engine/src/elevation.rs::world_amplify_opts  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-engine/src/lib.rs::WorldState  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-engine/src/subdivision.rs::NEIGHBOUR_OFFSETS  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-engine/src/subdivision.rs::moddoc  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-godot/src/bake_bridge.rs::moddoc  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-io/src/project.rs::LOD_TILE_EXT  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-io/src/project.rs::LodTiles  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-io/src/project.rs::lod_source_key  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/gate_world.rs::moddoc  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/info_tile.rs::InfoSource  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/info_tile.rs::InfoView  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/info_tile.rs::InfoView::id  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/info_tile.rs::moddoc  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/info_tile_digest.rs::moddoc  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/lib.rs::moddoc  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/lod_bridge.rs::SAVE_PYRAMID_MAX_LEVEL  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/lod_bridge.rs::moddoc  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/lod_bridge.rs::pyramid_mask_bytes  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/lod_bridge.rs::synthesize_pyramid_masks  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/lod_bridge.rs::tests::deep_tile_cost_by_level  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/lod_bridge.rs::tests::measure_a_stored_pyramid  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/lod_bridge.rs::tests::the_tile_context_costs_an_order_of_magnitude_more_than_the_tile_it_serves  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/lod_tile_bench.rs::moddoc  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/lod_worker.rs::LodSnapshot  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/src/lod_worker.rs::LodSnapshot::sea_and_peak  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/tests/render_it/gf6_rock_ladder.rs::TILE_PX  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/tests/render_it/lod_d5_scale_aware.rs::moddoc  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/tests/render_it/main.rs::moddoc  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::TILE_PX  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-spatial/src/lib.rs::moddoc  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-terrain/src/amplify.rs::z_base_for_tile_size  # it named the file by its old place, or the old crate; the new text stands in its line
+edited cartalith-terrain/src/amplify.rs::tests::z_base_for_tile_size_matches_the_references_own_quoted_sizes 1 difference a1dc0ba9  # read: the message of the assertion
+file cartalith-native/godot-project/_lodshowcase_probe.gd  # read: a comment
+file cartalith-native/tools/gate_check.py  # read: GT-lod and GT-info with `-p cartalith-render`; no other gate changes

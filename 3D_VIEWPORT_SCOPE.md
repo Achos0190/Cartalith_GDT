@@ -1310,7 +1310,7 @@ go or no-go (§5, 3D-0).
 **Project, opened at the symbol:**
 
 - `cartalith-gpu/src/multi.rs` (`COMPUTE_BACKENDS`, `compute_instance`);
-  `cartalith-godot/src/lod_bridge.rs` (`TILE_PX`, `MAX_LEVEL`,
+  `cartalith-render/src/lod_bridge.rs` (`TILE_PX`, `MAX_LEVEL`,
   `continuous_level`, `tile_heights`, `synthesize_tile_water_mask`);
   `lod_worker.rs` (`LodBudget`, `LodSnapshot::render_tile`); `render.rs`
   (`zoom_detail_km_law`, `LOOK_PRESETS`, `render_biome_tile_rgba_water`);

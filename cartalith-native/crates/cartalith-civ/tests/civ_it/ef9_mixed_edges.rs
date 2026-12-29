@@ -68,10 +68,10 @@ use cartalith_terrain::amplify::{sample_elevation, z_base_for_tile_size, Amplify
 use rayon::prelude::*;
 use std::collections::{BTreeMap, BTreeSet};
 
-/// Shipped tile size in texels: `cartalith_godot::lod_bridge::TILE_PX`.
-/// Restated because `cartalith-godot` is not a dependency of this crate.
+/// Shipped tile size in texels: `cartalith_render::lod_bridge::TILE_PX`.
+/// Restated because `cartalith-render` is not a dependency of this crate.
 const TILE_PX: usize = 256;
-/// `cartalith_godot::lod_bridge::MAX_LEVEL`, the deepest displayed level, used
+/// `cartalith_render::lod_bridge::MAX_LEVEL`, the deepest displayed level, used
 /// as `select_tiles`'s `z_cap`. Restated for the same reason.
 const Z_CAP: u32 = 10;
 /// Default window edge in tiles -- EF-9.0's own (`DEFAULT_WINDOW`), a viewport's

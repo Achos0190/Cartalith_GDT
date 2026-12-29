@@ -137,7 +137,7 @@ fn nothing_else_chooses_a_civilisations_rock() {
         ("rock_column_tests.rs", [1, 1, 1]), // the chooser only as text, in the test below
         ("sample.rs", [5, 9, 1]),         // the fallback, for the grid and for one cell; the fjord view; two tests. Its own chooser, six views, two tests
     ];
-    // This crate, the renderer's, which left it (T3-a) and has no such call, and the files of cartalith-civ that came from this one (T2-c, T2-d).
+    // This crate, the renderer's (its files left this one at T3-a to T3-c), and the files of cartalith-civ that came from this one (T2-c, T2-d).
     let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let dirs = [here.join("src"), here.join("../cartalith-render/src")];
     assert!(dirs[1].join("render.rs").is_file(), "the renderer is not where this test looks for it");

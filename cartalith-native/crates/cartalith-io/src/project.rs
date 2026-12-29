@@ -728,7 +728,7 @@ pub const LOD_TILE_INDEX: &str = "cartography/tiles/index.json";
 /// **This is `u8` the element type, not "one byte per pixel."** A tile was
 /// one byte per pixel — a relief-detail shade ratio — until
 /// `LOD_DETAIL_SCOPE.md` LOD-D2 (2026-09-21) made a tile a colour picture:
-/// `cartalith_godot::lod_bridge::tile_mask` now emits three `u8` bytes per
+/// `cartalith_render::lod_bridge::tile_mask` now emits three `u8` bytes per
 /// pixel (R, G, B). The extension still names the *element width* correctly
 /// (one byte, same as the rasters' own `.u8` slots) — it was never a
 /// per-pixel-count claim, and [`LodTiles::tile_w`]/[`LodTiles::tile_h`] carry
@@ -756,13 +756,13 @@ const LOD_TILE_CHANNELS: usize = 3;
 ///   21.87-27.75 MiB at 0-6) and were stale from the day `LOD_TILE_CHANNELS`
 ///   became `3` — a shade-ratio mask compresses far better than a colour
 ///   picture, so the real numbers are not a small correction. Re-measured on
-///   the real target grid (`cartalith_godot::lod_bridge::pyramid_mask_bytes`'s
+///   the real target grid (`cartalith_render::lod_bridge::pyramid_mask_bytes`'s
 ///   own doc carries the exact command): levels 0-4 deflate to **18.10 MiB**,
 ///   0-5 to **49.60 MiB**, 0-6 to **131.02 MiB**, against a whole archive of
 ///   ~24.9 MiB for that grid (§18.1, itself pre-dating this feature and worth
 ///   re-checking rather than trusting). A five-level pyramid alone now
 ///   **roughly doubles the file**; a six-level one is **five times** it.
-///   `cartalith_godot::lod_bridge::SAVE_PYRAMID_MAX_LEVEL` (`4`) is where the
+///   `cartalith_render::lod_bridge::SAVE_PYRAMID_MAX_LEVEL` (`4`) is where the
 ///   one caller that writes this slot today draws that line, and its own doc
 ///   comment carries the reasoning. So the slot is optional, `None` is what
 ///   [`ProjectWrite::new`] builds, and the depth is the caller's to choose.
@@ -871,7 +871,7 @@ fn lod_tile_entry(id: cartalith_spatial::pyramid::ChunkId) -> String {
 /// # Why these five inputs and no others
 ///
 /// Derived from the **signature** of the synthesizer, not from a guess about
-/// what matters: `cartalith_godot::lod_bridge::synthesize_tile_rgba` takes
+/// what matters: `cartalith_render::lod_bridge::synthesize_tile_rgba` takes
 /// `(field, gw, gh, z, col, row, seed, sea)`. `z`/`col`/`row` are the tile's
 /// own address and travel in its entry name, which leaves the heightmap, the
 /// two grid dimensions, the seed and the sea level — all five here.

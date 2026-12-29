@@ -22,7 +22,7 @@
 //! in the first pass and neither ever gained a caller in five weeks. Every
 //! consumer that considered them needed *dimensions*, not an owned field:
 //! `PassBuffer` holds `width`/`height`/`tile_size` and borrows the data, and
-//! `cartalith_godot::lod_bridge` resolves visible chunks with `pyramid`
+//! `cartalith_render::lod_bridge` resolves visible chunks with `pyramid`
 //! index arithmetic, O(tiles on screen), where building a quadtree first
 //! costs an O(field) min/max scan. `TiledField` owned its `Vec<T>`, so using
 //! it on a live field meant cloning up to 192 MiB to reach arithmetic that

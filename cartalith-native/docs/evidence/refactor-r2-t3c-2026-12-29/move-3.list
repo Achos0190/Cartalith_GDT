@@ -1,0 +1,82 @@
+# T3-c, 3: the six files to cartalith-render. Parent 61f0dd1e1.
+added moddoc cartalith-render/src/lib.rs::date_line_cone::moddoc  # the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::gate_world::moddoc  # the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::info_tile::moddoc  # the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::info_tile_digest::moddoc  # the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::lod_bridge::moddoc  # the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::lod_tile_bench::moddoc  # the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::lod_worker::moddoc  # the module lines and their docs in the new crate
+comment-gone 097a4ca3  # a note on the pin of a file that left the crate; its row went
+comment-gone 0dfe66c3 x2  # one stood on the pin of `info_tile_digest.rs`, which went; the other, on `measure_bridge.rs`, pointed at `info_tile.rs`' note and says it itself now
+comment-gone 1fb12706  # a note on the pin of a file that left the crate; its row went
+comment-gone 36712878  # a note on the pin of a file that left the crate; its row went
+comment-gone 3bbd8ee2  # a note on the pin of a file that left the crate; its row went
+comment-gone 442a35e6  # a note on a `mod` line of `cartalith-godot`'s `lib.rs`, which went or says less now
+comment-gone 555009f4  # a note on the pin of a file that left the crate; its row went
+comment-gone 69fb431e  # a note on a `mod` line of `cartalith-godot`'s `lib.rs`, which went or says less now
+comment-gone 75509246  # a note on the pin of a file that left the crate; its row went
+comment-gone 7885a5c8  # a note on a `mod` line of `cartalith-godot`'s `lib.rs`, which went or says less now
+comment-gone 7c9c50d7  # a note on the pin of a file that left the crate; its row went
+comment-gone 86045e0e  # a note on the pin of a file that left the crate; its row went
+comment-gone 87af34dd  # a note on the pin of a file that left the crate; its row went
+comment-gone 89f190fc  # a note on the pin of a file that left the crate; its row went
+comment-gone 98dcc8c7  # a note on the pin of a file that left the crate; its row went
+comment-gone ba302b6c  # a note on the pin of a file that left the crate; its row went
+comment-gone cbaaad20  # a note on the pin of a file that left the crate; its row went
+comment-gone d0283fbf  # a note on the pin of a file that left the crate; its row went
+comment-gone d1b60ee1  # a note on the pin of a file that left the crate; its row went
+comment-gone d5517701  # a note on the pin of a file that left the crate; its row went
+comment-gone dd920b64  # a note on the pin of a file that left the crate; its row went
+comment-gone e1e548da  # a note on the pin of a file that left the crate; its row went
+comment-gone e3f292b9  # a note on the pin of a file that left the crate; its row went
+comment-gone edb91356  # a note on the pin of a file that left the crate; its row went
+comment-gone f0a9b56a  # a note on a `mod` line of `cartalith-godot`'s `lib.rs`, which went or says less now
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 5 differences 985a1340  # read: the rows of the six files went, `lib.rs` fell by six lines
+edited cartalith-engine/tests/layering.rs::measure_godot_free 1 difference bd2b5ec3  # read: the least number of files the scan must find, 120 to 70; 119 are left, and 70 is what the plan leaves there
+edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED 2 differences 5db5da4b  # read: two paths, the functions and reasons as they were
+file cartalith-native/Cargo.lock  # read: the two lines of the manifest
+file cartalith-native/crates/cartalith-render/Cargo.toml  # read: `tracing` for the worker's spans; `zip` for tests
+glob cartalith-render::info_tile::tests super  # written in the file itself (`use super::*` of its tests), moved with it
+glob cartalith-render::lod_bridge::tests super  # written in the file itself (`use super::*` of its tests), moved with it
+glob cartalith-render::lod_worker::tests super  # written in the file itself (`use super::*` of its tests), moved with it
+home cartalith-native/crates/cartalith-render/src/gate_world.rs + cartalith-native/crates/cartalith-godot/src/lib.rs  # `export_digest.rs` stays until T3-d and reads it
+home cartalith-native/crates/cartalith-render/tests/support/date_line_cone.rs + cartalith-native/crates/cartalith-render/src/lib.rs  # the worker's test came here; `export_session.rs`' and `seam_wiring_tests.rs` stay
+mod + cartalith-render::date_line_cone Private  # the shared test file, private to the unit tests
+mod + cartalith-render::gate_world Private  # the module moved
+mod + cartalith-render::info_tile Pub  # the module moved
+mod + cartalith-render::info_tile::tests Private  # the module moved
+mod + cartalith-render::info_tile_digest Private  # the module moved
+mod + cartalith-render::lod_bridge Pub  # the module moved
+mod + cartalith-render::lod_bridge::tests Private  # the module moved
+mod + cartalith-render::lod_tile_bench Private  # the module moved
+mod + cartalith-render::lod_worker Pub  # the module moved
+mod + cartalith-render::lod_worker::tests Private  # the module moved
+mod - cartalith-godot::info_tile Private  # the module moved
+mod - cartalith-godot::info_tile::tests Private  # the module moved
+mod - cartalith-godot::info_tile_digest Private  # the module moved
+mod - cartalith-godot::lod_bridge Private  # the module moved
+mod - cartalith-godot::lod_bridge::tests Private  # the module moved
+mod - cartalith-godot::lod_tile_bench Private  # the module moved
+mod - cartalith-godot::lod_worker Private  # the module moved
+mod - cartalith-godot::lod_worker::tests Private  # the module moved
+name DOC_VERSION -> cartalith-spatial/src/colour_paint.rs::DOC_VERSION  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+name MAX_LEVEL -> cartalith-render/src/lod_bridge.rs::MAX_LEVEL  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+name Rgb -> cartalith-render/src/sample.rs::Rgb  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+name Roughness -> cartalith-terrain/src/amplify.rs::Roughness  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+name TILE_PX -> cartalith-render/src/lod_bridge.rs::TILE_PX  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+name bil_c -> cartalith-render/src/sample.rs::bil_c  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+name flow_px -> cartalith-render/src/sample.rs::flow_px  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+name fnv -> cartalith-render/src/gate_world.rs::fnv  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+name hypso -> cartalith-render/src/sample.rs::hypso  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+name painted -> cartalith-render/src/river_field.rs::painted  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+name push -> cartalith-render/src/sample.rs::push  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+name refine_tile -> cartalith-terrain/src/amplify.rs::refine_tile  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+name scale -> cartalith-render/src/river_stroke_core.rs::scale  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+name tile_size_px -> cartalith-render/src/lod_bridge.rs::tile_size_px  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+name z_base -> cartalith-render/src/lod_bridge.rs::z_base  # the file's own item, or named by its full path; every `crate::` path of the six files names a module that `cartalith-godot` took from this crate
+place cartalith-render/src/lod_worker.rs::Digest cfg(test)  # the test-only record of the digest, `#[cfg(test)]` as before
+place cartalith-render/src/lod_worker.rs::Digest::new cfg(test)  # the test-only record of the digest, `#[cfg(test)]` as before
+place cartalith-render/src/lod_worker.rs::Digest::word cfg(test)  # the test-only record of the digest, `#[cfg(test)]` as before
+static cartalith-render/src/lod_worker.rs::LIVE_JOBS  # one in the app before and after: only the library holds it, and `cartalith-godot` links the library once
+static cartalith-render/src/lod_worker.rs::POOL  # one in the app before and after: only the library holds it, and `cartalith-godot` links the library once
