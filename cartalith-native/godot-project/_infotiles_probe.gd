@@ -166,48 +166,60 @@ func _load_world() -> bool:
 	return true
 
 
-## Zoom to `ZOOM` around the highest-relief block of the fit frame (derived
-## from the picture, so it moves with the seed instead of landing on ocean).
+## Zoom to `ZOOM` over the place `_place_to_judge` names. Zoom first, then move: at fit the map covers the view and cannot be
+## moved, so until 2026-12-29 the order was the other way round and the probe looked at the middle of the map, cell (95, 96),
+## whatever cell it had chosen.
 func _go_deep() -> void:
 	_vh.reset_view()
 	await _settle()
-	var cap := await _capture()
-	var g: Vector2i = _br.grid_size()
-	var pivot := Vector2i(g.x / 2, g.y / 2)
-	if cap.get("ok", false):
-		var map: Rect2 = _to_crop(_vh._map_display_rect(), cap)
-		var d: PackedByteArray = cap["data"]
-		var w: int = cap["w"]
-		var best := -1.0
-		var blk := 48
-		var y := int(maxf(map.position.y, 0.0))
-		while y + blk < mini(int(cap["h"]), int(map.end.y)):
-			var x := int(maxf(map.position.x, 0.0))
-			while x + blk < mini(w, int(map.end.x)):
-				var acc := 0
-				for yy in range(y, y + blk, 4):
-					var prev := _l(d, w, x, yy)
-					for xx in range(x + 1, x + blk, 2):
-						var l := _l(d, w, xx, yy)
-						acc += absi(l - prev)
-						prev = l
-				if float(acc) > best:
-					best = float(acc)
-					pivot = Vector2i(int((x + blk * 0.5 - map.position.x) / map.size.x * g.x),
-						int((y + blk * 0.5 - map.position.y) / map.size.y * g.y))
-				x += blk
-			y += blk
-	print("  pivot cell ", pivot)
-	_vh.move_view_to(float(pivot.x), float(pivot.y))
-	await _settle()
 	_vh.zoom_step(ZOOM / _vh.zoom())
 	await _settle()
+	var place := _place_to_judge(Vector2i((_vh.size / _px_per_cell()).floor()))
+	_vh.move_view_to(float(place.x), float(place.y))
+	await _settle()
+	var at: Dictionary = _vh.grid_at_view_centre()
+	_check(bool(at["valid"]) and Vector2(float(at["gx"]), float(at["gy"])).distance_to(Vector2(place) + Vector2(0.5, 0.5)) < 1.0,
+		"the view stands over the chosen cell %s (%.1f, %.1f)" % [place, at["gx"], at["gy"]])
 	var guard := 0
 	while (not _vh.lod_active() or _vh.lod_pending() > 0) and guard < 900:
 		await get_tree().process_frame
 		guard += 1
 	_check(_vh.lod_active(), "deep-zoom terrain tiles are up at zoom %.1f" % _vh.zoom())
 	print("  zoom %.2f  px/cell %.1f  level %d" % [_vh.zoom(), _px_per_cell(), _vh._lod_child_level])
+
+
+## The centre of the window of `win` cells in which every view of `INTERPOLATED` and `MIXED` varies, by the map-resolution
+## rasters alone: the largest over all windows of the smallest over those views of the count of varying cells, "varying" as
+## `_cell_split` has it. A tile is never asked, so the choice cannot favour a tile that is right; without it the checks on
+## rain and rock had nothing to judge (until 2026-12-29 the place was the roughest block of the terrain, a volcano's top, where
+## both are one value). It moves with the seed. The refined views need no place: height varies everywhere on land.
+func _place_to_judge(win: Vector2i) -> Vector2i:
+	var g: Vector2i = _br.grid_size()
+	var least: Dictionary = {}
+	for view: String in Array(INTERPOLATED) + Array(MIXED):
+		var tex: Texture2D = _br.debug_texture(view)
+		if tex == null:
+			continue
+		var img := tex.get_image()
+		img.convert(Image.FORMAT_RGBA8)
+		var d := img.get_data()
+		for wy in range(0, g.y - win.y, win.y / 2):
+			for wx in range(0, g.x - win.x, win.x / 2):
+				var n := 0
+				for y in range(wy + 1, wy + win.y - 1):
+					for x in range(wx + 1, wx + win.x - 1):
+						var c := _px(d, g.x, x, y)
+						if maxi(maxi(_l1(c, _px(d, g.x, x + 1, y)), _l1(c, _px(d, g.x, x - 1, y))),
+								maxi(_l1(c, _px(d, g.x, x, y + 1)), _l1(c, _px(d, g.x, x, y - 1)))) >= 8:
+							n += 1
+				var k := Vector2i(wx, wy)
+				least[k] = mini(int(least.get(k, n)), n)
+	var best := Vector2i.ZERO
+	for k: Vector2i in least:
+		if int(least[k]) > int(least.get(best, -1)):
+			best = k
+	print("  the window of %s cells at %s: at least %d varying cells in every view judged" % [win, best, int(least.get(best, 0))])
+	return best + win / 2
 
 
 func _px_per_cell() -> float:
@@ -258,11 +270,6 @@ func _capture() -> Dictionary:
 ## A `_camera`-local rect in the capture's pixel space.
 func _to_crop(local: Rect2, cap: Dictionary) -> Rect2:
 	return Rect2(cap["campos"] + local.position * float(cap["zoom"]), local.size * float(cap["zoom"]))
-
-
-func _l(d: PackedByteArray, w: int, x: int, y: int) -> int:
-	var i := (y * w + x) * 4
-	return (d[i] * 54 + d[i + 1] * 183 + d[i + 2] * 19) >> 8
 
 
 func _px(d: PackedByteArray, w: int, x: int, y: int) -> Vector3i:
