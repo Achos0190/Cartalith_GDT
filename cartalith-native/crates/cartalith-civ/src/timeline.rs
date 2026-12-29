@@ -1850,8 +1850,8 @@ pub fn civ_recovery_growth_step(
 // extension this milestone makes to that pair (folding in snapshot history, which didn't exist to
 // scan when milestone 1 was built).
 //
-// `CivData` itself (the actual mutable `Vec<TimelineSnapshot>` + `year` cursor) lives in
-// `cartalith-godot/src/lib.rs` -- `cartalith-civ` stays stateless (`ARCHITECTURE.md`). Every
+// `CivData` itself (the actual mutable `Vec<TimelineSnapshot>` + `year` cursor) is
+// `crate::pipeline`'s, and the app holds it: this module keeps no state (`ARCHITECTURE.md`). Every
 // function below takes/returns explicit values (a `&mut Vec<TimelineSnapshot>`, a places/ways
 // slice, a year) rather than owning any of it, matching the rest of this crate's shape and
 // `journey_bridge.rs`'s own precedent of the Godot-side crate owning the actual mutable state
@@ -2208,7 +2208,7 @@ pub struct OwnershipSpan {
 ///
 /// **Reads `NamedSettlement::placement::faction`, not the `territory`
 /// raster.** The two are kept in sync at every write site that can move one
-/// without the other (`civ_roster_bridge::FactionRoster::remove_last` clears
+/// without the other (`faction_roster::FactionRoster::remove_last` clears
 /// a removed faction from both a settlement's own `faction` field and every
 /// `territory` cell in the same pass) -- so the settlement's own recorded
 /// faction is the direct, already-correct answer to "who owned this

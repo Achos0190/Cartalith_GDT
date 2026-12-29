@@ -43,7 +43,7 @@
 //! ## Style
 //!
 //! Deliberately **free of any `godot` dependency**, the isolation
-//! `civ_roster_bridge.rs` and the engine's `params.rs` both argue for. `lib.rs` owns the
+//! `cartalith_civ::faction_roster` and the engine's `params.rs` both argue for. `lib.rs` owns the
 //! `WorldGen` field, the `Variant`/Dictionary conversion, the `LandmarkInputs`
 //! assembly, and the `#[func]` surface itself.
 

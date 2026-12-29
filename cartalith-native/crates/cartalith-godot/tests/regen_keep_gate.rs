@@ -3,7 +3,7 @@
 //!
 //! `godot-project/_regenkeep_probe.gd` makes the archives through the app's own `#[func]`s (its header lists them);
 //! this test reads them, because only Rust here can read a Zstd raster. `#[ignore]`d for that reason: it needs the
-//! probe's output in `REGEN_KEEP_OUT`. The rules on their own are tested in every run by `src/regen_keep_tests.rs`.
+//! probe's output in `REGEN_KEEP_OUT`. The rules on their own are tested in every run by `src/regen_keep_tests.rs` and by `cartalith-civ`'s `src/regen_keep/tests.rs`.
 //!
 //! What it holds:
 //! 1. **Nothing changed, nothing moves.** Every member of the archive saved after a regenerate equals the one saved

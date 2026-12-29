@@ -1,16 +1,16 @@
 //! The mutable civ **roster** state — `PARITY_AUDIT.md` §5 items 2, 3, 7, 9
 //! and 10, and `GUI_GAP_REGISTER.md` CV-07/MS-13/ED-03.
 //!
-//! Deliberately **free of any `godot` dependency**, the same isolation
-//! `civ_tools_bridge.rs` and `sculpt_bridge.rs` argue for: `lib.rs` owns
-//! the thin `Variant` conversion and the `#[func]` surface, this module
-//! owns the state and the pure helpers, with its own `#[cfg(test)]` suite
-//! exercised by `cargo test -p cartalith-godot`.
+//! `cartalith-godot`'s `lib.rs` owns the conversion for the shell and the
+//! `#[func]` surface (it calls this module `civ_roster_bridge`, its name
+//! until T2-c); this module owns the state and the pure helpers, with its
+//! own `#[cfg(test)]` suite.
 //!
-//! ## Why the roster lives here and not in `cartalith-civ`
+//! ## Why the roster is a value the caller holds
 //!
-//! Because `cartalith-civ` is stateless (`ARCHITECTURE.md`), exactly as
-//! `next_tid` and `CivTools::territory_base` already are. The reference
+//! This crate keeps no state of its own between calls: the roster is a field
+//! of [`crate::pipeline::CivData`], as `next_tid` is, and the engine
+//! functions take what they read of it as plain slices. The reference
 //! keeps six parallel arrays — `CIV_FACTIONS`, `civFactionNames`,
 //! `civFactionCulture`, `civFactionReligion`, `civFactionGovernment`,
 //! `civFactionAgTech` — all mutated in place by `_civAddFaction` /
@@ -53,9 +53,9 @@
 
 use std::collections::HashMap;
 
-use cartalith_civ::NamedSettlement;
-use cartalith_civ::religion_library::{ReligionChoice, ReligionLibrary};
-use cartalith_civ::roster::{
+use crate::NamedSettlement;
+use crate::religion_library::{ReligionChoice, ReligionLibrary};
+use crate::roster::{
     AG_TECH_LEVELS, CIV_FACTION_BASE, CIV_GOVERNMENTS, CIV_RELIGIONS, CIV_SPECIALISATIONS,
     CIV_TRAITS, civ_default_government, civ_default_religion, civ_faction_color, has_key,
 };
@@ -70,14 +70,14 @@ pub struct FactionEntry {
     pub culture: String,
     /// `civFactionReligion[i]`. The reference always seeds `"none"`; this
     /// port instead assigns a real default via
-    /// [`cartalith_civ::roster::civ_default_religion`] for every index but
+    /// [`crate::roster::civ_default_religion`] for every index but
     /// `0` ("Unclaimed" stays `"none"`), authorised 2026-09-23 — see
     /// [`FactionEntry::default_for`].
     pub religion: String,
     /// `civFactionGovernment[i]`. The reference seeds index 0 `"none"` and
     /// every other index `"monarchy"` (line 14805); this port instead
     /// spreads a real default across [`CIV_GOVERNMENTS`] via
-    /// [`cartalith_civ::roster::civ_default_government`] for every index but
+    /// [`crate::roster::civ_default_government`] for every index but
     /// `0`, authorised 2026-09-23 — see [`FactionEntry::default_for`].
     pub government: String,
     /// `civFactionAgTech[i]`, default `"traditionalAgrarian"`.
@@ -90,9 +90,9 @@ pub struct FactionEntry {
     /// "whatever the palette rule gives it" — `GUI_GAP_REGISTER.md`
     /// **CV-21**, and v3's CIVIL-owns-the-colour half.
     ///
-    /// **Why this is a second field rather than a write into [`color`]
+    /// **Why this is a second field rather than a write into `color`
     /// above.** `color` is the *reference's* table, and this port does not
-    /// render in it: `lib.rs`'s `FACTION_RGB` (Okabe-Ito, colourblind-safe)
+    /// render in it: `pipeline`'s `FACTION_RGB` (Okabe-Ito, colourblind-safe)
     /// is what territory and the political-control field actually draw,
     /// a divergence that predates this module and is disclosed at both
     /// ends. Overwriting `color` would silently make the reference table
@@ -117,7 +117,7 @@ pub struct FactionEntry {
     /// [`FactionCurrency`] for what an unset member means.
     pub currency: FactionCurrency,
     /// FH-R2 R2-6: this faction's religious policy, a
-    /// [`cartalith_civ::religious_policy::CIV_RELIGIOUS_POLICIES`] key.
+    /// [`crate::religious_policy::CIV_RELIGIOUS_POLICIES`] key.
     /// `"plural"` (the neutral default, `FH_R2_PLAN.md` Q7's default) for
     /// every row a fresh world or a pre-R2-6 archive makes. Kept as the
     /// stored string, like `religion`: a key this build does not know (a
@@ -199,8 +199,8 @@ impl FactionEntry {
     /// **Wired 2026-09-23** (owner: "Should this go live? — Yes, wire it in
     /// now"), replacing the reference's own uniform `religion: "none"` /
     /// `government: "monarchy"` seed for index >= 1 with
-    /// [`cartalith_civ::roster::civ_default_religion`] and
-    /// [`cartalith_civ::roster::civ_default_government`] — both pure,
+    /// [`crate::roster::civ_default_religion`] and
+    /// [`crate::roster::civ_default_government`] — both pure,
     /// RNG-free functions of `culture`/`i` that were built and golden-tested
     /// against `belief::compat` before this call was added (see their own
     /// doc comments in `cartalith_civ::roster` for the culture-fit and
@@ -208,15 +208,15 @@ impl FactionEntry {
     /// `"none"`/`"none"`, the one case neither function is asked about.
     ///
     /// This is a real generated-output change, not a flavour one —
-    /// `CIV_GOVERNMENTS`'s own doc comment on this crate's `cartalith-civ`
-    /// side explains why (`manpower::GOVERNMENT_EXTRACTION`/`CITIZEN_SHARE`
+    /// `CIV_GOVERNMENTS`'s own doc comment in
+    /// `cartalith_civ::roster` explains why (`manpower::GOVERNMENT_EXTRACTION`/`CITIZEN_SHARE`
     /// and `belief::faction_has_religion` both key off these fields).
     pub fn default_for(i: usize) -> Self {
         let (name, color) = match CIV_FACTION_BASE.get(i) {
             Some(&(n, c)) => (n.to_string(), c),
             None => (format!("Faction {i}"), civ_faction_color(i)),
         };
-        let culture = cartalith_civ::civ_default_culture(i as i32).key.to_string();
+        let culture = crate::civ_default_culture(i as i32).key.to_string();
         let (religion, government) = if i == 0 {
             ("none".to_string(), "none".to_string())
         } else {
@@ -251,7 +251,7 @@ impl FactionRoster {
     }
 
     /// [`Self::seeded`], with every real faction (index 1 and up) starting at the agricultural-technology level
-    /// `base_ag_tech` -- an index into [`cartalith_civ::roster::AG_TECH_LEVELS`], the `civ.base_ag_tech` parameter
+    /// `base_ag_tech` -- an index into [`crate::roster::AG_TECH_LEVELS`], the `civ.base_ag_tech` parameter
     /// (owner request 2026-11-13: a world-wide base tech level in New World). Index 0 ("Unclaimed") is not a faction and
     /// keeps the reference default, like its religion and government.
     ///
@@ -263,7 +263,7 @@ impl FactionRoster {
         let mut r = Self::seeded(count);
         let key = usize::try_from(base_ag_tech)
             .ok()
-            .and_then(|i| cartalith_civ::roster::AG_TECH_LEVELS.get(i))
+            .and_then(|i| crate::roster::AG_TECH_LEVELS.get(i))
             .map_or("traditionalAgrarian", |l| l.key);
         for e in r.0.iter_mut().skip(1) {
             e.ag_tech = key.to_string();
@@ -278,12 +278,12 @@ impl FactionRoster {
 
     /// Every faction's ag-tech and government keys, indexed by faction id (so
     /// index 0 is the "Unclaimed" row and the index IS the id) -- the roster half of a
-    /// year's [`cartalith_civ::timeline::YearRecord`] (`MILITARY_MANPOWER_SCOPE.md`
+    /// year's [`crate::timeline::YearRecord`] (`MILITARY_MANPOWER_SCOPE.md`
     /// §5.7). Keys are copied verbatim, never validated or defaulted here.
-    pub fn institutions_record(&self) -> Vec<cartalith_civ::timeline::YearFactionInstitutions> {
+    pub fn institutions_record(&self) -> Vec<crate::timeline::YearFactionInstitutions> {
         self.0
             .iter()
-            .map(|e| cartalith_civ::timeline::YearFactionInstitutions {
+            .map(|e| crate::timeline::YearFactionInstitutions {
                 ag_tech: e.ag_tech.clone(),
                 government: e.government.clone(),
             })
@@ -372,12 +372,12 @@ impl FactionRoster {
     }
 
     /// Every nonzero tariff, as the engine's sparse rows.
-    pub fn tariff_rows(&self) -> Vec<cartalith_civ::trade::Tariff> {
+    pub fn tariff_rows(&self) -> Vec<crate::trade::Tariff> {
         self.0
             .iter()
             .enumerate()
             .flat_map(|(i, e)| {
-                e.tariffs.iter().map(move |(&x, &rate)| cartalith_civ::trade::Tariff {
+                e.tariffs.iter().map(move |(&x, &rate)| crate::trade::Tariff {
                     importer: i as i32,
                     exporter: x as i32,
                     rate,
@@ -394,7 +394,7 @@ impl FactionRoster {
     /// Returns `false`, changing nothing, for faction `0` (Unclaimed has no
     /// government to issue a currency; flows into it read in index units),
     /// an unknown faction, an unknown key, and a rate that is not a number
-    /// or fails [`cartalith_civ::currency::valid_rate`] (zero, negative,
+    /// or fails [`crate::currency::valid_rate`] (zero, negative,
     /// `NaN`, infinite) -- refused, never stored and never replaced by `1`.
     /// A symbol longer than [`CURRENCY_SYMBOL_MAX`] characters is refused
     /// too: it is drawn beside every amount.
@@ -420,7 +420,7 @@ impl FactionRoster {
                     cur.rate = None;
                 } else {
                     match v.parse::<f64>() {
-                        Ok(r) if cartalith_civ::currency::valid_rate(r) => cur.rate = Some(r),
+                        Ok(r) if crate::currency::valid_rate(r) => cur.rate = Some(r),
                         _ => return false,
                     }
                 }
@@ -465,7 +465,7 @@ impl FactionRoster {
             }
             "culture" => {
                 // Ruling FZ: a registered name style (`style:<id>`) is a culture too.
-                if !cartalith_civ::CIV_CULTURES.iter().any(|c| c.key == value) && cartalith_civ::name_style::style_for_key(value).is_none() {
+                if !crate::CIV_CULTURES.iter().any(|c| c.key == value) && crate::name_style::style_for_key(value).is_none() {
                     return false;
                 }
                 entry.culture = value.to_string();
@@ -491,7 +491,7 @@ impl FactionRoster {
             // FH-R2 R2-6. Refused for Unclaimed (index 0: no ruler to hold a
             // policy) and for a key outside the vocabulary.
             "religious_policy" => {
-                if fid == 0 || cartalith_civ::religious_policy::ReligiousPolicy::from_key(value).is_none() {
+                if fid == 0 || crate::religious_policy::ReligiousPolicy::from_key(value).is_none() {
                     return false;
                 }
                 entry.religious_policy = value.to_string();
@@ -674,14 +674,14 @@ pub struct PlaceExtrasTable(pub HashMap<u64, PlaceExtras>);
 /// older (the model is monotone in population), which is the growth order the timeline and the
 /// reference's own age inference already assume. It draws no random number.
 pub fn generation_founding_year(pop: u32) -> i64 {
-    -(cartalith_civ::urban_adapter::um_infer_age((pop as f64).max(20.0)) as i64)
+    -(crate::urban_adapter::um_infer_age((pop as f64).max(20.0)) as i64)
 }
 
 /// The place extras a fresh generation starts with: with `founding_year` on, one row per
 /// settlement carrying only its [`generation_founding_year`]; with it off, the empty table every
 /// generation started with before Ruling FO (so a world made without the switch is unchanged).
 pub fn generation_place_extras(
-    settlements: &[cartalith_civ::NamedSettlement],
+    settlements: &[crate::NamedSettlement],
     founding_year: bool,
 ) -> PlaceExtrasTable {
     let mut t = PlaceExtrasTable::default();
@@ -702,7 +702,7 @@ impl PlaceExtrasTable {
         self.0.get(&tid).cloned().unwrap_or_default()
     }
 
-    /// The place-editor half of a year's [`cartalith_civ::timeline::YearRecord`]: the
+    /// The place-editor half of a year's [`crate::timeline::YearRecord`]: the
     /// military-relevant overrides ([`PlaceExtras`]' `walls`, `age`, `traits`,
     /// `specialisation`) of every settlement in `tids` that has any non-default one.
     /// A settlement with none is left out, and within the recorded map that absence means
@@ -711,17 +711,17 @@ impl PlaceExtrasTable {
     pub fn override_record(
         &self,
         tids: impl IntoIterator<Item = u64>,
-    ) -> std::collections::BTreeMap<u64, cartalith_civ::timeline::YearPlaceOverride> {
+    ) -> std::collections::BTreeMap<u64, crate::timeline::YearPlaceOverride> {
         let mut out = std::collections::BTreeMap::new();
         for tid in tids {
             let Some(e) = self.0.get(&tid) else { continue };
-            let rec = cartalith_civ::timeline::YearPlaceOverride {
+            let rec = crate::timeline::YearPlaceOverride {
                 walls: e.walls,
                 age: e.age,
                 traits: e.traits.clone(),
                 specialisation: e.specialisation.clone(),
             };
-            if rec != cartalith_civ::timeline::YearPlaceOverride::default() {
+            if rec != crate::timeline::YearPlaceOverride::default() {
                 out.insert(tid, rec);
             }
         }
@@ -735,7 +735,7 @@ impl PlaceExtrasTable {
     /// military reading consumes are meaningful in the result; the rest stay default.
     pub fn resolve_for_reading(
         &self,
-        recorded: Option<&std::collections::BTreeMap<u64, cartalith_civ::timeline::YearPlaceOverride>>,
+        recorded: Option<&std::collections::BTreeMap<u64, crate::timeline::YearPlaceOverride>>,
         tid: u64,
     ) -> PlaceExtras {
         match recorded {
@@ -849,7 +849,7 @@ impl PlaceExtrasTable {
         rules_preset: Option<&str>,
         variant: Option<u32>,
     ) -> bool {
-        use cartalith_civ::urban_adapter::{CULTURE_PROFILES, rules_preset as preset};
+        use crate::urban_adapter::{CULTURE_PROFILES, rules_preset as preset};
         if culture.is_some_and(|c| !c.is_empty() && !CULTURE_PROFILES.iter().any(|p| p.id == c)) {
             return false;
         }
@@ -889,7 +889,7 @@ pub fn delete_settlement(settlements: &mut Vec<NamedSettlement>, index: usize) -
 }
 
 /// Unit tests for the roster and place-extras state; they run under plain
-/// `cargo test -p cartalith-godot`, with no Godot runtime.
+/// `cargo test -p cartalith-civ`, with no Godot runtime.
 #[cfg(test)]
 mod tests {
     /// Protects: Ruling FO item 1's year model against **literals worked out by hand** from the reference's
@@ -927,9 +927,9 @@ mod tests {
         t.set_founded(9, Some(15));
         assert_eq!(t.get(9).founded, Some(15));
 
-        let s = |tid: u64, pop: u32| cartalith_civ::NamedSettlement {
+        let s = |tid: u64, pop: u32| crate::NamedSettlement {
             tid,
-            placement: cartalith_civ::SettlementPlacement { x: 1, y: 1, suit: 0.5, faction: 1, capital: false, kind: cartalith_civ::SettlementKind::Town, coastal: false },
+            placement: crate::SettlementPlacement { x: 1, y: 1, suit: 0.5, faction: 1, capital: false, kind: crate::SettlementKind::Town, coastal: false },
             name: format!("S{tid}"),
             pop,
         };
@@ -940,7 +940,7 @@ mod tests {
     }
 
     use super::*;
-    use cartalith_civ::{SettlementKind, SettlementPlacement};
+    use crate::{SettlementKind, SettlementPlacement};
 
     /// Test fixture: a Town of pop 100 named "T" at (1, 1) owned by `faction`, keyed by `tid`.
     fn settlement(tid: u64, faction: i32) -> NamedSettlement {
@@ -1123,7 +1123,7 @@ mod tests {
         assert_eq!(r.0[2].tariffs.get(&1), Some(&0.25), "refusals changed nothing");
         let rows = r.tariff_rows();
         assert_eq!(rows.len(), 2);
-        assert!(rows.contains(&cartalith_civ::trade::Tariff { importer: 2, exporter: 1, rate: 0.25 }));
+        assert!(rows.contains(&crate::trade::Tariff { importer: 2, exporter: 1, rate: 0.25 }));
         assert!(r.set_tariff(2, 1, 0.0));
         assert!(r.set_tariff(2, 0, 0.0));
         assert!(r.0[2].tariffs.is_empty(), "rate 0 is the absence of a row, not a stored 0");
@@ -1142,7 +1142,7 @@ mod tests {
         assert!(r.remove_last(&mut s, &mut t));
         let _ = r.add(); // a new faction at index 3 must not inherit them
         let rows = r.tariff_rows();
-        assert_eq!(rows, vec![cartalith_civ::trade::Tariff { importer: 1, exporter: 2, rate: 0.1 }]);
+        assert_eq!(rows, vec![crate::trade::Tariff { importer: 1, exporter: 2, rate: 0.1 }]);
     }
 
     /// Protects: Ruling GI (owner, 2026-11-21): the last real faction can be removed, its
@@ -1285,8 +1285,8 @@ mod tests {
         let mut lib = ReligionLibrary::new();
         let id = lib.create("Hearth Path", "none", (1, 2, 3), "").unwrap();
         let tide = lib.create("Church of the Tide", "sea_lords", (1, 2, 3), "").unwrap();
-        let hearth = cartalith_civ::religion_library::custom_religion_key(id);
-        let tide = cartalith_civ::religion_library::custom_religion_key(tide);
+        let hearth = crate::religion_library::custom_religion_key(id);
+        let tide = crate::religion_library::custom_religion_key(tide);
         assert!(!r.set_religion(1, "custom:99", &lib), "never creates a dangling reference");
         assert!(!r.set_religion(9, &tide, &lib), "unknown faction");
         assert!(!r.set_religion(1, "cargo_cult", &lib), "unknown built-in still refused");
@@ -1474,7 +1474,7 @@ mod tests {
         // Recorded when 7 was unwalled and 8 had no override at all.
         let recorded = std::collections::BTreeMap::from([(
             7,
-            cartalith_civ::timeline::YearPlaceOverride {
+            crate::timeline::YearPlaceOverride {
                 walls: Some(false),
                 ..Default::default()
             },

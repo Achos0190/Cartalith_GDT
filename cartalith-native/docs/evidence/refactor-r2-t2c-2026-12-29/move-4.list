@@ -1,0 +1,66 @@
+# T2-c, commit 4 of the branch (see README.md).
+map cartalith_civ => crate  # it stands in that crate now
+map crate::civ_roster_bridge => crate::faction_roster  # its new name
+map civ_roster_bridge => faction_roster  # the same, by the short path
+map crate::civ_timeline_tests => crate::pipeline::fixtures  # where the hand-built layers stand now
+added moddoc cartalith-civ/src/lib.rs::pipeline::moddoc  # the new file's or module's own lines
+added moddoc cartalith-civ/src/lib.rs::regen_keep::moddoc  # the new file's or module's own lines
+added moddoc cartalith-civ/src/pipeline.rs::fixtures::moddoc  # the new file's or module's own lines
+added moddoc cartalith-civ/src/pipeline.rs::moddoc  # the new file's or module's own lines
+added moddoc cartalith-civ/src/pipeline/fixtures.rs::moddoc  # the new file's or module's own lines
+added moddoc cartalith-civ/src/pipeline/tests.rs::moddoc  # the new file's or module's own lines
+added moddoc cartalith-civ/src/regen_keep.rs::fixtures::moddoc  # the new file's or module's own lines
+added moddoc cartalith-civ/src/regen_keep.rs::moddoc  # the new file's or module's own lines
+added moddoc cartalith-civ/src/regen_keep.rs::tests::moddoc  # the new file's or module's own lines
+added moddoc cartalith-civ/src/regen_keep/fixtures.rs::moddoc  # the new file's or module's own lines
+added moddoc cartalith-civ/src/regen_keep/tests.rs::moddoc  # the new file's or module's own lines
+cfg cfg(test) => -  # the fixtures stood in a #[cfg(test)] module; they are #[doc(hidden)] pub now, for the tests of both crates
+doc cartalith-godot/src/regen_keep.rs::moddoc  # the page says what is left here
+doc cartalith-godot/src/regen_keep_tests.rs::moddoc  # the page says what is left here
+edited cartalith-civ/src/pipeline.rs::CivData::town_faith 1 difference 65da39a5  # read: only the path before the name changed
+edited cartalith-civ/src/pipeline/tests.rs::regime_tests::a_policy_maps_its_faction_and_plural_maps_nothing 1 difference 5074ecdc  # read: only the path before the name changed
+edited cartalith-civ/src/pipeline/tests.rs::regime_tests::the_regime_maps_only_a_belief_reading_override 1 difference 5074ecdc  # read: only the path before the name changed
+edited cartalith-godot/src/sample_bridge.rs::tests::view 1 difference 9c4e244e  # read: only the path before the name changed
+glob cartalith-civ::pipeline - godot::prelude  # lib.rs and civ_religion_bridge.rs had it for their #[func]s and loops; what came uses no name of it
+glob cartalith-civ::pipeline - rayon::prelude  # lib.rs and civ_religion_bridge.rs had it for their #[func]s and loops; what came uses no name of it
+glob cartalith-civ::pipeline::tests super  # names of the module it stands in or beside; cartalith-godot::regen_keep passes the moved names on
+glob cartalith-civ::pipeline::tests::axes_tests - godot::prelude  # lib.rs and civ_religion_bridge.rs had it for their #[func]s and loops; what came uses no name of it
+glob cartalith-civ::pipeline::tests::axes_tests super  # names of the module it stands in or beside; cartalith-godot::regen_keep passes the moved names on
+glob cartalith-civ::pipeline::tests::display_tests - godot::prelude  # lib.rs and civ_religion_bridge.rs had it for their #[func]s and loops; what came uses no name of it
+glob cartalith-civ::pipeline::tests::display_tests super  # names of the module it stands in or beside; cartalith-godot::regen_keep passes the moved names on
+glob cartalith-civ::regen_keep::fixtures super  # names of the module it stands in or beside; cartalith-godot::regen_keep passes the moved names on
+glob cartalith-civ::regen_keep::tests super  # names of the module it stands in or beside; cartalith-godot::regen_keep passes the moved names on
+glob cartalith-civ::regen_keep::tests super::fixtures  # names of the module it stands in or beside; cartalith-godot::regen_keep passes the moved names on
+glob cartalith-godot::regen_keep cartalith_civ::regen_keep  # names of the module it stands in or beside; cartalith-godot::regen_keep passes the moved names on
+mod + cartalith-civ::pipeline Pub  # came, with its file; Pub where cartalith-godot reads it
+mod + cartalith-civ::pipeline::fixtures Pub  # came, with its file; Pub where cartalith-godot reads it
+mod + cartalith-civ::pipeline::tests Private  # came, with its file; Pub where cartalith-godot reads it
+mod + cartalith-civ::pipeline::tests::axes_tests Private  # came, with its file; Pub where cartalith-godot reads it
+mod + cartalith-civ::pipeline::tests::display_tests Private  # came, with its file; Pub where cartalith-godot reads it
+mod + cartalith-civ::pipeline::tests::regime_tests Private  # came, with its file; Pub where cartalith-godot reads it
+mod + cartalith-civ::regen_keep Pub  # came, with its file; Pub where cartalith-godot reads it
+mod + cartalith-civ::regen_keep::fixtures Pub  # came, with its file; Pub where cartalith-godot reads it
+mod + cartalith-civ::regen_keep::tests Private  # came, with its file; Pub where cartalith-godot reads it
+mod - cartalith-godot::civ_religion_bridge::axes_tests Private  # went, with its file
+mod - cartalith-godot::civ_religion_bridge::display_tests Private  # went, with its file
+mod - cartalith-godot::civ_religion_bridge::regime_tests Private  # went, with its file
+name Item -> unknown  # read: an iterator's own `Item`, no name of ours
+name Network -> cartalith-civ/src/regen_keep.rs::Network  # read: the same item as before the move; the workspace has the name twice
+name belief -> unknown  # read: `use crate::belief` in the function, the module it was before
+name civ_lithology -> cartalith-civ/src/lib.rs::civ_lithology  # read: the same item as before the move; the workspace has the name twice
+name mk_settlement -> cartalith-civ/src/pipeline/fixtures.rs::mk_settlement  # read: the same item as before the move; the workspace has the name twice
+name reattach -> cartalith-civ/src/regen_keep.rs::reattach  # read: the same item as before the move; the workspace has the name twice
+name run -> cartalith-civ/src/regen_keep/fixtures.rs::run  # read: the same item as before the move; the workspace has the name twice
+name town -> cartalith-civ/src/regen_keep/fixtures.rs::town  # read: the same item as before the move; the workspace has the name twice
+name way -> cartalith-civ/src/regen_keep/fixtures.rs::way  # read: the same item as before the move; the workspace has the name twice
+value cartalith-godot/src/sample_bridge.rs::tests::view faction_colors: if civ { let mut v = vec ! [ ( 60u8 , 60u8 , 60u8 ) ] ; v . extend_from_slice ( & crate::FACTION_RGB ) ; v } else { Vec:... 2edefb87 => if civ { let mut v = vec ! [ ( 60u8 , 60u8 , 60u8 ) ] ; v . extend_from_slice ( & cartalith_civ::pipeline::FACTION_RGB )... 38d26f19  # read: the same constant by its new path
+wider cartalith-civ/src/pipeline/fixtures.rs::empty_civ: Crate to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/pipeline/fixtures.rs::linked_pair: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/pipeline/fixtures.rs::mk_settlement: Crate to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/regen_keep/fixtures.rs::attach: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/regen_keep/fixtures.rs::generated: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/regen_keep/fixtures.rs::mass: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/regen_keep/fixtures.rs::placed: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/regen_keep/fixtures.rs::run: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/regen_keep/fixtures.rs::town: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/regen_keep/fixtures.rs::way: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate

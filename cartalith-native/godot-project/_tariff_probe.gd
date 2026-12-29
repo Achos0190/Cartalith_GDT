@@ -2,7 +2,7 @@ extends Node
 ## Proof for the tariff control (`OUTSTANDING_WORK.md` "Tariffs have no
 ## control"; Ruling AE, `LARGE_ITEM_RULINGS.md`). The engine and its save
 ## round trip were already built and tested (`cartalith-civ::trade::Tariff`,
-## `civ_roster_bridge.rs::FactionRoster::set_tariff`, `civ_trade_bridge.rs`'s
+## `faction_roster.rs::FactionRoster::set_tariff`, `civ_trade_bridge.rs`'s
 ## `civ_set_trade_tariff`/`civ_trade_tariff`, `_in13_tariff_probe.gd`); this
 ## probe is for the new part -- the control itself
 ## (`faction_roster_window.gd::_build_tariffs`) and its wiring into the
