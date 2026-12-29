@@ -1694,6 +1694,30 @@ impl WorldGen {
     }
 }
 
+impl WorldGen {
+    /// The print sheet's legend: the Biomes view's rows (`sample_bridge::legend_with("bclass", ...)`, the user's biome
+    /// colours) **filtered to the classes this world has** (`build_cart_biome`, by `sample_bridge`'s own `bclass`
+    /// mapping, 0 -> the last row), so it names no colour the map cannot contain. `None` before a world exists.
+    fn print_sheet_legend(&self) -> Option<Vec<(u8, u8, u8, String)>> {
+        let f = self.sample_refs()?;
+        let mut present = [false; 15];
+        if let Some(wb) = f.water_bodies {
+            let cb = cartalith_civ::build_cart_biome(f.field, wb, f.temperature, f.rainfall, f.gw, f.gh, f.world, f.sea_level);
+            for &b in &cb {
+                present[(if b == 0 { 15 } else { b as usize } - 1).min(14)] = true;
+            }
+        }
+        Some(
+            sample_bridge::legend_with("bclass", &self.appearance().biome_cols)
+                .into_iter()
+                .enumerate()
+                .filter(|(k, _)| present[*k])
+                .map(|(_, row)| row)
+                .collect(),
+        )
+    }
+}
+
 /// **An export never reads the session's look**, read off this file's own source: the methods below are `WorldGen`'s, which
 /// no unit test can build. The tests of the decision itself (`export_river_inputs`, on a fake world) stand beside it in
 /// `export_raster_core::own_look_tests`.
@@ -1737,29 +1761,5 @@ mod own_look_tests {
         }
         let delegation = region("impl ExportRiverSource for WorldGen {", "fn fail(");
         assert!(delegation.lines().any(|l| l.trim() == "self.export_river_fans(a)"), "fans_under no longer hands on the live delta fans");
-    }
-}
-
-impl WorldGen {
-    /// The print sheet's legend: the Biomes view's rows (`sample_bridge::legend_with("bclass", ...)`, the user's biome
-    /// colours) **filtered to the classes this world has** (`build_cart_biome`, by `sample_bridge`'s own `bclass`
-    /// mapping, 0 -> the last row), so it names no colour the map cannot contain. `None` before a world exists.
-    fn print_sheet_legend(&self) -> Option<Vec<(u8, u8, u8, String)>> {
-        let f = self.sample_refs()?;
-        let mut present = [false; 15];
-        if let Some(wb) = f.water_bodies {
-            let cb = cartalith_civ::build_cart_biome(f.field, wb, f.temperature, f.rainfall, f.gw, f.gh, f.world, f.sea_level);
-            for &b in &cb {
-                present[(if b == 0 { 15 } else { b as usize } - 1).min(14)] = true;
-            }
-        }
-        Some(
-            sample_bridge::legend_with("bclass", &self.appearance().biome_cols)
-                .into_iter()
-                .enumerate()
-                .filter(|(k, _)| present[*k])
-                .map(|(_, row)| row)
-                .collect(),
-        )
     }
 }
