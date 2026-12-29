@@ -50,20 +50,9 @@
 //! further `4n` bytes each and can only make the full-grid path worse
 //! relative to a bounded one, never better.
 //!
-//! `#[path]`-includes `render.rs` and `paint_bridge.rs` for the reason
-//! every other test in this directory does: `cartalith-godot` is
-//! `cdylib`-only (`ARCHITECTURE.md`) with no `rlib` to link against.
-//! `paint_bridge::swatch_color` reads `crate::render`'s colour tables, so
-//! both modules are needed even though only the paint one is under test.
-//! One consequence worth stating so the workspace total is not a mystery:
-//! `paint_bridge.rs` carries its own `#[cfg(test)]` suite, and `#[path]`
-//! compiles it into this binary too, so this file also re-runs every
-//! `paint_bridge::tests::*` case (30 `#[test]` functions when this note was
-//! last checked, 2026-10-11 -- recount rather than trust it) in
-//! `cargo test --workspace`, on top of its own eight. `render.rs` used to
-//! have no `#[cfg(test)]` module; it now has two (`shore_tests` and
-//! `valley_split_tests`), so every test file that `#[path]`-includes it
-//! re-runs those as well.
+//! `#[path]`-includes `paint_bridge.rs` (once, in this program's `main.rs`), because
+//! `cartalith-godot` is `cdylib`-only (`ARCHITECTURE.md`) with no `rlib` to link against.
+//! One consequence: this program also runs every `paint_bridge::tests::*` case again.
 //!
 //! Both benches — `paint_preview_cost` and `the_measured_win` — are
 //! `#[ignore]`d (2048² and 4096² allocations, seconds each); the six
@@ -73,10 +62,8 @@
 //! ```
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 /// The paint editor's Godot-facing bridge, compiled straight from `src/paint_bridge.rs` (via `#[path]`) because `cartalith-godot` is `cdylib`-only. It also brings its own `tests` module into this binary; see the header.
-// Ruling KH (test trim): `paint_bridge` is compiled once, in this binary's main.rs, from `paint_bridge.rs`.
 use crate::paint_bridge;
 
 use std::sync::Arc;

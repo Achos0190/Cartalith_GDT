@@ -2329,7 +2329,7 @@ pub struct WorldParams {
 /// The terrain-streak spike's **ablation** switches
 /// (`TERRAIN_STREAK_SPIKE_2026-10-18.md`): each removes one piece of the
 /// generation carve block so the spike harness
-/// (`cartalith-godot/tests/render_it/terrain_streak_spike.rs`) can measure what that
+/// (`cartalith-render/tests/render_it/terrain_streak_spike.rs`) can measure what that
 /// piece contributes to the downslope fine structure. Neither is a variant
 /// and neither is ever meant to ship.
 ///

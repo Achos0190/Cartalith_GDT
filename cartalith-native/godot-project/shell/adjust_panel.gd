@@ -23,7 +23,7 @@ extends VBoxContainer
 ## # Rules this file is built around (each is a way to get it wrong)
 ##
 ## 1. **An invalid value is never sent.** Every slider's range is the engine's own validated
-##    range (`crates/cartalith-godot/src/adjust.rs::AdjustKind::validate`, mirrored in the
+##    range (`crates/cartalith-render/src/adjust.rs::AdjustKind::validate`, mirrored in the
 ##    constants below), and the cross-field rules (`in_black < in_white`, curve `x` strictly
 ##    increasing) are held by narrowing the neighbouring sliders' limits as one moves, so the
 ##    out-of-range value cannot be entered at all. If the owner still refuses, its error text

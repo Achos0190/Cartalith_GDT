@@ -1,0 +1,62 @@
+[package]
+name = "cartalith-render"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "The map's picture without Godot: the renderer, its colour code, the icon packs and the export writers (REFACTOR_PLAN.md section 4.3)."
+
+# Rank 7 (`cartalith-engine/tests/layering.rs`, RANKS): civ and what stands below it; never `godot`.
+[dependencies]
+cartalith-assets = { path = "../cartalith-assets" }
+cartalith-civ = { path = "../cartalith-civ" }
+cartalith-hydrology = { path = "../cartalith-hydrology" }
+cartalith-io = { path = "../cartalith-io" }
+cartalith-jsmath = { path = "../cartalith-jsmath" }
+cartalith-noise = { path = "../cartalith-noise" }
+cartalith-spatial = { path = "../cartalith-spatial" }
+cartalith-terrain = { path = "../cartalith-terrain" }
+# The per-pixel pass and the whole-raster passes run on all cores (`render.rs`).
+rayon = "1"
+# A named look is saved to and read from a small JSON file (`TerrainAppearance`, `export_options.rs`).
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+# The export codecs. Why these four were chosen, with their licences, stands in `cartalith-godot/Cargo.toml`, which
+# still lists them until T3-d (`tiff` and `jpeg-encoder` have no use left there); versions and features must be the same there.
+png = "0.18.1"
+tiff = { version = "0.11.3", default-features = false, features = ["deflate"] }
+moxcms = "0.8.1"
+jpeg-encoder = "0.7.1"
+# `EXPORT_SCOPE.md` / Ruling JV (2026-12-08, "build on an existing Rust PDF
+# crate"): the print sheet's PDF writer (`print_sheet.rs`). Chosen over krilla,
+# printpdf, lopdf and genpdf in the survey recorded in `EXPORT_SCOPE.md` (Print
+# sheet section): a low-level, typed object writer from the Typst project, MIT OR
+# Apache-2.0, pure Rust, four dependencies (`bitflags`, `itoa`, `memchr` already
+# in `Cargo.lock`; `ryu` new), so the Android cross-build is unaffected. It takes
+# the export's own JPEG bytes as a `DCTDecode` image stream unchanged (no
+# decode, no re-encode) and writes base-14 fonts by name, so nothing is embedded.
+pdf-writer = "0.15.0"
+
+[dev-dependencies]
+# `print_sheet.rs`' tests re-read every sheet with a second, independent PDF
+# implementation (the writer's own bytes are not evidence that they parse):
+# page MediaBox, the image's /Width and /Height, and the text in the content
+# stream. Test-only; MIT.
+lopdf = { version = "0.48.0", default-features = false }
+# `tests/render_it/export_stream.rs`' own PNG and BigTIFF decoders inflate with it;
+# already in the lockfile through `png`/`zip`.
+flate2 = "1"
+# `tests/render_it/export_stream.rs`' JPEG checks (E5) decode with the image-rs
+# project's decoder, not the encoder's own author's code -- E2's "decode with a
+# different decoder than the encoder" bar -- and read the embedded ICC profile
+# back through its `icc_profile()`. Test-only and new to the tree; MIT OR
+# Apache-2.0. `default-features = false` drops its `rayon` feature, which a
+# decode of a test fixture does not need.
+jpeg-decoder = { version = "0.3.2", default-features = false }
+# The renderer's tests (`tests/render_it`) draw worlds the engine generates; `sculpt_live_l0_bench.rs` measures its climate,
+# weather (also on the card) by themselves, and some harnesses erode or shape a field alone. Test-only: the crate itself
+# is handed its rasters.
+cartalith-engine = { path = "../cartalith-engine" }
+cartalith-climate = { path = "../cartalith-climate" }
+cartalith-erosion = { path = "../cartalith-erosion" }
+cartalith-gpu = { path = "../cartalith-gpu" }

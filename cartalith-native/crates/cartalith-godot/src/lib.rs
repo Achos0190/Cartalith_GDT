@@ -18,10 +18,10 @@ use godot::classes::image::Format;
 use godot::classes::{IRefCounted, INode, Image, ImageTexture, Node, RefCounted};
 use godot::init::{ExtensionLibrary, InitStage, gdextension};
 use godot::prelude::*;
+// The renderer (T3-a). Named here so that `crate::render::...` still leads there from every file of this crate.
+pub(crate) use cartalith_render::{export_options, export_stream, pack, print_gamut, print_sheet, render};
 
-// The adjustment stacks (ET-C1/C2) are `render::adjust`, declared inside
-// `render.rs` so that file's standalone `#[path]` test targets compile them
-// too; see that declaration's doc.
+// The adjustment stacks (ET-C1/C2) are `render::adjust`; see that declaration's doc.
 mod annotation_bridge;
 mod poi_bridge;
 mod annotation_undo;
@@ -129,13 +129,9 @@ mod context_pick_bridge;
 mod ef9_bridge;
 mod rock_detail_bridge;
 mod erode_bridge;
-mod export_options;
 mod export_raster;
 mod export_raster_core;
 mod export_session;
-mod export_stream;
-/// The print sheet PDF (Ruling JV): page layout around the export's JPEG.
-mod print_sheet;
 mod geojson_apply;
 mod geojson_bridge;
 mod icon_bridge;
@@ -157,16 +153,12 @@ mod lod_bridge;
 mod lod_sweep;
 mod lod_worker;
 mod measure_bridge;
-mod pack;
 mod ops_bridge;
 mod paint_bridge;
 mod param_catalogue;
-/// ET-E3's print (CMYK) gamut check behind `color_print_gamut`.
-mod print_gamut;
 mod popout_close;
 mod progress_bridge;
 mod project_bridge;
-mod render;
 mod river_delta;
 mod river_meander;
 mod river_realism;
@@ -201,11 +193,13 @@ mod vault_bridge;
 mod chronos_bridge;
 mod vault_saf;
 mod world_summary;
-/// ET-E2's tests for `pack::colour_import`, kept out of that module because
-/// they need `export_stream` and `asset_bridge`, which the `#[path]` test
-/// targets compiling `pack.rs` do not have.
+/// ET-E2's tests for `pack::colour_import`, in this crate because they need `asset_bridge`.
 #[cfg(test)]
 mod colour_import_tests;
+/// The PNG chunk walker and the Display P3 profile check of the export tests; `tests/render_it` compiles the same file.
+#[cfg(test)]
+#[path = "../../cartalith-render/tests/support/png_chunks.rs"]
+mod png_chunks;
 use cartalith_terrain::sculpt::{Feature, FeatureParams, FreehandMode, SCULPT_PRESETS};
 use render::{QualityTier, RenderCtx, SplatTextures, TerrainAppearance};
 use rayon::prelude::*;
@@ -8891,8 +8885,7 @@ fn sample_biome_word(class: u8, temperature_c: f64, precipitation: f64) -> &'sta
 }
 
 /// Ruling BO's forced-lake post-pass, `cartalith_civ::water`'s, through
-/// `render.rs`, which the integration tests compile on its own;
-/// re-exported here for the drawn map, the sculpt preview, the PNG export and
+/// `render`; re-exported here for the drawn map, the sculpt preview, the PNG export and
 /// `compute_civilisation`.
 pub(crate) use render::apply_forced_lakes;
 

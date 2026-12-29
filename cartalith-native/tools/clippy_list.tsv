@@ -1,33 +1,33 @@
 # clippy's findings for GT-lint: count, lint, message. Written by tools/move_check `lint --write`; see REFACTOR_PLAN.md GT-lint.
-10	clippy::assertions_on_constants	this assertion has a constant value
+9	clippy::assertions_on_constants	this assertion has a constant value
 5	clippy::bool_assert_comparison	used `assert_eq!` with a literal bool
-15	clippy::chunks_exact_to_as_chunks	using `chunks_exact_mut` with a constant chunk size
-81	clippy::chunks_exact_to_as_chunks	using `chunks_exact` with a constant chunk size
+14	clippy::chunks_exact_to_as_chunks	using `chunks_exact_mut` with a constant chunk size
+77	clippy::chunks_exact_to_as_chunks	using `chunks_exact` with a constant chunk size
 1	clippy::clone_on_copy	using `clone` on type `JpParty` which implements the `Copy` trait
 1	clippy::clone_on_copy	using `clone` on type `PlacedEdifice` which implements the `Copy` trait
 25	clippy::cloned_ref_to_slice_refs	unnecessary use of `clone` to create a slice from a reference
 3	clippy::cmp_owned	this creates an owned instance just for comparison
 116	clippy::collapsible_if	this `if` statement can be collapsed
 45	clippy::doc_lazy_continuation	doc list item without indentation
-10	clippy::doc_lazy_continuation	doc quote line without `>` marker
+9	clippy::doc_lazy_continuation	doc quote line without `>` marker
 1	clippy::drop_non_drop	call to `std::mem::drop` with a value that does not implement `Drop`. Dropping such a type only extends its contained lifetimes
-6	clippy::duplicated_attributes	duplicated attribute
+4	clippy::duplicated_attributes	duplicated attribute
 3	clippy::empty_line_after_doc_comments	empty line after doc comment
 1	clippy::err_expect	called `.err().expect()` on a `Result` value
-54	clippy::excessive_precision	float has excessive precision
+52	clippy::excessive_precision	float has excessive precision
 3	clippy::field_reassign_with_default	field assignment outside of initializer for an instance created with Default::default()
 1	clippy::for_kv_map	you seem to want to iterate on a map's values
 1	clippy::format_in_format_args	`format!` in `format!` args
 1	clippy::format_in_format_args	`format!` in `println!` args
 1	clippy::four_forward_slashes	this item has comments with 4 forward slashes (`////`). These look like doc comments, but they aren't
 21	clippy::identity_op	this operation has no effect
-2	clippy::if_same_then_else	this `if` has identical blocks
+1	clippy::if_same_then_else	this `if` has identical blocks
 2	clippy::int_plus_one	unnecessary `>= y + 1` or `x - 1 >=`
 1	clippy::items_after_test_module	items after a test module
 1	clippy::large_enum_variant	large size difference between variants
 1	clippy::manual_checked_ops	manual checked division
 5	clippy::manual_clamp	clamp-like pattern without using clamp function
-14	clippy::manual_contains	using `contains()` instead of `iter().any()` is more efficient
+12	clippy::manual_contains	using `contains()` instead of `iter().any()` is more efficient
 14	clippy::manual_is_multiple_of	manual implementation of `.is_multiple_of()`
 2	clippy::manual_range_contains	manual `!Range::contains` implementation
 1	clippy::manual_range_contains	manual `Range::contains` implementation
@@ -38,7 +38,7 @@
 1	clippy::map_entry	usage of `contains_key` followed by `insert` on a `BTreeMap`
 1	clippy::map_identity	unnecessary map of the identity function
 1	clippy::match_like_matches_macro	match expression looks like `matches!` macro
-10	clippy::mixed_attributes_style	item has both inner and outer attributes
+9	clippy::mixed_attributes_style	item has both inner and outer attributes
 3	clippy::multiple_bound_locations	bound is defined in more than one place
 120	clippy::needless_borrow	this expression creates a reference which is immediately dereferenced by the compiler
 7	clippy::needless_borrows_for_generic_args	the borrowed expression implements the required traits
@@ -47,7 +47,7 @@
 1	clippy::needless_range_loop	the loop variable `c` is only used to index `bins`
 1	clippy::needless_range_loop	the loop variable `c` is only used to index `p`
 1	clippy::needless_range_loop	the loop variable `c` is used to index `SRGB_TO_XYZ_D50`
-2	clippy::needless_range_loop	the loop variable `c` is used to index `acc`
+1	clippy::needless_range_loop	the loop variable `c` is used to index `acc`
 1	clippy::needless_range_loop	the loop variable `c` is used to index `out`
 1	clippy::needless_range_loop	the loop variable `c` is used to index `recv`
 1	clippy::needless_range_loop	the loop variable `c` is used to index `water`
@@ -96,7 +96,7 @@
 1	clippy::needless_range_loop	the loop variable `r` is used to index `mix`
 1	clippy::needless_range_loop	the loop variable `r` is used to index `ret`
 1	clippy::needless_range_loop	the loop variable `y` is used to index `rows`
-96	clippy::neg_cmp_op_on_partial_ord	the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+88	clippy::neg_cmp_op_on_partial_ord	the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
 1	clippy::permissions_set_readonly_false	call to `set_readonly` with argument `false`
 4	clippy::ptr_arg	writing `&mut Vec` instead of `&mut [_]` involves a new object where a slice will do
 1	clippy::question_mark	this `let...else` may be rewritten with the `?` operator
@@ -105,9 +105,9 @@
 1	clippy::redundant_locals	redundant redefinition of a binding `fp`
 1	clippy::suspicious_map	this call to `map()` won't have an effect on the call to `count()`
 2	clippy::too_many_arguments	this function has too many arguments (10/7)
-30	clippy::too_many_arguments	this function has too many arguments (8/7)
-10	clippy::too_many_arguments	this function has too many arguments (9/7)
-128	clippy::type_complexity	very complex type used. Consider factoring parts into `type` definitions
+27	clippy::too_many_arguments	this function has too many arguments (8/7)
+9	clippy::too_many_arguments	this function has too many arguments (9/7)
+127	clippy::type_complexity	very complex type used. Consider factoring parts into `type` definitions
 16	clippy::unnecessary_cast	casting to the same type is unnecessary (`f64` -> `f64`)
 1	clippy::unnecessary_cast	casting to the same type is unnecessary (`i32` -> `i32`)
 9	clippy::unnecessary_cast	casting to the same type is unnecessary (`usize` -> `usize`)
@@ -121,7 +121,6 @@
 1	clippy::while_let_loop	this loop could be written as a `while let` loop
 2	clippy::write_with_newline	using `write!()` with a format string that ends in a single newline
 1	clippy::zero_divided_by_zero	constant division of `0.0` with `0.0` will always result in NaN
-1	dead_code	associated function `ramp_off` is never used
 1	dead_code	constant `HEAD_GATE_HI_Z` is never used
 1	dead_code	constant `HEAD_GATE_LO_Z` is never used
 1	dead_code	constant `SALT_BIOMES_FOR_TEST` is never used
@@ -129,10 +128,8 @@
 1	dead_code	field `cell_km` is never read
 1	dead_code	field `point` is never read
 1	dead_code	field `r` is never read
-1	dead_code	field `repainted` is never read
 1	dead_code	field `run` is never read
 1	dead_code	fields `gw` and `gh` are never read
-1	dead_code	function `add_tile_furrows` is never used
 1	dead_code	function `cpus_allowed_count` is never used
 1	dead_code	function `current_step` is never used
 1	dead_code	function `dispatch_gpu_height` is never used
@@ -140,23 +137,17 @@
 1	dead_code	function `fbytes` is never used
 1	dead_code	function `fdbg` is never used
 1	dead_code	function `fnv` is never used
-1	dead_code	function `grain_lattice` is never used
 1	dead_code	function `lake_color` is never used
-1	dead_code	function `land_grain` is never used
 1	dead_code	function `legend` is never used
 1	dead_code	function `level_for_zoom` is never used
 1	dead_code	function `ref_fit_ppc` is never used
 1	dead_code	function `run_collapse_simulation` is never used
-1	dead_code	function `shore_depth_forced` is never used
-1	dead_code	function `shore_depth` is never used
-1	dead_code	function `shore_margins` is never used
 1	dead_code	function `stall_reports` is never used
 1	dead_code	function `synthesize_pyramid_masks` is never used
 1	dead_code	function `synthesize_tile_rgba_rivers` is never used
 1	dead_code	method `dir` is never used
 1	dead_code	method `drawn_box` is never used
 1	dead_code	method `is_empty` is never used
-1	dead_code	method `pixel` is never used
 1	dead_code	method `preview_patch` is never used
 1	dead_code	method `render_pyramid_masks` is never used
 1	dead_code	method `restore` is never used

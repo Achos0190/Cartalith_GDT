@@ -1,0 +1,37 @@
+T3-a, GT-lod's tile times: the parent (982448b1b), the step (0410b87f0, the move) and a byte-identical copy of the parent, by turns, six rounds, two other lanes on the PC.
+digests {'4b3500e86d805ddb': 18}
+world40k x4 z5 conform00               parent   15.6 ms  step   14.7 (-5.8 %)  control   16.1 (+2.9 %)
+world40k x4 z5 conformff               parent   17.6 ms  step   17.3 (-1.4 %)  control   17.6 (+0.6 %)
+world40k x16 z7 conform00              parent   14.8 ms  step   14.7 (-0.7 %)  control   15.3 (+3.7 %)
+world40k x16 z7 conformff              parent   17.1 ms  step   16.8 (-2.3 %)  control   17.1 (+0.0 %)
+world40k x64 z9 conform00              parent   13.6 ms  step   13.0 (-4.8 %)  control   13.8 (+0.7 %)
+world40k x64 z9 conformff              parent   16.2 ms  step   16.0 (-1.5 %)  control   16.4 (+0.9 %)
+planet-seam x4 z5 conform00            parent   14.5 ms  step   14.1 (-2.4 %)  control   14.6 (+1.0 %)
+planet-seam x4 z5 conformff            parent   15.5 ms  step   15.1 (-2.6 %)  control   15.7 (+1.3 %)
+planet-seam x16 z7 conform00           parent   13.5 ms  step   13.2 (-1.9 %)  control   13.6 (+0.7 %)
+planet-seam x16 z7 conformff           parent   15.5 ms  step   15.1 (-2.6 %)  control   15.7 (+1.3 %)
+planet-seam x64 z9 conform00           parent   13.2 ms  step   12.8 (-2.7 %)  control   13.2 (+0.0 %)
+planet-seam x64 z9 conformff           parent   15.6 ms  step   15.0 (-3.5 %)  control   15.2 (-1.9 %)
+region800 x4 z5 conform00              parent   32.7 ms  step   34.0 (+4.1 %)  control   33.8 (+3.4 %)
+region800 x4 z5 conformff              parent   34.8 ms  step   35.4 (+1.6 %)  control   36.0 (+3.3 %)
+region800 x16 z7 conform00             parent   19.6 ms  step   19.6 (-0.5 %)  control   20.1 (+2.0 %)
+region800 x16 z7 conformff             parent   21.9 ms  step   21.9 (+0.5 %)  control   22.1 (+1.1 %)
+region800 x64 z9 conform00             parent   21.4 ms  step   21.9 (+2.6 %)  control   22.4 (+4.7 %)
+region800 x64 z9 conformff             parent   23.7 ms  step   24.5 (+3.6 %)  control   24.4 (+3.2 %)
+young-lake x4 z5 conform00             parent   36.6 ms  step   38.2 (+4.2 %)  control   38.8 (+6.0 %)
+young-lake x4 z5 conformff             parent   38.2 ms  step   39.8 (+4.2 %)  control   39.9 (+4.5 %)
+young-lake x16 z7 conform00            parent   30.9 ms  step   32.0 (+3.7 %)  control   32.5 (+5.2 %)
+young-lake x16 z7 conformff            parent   34.9 ms  step   33.9 (-2.9 %)  control   34.5 (-1.3 %)
+young-lake x64 z9 conform00            parent   22.8 ms  step   22.1 (-3.1 %)  control   22.7 (-0.2 %)
+young-lake x64 z9 conformff            parent   24.6 ms  step   24.2 (-1.6 %)  control   25.5 (+3.7 %)
+young-delta x4 z5 conform00            parent   18.6 ms  step   19.0 (+1.9 %)  control   19.5 (+4.8 %)
+young-delta x4 z5 conformff            parent   19.9 ms  step   19.9 (+0.5 %)  control   20.3 (+2.3 %)
+young-delta x16 z7 conform00           parent   19.1 ms  step   18.0 (-5.8 %)  control   19.1 (+0.3 %)
+young-delta x16 z7 conformff           parent   21.2 ms  step   20.6 (-2.8 %)  control   22.0 (+4.0 %)
+young-delta x64 z9 conform00           parent   17.3 ms  step   17.4 (+0.6 %)  control   17.7 (+2.3 %)
+young-delta x64 z9 conformff           parent   20.4 ms  step   20.1 (-2.0 %)  control   21.4 (+4.4 %)
+step: median of 30 views -1.6 %, range -5.8 to +4.2, sum -0.1 %
+control: median of 30 views +2.2 %, range -1.9 to +6.0, sum +2.5 %
+parent sum run by run [683.9, 662.0, 628.3, 615.2, 638.8, 651.8]
+step sum run by run [654.4, 642.6, 648.3, 624.2, 650.4, 626.8]
+control sum run by run [657.8, 680.9, 649.9, 643.7, 664.8, 649.3]

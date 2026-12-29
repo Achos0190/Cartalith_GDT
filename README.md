@@ -64,7 +64,9 @@ testable without Godot.
 `cartalith-hydrology` · `cartalith-civ` · `cartalith-engine` ·
 `cartalith-io` · `cartalith-gpu` · `cartalith-spatial` ·
 `cartalith-assets` · `cartalith-urban` · `cartalith-vault` ·
-`cartalith-knowledge` · `cartalith-llm` · `cartalith-llm-loopback` · `cartalith-trace` · `cartalith-godot`
+`cartalith-knowledge` · `cartalith-llm` · `cartalith-llm-loopback` · `cartalith-trace` · `cartalith-render` · `cartalith-godot`
+
+`cartalith-render` draws: the renderer with its looks, the icon packs, the export writers and the print sheet, without Godot.
 
 `cartalith-trace` is the opt-in JSON-lines span and event trace (`ARCHITECTURE.md`);
 `cartalith-llm` is the assistant's protocol crate (`LLM_ASSISTANT_SCOPE.md`), with no sockets and no Godot types;

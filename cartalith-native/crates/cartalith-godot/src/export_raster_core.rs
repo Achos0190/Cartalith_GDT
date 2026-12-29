@@ -2499,7 +2499,7 @@ mod adjust_census_tests {
 mod ete1_label_tests {
     use super::{bake_crop, encode_picture_png, with_export_rivers, write_tiles};
     use super::rv5_parity_tests::{dims, setup, world};
-    use crate::export_stream::png_chunks::{assert_display_p3_profile, iccp_profile, labels};
+    use crate::png_chunks::{assert_display_p3_profile, iccp_profile, labels};
     use crate::render::{BakeFields, ColorSpace, TerrainAppearance};
 
     /// Protects: the single-file and preview encode -- one `sRGB` and no

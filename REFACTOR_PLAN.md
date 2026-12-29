@@ -563,7 +563,7 @@ T2-c). T5-2 last, as a step of its own.
 | T2-d | The civ driver and its Godot-free helpers, and the Godot-free part of `civ_military_bridge`; D-9 binds it Without the seven functions that take `CivTools` (`civ_rebase_territory_paint`, `civ_commit_territory_paint`, `civ_reset_territory_paint`, `civ_clear_places_state`, `civ_year_loaded`, `civ_polity_move_plan`, `civ_polity_move_apply`): T5-b. With `GARRISON_EXPOSURE_SCALE_MIN` and `_MAX` | §4.1 `lib.rs` sub-table | Sonnet high / Opus high | GT-bench civ; GT-base; GT-time (hot code crosses a crate border: `compute_civilisation`) |
 | T2-e | **Withdrawn (owner, Ruling LC item 50).** The civ harnesses stay in `cartalith-godot` and call the moved code; `GODOT_FREE_CEILING` exempts them by name | — | — | — |
 | T3-0 | **Built, checked, merged 2026-12-29 (`r2-t30`, `cartalith-native/docs/evidence/refactor-r2-t3-0-2026-12-28/`):** `river_stroke_core.rs` and `export_raster_core.rs`, Godot-free, stand beside the files they were cut from. Left where they are: `AtlasFields` (T3-d) and the composition in `export_render_with`. Seam cuts in place: `river_stroke`'s geometry, `export_raster`'s band export and `with_export_rivers`, `bake_bridge::human_bytes` | §4.3 | Opus high / Opus high | GT-export, GT-lod, GT-frame byte part. **GT-export alone does not prove this step:** it copies `export_render_with`'s composition, so a moved or cut seam in the live method is invisible to it. The step also writes exports through the live methods (`WorldGen::export_raster_png`, `export_image`) on the parent and on itself and compares the files byte for byte. No GT-frame probe does that: `viewerframe`'s frames are the town viewer's canvas, `declutter`'s `*_export_*` frames are the marker overlay over grey, and `exportdialog` keeps only a 5-byte placeholder of its export. `_exportoptions_probe.gd` (headless, not one of `run_probe.py`'s) already writes live `export_raster_png` and `export_image` files under `user://_exportoptions_probe`; run it on both and `cmp` the folders |
-| T3-a | New crate `cartalith-render`: `render`, `pack` (one commit, they name each other), `colour_import`, `adjust`, `print_gamut`, `print_sheet`, `volcano_look`, `export_stream`, `export_options` (pure half) | §4.3 | Sonnet high / Opus high | GT-frame byte part, GT-export, GT-layer; GT-lod's times against the parent (`render::shade`, `pack`: GT-time draws nothing) |
+| T3-a | **Built 2026-12-29 (`r2-t3a`, `cartalith-native/docs/evidence/refactor-r2-t3a-2026-12-29/`); checked apart 2026-12-29 (PASS).** `colour_import_tests` stayed (it names `asset_bridge`), `paint_preview_cost` stayed with `paint_bridge` until T5-c. New crate `cartalith-render`: `render`, `pack` (one commit, they name each other), `colour_import`, `adjust`, `print_gamut`, `print_sheet`, `volcano_look`, `export_stream`, `export_options` (pure half) | §4.3 | Sonnet high / Opus high | GT-frame byte part, GT-export, GT-layer; GT-lod's times against the parent (`render::shade`, `pack`: GT-time draws nothing) |
 | T3-b | River family, sampling and shading: `river_delta`, `river_field`, `river_meander`, `river_realism`, `river_straight`, `river_stroke_core` (T3-0), `valley_shade`, `sample_bridge`, `town_water`'s point test with `setback_switches`, `way_render_polyline`, `river_render_polyline` | §4.3 | Sonnet high / Opus high | GT-lod, GT-frame byte part; GT-info stays equal; GT-lod's times too (`bil_c`, `coverage`, `pixel_paint`, `valley_shade_field`); GT-func (the order of the `#[func]`s in `river_stroke` and `sample_bridge`) |
 | T3-c | `lod_bridge`, `lod_worker`, `lod_tile_bench`, and `info_tile` with `info_tile_digest` and `gate_world` (`info_tile` names `lod_bridge`, so it cannot go before it) | §4.3 | Sonnet high / Opus high | GT-lod in three processes; GT-info, whose `-p` changes here; GT-lod's times too (`LodWorker::render_tile`); GT-func |
 | T3-d | `export_session` and `export_raster_core` (T3-0: the rivers of an export, the crop, the PNG encoder, the tile writer, the size model, `human_bytes`), then `AtlasFields` out of `export_raster`. After T2-d: `AtlasFields::build` calls `map_river_network` and `civ_river_network`, and T2-a changes its water call | §4.3 | Sonnet high / Opus high | GT-export; GT-func |
@@ -693,7 +693,7 @@ The line count is `wc -l`. Two hits were opened by hand:
 
 | File | Lines | Godot use (hits) | Target | Step | Note |
 |---|---|---|---|---|---|
-| `adjust.rs` | 1127 | no | render | T3-a | `render::adjust` (declared inside `render.rs`) |
+| `adjust.rs` | 1127 | no | render | T3-a (in) | `render::adjust` (declared inside `render.rs`) |
 | `annotation_bridge.rs` | 452 | yes (7) | godot | stays | glue: 7 `#[func]`s over annotation undo |
 | `annotation_undo.rs` | 636 | no | app | T5-c | after `TownTable` reaches app in the same commit (seam: it names `town_layout_bridge`) |
 | `asset_bridge.rs` | 3267 | no | app | T5-e | Asset Library session (`cartalith_app::assets`); carries its `#[path]` submodules |
@@ -715,18 +715,18 @@ The line count is `wc -l`. Two hits were opened by hand:
 | `civ_roster_bridge.rs` | 1488 | no | civ | T2-c | `FactionRoster`, `PlaceExtrasTable` are `CivData` field types |
 | `civ_tools_bridge.rs` | 997 | no | app | T5-b | `CivTools` session state |
 | `civ_trade_bridge.rs` | 1008 | yes (37) | godot | stays | glue |
-| `colour_import.rs` | 646 | no | render | T3-a | `pack::colour_import` by `#[path]`; moves with `pack` |
-| `colour_import_tests.rs` | 704 | no | godot (harness or test) | stays | names `asset_bridge` (app) and `export_stream` |
+| `colour_import.rs` | 646 | no | render | T3-a (in) | `pack::colour_import` by `#[path]`; moves with `pack` |
+| `colour_import_tests.rs` | 704 | no | godot (harness or test) | stays | names `asset_bridge` (app); it reads `cartalith-render` as a library since T3-a |
 | `colour_paint_bridge.rs` | 423 | yes (26) | godot | stays | glue over `cartalith_spatial::colour_paint` |
 | `conflict_bridge.rs` | 566 | yes (23) | godot | stays | glue over `cartalith_civ::conflict` |
 | `context_pick_bridge.rs` | 2194 | yes (31) | godot | stays | glue; Godot-free pick helpers cut to app at T5-d if the read finds a pure seam |
 | `device_stage_bench.rs` | 331 | no | godot (harness or test) | stays | ignored harness with a GPU arm; gpu dev-depends on civ, so it cannot sit in civ; app is the lowest crate above civ and gpu |
 | `ef9_bridge.rs` | 434 | yes (17) | godot | stays | glue |
 | `erode_bridge.rs` | 695 | yes (10) | godot | stays | glue; the post-generation erode op is covered by G0-b's post-generation arm |
-| `export_options.rs` | 457 | no | render | T3-a | the Godot-free half (the `Dictionary` walk is in `lib.rs` and stays) |
+| `export_options.rs` | 457 | no | render | T3-a (in) | the Godot-free half (the `Dictionary` walk is in `export_raster.rs` and stays) |
 | `export_raster.rs` | 4588 | yes (50) | godot + render | T3-0, T3-d | 18 `#[func]`s stay; its Godot-free half is `export_raster_core.rs` since T3-0 and goes to render at T3-d, `AtlasFields` with it |
 | `export_session.rs` | 2112 | no | render | T3-d | after `export_raster`'s pure half |
-| `export_stream.rs` | 931 | no | render | T3-a |  |
+| `export_stream.rs` | 931 | no | render | T3-a (in) |  |
 | `fh_r2_baseline.rs` | 1454 | no (1 false hit: a string) | godot (harness or test) | stays | Godot-free (its one hit is the string "Harness Variant") |
 | `g1_baseline.rs` | 1288 | no | godot (harness or test) | stays | after `CivView`/`MilWorld` move (T2-d) |
 | `gen_watch.rs` | 216 | no | godot | stays | the `log!` call site must stay in `cartalith_godot::gen_watch`: the device's logcat tag is the module path (see T2-b) |
@@ -768,19 +768,19 @@ The line count is `wc -l`. Two hits were opened by hand:
 | `measure_bridge.rs` | 1185 | no | app | T5-c | names `infra_tools_bridge` (app) and `sample_bridge` (render) |
 | `name_style_bridge.rs` | 925 | yes (22) | godot + app | T5-b | `#[godot_api(secondary)] impl WorldGen` stays; `NameStylesState`, `restore` go to app; `name_unowned_continents` to civ |
 | `ops_bridge.rs` | 439 | yes (9) | godot | stays | glue (its `release_world` caller is the region export: a new world, FX-08) |
-| `pack.rs` | 1539 | no | render | T3-a | `render` and `pack` name each other: one commit |
-| `paint_bridge.rs` | 2395 | no | app | T5-c | `PaintEditor`; `render_it` `#[path]`-includes it, so those tests move to app's tests |
+| `pack.rs` | 1539 | no | render | T3-a (in) | `render` and `pack` name each other: one commit |
+| `paint_bridge.rs` | 2395 | no | app | T5-c | `PaintEditor`; `cartalith-godot`'s `render_it` `#[path]`-includes it, so that program moves to app's tests |
 | `param_catalogue.rs` | 432 | no | app | T5-e | names engine and llm |
 | `params.rs` | 2867 | no | engine | T1 (in) | `cartalith_engine::params` |
 | `peak_refit_harness.rs` | 1089 | no | godot (harness or test) | stays | ignored harness; names `render` |
 | `poi_bridge.rs` | 723 | yes (23) | godot | stays | glue over `cartalith_civ::poi` |
-| `print_gamut.rs` | 662 | no | render | T3-a | `cartalith_render::colour` |
-| `print_gamut_tests.rs` | 221 | no | render | T3-a | tests of `print_gamut` |
-| `print_sheet.rs` | 583 | no | render | T3-a |  |
+| `print_gamut.rs` | 662 | no | render | T3-a (in) | `cartalith_render::print_gamut` |
+| `print_gamut_tests.rs` | 221 | no | render | T3-a (in) | tests of `print_gamut` |
+| `print_sheet.rs` | 583 | no | render | T3-a (in) |  |
 | `progress_bridge.rs` | 82 | yes (7) | godot | stays | glue |
 | `project_bridge.rs` | 12050 | yes (54) | godot + app | T4 | 21 `#[func]`s stay; the serde `*Doc` structs, `civ_from_project`, the document-slot map go to `cartalith_app::project` |
 | `region_edit_bridge.rs` | 498 | yes (27) | godot | stays | glue |
-| `render.rs` | 16764 | no | render | T3-a |  |
+| `render.rs` | 16764 | no | render | T3-a (in) |  |
 | `river_delta.rs` | 2101 | no | render | T3-b | river family, one commit (they name each other and `river_stroke`'s pure half) |
 | `river_field.rs` | 2001 | no | render | T3-b | river family |
 | `river_leg_current_census.rs` | 1283 | no | godot (harness or test) | stays | names `coarse_ocean_wind_fields`, `map_river_net` (civ after T2-d) |
@@ -811,7 +811,7 @@ The line count is `wc -l`. Two hits were opened by hand:
 | `valley_shade.rs` | 904 | no | render | T3-b | names `river_stroke`'s pure half |
 | `vault_bridge.rs` | 3250 | yes (157) | godot | stays | glue (92 `#[func]`s) |
 | `vault_saf.rs` | 344 | yes (10) | godot | stays | Android SAF glue |
-| `volcano_look.rs` | 1252 | no | render | T3-a |  |
+| `volcano_look.rs` | 1252 | no | render | T3-a (in) |  |
 | `wall_gap_census.rs` | 162 | no | godot (harness or test) | stays | names `fh_r2_baseline` |
 | `way_census.rs` | 1190 | no | godot (harness or test) | stays | names `landmark_bridge` (app) |
 | `way_drag_window_census.rs` | 157 | no | godot (harness or test) | stays | names `infra_tools_bridge` |
@@ -902,7 +902,7 @@ Module dependencies read at R0 (`use crate::…` and `crate::` paths):
 | `sample_bridge` | `journey_bridge` only in its ignored tests. Those go to app tests |
 | `town_water` | `sea_live_bridge::water_bodies_at` (to civ at T2-a) and `render::tile_water_class`/`shore_field_forced_with`. Its one `impl WorldGen` (the cache accessor) goes to the session at T5-d |
 | `measure_bridge` | `sample_bridge`, `infra_tools_bridge`. To app |
-| `paint_bridge` | `#[path]`-included by `tests/render_it`. That include becomes a dependency at T1 / T3-a |
+| `paint_bridge` | `#[path]`-included by `cartalith-godot`'s `tests/render_it`, which holds only `paint_preview_cost` since T3-a. That include goes at T5-c |
 
 **The seams to cut in place before any move (T3-0; built 2026-12-28, `<file>_core.rs` is the Godot-free half of `<file>.rs`):**
 - `river_stroke`: its 17 `#[func]`s stay; the stroke geometry becomes a pure file.
@@ -914,16 +914,16 @@ Module dependencies read at R0 (`use crate::…` and `crate::` paths):
 
 ### 4.4 `#[path]` includes from test targets (FU-07)
 
-There are 13 includes in 3 test files (26 in 11 until 2026-12-28, when five files became modules of the shared test programs; 18 in 6 until T1). Command: `grep -rn '#\[path *= *"[^"]*src/' --include=*.rs crates/*/tests`.
+There are 9 includes in 3 test files (26 in 11 until 2026-12-28, when five files became modules of the shared test programs; 18 in 6 until T1; 13 until T3-a). Command: `grep -rn '#\[path *= *"[^"]*src/' --include=*.rs crates/*/tests`.
 
 | File | Includes |
 |---|---|
 | `cartalith-godot/tests/params_it/main.rs` | `param_catalogue`, `knowledge_service`, `world_summary`, `substrate`, `geology_save`, `river_straight`, `river_realism` |
-| `cartalith-godot/tests/render_it/main.rs` | `render`, `pack`, `export_stream`, `export_options`, `paint_bridge` |
+| `cartalith-godot/tests/render_it/main.rs` | `paint_bridge` |
 | `cartalith-gpu/tests/multi_gpu.rs` | `../src/timing_harness.rs` (own crate; stays) |
 
 - T1 rewrote every `params` include as a dependency on `cartalith_engine::params`, the gate harnesses' and the two examples' too.
-- T3-a, T3-b, T4 and T5 rewrite the rest as their modules move: `paint_bridge` at T5-c; `param_catalogue`, `knowledge_service` and
+- T3-a took the renderer's four. T3-b, T4 and T5 rewrite the rest as their modules move: `paint_bridge` at T5-c; `param_catalogue`, `knowledge_service` and
   `world_summary` at T5-e; `substrate` and `geology_save` at T4. T3-f removes the double homes that T1 and T3
   make needless; the rest go with those steps.
 - G0-j's rule matches all three path forms.

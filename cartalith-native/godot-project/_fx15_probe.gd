@@ -9,7 +9,7 @@ extends SceneTree
 ##   D  `colour_paint_tool.gd::_simplify_keep`    -> `simplify_keep_gdscript.tsv`, `segment_distance_gdscript.tsv`
 ##
 ## The Rust sides: `cartalith-engine` `plates::tests`, `cartalith-spatial` `stroke_simplify::tests`, and
-## `cartalith-godot` `render_it fx15_overlay_adjust::` (`#[ignore]`d, reads leg B's files).
+## `cartalith-render` `render_it fx15_overlay_adjust::` (`#[ignore]`d, reads leg B's files).
 ##
 ## **Never re-implements the code under test.** Every number comes from a call into the shell's own script, or into
 ## the same source text with ONE literal replaced (`_variant`): that is how leg C gets the threshold from before S-05 and how

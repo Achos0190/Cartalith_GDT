@@ -1,0 +1,78 @@
+# T3-a, 6: the prose of the renderer's tests. Parent: their move.
+comment-gone 0d8c4aa9  # it said the module is compiled in main.rs from a source path; it is a library now
+comment-gone 138acbc3  # it said the module is compiled in main.rs from a source path; it is a library now
+comment-gone 358321ea  # it said the module is compiled in main.rs from a source path; it is a library now
+comment-gone 395763af  # it said the module is compiled in main.rs from a source path; it is a library now
+comment-gone 44e5f183  # it said the module is compiled in main.rs from a source path; it is a library now
+comment-gone 5e8dff75  # it said the module is compiled in main.rs from a source path; it is a library now
+comment-gone 663a0a62  # it said the module is compiled in main.rs from a source path; it is a library now
+comment-gone 6d23ab48  # it said the module is compiled in main.rs from a source path; it is a library now
+comment-gone 6fcc56d7  # it said the module is compiled in main.rs from a source path; it is a library now
+comment-gone 7819724e  # it said the module is compiled in main.rs from a source path; it is a library now
+comment-gone b291ef13 x24  # it said the module is compiled in main.rs from a source path; it is a library now
+comment-gone c374fd97  # it said the module is compiled in main.rs from a source path; it is a library now
+comment-gone cd866389 x31  # it said the module is compiled in main.rs from a source path; it is a library now
+comment-gone eaadf09b x6  # it said the module is compiled in main.rs from a source path; it is a library now
+doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/src/export_options.rs::moddoc  # the test files stand in this crate now
+doc cartalith-render/src/lib.rs::moddoc  # the test files stand in this crate now
+doc cartalith-render/src/render.rs::CryoSample  # the test files stand in this crate now
+doc cartalith-render/src/render.rs::tile_river_seeds  # the test files stand in this crate now
+doc cartalith-render/tests/render_it/appearance_ab_dump.rs::litho_palette_order_matches_civ_vocabulary  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/appearance_ab_dump.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/appearance_tiers.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/balanced_lake_shore.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/base_lake_stamp.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/co2_volcano_gullies.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/colour_paint.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/colour_paint_frames.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/export_bands.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/export_bands.rs::stroke  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/feature_icon_overlay.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/fx15_overlay_adjust.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/gf6_rock_ladder.rs::TILE_PX  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/gf6_rock_ladder.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/gf9_karst_carve.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/golden_parity_tile_biome.rs::screen_rgb  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/golden_parity_tile_biome.rs::tile_synthesis_cost_at_256_squared_is_over_the_scope_budget  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/hatch_shade_diag.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/iq_snowline_gully.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/iu4_cinder_cull.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/jq_glacier_frames.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/ki_frames.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/lake_balance_generation.rs::lake_balance_remeasure  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/lava_flows.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/layer_stack.rs::cost_of_the_per_pixel_stack_test  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/layer_stack.rs::print_digests  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/layer_stack.rs::the_default_stack_renders_the_pre_change_image  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/lod_d4_ice_and_snow.rs::measure_the_aletsch_sheet  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/lod_d4_ice_and_snow.rs::measure_the_cost  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/lod_d4_ice_and_snow.rs::measure_the_glacial_default  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/main.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/mrb_belts.rs::measure_foreland_column  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/mrb_belts.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/mrb_belts.rs::time_planet_window  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/nonsquare.rs::dump_non_square_pngs  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/nonsquare.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/pack_compositing.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/pack_marker_art.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/pack_trait_badges.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/paint_blend.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/playa_and_lake_depth.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/river_lake_followup_measurement.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/sprite_filter.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/tanaka_contours.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/terrain_streak_spike.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_age_census  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_age_frames  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_seam_scan  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_time  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/volcano_appearance.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::TILE_PX  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/zr0_refine.rs::TILE  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/render_it/zr0_refine.rs::moddoc  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/support/crater_age_frames.rs::c6b_crater_census  # the second compilation it explained is over, or its command names the new crate
+doc cartalith-render/tests/support/crater_age_frames.rs::c6b_crater_frames  # the second compilation it explained is over, or its command names the new crate
+file cartalith-native/godot-project/_fx15_probe.gd  # comment only: the crate the reading test is in

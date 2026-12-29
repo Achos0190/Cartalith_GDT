@@ -1,0 +1,677 @@
+note  doc cartalith-engine/tests/layering.rs::moddoc: - from T2). Rule 8's present state is held by [`path_includes_are_the_known_ones`], which pins today's 13 includes
+note  doc cartalith-engine/tests/layering.rs::moddoc: + from T2). Rule 8's present state is held by [`path_includes_are_the_known_ones`], which pins today's 9 includes
+note  doc cartalith-engine/tests/layering.rs::RANKS: - with a larger rank may depend on one with a smaller rank, never the reverse. `cartalith-render` (7) and
+note  doc cartalith-engine/tests/layering.rs::RANKS: - `cartalith-app` (8) do not exist yet (T3, T4-T5); they are ranked so their first `Cargo.toml` passes rule 1 and
+note  doc cartalith-engine/tests/layering.rs::RANKS: - is held to rule 2 from its first commit. `cartalith-godot` is 9 (its `Today` rank 7 in §1 is the pre-split one).
+note  doc cartalith-engine/tests/layering.rs::RANKS: + with a larger rank may depend on one with a smaller rank, never the reverse. `cartalith-app` (8) does not exist
+note  doc cartalith-engine/tests/layering.rs::RANKS: + yet (T4-T5); it is ranked so its first `Cargo.toml` passes rule 1 and is held to rule 2 from its first commit. `cartalith-godot` is 9 (its `Today` rank 7 in §1 is the pre-split one).
+note  edited cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held (line 647, was cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held:648): `. push ( ( "cartalith-render" . into ( )` became `. push ( ( "cartalith-app" . into ( )`
+note  edited cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held (line 647, was cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held:648): `into ( ) , "[package]\nname = \"cartalith-render\"\n[dependencies]\ncartalith-godot = { path = \"../cartalith-godot\" }\n" . into ( )` became `into ( ) , "[package]\nname = \"cartalith-app\"\n[dependencies]\ncartalith-godot = { path = \"../cartalith-godot\" }\n" . into ( )`
+note  edited cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held (line 647, was cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held:648): `& [ "rule 2" , "cartalith-render" , "cartalith-godot" ] )` became `& [ "rule 2" , "cartalith-app" , "cartalith-godot" ] )`
+note  edited cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES (line 707, was cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES:708): `, ( "cartalith-godot/tests/render_it/main.rs" , "cartalith-godot/src/render.rs" ) , ( "cartalith-godot/tests/render_it/main.rs" , "cartalith-godot/src/pack.rs" ) , ( "cartalith-godot/tests/render_it/main.rs" , "cartalith-godot/src/export_stream.rs" ) , ( "cartalith-godot/tests/render_it/main.rs" , "cartalith-godot/src/export_options.rs" ) , ( "cartalith-godot/tests/render_it/main.rs" , "cartalith-godot/src/paint_bridge.rs" ) , (` became `, ( "cartalith-godot/tests/render_it/main.rs" , "cartalith-godot/src/paint_bridge.rs" ) , (`
+note  doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES: - The 13 `#[path = ".../src/..."]` includes the test targets make today, as `(including file, included file)`
+note  doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES: - may only shrink**: T3-a, T3-b, T4 and T5 remove the rest as the modules move (26 until 2026-12-28, when five test files
+note  doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES: - became modules of the shared programs; 18 until T1 took the five of `params.rs`). Each entry
+note  doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES: + The 9 `#[path = ".../src/..."]` includes the test targets make today, as `(including file, included file)`
+note  doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES: + may only shrink**: T3-b, T4 and T5 remove the rest as the modules move (26 until 2026-12-28, when five test files
+note  doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES: + became modules of the shared programs; 18 until T1 took the five of `params.rs`; 13 until T3-a took the renderer's four). Each entry
+note  doc cartalith-engine/tests/layering.rs::a_same_line_path_include_is_seen_and_a_comment_is_not: - comment and a value without `src/` are not. A same-line include added to a real-shaped test file is a 14th the
+note  doc cartalith-engine/tests/layering.rs::a_same_line_path_include_is_seen_and_a_comment_is_not: + comment and a value without `src/` are not. A same-line include added to a real-shaped test file is a tenth the
+note  edited cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones (line 835, was cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones:840): `len ( ) , 13 , "KNOWN_PATH_INCLUDES must list the 13 of REFACTOR_PLAN.md §4.4 until a step removes some" ) ; let (` became `len ( ) , 9 , "KNOWN_PATH_INCLUDES must list the 9 of REFACTOR_PLAN.md §4.4 until a step removes some" ) ; let (`
+note  doc cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones: - Protects: rule 8's pending state. The test targets include exactly the 13 known source files, in every form
+note  doc cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones: + Protects: rule 8's pending state. The test targets include exactly the 9 known source files, in every form
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `= & [ ( "adjust.rs" , 1127 ) , ( "annotation_bridge.rs" , 93 )` became `= & [ ( "annotation_bridge.rs" , 93 )`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `74 ) , ( "colour_import.rs" , 646 ) , ( "colour_import_tests.rs" , 704 )` became `74 ) , ( "colour_import_tests.rs" , 704 )`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `436 ) , ( "export_options.rs" , 457 ) , ( "export_raster.rs" , 306 )` became `436 ) , ( "export_raster.rs" , 306 )`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `2129 ) , ( "export_stream.rs" , 931 ) , ( "fh_r2_baseline.rs" , 1407 )` became `2129 ) , ( "fh_r2_baseline.rs" , 1407 )`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `, ( "lib.rs" , 8836 ) , ( "llm_bridge.rs"` became `, ( "lib.rs" , 8831 ) , ( "llm_bridge.rs"`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `106 ) , ( "pack.rs" , 1539 ) , ( "paint_bridge.rs" , 2411 )` became `106 ) , ( "paint_bridge.rs" , 2411 )`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `7 ) , ( "print_gamut.rs" , 662 ) , ( "print_gamut_tests.rs" , 221 ) , ( "print_sheet.rs" , 603 ) , ( "progress_bridge.rs" , 8 )` became `7 ) , ( "progress_bridge.rs" , 8 )`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `39 ) , ( "render.rs" , 16950 ) , ( "river_delta.rs" , 2101 )` became `39 ) , ( "river_delta.rs" , 2101 )`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `, ( "rock_column_tests.rs" , 168 ) , ( "rules_question.rs"` became `, ( "rock_column_tests.rs" , 171 ) , ( "rules_question.rs"`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `167 ) , ( "volcano_look.rs" , 1395 ) , ( "volcano_wire_tests.rs" , 59 )` became `167 ) , ( "volcano_wire_tests.rs" , 59 )`
+note  edited cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock (line 123, was cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock:123): `, ] ; let dir = std::path::Path::new ( env` became `, ] ; let here = std::path::Path::new ( env`
+note  edited cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock (line 123, was cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock:123): `( "CARGO_MANIFEST_DIR" ) ) . join ( "src"` became `( "CARGO_MANIFEST_DIR" ) ) ; let dirs = [ here . join ( "src"`
+note  edited cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock (line 123, was cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock:123): `join ( "src" ) ; let mut found :` became `join ( "src" ) , here . join ( "../cartalith-render/src" ) ] ; assert ! ( dirs [ 1 ] . join ( "render.rs" ) . is_file ( ) , "the renderer is not where this test looks for it" ) ; let mut found :`
+note  edited cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock (line 123, was cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock:123): `] ) > = std::fs::read_dir ( & dir ) . unwrap (` became `] ) > = dirs . iter ( ) . flat_map ( | d | std::fs::read_dir ( d ) . unwrap (`
+note  edited cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock (line 123, was cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock:123): `. unwrap ( ) . map ( |` became `. unwrap ( ) ) . map ( |`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::WORLD_CRATES (line 27, was cartalith-jsmath/tests/std_maths_ban.rs::WORLD_CRATES:27): `"cartalith-gpu" , "cartalith-godot" , ] ;` became `"cartalith-gpu" , "cartalith-godot" , "cartalith-render" , ] ;`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"talk only: distances and directions the assistant reads out about a place" ) , ( "cartalith-godot/src/render.rs" , & [ "build_svf"` became `"talk only: distances and directions the assistant reads out about a place" ) , ( "cartalith-render/src/render.rs" , & [ "build_svf"`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"draw only: which level of map tiles is shown" ) , ( "cartalith-godot/src/adjust.rs" , & [ "levels_channel"` became `"draw only: which level of map tiles is shown" ) , ( "cartalith-render/src/adjust.rs" , & [ "levels_channel"`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"draw only: colour adjustment of the picture" ) , ( "cartalith-godot/src/colour_import.rs" , & [ "srgb_oetf"` became `"draw only: colour adjustment of the picture" ) , ( "cartalith-render/src/colour_import.rs" , & [ "srgb_oetf"`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"draw only: the colours of an imported picture" ) , ( "cartalith-godot/src/print_gamut.rs" , & [ "linear_rgb"` became `"draw only: the colours of an imported picture" ) , ( "cartalith-render/src/print_gamut.rs" , & [ "linear_rgb"`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"draw only: which colours a printer can reach" ) , ( "cartalith-godot/src/print_sheet.rs" , & [ "nice_floor"` became `"draw only: which colours a printer can reach" ) , ( "cartalith-render/src/print_sheet.rs" , & [ "nice_floor"`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"measurement only: the lightness of drawn tiles" ) , ( "cartalith-godot/src/pack.rs" , & [ "slope_at"` became `"measurement only: the lightness of drawn tiles" ) , ( "cartalith-render/src/pack.rs" , & [ "slope_at"`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"draw only: the ground the light is worked out on; the land keeps its own heights" ) , ( "cartalith-godot/src/volcano_look.rs" , & [ "from_hit"` became `"draw only: the ground the light is worked out on; the land keeps its own heights" ) , ( "cartalith-render/src/volcano_look.rs" , & [ "from_hit"`
+note  edited cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED (line 26, was cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED:26): `"cartalith-llm" , "cartalith-noise" , "cartalith-rng" , "cartalith-spatial" ,` became `"cartalith-llm" , "cartalith-noise" , "cartalith-render" , "cartalith-rng" , "cartalith-spatial" ,`
+note  edited cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED (line 26, was cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED:26): `] ) , ( "cartalith-rng" , & [` became `] ) , ( "cartalith-render" , & [ "cartalith-assets" , "cartalith-civ" , "cartalith-hydrology" , "cartalith-io" , "cartalith-jsmath" , "cartalith-noise" , "cartalith-spatial" , "cartalith-terrain" , ] , ) , ( "cartalith-rng" , & [`
+note  comment line gone (1x) 066b02c6: // End to end: the 13 plus one same-line include is a 14th.
+note  comment line gone (1x) d829c3fa: // The modules below say `use crate::params;`.
+note  comment lines new: 6
+note  moved 46: cartalith-native/crates/cartalith-godot/src/adjust.rs  -> cartalith-native/crates/cartalith-render/src/adjust.rs 
+note  moved 30: cartalith-native/crates/cartalith-godot/src/adjust.rs tests -> cartalith-native/crates/cartalith-render/src/adjust.rs tests
+note  moved 27: cartalith-native/crates/cartalith-godot/src/colour_import.rs  -> cartalith-native/crates/cartalith-render/src/colour_import.rs 
+note  moved 36: cartalith-native/crates/cartalith-godot/src/export_options.rs  -> cartalith-native/crates/cartalith-render/src/export_options.rs 
+note  moved 41: cartalith-native/crates/cartalith-godot/src/export_stream.rs  -> cartalith-native/crates/cartalith-render/src/export_stream.rs 
+note  moved 1: cartalith-native/crates/cartalith-godot/src/lib.rs print_gamut -> cartalith-native/crates/cartalith-render/src/lib.rs print_gamut
+note  moved 1: cartalith-native/crates/cartalith-godot/src/lib.rs print_sheet -> cartalith-native/crates/cartalith-render/src/lib.rs print_sheet
+note  moved 45: cartalith-native/crates/cartalith-godot/src/pack.rs  -> cartalith-native/crates/cartalith-render/src/pack.rs 
+note  moved 1: cartalith-native/crates/cartalith-godot/src/pack.rs colour_import -> cartalith-native/crates/cartalith-render/src/pack.rs colour_import
+note  moved 42: cartalith-native/crates/cartalith-godot/src/print_gamut.rs  -> cartalith-native/crates/cartalith-render/src/print_gamut.rs 
+note  moved 1: cartalith-native/crates/cartalith-godot/src/print_gamut.rs tests -> cartalith-native/crates/cartalith-render/src/print_gamut.rs tests
+note  moved 14: cartalith-native/crates/cartalith-godot/src/print_gamut_tests.rs  -> cartalith-native/crates/cartalith-render/src/print_gamut_tests.rs 
+note  moved 26: cartalith-native/crates/cartalith-godot/src/print_sheet.rs  -> cartalith-native/crates/cartalith-render/src/print_sheet.rs 
+note  moved 15: cartalith-native/crates/cartalith-godot/src/print_sheet.rs tests -> cartalith-native/crates/cartalith-render/src/print_sheet.rs tests
+note  moved 541: cartalith-native/crates/cartalith-godot/src/render.rs  -> cartalith-native/crates/cartalith-render/src/render.rs 
+note  moved 1: cartalith-native/crates/cartalith-godot/src/render.rs adjust -> cartalith-native/crates/cartalith-render/src/render.rs adjust
+note  moved 8: cartalith-native/crates/cartalith-godot/src/render.rs climate_ecotone_tests -> cartalith-native/crates/cartalith-render/src/render.rs climate_ecotone_tests
+note  moved 17: cartalith-native/crates/cartalith-godot/src/render.rs planet_look_tests -> cartalith-native/crates/cartalith-render/src/render.rs planet_look_tests
+note  moved 25: cartalith-native/crates/cartalith-godot/src/render.rs shore_tests -> cartalith-native/crates/cartalith-render/src/render.rs shore_tests
+note  moved 11: cartalith-native/crates/cartalith-godot/src/render.rs valley_split_tests -> cartalith-native/crates/cartalith-render/src/render.rs valley_split_tests
+note  moved 1: cartalith-native/crates/cartalith-godot/src/render.rs volcano_look -> cartalith-native/crates/cartalith-render/src/render.rs volcano_look
+note  moved 88: cartalith-native/crates/cartalith-godot/src/volcano_look.rs  -> cartalith-native/crates/cartalith-render/src/volcano_look.rs 
+note  moved 7: cartalith-native/crates/cartalith-godot/src/volcano_look.rs tests -> cartalith-native/crates/cartalith-render/src/volcano_look.rs tests
+note  items: 28307 before, 28308 after; 28295 with equal tokens (1025 moved), 8 edited (NOT proven by this tool)
+note  file cartalith-native/Cargo.lock: + "cartalith-render",
+note  file cartalith-native/Cargo.lock: - "lopdf",
+note  file cartalith-native/Cargo.lock: - "pdf-writer",
+note  file cartalith-native/Cargo.lock: +[[package]]
+note  file cartalith-native/Cargo.lock: +name = "cartalith-render"
+note  file cartalith-native/Cargo.lock: +version = "0.1.0"
+note  file cartalith-native/Cargo.lock: +dependencies = [
+note  file cartalith-native/Cargo.lock: + "cartalith-assets",
+note  file cartalith-native/Cargo.lock: + "cartalith-civ",
+note  file cartalith-native/Cargo.lock: + "cartalith-hydrology",
+note  file cartalith-native/Cargo.lock: + "cartalith-io",
+note  file cartalith-native/Cargo.lock: + "cartalith-jsmath",
+note  file cartalith-native/Cargo.lock: + "cartalith-noise",
+note  file cartalith-native/Cargo.lock: + "cartalith-spatial",
+note  file cartalith-native/Cargo.lock: + "cartalith-terrain",
+note  file cartalith-native/Cargo.lock: + "jpeg-encoder",
+note  file cartalith-native/Cargo.lock: + "lopdf",
+note  file cartalith-native/Cargo.lock: + "moxcms",
+note  file cartalith-native/Cargo.lock: + "pdf-writer",
+note  file cartalith-native/Cargo.lock: + "png",
+note  file cartalith-native/Cargo.lock: + "rayon",
+note  file cartalith-native/Cargo.lock: + "serde",
+note  file cartalith-native/Cargo.lock: + "serde_json",
+note  file cartalith-native/Cargo.lock: + "tiff",
+note  file cartalith-native/Cargo.lock: +]
+note  file cartalith-native/Cargo.lock: +
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: +# T3-a (`REFACTOR_PLAN.md`): the renderer and the export writers, Godot-free, in a crate of their own.
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: +cartalith-render = { path = "../cartalith-render" }
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `EXPORT_SCOPE.md` / Ruling JV (2026-12-08, "build on an existing Rust PDF
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# crate"): the print sheet's PDF writer (`print_sheet.rs`). Chosen over krilla,
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# printpdf, lopdf and genpdf in the survey recorded in `EXPORT_SCOPE.md` (Print
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# sheet section): a low-level, typed object writer from the Typst project, MIT OR
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# Apache-2.0, pure Rust, four dependencies (`bitflags`, `itoa`, `memchr` already
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# in `Cargo.lock`; `ryu` new), so the Android cross-build is unaffected. It takes
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# the export's own JPEG bytes as a `DCTDecode` image stream unchanged (no
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# decode, no re-encode) and writes base-14 fonts by name, so nothing is embedded.
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -pdf-writer = "0.15.0"
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `print_sheet.rs`' tests re-read every sheet with a second, independent PDF
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# implementation (the writer's own bytes are not evidence that they parse):
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# page MediaBox, the image's /Width and /Height, and the text in the content
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# stream. Test-only; MIT.
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -lopdf = { version = "0.48.0", default-features = false }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +[package]
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +name = "cartalith-render"
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +version = "0.1.0"
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +edition.workspace = true
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +license.workspace = true
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +publish.workspace = true
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +description = "The map's picture without Godot: the renderer, its colour code, the icon packs and the export writers (REFACTOR_PLAN.md section 4.3)."
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# Rank 7 (`cartalith-engine/tests/layering.rs`, RANKS): civ and what stands below it; never `godot`.
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +[dependencies]
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +cartalith-assets = { path = "../cartalith-assets" }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +cartalith-civ = { path = "../cartalith-civ" }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +cartalith-hydrology = { path = "../cartalith-hydrology" }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +cartalith-io = { path = "../cartalith-io" }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +cartalith-jsmath = { path = "../cartalith-jsmath" }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +cartalith-noise = { path = "../cartalith-noise" }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +cartalith-spatial = { path = "../cartalith-spatial" }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +cartalith-terrain = { path = "../cartalith-terrain" }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# The per-pixel pass and the whole-raster passes run on all cores (`render.rs`).
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +rayon = "1"
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# A named look is saved to and read from a small JSON file (`TerrainAppearance`, `export_options.rs`).
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +serde = { version = "1.0.229", features = ["derive"] }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +serde_json = "1.0.151"
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# The export codecs. Why these four were chosen, with their licences, stands in `cartalith-godot/Cargo.toml`, which
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# keeps them until T3-d for its own writers and tests; versions and features must be the same there.
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +png = "0.18.1"
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +tiff = { version = "0.11.3", default-features = false, features = ["deflate"] }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +moxcms = "0.8.1"
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +jpeg-encoder = "0.7.1"
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# `EXPORT_SCOPE.md` / Ruling JV (2026-12-08, "build on an existing Rust PDF
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# crate"): the print sheet's PDF writer (`print_sheet.rs`). Chosen over krilla,
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# printpdf, lopdf and genpdf in the survey recorded in `EXPORT_SCOPE.md` (Print
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# sheet section): a low-level, typed object writer from the Typst project, MIT OR
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# Apache-2.0, pure Rust, four dependencies (`bitflags`, `itoa`, `memchr` already
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# in `Cargo.lock`; `ryu` new), so the Android cross-build is unaffected. It takes
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# the export's own JPEG bytes as a `DCTDecode` image stream unchanged (no
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# decode, no re-encode) and writes base-14 fonts by name, so nothing is embedded.
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +pdf-writer = "0.15.0"
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +[dev-dependencies]
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: 5 more changed lines, NOT SHOWN: read them with git
+note  30 files changed, 0 of them .md (not judged)
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-assets/src/manifest.rs:699:    // `decode_ground_family` in `cartalith-godot`, into `render.rs`'s paint
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-assets/src/pack_report.rs:181:/// `LoadedPack` (`cartalith-godot`'s `pack.rs`) had no field for their art.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-assets/tests/assets_it/golden_parity_pack_manifest.rs:34://! `pack::decode_ground_family` → `render.rs`'s `land_color` paint branch)
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-climate/src/lib.rs:1785:    /// The map renderer's own `sample_arr` (`cartalith-godot`'s `render.rs`) until step X1; as [`old_bil_c`].
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-engine/src/lib.rs:3008:// `generate_terrain` was the alternative and was rejected: `render.rs`,
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-engine/src/lib.rs:3030:// passing through it -- `render.rs`, `sample_bridge.rs` and `bake.rs` all do,
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-engine/src/lib.rs:3167:        // `par_iter()` in `render.rs`/`sample_bridge.rs`/`bake.rs` builds it
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-engine/src/preview.rs:97:/// the renderer's own water test (`render.rs`, `h < sea` draws sea).
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-engine/src/region_export.rs:40://! byte (`cartalith-terrain/tests/terrain_it/golden_parity_tile_render.rs`) and the
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-engine/tests/layering.rs:1069:    // 8832 + 4: R2 T3-a, the declaration of the export tests' `png_chunks`, which `export_stream.rs` (805, was 931) no longer
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-engine/tests/thread_pool_setter_honesty.rs:10://! `render.rs`, `sample_bridge.rs` and `bake.rs` do not.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/asset_bridge.rs:5://! before wiring" discipline `travel_bridge.rs` and `pack.rs` both document).
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/bake_bridge.rs:41://! everything `render.rs` owns. That is exactly the reference's own
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/colour_import_tests.rs:3://! integration targets that `#[path]`-include `pack.rs` do not have.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/export_digest.rs:2://! 2026-12-21). The refactor moves `render.rs`, `export_session.rs`, `export_stream.rs`, `export_options.rs`, the
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/export_raster.rs:256:    /// session's — the export's style override (`export_options.rs`), which
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/export_raster.rs:507:// that needs no Godot are in `export_options.rs`; this is only the walk.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/export_raster.rs:718:    /// The print sheet's plan (Ruling JV, `print_sheet.rs`): for `page` (`"a4"`,
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/export_raster_core.rs:7://! the band export itself is `export_stream.rs` and `render::bake_export_band`. The colour space of every file is
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/export_raster_core.rs:1768:    /// serialized appearance at `0.0` (`render.rs`'s `is_zero_f64`).
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/export_session.rs:930:    /// `tests/render_it/export_stream.rs`' 61 × 43 closed-form world, plus a tectonic
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/export_session.rs:936:    // Sea level copied from `tests/render_it/export_stream.rs` (`const SEA`), so the
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lib.rs:25:// `render.rs` so that file's standalone `#[path]` test targets compile them
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lib.rs:200:/// targets compiling `pack.rs` do not have.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lib.rs:7521:    /// `latAt`'s inputs (`render.rs`) — `p.world`/`p.climate.lat_n`/`.lat_s`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lib.rs:7686:    /// byte-identical path in `render.rs`, and a caller who has never touched a
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lib.rs:8892:/// `render.rs`, which the integration tests compile on its own;
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lib.rs:9067:    /// for it. The `keep` argument of the classifiers in `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lib.rs:9399:    /// inputs `render.rs` needs, the civ layer, and which stages actually ran
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lib.rs:13313:    /// both `land_color`'s paint blend (`render.rs`, via `appearance()`)
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lib.rs:13507:    // The precondition, bound. `render.rs`'s section above `RasterLayer` is
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lib.rs:13876:        // override (`export_options.rs`), so the two cannot read a file
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lib.rs:14072:    /// renderer (`render.rs`'s doc comment lists exactly what's ported vs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lib.rs:14106:        // `render.rs` -- keeps `field`, so the valley may reshape the land
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lib.rs:17242:    /// `render.rs`, a file `golden_parity_render.rs` already pins bit-for-
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lib.rs:22744:            // `render.rs`'s `glacier_on`/`cryo` locals (both call sites,
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lod_bridge.rs:97://! river network, AO, paper frame — `render.rs`'s `cell_color` pipeline behind
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lod_bridge.rs:2186:        // it explicitly -- the same reasoning `tile_render.rs`'s own
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lod_bridge.rs:2492:        //    `build_crest` a ground-unit stencil (`render.rs`'s LOD-D5
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/lod_bridge.rs:2516:        // canopy from 1 km down (`render.rs`'s `canopy_coarse_km`), which
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/paint_bridge.rs:1355:/// reads `TerrainAppearance::biome_cols` (`render.rs`) rather than the
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/paint_bridge.rs:1363:/// alone, matching `render.rs`'s own `TerrainAppearance::biome_cols`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/river_realism.rs:210:// RR-2 part 3, the arid floodplain gate, lives in `render.rs`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/river_realism.rs:212:// test binaries include `render.rs` on its own.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/river_stroke_core.rs:1025:/// 3.0 ceiling (`render.rs`'s `tunables!`) -- labelled judgement, unchanged
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/rock_column_tests.rs:145:    assert!(dirs[1].join("render.rs").is_file(), "the renderer is not where this test looks for it");
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/sample_bridge.rs:1125:/// (`render::land_color`) — and `render.rs` is `#[path]`-included standalone
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/src/sea_live_bridge.rs:18://! key `drawn_water_key`), the colour texture and shore field (`render.rs`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/fixtures/tile_biome_fixture.rs:10://! **The same world `golden_parity_render.rs` uses**, deliberately, so a
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/fixtures/tile_biome_fixture.rs:18://! departure 1 in `render.rs`'s tile section for why asserting the
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/fixtures/tile_biome_fixture.rs:24:/// deliberately tiny and is the same one `golden_parity_render.rs` uses.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/params_it/main.rs:2://! catalogue, substrate, river modules of `src/`) and not `render.rs`, run-by-default or `#[ignore]`d measurement harness (
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/appearance_ab_dump.rs:27:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/appearance_ab_dump.rs:89:/// The one cross-crate check `render.rs` itself cannot make: it is
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/appearance_ab_dump.rs:90:/// `#[path]`-included standalone by `golden_parity_render.rs`, so it spells
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/appearance_ab_dump.rs:102:    assert_eq!(render::LITHO_PALETTE_ORDER.len(), cartalith_civ::LITH_KEYS.len(), "lithology vocabulary grew
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/appearance_ab_dump.rs:104:        assert_eq!(mine, theirs, "lithology index {i} disagrees between render.rs and cartalith-civ");
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/appearance_ab_dump.rs:294:    // Every radius in `render.rs` is keyed to `gw`, so a wide short grid is
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/appearance_tiers.rs:24://! driven through `render.rs` `#[path]`-included, because `cartalith-godot` is
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/appearance_tiers.rs:30:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/appearance_tiers.rs:37:/// real), and big enough that every radius in `render.rs` — AO, hydrology,
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/appearance_tiers.rs:258:/// `TerrainAppearance::for_tier(Ultra)` in `render.rs`) changing the default
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/bake_raster.rs:20://! golden-verified against the JS engine by `golden_parity_render.rs` — and
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/bake_raster.rs:43:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/balanced_lake_shore.rs:19://! `#[path]`-includes `render.rs` for the reason `base_lake_stamp.rs` gives: `cartalith-godot` is `cdylib`-
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/balanced_lake_shore.rs:22:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/base_lake_stamp.rs:6://! `#[path]`-includes `render.rs` for the reason `nonsquare.rs` gives:
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/base_lake_stamp.rs:10:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/canopy_and_mottle.rs:28:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/cel_toon.rs:3://! `render.rs`'s `toon_strength` (banded light, flat albedo) and `toon_outline`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/cel_toon.rs:12://!    measured on the tree **before** `toon_*` was written (render.rs had no
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/cel_toon.rs:27:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/co2_volcano_gullies.rs:22:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/color_space.rs:26:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/color_space.rs:32:/// real (`GENERATION_PARAMETERS.md`) and every radius in `render.rs` resolves
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/colour_paint.rs:2://! CP-1): `cartalith_spatial::colour_paint` composited by `render.rs` into the
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/colour_paint.rs:24:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/colour_paint_frames.rs:19:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/edifice_furrow_tiles.rs:15:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/export_bands.rs:25:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/export_options.rs:2://! half in `export_options.rs`. The `Dictionary` walk, `export_image` and the
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/export_options.rs:11:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/export_options.rs:14:// Ruling KH: `export_stream` is compiled once, in this binary's main.rs, from src/export_stream.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/export_options.rs:17:// Ruling KH: `export_options` is compiled once, in this binary's main.rs, from src/export_options.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/export_stream.rs:36:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/export_stream.rs:39:/// The streaming writer under test, compiled straight from `src/export_stream.rs` (via `#[path]`) because `cartal
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/export_stream.rs:40:// Ruling KH (test trim): `export_stream` is compiled once, in this binary's main.rs, from `export_stream.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/export_stream.rs:659:/// (`git show HEAD:…/export_stream.rs`) against `png` 0.18.1 -- never by the
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/export_stream.rs:904:/// (`export_stream.rs` module doc). Also: baseline (SOF0, never progressive
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/feature_icon_overlay.rs:13:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/feature_icon_overlay.rs:15:// Ruling KH: `pack` is compiled once, in this binary's main.rs, from src/pack.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/feature_icon_overlay.rs:81:/// pre-split `pack.rs` (`88d9f4a2`), included beside the split one and
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/geology_micro_and_sky_fields.rs:5://! `render.rs` cites this file by name twice — once for the dune fixture and
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/geology_micro_and_sky_fields.rs:26:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/gf6_rock_detail.rs:17:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/gf6_rock_ladder.rs:34:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/gf9_karst_carve.rs:19:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/golden_parity_npr.rs:8://! running them under Node's `vm`, the same technique `golden_parity_render.rs`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/golden_parity_npr.rs:32:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/golden_parity_npr.rs:99:    // scale -- far tighter than `golden_parity_render.rs`'s own 1e-4, because
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/golden_parity_render.rs:4://! `materialWeights`/`seaColorCore` (lines ~7560-8370, see `render.rs`'s
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/golden_parity_render.rs:30:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/golden_parity_tile_biome.rs:38:/// The renderer under test, compiled straight from `src/render.rs` so this target needs no
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/golden_parity_tile_biome.rs:40:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/golden_parity_tile_biome.rs:210:/// `render.rs`'s tile section: this port's screen AO is a different algorithm
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/golden_parity_tile_biome.rs:258:/// `render.rs` standalone. Everything except the river-ink tint, which the
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/golden_parity_tile_biome.rs:898:/// parameters existed. `golden_parity_render.rs` runs at `crest_strength = 0`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/hatch_shade_diag.rs:13:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/hatch_shade_diag.rs:150:/// golden-parity path (`golden_parity_render.rs` renders `js_reference()`).
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/iq_snowline_gully.rs:17:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/iu4_cinder_cull.rs:14:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/jq_glacier_frames.rs:14:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/lake_balance_generation.rs:19:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/lattice_diag.rs:6:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/lava_flows.rs:28:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/layer_stack.rs:12:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/layer_stack.rs:19:// this one must be able to `#[path]`-include `render.rs` on its own.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/litho_blend.rs:21:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/lod_d4_ice_and_snow.rs:52:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/lod_d5_scale_aware.rs:7://! `render.rs`'s own LOD-D5 section header; what this file holds is the
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/lod_d5_scale_aware.rs:34:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/lod_d5_scale_aware.rs:291:/// forbids and what `golden_parity_render.rs` would only catch at
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/main.rs:1://! One test binary for every `cartalith-godot` test file that compiles `src/render.rs`, run-by-default or `#[ignore]`d
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/main.rs:4://! Why: the crate is a `cdylib`, so a test cannot link it and each file used to re-include `render.rs` (16 000+ lines)
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/main.rs:5://! with `#[path]`, once per binary: one edit to `render.rs` rebuilt every one of them. Declared once here, it compiles once
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/main.rs:49:#[path = "export_options.rs"]
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/main.rs:51:#[path = "export_stream.rs"]
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/nonsquare.rs:14://! this crate owns and that no golden fixture covers: `render.rs`'s per-pixel
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/nonsquare.rs:15://! renderer (`golden_parity_render.rs` runs at 10×10 and 12×12) and
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/nonsquare.rs:16://! `pack.rs`'s sprite compositing (`pack_compositing.rs` runs at 24×24). So
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/nonsquare.rs:21://! `#[path]`-includes `render.rs`/`pack.rs` for the same reason
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/nonsquare.rs:26:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/nonsquare.rs:28:/// The sprite-pack loader and compositor (`pack.rs`), included by path because this crate is a cdylib; exercised only
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/nonsquare.rs:29:// Ruling KH (test trim): `pack` is compiled once, in this binary's main.rs, from `pack.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/nonsquare.rs:234:/// Sprite compositing (`pack.rs`, Asset Library milestone 7) on a non-square
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/nonsquare.rs:239:/// Protects: sprite compositing from the reference pack runs on 2:1 and 1:2 buffers without resizing the buffer or p
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/pack_compositing.rs:7://! diff against — `pack.rs`'s own doc comment explains why); this proves the
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/pack_compositing.rs:12://! `#[path]`-includes `render.rs` and `pack.rs` directly, the same technique
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/pack_compositing.rs:13://! `golden_parity_render.rs` already uses, since `cartalith-godot` is
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/pack_compositing.rs:16://! compositing surface (`pack.rs`), not the colour renderer itself
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/pack_compositing.rs:17://! (`golden_parity_render.rs` already covers that) -- `render.rs` is pulled
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/pack_compositing.rs:18://! in only for the `SplatChannel`/`SplatTextures` types `pack.rs` needs,
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/pack_compositing.rs:22:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/pack_compositing.rs:24:// Ruling KH: `pack` is compiled once, in this binary's main.rs, from src/pack.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/pack_marker_art.rs:17:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/pack_marker_art.rs:19:// Ruling KH: `pack` is compiled once, in this binary's main.rs, from src/pack.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/pack_trait_badges.rs:2://! **trait** art (`structures.trait`), the family `pack.rs` parsed and never
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/pack_trait_badges.rs:22:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/pack_trait_badges.rs:24:// Ruling KH: `pack` is compiled once, in this binary's main.rs, from src/pack.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/paint_blend.rs:19://! `golden_parity_render.rs` already pins) and sensitive to exactly the four
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/paint_blend.rs:33://! `#[path]`-includes `render.rs` for the same reason every other renderer
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/paint_blend.rs:35://! `pack.rs` alongside it so the last test can load the real fixture pack.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/paint_blend.rs:40:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/paint_blend.rs:42:// Ruling KH: `pack` is compiled once, in this binary's main.rs, from src/pack.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/paint_blend.rs:137:    // The property that let `golden_parity_render.rs` pass untouched, made
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/paint_blend.rs:398:    // fallback, and what keeps `golden_parity_render.rs` out of this branch.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/paint_preview_cost.rs:9://! bounded-window rework, and `render.rs::with_appearance` still runs its
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/paint_preview_cost.rs:53://! `#[path]`-includes `render.rs` and `paint_bridge.rs` for the reason
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/paint_preview_cost.rs:63://! `cargo test --workspace`, on top of its own eight. `render.rs` used to
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/paint_preview_cost.rs:76:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/playa_and_lake_depth.rs:11://! `#[path]`-includes `render.rs` for the reason `base_lake_stamp.rs` gives:
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/playa_and_lake_depth.rs:15:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/river_lake_followup_measurement.rs:29:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/river_solid_tile.rs:16:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/ruling_bi_style_presets.rs:20:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/satellite_relief.rs:26://! `FINISHED_RENDER_FNV1A` and `golden_parity_render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/satellite_relief.rs:28:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/sculpt_live_l0_bench.rs:11://! ## Why this lives here, and how it reaches private `render.rs` code
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/sculpt_live_l0_bench.rs:16://! crate's existing tests solve it with `#[path]`, compiling `render.rs`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/sculpt_live_l0_bench.rs:17://! fresh into the test binary itself (`golden_parity_render.rs`,
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/sculpt_live_l0_bench.rs:21://! from private to `pub(crate)` in `render.rs` to be reachable from this
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/sculpt_live_l0_bench.rs:69:/// `render.rs` compiled into this test binary (the crate is `cdylib`-only; see the module doc).
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/sculpt_live_l0_bench.rs:70:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/sdf_river_and_biome.rs:3://! `render.rs`'s own Excluded list carried as blocked on a private distance
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/sdf_river_and_biome.rs:32:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/sdf_river_and_biome.rs:328:/// check without opening `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/slope_rock_and_wetness.rs:23://! `FINISHED_RENDER_FNV1A` digest and by `golden_parity_render.rs`, and both
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/slope_rock_and_wetness.rs:26:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/sprite_filter.rs:25:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/sprite_filter.rs:27:// Ruling KH: `pack` is compiled once, in this binary's main.rs, from src/pack.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/tanaka_contours.rs:3://! `render.rs` is compiled into this file (`#[path]`), as `color_space.rs`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/tanaka_contours.rs:23:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/terrain_streak_spike.rs:74:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/tile_shade_exag.rs:28:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/tile_shade_exag.rs:188:/// That is `render.rs`'s documented departure 2 — the tile's meso shade has
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/village_bands.rs:4://! presets." `render.rs::quantize_flat_palette`'s `BANDS` moved from `3.0`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/village_bands.rs:25:// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/village_bands.rs:94:/// (`51.0`), not `255.0 / BANDS` -- so mutating `BANDS` in `render.rs`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/zoom_detail_ladder.rs:47:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/render_it/zr0_refine.rs:58:// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-godot/tests/support/png_chunks.rs:3://! `export_session.rs`'s unit tests and `tests/render_it/export_stream.rs`. Written
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:53:    ("cartalith-terrain/src/tile_render.rs", &["render_height_tile_rgba", "shade_tile"], "draw only: the direction of the l
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:69:    ("cartalith-render/src/render.rs", &[
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:78:    ("cartalith-render/src/adjust.rs", &["levels_channel", "eotf", "oetf", "srgb_to_oklab", "hsl_oklch"], "draw only: colou
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:79:    ("cartalith-render/src/colour_import.rs", &["srgb_oetf"], "draw only: the colours of an imported picture"),
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:80:    ("cartalith-render/src/print_gamut.rs", &["linear_rgb", "srgb_eotf", "linear_srgb_to_lab", "ciede2000"], "draw only: wh
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:81:    ("cartalith-render/src/print_sheet.rs", &["nice_floor", "ratio_text"], "draw only: the scale bar and the scale text of 
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:86:    ("cartalith-render/src/pack.rs", &["slope_at"], "draw only: where a map picture shows marsh icons"),
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:93:    ("cartalith-render/src/volcano_look.rs", &["from_hit", "trap_riser", "flow_px", "style_lava"], "draw only: the colours 
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/adjust.rs:21://!   (by `#[path]` from `render.rs`) so `render.rs`'s standalone test targets
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/adjust.rs:47://!   `render.rs::srgb_eotf` / `srgb_oetf` (those are private there; the two are
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/adjust.rs:57:// target that `#[path]`-includes `render.rs` under another name would not have
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/adjust.rs:63:/// `render.rs`'s private `Rgb` alias; the two are interchangeable tuples.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/adjust.rs:90:/// weighting `render.rs::luma` documents as "the one weighting this file
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/adjust.rs:446:/// `render.rs::mix`, kept here so this module does not need that private fn.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/colour_import.rs:63://! `render.rs`'s `SRGB_TO_P3` and ET-E1's `display_p3_icc` use -- **not**
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/colour_import.rs:71://! and `pack.rs::load_pack_from_bytes` (every decoded pack image). This file
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/colour_import.rs:72://! is declared inside `pack.rs` (`#[path]`) rather than in `lib.rs` because
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/colour_import.rs:73://! two integration-test targets compile `pack.rs` standalone; its tests live
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/colour_import.rs:85:/// `render.rs`'s `SRGB_TO_P3` and `export_stream.rs`'s `D65` already use.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/export_options.rs:10://! Compiled standalone by `tests/render_it/export_options.rs` through the same `#[path]`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/export_options.rs:11://! trick `tests/render_it/export_stream.rs` uses.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/export_options.rs:59:/// Pure so `tests/render_it/export_options.rs` reaches it; `export_raster.rs`' dictionary
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/export_options.rs:168:/// Pure so `tests/render_it/export_options.rs` can reach it; `export_raster.rs`'s
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/export_stream.rs:25://! which reads E3's options dictionary (`export_options.rs`) and hands
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/export_stream.rs:38://! every band plan — `tests/render_it/export_stream.rs` asserts that, not only that the
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/export_stream.rs:41://! Compiled standalone by `tests/render_it/export_stream.rs` through the same `#[path]`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/export_stream.rs:83:/// profile back in `tests/render_it/export_stream.rs` and each needed so the profile
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/export_stream.rs:529:///   averaged with its neighbours' hue. `tests/render_it/export_stream.rs`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/pack.rs:20://!   ([`SplatChannel`]) and consumed by `render.rs`'s `land_color`, since
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/pack.rs:27://!   and consumed by `render.rs`'s own paint blend, which had been taking the
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/pack.rs:61://! ceased to be true on 2026-08-24**; `render.rs`'s own module doc (lines
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/pack.rs:70://! `build_color_texture`; the builder itself is `render.rs:2264`); and a brush
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/pack.rs:75://! `land_color`'s paint blend (`render.rs:3106`, the `if !paint.is_empty()`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/pack.rs:76://! branch of `fn land_color` at `render.rs:2740`) already applies
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/pack.rs:96://! `render.rs` the way [`SplatChannel`] already was — as
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/pack.rs:104://! `golden_parity_render.rs` never enters the branch.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/pack.rs:121:/// here, by `#[path]`, rather than in `lib.rs` because `pack.rs` is also
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/pack.rs:126:#[path = "colour_import.rs"]
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/pack.rs:517:/// `slopeAt` (render.rs's own copy, non-wrapping edge-clamp case only) —
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/pack.rs:534:/// of presentation-side computation `render.rs`'s own `material_weights`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/print_gamut.rs:368:/// stamps at every `encode()` (see `export_stream.rs`'s note on it).
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/print_gamut.rs:454:        "Synthetic profile generated by Cartalith (print_gamut.rs); no measured press data. Not FOGRA/SWOP.".into(),
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/print_gamut.rs:659:/// Tests of the print gamut model, in their own file (`print_gamut_tests.rs`).
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/print_gamut.rs:661:#[path = "print_gamut_tests.rs"]
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/print_gamut_tests.rs:1://! Tests for `print_gamut.rs` (ET-E3). Kept in their own file so the module
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:100://! verified byte-identical against `golden_parity_render.rs` (unmodified).
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:184://! milestones 1-7 tuned and `golden_parity_render.rs` is untouched and still
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:241:/// The cost is stated rather than hidden: `adjust.rs`'s own `#[cfg(test)]`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:249:#[path = "adjust.rs"]
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:254:/// Ruling CW): its own file, `#[path]`-included like `adjust.rs` so every test
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:258:#[path = "volcano_look.rs"]
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:354:/// JS-parity state, so `golden_parity_render.rs` needed no change.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:376:/// `crate::pack` so `render.rs` keeps compiling standalone under
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:377:/// `golden_parity_render.rs`'s own `#[path = "../src/render.rs"] mod
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:440:/// [`SplatChannel`] is — `render.rs` is `#[path]`-included standalone by ten
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:511:/// `golden_parity_render.rs` never enters a single line of it.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:1033:// into one raster by `render.rs` before it crosses the boundary, so there are
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:1758:    /// AO-free render `golden_parity_render.rs` pins.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:2033:    /// caller and for `golden_parity_render.rs`, which never attaches a
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:2069:    //      `render.rs`'s exclusion list named and nothing else in this
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:3096:// `golden_parity_render.rs` `#[path]`-includes this file standalone, with no
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:3277:    // Used by `golden_parity_render.rs`, which compiles as its own target,
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:3286:    /// This exists so `golden_parity_render.rs` keeps verifying real JS
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:4168:/// consumer), no behaviour differs, `golden_parity_render.rs` is untouched.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:5062:    /// by `golden_parity_render.rs`, so the pinned JS-parity path never
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:5095:    /// every existing caller (and `golden_parity_render.rs`, which never
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:5364:    /// default-settings output (what `golden_parity_render.rs` pins).
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:5587:    /// [`Self::with_lithology`] already records: `golden_parity_render.rs`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:5888:    /// the same reason `with_splat` is one: `golden_parity_render.rs`
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:5990:    /// caller — including `golden_parity_render.rs`, which constructs a
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:6535:/// Spelled out here as data rather than imported because `render.rs` is
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:9937:/// signature and behaviour are untouched — `golden_parity_render.rs` never
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:12642:// `LOD_DETAIL_SCOPE.md` says `render.rs` for the same reason.
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-render/src/render.rs:15226:            // reference's own store, and the one `tile_render.rs` is pinned
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-spatial/src/colour_paint.rs:84:/// (`render.rs::land_color`), so every mode keeps the relief shading: the
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-spatial/src/colour_paint/material.rs:46://! rule, `render.rs::CANOPY_NYQ_PX`). An octave not yet drawn is not dropped:
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-spatial/src/colour_paint/material.rs:175:/// (`render.rs::CANOPY_NYQ_PX`, the zoom-detail law), restated here because
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-terrain/src/amplify.rs:369:/// (`render.rs::bio_jitter`'s mottle, §5). Rotating each octave by an angle
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-terrain/src/analysis.rs:15://! - `cartalith-godot::render.rs::build_ao` computes a **two-scale,
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-terrain/src/analysis.rs:265:/// **Two-scale, RMS-normalised TPI** — the form `render.rs::build_ao` arrived
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-terrain/src/lib.rs:6359:    /// The map renderer's own `box_h` (`cartalith-godot`'s `render.rs`) until step X1 of `REFACTOR_PLAN.md`, kept
+note  named as text: 0410b87f0:cartalith-native/crates/cartalith-terrain/src/tile_render.rs:250:/// `golden_parity_tile_render.rs`: the arithmetic below is that function's,
+note  named as text: 0410b87f0:cartalith-native/godot-project/_etp3_probe.gd:3:## `render.rs::SRGB_TO_P3` encode of it, to 1/255, against values computed OUTSIDE GDScript
+note  named as text: 0410b87f0:cartalith-native/godot-project/_etp3_probe.gd:4:## (Python, from the matrix text in render.rs and the IEC 61966-2-1 transfer function, never
+note  named as text: 0410b87f0:cartalith-native/godot-project/_etp3_probe.gd:29:## Independent expected values, 0..255, from Python over render.rs's SRGB_TO_P3 text.
+note  named as text: 0410b87f0:cartalith-native/godot-project/_exportoptions_probe.gd:20:##     2048 x 1311 grid (tests/export_options.rs has the arithmetic), and a real
+note  named as text: 0410b87f0:cartalith-native/godot-project/_exportoverlay_probe.gd:15:##     `render.rs::bake_rect` samples that cell at, `c * (W-1)/(gw-1)`, on both
+note  named as text: 0410b87f0:cartalith-native/godot-project/_exportoverlay_probe.gd:575:	var H := int(round(float(W) * gh / gw))   ## `render.rs::bake_dims`
+note  named as text: 0410b87f0:cartalith-native/godot-project/_exportraster_probe.gd:68:## contrast` (render.rs) runs on the FINISHED raster, after the river ink is
+note  named as text: 0410b87f0:cartalith-native/godot-project/_exportraster_probe.gd:70:## (default 0.010, so ~20 cells at this probe's 2048 px width -- render.rs's
+note  named as text: 0410b87f0:cartalith-native/godot-project/_exportraster_probe.gd:78:## exactly render.rs's own local-contrast radius, not a wider river or a new
+note  named as text: 0410b87f0:cartalith-native/godot-project/_exportraster_probe.gd:610:			## have a width now" -- which touched neither render.rs nor
+note  named as text: 0410b87f0:cartalith-native/godot-project/_glaciallodkey_probe.gd:23:## all -- while the RENDER path (`render.rs`, both `glacier_on`/`cryo` call
+note  named as text: 0410b87f0:cartalith-native/godot-project/_gradeexport_probe.gd:86:## its own reasoning: `apply_local_contrast` (render.rs) is a box blur of
+note  named as text: 0410b87f0:cartalith-native/godot-project/_gradeexport_probe.gd:88:## frac` default 0.010 * gw, floored/capped -- render.rs's own doc comment
+note  named as text: 0410b87f0:cartalith-native/godot-project/_mapdata_probe.gd:201:## every sea and lake colour and nothing else (`render.rs::sea_color_core`),
+note  named as text: 0410b87f0:cartalith-native/godot-project/_mapdata_probe.gd:228:## boundary (`render.rs::sdf_eco_k`), so a pixel far from any boundary is
+note  named as text: 0410b87f0:cartalith-native/godot-project/_rivertown_probe.gd:107:## town (a check now, not a skip). `--mutate frame` re-reads the pre-LA inset (`render.rs::border_width_cells` at 384
+note  named as text: 0410b87f0:cartalith-native/godot-project/_rivstyle_probe.gd:9:## `render.rs::land_color`, the Painter styles, the paper and the grade); every
+note  named as text: 0410b87f0:cartalith-native/godot-project/_rivstyle_probe.gd:738:## (`render.rs::is_lake_pixel`) and then by the shore-depth contour, at a sample position half a tile texel from the screen
+note  named as text: 0410b87f0:cartalith-native/godot-project/_shorestep_probe.gd:454:## which `render.rs::sea_color_core` mixes into every sea and lake colour and
+note  named as text: 0410b87f0:cartalith-native/godot-project/_stylepresets_probe.gd:24:## **Cel / Toon section** (2026-09-27, `render.rs`'s `toon_strength` /
+note  named as text: 0410b87f0:cartalith-native/godot-project/_stylepresets_probe.gd:60:## small lake -- `render.rs`'s `sea_ramp_strength` only tints true ocean.
+note  named as text: 0410b87f0:cartalith-native/godot-project/_stylepresets_probe.gd:404:## Rec.709-ish luma of one pixel, 0..255 -- the weights `render.rs`'s own
+note  named as text: 0410b87f0:cartalith-native/godot-project/_stylepresets_probe.gd:410:## `render.rs`'s `vignette_at`, so the band measurement can divide the
+note  named as text: 0410b87f0:cartalith-native/godot-project/_thumbbench_corpus.py:4:cartalith-terrain/src/tile_render.rs's SEA/LAND constants, and the archive is
+note  named as text: 0410b87f0:cartalith-native/godot-project/credits.gd:121:	## Added 2026-12-08 with the print sheet (Ruling JV, `print_sheet.rs`), after the audit above.
+note  named as text: 0410b87f0:cartalith-native/godot-project/map_overlay.gd:4742:# a port of `adjust.rs`) in script-level static state, so every `MapOverlay` instance, the
+note  named as text: 0410b87f0:cartalith-native/godot-project/map_overlay.gd:6036:## villages draw only at tier `"all"` (`export_options.rs`'s
+note  named as text: 0410b87f0:cartalith-native/godot-project/map_overlay.gd:12395:## `export_options.rs`'s `SettlementTier::ALL` without its `"all"`, which
+note  named as text: 0410b87f0:cartalith-native/godot-project/map_overlay.gd:12420:## export contains. `content` uses `export_options.rs`'s content keys:
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/adjust_panel.gd:26:##    range (`crates/cartalith-godot/src/adjust.rs::AdjustKind::validate`, mirrored in the
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/adjust_panel.gd:60:## has no field to tag it with (`adjust.rs::Adjustment` and `overlay_adjust.gd::_parse` both
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/adjust_panel.gd:101:## Most entries a layer's stack may hold: `adjust.rs::MAX_ENTRIES`, a labelled judgement there.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/adjust_panel.gd:103:## Fewest and most Curves control points: `adjust.rs::MIN_CURVE_POINTS` / `MAX_CURVE_POINTS`.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/adjust_panel.gd:105:## Most control points a Curves entry may hold; mirrors `adjust.rs::MAX_CURVE_POINTS` (per the
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/adjust_panel.gd:108:## Levels gamma range, `adjust.rs::GAMMA_RANGE` (a labelled judgement there).
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/adjust_panel.gd:110:## Upper end of the Levels gamma slider; mirrors `adjust.rs::GAMMA_RANGE` (a labelled judgement
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/adjust_panel.gd:113:## Hue rotation range in degrees, `adjust.rs::HUE_RANGE_DEG`.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/adjust_panel.gd:115:## Byte scale of Levels and Curves, `adjust.rs` (`in_range(.., 0.0, 255.0)`).
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/adjust_panel.gd:691:## Hue / Saturation / Lightness: three sliders, each over the engine's validated range (`adjust.rs::HUE_RANGE_DEG`, -1..=1, -1..=1).
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/app.gd:1075:## Every key is a real `render.rs` tunable (`sun_az_deg`, `sun_alt_deg`,
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/app.gd:5553:		## These panels drive `render.rs`'s `TerrainAppearance` live.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/data_manager_window.gd:584:## `export_options.rs`) lives in `wd_space_problem()` and is exercised, instead
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/data_manager_window.gd:594:const WD_BIGTIFF_P3 := "BigTIFF cannot carry a P3 profile: use PNG"  ## Problem text `wd_space_problem()` gives for BigTIFF wi
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/dcc_settings.gd:669:## a `render.rs` tunable (`sun_az_deg` 0-360, `sun_alt_deg` 5-85,
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/dcc_settings.gd:682:## Generate: `render.rs`'s `TerrainAppearance::default()` is `sun_alt_deg` 40,
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/dcc_settings.gd:697:## ()` takes any `render.rs` tunable, and the one caller -- `app.gd`'s
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/dcc_settings.gd:1289:## The three rungs `Preferences > Graphics` offers. `render.rs`'s own tunable
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/dcc_settings.gd:1294:## `render.rs`'s own `exag` in Natural Vibrant, the look a new world opens in (and in Satellite relief): 2.4 since
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/dcc_settings.gd:1316:## Stores the relief-exaggeration default, clamped 0..12 (`render.rs`'s
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/dcc_units.gd:15:## every `_km` value this shell's engine hands back (`EngineBridge`, `render.rs`'s
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/engine_bridge.gd:3493:## `par_iter()` runs anywhere -- and `render.rs`/`sample_bridge.rs`/`bake.rs`
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/export_dialog.gd:34:## a PNG is refused by the engine, `export_options.rs::format_with_quality`).
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/export_dialog.gd:45:## the screen); a named look sends `style: {look: name}` (`export_options.rs::
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/export_dialog.gd:64:## `print_sheet.rs`). The temporary file is removed on every exit path.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/export_dialog.gd:85:## format, the default). The engine names are `export_options.rs::FORMAT_NAMES`'.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/export_dialog.gd:92:## (`print_sheet.rs::PAGES`' names).
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/export_dialog.gd:96:## Must equal `export_stream.rs::JPEG_QUALITY_DEFAULT` (90, a labelled judgement
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/export_dialog.gd:119:## `export_options.rs::SettlementTier::ALL`'s names, largest first, with the
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/export_dialog.gd:125:## towns)". Must equal `export_options.rs::SettlementTier::DEFAULT`'s name.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/export_dialog.gd:639:## (`export_options.rs::ExportOptions`), from the dialog's controls.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/export_dialog.gd:788:	## Ruling JV follow-up: a print sheet's marks keep their on-screen physical size on paper (`print_sheet.rs::
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/export_dialog.gd:815:			## across the map alone (`print_sheet.rs::Sheet::frame_px`).
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/export_overlay.gd:19:## `c * (W-1)/(gw-1)` (`render.rs::bake_rect`, corner-aligned), while the live
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/export_overlay.gd:67:## strokes and fixed labels print at their on-screen physical size whatever the export width (`print_sheet.rs::
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/export_overlay.gd:174:## `export_options.rs`'s `content` dictionary as `map_overlay.gd::prepare_export`
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/export_overlay.gd:176:## `"town"` -- the Rust parser's own default (`export_options.rs::
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/menus.gd:3620:	## Ruling JV (2026-12-08): the print sheet is back, built (`print_sheet.rs`); it opens the same dialog on
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/menus.gd:4911:	## shipped: it read *"the renderer is sRGB-only end to end: render.rs writes
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/menus.gd:4923:	## values", and `render.rs` composites into a `u8` RGB buffer.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/menus.gd:4956:	## is that key; the four values are `render.rs` tunables the engine has
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/menus.gd:4971:	## is a `render.rs` tunable the engine has bound all along and
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/menus.gd:6031:	## what the engine renders with -- `render.rs` ships 40 deg, 0.34 ambient
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/menus.gd:6034:	## `render.rs`'s own rig: six light directions (ten on Ultra), 40 deg
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/menus.gd:7142:## What the tiers actually change, in user words -- `render.rs::
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/open_project_dialog.gd:1968:## `tile_render.rs` pins that a deep enough `v` drives it past `SEA[0]` into
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:13:## src/adjust.rs`: Levels, Curves (monotone cubic Hermite, Fritsch-Carlson), Hue/Saturation/
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:52:## Most entries one stack may hold: `adjust.rs::MAX_ENTRIES`, a labelled judgement there.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:54:## Fewest and most Curves control points: `adjust.rs::MIN_CURVE_POINTS` / `MAX_CURVE_POINTS`.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:56:## Most control points a Curves entry may have, mirroring `adjust.rs::MAX_CURVE_POINTS`;
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:60:## Levels gamma range: `adjust.rs::GAMMA_RANGE`, a labelled judgement there.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:62:## Upper bound of the Levels gamma, mirroring `adjust.rs::GAMMA_RANGE` (a labelled judgement
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:65:## Hue rotation range in degrees: `adjust.rs::HUE_RANGE_DEG`.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:67:## Rec.709 luma weights, `adjust.rs::LUMA_WEIGHTS` (ITU-R BT.709), applied to the
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:84:## the same 10-decimal values as `adjust.rs::LINEAR_SRGB_TO_LMS`.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:90:## Cube-rooted LMS to OkLab (`adjust.rs::LMS_CUBE_ROOT_TO_OKLAB`).
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:96:## The EXACT inverse of the matrix above, from `adjust.rs::OKLAB_TO_LMS_CUBE_ROOT` (computed
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:104:## The exact inverse of `LINEAR_SRGB_TO_LMS` (`adjust.rs::LMS_TO_LINEAR_SRGB`).
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:112:## `crates/cartalith-godot/src/render.rs::SRGB_TO_P3` (derived there from the sRGB and P3
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:114:## Applied LAST in `color()`, after the stack, as `render.rs::finish_px` does for the raster.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:120:## The display-space name that turns the P3 stage on: `render.rs::COLOR_SPACES[1]`. Any other
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:187:## multiply by `SRGB_TO_P3`, re-encode with the OETF (`render.rs::finish_px`'s last stage).
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:297:## Per-channel `a + (b - a) * t` (`adjust.rs::mix3`, the same expression).
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:328:# -- the maths (a port of adjust.rs; see there for the sources) ------------------------
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:365:## monotonicity region (Theorem 2), not tunables -- as in `adjust.rs::pchip_tangents`.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:450:## out-of-gamut channel stays continuous (`adjust.rs::eotf`). The shell's only copy of the curve: the pin and label
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:458:## sRGB OETF, the inverse of `_eotf`, mirrored through zero (`adjust.rs::oetf`).
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:495:## (`l > 0`: `L + l(1-L)`) or toward 0 (`l < 0`: `L(1+l)`) -- `adjust.rs::hsl_oklch`.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/overlay_adjust.gd:534:## True for a finite number within `lo..hi` (a NaN or infinity fails, as `adjust.rs::in_range`).
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/right_dock.gd:3826:	## and is reported rather than made: it is a `render.rs` change that moves
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/right_dock.gd:8537:#   the "selected stop" editor; `render.rs`'s own `ElevationRamp::set_mode`
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/view3d_quadtree.gd:408:## The look's tunables the 2D tile's light reads (`render.rs::land_color` and the tile renderer): the relight needs
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/cartography_workspace.gd:512:	##   `render.rs`'s `TerrainAppearance::exag`. A tab holding one existing
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/civilization_workspace.gd:3762:# and `EngineBridge.set_layer_stack` feeds `render.rs`, which has no civ
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:12:## `render.rs`'s `TerrainAppearance` used to be settable in Rust and bound to
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:22:## rather than a binding -- there was no breakpoint ramp in `render.rs` at all,
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:76:	## (`render.rs`'s `toon_strength`). Two controls under one name would read as
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:101:##   (`pack.rs::composite_map_icons`/`draw_icon_glyph`) but drawn only with a
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:142:	## the Painter styles instead of under them (`render.rs::land_color`).
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:220:	## (`render.rs`'s own pipeline order), so a negative `biome_sat` acts on
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:278:	## `sea_ramp_strength` mechanism (`render.rs`'s `SEA_RAMP_NAUTICAL`), a
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:313:	##   steps (`render.rs`'s `toon_band`) and flattens each material to one
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:329:	##   shores (`render.rs`'s `toon_outline_cover`).
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:388:	## (`render.rs::satellite_relief`): no frame or paper, the measured navy-to-
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:771:#   OkLab implementation, pinned to `adjust.rs` by `_etc3_probe.gd` -- not a second
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:1052:## as the engine's own `TUNABLE` table labels them (`render.rs`), so a tile
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:1089:	## three into one field (`render.rs`'s `fold_lighting_fields`, which is the
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:1250:	## Checked 2026-09-24 (ALIGNMENT_AUDIT Part 2 B4) at `render.rs::
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:1257:	## Ruling AP's term, read at `render.rs::snow_aspect_shift`: degrees C added to
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:1613:	## glyph layer was "not built". It is `pack.rs::composite_map_icons` +
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:2365:## validated range, `adjust.rs::AdjustKind::validate`): 100 % = 1.0.
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:2367:## Hue range in degrees: the engine's own `adjust.rs::HUE_RANGE_DEG` (+-360), so any entry the
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:2753:## needed `render.rs` rather than a binding. The mode is the **ramp's**, not a
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:3239:	## the slider is labelled **Colour relief** (`render.rs`'s own `TUNABLE`
+note  named as text: 0410b87f0:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:3663:	## water both -- see `render.rs`'s `Npr::village`. An on/off replacement,
+note  named as text: 0410b87f0:cartalith-native/godot-project/tools/print_sheet_drive.gd:137:		## The marks' rule (print_sheet.rs::symbol_gain): the gain the overlay copy used must be the sheet's own effective
+note  named as text: 0410b87f0:cartalith-native/godot-project/tools/print_sheet_sample_drive.gd:126:	## The marks' rule (print_sheet.rs::symbol_gain): the gain the overlay copy used must be the sheet's own effective
+note  named as text: 0410b87f0:cartalith-native/godot-project/tools/snow_aspect_drive.gd:106:	_check(ctx, "the shipped value is 2.0 (render.rs TerrainAppearance default)", absf(v0 - 2.0) < 1e-9, str(v0))
+note  named as text: 0410b87f0:cartalith-native/tools/tile_biome_capture.js:148:// world `golden_parity_render.rs` was captured against, so a divergence
+note  named as text: 0410b87f0:cartalith-native/tools/tile_biome_capture.js:222:  // (`render.rs`'s tile section, departure 1), the tile samples the grid's,
+note  named as text: 0410b87f0:cartalith-native/tools/tile_biome_capture.js:290:  P.push(`//! **The same world \`golden_parity_render.rs\` uses**, deliberately, so a`);
+note  named as text: 0410b87f0:cartalith-native/tools/tile_biome_capture.js:298:  P.push(`//! departure 1 in \`render.rs\`'s tile section for why asserting the`);
+note  named as text: 0410b87f0:cartalith-native/tools/tile_biome_capture.js:304:  P.push(`/// deliberately tiny and is the same one \`golden_parity_render.rs\` uses.`);
+listed  added moddoc cartalith-render/src/lib.rs::export_options::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::export_stream::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::pack::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::render::moddoc
+listed  comment-gone 066b02c6
+listed  comment-gone d829c3fa
+listed  deleted moddoc cartalith-godot/tests/render_it/main.rs::export_options::moddoc
+listed  deleted moddoc cartalith-godot/tests/render_it/main.rs::export_stream::moddoc
+listed  deleted moddoc cartalith-godot/tests/render_it/main.rs::pack::moddoc
+listed  deleted moddoc cartalith-godot/tests/render_it/main.rs::render::moddoc
+listed  doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES
+listed  doc cartalith-engine/tests/layering.rs::RANKS
+listed  doc cartalith-engine/tests/layering.rs::a_same_line_path_include_is_seen_and_a_comment_is_not
+listed  doc cartalith-engine/tests/layering.rs::moddoc
+listed  doc cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones
+listed  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 10 differences ff1c4240
+listed  edited cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES 1 difference 51bdbcf7
+listed  edited cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held 3 differences 67f591e3
+listed  edited cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones 1 difference e127c784
+listed  edited cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock 5 differences 830beb03
+listed  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED 7 differences b14d7599
+listed  edited cartalith-jsmath/tests/std_maths_ban.rs::WORLD_CRATES 1 difference ed84c02d
+listed  edited cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED 2 differences 70538846
+listed  file cartalith-native/Cargo.lock
+listed  file cartalith-native/crates/cartalith-godot/Cargo.toml
+listed  file cartalith-native/crates/cartalith-render/Cargo.toml
+listed  glob cartalith-render - godot::prelude
+listed  glob cartalith-render - rayon::prelude
+listed  glob cartalith-render::print_gamut::tests super
+listed  glob cartalith-render::print_sheet::tests super
+listed  glob cartalith-render::render rayon::prelude
+listed  glob cartalith-render::render::adjust::tests super
+listed  glob cartalith-render::render::climate_ecotone_tests super
+listed  glob cartalith-render::render::planet_look_tests super
+listed  glob cartalith-render::render::shore_tests super
+listed  glob cartalith-render::render::valley_split_tests super
+listed  glob cartalith-render::render::volcano_look::tests super
+listed  home cartalith-native/crates/cartalith-render/src/adjust.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+listed  home cartalith-native/crates/cartalith-render/src/colour_import.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+listed  home cartalith-native/crates/cartalith-render/src/export_options.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+listed  home cartalith-native/crates/cartalith-render/src/export_stream.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+listed  home cartalith-native/crates/cartalith-render/src/pack.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+listed  home cartalith-native/crates/cartalith-render/src/render.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+listed  home cartalith-native/crates/cartalith-render/src/volcano_look.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+listed  mod + cartalith-render::export_options Pub
+listed  mod + cartalith-render::export_stream Pub
+listed  mod + cartalith-render::pack Pub
+listed  mod + cartalith-render::pack::colour_import Pub
+listed  mod + cartalith-render::print_gamut Pub
+listed  mod + cartalith-render::print_gamut::tests Private
+listed  mod + cartalith-render::print_sheet Pub
+listed  mod + cartalith-render::print_sheet::tests Private
+listed  mod + cartalith-render::render Pub
+listed  mod + cartalith-render::render::adjust Pub
+listed  mod + cartalith-render::render::adjust::tests Private
+listed  mod + cartalith-render::render::climate_ecotone_tests Private
+listed  mod + cartalith-render::render::planet_look_tests Private
+listed  mod + cartalith-render::render::shore_tests Private
+listed  mod + cartalith-render::render::valley_split_tests Private
+listed  mod + cartalith-render::render::volcano_look Pub
+listed  mod + cartalith-render::render::volcano_look::tests Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::export_options Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::export_stream Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::pack Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::pack::colour_import Pub
+listed  mod - cartalith-godot/tests/render_it/main.rs::render Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::render::adjust Pub
+listed  mod - cartalith-godot/tests/render_it/main.rs::render::adjust::tests Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::render::climate_ecotone_tests Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::render::planet_look_tests Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::render::shore_tests Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::render::valley_split_tests Private
+listed  mod - cartalith-godot/tests/render_it/main.rs::render::volcano_look Pub
+listed  mod - cartalith-godot/tests/render_it/main.rs::render::volcano_look::tests Private
+listed  mod - cartalith-godot::export_options Private
+listed  mod - cartalith-godot::export_stream Private
+listed  mod - cartalith-godot::pack Private
+listed  mod - cartalith-godot::pack::colour_import Pub
+listed  mod - cartalith-godot::print_gamut Private
+listed  mod - cartalith-godot::print_gamut::tests Private
+listed  mod - cartalith-godot::print_sheet Private
+listed  mod - cartalith-godot::print_sheet::tests Private
+listed  mod - cartalith-godot::render Private
+listed  mod - cartalith-godot::render::adjust Pub
+listed  mod - cartalith-godot::render::adjust::tests Private
+listed  mod - cartalith-godot::render::climate_ecotone_tests Private
+listed  mod - cartalith-godot::render::planet_look_tests Private
+listed  mod - cartalith-godot::render::shore_tests Private
+listed  mod - cartalith-godot::render::valley_split_tests Private
+listed  mod - cartalith-godot::render::volcano_look Pub
+listed  mod - cartalith-godot::render::volcano_look::tests Private
+listed  name Item -> unknown
+listed  name LAKE_DEPTH -> cartalith-civ/src/lib.rs::LAKE_DEPTH
+listed  name NYQ_PX -> cartalith-spatial/src/colour_paint/material.rs::NYQ_PX
+listed  name Rgb -> cartalith-render/src/render.rs::Rgb
+listed  name W -> unknown
+listed  name box_h -> cartalith-terrain/src/lib.rs::box_h
+listed  name box_v -> cartalith-terrain/src/lib.rs::box_v
+listed  name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies
+listed  name cell_km -> cartalith-spatial/src/measure.rs::cell_km
+listed  name decode_png -> cartalith-assets/src/raster.rs::decode_png
+listed  name fbm -> cartalith-noise/src/lib.rs::fbm
+listed  name hash -> cartalith-noise/src/lib.rs::hash
+listed  name lerp -> cartalith-render/src/render.rs::lerp
+listed  name luma -> cartalith-render/src/render.rs::luma
+listed  name measure -> cartalith-spatial/src/measure.rs::measure
+listed  name mix -> cartalith-render/src/render.rs::mix
+listed  name smoothstep -> cartalith-jsmath/src/lib.rs::smoothstep
+listed  static cartalith-render/src/export_stream.rs::display_p3_icc
+listed  static cartalith-render/src/print_gamut.rs::engine
+listed  static cartalith-render/src/render.rs::ramp_is_shipped_default
+GREEN
