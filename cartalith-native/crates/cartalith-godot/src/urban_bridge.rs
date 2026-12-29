@@ -1843,30 +1843,6 @@ fn set_rules_field<'a>(
     })
 }
 
-impl crate::CivData {
-    /// FH-R2 R2-4 (S3a, `FH_R2_PLAN.md` §7 at Q3's default under Ruling CW):
-    /// the worship-site rite for settlement `s`'s town, from its ruling
-    /// faction's religion resolved to its engine key (a custom religion takes
-    /// its base's rite), through
-    /// `cartalith_civ::religion_profile::religion_rite`. `None` -- the culture
-    /// profile's default rite, the reference's behaviour -- for Unclaimed, an
-    /// unaffiliated faction, a faction the roster has no row for, and a
-    /// religion with no building form of its own in today's urban crate. Read
-    /// fresh on every `urban_layouts` call (this module keeps no layout cache,
-    /// its header says why; its one cache, the stretched towns' verdicts, is
-    /// keyed by content that includes the faith, `WorldGen::stretch_layout`);
-    /// whether a shell surface re-asks after a religion
-    /// edit is that surface's own refresh rule.
-    ///
-    /// Called by `urban_layouts` for every town since 2026-10-25 (Ruling CY
-    /// item 1), and by the M3 harness. Never invents a rite: a religion the
-    /// table has no form for answers `None`, never a borrowed form.
-    pub fn town_faith(&self, s: &cartalith_civ::NamedSettlement) -> Option<&'static str> {
-        let e = usize::try_from(s.placement.faction).ok().and_then(|f| self.faction_roster.0.get(f))?;
-        cartalith_civ::religion_profile::religion_rite(self.religions.engine_key(&e.religion))
-    }
-}
-
 /// Tests of the box judging that runs on rayon's threads against the serial loop.
 #[cfg(test)]
 mod tests {

@@ -100,6 +100,10 @@ pub mod roster;
 /// The faction roster with the user's edits, and the place editor's rows beside the settlements: the state whose vocabulary
 /// [`roster`] holds.
 pub mod faction_roster;
+/// The civilisation layer as the app holds it: `CivData` and what a rebuild of it takes and gives.
+pub mod pipeline;
+/// What a same-seed regenerate keeps of the user's places, regions, roads and lanes.
+pub mod regen_keep;
 /// Custom religions as named variants of the eight built-ins
 /// (`FACTION_HUB_DESIGN.md` §6 R1): the record, the library, and the
 /// boundary resolver every engine consumer reads a faction's religion through.
