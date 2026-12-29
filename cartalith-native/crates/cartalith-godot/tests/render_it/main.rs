@@ -43,6 +43,10 @@ use cartalith_engine::params;
 #[allow(dead_code)]
 mod fx;
 
+/// The PNG chunk walker and the Display P3 profile check, which the crate's own unit tests compile too (`crate::png_chunks`).
+#[path = "../support/png_chunks.rs"]
+mod png_chunks;
+
 /// `paint_bridge.rs`, compiled once here and shared by the modules below (they `use crate::paint_bridge;`).
 #[path = "../../src/paint_bridge.rs"]
 #[allow(dead_code)]

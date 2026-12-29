@@ -206,6 +206,10 @@ mod world_summary;
 /// targets compiling `pack.rs` do not have.
 #[cfg(test)]
 mod colour_import_tests;
+/// The PNG chunk walker and the Display P3 profile check of the export tests; `tests/render_it` compiles the same file.
+#[cfg(test)]
+#[path = "../tests/support/png_chunks.rs"]
+mod png_chunks;
 use cartalith_terrain::sculpt::{Feature, FeatureParams, FreehandMode, SCULPT_PRESETS};
 use render::{QualityTier, RenderCtx, SplatTextures, TerrainAppearance};
 use rayon::prelude::*;

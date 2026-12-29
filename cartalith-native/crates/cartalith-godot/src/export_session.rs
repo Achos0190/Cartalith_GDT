@@ -1580,7 +1580,7 @@ mod tests {
     /// any file exists.
     #[test]
     fn a_p3_session_writes_export_banded_s_p3_file() {
-        use crate::export_stream::png_chunks::labels;
+        use crate::png_chunks::labels;
         let w = world();
         let snap = snapshot(&w);
         let p = plan(150, 7);

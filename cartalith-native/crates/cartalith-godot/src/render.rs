@@ -1210,7 +1210,7 @@ impl BlendMode {
     /// `Multiply` whose source is above 255 brightens — which is what the
     /// shipped light curve does and what this must not "fix". `cell_color`
     /// clamps once, at the end, exactly as it always has.
-    pub(crate) fn apply(self, dst: Rgb, src: Rgb, a: f64) -> Rgb {
+    pub fn apply(self, dst: Rgb, src: Rgb, a: f64) -> Rgb {
         let ch = |d: f64, s: f64| -> f64 {
             let b = match self {
                 BlendMode::Normal => s,
@@ -4166,7 +4166,7 @@ fn ramp3(p: &[Rgb; 3], t: f64) -> Rgb {
 /// this crate (this crate is `cdylib`-only per `ARCHITECTURE.md`, so
 /// `pub(crate)` is already as narrow as `pub` would be to any real
 /// consumer), no behaviour differs, `golden_parity_render.rs` is untouched.
-pub(crate) fn smooth_sea_h(src: &[f32], gw: usize, gh: usize, world: bool) -> Vec<f32> {
+pub fn smooth_sea_h(src: &[f32], gw: usize, gh: usize, world: bool) -> Vec<f32> {
     assert_eq!(src.len(), gw * gh, "smooth_sea_h: the field is not the {gw} x {gh} grid");
     let rad = ((gw as f64 / 200.0).round() as i64).max(1);
     let mut a = src.to_vec();
@@ -4199,7 +4199,7 @@ pub(crate) const RELIEF_LOWPASS_PASSES: usize = 2;
 /// Must never reach anything that classifies water or reads the world's
 /// height: it is a shading input only, and near a coast it pulls a land cell
 /// toward the sea's depth.
-pub(crate) fn relief_lowpass(field: &[f32], gw: usize, gh: usize, world: bool) -> Vec<f32> {
+pub fn relief_lowpass(field: &[f32], gw: usize, gh: usize, world: bool) -> Vec<f32> {
     let mut f = field.to_vec();
     for _ in 0..RELIEF_LOWPASS_PASSES {
         f = cartalith_terrain::blur_once(&f, gw, gh, RELIEF_LOWPASS_RADIUS, world);
@@ -4231,7 +4231,7 @@ pub(crate) fn relief_lowpass(field: &[f32], gw: usize, gh: usize, world: bool) -
 /// function of the field, per §27.
 /// `pub(crate)` for `SCULPT_LIVE_SCOPE.md` milestone L0 -- see
 /// [`smooth_sea_h`]'s doc comment for why.
-pub(crate) fn build_ao(field: &[f32], gw: usize, gh: usize, sea_level: f64, world: bool, a: &TerrainAppearance) -> Vec<f32> {
+pub fn build_ao(field: &[f32], gw: usize, gh: usize, sea_level: f64, world: bool, a: &TerrainAppearance) -> Vec<f32> {
     if a.ao_strength <= 0.0 {
         // The reference has no AO; `land_color` used a hardcoded `1.0`
         // before milestone 2, and this reproduces it with no work done.
@@ -4327,7 +4327,7 @@ fn across(x: i64, gw: usize, wrap: bool) -> Option<usize> {
 /// `continue`: a direction that runs off the edge stops looking rather than
 /// skipping to a farther sample, so the horizon is never completed across a
 /// gap. Edge-clamping instead would invent a wall at the plate boundary. With `wrap` the date line is no edge ([`across`]).
-pub(crate) fn build_svf(field: &[f32], gw: usize, gh: usize, k: f64, wrap: bool) -> Vec<f32> {
+pub fn build_svf(field: &[f32], gw: usize, gh: usize, k: f64, wrap: bool) -> Vec<f32> {
     let n = gw * gh;
     let mut out = vec![1f32; n];
     let rel_k = gw as f64 / SVF_RELK_DIV;
@@ -4385,7 +4385,7 @@ pub(crate) fn build_svf(field: &[f32], gw: usize, gh: usize, k: f64, wrap: bool)
 /// `dx = sin(az)`, `dy = -cos(az)` is the reference's own light-vector
 /// convention, shared with `shadeFactor`, so the shadows fall on the side of a
 /// range the hillshade already darkens rather than at right angles to it. `wrap` as [`build_svf`]'s.
-pub(crate) fn build_sun_shadow(field: &[f32], gw: usize, gh: usize, az_deg: f64, alt_deg: f64, k: f64, wrap: bool) -> Vec<f32> {
+pub fn build_sun_shadow(field: &[f32], gw: usize, gh: usize, az_deg: f64, alt_deg: f64, k: f64, wrap: bool) -> Vec<f32> {
     let n = gw * gh;
     let mut out = vec![1f32; n];
     let rel_k = gw as f64 / SVF_RELK_DIV;
@@ -4440,7 +4440,7 @@ pub(crate) fn build_sun_shadow(field: &[f32], gw: usize, gh: usize, az_deg: f64,
 /// Through a rendered image that claim is untestable — moving the map’s sun
 /// moves the hillshade too, so every pixel differs either way and no
 /// assertion can tell which caused it.
-pub(crate) fn fold_lighting_fields(ao: &mut [f32], field: &[f32], gw: usize, gh: usize, world: bool, a: &TerrainAppearance) {
+pub fn fold_lighting_fields(ao: &mut [f32], field: &[f32], gw: usize, gh: usize, world: bool, a: &TerrainAppearance) {
     let wrap = world && a.across_date_line;
     if a.svf_strength > 0.0 {
         let svf = build_svf(field, gw, gh, a.svf_strength, wrap);
@@ -4503,7 +4503,7 @@ pub(crate) fn fold_lighting_fields(ao: &mut [f32], field: &[f32], gw: usize, gh:
 /// now renders.
 /// `pub(crate)` for `SCULPT_LIVE_SCOPE.md` milestone L0 -- see
 /// [`smooth_sea_h`]'s doc comment for why.
-pub(crate) fn build_hydro_wetness(flow: Option<&[f32]>, gw: usize, gh: usize, world: bool, a: &TerrainAppearance) -> Vec<f32> {
+pub fn build_hydro_wetness(flow: Option<&[f32]>, gw: usize, gh: usize, world: bool, a: &TerrainAppearance) -> Vec<f32> {
     let n = gw * gh;
     if a.hydro_wet_strength <= 0.0 {
         return vec![0f32; n];
@@ -4689,7 +4689,7 @@ pub(crate) fn apply_coast_sdf(c: Rgb, sdf: f64, k: f64, gw: usize) -> Rgb {
 /// negates one and not the other. The `dr > 0` test is what keeps the bands
 /// off the channel cells themselves, exactly as `din >= 0` keeps the coast
 /// bands out of the water.
-pub(crate) fn apply_river_sdf(c: Rgb, sdf: f64, k: f64, gw: usize) -> Rgb {
+pub fn apply_river_sdf(c: Rgb, sdf: f64, k: f64, gw: usize) -> Rgb {
     let s = (gw as f64 / 256.0).max(1.0);
     let dr = sdf / s;
     if dr <= 0.0 {
@@ -4724,7 +4724,7 @@ pub(crate) fn apply_river_sdf(c: Rgb, sdf: f64, k: f64, gw: usize) -> Rgb {
 /// distance — a "no boundary here" distance does not exist, and inventing one
 /// (`1e9`, say) would put a real number through `smoothstep` and rely on it
 /// rounding back to `1`.
-pub(crate) fn sdf_eco_k(biome_bd: f64, k: f64, gw: usize) -> f64 {
+pub fn sdf_eco_k(biome_bd: f64, k: f64, gw: usize) -> f64 {
     let s = (gw as f64 / 256.0).max(1.0);
     1.0 + k * 1.5 * smoothstep(6.0 * s, 0.0, biome_bd)
 }
@@ -4765,7 +4765,7 @@ pub(crate) fn sdf_eco_k(biome_bd: f64, k: f64, gw: usize) -> f64 {
 /// a farther seed than the true nearest, measured at one cell of an 11x9 grid
 /// in `sdf_river_and_biome.rs`. Reproducing those misses is the requirement,
 /// not a defect to fix: the reference's picture is the target.
-pub(crate) fn build_river_sdf(flow: &[f32], gw: usize, gh: usize, thresh: f64) -> Vec<f32> {
+pub fn build_river_sdf(flow: &[f32], gw: usize, gh: usize, thresh: f64) -> Vec<f32> {
     let mask: Vec<f32> = flow.iter().map(|&f| if f as f64 > thresh { 1.0 } else { 0.0 }).collect();
     cartalith_civ::build_coast_sdf(&mask, gw, gh, 0.5)
 }
@@ -4787,7 +4787,7 @@ pub(crate) fn build_river_sdf(flow: &[f32], gw: usize, gh: usize, thresh: f64) -
 /// reach its full value on a boundary. The wasted second transform inside
 /// `build_coast_sdf` is the price of not duplicating `jfa_dist`; it is paid
 /// only while the slider is up.
-pub(crate) fn build_biome_boundary_dist(biome: &[u8], gw: usize, gh: usize) -> Vec<f32> {
+pub fn build_biome_boundary_dist(biome: &[u8], gw: usize, gh: usize) -> Vec<f32> {
     let n = gw * gh;
     let mut edge = vec![0f32; n];
     for y in 0..gh {
@@ -5026,7 +5026,7 @@ pub struct RenderCtx<'a> {
     /// a different biome ([`build_biome_boundary_dist`]). Empty by
     /// construction, on `river_sdf`'s contract; where it is empty the
     /// ecotone widener is the literal `1.0`, not a computed one.
-    pub(crate) biome_bd: Cow<'a, [f32]>,
+    pub biome_bd: Cow<'a, [f32]>,
     /// Per-cell "near water" tint strength (`build_hydro_wetness`). All
     /// `0.0` when `appearance.hydro_wet_strength == 0`, which is the
     /// reference's own state.
@@ -5193,7 +5193,7 @@ pub struct GridPrecompute {
     ao: Vec<f32>,
     coast_sdf: Vec<f32>,
     river_sdf: Vec<f32>,
-    pub(crate) biome_bd: Vec<f32>,
+    pub biome_bd: Vec<f32>,
     hydro_wet: Vec<f32>,
     lights: Vec<(f64, f64, f64, f64)>,
     coast_d: Vec<f32>,
@@ -5757,7 +5757,7 @@ impl<'a> RenderCtx<'a> {
     /// The pale coast edge's share at the fractional sea position `(gx, gy)` over the smoothed floor `hs`, for an output pixel
     /// `cells_per_px` cells wide: `0..=1`, [`TerrainAppearance::coast_edge`] times [`coast_edge_fall`]. `0.0` when the look
     /// has none, and when the map width or the peak altitude is unknown.
-    pub(crate) fn coast_edge_at(&self, gx: f64, gy: f64, hs: f64, cells_per_px: f64) -> f64 {
+    pub fn coast_edge_at(&self, gx: f64, gy: f64, hs: f64, cells_per_px: f64) -> f64 {
         if self.appearance.coast_edge <= 0.0 || self.coast_d.is_empty() {
             return 0.0;
         }
@@ -6414,7 +6414,7 @@ impl<'a> RenderCtx<'a> {
     /// [`LithoSample::One`] — the nearest read's own rock, since `round`
     /// picks one of those four corners — so pixels away from a contact are
     /// byte-identical to the nearest filter **by control flow**.
-    pub(crate) fn litho_at_f(&self, x: f64, y: f64, magnified: bool) -> Option<LithoSample> {
+    pub fn litho_at_f(&self, x: f64, y: f64, magnified: bool) -> Option<LithoSample> {
         let lith = self.lithology?;
         if self.appearance.litho_strength <= 0.0 && self.appearance.litho_exposure <= 0.0 {
             return None;
@@ -6573,7 +6573,7 @@ fn litho_palette(a: &TerrainAppearance, lith: u8) -> &[Rgb; 3] {
 /// from two indices. Each rock's *colour terms* are evaluated and those are
 /// blended ([`Self::ramp`], [`Self::microtexture`]).
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) enum LithoSample {
+pub enum LithoSample {
     One(u8),
     Blend([(u8, f64); 4]),
 }
@@ -6585,7 +6585,7 @@ impl LithoSample {
     /// and is byte-identical to a nearest read. Merging also bounds the cost
     /// at a contact to one colour evaluation per *distinct* rock (two, almost
     /// always), not four.
-    pub(crate) fn from_corners(corners: [(u8, f64); 4]) -> Self {
+    pub fn from_corners(corners: [(u8, f64); 4]) -> Self {
         let first = corners[0].0;
         if corners.iter().all(|&(r, _)| r == first) {
             return LithoSample::One(first);
@@ -6609,7 +6609,7 @@ impl LithoSample {
     /// `ramp3` is affine in its palette, so mixing the ramps is the same as
     /// mixing whatever linear stage consumes them (`rock_material_col`'s
     /// `mix`, the exposure tint's lerp).
-    pub(crate) fn ramp(&self, a: &TerrainAppearance, tt: f64) -> Rgb {
+    pub fn ramp(&self, a: &TerrainAppearance, tt: f64) -> Rgb {
         match *self {
             LithoSample::One(li) => ramp3(litho_palette(a, li), tt),
             LithoSample::Blend(parts) => {
@@ -6630,7 +6630,7 @@ impl LithoSample {
     /// [`litho_microtexture`] for this sample: the one rock's `mt`, or the
     /// weighted mean of each rock's. `land_color` applies `1 + k·mt`, which
     /// is affine in `mt`, so this equals blending the per-rock multipliers.
-    pub(crate) fn microtexture(&self, fx: f64, fy: f64, r: f64) -> f64 {
+    pub fn microtexture(&self, fx: f64, fy: f64, r: f64) -> f64 {
         match *self {
             LithoSample::One(li) => litho_microtexture(li, fx, fy, r),
             LithoSample::Blend(parts) => parts.iter().filter(|p| p.1 > 0.0).map(|&(li, w)| litho_microtexture(li, fx, fy, r) * w).sum(),
@@ -6646,7 +6646,7 @@ impl LithoSample {
 /// `λ <= c` rule, cited at `litho_at_f`). Both axes, so an anisotropic
 /// raster that minifies either way keeps the nearest read. Never used to
 /// decide anything but that filter.
-pub(crate) fn litho_magnified(cells_x: f64, cells_y: f64) -> bool {
+pub fn litho_magnified(cells_x: f64, cells_y: f64) -> bool {
     cells_x < 1.0 && cells_y < 1.0
 }
 
@@ -6699,7 +6699,7 @@ fn rock_material_col(a: &TerrainAppearance, t: f64, m: f64, r: f64, tt: f64, lit
 /// `LITHO_PALETTE_ORDER`, matching [`litho_palette`]'s own defensive shape:
 /// `build_lithology` cannot emit one, but a save could, and a panic here
 /// crosses the gdext boundary (`cartalith-rust-conventions`).
-pub(crate) fn litho_microtexture(lith: u8, fx: f64, fy: f64, r: f64) -> f64 {
+pub fn litho_microtexture(lith: u8, fx: f64, fy: f64, r: f64) -> f64 {
     match lith {
         0 => (vnoise(fx * 420.0, fy * 420.0, 211) - 0.5) * 0.22 + (cartalith_noise::ridged_oct(fx * 40.0, fy * 40.0, 4, 213) - 0.5) * 0.12,
         1 => (fbm(fx * 26.0, fy * 26.0, 217) - 0.5) * 0.20,
@@ -6729,7 +6729,7 @@ pub(crate) fn litho_microtexture(lith: u8, fx: f64, fy: f64, r: f64) -> f64 {
 /// [`rock_slope_mix`] already pins against independently-derived literals; it
 /// is spelled out rather than calling that helper because the reference does
 /// not fold the slider into this one (`gr2` has no `geoK` in it).
-pub(crate) fn geo_exposure(slope: f64, r: f64, snow: f64) -> f64 {
+pub fn geo_exposure(slope: f64, r: f64, snow: f64) -> f64 {
     let gr2 = (slope / 0.08).min(1.0).powf(1.5);
     clamp01(gr2 * 0.85 + smoothstep(0.5, 0.8, r) * 0.45) * (1.0 - snow)
 }
@@ -6773,7 +6773,7 @@ const ICE_SHEEN: f64 = 0.6;
 ///
 /// Returns the rebalanced weights and the ice fraction itself, because the
 /// colour stage needs the second number and cannot recover it from the first.
-pub(crate) fn apply_ice_cover(mut w: Weights, glacier: f64, slope: f64) -> (Weights, f64) {
+pub fn apply_ice_cover(mut w: Weights, glacier: f64, slope: f64) -> (Weights, f64) {
     let gr2 = (slope / 0.08).min(1.0).powf(1.5);
     let ice = clamp01(glacier) * (1.0 - gr2);
     if ice <= 0.0 {
@@ -6808,7 +6808,7 @@ pub(crate) fn apply_ice_cover(mut w: Weights, glacier: f64, slope: f64) -> (Weig
 /// (*"snow takes `snow_glac`"*) and it means the ice palette is editable
 /// through the same three stops as every other material, rather than through
 /// a constant introduced here.
-pub(crate) fn snow_material_col(a: &TerrainAppearance, t: f64, tt: f64, ice: f64, sh: f64, sh_m: f64) -> Rgb {
+pub fn snow_material_col(a: &TerrainAppearance, t: f64, tt: f64, ice: f64, sh: f64, sh_m: f64) -> Rgb {
     let base = snow_col(a, t, tt);
     if ice <= 0.0 {
         return base;
@@ -6843,16 +6843,16 @@ fn wetland_col(a: &TerrainAppearance, t: f64, mangrove: bool, tt: f64) -> Rgb {
 /// `pub(crate)` so `tests/render_it/lod_d4_ice_and_snow.rs` can assert that LOD-D4's
 /// ice cover preserves that Σ rather than taking the two lines that do it on
 /// trust — the same visibility, for the same reason, as [`geo_exposure`].
-pub(crate) struct Weights {
-    pub(crate) snow: f64,
-    pub(crate) rock: f64,
-    pub(crate) sand: f64,
-    pub(crate) wetland: f64,
-    pub(crate) canopy: f64,
-    pub(crate) grass: f64,
-    pub(crate) c: f64,
-    pub(crate) meff: f64,
-    pub(crate) is_mangrove: bool,
+pub struct Weights {
+    pub snow: f64,
+    pub rock: f64,
+    pub sand: f64,
+    pub wetland: f64,
+    pub canopy: f64,
+    pub grass: f64,
+    pub c: f64,
+    pub meff: f64,
+    pub is_mangrove: bool,
 }
 
 /// A tile pixel's facing toward the equator from the tile's own y-gradient
@@ -6886,7 +6886,7 @@ pub(crate) fn tile_snow_facing(ctx: &RenderCtx, gy: f64, slope: f64, wy: f64) ->
 /// [`SNOW_ASPECT_KNEE_GRADIENT`] is that same knee in metres per metre at the
 /// grid it was measured on. Without a scale (`None`, every golden fixture)
 /// it keeps the grid knee.
-pub(crate) fn snow_aspect_shift(a: &TerrainAppearance, facing: f64, slope: f64, slope_k: Option<f64>) -> f64 {
+pub fn snow_aspect_shift(a: &TerrainAppearance, facing: f64, slope: f64, slope_k: Option<f64>) -> f64 {
     if a.snow_aspect_c <= 0.0 || slope <= 1e-9 {
         return 0.0;
     }
@@ -6905,7 +6905,7 @@ pub(crate) fn snow_aspect_shift(a: &TerrainAppearance, facing: f64, slope: f64, 
 /// 0.1766`). Physically plausible for the purpose (labelled judgement, not a
 /// citation): with a low winter sun a pole-facing slope of about 10 degrees
 /// has already lost a large share of its direct beam, by the cosine law.
-pub(crate) const SNOW_ASPECT_KNEE_GRADIENT: f64 = 0.1766;
+pub const SNOW_ASPECT_KNEE_GRADIENT: f64 = 0.1766;
 
 /// Whether `ramp` is the shipped default ramp ([`ElevationRamp::default`]). **Ruling IQ item 3 applies to that ramp
 /// only**: a ramp the user chose (the Blueprint, Ink wash, Night and Vintage atlas presets of Ruling BI, or one they
@@ -7031,7 +7031,7 @@ pub(crate) fn land_data_shift(m: f64, hydro_wet: f64) -> f64 {
 /// The reference's `materialWeights` plus Ruling AP's `snow_shift_c` (snow holds on shaded
 /// slopes). Returns [`Weights`], summing to 1; `snow_shift_c = 0.0` is the reference's
 /// temperature-only snow, taken by a dedicated branch.
-pub(crate) fn material_weights(t: f64, m: f64, slope: f64, r: f64, twi: f64, asp: f64, curv: f64, snow_shift_c: f64) -> Weights {
+pub fn material_weights(t: f64, m: f64, slope: f64, r: f64, twi: f64, asp: f64, curv: f64, snow_shift_c: f64) -> Weights {
     let slope_str = (slope / 0.04).min(1.0);
     let asp_dry = clamp01(asp * slope_str * 0.22);
     let asp_wet = clamp01(-asp * slope_str * 0.12);
@@ -7165,7 +7165,7 @@ const LAND_GRAIN_KM_PX: (f64, f64) = (2.0, 8.0);
 /// small grid already draws near pixel scale by the reference's own design
 /// (`bio_jitter`'s `150/gw` is under one cell on a 128-cell grid).
 #[inline]
-pub(crate) fn grain_lattice(f: f64, gs: GrainScale) -> (f64, f64) {
+pub fn grain_lattice(f: f64, gs: GrainScale) -> (f64, f64) {
     grain_lattice_relief(f, gs, 1.0)
 }
 
@@ -7176,7 +7176,7 @@ pub(crate) fn grain_lattice(f: f64, gs: GrainScale) -> (f64, f64) {
 /// longest lattice is under [`LAND_GRAIN_MAX_KM`], is the same float as
 /// before at every slope and footprint.
 #[inline]
-pub(crate) fn grain_lattice_relief(f: f64, gs: GrainScale, keep: f64) -> (f64, f64) {
+pub fn grain_lattice_relief(f: f64, gs: GrainScale, keep: f64) -> (f64, f64) {
     if (1.0 / f) * gs.km_per_cell <= LAND_GRAIN_MAX_KM {
         return (f, 1.0);
     }
@@ -7232,7 +7232,7 @@ pub(crate) fn grain_lattice_km(f: f64, gs: GrainScale) -> (f64, f64) {
 ///
 /// Must never be read by anything but [`land_grain_at`].
 #[inline]
-pub(crate) fn grain_relief_keep(gs: GrainScale, slope: f64) -> f64 {
+pub fn grain_relief_keep(gs: GrainScale, slope: f64) -> f64 {
     if !slope.is_finite() {
         return 1.0;
     }
@@ -7310,14 +7310,14 @@ fn grain_fade(n: f64, vis: f64) -> f64 {
 ///
 /// Must never be read by anything but [`land_color`]: the jitter's whole
 /// meaning is the colour it moves.
-pub(crate) fn land_grain(a: &TerrainAppearance, x: f64, y: f64, gw: usize, grain: Option<GrainScale>) -> (f64, f64, f64) {
+pub fn land_grain(a: &TerrainAppearance, x: f64, y: f64, gw: usize, grain: Option<GrainScale>) -> (f64, f64, f64) {
     land_grain_at(a, x, y, gw, grain, f64::INFINITY)
 }
 
 /// [`land_grain`] with the land's `slope` (see [`grain_relief_keep`]) so a
 /// capped lattice fades on flat ground at far zoom -- Ruling FG's F3 leftover.
 /// `f64::INFINITY` is [`land_grain`]'s behaviour exactly.
-pub(crate) fn land_grain_at(a: &TerrainAppearance, x: f64, y: f64, gw: usize, grain: Option<GrainScale>, slope: f64) -> (f64, f64, f64) {
+pub fn land_grain_at(a: &TerrainAppearance, x: f64, y: f64, gw: usize, grain: Option<GrainScale>, slope: f64) -> (f64, f64, f64) {
     if a.land_grain_warp <= 0.0 {
         return (vnoise(x * 0.06, y * 0.06, 11), vnoise(x * 96.0 / gw as f64, y * 96.0 / gw as f64, 23), bio_jitter(x, y, gw));
     }
@@ -7383,7 +7383,7 @@ pub struct CanopyScale {
 /// its forest reads as clumps 2-4 px across on an 803 px map, about 2-4 km if
 /// that map is the app's default 800 km wide (its real scale is unknown) --
 /// so the texture starts at stand scale and refines from there.
-pub(crate) const CANOPY_BASE_KM: f64 = 4.0;
+pub const CANOPY_BASE_KM: f64 = 4.0;
 /// The finest octave's wavelength floor, in km: 8 m, about one tree crown
 /// (broadleaf crowns are typically 5-15 m across; a labelled judgement, no
 /// source cited). Below this there is nothing a canopy texture should invent.
@@ -7444,7 +7444,7 @@ const CANOPY_K: f64 = 0.55;
 ///
 /// Must never read world data: the canopy *fraction* gates it in
 /// [`apply_canopy`]; this is texture only.
-pub(crate) fn canopy_relief(x: f64, y: f64, cs: CanopyScale) -> f64 {
+pub fn canopy_relief(x: f64, y: f64, cs: CanopyScale) -> f64 {
     let (px, py) = (x * cs.km_per_cell, y * cs.km_per_cell);
     let lo = CANOPY_NYQ_PX * cs.px_km;
     let (mut lam, mut amp, mut sum, mut warp) = (CANOPY_BASE_KM, 1.0, 0.0, (0.0, 0.0));
@@ -7494,7 +7494,7 @@ pub(crate) fn canopy_relief(x: f64, y: f64, cs: CanopyScale) -> f64 {
 ///
 /// Must never lift a channel below zero: the relief is clamped to `±1.5`, so
 /// the deepest multiply is `1 - 0.30·1.5^0.8·1.10 ≈ 0.54` at full strength.
-pub(crate) fn apply_canopy(c: Rgb, cs: CanopyScale, x: f64, y: f64) -> Rgb {
+pub fn apply_canopy(c: Rgb, cs: CanopyScale, x: f64, y: f64) -> Rgb {
     let d = canopy_relief(x, y, cs).clamp(-1.5, 1.5);
     let d = d.signum() * d.abs().powf(0.8);
     let s = clamp01(cs.strength) * CANOPY_K * d;
@@ -7523,7 +7523,7 @@ fn bio_jitter(x: f64, y: f64, gw: usize) -> f64 {
 /// `clamp01` after the multiply is the reference's own order (`_t = clamp01(gr)`
 /// inside `if (gr > 0)`), and clamping cannot change the sign, so [`land_color`]
 /// tests this value for `> 0` where the reference tests the unclamped one.
-pub(crate) fn rock_slope_mix(slope: f64, k: f64) -> f64 {
+pub fn rock_slope_mix(slope: f64, k: f64) -> f64 {
     clamp01((slope / 0.08).min(1.0).powf(1.5) * k)
 }
 
@@ -7533,7 +7533,7 @@ pub(crate) fn rock_slope_mix(slope: f64, k: f64) -> f64 {
 /// by `deg / knee_deg`, because on the 2048-wide grid the per-cell knee means
 /// 21-69 degrees of real slope and the tint never fired. `knee_deg <= 0`
 /// returns `0` (no knee is no tint, never a division by zero).
-pub(crate) fn rock_slope_mix_deg(deg: f64, knee_deg: f64, k: f64) -> f64 {
+pub fn rock_slope_mix_deg(deg: f64, knee_deg: f64, k: f64) -> f64 {
     if knee_deg <= 0.0 {
         return 0.0;
     }
@@ -7547,7 +7547,7 @@ pub(crate) fn rock_slope_mix_deg(deg: f64, knee_deg: f64, k: f64) -> f64 {
 /// slope, so a 28-degree knee still tinted a 20-degree forested volcano flank
 /// 60 % rock (measured on 24601 archipelago's volcano, 2026-10-19); ground a
 /// cover holds should show no rock until it is steep. `knee <= 0` is `0`.
-pub(crate) fn rock_slope_mix_held(deg: f64, knee_deg: f64, k: f64) -> f64 {
+pub fn rock_slope_mix_held(deg: f64, knee_deg: f64, k: f64) -> f64 {
     if knee_deg <= 0.0 {
         return 0.0;
     }
@@ -7581,7 +7581,7 @@ pub(crate) const ROCK_KNEE_WARM_C: f64 = 12.0;
 /// 24601 archipelago's volcano, green with the tint off, grey under the
 /// warmth term alone). Never outside `[min, max]` of the two knees, so a zero
 /// or negative knee cannot come out of it when both are positive.
-pub(crate) fn rock_knee_deg(t: f64, veg: f64, cold: f64, warm: f64) -> f64 {
+pub fn rock_knee_deg(t: f64, veg: f64, cold: f64, warm: f64) -> f64 {
     let hold = smoothstep(ROCK_KNEE_COLD_C, ROCK_KNEE_WARM_C, t).max(clamp01(veg));
     cold + (warm - cold) * hold
 }
@@ -7591,14 +7591,14 @@ pub(crate) fn rock_knee_deg(t: f64, veg: f64, cold: f64, warm: f64) -> f64 {
 /// start is a labelled judgement -- shedding begins well before the slope at
 /// which it is complete, as a real snowpack thins before it fails -- not a
 /// measurement. `0` on flat ground, `strength` at and beyond `full_deg`.
-pub(crate) fn snow_shed_frac(deg: f64, strength: f64, full_deg: f64) -> f64 {
+pub fn snow_shed_frac(deg: f64, strength: f64, full_deg: f64) -> f64 {
     clamp01(strength) * smoothstep(0.4 * full_deg, full_deg, deg)
 }
 
 /// Move `frac` of the snow weight onto rock: steep ground that sheds its snow
 /// shows the bare rock under it. The weights' sum is unchanged (moved, never
 /// created), and nothing but snow and rock is touched.
-pub(crate) fn shed_snow(mut w: Weights, frac: f64) -> Weights {
+pub fn shed_snow(mut w: Weights, frac: f64) -> Weights {
     let moved = w.snow * clamp01(frac);
     w.snow -= moved;
     w.rock += moved;
@@ -7616,7 +7616,7 @@ pub(crate) fn shed_snow(mut w: Weights, frac: f64) -> Weights {
 /// Written as one function taking the colour so the per-channel expressions keep
 /// the reference's exact left-to-right association (`c · dk · 0.95`, not
 /// `c · (dk · 0.95)`) — see `cartalith-rust-conventions` on reordering.
-pub(crate) fn apply_wetness(c: Rgb, twi: f64, k: f64) -> Rgb {
+pub fn apply_wetness(c: Rgb, twi: f64, k: f64) -> Rgb {
     let wv = clamp01((twi + 1.0) / 4.0);
     // `k <= 0.0` is the reference's own outer `if (wtK > 0)`, folded in beside
     // the `wv` guard rather than left only at the call site. Same reason: at
@@ -7835,7 +7835,7 @@ pub const LAND_TONE_PIVOT: f64 = 120.0;
 /// black (`Y <= 0`, no ratio to take) are returned unchanged. Scaling all
 /// three channels by one factor keeps hue and the max/min chroma ratio
 /// exactly. A pure function.
-pub(crate) fn land_tone(c: Rgb, k: f64) -> Rgb {
+pub fn land_tone(c: Rgb, k: f64) -> Rgb {
     let y = luma(c);
     if y <= 0.0 || y >= 255.0 {
         return c;
@@ -7906,7 +7906,7 @@ pub(crate) fn snow_shoulder(c: Rgb, dim: f64, k: f64, light_max: f64) -> Rgb {
 /// mean brightness of plains, which carry most of a map's land.
 /// Toon banding is not modelled (the Satellite relief look draws none). Never
 /// reads a field; a pure function of the appearance.
-pub(crate) fn flat_land_light(a: &TerrainAppearance, w_macro: f64, w_meso: f64, w_micro: f64) -> f64 {
+pub fn flat_land_light(a: &TerrainAppearance, w_macro: f64, w_meso: f64, w_micro: f64) -> f64 {
     let sun = a.sun_alt_deg.to_radians().sin().max(0.0);
     let macro_flat = if a.npr.multi_sun { multi_sun_from_normal(a, 0.0, 0.0, 1.0) } else { sun };
     let shade = clamp01(w_macro * macro_flat + w_meso * sun + w_micro * macro_flat);
@@ -9405,7 +9405,7 @@ const LAKE_DEPTH_REF: f64 = 0.30;
 
 /// [`lake_color`] at an explicit `depth` (`sea_color_core`'s `0..1` depth
 /// axis). `depth == LAKE_DEPTH_REF` is [`lake_color`] by construction.
-pub(crate) fn lake_color_depth(a: &TerrainAppearance, depth: f64, t: f64, n_low: f64, vig: f64) -> Rgb {
+pub fn lake_color_depth(a: &TerrainAppearance, depth: f64, t: f64, n_low: f64, vig: f64) -> Rgb {
     // No coast distance: a lake is not the sea's shelf (Ruling CI's term is
     // the sea's alone).
     let lc = sea_color_core(a, depth, t, n_low, 0.95, vig, None, 0.0);
@@ -9420,7 +9420,7 @@ pub(crate) fn lake_color_depth(a: &TerrainAppearance, depth: f64, t: f64, n_low:
 /// `u = drop / LAKE_DEPTH` ([`cartalith_civ::LAKE_DEPTH`], the depth a cell
 /// needs to count as lake at all, so `u >= 1` on a lake cell) is mapped by
 /// [`lake_depth_axis`] and blended by the tone strength.
-pub(crate) fn lake_depth_for(a: &TerrainAppearance, drop: Option<f64>) -> f64 {
+pub fn lake_depth_for(a: &TerrainAppearance, drop: Option<f64>) -> f64 {
     let k = a.lake_depth_tone.clamp(0.0, 1.0);
     match drop {
         Some(d) if k > 0.0 && d.is_finite() => LAKE_DEPTH_REF + k * (lake_depth_axis(d / cartalith_civ::LAKE_DEPTH) - LAKE_DEPTH_REF),
@@ -9459,7 +9459,7 @@ pub const PLAYA_MIX: f64 = 0.5;
 /// Bilinear cover (0..1) of the playa mask at a grid position, smoothstepped
 /// over `0.3..0.7` so the edge is a soft contour at deep zoom and an exact
 /// 0 or 1 at a cell centre. `mask` must be `gw * gh` long.
-pub(crate) fn playa_cover(mask: &[u8], gx: f64, gy: f64, gw: usize, gh: usize) -> f64 {
+pub fn playa_cover(mask: &[u8], gx: f64, gy: f64, gw: usize, gh: usize) -> f64 {
     let fx = gx.clamp(0.0, (gw - 1) as f64);
     let fy = gy.clamp(0.0, (gh - 1) as f64);
     let (x0, y0) = (fx as usize, fy as usize);
@@ -9477,7 +9477,7 @@ pub(crate) fn playa_cover(mask: &[u8], gx: f64, gy: f64, gw: usize, gh: usize) -
 /// `c` itself, by control flow, when the look's `playa_tint` is 0 or the mask
 /// is absent or the pixel is off the playa. `grain` (`0..1`, the lake grain
 /// noise) varies the crust by +-20 % so a flat is not a uniform wash.
-pub(crate) fn playa_apply(a: &TerrainAppearance, mask: Option<&[u8]>, c: Rgb, gx: f64, gy: f64, gw: usize, gh: usize, grain: f64) -> Rgb {
+pub fn playa_apply(a: &TerrainAppearance, mask: Option<&[u8]>, c: Rgb, gx: f64, gy: f64, gw: usize, gh: usize, grain: f64) -> Rgb {
     let k = a.playa_tint.clamp(0.0, 1.0);
     let Some(m) = mask.filter(|m| k > 0.0 && gw > 0 && gh > 0 && m.len() == gw * gh) else { return c };
     let cover = playa_cover(m, gx, gy, gw, gh);
@@ -9493,7 +9493,7 @@ pub(crate) fn playa_apply(a: &TerrainAppearance, mask: Option<&[u8]>, c: Rgb, gx
 /// The metres are the usual shelf break, the foot of the continental rise and the deep plains, round numbers (a labelled
 /// judgement, world look study 2.5); the ramp positions 0.2, 0.55 and 1 are [`sea_color_core`]'s own band edges. A floor
 /// deeper than 6 000 m stays at 1: our planets go to 57 km (a land matter, its own row), and are drawn as deep sea.
-pub(crate) fn sea_ramp_by_metres(m: f64) -> f64 {
+pub fn sea_ramp_by_metres(m: f64) -> f64 {
     if m <= 200.0 {
         0.2 * m.max(0.0) / 200.0
     } else if m <= 3000.0 {
@@ -9524,7 +9524,7 @@ const COAST_EDGE_SHELF_KM: f64 = 80.0;
 /// a smoothstep between. The width goes from [`COAST_EDGE_PX`]'s least to its greatest (never past a real shelf's 80 km) as
 /// the water shoals from 200 m, the shelf break of [`sea_ramp_by_metres`], to 50 m; so a shelf coast has a wide edge and a
 /// steep one a narrow edge, at every zoom. Must never read a statistic of the world.
-pub(crate) fn coast_edge_fall(d: f64, depth_m: f64, km_per_cell: f64, cells_per_px: f64) -> f64 {
+pub fn coast_edge_fall(d: f64, depth_m: f64, km_per_cell: f64, cells_per_px: f64) -> f64 {
     let least = (COAST_EDGE_PX.0 * cells_per_px).max(COAST_EDGE_CELLS.0);
     let wide = (COAST_EDGE_PX.1 * cells_per_px).max(COAST_EDGE_CELLS.1).min(COAST_EDGE_SHELF_KM / km_per_cell).max(least);
     let width = least + (wide - least) * (1.0 - smoothstep(50.0, 200.0, depth_m));
@@ -9543,7 +9543,7 @@ pub(crate) fn coast_edge_fall(d: f64, depth_m: f64, km_per_cell: f64, cells_per_
 /// `edge` is the pale coast edge's share ([`RenderCtx::coast_edge_at`]), `0.0` for a lake and in every look without one: then
 /// no arithmetic is done with it.
 #[allow(clippy::too_many_arguments)] // Eight scalars of one pixel, passed from four call sites; a struct would only rename them.
-pub(crate) fn sea_color_core(appearance: &TerrainAppearance, depth: f64, t: f64, n_low: f64, sh: f64, vig: f64, shelf_km: Option<f64>, edge: f64) -> Rgb {
+pub fn sea_color_core(appearance: &TerrainAppearance, depth: f64, t: f64, n_low: f64, sh: f64, vig: f64, shelf_km: Option<f64>, edge: f64) -> Rgb {
     let mut wc = if depth < 0.2 {
         ramp3(&appearance.w_shelf, n_low)
     } else if depth < 0.55 {
@@ -13054,7 +13054,7 @@ const RIVER_TILE_THRESH_FLOOR: f64 = 4.0;
 /// Positive is zoomed **in** (a pixel covers less than a cell), negative is
 /// zoomed out. A non-finite or non-positive argument returns `0.0` rather
 /// than a plausible-looking number.
-pub(crate) fn detail_scale_u(cells_per_px: f64) -> f64 {
+pub fn detail_scale_u(cells_per_px: f64) -> f64 {
     if !(cells_per_px.is_finite() && cells_per_px > 0.0) {
         return 0.0;
     }
@@ -13076,7 +13076,7 @@ pub(crate) fn detail_scale_u(cells_per_px: f64) -> f64 {
 /// transfer fraction is zero — which is `detail_scale_strength == 0.0`
 /// (`js_reference()`), `u == 0.0` (grid resolution), or a degenerate
 /// `meso + micro`.
-pub(crate) fn scaled_detail_weights(a: &TerrainAppearance, u: f64) -> (f64, f64, f64) {
+pub fn scaled_detail_weights(a: &TerrainAppearance, u: f64) -> (f64, f64, f64) {
     let (mac, mes, mic) = (a.detail_macro_weight, a.detail_meso_weight, a.detail_micro_weight);
     let f = a.detail_scale_strength * DETAIL_SHIFT_MAX * u;
     let fine = mes + mic;
@@ -13095,7 +13095,7 @@ pub(crate) fn scaled_detail_weights(a: &TerrainAppearance, u: f64) -> (f64, f64,
 /// derived from `AmplifyOpts::default()` rather than written as a literal, so
 /// a change to the detail amplitude moves the micro band's normaliser with it
 /// instead of leaving a stale number behind.
-pub(crate) fn zoom_detail_peak_amplitude() -> f64 {
+pub fn zoom_detail_peak_amplitude() -> f64 {
     let o = cartalith_terrain::amplify::AmplifyOpts::default();
     let mut amp = o.detail_amp * 0.6 * o.zoom_detail_k;
     let mut peak = 0.0;
@@ -13126,7 +13126,7 @@ pub(crate) fn zoom_detail_peak_amplitude() -> f64 {
 /// `0.5` — the neutral value, where `(n − 0.5)` is zero — for a zero residual
 /// and for a degenerate scale, so a tile at grid resolution contributes
 /// nothing rather than a plausible-looking jitter.
-pub(crate) fn micro_n_from_residual(residual: f64, full_scale: f64) -> f64 {
+pub fn micro_n_from_residual(residual: f64, full_scale: f64) -> f64 {
     if !(full_scale > 0.0) || !residual.is_finite() {
         return 0.5;
     }
@@ -13143,7 +13143,7 @@ pub(crate) fn micro_n_from_residual(residual: f64, full_scale: f64) -> f64 {
 /// `the_micro_band_reads_the_residual_and_saturates_at_a_derived_scale`
 /// asserts this against `zoom_detail_peak_amplitude() / 4.0` with the `4.0`
 /// as a literal.
-pub(crate) fn micro_full_scale() -> f64 {
+pub fn micro_full_scale() -> f64 {
     zoom_detail_peak_amplitude() / MICRO_RESIDUAL_HEADROOM
 }
 
@@ -13179,7 +13179,7 @@ pub(crate) fn micro_full_scale() -> f64 {
 /// `tests/render_it/lod_d5_scale_aware.rs`'s
 /// `which_stage_moves_the_shared_column_between_two_tiles` carries the rest of
 /// that measurement.
-pub(crate) fn crest_step_for_scale(cells_per_px: f64, k: f64, tile_min_dim: usize) -> usize {
+pub fn crest_step_for_scale(cells_per_px: f64, k: f64, tile_min_dim: usize) -> usize {
     if k <= 0.0 || !(cells_per_px.is_finite() && cells_per_px > 0.0) {
         return 1;
     }
@@ -13208,7 +13208,7 @@ const CREST_STEP_TILE_FRAC: usize = 32;
 ///   raised to it.
 ///
 /// Exactly `base` at `k == 0` and at one pixel per cell, by `x^0` and `1^x`.
-pub(crate) fn tile_river_thresh(base: f64, cells_per_px: f64, k: f64) -> f64 {
+pub fn tile_river_thresh(base: f64, cells_per_px: f64, k: f64) -> f64 {
     if !(base > 0.0) || k <= 0.0 || !(cells_per_px.is_finite() && cells_per_px > 0.0) {
         return base;
     }
@@ -13461,8 +13461,7 @@ impl<'a> TileFields<'a> {
 
     /// The glacier potential [`Self::with_cryo`] attached (empty when none was): read-only, so a test can ask which
     /// snowline a snapshot built its ice from (Ruling JQ item 4). Never a setter and never a gate.
-    #[cfg(test)]
-    pub(crate) fn glacier_field(&self) -> &[f32] {
+    pub fn glacier_field(&self) -> &[f32] {
         &self.glacier
     }
 
@@ -13564,7 +13563,7 @@ impl<'a> TileFields<'a> {
 /// Named so it can be mutated: it is one of the three free constants this tile
 /// path introduces. Both goldens in `tests/render_it/golden_parity_tile_biome.rs` turn
 /// red when it moves (mutation-tested 64.0 -> 8.0, killed by both).
-pub(crate) const MESO_STEP_DIV: f64 = 64.0;
+pub const MESO_STEP_DIV: f64 = 64.0;
 
 /// The bilinear lake-membership fraction below which the v1.05 shoreline stops
 /// cutting water, and the pooled depth below which a lake counts as flat or
@@ -13879,7 +13878,7 @@ pub fn tile_amplify_opts(ctx: &RenderCtx, seed: i32, z_base: i32) -> cartalith_t
 /// the snow term now reads the tile's own gradient (`snow_aspect_shift`).
 /// Must never feed the light, which is what the tile's own finer gradient is
 /// for. (Was `coarse_slope_f`, the magnitude alone, `de1a07ff`.)
-pub(crate) fn coarse_grad_f(ctx: &RenderCtx, gx: f64, gy: f64) -> (f64, f64) {
+pub fn coarse_grad_f(ctx: &RenderCtx, gx: f64, gy: f64) -> (f64, f64) {
     let (gw, gh) = (ctx.gw, ctx.gh);
     let (mx, my) = ((gw - 1) as f64, (gh - 1) as f64);
     let h = |x: f64, y: f64| sample_arr(ctx.field, x.clamp(0.0, mx), y.clamp(0.0, my), gw, gh);
@@ -13940,7 +13939,7 @@ pub(crate) const MICRO_TONE_REF: f64 = 0.04;
 ///
 /// Must never decide a material: [`land_color`] applies it as a bounded tint
 /// along the cover-to-rock axis after the six-material blend.
-pub(crate) fn micro_relief_tone(lap_residual: f64, cells_per_px: f64) -> f64 {
+pub fn micro_relief_tone(lap_residual: f64, cells_per_px: f64) -> f64 {
     if !(cells_per_px.is_finite() && cells_per_px > 0.0) || !lap_residual.is_finite() {
         return 0.0;
     }
@@ -13971,7 +13970,7 @@ pub(crate) fn micro_relief_tone(lap_residual: f64, cells_per_px: f64) -> f64 {
 /// `which_stage_moves_the_shared_column_between_two_tiles` caught exactly
 /// that). Must never index outside the buffer; the guard is what ensures it.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn tile_micro_tone(ctx: &RenderCtx, tile: &[f32], pw: usize, ph: usize, xp: usize, yp: usize, wx: f64, wy: f64, cx: f64, cy: f64) -> f64 {
+pub fn tile_micro_tone(ctx: &RenderCtx, tile: &[f32], pw: usize, ph: usize, xp: usize, yp: usize, wx: f64, wy: f64, cx: f64, cy: f64) -> f64 {
     if xp == 0 || yp == 0 || xp + 1 >= pw || yp + 1 >= ph || tile.len() < pw * ph {
         return 0.0;
     }
@@ -14001,7 +14000,7 @@ pub(crate) const MICRO_TONE_VALUE_K: f64 = 0.08;
 /// already rock (`c == rock`) only the value half acts. Must never be given a
 /// `g` outside `[-1, 1]` ([`micro_relief_tone`]'s `tanh` guarantees it), which
 /// bounds the step at `0.35` of the way to rock and `8 %` of value.
-pub(crate) fn apply_micro_tone(c: Rgb, rock: Rgb, g: f64) -> Rgb {
+pub fn apply_micro_tone(c: Rgb, rock: Rgb, g: f64) -> Rgb {
     let (k, v) = (MICRO_TONE_ROCK_K * g, MICRO_TONE_VALUE_K * g);
     (c.0 + k * (rock.0 - c.0) + v * c.0, c.1 + k * (rock.1 - c.1) + v * c.1, c.2 + k * (rock.2 - c.2) + v * c.2)
 }
@@ -14309,7 +14308,7 @@ pub fn ridge_slope_gate(slope: f64, m_per_unit: f64, cell_m: f64) -> f64 {
 /// relief tile (`lod_bridge::synthesize_tile_rgba_and_relief`, 3D-4), whose
 /// relight must read the normals the 2D light read, or a styled summit keeps
 /// the map's shading when the sun turns (seen 2026-12-12).
-pub(crate) fn shading_tile(ctx: &RenderCtx, tile: &[f32], w: usize, h: usize, pad: usize, bounds: TileBounds) -> Option<Vec<f32>> {
+pub fn shading_tile(ctx: &RenderCtx, tile: &[f32], w: usize, h: usize, pad: usize, bounds: TileBounds) -> Option<Vec<f32>> {
     let a = &ctx.appearance;
     if zoom_detail_km_law(ctx.map_width_km, ctx.gw, a.zoom_detail_km, a.zoom_detail_hold, ctx.sea_level).is_none() || ctx.rock_detail.is_none() {
         return None;
@@ -14534,7 +14533,7 @@ const TILE_LAND: u8 = 0;
 // `pub(crate)` since 3D-2: `lod_bridge::synthesize_tile_rgba_and_relief`
 // flattens the pixels [`tile_water_mask`] calls sea, so it must read this very
 // constant rather than restate the `1`.
-pub(crate) const TILE_SEA: u8 = 1;
+pub const TILE_SEA: u8 = 1;
 // Value 2 matches `build_water_bodies`'s lake class.
 const TILE_LAKE: u8 = 2;
 

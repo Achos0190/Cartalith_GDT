@@ -639,7 +639,7 @@ fn streamed_export_peak_memory_harness() {
 // ET-E1: the colour label (`EDITING_TOOLS_SCOPE.md` section 6, Ruling CB item 1)
 // ---------------------------------------------------------------------------
 
-use export_stream::png_chunks::{assert_display_p3_profile, iccp_profile, labels};
+use crate::png_chunks::{assert_display_p3_profile, iccp_profile, labels};
 
 /// The 37 x 23 RGB fixture `cartalith-assets`' colour tests and the HEAD
 /// scratch run use (an odd size, every channel varying).
