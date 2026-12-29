@@ -910,20 +910,32 @@ fn godot_free_lines(src: &str) -> usize {
     items.iter().filter(|&&(a, b)| !lines[a..b].iter().any(|l| godot_hit(l))).map(|&(a, b)| b - a).sum()
 }
 
+/// How many `.rs` files stand under `cartalith-godot/src`: counted on 2026-12-29, after R2 T3-d (119 before it, less the
+/// export's three). The scan must find at least these. A step that takes a file out of the crate lowers it by what it took,
+/// in the same commit; never by more, or a walk that misses files stays green (70 let one through that skipped every subfolder).
+const GODOT_FILES: usize = 116;
+
+/// The rows of `ceiling` whose file is not in `scanned`. The ratchet cannot see such a file (no count reads as a fall),
+/// so [`measure_godot_free`] refuses to measure. A function over sets so a test can feed it a mutant.
+fn unscanned(scanned: &BTreeSet<String>, ceiling: &[(&str, usize)]) -> Vec<String> {
+    ceiling.iter().filter(|(f, _)| !scanned.contains(*f)).map(|(f, _)| f.to_string()).collect()
+}
+
 /// Per source file under `cartalith-godot/src`, its Godot-free line count (zero counts omitted), by path relative
-/// to `src/` with `/` separators.
+/// to `src/` with `/` separators. Panics when the walk did not reach every file it must know ([`unscanned`], [`GODOT_FILES`]).
 fn measure_godot_free() -> BTreeMap<String, usize> {
     let src = workspace_root().join("crates/cartalith-godot/src");
     let mut files = Vec::new();
     rs_files(&src, &mut files);
-    // 70: the files whose target in REFACTOR_PLAN.md §4.1 names `godot`, so the steps that empty the crate never reach it. It was
-    // 120 (of R0's 126) until R2 T3-c left 119.
-    assert!(files.len() >= 70, "found only {} files under cartalith-godot/src (REFACTOR_PLAN.md §4.1 leaves 70 there): the scan is broken", files.len());
+    let name = |f: &Path| f.strip_prefix(&src).expect("under src").to_string_lossy().replace('\\', "/");
+    let missed = unscanned(&files.iter().map(|f| name(f)).collect(), GODOT_FREE_CEILING);
+    assert!(missed.is_empty(), "not scanned, but with a row in GODOT_FREE_CEILING: {missed:?}. The walk is broken, or the file is gone and its row must go too");
+    assert!(files.len() >= GODOT_FILES, "found only {} of {GODOT_FILES} files under cartalith-godot/src: the walk is broken, or a step took files out and must lower GODOT_FILES", files.len());
     files
         .iter()
         .filter_map(|f| {
             let n = godot_free_lines(&std::fs::read_to_string(f).expect("read source"));
-            (n > 0).then(|| (f.strip_prefix(&src).expect("under src").to_string_lossy().replace('\\', "/"), n))
+            (n > 0).then(|| (name(f), n))
         })
         .collect()
 }
@@ -1274,7 +1286,7 @@ fn the_godot_free_measure_counts_what_it_says() {
 
 /// Protects: the two ratchets' own teeth, on mutants of the measured values (the real files are never edited).
 /// One more Godot-free line in an existing file, and a new Godot-free file, each fail the line ratchet; a fall
-/// passes; one new `#[path]` include and one removed one each fail rule 8's pin. Graded against the green
+/// passes; a row whose file the walk missed is named; one new `#[path]` include and one removed one each fail rule 8's pin. Graded against the green
 /// control (the real measurements pass).
 #[test]
 fn the_ratchets_fail_on_growth_and_on_a_new_include() {
@@ -1292,6 +1304,13 @@ fn the_ratchets_fail_on_growth_and_on_a_new_include() {
     let mut fell = now.clone();
     fell.insert(file, n.saturating_sub(1));
     assert!(growth(&fell, &ceiling).is_empty(), "a fall must pass");
+
+    // A walk that stays out of the subfolders, on names of known shape; the real walk is held in `measure_godot_free`.
+    let rows = [("a.rs", 1), ("b/tests.rs", 2)];
+    let all: BTreeSet<String> = rows.iter().map(|r| r.0.to_string()).collect();
+    assert!(unscanned(&all, &rows).is_empty(), "every row's file was scanned");
+    let flat = all.iter().filter(|f| !f.contains('/')).cloned().collect();
+    assert_eq!(unscanned(&flat, &rows), ["b/tests.rs"]);
 
     let known: BTreeSet<(String, String)> = KNOWN_PATH_INCLUDES.iter().map(|&(a, b)| (a.to_string(), b.to_string())).collect();
     let mut plus = known.clone();
