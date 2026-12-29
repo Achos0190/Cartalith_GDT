@@ -19,7 +19,24 @@
 //! unticked, and in a box with aged rules a doubted one is left alone. Once the question is answered a doubted rule
 //! counts as the user's own. What the user sets by hand is recorded from now on, so a new save leaves no doubt.
 //!
-//! Must never write a parameter: the shell writes the ticked rules, as one undo step (`app.gd::_take_rules`).
+//! Must never write a parameter: the shell writes the ticked rules, as one undo step (`app.gd::take_rules`).
+//!
+//! ## The land of an older project (Ruling LC item 78, owner 2026-12-29: "Always warn")
+//!
+//! RR-5 took out the switches of the older land rules, so a Generate makes the land by today's rules whatever a box
+//! says, and a project whose only older rules were among them is asked about no box. The app therefore says so before
+//! the first Generate of such a project ([`RulesAge::land_is_older`], `regenerate_cards.gd`'s `LAND_WARNING`). It
+//! holds for a project **opened from a save** (never for a world made in this session) whose
+//!
+//! - land does not record the newest land rule, the settled sea floor (`WorldState::sea_floor_settled`, kept with the
+//!   substrate since 2026-12-28, the day that rule went on with the last of the others): every save of a release up to
+//!   v.26.12.24, a `.zip` of the old app, a save without its substrate; also an imported picture saved and opened
+//!   again, and a region cut from any of these, whose Generate gives other land too; or
+//! - land records it, but the save holds a removed rule at `false` ([`REMOVED_LAND_KEYS`]): generated again between
+//!   2026-12-28 and RR-5 with the "Mountains" box unticked, or with such a switch turned off.
+//!
+//! It ends when the user confirms a Generate ([`RulesAge::answer`]). The first sign is a record of the ground and so
+//! is saved with it; for the second, a save made before that Generate keeps [`LAND_MARK`] at `false`.
 
 use godot::prelude::*;
 
@@ -86,6 +103,32 @@ pub const WITNESSES: &[(&str, Option<&str>)] = &[
     ("peak_auto", Some("basin_routing")),
 ];
 
+/// The switches of older land rules that RR-5 took out (2026-12-29) and that the app had **on**: a save that holds one at
+/// `false` has land made without that rule. RR-5's list is 34 keys (`tests/resave_gate.rs`, `REMOVED_KEYS`); the one
+/// left out here, `volc.gully_by_kind`, the app had off, so every project of that time holds `false`.
+const REMOVED_LAND_KEYS: [&str; 33] = [
+    "peak_earth", "hypsometry_ii", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "geology_carve", ROCK_WITNESS,
+    "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones",
+    "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "volc.cinder_floor_cull",
+    "volc.super_scalloped_rim", "volc.maar_water_sites", LAND_MARK, "crater.own_age", "volc.age_weathering",
+    "gen.seam_fit", "gen.largest_sea_open", "gen.geology_cover", "gen.rebound_lifts_beds", "gen.collapse_below_sea",
+    "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course",
+    "civ.crater_keep_out", "gen.sea_floor_earth",
+];
+/// The removed key a save gets at `false` while its project holds a removed rule off and has not been generated since
+/// (the module's second sign): this build drops every other removed key. Older builds do not notice it: from 2026-12-23
+/// to RR-5 they put it on at every load, and before that they did not know it. No save of theirs holds it `false`.
+pub const LAND_MARK: &str = "gen.causal_tail";
+
+/// Whether the save says a removed land rule was off. [`ROCK_WITNESS`] alone does not say so: this build writes it
+/// `false` itself for the boxes ([`RulesAge::write`]), also after a Generate, so it counts only beside another removed
+/// key, which only a build from before RR-5 (or [`LAND_MARK`]) puts there.
+fn old_land_switch(state: &serde_json::Value) -> bool {
+    let Some(block) = state.get(params::NATIVE_PARAMS_KEY).and_then(|v| v.as_object()) else { return false };
+    let older_file = REMOVED_LAND_KEYS.iter().any(|&k| k != ROCK_WITNESS && block.contains_key(k));
+    REMOVED_LAND_KEYS.iter().any(|&k| (k != ROCK_WITNESS || older_file) && block.get(k).and_then(|v| v.as_bool()) == Some(false))
+}
+
 /// The project's record of the rules the user left unticked: a list of keys in `params.json`'s `cartalith` block, beside
 /// the settings. Older builds skip it (`params::apply_saved_state` reads switches and numbers only).
 pub const KEPT_KEY: &str = "rules_left_old";
@@ -105,6 +148,10 @@ pub struct RulesAge {
     by_hand: Vec<&'static str>,
     /// Whether the project is older than [`ROCK_WITNESS`]: its save says `false`, or lacks it and a rule that came after it too.
     before_rock: bool,
+    /// Whether this came from a save; `false` for a world made in this session, which is never warned about.
+    from_save: bool,
+    /// Whether the save says a removed land rule was off ([`old_land_switch`]) and no Generate was confirmed since.
+    old_switch: bool,
 }
 
 /// Whether `key` stands at its old value in `p`: a rule the app has on today that is off, or the border strength at
@@ -166,7 +213,15 @@ impl RulesAge {
             kept: list(KEPT_KEY),
             by_hand: list(BY_HAND_KEY),
             before_rock,
+            from_save: true,
+            old_switch: old_land_switch(state),
         }
+    }
+
+    /// Whether the open project's land was made before today's land rules, so a Generate gives other land (the module's
+    /// two signs). `settled`: the land's own record, `WorldState::sea_floor_settled`.
+    pub fn land_is_older(&self, settled: bool) -> bool {
+        self.from_save && (!settled || self.old_switch)
     }
 
     /// Notes that the user wrote `value` to the rule `key`. The value the project came with is no choice: writing it back
@@ -201,16 +256,19 @@ impl RulesAge {
     }
 
     /// Records the answer: `left` holds the ids of the boxes left unticked. Their aged rules are asked again, unticked;
-    /// every doubted rule is the user's own from here on. Call it before the ticked rules are written.
+    /// every doubted rule is the user's own from here on. An answer is a confirmed Generate, so the land stops being
+    /// older. Call it before the ticked rules are written.
     pub fn answer(&mut self, p: &WorldParams, left: &[String]) {
         let boxes = self.boxes(p);
         self.kept = boxes.iter().filter(|b| left.iter().any(|l| l == b.id)).flat_map(|b| &b.keys).copied().filter(|k| self.aged.contains(k)).collect();
         let doubted: Vec<&'static str> = self.loaded.iter().map(|&(k, _)| k).filter(|k| !self.aged.contains(k) && !self.by_hand.contains(k)).collect();
         self.by_hand.extend(doubted);
+        self.old_switch = false;
     }
 
     /// Adds the record to a save's `cartalith` block: the two lists, each only when it holds a rule still at its old
-    /// value, and [`ROCK_WITNESS`] while a rule it vouches for is, so a project with nothing old is written exactly as before.
+    /// value, [`ROCK_WITNESS`] while a rule it vouches for is, and [`LAND_MARK`] while [`Self::old_switch`], so a project with
+    /// nothing old is written exactly as before.
     pub fn write(&self, p: &WorldParams, block: &mut serde_json::Value) {
         let old = old_rules(p);
         let Some(block) = block.as_object_mut() else { return };
@@ -225,11 +283,22 @@ impl RulesAge {
         if self.before_rock && old.iter().any(vouched) {
             block.insert(ROCK_WITNESS.to_string(), false.into());
         }
+        if self.old_switch {
+            block.insert(LAND_MARK.to_string(), false.into());
+        }
     }
 
     /// A new world takes this one's place: nothing of the project's age holds for it, the user's choices do.
     pub fn for_new_world(&self) -> Self {
         Self { by_hand: self.by_hand.clone(), ..Self::default() }
+    }
+}
+
+impl WorldGen {
+    /// [`RulesAge::land_is_older`] of the open map: `false` with no map open (a run that failed left nothing to keep).
+    /// The shell reads it as `regenerate_plan`'s `older_land`.
+    pub(crate) fn land_is_older(&self) -> bool {
+        self.source.is_some() && self.rules_age.land_is_older(self.sea_floor_settled())
     }
 }
 
@@ -425,5 +494,56 @@ mod tests {
         let before = state.clone();
         age.write(&params::defaults(), &mut state["cartalith"]);
         assert_eq!(state, before);
+    }
+
+    /// Protects Ruling LC item 78's first sign: an opened project whose land has no record of the newest land rule is
+    /// warned, whatever its parameters say (an older build's save, one without a `cartalith` block); one whose land has the
+    /// record and no rule off is not; a world made in this session never is. MUTATIONS: `land_is_older` without
+    /// `!settled`, or without `from_save`; red.
+    #[test]
+    fn land_without_the_newest_record_is_older() {
+        let (p, age) = opened(|_| ());
+        assert!(age.land_is_older(false), "no record");
+        assert!(!age.land_is_older(true), "today's land");
+        assert!(RulesAge::of_save(&p, &serde_json::json!({})).land_is_older(false), "an old app's `.zip`");
+        assert!(!RulesAge::default().land_is_older(false), "made in this session: an import, whose floor nobody settled");
+        assert!(!age.for_new_world().land_is_older(false), "a new world in an old project's place");
+    }
+
+    /// Protects the second sign: a removed land rule the app had on, held at `false`, makes the land older although it has
+    /// the record. Not the one the app had off (`volc.gully_by_kind`), not one at `true`, and not the rock witness alone,
+    /// which this build writes itself. MUTATIONS: the witness counted alone; `volc.gully_by_kind` in the list; red.
+    #[test]
+    fn a_removed_land_rule_held_off_is_older_land() {
+        let older = |keys: &[(&str, bool)]| opened(|m| keys.iter().for_each(|&(k, v)| drop(m.insert(k.into(), v.into())))).1.land_is_older(true);
+        for k in REMOVED_LAND_KEYS {
+            assert!(params::get(&params::defaults(), k).is_none(), "{k} is a setting no more");
+            assert!(older(&[(k, false), ("tect.belt_zones", k != "tect.belt_zones")]), "{k}");
+            assert!(!older(&[(k, true)]), "{k} on");
+        }
+        assert!(!older(&[(ROCK_WITNESS, false)]), "the witness alone");
+        assert!(!older(&[("volc.gully_by_kind", false), ("tect.belt_zones", true)]), "off in the app then");
+    }
+
+    /// Protects "warned until generated, not after": a save made before the Generate still says it, a confirmed Generate
+    /// ends it, also after saving and opening, and also where the answer leaves the witness `false` (a project from
+    /// before the rock model with its land box unticked). MUTATIONS: `write` without [`LAND_MARK`]; `answer` keeping
+    /// `old_switch`; red.
+    #[test]
+    fn the_older_land_is_remembered_until_a_generate() {
+        let (p, mut age) = opened(|m| { m.insert(ROCK_WITNESS.into(), false.into()); m.insert("tect.belt_zones".into(), false.into()); m.insert("volc.lava_bench".into(), false.into()); });
+        let (mut p, mut saved) = again(&p, &age);
+        assert!(saved.land_is_older(true), "saved without a Generate");
+        (p, saved) = again(&p, &saved);
+        assert!(saved.land_is_older(true), "and once more");
+        age = saved;
+        age.answer(&p, &["land".into()]);
+        assert!(!age.land_is_older(true), "generated");
+        let mut state = params::save_state(&p);
+        age.write(&p, &mut state["cartalith"]);
+        assert_eq!(state["cartalith"][ROCK_WITNESS], false, "premise: the box left unticked keeps the witness");
+        (p, age) = again(&p, &age);
+        assert!(!age.land_is_older(true), "opened again");
+        assert_eq!(shown(&p, &age), [("land", false)], "premise: the box is still asked, unticked");
     }
 }

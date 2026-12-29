@@ -74,11 +74,15 @@ const RULES := {
 	"roads": ["Shared roads and sea lanes", "Roads join into main roads and cross the rivers you see. Ships use sea lanes and river ports."],
 	"states": ["City-states and hamlets", "Small city-states appear, and hamlets where roads meet. Garrisons and armies are counted anew, and towns get a founding year."],
 	"rivers": ["Rivers and lakes", "Rivers wander over flat land and reach the sea. Lakes fill as far as their water allows."],
-	"land": ["Mountains, rock, volcanoes and ice", "The land itself is made by newer rules, so everything on the map can change."],
+	"land": ["Mountains, rock, volcanoes and ice", "Mountain heights, ice, volcanoes, coasts and limestone country follow the newer rules."],
 	"journeys": ["Journeys on rivers", "Journey times count the current and the size of the boat."],
 	"names": ["Names and landmarks", "Rivers, mountains and cliffs get names, and temples, tombs and monuments appear."],
 }
 
+## What a project whose land is older than today's land rules is told before a Generate, at the top of the card that asks
+## anyway or of one of its own (Ruling LC item 78; which projects: `regenerate_plan`'s `older_land`, `rules_question.rs`).
+## It holds whatever the boxes say: they no longer decide whether the land changes.
+const LAND_WARNING := "Generate makes new land by today's rules, so the land will change. Cancel keeps the open map as it is."
 ## What new rules can do to the user's own things, under the boxes.
 const MOVES := "Towns and roads can move; what no longer fits goes to the waiting list."
 ## How far a box's sentence stands in, px: under the name, past the tick box. A judgement.
@@ -120,8 +124,12 @@ static func lost_lines(rows: Array) -> PackedStringArray:
 			out.append(sentence(String(r["reason"])))
 	return out
 
-## Whether a regenerate as `plan` says has something to ask first. Nothing lost, nothing asked.
+## Whether a regenerate as `plan` says has something to ask first: something lost, or older land (`older_land`).
 static func must_ask(plan: Dictionary) -> bool:
+	return bool(plan.get("older_land", false)) or _loses(plan)
+
+## Whether a regenerate as `plan` says loses something of the user's.
+static func _loses(plan: Dictionary) -> bool:
 	if plan.is_empty():
 		return true
 	if not (plan["lost"] as Array).is_empty():
@@ -131,11 +139,13 @@ static func must_ask(plan: Dictionary) -> bool:
 ## The question before a regenerate; `go` runs only on its answer, with the ids of the boxes left unticked
 ## (`PackedStringArray`), or `null` when no rule was asked about. `plan` is `EngineBridge.regenerate_plan()`, `{}` with an engine too old to keep anything. `rules`
 ## is `EngineBridge.rules_question()`: the newer rules this project does not have yet, asked in the same card, so there is
-## never a second question. Returns the dialog.
+## never a second question. A plan with `older_land` puts `LAND_WARNING` on the card, and makes one where nothing else
+## asks; `go` then gets the ids although there are no boxes (`DccApp.take_rules` notes the confirmed Generate). Returns the dialog.
 static func ask(app: Node, plan: Dictionary, rules: Array, go: Callable) -> AcceptDialog:
 	var boxes := {}
+	var older := bool(plan.get("older_land", false))
 	var run := func() -> void:
-		if rules.is_empty():
+		if rules.is_empty() and not older:
 			go.call(null)
 			return
 		var left := PackedStringArray()
@@ -143,14 +153,20 @@ static func ask(app: Node, plan: Dictionary, rules: Array, go: Callable) -> Acce
 			if not (boxes[id] as CheckBox).button_pressed:
 				left.append(id)
 		go.call(left)
-	if not must_ask(plan):
-		var only := _card(app, "New rules for this world", DccWidgets.MODAL_CONFIRM)
-		_rules(app, _scroller(only), rules, boxes)
+	if not _loses(plan):
+		var only := _card(app, "New land for this world" if rules.is_empty() else "New rules for this world", DccWidgets.MODAL_CONFIRM)
+		var col: VBoxContainer = only["body"]
+		if older:
+			_warn(col)
+		if not rules.is_empty():
+			_rules(app, _scroller(only), rules, boxes)
 		_advice(only["body"], "Your own work is kept. " + MOVES)
 		DccWidgets.modal_choices(only, {"cancel": "Cancel", "safe": {"text": "Generate", "on": run}})
 		return _show(only, app)
 	var card := _card(app, "Regenerate this world?", DccWidgets.MODAL_DESTRUCTIVE)
 	var outer: VBoxContainer = card["body"]
+	if older:
+		_warn(outer)   ## above the list, so that it cannot be scrolled away
 	var body: VBoxContainer = outer if rules.is_empty() else _scroller(card)
 	card["body"] = body
 	var answer := "Regenerate"
@@ -175,6 +191,10 @@ static func ask(app: Node, plan: Dictionary, rules: Array, go: Callable) -> Acce
 		_advice(outer, (MOVES + " " if not rules.is_empty() and bool(plan.get("ok", false)) else "") + "Save the project first if you want to keep a copy.")
 	DccWidgets.modal_choices(card, {"cancel": "Cancel", "destructive": {"text": answer, "on": run}})
 	return _show(card, app)
+
+## `LAND_WARNING` as the card's own text; the node name is what the drive finds it by.
+static func _warn(col: VBoxContainer) -> void:
+	DccWidgets.modal_prose(col, LAND_WARNING).name = "LandWarning"
 
 ## The tick boxes: why they are asked, "All" and "None", then one box a rule group with its sentence. Fills `boxes` with
 ## `{id: CheckBox}`. Must never change a rule itself: the answer does (`DccApp.take_rules`).

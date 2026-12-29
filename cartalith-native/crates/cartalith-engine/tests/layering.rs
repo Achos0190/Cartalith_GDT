@@ -1181,7 +1181,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // R1.5, the tick boxes of the newer rules before Generate (owner, 2026-12-24). Here because it holds a `#[godot_api]` block; T1 left it.
     // 324 + 3: the rules in doubt, for the card (its check, 2026-12-24).
     // 327 + 41: RR-5 (2026-12-29), the age witness of a project whose old rock rules are gone (`ROCK_WITNESS`), and its test.
-    ("rules_question.rs", 368),
+    // 368 + 91: Ruling LC item 78 (2026-12-29), which older land is warned before its first Generate, and three tests.
+    ("rules_question.rs", 459),
     // R2 T3-b, in place: cut from `sample_bridge.rs`.
     ("sample_journey_tests.rs", 169),
     // 1539 + 1: R1.5 FX-08a (as `regen_keep.rs`).
