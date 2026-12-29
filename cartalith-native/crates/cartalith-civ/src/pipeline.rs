@@ -591,9 +591,7 @@ impl CivData {
             .unwrap_or_else(|| faction_rgb_default(f))
     }
 
-    /// The roster's religion column, the thing [`Self::belief_seed_key`]
-    /// remembers.
-    /// Every input [`crate::belief::belief_seed`] reads, in one value.
+    /// Every input [`crate::belief::belief_seed`] reads, in one value: the key [`Self::belief_seed_key`] remembers.
     ///
     /// `belief_seed(faction_of, faction_religion)` takes **two** arguments and
     /// this key must cover both, or a change to the uncovered one leaves a

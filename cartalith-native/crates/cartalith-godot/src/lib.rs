@@ -2388,7 +2388,7 @@ fn faction_economy_aggregates(ws: &cartalith_engine::WorldState, civ: &CivData, 
     faction_economy(ws, civ, gw, gh, sea, (km, crate::params::defaults().peak_m), false)
 }
 
-/// [`compute_civilisation_with`], its steps named in the log through [`gen_watch::mark`]: what generation, every re-run and the tests call.
+/// [`compute_civilisation_with`], its steps named in the log through [`gen_watch::mark`]: what generation and every re-run call.
 ///
 /// Why a wrapper: on a device a line's logcat tag is the module its `log!` stands in, and the owner greps for this crate's
 /// (`REFACTOR_PLAN.md` D-7), so the body stands in `cartalith_civ::pipeline` (step T2-d) and the log call here. Must only hand its arguments on.

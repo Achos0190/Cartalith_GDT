@@ -1075,8 +1075,8 @@ impl WorldGen {
     ///
     /// The place editor's own five fields, on their way into the
     /// layout for the first time -- the same `place_extras` read
-    /// `settlement_diagnostics` below and `civ_military_bridge.rs`'s
-    /// `defences()` already do, handed to the entry point that takes
+    /// `settlement_diagnostics` below and `cartalith_civ::pipeline::mil_world`'s
+    /// `defences_of` already do, handed to the entry point that takes
     /// them. Every field is `None`/`false` until a player sets one,
     /// which is `PlaceOverrides::default()` and therefore the same
     /// layout `settlement_layout()` produced before this call site
@@ -1228,7 +1228,7 @@ impl WorldGen {
     /// call took `settlement_layout()` — the entry point that supplies
     /// `PlaceOverrides::default()` — until then, so a `umWalls`, `umAge`,
     /// `traits` or `specialisation` edit was stored by ED-03, persisted by
-    /// `project_bridge`, read by `civ_military_bridge::defences` and then
+    /// `project_bridge`, read by `mil_world`'s `defences_of` and then
     /// silently discarded on the way to the town that was actually drawn.
     /// It now takes `settlement_layout_with()` with the same
     /// [`crate::civ_roster_bridge::PlaceExtrasTable`] row
@@ -1479,7 +1479,7 @@ impl WorldGen {
     ///
     /// **`"specialisation"` is real, and usually `""`.** It is read off
     /// [`crate::civ_roster_bridge::PlaceExtrasTable`] — the place editor's
-    /// own override — exactly as `civ_military_bridge.rs`'s `defences()`
+    /// own override — exactly as `mil_world`'s `defences_of`
     /// already reads it into the same [`WallPlace`]. That is a *different*
     /// source from the one `urban_adapter.rs`'s own module doc calls
     /// absent: that note is about `cartalith_civ::NamedSettlement`, the pure
@@ -1544,9 +1544,9 @@ impl WorldGen {
         for i in indices.as_slice() {
             let Ok(idx) = usize::try_from(*i) else { continue };
             let Some(s) = civ.settlements.get(idx) else { continue };
-            // Same `WallPlace` construction as `civ_military_bridge.rs`'s
-            // `defences()` -- kept local rather than shared because that
-            // method is private and lives in a file this lane does not own.
+            // Same `WallPlace` construction as `cartalith_civ::pipeline::mil_world`'s
+            // `defences_of` -- kept local rather than shared because that
+            // method answers for a whole settlement list, not for the few asked here.
             let e = civ.place_extras.get(s.tid);
             let (px, py) = (s.placement.x as f64, s.placement.y as f64);
             let r = civ_relative_elevation(&ws.field, gw, gh, self.sea_level, px, py);
