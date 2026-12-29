@@ -7,7 +7,7 @@
 1	clippy::clone_on_copy	using `clone` on type `PlacedEdifice` which implements the `Copy` trait
 25	clippy::cloned_ref_to_slice_refs	unnecessary use of `clone` to create a slice from a reference
 3	clippy::cmp_owned	this creates an owned instance just for comparison
-116	clippy::collapsible_if	this `if` statement can be collapsed
+115	clippy::collapsible_if	this `if` statement can be collapsed
 45	clippy::doc_lazy_continuation	doc list item without indentation
 9	clippy::doc_lazy_continuation	doc quote line without `>` marker
 1	clippy::drop_non_drop	call to `std::mem::drop` with a value that does not implement `Drop`. Dropping such a type only extends its contained lifetimes
@@ -96,7 +96,7 @@
 1	clippy::needless_range_loop	the loop variable `r` is used to index `mix`
 1	clippy::needless_range_loop	the loop variable `r` is used to index `ret`
 1	clippy::needless_range_loop	the loop variable `y` is used to index `rows`
-88	clippy::neg_cmp_op_on_partial_ord	the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+86	clippy::neg_cmp_op_on_partial_ord	the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
 1	clippy::permissions_set_readonly_false	call to `set_readonly` with argument `false`
 4	clippy::ptr_arg	writing `&mut Vec` instead of `&mut [_]` involves a new object where a slice will do
 1	clippy::question_mark	this `let...else` may be rewritten with the `?` operator
@@ -107,7 +107,7 @@
 2	clippy::too_many_arguments	this function has too many arguments (10/7)
 27	clippy::too_many_arguments	this function has too many arguments (8/7)
 9	clippy::too_many_arguments	this function has too many arguments (9/7)
-127	clippy::type_complexity	very complex type used. Consider factoring parts into `type` definitions
+126	clippy::type_complexity	very complex type used. Consider factoring parts into `type` definitions
 16	clippy::unnecessary_cast	casting to the same type is unnecessary (`f64` -> `f64`)
 1	clippy::unnecessary_cast	casting to the same type is unnecessary (`i32` -> `i32`)
 9	clippy::unnecessary_cast	casting to the same type is unnecessary (`usize` -> `usize`)
@@ -121,10 +121,7 @@
 1	clippy::while_let_loop	this loop could be written as a `while let` loop
 2	clippy::write_with_newline	using `write!()` with a format string that ends in a single newline
 1	clippy::zero_divided_by_zero	constant division of `0.0` with `0.0` will always result in NaN
-1	dead_code	constant `HEAD_GATE_HI_Z` is never used
-1	dead_code	constant `HEAD_GATE_LO_Z` is never used
 1	dead_code	constant `SALT_BIOMES_FOR_TEST` is never used
-1	dead_code	constant `VOLUME_ALPHA_HEAD` is never used
 1	dead_code	field `cell_km` is never read
 1	dead_code	field `point` is never read
 1	dead_code	field `r` is never read
@@ -138,9 +135,7 @@
 1	dead_code	function `fdbg` is never used
 1	dead_code	function `fnv` is never used
 1	dead_code	function `lake_color` is never used
-1	dead_code	function `legend` is never used
 1	dead_code	function `level_for_zoom` is never used
-1	dead_code	function `ref_fit_ppc` is never used
 1	dead_code	function `run_collapse_simulation` is never used
 1	dead_code	function `stall_reports` is never used
 1	dead_code	function `synthesize_pyramid_masks` is never used
