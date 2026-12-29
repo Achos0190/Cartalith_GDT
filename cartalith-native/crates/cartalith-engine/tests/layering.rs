@@ -21,13 +21,13 @@
 //! 4. `cartalith-jsmath`, `cartalith-noise` and `cartalith-rng` have no workspace dependency;
 //! 5. only `cartalith-godot` depends on the `godot` crate;
 //! 6. only `cartalith-gpu` depends on `wgpu`;
+//! 7. only `cartalith-render` depends on the export codecs ([`CODECS`]); another crate's tests may (since T3-d);
 //! 9. **`stage-trace`** (`G0-c`) is default-off in every crate: not in a `default` feature's closure, and no
 //!    dependency entry enables it. Passes today because no crate defines the feature yet; the check is real (see
 //!    its mutants) so the day lane A adds the feature a default-on one is caught.
 //!
-//! **Rules pending**, reported by [`workspace_layering_holds`] and not enforced: **7** (only `cartalith-render`
-//! depends on the export codecs, from T3) and **8** (no test target `#[path]`-includes another target's source,
-//! from T2). Rule 8's present state is held by [`path_includes_are_the_known_ones`], which pins today's 7 includes
+//! **Rule pending**, not enforced: **8** (no test target `#[path]`-includes another target's source,
+//! from T2). Its present state is held by [`path_includes_are_the_known_ones`], which pins today's 7 includes
 //! (`REFACTOR_PLAN.md` §4.4) so none is added and each is removed as its step lands.
 //!
 //! **The ratchet** ([`godot_free_lines_never_rise`]): Godot-free lines inside `cartalith-godot/src` may only fall
@@ -79,7 +79,7 @@ const RANKS: &[(&str, u8)] = &[
 const LEAVES: &[&str] = &["cartalith-jsmath", "cartalith-noise", "cartalith-rng"];
 
 /// The export codecs rule 7 reserves for `cartalith-render` (`CRATE_GRAPH_TARGET.md` §4 item 7; `image` stays in
-/// assets and vault). Reported, not enforced, until T3.
+/// assets and vault). A dev-dependency is let through: tests write and read pictures of their own, and nothing of it ships.
 const CODECS: &[&str] = &["png", "tiff", "jpeg-encoder", "pdf-writer", "moxcms"];
 
 /// The feature name rule 9 keeps off by default (`REFACTOR_PLAN.md` G0-c).
@@ -460,6 +460,9 @@ fn check_in(manifests: &[(String, String)], root: Option<&str>) -> Vec<String> {
             if d.pkg == "wgpu" && dir != "cartalith-gpu" {
                 v.push(format!("rule 6: {dir} depends on wgpu"));
             }
+            if CODECS.contains(&d.pkg.as_str()) && dir != "cartalith-render" && d.kind != Kind::Dev {
+                v.push(format!("rule 7: {dir} depends on the export codec {}", d.pkg));
+            }
             if d.features.iter().any(|f| f == STAGE_TRACE) {
                 v.push(format!("rule 9: {dir} enables {STAGE_TRACE} on {} in its manifest", d.pkg));
             }
@@ -551,10 +554,8 @@ fn workspace_layering_holds() {
     // `[target.'cfg(windows)'.dependencies]` is read: windows-sys is declared there.
     assert!(parsed["cartalith-godot"].deps.iter().any(|d| d.pkg == "windows-sys" && d.target.as_deref() == Some("cfg(windows)")));
 
-    // Pending rule 7: who depends on an export codec today (T3 moves them to cartalith-render).
-    let codec_users: BTreeSet<String> =
-        parsed.iter().flat_map(|(c, m)| m.deps.iter().filter(|d| CODECS.contains(&d.pkg.as_str())).map(move |d| format!("{c}:{}", d.pkg))).collect();
-    println!("PENDING rule 7 (T3): export codecs depended on outside cartalith-render: {codec_users:?}");
+    // Rule 7 reads real names: each codec is one of `cartalith-render`'s dependencies today.
+    assert!(CODECS.iter().all(|c| has("cartalith-render", Kind::Normal, c)), "a codec left cartalith-render: take it from CODECS");
     // Pending rule 8 is reported by `path_includes_are_the_known_ones`.
 }
 
@@ -645,8 +646,8 @@ fn an_upward_dev_edge_fails() {
 }
 
 /// Protects: rule 4 (a leaf gaining any workspace dependency, here the same-rank `cartalith-rng`, so rule 2 also
-/// fails; the leaf message is the one that must be there), rules 5 and 6 (`godot` and `wgpu` named outside their
-/// crate) and rule 1 (a crate with no rank, a directory not named for its package).
+/// fails; the leaf message is the one that must be there), rules 5, 6 and 7 (`godot`, `wgpu` and an export codec named
+/// outside their crate; a codec for tests alone is let through) and rule 1 (a crate with no rank, a directory not named for its package).
 #[test]
 fn leaves_godot_wgpu_and_unranked_crates_are_held() {
     let leaf = check_with("cartalith-jsmath", |t| mutated(t, "[dependencies]", "[dependencies]\ncartalith-rng = { path = \"../cartalith-rng\" }"));
@@ -655,6 +656,12 @@ fn leaves_godot_wgpu_and_unranked_crates_are_held() {
     assert!(has_msg(&godot, &["rule 5", "cartalith-engine"]), "{godot:?}");
     let wgpu = check_with("cartalith-civ", |t| mutated(t, "[dependencies]", "[dependencies]\nwgpu = \"30\""));
     assert!(has_msg(&wgpu, &["rule 6", "cartalith-civ"]), "{wgpu:?}");
+    for codec in CODECS {
+        let user = check_with("cartalith-godot", |t| mutated(t, "[dependencies]", &format!("[dependencies]\n{codec} = \"1\"")));
+        assert!(has_msg(&user, &["rule 7", "cartalith-godot", codec]), "{codec}: {user:?}");
+        let tests_only = check_with("cartalith-io", |t| format!("{t}\n[dev-dependencies]\n{codec} = \"1\"\n"));
+        assert!(tests_only.is_empty(), "{codec}: {tests_only:?}");
+    }
     let mut ms = read_manifests();
     ms.push(("cartalith-mystery".into(), "[package]\nname = \"cartalith-mystery\"\n".into()));
     assert!(has_msg(&check(&ms), &["rule 1", "cartalith-mystery"]));
