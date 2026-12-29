@@ -2344,6 +2344,29 @@ mod civ_pipeline_tests {
         assert_eq!(c.territory, territory);
         assert_eq!(c.provinces, provinces);
     }
+
+    /// Protects: [`compute_civilisation`], which every part of the app calls, hands the forced lakes and the roster's cultures on. The
+    /// tests of those two call the pass itself since it stands in `cartalith-civ` (R2 T2-d), so only this one sees the wrapper drop them.
+    /// Each moves the answer by itself here (the premises). MUTATIONS, in the wrapper: `None` for `forced_lakes`; `&[]` for `faction_cultures`; each red.
+    #[test]
+    fn the_wrapper_hands_on_the_forced_lakes_and_the_cultures() {
+        let (ws, p) = world();
+        let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
+        let seen = |c: CivData| (c.water_bodies, c.settlements.iter().map(key).collect::<Vec<_>>());
+        let pass = |cultures: &[&str], forced: Option<&[u8]>| {
+            seen(super::compute_civilisation_with(&|_| {}, ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, cultures, None, (&o, &w), forced, p.lake_balance, p.lake_inflow_fill))
+        };
+        let bare = pass(&[], None);
+        // A lake forced under the first town, and every faction of one culture.
+        let mut lake = vec![0u8; p.gw * p.gh];
+        lake[bare.1[0].1 * p.gw + bare.1[0].0] = 1;
+        let cultures = vec!["desert"; p.civ.factions as usize + 1];
+        let want = pass(&cultures, Some(&lake));
+        assert_ne!(pass(&cultures, None).0, want.0, "premise: the forced lake moves the water");
+        assert_ne!(pass(&[], Some(&lake)).1, want.1, "premise: the cultures move the names");
+        let got = compute_civilisation(ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &cultures, None, (&o, &w), Some(&lake), p.lake_balance, p.lake_inflow_fill);
+        assert_eq!(seen(got), want);
+    }
 }
 
 /// The farthest a founding year may sit from year 0, in either direction (Ruling FO item 1). A labelled

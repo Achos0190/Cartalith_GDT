@@ -1074,7 +1074,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 6940 - 7: R2 T3-b, the river family's `mod` lines; - 2: those of `way_render.rs` and `town_water_core.rs`; - 1: that of `sample_bridge.rs`.
     // 6930 - 3: RR-5, the forced fixes and the switch list, counted on the joined tree.
     // 6927 - 3096: R2 T2-d, the civilisation pass, its helpers, `CivData`'s Godot-free operations and their tests to `cartalith_civ::pipeline`.
-    ("lib.rs", 3831),
+    // 3831 + 23: the test that holds what the wrapper hands on (T2-d's check, 2026-12-29); it reads `compute_civilisation`, which stays here.
+    ("lib.rs", 3854),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1216,7 +1217,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 1386 + 9: R1.5, acid water in a crater only (2026-12-28): the reason, and its test.
     // Test-only: the screen's and the direct export's volcano table, private to `lib.rs` (the check of 2026-12-27).
     // +13: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): the test of who reads it.
-    ("volcano_wire_tests.rs", 59),
+    // 59 + 4: it reads `cartalith-civ`'s `pipeline.rs` too (T2-d's check, 2026-12-29).
+    ("volcano_wire_tests.rs", 63),
     ("wall_gap_census.rs", 162),
     ("way_census.rs", 1190),
     ("way_drag_window_census.rs", 157),
