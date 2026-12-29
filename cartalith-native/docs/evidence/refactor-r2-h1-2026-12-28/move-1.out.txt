@@ -1,0 +1,74 @@
+note  doc cartalith-engine/tests/engine_it/ef3_tile_erosion.rs::network: - own ported `MinHeap`. Both are binary heaps with an unspecified tie-break,
+note  doc cartalith-engine/tests/engine_it/ef3_tile_erosion.rs::network: + `cartalith_jsmath::JsMinHeap`. Both are binary heaps with an unspecified tie-break,
+note  edited cartalith-erosion/src/lib.rs::stream_power_routing (line 1465, was cartalith-erosion/src/lib.rs::stream_power_routing:1575): `let mut heap = MinHeap::new ( n ) ;` became `let mut heap = JsMinHeap::with_capacity ( n ) ;`
+note  edited cartalith-erosion/src/lib.rs::stream_power_routing (line 1465, was cartalith-erosion/src/lib.rs::stream_power_routing:1575): `heap : & mut MinHeap | { let i` became `heap : & mut JsMinHeap < f32 , i32 > | { let i`
+note  doc cartalith-jsmath/src/heap/minheap_tests.rs::SwapHeap: - The reference's two-array, pairwise-swap heap exactly as this file
+note  doc cartalith-jsmath/src/heap/minheap_tests.rs::SwapHeap: + The reference's two-array, pairwise-swap heap exactly as `cartalith-erosion`
+note  edited cartalith-jsmath/src/heap/minheap_tests.rs::pop_previous (line 308, was cartalith-erosion/src/lib.rs::minheap_tests::pop_previous:2092): `h : & mut MinHeap ) -> i32 {` became `h : & mut old::Erosion ) -> i32 {`
+note  doc cartalith-jsmath/src/heap/minheap_tests.rs::pop_previous: - The hole-sift `pop` as it stood before Ruling JP (two branches a
+note  doc cartalith-jsmath/src/heap/minheap_tests.rs::pop_previous: + `cartalith-erosion`'s hole-sift `pop` as it stood before Ruling JP (two branches a
+note  edited cartalith-jsmath/src/heap/minheap_tests.rs::minheap_matches_the_previous_pop_for_pop (line 341, was cartalith-erosion/src/lib.rs::minheap_tests::minheap_matches_the_previous_pop_for_pop:2125): `let mut a = MinHeap::new ( cap ) ;` became `let mut a = JsMinHeap :: < f32 , i32 > :: with_capacity ( cap ) ;`
+note  edited cartalith-jsmath/src/heap/minheap_tests.rs::minheap_matches_the_previous_pop_for_pop (line 341, was cartalith-erosion/src/lib.rs::minheap_tests::minheap_matches_the_previous_pop_for_pop:2125): `let mut b = MinHeap::new ( cap ) ;` became `let mut b = old::Erosion::new ( cap ) ;`
+note  edited cartalith-jsmath/src/heap/minheap_tests.rs::minheap_matches_the_previous_pop_for_pop (line 341, was cartalith-erosion/src/lib.rs::minheap_tests::minheap_matches_the_previous_pop_for_pop:2125): `( a . e [ .. a . len ] . iter ( ) .` became `( a . e . iter ( ) .`
+note  another meaning: `Mulberry32::new()` in cartalith-jsmath/src/heap/minheap_tests.rs::minheap_matches_the_previous_pop_for_pop (written Mulberry32::new()): cartalith-rng/src/lib.rs::Mulberry32::new became cartalith-jsmath/src/heap/minheap_tests.rs::Mulberry32::new
+note  edited cartalith-jsmath/src/heap/minheap_tests.rs::minheap_push_refuses_a_nan_priority (line 380, was cartalith-erosion/src/lib.rs::minheap_tests::minheap_push_refuses_a_nan_priority:2164): `minheap_push_refuses_a_nan_priority ( ) { MinHeap::new ( 2 ) .` became `minheap_push_refuses_a_nan_priority ( ) { JsMinHeap::with_capacity ( 2 ) .`
+note  edited cartalith-jsmath/src/heap/minheap_tests.rs::minheap_matches_the_swap_form_pop_for_pop (line 390, was cartalith-erosion/src/lib.rs::minheap_tests::minheap_matches_the_swap_form_pop_for_pop:2174): `let mut a = MinHeap::new ( cap ) ;` became `let mut a = JsMinHeap::with_capacity ( cap ) ;`
+note  another meaning: `Mulberry32::new()` in cartalith-jsmath/src/heap/minheap_tests.rs::minheap_matches_the_swap_form_pop_for_pop (written Mulberry32::new()): cartalith-rng/src/lib.rs::Mulberry32::new became cartalith-jsmath/src/heap/minheap_tests.rs::Mulberry32::new
+note  edited cartalith-erosion/src/passes.rs::glacial_core (line 794, was cartalith-erosion/src/passes.rs::glacial_core:794): `let mut heap = MinHeap::new ( n ) ;` became `let mut heap = JsMinHeap::with_capacity ( n ) ;`
+note  edited cartalith-erosion/src/passes.rs::glacial_core (line 794, was cartalith-erosion/src/passes.rs::glacial_core:794): `heap : & mut MinHeap | { let i` became `heap : & mut JsMinHeap < f32 , i32 > | { let i`
+note  doc cartalith-jsmath/src/lib.rs::moddoc: - disagree about what a floating-point expression means.
+note  doc cartalith-jsmath/src/lib.rs::moddoc: + disagree about what a floating-point expression means, and [`JsMinHeap`],
+note  doc cartalith-jsmath/src/lib.rs::moddoc: + the reference's own binary heap, whose order between equal priorities
+note  doc cartalith-jsmath/src/lib.rs::moddoc: + `std::collections::BinaryHeap` does not give.
+note  comment lines new: 1
+note  moved 7: cartalith-native/crates/cartalith-erosion/src/lib.rs minheap_tests -> cartalith-native/crates/cartalith-jsmath/src/heap/minheap_tests.rs 
+note  items: 28291 before, 28307 after; 28279 with equal tokens (7 moved), 6 edited (NOT proven by this tool)
+note  9 files changed, 2 of them .md (not judged)
+listed  added fn cartalith-jsmath/src/heap/minheap_tests.rs::old::pop
+listed  added fn cartalith-jsmath/src/heap/minheap_tests.rs::old::push
+listed  added fn cartalith-jsmath/src/heap/minheap_tests.rs::the_shared_heap_pops_as_each_heap_it_replaced
+listed  added macro-call cartalith-jsmath/src/heap/minheap_tests.rs::old::civ! x2
+listed  added macro_rules cartalith-jsmath/src/heap/minheap_tests.rs::old::civ
+listed  added member cartalith-jsmath/src/heap.rs::JsMinHeap<P,V>::pop
+listed  added member cartalith-jsmath/src/heap.rs::JsMinHeap<P,V>::push
+listed  added member cartalith-jsmath/src/heap.rs::JsMinHeap<P,V>::size
+listed  added member cartalith-jsmath/src/heap.rs::JsMinHeap<P,V>::with_capacity
+listed  added member cartalith-jsmath/src/heap/minheap_tests.rs::Mulberry32::new
+listed  added member cartalith-jsmath/src/heap/minheap_tests.rs::Mulberry32::next_f64
+listed  added member cartalith-jsmath/src/heap/minheap_tests.rs::old::Erosion::new
+listed  added member cartalith-jsmath/src/heap/minheap_tests.rs::old::Erosion::pop
+listed  added member cartalith-jsmath/src/heap/minheap_tests.rs::old::Erosion::push
+listed  added member cartalith-jsmath/src/heap/minheap_tests.rs::old::Erosion::size
+listed  added moddoc cartalith-jsmath/src/heap.rs::moddoc
+listed  added moddoc cartalith-jsmath/src/heap/minheap_tests.rs::moddoc
+listed  added moddoc cartalith-jsmath/src/heap/minheap_tests.rs::old::moddoc
+listed  added struct cartalith-jsmath/src/heap.rs::JsMinHeap
+listed  added struct cartalith-jsmath/src/heap/minheap_tests.rs::Mulberry32
+listed  added struct cartalith-jsmath/src/heap/minheap_tests.rs::old::Erosion
+listed  deleted member cartalith-erosion/src/lib.rs::MinHeap::new
+listed  deleted member cartalith-erosion/src/lib.rs::MinHeap::pop
+listed  deleted member cartalith-erosion/src/lib.rs::MinHeap::push
+listed  deleted member cartalith-erosion/src/lib.rs::MinHeap::size
+listed  deleted moddoc cartalith-erosion/src/lib.rs::minheap_tests::moddoc
+listed  deleted struct cartalith-erosion/src/lib.rs::MinHeap
+listed  doc cartalith-engine/tests/engine_it/ef3_tile_erosion.rs::network
+listed  doc cartalith-jsmath/src/heap/minheap_tests.rs::SwapHeap
+listed  doc cartalith-jsmath/src/heap/minheap_tests.rs::pop_previous
+listed  doc cartalith-jsmath/src/lib.rs::moddoc
+listed  edited cartalith-erosion/src/lib.rs::stream_power_routing 2 differences 8333091b
+listed  edited cartalith-erosion/src/passes.rs::glacial_core 2 differences 8333091b
+listed  edited cartalith-jsmath/src/heap/minheap_tests.rs::minheap_matches_the_previous_pop_for_pop 3 differences 69c7c6a9
+listed  edited cartalith-jsmath/src/heap/minheap_tests.rs::minheap_matches_the_swap_form_pop_for_pop 1 difference 84dec580
+listed  edited cartalith-jsmath/src/heap/minheap_tests.rs::minheap_push_refuses_a_nan_priority 1 difference 87657450
+listed  edited cartalith-jsmath/src/heap/minheap_tests.rs::pop_previous 1 difference 2d794eaa
+listed  file cartalith-native/docs/evidence/refactor-rr-2026-12-28/records/names.list
+listed  glob cartalith-jsmath::heap::minheap_tests - rayon::prelude
+listed  glob cartalith-jsmath::heap::minheap_tests super
+listed  meaning Mulberry32::new() cartalith-rng/src/lib.rs::Mulberry32::new => cartalith-jsmath/src/heap/minheap_tests.rs::Mulberry32::new x2
+listed  mod + cartalith-jsmath::heap Private
+listed  mod + cartalith-jsmath::heap::minheap_tests Private
+listed  mod + cartalith-jsmath::heap::minheap_tests::old Private
+listed  mod - cartalith-erosion::minheap_tests Private
+listed  value cartalith-erosion/src/lib.rs::stream_power_routing heap: & mut MinHeap | { let i = y * w + x ; if ! done [ i ] { done [ i ] = true ; heap . push ( filled [ i ] , i as i32 ) ; } ... 4eecbb78 => & mut JsMinHeap < f32 , i32 > | { let i = y * w + x ; if ! done [ i ] { done [ i ] = true ; heap . push ( filled [ i ] ,... e1a976b2
+listed  value cartalith-erosion/src/passes.rs::glacial_core heap: & mut MinHeap | { let i = y * w + x ; if ! done [ i ] { done [ i ] = true ; heap . push ( filled [ i ] , i as i32 ) ; } ... 5188b2e0 => & mut JsMinHeap < f32 , i32 > | { let i = y * w + x ; if ! done [ i ] { done [ i ] = true ; heap . push ( filled [ i ] ,... c08e2dba
+GREEN

@@ -1,0 +1,48 @@
+# H1, commit 1 (cf83f04f2): JsMinHeap in cartalith-jsmath, erosion on it. Parent 052dcf12f.
+added fn cartalith-jsmath/src/heap/minheap_tests.rs::old::pop  # the replaced heaps, copied from the parent as oracles of the new test
+added fn cartalith-jsmath/src/heap/minheap_tests.rs::old::push  # the replaced heaps, copied from the parent as oracles of the new test
+added fn cartalith-jsmath/src/heap/minheap_tests.rs::the_shared_heap_pops_as_each_heap_it_replaced  # new test: every old body against the shared one
+added macro-call cartalith-jsmath/src/heap/minheap_tests.rs::old::civ! x2  # the replaced heaps, copied from the parent as oracles of the new test
+added macro_rules cartalith-jsmath/src/heap/minheap_tests.rs::old::civ  # the replaced heaps, copied from the parent as oracles of the new test
+added member cartalith-jsmath/src/heap.rs::JsMinHeap<P,V>::pop  # the shared heap; held to the old bodies by the tests, not by this tool
+added member cartalith-jsmath/src/heap.rs::JsMinHeap<P,V>::push  # the shared heap; held to the old bodies by the tests, not by this tool
+added member cartalith-jsmath/src/heap.rs::JsMinHeap<P,V>::size  # the shared heap; held to the old bodies by the tests, not by this tool
+added member cartalith-jsmath/src/heap.rs::JsMinHeap<P,V>::with_capacity  # the shared heap; held to the old bodies by the tests, not by this tool
+added member cartalith-jsmath/src/heap/minheap_tests.rs::Mulberry32::new  # the test random numbers; the crate has no dependency, so the few lines are copied
+added member cartalith-jsmath/src/heap/minheap_tests.rs::Mulberry32::next_f64  # the test random numbers; the crate has no dependency, so the few lines are copied
+added member cartalith-jsmath/src/heap/minheap_tests.rs::old::Erosion::new  # the replaced heaps, copied from the parent as oracles of the new test
+added member cartalith-jsmath/src/heap/minheap_tests.rs::old::Erosion::pop  # the replaced heaps, copied from the parent as oracles of the new test
+added member cartalith-jsmath/src/heap/minheap_tests.rs::old::Erosion::push  # the replaced heaps, copied from the parent as oracles of the new test
+added member cartalith-jsmath/src/heap/minheap_tests.rs::old::Erosion::size  # the replaced heaps, copied from the parent as oracles of the new test
+added moddoc cartalith-jsmath/src/heap.rs::moddoc  # new file
+added moddoc cartalith-jsmath/src/heap/minheap_tests.rs::moddoc  # read: the moved tests name the oracle old::Erosion or the shared heap where they named MinHeap
+added moddoc cartalith-jsmath/src/heap/minheap_tests.rs::old::moddoc  # the replaced heaps, copied from the parent as oracles of the new test
+added struct cartalith-jsmath/src/heap.rs::JsMinHeap  # the shared heap; held to the old bodies by the tests, not by this tool
+added struct cartalith-jsmath/src/heap/minheap_tests.rs::Mulberry32  # the test random numbers; the crate has no dependency, so the few lines are copied
+added struct cartalith-jsmath/src/heap/minheap_tests.rs::old::Erosion  # the replaced heaps, copied from the parent as oracles of the new test
+deleted member cartalith-erosion/src/lib.rs::MinHeap::new  # erosion has the shared heap
+deleted member cartalith-erosion/src/lib.rs::MinHeap::pop  # erosion has the shared heap
+deleted member cartalith-erosion/src/lib.rs::MinHeap::push  # erosion has the shared heap
+deleted member cartalith-erosion/src/lib.rs::MinHeap::size  # erosion has the shared heap
+deleted moddoc cartalith-erosion/src/lib.rs::minheap_tests::moddoc  # its tests went with it
+deleted struct cartalith-erosion/src/lib.rs::MinHeap  # erosion has the shared heap
+doc cartalith-engine/tests/engine_it/ef3_tile_erosion.rs::network  # prose: where the heap stands
+doc cartalith-jsmath/src/heap/minheap_tests.rs::SwapHeap  # read: the moved tests name the oracle old::Erosion or the shared heap where they named MinHeap
+doc cartalith-jsmath/src/heap/minheap_tests.rs::pop_previous  # read: the moved tests name the oracle old::Erosion or the shared heap where they named MinHeap
+doc cartalith-jsmath/src/lib.rs::moddoc  # prose: where the heap stands
+edited cartalith-erosion/src/lib.rs::stream_power_routing 2 differences 8333091b  # read: the type name and with_capacity for new, nothing else
+edited cartalith-erosion/src/passes.rs::glacial_core 2 differences 8333091b  # read: the type name and with_capacity for new, nothing else
+edited cartalith-jsmath/src/heap/minheap_tests.rs::minheap_matches_the_previous_pop_for_pop 3 differences 69c7c6a9  # read: the moved tests name the oracle old::Erosion or the shared heap where they named MinHeap
+edited cartalith-jsmath/src/heap/minheap_tests.rs::minheap_matches_the_swap_form_pop_for_pop 1 difference 84dec580  # read: the moved tests name the oracle old::Erosion or the shared heap where they named MinHeap
+edited cartalith-jsmath/src/heap/minheap_tests.rs::minheap_push_refuses_a_nan_priority 1 difference 87657450  # read: the moved tests name the oracle old::Erosion or the shared heap where they named MinHeap
+edited cartalith-jsmath/src/heap/minheap_tests.rs::pop_previous 1 difference 2d794eaa  # read: the moved tests name the oracle old::Erosion or the shared heap where they named MinHeap
+file cartalith-native/docs/evidence/refactor-rr-2026-12-28/records/names.list  # the tests that moved, for the names gate
+glob cartalith-jsmath::heap::minheap_tests - rayon::prelude  # read: the moved tests name the oracle old::Erosion or the shared heap where they named MinHeap
+glob cartalith-jsmath::heap::minheap_tests super  # read: the moved tests name the oracle old::Erosion or the shared heap where they named MinHeap
+meaning Mulberry32::new() cartalith-rng/src/lib.rs::Mulberry32::new => cartalith-jsmath/src/heap/minheap_tests.rs::Mulberry32::new x2  # the test random numbers; the crate has no dependency, so the few lines are copied
+mod + cartalith-jsmath::heap Private  # the new module and its tests
+mod + cartalith-jsmath::heap::minheap_tests Private  # the new module and its tests
+mod + cartalith-jsmath::heap::minheap_tests::old Private  # the replaced heaps, copied from the parent as oracles of the new test
+mod - cartalith-erosion::minheap_tests Private  # its tests went with it
+value cartalith-erosion/src/lib.rs::stream_power_routing heap: & mut MinHeap | { let i = y * w + x ; if ! done [ i ] { done [ i ] = true ; heap . push ( filled [ i ] , i as i32 ) ; } ... 4eecbb78 => & mut JsMinHeap < f32 , i32 > | { let i = y * w + x ; if ! done [ i ] { done [ i ] = true ; heap . push ( filled [ i ] ,... e1a976b2  # read: the type name and with_capacity for new, nothing else
+value cartalith-erosion/src/passes.rs::glacial_core heap: & mut MinHeap | { let i = y * w + x ; if ! done [ i ] { done [ i ] = true ; heap . push ( filled [ i ] , i as i32 ) ; } ... 5188b2e0 => & mut JsMinHeap < f32 , i32 > | { let i = y * w + x ; if ! done [ i ] { done [ i ] = true ; heap . push ( filled [ i ] ,... c08e2dba  # read: the type name and with_capacity for new, nothing else

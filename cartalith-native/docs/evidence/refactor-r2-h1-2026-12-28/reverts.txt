@@ -1,0 +1,5 @@
+T2-a alone, H1 stays (34e08d9a2, 5bb239b06): taken back, cargo check ends with 0 
+H1 whole, T2-a stays (00d4037a1, 86b9b2897, cf83f04f2): taken back, cargo check ends with 0 
+H1 commit 3 alone (00d4037a1): taken back, cargo check ends with 0 
+H1 commit 2 alone (86b9b2897): taken back, cargo check ends with 0 
+00d4037a1 H1: the town generator's path search uses cartalith_jsmath::JsMinHeap

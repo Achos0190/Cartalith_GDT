@@ -1,0 +1,23 @@
+# H1, commit 2 (86b9b2897): civ's two heaps are JsMinHeap. Parent cf83f04f2.
+comment-gone 26864ec8  # prose: the heap named by its new name
+comment-gone 78d2f561  # prose: the heap named by its new name
+comment-gone b443fd31  # prose: the heap named by its new name
+deleted member cartalith-civ/src/lib.rs::DijkstraHeap::pop  # civ has the shared heap; the old bodies are oracles in cartalith-jsmath
+deleted member cartalith-civ/src/lib.rs::DijkstraHeap::push  # civ has the shared heap; the old bodies are oracles in cartalith-jsmath
+deleted member cartalith-civ/src/lib.rs::DijkstraHeap::size  # civ has the shared heap; the old bodies are oracles in cartalith-jsmath
+deleted member cartalith-civ/src/lib.rs::DijkstraHeap::with_capacity  # civ has the shared heap; the old bodies are oracles in cartalith-jsmath
+deleted member cartalith-civ/src/lib.rs::MinHeap::pop  # civ has the shared heap; the old bodies are oracles in cartalith-jsmath
+deleted member cartalith-civ/src/lib.rs::MinHeap::push  # civ has the shared heap; the old bodies are oracles in cartalith-jsmath
+deleted member cartalith-civ/src/lib.rs::MinHeap::size  # civ has the shared heap; the old bodies are oracles in cartalith-jsmath
+deleted member cartalith-civ/src/lib.rs::MinHeap::with_capacity  # civ has the shared heap; the old bodies are oracles in cartalith-jsmath
+deleted struct cartalith-civ/src/lib.rs::DijkstraHeap  # civ has the shared heap; the old bodies are oracles in cartalith-jsmath
+deleted struct cartalith-civ/src/lib.rs::MinHeap  # civ has the shared heap; the old bodies are oracles in cartalith-jsmath
+doc cartalith-civ/src/tests.rs::min_heap_pops_in_ascending_priority_order  # prose: the heap named by its new name
+edited cartalith-civ/src/lib.rs::build_water_bodies 2 differences 4297d654  # read: the type, and the cell as u32 in the entry, widened back at the pop
+edited cartalith-civ/src/lib.rs::road_dijkstra_multi 1 difference 95d6c825  # read: the type name; f64 and usize as before
+edited cartalith-civ/src/lib.rs::wb_seed 2 differences ee224b67  # read: the type, and the cell as u32 in the entry, widened back at the pop
+edited cartalith-civ/src/lib.rs::wb_visit 2 differences 176f9f19  # read: the type, and the cell as u32 in the entry, widened back at the pop
+edited cartalith-civ/src/tests.rs::min_heap_pops_in_ascending_priority_order 1 difference d5074b89  # read: the type name
+edited cartalith-civ/src/tests.rs::road_dijkstra_at_head 1 difference 95d6c825  # read: the type name
+edited cartalith-civ/src/tests.rs::water_bodies_basin_leaves_fill_and_classification_unchanged 2 differences f9b4cffa  # read: the type name
+value cartalith-civ/src/tests.rs::water_bodies_basin_leaves_fill_and_classification_unchanged heap: & mut MinHeap | { if ! done [ i ] { done [ i ] = true ; heap . push ( filled [ i ] , i ) ; } } ; for x in 0 .. gw { seed... e99e5742 => & mut JsMinHeap < f32 , usize > | { if ! done [ i ] { done [ i ] = true ; heap . push ( filled [ i ] , i ) ; } } ; for x... 2826e26c  # read: the type name
