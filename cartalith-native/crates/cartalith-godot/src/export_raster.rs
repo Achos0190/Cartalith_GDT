@@ -1900,6 +1900,10 @@ mod own_look_tests {
     /// reads this file's source, so it fails on the call the swap would need,
     /// and on a renamed method (the markers must be found). The end-to-end
     /// leg is `_riverzoom_probe.gd --vx` (since deleted).
+    ///
+    /// Also: `fans_under` handing on `export_river_fans(a)`. Text is the only
+    /// sight of it: a look that draws fans also paints, and a painted export
+    /// takes its fans from `river_paint_source`, so no file shows this answer.
     #[test]
     fn the_export_methods_never_reread_the_sessions_look() {
         let needle = ["self", ".appearance", "()"].concat();
@@ -1911,6 +1915,8 @@ mod own_look_tests {
             assert!(body.len() > 150, "{name}: the region is suspiciously short ({} bytes)", body.len());
             assert!(!body.contains(&needle), "{name} reads the session's look; it must use the look it was given");
         }
+        let delegation = region("impl ExportRiverSource for WorldGen {", "fn fail(");
+        assert!(delegation.lines().any(|l| l.trim() == "self.export_river_fans(a)"), "fans_under no longer hands on the live delta fans");
     }
 }
 

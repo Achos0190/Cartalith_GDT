@@ -24,6 +24,12 @@ func _ready() -> void:
 		bridge.has_world = true
 		var p := func(n: String) -> String: return dir.path_join(n)
 		_say(f, "raster", wg.export_raster_png(p.call("raster.png"), 2048, false))
+		var fans: Variant = wg.river_delta_stats().get("fans", 0)  # the raster above paints them; a world with none says nothing about deltas
+		_say(f, "delta", {"fans": fans})
+		if world[0] == "region" and int(fans) < 1:
+			push_error("t30_live_probe: the region world draws no delta fan")
+			get_tree().quit(1)
+			return
 		_say(f, "raster_p3", wg.export_raster_png(p.call("raster_p3.png"), 2048, false, "Display P3"))
 		_say(f, "tiled", wg.export_raster_png(p.call("tiles"), 2048, true))
 		_say(f, "image_4k", wg.export_image(p.call("image_4k.png"), {"width": 4096}))
