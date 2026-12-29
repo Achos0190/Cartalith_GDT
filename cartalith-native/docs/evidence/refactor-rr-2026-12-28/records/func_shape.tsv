@@ -37,7 +37,7 @@ WorldGen.label_style_state	noworld	{}
 WorldGen.landmark_rejects	noworld	Array[]
 WorldGen.get_params	noworld	Dictionary<String:bool|float|int>
 WorldGen.get_param_defaults	noworld	Dictionary<String:bool|float|int>
-WorldGen.get_param_info	noworld	Dictionary<String:{default:bool,fix:bool,group:String,label:String,max:float,min:float,offered:bool,reference_control:String,step:float,type:String,unit:String}|{default:float,fix:bool,group:String,label:String,max:float,min:float,offered:bool,reference_control:String,step:float,type:String,unit:String}|{default:int,fix:bool,group:String,label:String,max:float,min:float,offered:bool,reference_control:String,step:float,type:String,unit:String}>
+WorldGen.get_param_info	noworld	Dictionary<String:{default:bool,group:String,label:String,max:float,min:float,offered:bool,reference_control:String,step:float,type:String,unit:String}|{default:float,group:String,label:String,max:float,min:float,offered:bool,reference_control:String,step:float,type:String,unit:String}|{default:int,group:String,label:String,max:float,min:float,offered:bool,reference_control:String,step:float,type:String,unit:String}>
 WorldGen.get_param_groups	noworld	PackedStringArray
 WorldGen.get_new_world_params	noworld	Dictionary<String:bool|float|int>
 WorldGen.get_gpu_stages_used	noworld	PackedStringArray
@@ -304,7 +304,7 @@ WorldGen.label_style_state	world	{cases:PackedStringArray,effective:{continental
 WorldGen.landmark_rejects	world	Array[]
 WorldGen.get_params	world	Dictionary<String:bool|float|int>
 WorldGen.get_param_defaults	world	Dictionary<String:bool|float|int>
-WorldGen.get_param_info	world	Dictionary<String:{default:bool,fix:bool,group:String,label:String,max:float,min:float,offered:bool,reference_control:String,step:float,type:String,unit:String}|{default:float,fix:bool,group:String,label:String,max:float,min:float,offered:bool,reference_control:String,step:float,type:String,unit:String}|{default:int,fix:bool,group:String,label:String,max:float,min:float,offered:bool,reference_control:String,step:float,type:String,unit:String}>
+WorldGen.get_param_info	world	Dictionary<String:{default:bool,group:String,label:String,max:float,min:float,offered:bool,reference_control:String,step:float,type:String,unit:String}|{default:float,group:String,label:String,max:float,min:float,offered:bool,reference_control:String,step:float,type:String,unit:String}|{default:int,group:String,label:String,max:float,min:float,offered:bool,reference_control:String,step:float,type:String,unit:String}>
 WorldGen.get_param_groups	world	PackedStringArray
 WorldGen.get_new_world_params	world	Dictionary<String:bool|float|int>
 WorldGen.get_gpu_stages_used	world	PackedStringArray
