@@ -1,0 +1,133 @@
+DUMPA|WorldParams.peak_earth: true
+DUMPA|WorldParams.hypsometry_ii: true
+DUMPA|WorldParams.hypsometry_il: true
+DUMPA|WorldParams.hypsometry_ki: true
+DUMPA|WorldParams.hypsometry_kq: true
+DUMPA|WorldParams.geology_model: true
+DUMPA|WorldParams.geology_carve: true
+DUMPA|WorldParams.causal_tail: true
+DUMPA|WorldParams.rebound_lifts_beds: true
+DUMPA|WorldParams.geology_cover: true
+DUMPA|WorldParams.relief_reads_rock: true
+DUMPA|WorldParams.seam_fit: true
+DUMPA|WorldParams.largest_sea_open: true
+DUMPA|WorldParams.collapse_below_sea: true
+DUMPA|WorldParams.tect: TectonicParams.orogen_gully_irregular: true
+DUMPA|WorldParams.tect: TectonicParams.boundary_crossing_number: true
+DUMPA|WorldParams.tect: TectonicParams.planet_window: true
+DUMPA|WorldParams.tect: TectonicParams.belt_zones: true
+DUMPA|WorldParams.tect: TectonicParams.belt_folds: true
+DUMPA|WorldParams.tect: TectonicParams.belt_causal: true
+DUMPA|WorldParams.tect: TectonicParams.belt_sheets: true
+DUMPA|WorldParams.tect: TectonicParams.belt_rock: true
+DUMPA|WorldParams.volc: VolcanismParams.gully_by_kind: false
+DUMPA|WorldParams.volc: VolcanismParams.cinder_floor_cull: true
+DUMPA|WorldParams.volc: VolcanismParams.super_scalloped_rim: true
+DUMPA|WorldParams.volc: VolcanismParams.maar_water_sites: true
+DUMPA|WorldParams.volc: VolcanismParams.age_weathering: true
+DUMPA|WorldParams.volc: VolcanismParams.young_after_ice: true
+DUMPA|WorldParams.volc: VolcanismParams.height_limit: true
+DUMPA|WorldParams.volc: VolcanismParams.lava_course: true
+DUMPA|WorldParams.crater: CraterParams.own_age: true
+DUMPA|WorldParams.civ: CivParams.rock_column: true
+DUMPA|WorldParams.civ: CivParams.crater_keep_out: true
+DUMPE|WorldParams.peak_earth: false
+DUMPE|WorldParams.hypsometry_ii: false
+DUMPE|WorldParams.hypsometry_il: false
+DUMPE|WorldParams.hypsometry_ki: false
+DUMPE|WorldParams.hypsometry_kq: false
+DUMPE|WorldParams.geology_model: false
+DUMPE|WorldParams.geology_carve: false
+DUMPE|WorldParams.causal_tail: false
+DUMPE|WorldParams.rebound_lifts_beds: false
+DUMPE|WorldParams.geology_cover: false
+DUMPE|WorldParams.relief_reads_rock: false
+DUMPE|WorldParams.seam_fit: false
+DUMPE|WorldParams.largest_sea_open: false
+DUMPE|WorldParams.collapse_below_sea: false
+DUMPE|WorldParams.tect: TectonicParams.orogen_gully_irregular: false
+DUMPE|WorldParams.tect: TectonicParams.boundary_crossing_number: false
+DUMPE|WorldParams.tect: TectonicParams.planet_window: false
+DUMPE|WorldParams.tect: TectonicParams.belt_zones: false
+DUMPE|WorldParams.tect: TectonicParams.belt_folds: false
+DUMPE|WorldParams.tect: TectonicParams.belt_causal: false
+DUMPE|WorldParams.tect: TectonicParams.belt_sheets: false
+DUMPE|WorldParams.tect: TectonicParams.belt_rock: false
+DUMPE|WorldParams.volc: VolcanismParams.gully_by_kind: false
+DUMPE|WorldParams.volc: VolcanismParams.cinder_floor_cull: false
+DUMPE|WorldParams.volc: VolcanismParams.super_scalloped_rim: false
+DUMPE|WorldParams.volc: VolcanismParams.maar_water_sites: false
+DUMPE|WorldParams.volc: VolcanismParams.age_weathering: false
+DUMPE|WorldParams.volc: VolcanismParams.young_after_ice: false
+DUMPE|WorldParams.volc: VolcanismParams.height_limit: false
+DUMPE|WorldParams.volc: VolcanismParams.lava_course: false
+DUMPE|WorldParams.crater: CraterParams.own_age: false
+DUMPE|WorldParams.civ: CivParams.rock_column: false
+DUMPE|WorldParams.civ: CivParams.crater_keep_out: false
+DUMPK|peak_earth|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|hypsometry_ii|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|hypsometry_il|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|hypsometry_ki|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|hypsometry_kq|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|geology_model|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|geology_carve|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|gen.causal_tail|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|gen.seam_fit|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|gen.largest_sea_open|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|gen.geology_cover|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|gen.rebound_lifts_beds|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|gen.collapse_below_sea|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|gen.relief_reads_rock|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|gen.sea_floor_earth|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.orogen_gully_irregular|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.boundary_crossing_number|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.planet_window|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.belt_zones|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.belt_folds|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.belt_causal|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.belt_sheets|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.belt_rock|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.cinder_floor_cull|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.gully_by_kind|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.super_scalloped_rim|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.maar_water_sites|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.age_weathering|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.young_after_ice|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.height_limit|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.lava_course|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|crater.own_age|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.rock_column|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.crater_keep_out|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPN|peak_earth
+DUMPN|hypsometry_ii
+DUMPN|hypsometry_il
+DUMPN|hypsometry_ki
+DUMPN|hypsometry_kq
+DUMPN|tect.orogen_gully_irregular
+DUMPN|tect.boundary_crossing_number
+DUMPN|tect.planet_window
+DUMPN|tect.belt_zones
+DUMPN|tect.belt_folds
+DUMPN|tect.belt_causal
+DUMPN|tect.belt_sheets
+DUMPN|tect.belt_rock
+DUMPN|volc.gully_by_kind
+DUMPN|geology_carve
+DUMPN|volc.cinder_floor_cull
+DUMPN|volc.super_scalloped_rim
+DUMPN|volc.maar_water_sites
+DUMPN|gen.causal_tail
+DUMPN|crater.own_age
+DUMPN|volc.age_weathering
+DUMPN|gen.seam_fit
+DUMPN|gen.largest_sea_open
+DUMPN|gen.geology_cover
+DUMPN|gen.rebound_lifts_beds
+DUMPN|gen.collapse_below_sea
+DUMPN|civ.rock_column
+DUMPN|gen.relief_reads_rock
+DUMPN|volc.young_after_ice
+DUMPN|volc.height_limit
+DUMPN|volc.lava_course
+DUMPN|civ.crater_keep_out
+DUMPN|gen.sea_floor_earth
