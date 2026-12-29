@@ -199,8 +199,8 @@ pub struct RecomputeReport {
 ///
 /// ## What stays stale, deliberately
 ///
-/// - **`civ`.** `compute_civilisation` lives in `cartalith-godot` (it builds
-///   Godot-facing types), so this crate cannot call it — and would not want
+/// - **`civ`.** The civilisation pass lives in `cartalith-civ`, which builds
+///   on this crate, so this crate cannot call it — and would not want
 ///   to: the reference's own `sculptCommit` never cascades into settlements,
 ///   roads or territory either, and `UNIFIED_TOOL_PLAN.md` milestone C
 ///   rejected doing so per stroke on cost. That cost was never measured per

@@ -629,7 +629,7 @@ shore cell wins an exact tie. A sweep for `.hypot(` alone does not find them.
 3-argument `Math.hypot` as `nx.hypot(ny).hypot(nz)`. The port of that line is
 `js_hypot3`, not two `js_hypot` calls.
 
-**Triplicated `slope_at`.** `-godot`'s `render`, `pack` and `sample_bridge`
+**Triplicated `slope_at`.** `-render`'s `render`, `pack` and `sample`
 each hold one; all port reference line 7584 and are on the list.
 
 ### 4.2 `f64::exp` — 23 sites on 2026-08-18; for today's, read the FX-10a list

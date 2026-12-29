@@ -1,0 +1,56 @@
+GT-time: parent = 9cee3fd61, step = 04bb137a4, control = the parent's file, copied. Machine shared with one compiling lane.
+
+First run (tools/timing_run.py)
+release parent  1: civilisation median    3092 ms [3011..3120], world    8761 ms, processor  182.5 s
+release step    1: civilisation median    3131 ms [3077..3165], world    9016 ms, processor  184.0 s
+release control 1: civilisation median    3109 ms [3061..3198], world    8920 ms, processor  183.7 s
+release step    2: civilisation median    3153 ms [3113..3268], world    9121 ms, processor  186.8 s
+release control 2: civilisation median    3050 ms [3011..3092], world    8689 ms, processor  181.0 s
+release parent  2: civilisation median    3117 ms [3056..3140], world    8800 ms, processor  186.9 s
+release control 3: civilisation median    3065 ms [3020..3097], world    8668 ms, processor  185.6 s
+release parent  3: civilisation median    3050 ms [3036..3111], world    8524 ms, processor  182.3 s
+release step    3: civilisation median    3037 ms [2939..3096], world    8606 ms, processor  184.9 s
+release, civilisation, wall, median of 15, ms: parent 3074.4 (+0.0 %), step 3113.1 (+1.3 %), control 3074.2 (-0.0 %)
+release, civilisation, fastest of 15, ms: parent 3010.8 (+0.0 %), step 2939.0 (-2.4 %), control 3011.3 (+0.0 %)
+release, world, wall, median of 15, ms: parent 8760.8 (+0.0 %), step 9015.8 (+2.9 %), control 8713.8 (-0.5 %)
+release, processor, median of 3 programs, s: parent 182.5 (+0.0 %), step 184.9 (+1.3 %), control 183.7 (+0.7 %)
+release digests: {'terrain=94f1d385f5e84499 civ=d2e3de4f7ce48f94'}
+dev parent  1: civilisation median    2109 ms [1969..2138], world    4152 ms, processor   52.9 s
+dev step    1: civilisation median    2021 ms [2015..2088], world    3964 ms, processor   53.6 s
+dev control 1: civilisation median    2115 ms [2026..2120], world    4111 ms, processor   53.7 s
+dev step    2: civilisation median    2010 ms [1991..2040], world    3981 ms, processor   54.0 s
+dev control 2: civilisation median    2051 ms [2034..2129], world    4092 ms, processor   52.9 s
+dev parent  2: civilisation median    2093 ms [1994..2152], world    4047 ms, processor   52.5 s
+dev control 3: civilisation median    2168 ms [2073..2179], world    4126 ms, processor   54.3 s
+dev parent  3: civilisation median    2078 ms [2000..2171], world    3996 ms, processor   53.3 s
+dev step    3: civilisation median    2044 ms [1994..2112], world    4047 ms, processor   54.1 s
+dev, civilisation, wall, median of 9, ms: parent 2092.8 (+0.0 %), step 2021.0 (-3.4 %), control 2114.6 (+1.0 %)
+dev, civilisation, fastest of 9, ms: parent 1969.0 (+0.0 %), step 1991.1 (+1.1 %), control 2025.6 (+2.9 %)
+dev, world, wall, median of 9, ms: parent 4046.7 (+0.0 %), step 4014.8 (-0.8 %), control 4111.4 (+1.6 %)
+dev, processor, median of 3 programs, s: parent 52.9 (+0.0 %), step 54.0 (+2.0 %), control 53.7 (+1.4 %)
+dev digests: {'terrain=55afea44466f3ec2 civ=9cc931bed723e3c8'}
+
+Again in short turns, release (tools/timing_pairs.py 15)
+1 parent civ 3114 world 8908 cpu 89.3; step civ 3107 world 8776 cpu 94.8; control civ 2940 world 8749 cpu 91.9;
+2 parent civ 3008 world 8661 cpu 91.1; step civ 3132 world 8812 cpu 93.6; control civ 3153 world 8812 cpu 93.5;
+3 parent civ 3050 world 8418 cpu 89.6; step civ 3054 world 8376 cpu 90.9; control civ 3018 world 8583 cpu 89.5;
+4 parent civ 3061 world 8555 cpu 93.4; step civ 3054 world 8688 cpu 87.9; control civ 2983 world 8523 cpu 91.2;
+5 parent civ 3082 world 8617 cpu 90.9; step civ 3067 world 8557 cpu 89.0; control civ 3056 world 8815 cpu 93.0;
+6 parent civ 3096 world 8882 cpu 94.2; step civ 3093 world 8890 cpu 93.1; control civ 3145 world 8850 cpu 90.4;
+7 parent civ 3098 world 8498 cpu 90.8; step civ 3019 world 8649 cpu 90.8; control civ 3124 world 8638 cpu 87.5;
+8 parent civ 3167 world 8857 cpu 92.8; step civ 3036 world 8947 cpu 89.4; control civ 3060 world 8539 cpu 92.2;
+9 parent civ 3116 world 8798 cpu 93.5; step civ 3104 world 8970 cpu 92.7; control civ 3109 world 8700 cpu 92.3;
+10 parent civ 3136 world 9048 cpu 91.7; step civ 3118 world 8941 cpu 92.8; control civ 3170 world 9040 cpu 92.7;
+11 parent civ 3152 world 8948 cpu 93.7; step civ 3084 world 9127 cpu 92.8; control civ 3162 world 9011 cpu 93.4;
+12 parent civ 2978 world 8363 cpu 92.9; step civ 3134 world 9252 cpu 93.1; control civ 3155 world 9012 cpu 92.8;
+13 parent civ 3191 world 9062 cpu 91.1; step civ 3196 world 8904 cpu 95.7; control civ 3047 world 8832 cpu 93.8;
+14 parent civ 3168 world 9000 cpu 91.8; step civ 3093 world 8946 cpu 92.1; control civ 3092 world 8973 cpu 91.6;
+15 parent civ 3247 world 9343 cpu 92.0; step civ 3079 world 8980 cpu 91.4; control civ 3172 world 8853 cpu 95.0;
+civ   step     to parent: median -0.37 %, middle half -2.35..+0.12 %, slower in 4 of 15; medians 3092.7 / 3113.9
+civ   control  to parent: median -0.84 %, middle half -2.54..+1.08 %, slower in 6 of 15; medians 3108.6 / 3113.9
+other step     to parent: median +0.34 %, middle half -1.49..+3.88 %, slower in 9 of 15; medians 5796.8 / 5689.9
+other control  to parent: median +0.25 %, middle half -1.47..+2.11 %, slower in 9 of 15; medians 5705.9 / 5689.9
+world step     to parent: median +0.08 %, middle half -1.18..+1.78 %, slower in 8 of 15; medians 8904.4 / 8857.3
+world control  to parent: median -0.30 %, middle half -1.79..+1.74 %, slower in 6 of 15; medians 8814.9 / 8857.3
+cpu   step     to parent: median +0.02 %, middle half -1.11..+1.50 %, slower in 8 of 15; medians 92.7 / 91.8
+cpu   control  to parent: median -0.09 %, middle half -1.29..+2.59 %, slower in 6 of 15; medians 92.3 / 91.8

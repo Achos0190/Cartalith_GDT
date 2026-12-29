@@ -1056,7 +1056,7 @@ func _ready() -> void:
 	add_child(_religion)
 	_religion.setup(self, religion_view, self)
 
-	## The Layers popover's field raster (`sample_bridge.rs`'s debug views),
+	## The Layers popover's field raster (`cartalith-render/src/sample.rs`'s debug views),
 	## directly over the three base rasters and under everything vector --
 	## the reference's own debug overlay sits in exactly that slot, blended
 	## over the base map by its `dbgOpacity` slider rather than replacing it.
@@ -4581,7 +4581,7 @@ func debug_view() -> String:
 ## **This port's layer set is not the prototype's, and the name comes from this
 ## port's own table rather than being mapped onto the prototype's eight.** The
 ## prototype's `LAYERS` is `relief · biome · political · elevation · slope · flow
-## · temp · rain`; this shell's Layers popover is driven by `sample_bridge.rs`'s
+## · temp · rain`; this shell's Layers popover is driven by `cartalith-render/src/sample.rs`'s
 ## `LAYER_GROUPS`, which is the *reference HTML's* own list (six groups, 20-odd
 ## views) and was ported that way deliberately -- `layers_popover.gd`'s header
 ## says so. Inventing a correspondence between the two lists is exactly what this
@@ -4799,7 +4799,7 @@ func _on_sampled(gx: float, gy: float, valid: bool) -> void:
 ##
 ## **The design's own `→ 1 582 m` draft-stamp suffix
 ## (`DCC_SHELL_SPEC.md` §10) is deliberately not built here.**
-## `sample_cell()` reads only `WorldState::field` -- `sample_bridge.rs`'s own
+## `sample_cell()` reads only `WorldState::field` -- `cartalith-render/src/sample.rs`'s own
 ## `sample_refs()` wires `field: &ws.field` and nothing from `self.sculpt`'s
 ## draft `PassBuffer` -- so it can never see an uncommitted stroke.
 ## `build_sculpt_preview_texture()` does composite the draft, but only into a
@@ -4807,7 +4807,7 @@ func _on_sampled(gx: float, gy: float, valid: bool) -> void:
 ## hillshade/AO/appearance pipeline runs first); there is no `#[func]` that
 ## returns the draft's raw elevation at one cell, and reverse-engineering an
 ## elevation out of already-shaded pixel colour is not a real reading. This
-## needs one new Rust entry point (something like `sample_bridge::
+## needs one new Rust entry point (something like `cartalith_render::sample::
 ## sample_cell` but reading `scratch` -- the sculpt draft's own
 ## `preview_into` output -- instead of `ws.field`); `GUI_GAP_REGISTER.md`
 ## classified SH-06 (A) on the premise that this call already existed. It

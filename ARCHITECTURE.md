@@ -71,10 +71,10 @@ cartalith-native/                 (workspace root, new repository)
 │   │                             (`regen_keep`), water classification (`water`),
 │   │                             journey planner [jsmath, engine, erosion, hydrology,
 │   │                             rng, terrain, urban, vault, noise] (dev-deps: spatial, gpu)
-│   ├── cartalith-render/         the picture: renderer, looks, icon packs, export
-│   │                             writers, print; no Godot  [assets, civ, hydrology,
-│   │                             io, jsmath, noise, spatial, terrain] (dev-deps:
-│   │                             engine, climate, erosion, gpu)
+│   ├── cartalith-render/         the picture: renderer, looks, rivers, data maps,
+│   │                             icon packs, export writers, print; no Godot
+│   │                             [jsmath, noise, spatial, terrain, climate, hydrology,
+│   │                             engine, civ, assets, io] (dev-deps: erosion, gpu)
 │   └── cartalith-godot/          the only crate that depends on gdext; the `#[func]`
 │                                 surface, and for now the civilisation pass and more
 │                                 Godot-free code; depends on every crate above except

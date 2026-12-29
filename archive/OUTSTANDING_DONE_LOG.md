@@ -963,3 +963,10 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   generated again: the model is no switch any more, so nothing asks (`rules_question.rs`, `ROCK_WITNESS`).
 - **GT-coast held C-4, C-7, `height_limit`, `lava_course` and `sea_floor_earth` off in every arm:** its 17 lines are at the app's settings now.
 - **`mrb_belts.rs`'s arm suffix `+cv`** went with the switch of the sediment cover: every arm has the cover.
+
+## 2026-12-29 (refactor, T3-b and T2-d joined, branch `r2-join1`)
+
+- **T3-b and T2-d** are in (`cartalith-native/docs/evidence/refactor-r2-join1-2026-12-29/README.md`), with what their checks found: the wrapper's two arguments and the sea floor of the
+  currents have their tests back, six functions of `cartalith_render::sample` are `#[inline]` for the debug build, `frame_gate.py` reads a run root called `frames`.
+- **Closed:**
+    > - **`CivData::belief_key`'s doc starts with a stale sentence** (XS, `cartalith-civ/src/pipeline.rs`): replace its first three lines by "Every input [`crate::belief::belief_seed`] reads, in one value: the key [`Self::belief_seed_key`] remembers."

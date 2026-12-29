@@ -1276,7 +1276,7 @@ impl ManpowerOrder {
 }
 
 /// Everything one faction's answer needs, all of it already computed
-/// elsewhere in the civ layer. See `civ_military_bridge.rs` for where each
+/// elsewhere in the civ layer. See `pipeline::mil_world` for where each
 /// field is read from.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ManpowerInput<'a> {

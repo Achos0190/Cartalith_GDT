@@ -14,6 +14,9 @@
 //! placed settlements and that the deletion really reached zero factions.
 
 use super::*;
+use crate::CivData;
+use cartalith_civ::garrison::{loose_garrison, GarrisonPlace};
+use cartalith_civ::roster::civ_ag_tech_by_key;
 
 /// Grid width: 192 places a handful of settlements in a second or two
 /// (`fh_r2_baseline`'s own note on `bugsweep_seed707`'s width). Labelled.

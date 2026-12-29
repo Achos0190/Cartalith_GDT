@@ -1,0 +1,97 @@
+# T2-d, commit 4 of the branch (see README.md).
+map cartalith_civ => crate  # it stands in that crate now
+map civ_roster_bridge => faction_roster  # its new name there; the shell keeps the old one
+added moddoc cartalith-civ/src/pipeline/pass_tests.rs::moddoc  # the new file's own lines
+cfg cfg(test) => -  # the fixtures stood in #[cfg(test)] modules; they are #[doc(hidden)] pub now, for the tests of both crates
+deleted moddoc cartalith-godot/src/lib.rs::civ_timeline_tests::moddoc  # the module's one `use` line; its tests went, and take the fixtures from the file's own imports
+edited cartalith-civ/src/pipeline.rs::compute_civilisation_with 2 differences 56782edd  # read: `sea_live_bridge::water_bodies_at` and `render::LakeBalanceInputs`, the shell's names for two items of `cartalith_civ::water`, are written `crate::water::..`
+edited cartalith-civ/src/pipeline/fixtures.rs::world_of 1 difference cba34838  # read: `crate::params` is `cartalith_engine::params`, which the shell passes on under that name
+edited cartalith-civ/src/pipeline/pass_tests.rs::a_recompute_keeps_the_forced_lakes_and_builds_nothing_on_them 1 difference cba34838  # read: `crate::params` is `cartalith_engine::params`, which the shell passes on under that name
+edited cartalith-civ/src/regen_keep/tests.rs::recompute_and_auto_populate_keep_what_is_away 2 differences 1d8e28a9  # read: `crate::civ_merge` and `crate::CivRebuild` are `crate::pipeline::..`
+edited cartalith-godot/src/name_style_bridge.rs::tests::four_places 1 difference de224b72  # read: only `crate::civ_timeline_tests::empty_civ` became `cartalith_civ::pipeline::fixtures::empty_civ`, the function it passed on
+edited cartalith-godot/src/project_bridge.rs::tests::regions_that_are_away_round_trip 1 difference 6fc26160  # read: only `crate::civ_timeline_tests::empty_civ` became `cartalith_civ::pipeline::fixtures::empty_civ`, the function it passed on
+edited cartalith-godot/src/project_bridge.rs::tests::waiting_and_put_back_places_round_trip 1 difference 6fc26160  # read: only `crate::civ_timeline_tests::empty_civ` became `cartalith_civ::pipeline::fixtures::empty_civ`, the function it passed on
+edited cartalith-godot/src/regen_turn.rs::tests::a_recorded_years_borders_turn 1 difference 216de366  # read: only `crate::civ_timeline_tests::empty_civ` became `cartalith_civ::pipeline::fixtures::empty_civ`, the function it passed on
+glob cartalith-civ::pipeline - godot::prelude  # lib.rs had it for its #[func]s and loops; what came uses no name of it
+glob cartalith-civ::pipeline - rayon::prelude  # lib.rs had it for its #[func]s and loops; what came uses no name of it
+glob cartalith-civ::pipeline::crater_keep_out_tests - godot::prelude  # lib.rs had it for its #[func]s and loops; what came uses no name of it
+glob cartalith-civ::pipeline::crater_keep_out_tests - rayon::prelude  # lib.rs had it for its #[func]s and loops; what came uses no name of it
+glob cartalith-civ::pipeline::crater_keep_out_tests super  # names of the module it stands in or beside
+glob cartalith-civ::pipeline::fixtures - godot::prelude  # lib.rs had it for its #[func]s and loops; what came uses no name of it
+glob cartalith-civ::pipeline::fixtures - rayon::prelude  # lib.rs had it for its #[func]s and loops; what came uses no name of it
+glob cartalith-civ::pipeline::pass_tests - godot::prelude  # lib.rs had it for its #[func]s and loops; what came uses no name of it
+glob cartalith-civ::pipeline::pass_tests - rayon::prelude  # lib.rs had it for its #[func]s and loops; what came uses no name of it
+glob cartalith-civ::pipeline::pass_tests super  # names of the module it stands in or beside
+glob cartalith-civ::pipeline::tests - godot::prelude  # lib.rs had it for its #[func]s and loops; what came uses no name of it
+glob cartalith-civ::pipeline::tests - rayon::prelude  # lib.rs had it for its #[func]s and loops; what came uses no name of it
+glob cartalith-civ::pipeline::tests super  # names of the module it stands in or beside
+glob cartalith-civ::regen_keep::tests super  # names of the module it stands in or beside
+glob cartalith-civ::regen_keep::tests super::fixtures  # names of the module it stands in or beside
+meaning civ godot::prelude::*orrayon::prelude::* => cartalith-civ/src/pipeline/fixtures.rs::civ x2  # a local variable, not a name of the module
+meaning crate::SettlementExplanation cartalith-civ/src/pipeline.rs::SettlementExplanation => cartalith-civ/src/pipeline.rs::SettlementExplanationcfg(test)  # the same item; the shell imports it for its tests only
+meaning params::defaults() cartalith-civ/src/pipeline/crater_keep_out_tests.rs::params::defaults => cartalith-civ/src/pipeline/crater_keep_out_tests.rs::params::defaults|cartalith-engine/src/params.rs::defaults  # `cartalith_engine::params`, imported in the file
+mod + cartalith-civ::pipeline::crater_keep_out_tests Private  # came, with its tests
+mod + cartalith-civ::pipeline::pass_tests Private  # came, with its tests
+mod + cartalith-civ::pipeline::tests::claim_grid_tests Private  # came, with its tests
+mod + cartalith-civ::pipeline::tests::controlling_faction_tests Private  # came, with its tests
+mod + cartalith-civ::pipeline::tests::province_cell_count_tests Private  # came, with its tests
+mod - cartalith-godot::civ_timeline_tests Private  # went, with its tests
+mod - cartalith-godot::claim_grid_tests Private  # went, with its tests
+mod - cartalith-godot::controlling_faction_tests Private  # went, with its tests
+mod - cartalith-godot::crater_keep_out_tests Private  # went, with its tests
+mod - cartalith-godot::province_cell_count_tests Private  # went, with its tests
+name FRESH -> cartalith-civ/src/pipeline/fixtures.rs::FRESH  # read: the fixture that moved with it; the workspace has the name twice
+name GW -> cartalith-civ/src/pipeline/fixtures.rs::GW  # read: the fixture that moved with it; the workspace has the name twice
+name Mulberry32 -> cartalith-rng/src/lib.rs::Mulberry32  # read: the same item as before the move; the workspace has the name twice
+name Network -> cartalith-civ/src/regen_keep.rs::Network  # read: the same item as before the move; the workspace has the name twice
+name civ -> cartalith-civ/src/pipeline/fixtures.rs::civ  # read: the fixture that moved with it; the workspace has the name twice
+name civ_lithology -> cartalith-civ/src/lib.rs::civ_lithology  # read: the same item as before the move; the workspace has the name twice
+name key -> cartalith-civ/src/pipeline/fixtures.rs::key  # read: the fixture that moved with it; the workspace has the name twice
+name town -> cartalith-civ/src/regen_keep/fixtures.rs::town  # read: the same item as before the move; the workspace has the name twice
+name world -> cartalith-civ/src/pipeline/fixtures.rs::world  # read: the fixture that moved with it; the workspace has the name twice
+name world_of -> cartalith-civ/src/pipeline/fixtures.rs::world_of  # read: the fixture that moved with it; the workspace has the name twice
+static cartalith-civ/src/pipeline/fixtures.rs::world  # the world the tests of one program share, made once; each program has its own, as before
+trait cartalith-civ::pipeline::crater_keep_out_tests - godot::classes::INode  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::crater_keep_out_tests - godot::classes::IRefCounted  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::crater_keep_out_tests - godot::classes::Image  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::crater_keep_out_tests - godot::classes::ImageTexture  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::crater_keep_out_tests - godot::classes::Node  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::crater_keep_out_tests - godot::classes::RefCounted  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::crater_keep_out_tests - godot::classes::image::Format  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::crater_keep_out_tests - godot::init::ExtensionLibrary  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::crater_keep_out_tests - godot::init::InitStage  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::fixtures - godot::classes::INode  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::fixtures - godot::classes::IRefCounted  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::fixtures - godot::classes::Image  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::fixtures - godot::classes::ImageTexture  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::fixtures - godot::classes::Node  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::fixtures - godot::classes::RefCounted  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::fixtures - godot::classes::image::Format  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::fixtures - godot::init::ExtensionLibrary  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::fixtures - godot::init::InitStage  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::pass_tests - godot::classes::INode  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::pass_tests - godot::classes::IRefCounted  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::pass_tests - godot::classes::Image  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::pass_tests - godot::classes::ImageTexture  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::pass_tests - godot::classes::Node  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::pass_tests - godot::classes::RefCounted  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::pass_tests - godot::classes::image::Format  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::pass_tests - godot::init::ExtensionLibrary  # lib.rs imports it for its #[func]s; what came uses no method of it
+trait cartalith-civ::pipeline::pass_tests - godot::init::InitStage  # lib.rs imports it for its #[func]s; what came uses no method of it
+value cartalith-godot/src/name_style_bridge.rs::tests::four_places kind: crate::SettlementKind::Town => cartalith_civ::SettlementKind::Town  # read: this text did not change; the first map line respells its path on one side
+value cartalith-godot/src/name_style_bridge.rs::tests::four_places name: & str | crate::NamedSettlement { tid , , , } ; let mut civ = crate::civ_timeline_tests::empty_civ ( vec ! [ mk ( 1 , "Ha... 760a62ea => & str | cartalith_civ::NamedSettlement { tid , , , } ; let mut civ = cartalith_civ::pipeline::fixtures::empty_civ ( vec ... 9c87bb8c  # read: this text did not change; the first map line respells its path on one side
+value cartalith-godot/src/name_style_bridge.rs::tests::four_places placement: crate::SettlementPlacement { , , , , , } => cartalith_civ::SettlementPlacement { , , , , , }  # read: this text did not change; the first map line respells its path on one side
+value cartalith-godot/src/project_bridge.rs::tests::waiting_and_put_back_places_round_trip kind: crate::SettlementKind::Town => cartalith_civ::SettlementKind::Town  # read: this text did not change; the first map line respells its path on one side
+value cartalith-godot/src/project_bridge.rs::tests::waiting_and_put_back_places_round_trip name: & str | crate::NamedSettlement { tid , , , } ; let row = crate::civ_roster_bridge::PlaceExtras { } ; let waits = ParkedP... 56a310c5 => & str | cartalith_civ::NamedSettlement { tid , , , } ; let row = crate::civ_roster_bridge::PlaceExtras { } ; let waits =... 488cf1d3  # read: this text did not change; the first map line respells its path on one side
+value cartalith-godot/src/project_bridge.rs::tests::waiting_and_put_back_places_round_trip placement: crate::SettlementPlacement { , , , , , } => cartalith_civ::SettlementPlacement { , , , , , }  # read: this text did not change; the first map line respells its path on one side
+wider cartalith-civ/src/pipeline/fixtures.rs::FRESH: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/pipeline/fixtures.rs::GW: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/pipeline/fixtures.rs::Key: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/pipeline/fixtures.rs::OLD: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/pipeline/fixtures.rs::civ: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/pipeline/fixtures.rs::civ_on: Private to Pub  # as its neighbours; only this crate reads it, so commit 7 makes it pub(crate)
+wider cartalith-civ/src/pipeline/fixtures.rs::drawn_planet: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/pipeline/fixtures.rs::key: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/pipeline/fixtures.rs::tagged: Super to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/pipeline/fixtures.rs::world: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate
+wider cartalith-civ/src/pipeline/fixtures.rs::world_of: Private to Pub  # tests in both crates build on it; a #[cfg(test)] item is not seen from another crate

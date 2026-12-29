@@ -58,7 +58,7 @@
 //! it stood eleven days after it stopped being true. That table carries
 //! `specialisation`, `traits`, `umAge` and `umWalls` per settlement, keyed by
 //! `tid`; the ED-03 place editor writes them, `project_bridge` persists them
-//! across a save, and `civ_military_bridge::defences` and
+//! across a save, and `pipeline::mil_world`'s `defences_of` and
 //! `urban_bridge::settlement_diagnostics` both already read them into a
 //! [`WallPlace`]. What was missing was not the data but a **parameter** — this
 //! adapter had no way to accept it.
@@ -2307,7 +2307,7 @@ pub struct SiteProfileWorld<'a> {
     /// [`crate::military::WallPlace`] built from the settlement, and
     /// `relative_elevation` from [`crate::military::civ_relative_elevation`].
     /// `cartalith-godot`'s `urban_bridge::settlement_diagnostics` and
-    /// `civ_military_bridge::defences` both do exactly that, filling
+    /// `pipeline::mil_world`'s `defences_of` both do exactly that, filling
     /// `specialisation`/`fortified_trait`/`walls_override`/`age_override` off
     /// the place editor's own overrides; a caller with no source for them
     /// passes `None`/`false`, the value every settlement holds in the reference
@@ -2890,7 +2890,7 @@ pub struct UrbanContext {
 /// **The four are not missing data.** `cartalith-godot` carries all of them in
 /// `faction_roster::PlaceExtrasTable`, a side table keyed by the
 /// settlement's stable `tid` — the place editor writes them, `project_bridge`
-/// persists them, and both `civ_military_bridge::defences` and
+/// persists them, and both `pipeline::mil_world`'s `defences_of` and
 /// `urban_bridge::settlement_diagnostics` already read them into a
 /// [`WallPlace`]. What did not exist until 2026-09-03 was a way to get them
 /// *here*, into the layout pipeline, and this struct is that parameter.

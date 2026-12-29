@@ -1,6 +1,6 @@
 //! Tests of [`super`]'s rules on small hand-built worlds: no generate. The whole path through `WorldGen`, item by item on a
 //! generated world, is `cartalith-godot`'s `tests/regen_keep_gate.rs` over `_regenkeep_probe.gd`'s archives; the tests that also
-//! need `civ_merge`, `civ_clear_places_state` or the log of the ground's edits are its `src/regen_keep_tests.rs`.
+//! need `civ_clear_places_state` or the log of the ground's edits are its `src/regen_keep_tests.rs`.
 
 use super::fixtures::*;
 use super::*;
@@ -802,5 +802,33 @@ fn the_outgoing_layer_keeps_its_single_values() {
     (c.year, c.territory_year, c.names_tracked) = (300, Some(200), true);
     for old in [OldCiv::copy_of(&c), OldCiv::from(c)] {
         assert_eq!((old.next_tid, old.year, old.territory_year, old.names_tracked), (77, 300, Some(200), true));
+    }
+}
+
+/// Protects: "Recompute civilisation" and Auto-populate, the two passes that build the open world's whole layer again, both
+/// go through that rule, and the record of what is away survives them for the next regenerate.
+#[test]
+fn recompute_and_auto_populate_keep_what_is_away() {
+    use crate::pipeline::CivRebuild::{Downstream, Replace};
+    let away = AwayRegions { provinces: vec![(1, 77)], continents: vec![(1, [900, 0, 0, 9, 9])] };
+    // Ard's province is 4 and the landmass 3; both passes number from 1. Auto-populate's Ard is another town, so its province
+    // gets a number nobody had, and the old one waits. A town before Ard was deleted since, so the old layer's seats still
+    // count in the longer list.
+    for (mode, province, waits) in [(Downstream, 4, vec![(1, 77)]), (Replace, 5, vec![(1, 77), (4, 1)])] {
+        let layer = |id, land, seat| {
+            let mut c = placed(generated(), 10);
+            c.province_list = vec![Province { id, faction: 1, name: String::new(), capital_settlement_index: seat }];
+            (c.provinces, c.continents) = (vec![id; 100], vec![mass(land, 90, 40)]);
+            c
+        };
+        let mut old = layer(4, 3, 1);
+        old.places.seat_order = vec![8, 1, 2, 3];
+        old.places.away = away.clone();
+        old.places.earlier = vec![town(77, "Bel", 40, 10)];
+        old.places.awaited = vec![(3, true, 77)];
+        let (now, _) = crate::pipeline::civ_merge(mode, layer(1, 1, 0), old);
+        assert_eq!((now.province_list[0].id, now.provinces[0], now.continents[0].id), (province, province, 3));
+        assert_eq!(now.places.away, AwayRegions { provinces: waits, ..away.clone() });
+        assert_eq!((now.places.earlier, now.places.awaited), (vec![town(77, "Bel", 40, 10)], vec![(3, true, 77)]));
     }
 }

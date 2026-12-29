@@ -403,7 +403,7 @@ fn the_civ_group_is_a_real_contiguous_group_of_twenty_five() {
 /// tell the shell they are worth pressing.
 ///
 /// **Except `civ.garrison_exposure_scale` and `civ.loose_garrisons`** (Ruling GK), which `compute_civilisation`
-/// does not read at all -- `civ_military_bridge.rs`'s garrison computation
+/// does not read at all -- `cartalith_civ::pipeline::mil_world`'s garrison computation
 /// reads it fresh every time, never through a cached stage -- so it is
 /// excluded here and covered instead by `generation_time_only_parameters_
 /// mark_nothing`.
@@ -1486,7 +1486,7 @@ fn generation_time_only_parameters_mark_nothing() {
         // from the dial table.
         "sea_level", "world",
         // The one `civ.*` row `compute_civilisation` does not read at all --
-        // `civ_military_bridge.rs`'s garrison computation reads it fresh
+        // `cartalith_civ::pipeline::mil_world`'s garrison computation reads it fresh
         // every time, never through a cached stage.
         "civ.garrison_exposure_scale",
         // Ruling GK's switch, read at the same garrison read.

@@ -19,8 +19,8 @@
 //!   means) are `None` then, never `0` (`MISTAKES.md`: never encode "no value" as a plausible one).
 //! * **Metres** follow `sample_bridge::FieldRefs::elevation_m` (reference `metersPerUnit`):
 //!   `(h - sea) / (1 - sea) * peak_m`, with a `1e-6` guard when `sea == 1`. This is a THIRD copy of
-//!   that three-line formula, deliberately: `sample_bridge.rs` cannot be included by a godot-free
-//!   test, and the test pins this copy against the formula on literal numbers.
+//!   that three-line formula, deliberately: the original stood in the Godot crate when
+//!   this was written, out of a plain test's reach. The test pins this copy against the formula on literal numbers.
 //! * **Percentiles** are nearest-rank over the sorted land heights: for `p` percent of `n` land
 //!   cells the value at 1-based rank `ceil(p / 100 * n)` (at least 1). Heights are sorted, then
 //!   converted, which is the same order as sorting the metres because the conversion is monotone

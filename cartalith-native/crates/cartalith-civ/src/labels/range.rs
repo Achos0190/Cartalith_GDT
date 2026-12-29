@@ -90,7 +90,7 @@ pub fn range_features(field: &[f32], gw: usize, gh: usize, sea: f64, peak_m: f64
     if n == 0 || field.len() < n || !(peak_m > 0.0) || !peak_m.is_finite() || !(map_width_km > 0.0) || !map_width_km.is_finite() {
         return Vec::new();
     }
-    // `metersPerUnit()`'s anchoring (`sample_bridge::FieldRefs::elevation_m`): `1 - sea` maps to `peak_m`.
+    // `metersPerUnit()`'s anchoring (`cartalith_render::sample::FieldRefs::elevation_m`): `1 - sea` maps to `peak_m`.
     let cut = sea + RANGE_MIN_M / peak_m * (1.0 - sea);
     let high = |i: usize| field[i] as f64 >= cut && field[i] as f64 > sea;
     let cell_km = map_width_km / gw as f64;

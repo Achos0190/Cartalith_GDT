@@ -272,10 +272,10 @@ type Rgba = (f64, f64, f64, f64);
 
 /// `CART_BIOME_COLS` (reference HTML line 6813), 1-based like `CART_BIOMES`.
 ///
-/// **Canonical here, not in `sample_bridge.rs`**, which re-exports these two
+/// **Canonical here, not in `sample.rs`**, which re-exports these two
 /// rather than keeping a second copy: `landColorCore`'s paint blend
 /// ([`land_color`]'s own `paint` parameter) is the reference's *primary*
-/// consumer, and `sample_bridge.rs` is in `cartalith-godot`, above this crate.
+/// consumer.
 ///
 /// **CA-19 (Ruling P, 2026-09-21): this is now the *default*, not the only,
 /// biome colour table.** `land_color`'s paint blend reads
@@ -5620,7 +5620,7 @@ impl<'a> RenderCtx<'a> {
     /// The factor that turns a slope in height units per grid cell (what
     /// `slope_at` and the tiles' own coarse-unit slope give) into rise over
     /// run: `m_per_unit / cell_m`, with `m_per_unit = peak_m / (1 - sea_level)`
-    /// (`sample_bridge::slope_k`'s relation, which the Sample panel's
+    /// (`sample::slope_k`'s relation, which the Sample panel's
     /// `slope_deg` uses). `peak_m` is `appearance.npr.peak_m`, which `WorldGen`
     /// fills from the world's own parameters on every render
     /// (`appearance_rebased`).
@@ -10898,7 +10898,7 @@ pub fn apply_color_space(space: ColorSpace, rgb: &mut [u8]) {
 /// ```
 ///
 /// `shadeFactor` is this file's [`RenderCtx::macro_shade`], which is why this
-/// lives here rather than in `sample_bridge.rs` next to the other layer
+/// lives here rather than in `sample.rs` next to the other layer
 /// rasters: that module deliberately carries no `RenderCtx` and has no access
 /// to the shading rig at all.
 ///
@@ -13540,7 +13540,7 @@ pub struct CryoSample {
     pub slope: f64,
     /// `cos(aspect)`, pole-ward positive — the same number the D0 probe takes
     /// as `cos(deg_to_rad(aspect_deg))`, from the same `(dx, dy)` convention
-    /// `sample_bridge::aspect_deg` documents (`+y` is south, so the downslope
+    /// `sample::aspect_deg` documents (`+y` is south, so the downslope
     /// northward component is `+dy`). `0.0` on a pixel with no slope, where
     /// an aspect is undefined.
     pub northness: f64,

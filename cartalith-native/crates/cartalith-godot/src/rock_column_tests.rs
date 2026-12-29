@@ -120,8 +120,8 @@ fn the_rock_a_civilisation_was_placed_on_is_saved() {
 /// Protects: one rock per civilisation. Every reading of soil, stone and ore goes through [`CivData::lithology`] or
 /// `sample_bridge::civ_lithology`. The three functions behind them are called by name only where it is meant: the older label by
 /// the drawn map and its exports, fjords, and the fallback itself; the chooser (`civ_lithology`, handed `false` it is the label)
-/// and the column by those two and the driver. A new line here needs its reason. Reads the sources, so it sees the bridges
-/// whose functions need a running Godot, and `cartalith-civ`'s `pipeline.rs`, where `CivData` stands. MUTATIONS: `build_lithology(..)` or `cartalith_civ::civ_lithology(.., false)` for
+/// and the column by those two and the pass. A new line here needs its reason. Reads the sources, so it sees the bridges
+/// whose functions need a running Godot, and `cartalith-civ`'s `pipeline.rs` and `mil_world.rs`, where `CivData`, the pass and the military reading stand. MUTATIONS: `build_lithology(..)` or `cartalith_civ::civ_lithology(.., false)` for
 /// `civ.lithology(..)` in any bridge, or in a method of `CivData`.
 #[test]
 fn nothing_else_chooses_a_civilisations_rock() {
@@ -131,18 +131,18 @@ fn nothing_else_chooses_a_civilisations_rock() {
         ("export_raster.rs", [1, 1, 0]),  // the drawn map, exported; the data maps, by the civilisation's own flag
         ("export_session.rs", [3, 0, 0]), // the drawn map, and two tests of it
         ("gate_world.rs", [1, 0, 0]),     // the gates' copy of the screen's grid raster (GT-lod)
-        ("lib.rs", [2, 1, 0]),            // the drawn map; Carve fjords, which asks how hard the coast is. The driver
+        ("lib.rs", [2, 0, 0]),            // the drawn map; Carve fjords, which asks how hard the coast is
         ("lod_worker.rs", [1, 0, 0]),     // the drawn map's tiles
-        ("pipeline.rs", [0, 1, 0]),       // `CivData::lithology`, in `cartalith-civ`
+        ("pipeline.rs", [0, 2, 0]),       // `CivData::lithology` and the pass, in `cartalith-civ`
         ("rock_column_tests.rs", [1, 1, 1]), // the chooser only as text, in the test below
-        ("sample_bridge.rs", [5, 9, 1]),  // the fallback, for the grid and for one cell; the fjord view; two tests. Its own chooser, six views, two tests
+        ("sample.rs", [5, 9, 1]),         // the fallback, for the grid and for one cell; the fjord view; two tests. Its own chooser, six views, two tests
     ];
-    // This crate, the renderer's, which left it (T3-a) and has no such call, and the one file of cartalith-civ that holds `CivData` (T2-c).
+    // This crate, the renderer's, which left it (T3-a) and has no such call, and the files of cartalith-civ that came from this one (T2-c, T2-d).
     let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let dirs = [here.join("src"), here.join("../cartalith-render/src")];
     assert!(dirs[1].join("render.rs").is_file(), "the renderer is not where this test looks for it");
-    let civ_data = here.join("../cartalith-civ/src/pipeline.rs");
-    let mut found: Vec<(String, [usize; 3])> = dirs.iter().flat_map(|d| std::fs::read_dir(d).unwrap()).map(|e| e.unwrap().path()).chain([civ_data]).filter(|p| p.extension().is_some_and(|x| x == "rs")).map(|p| {
+    let civ = ["pipeline.rs", "pipeline/mil_world.rs"].map(|f| here.join("../cartalith-civ/src").join(f));
+    let mut found: Vec<(String, [usize; 3])> = dirs.iter().flat_map(|d| std::fs::read_dir(d).unwrap()).map(|e| e.unwrap().path()).chain(civ).filter(|p| p.extension().is_some_and(|x| x == "rs")).map(|p| {
         let text = std::fs::read_to_string(&p).unwrap();
         let calls = ["build_", "civ_", "column_"].map(|kind| {
             let name = format!("{kind}lithology(");

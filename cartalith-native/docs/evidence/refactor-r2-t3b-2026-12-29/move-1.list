@@ -1,0 +1,95 @@
+# T3-b, 1: in place, before the moves. Parent 869d72723.
+added moddoc cartalith-godot/src/sample_bridge.rs::tests::world::moddoc  # the doc of a file, or of a `mod` line, that is new
+added moddoc cartalith-godot/src/sample_bridge/tests/world.rs::moddoc  # the doc of a file, or of a `mod` line, that is new
+added moddoc cartalith-godot/src/sample_journey_tests.rs::moddoc  # the doc of a file, or of a `mod` line, that is new
+added moddoc cartalith-godot/src/sample_journey_tests.rs::world::moddoc  # the doc of a file, or of a `mod` line, that is new
+added moddoc cartalith-godot/src/town_water_core.rs::moddoc  # the doc of a file, or of a `mod` line, that is new
+added moddoc cartalith-godot/src/town_water_core.rs::tests::moddoc  # the doc of a file, or of a `mod` line, that is new
+added moddoc cartalith-godot/src/way_render.rs::moddoc  # the doc of a file, or of a `mod` line, that is new
+comment-gone 0558c8f7  # the word `pub(crate)` in it became `pub`
+doc cartalith-godot/src/lib.rs::WorldGen::get_roads  # a link became a plain name: the constant is private to `way_render.rs`
+doc cartalith-godot/src/lib.rs::WorldGen::get_sea_routes  # a link became a plain name: the constant is private to `way_render.rs`
+doc cartalith-godot/src/lib.rs::WorldGen::route_get  # a link became a plain name: the constant is private to `way_render.rs`
+doc cartalith-godot/src/town_water.rs::moddoc  # it went with the point test; the session part has its own
+doc cartalith-godot/src/town_water_core.rs::WaterIn  # it linked an item the new file cannot name, now written in plain text
+doc cartalith-godot/src/town_water_core.rs::build_town_water  # it linked an item the new file cannot name, now written in plain text
+doc cartalith-godot/src/town_water_core.rs::setback_switches  # it linked an item the new file cannot name, now written in plain text
+doc cartalith-godot/src/way_render.rs::way_render_polyline  # it linked an item the new file cannot name, now written in plain text
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 4 differences f54cd950  # read: three pins fall by what left the file, four files are new
+edited cartalith-godot/src/town_water_core.rs::build_town_water 1 difference 09ddf285  # read: `sea_live_bridge::water_bodies_at` is a `pub(crate) use` of `cartalith_civ::water::water_bodies_at`; the path names the function itself
+glob cartalith-godot::town_water crate::town_water_core  # the session part passes the names on, so no caller changes
+glob cartalith-godot::way_render - godot::prelude  # the new file needs neither: the compiler names every trait method that would be missing
+glob cartalith-godot::way_render - rayon::prelude  # the new file needs neither: the compiler names every trait method that would be missing
+mod + cartalith-godot::sample_bridge::tests::world Private  # a new file, private to the crate
+mod + cartalith-godot::sample_journey_tests Private  # a new file, private to the crate
+mod + cartalith-godot::sample_journey_tests::world Private  # a new file, private to the crate
+mod + cartalith-godot::town_water_core Private  # a new file, private to the crate
+mod + cartalith-godot::town_water_core::tests Private  # a new file, private to the crate
+mod + cartalith-godot::way_render Private  # a new file, private to the crate
+mod + cartalith-godot::way_render::way_render_tests Private  # a new file, private to the crate
+mod - cartalith-godot::way_render_tests Private  # the tests went with the curves
+name owned -> cartalith-godot/src/sample_bridge/tests/world.rs::owned  # the fixture of the tests, one definition for both test files
+name view -> cartalith-godot/src/sample_bridge/tests/world.rs::view  # the fixture of the tests, one definition for both test files
+static cartalith-godot/src/sample_bridge/tests/world.rs::TEST_CLIMATE  # test data, never written: two test modules include the file
+static-twice cartalith-godot/src/sample_bridge/tests/world.rs::TEST_CLIMATE  # test data, never written: two test modules include the file
+wider cartalith-godot/src/river_realism.rs::NetworkInputs: Crate to Pub  # read by `context_pick_bridge.rs`, `lib.rs`, `river_realism_measurement.rs`
+wider cartalith-godot/src/river_realism.rs::NetworkInputs<'a>::branch_reaches: Crate to Pub  # read by `context_pick_bridge.rs`
+wider cartalith-godot/src/river_realism.rs::NetworkInputs<'a>::grad_at: Crate to Pub  # read by `river_realism_measurement.rs`
+wider cartalith-godot/src/river_realism.rs::NetworkInputs<'a>::has_rock: Crate to Pub  # read by `river_realism_measurement.rs`
+wider cartalith-godot/src/river_realism.rs::NetworkInputs<'a>::new: Crate to Pub  # read by `context_pick_bridge.rs`, `lib.rs`, `river_realism_measurement.rs`
+wider cartalith-godot/src/river_realism.rs::NetworkInputs<'a>::run: Crate to Pub  # read by `lib.rs`, `river_realism_measurement.rs`
+wider cartalith-godot/src/river_realism.rs::RunRealism: Crate to Pub  # (returned by `NetworkInputs::run`)
+wider cartalith-godot/src/sample_bridge.rs::CONTEST_HATCH_T: Crate to Pub  # read by `lib.rs`
+wider cartalith-godot/src/sample_bridge.rs::FieldRefs<'_>::cell_m: Crate to Pub  # read by `measure_bridge.rs`
+wider cartalith-godot/src/sample_bridge.rs::FieldRefs<'_>::elevation_m: Crate to Pub  # read by `lib.rs`, `measure_bridge.rs`
+wider cartalith-godot/src/sample_bridge.rs::FieldRefs<'_>::idx: Crate to Pub  # read by `measure_bridge.rs`
+wider cartalith-godot/src/sample_bridge.rs::GAP_LAYERS: Crate to Pub  # read by `lib.rs`
+wider cartalith-godot/src/sample_bridge.rs::Rgb: Crate to Pub  # read by `info_tile.rs`
+wider cartalith-godot/src/sample_bridge.rs::age_px: Crate to Pub  # read by `info_tile.rs`
+wider cartalith-godot/src/sample_bridge.rs::aspect_px: Crate to Pub  # read by `info_tile.rs`
+wider cartalith-godot/src/sample_bridge.rs::bil_c: Crate to Pub  # read by `info_tile.rs`
+wider cartalith-godot/src/sample_bridge.rs::civ_lithology_at: Crate to Pub  # read by `measure_bridge.rs`
+wider cartalith-godot/src/sample_bridge.rs::flow_log_max: Crate to Pub  # read by `info_tile.rs`, `info_tile_digest.rs`, `lod_worker.rs`
+wider cartalith-godot/src/sample_bridge.rs::flow_px: Crate to Pub  # read by `info_tile.rs`
+wider cartalith-godot/src/sample_bridge.rs::hash_bytes: Crate to Pub  # read by `city_state_bridge.rs`, `story_bridge.rs`
+wider cartalith-godot/src/sample_bridge.rs::push: Crate to Pub  # read by `info_tile.rs`
+wider cartalith-godot/src/sample_bridge.rs::rain_px: Crate to Pub  # read by `info_tile.rs`
+wider cartalith-godot/src/sample_bridge.rs::resistance_px: Crate to Pub  # read by `info_tile.rs`
+wider cartalith-godot/src/sample_bridge.rs::slope_at: Crate to Pub  # read by `measure_bridge.rs`
+wider cartalith-godot/src/sample_bridge.rs::slope_k: Crate to Pub  # read by `info_tile.rs`
+wider cartalith-godot/src/sample_bridge.rs::slope_px: Crate to Pub  # read by `info_tile.rs`
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field age: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field btype: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field caps: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field crust: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field field: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field flow: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field gh: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field gw: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field mask: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field order: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field plate: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field rain: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field resist: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field shear: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field stress: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field temp: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field terr: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field volc: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field wb: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::TEST_CLIMATE: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::owned: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/sample_bridge/tests/world.rs::view: Private to Super  # the two test files that include the fixture read it
+wider cartalith-godot/src/town_water_core.rs::DrawnWater: Crate to Pub  # read by `bank_site.rs`, `lib.rs`, `town_river_census.rs`, `town_water.rs`, `urban_bridge.rs`
+wider cartalith-godot/src/town_water_core.rs::DrawnWater::class_at: Crate to Pub  # read by `bank_site.rs`, `town_river_census.rs`, `town_water.rs`, `urban_bridge.rs`
+wider cartalith-godot/src/town_water_core.rs::DrawnWater::new: Crate to Pub  # read by `town_water.rs`, `town_river_census.rs`
+wider cartalith-godot/src/town_water_core.rs::LAKE: Crate to Pub  # read by `bank_site.rs`, `lib.rs`, `town_water.rs`
+wider cartalith-godot/src/town_water_core.rs::LAND: Crate to Pub  # read by `bank_site.rs`, `lib.rs`, `urban_bridge.rs`
+wider cartalith-godot/src/town_water_core.rs::SEA: Crate to Pub  # read by `bank_site.rs`, `town_river_census.rs`
+wider cartalith-godot/src/town_water_core.rs::WaterIn: Crate to Pub  # read by `bank_site.rs`, `town_water.rs`
+wider cartalith-godot/src/town_water_core.rs::build_town_water: Crate to Pub  # read by `bank_site.rs`, `town_water.rs`
+wider cartalith-godot/src/town_water_core.rs::setback_switches: Crate to Pub  # read by `bank_site.rs`, `town_layout_bridge.rs`, `town_water.rs`
+wider cartalith-godot/src/valley_shade.rs::mark_sculpt_locks: Crate to Pub  # read by `lib.rs`, `world_digest.rs`
+wider cartalith-godot/src/way_render.rs::river_render_polyline: Private to Pub  # read by `lib.rs`
+wider cartalith-godot/src/way_render.rs::way_render_polyline: Private to Pub  # read by `bank_site.rs`, `context_pick_bridge.rs`, `lib.rs`, `way_census.rs`, `way_join_census.rs`

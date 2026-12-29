@@ -250,7 +250,7 @@ anywhere else in production code — grepped field by field across
 > released instead — and the other three took six golden assertions with them.
 > *Where the audit was wrong*, below, has the reasoning.
 
-None is in `sample_bridge::FieldRefs` (which names thirteen of the others).
+None is in `cartalith_render::sample::FieldRefs` (which names thirteen of the others).
 None is written to a save. `import.rs`'s own comment and `staleness.rs`'s doc
 both say `flow_area` feeds "the drainage-area debug view" — **it does not
 exist**: the Drainage row in the right dock reads `flow_discharge`.
@@ -284,7 +284,7 @@ made: 60 B/cell is 2 458 MiB of transient at 8192 × 5243.**
 resident · 0 ms**
 
 `build_plates` clamps the plate count to `4..=40`. Eight bytes a cell to hold a
-number below 41 is 20.48 MiB where 5.12 would do. `sample_bridge` already casts
+number below 41 is 20.48 MiB where 5.12 would do. `cartalith_render::sample` already casts
 it to `i64` on read; `plates[pid]` needs an `as usize`.
 
 **R5 · `jfa_dist`'s three scratch grids.** — **32.2 MiB off the
@@ -352,7 +352,7 @@ larger half.
   twice, case by case, and this pass audited the rest. **There is no third
   case.** Every one of the nineteen `WorldState` fields that survives R2 has a
   real post-generation reader, and thirteen of them are named in
-  `sample_bridge::FieldRefs`, which is read *at an arbitrary cell on hover* —
+  `cartalith_render::sample::FieldRefs`, which is read *at an arbitrary cell on hover* —
   the exact case this document already rules out ("a field read on every
   repaint is not a candidate"). `CivData`'s three grids are each read by the
   map overlay on every redraw. `build_lithology` was measured at 0.78 ms and is

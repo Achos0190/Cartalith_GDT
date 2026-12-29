@@ -1,0 +1,175 @@
+T3-b: the mutants. Each is one replacement, taken back. RED is the wanted answer. Per mutant: answer and name; file; the exact edit; cargo test arguments, (passed, failed), failing tests.
+
+RED  delta: the bifurcation angle 70 to 90 degrees
+  crates/cartalith-render/src/river_delta.rs
+  - 'pub const BIFURCATION_ANGLE_DEG: f32 = 70.0;'
+  + 'pub const BIFURCATION_ANGLE_DEG: f32 = 90.0;'
+  -p cartalith-render --lib river_delta::  [('19', '4')]  river_delta::tests::a_channel_that_meets_the_river_rejoins_it_as_a_loop, river_delta::tests::daughters_part_at_about_seventy_degrees_and_not_regularly, river_delta::tests::the_stroked_fan_covers_what_the_painted_fan_covers, river_delta::tests::the_tuned_constants_are_pinned_by_literals_not_by_themselves
+
+RED  delta: an open mouth counts as sheltered
+  crates/cartalith-render/src/river_delta.rs
+  - 'pub const EXPOSURE_SHELTERED: f32 = 0.55;'
+  + 'pub const EXPOSURE_SHELTERED: f32 = 0.79;'
+  -p cartalith-render --lib river_delta::  [('21', '2')]  river_delta::tests::the_plan_type_follows_the_mouths_exposure, river_delta::tests::the_tuned_constants_are_pinned_by_literals_not_by_themselves
+
+RED  field: the band 3.5 to 2.5 cells
+  crates/cartalith-render/src/river_field.rs
+  - 'pub const BAND_CELLS: f32 = 3.5;'
+  + 'pub const BAND_CELLS: f32 = 2.5;'
+  -p cartalith-render --lib river_field::  [('28', '4')]  river_field::tests::a_raster_at_the_texture_density_is_the_texture, river_field::tests::the_outline_fades_with_the_stream_and_stops_at_the_frame, river_field::tests::the_outline_never_reaches_past_the_fields_valid_band, river_field::tests::the_shader_mirrors_the_bank_outline_constants
+
+RED  field: the bank outline 1 to 1.5 px (the shader has 1)
+  crates/cartalith-render/src/river_field.rs
+  - 'pub const BANK_WIDTH_PX: f32 = 1.0;'
+  + 'pub const BANK_WIDTH_PX: f32 = 1.5;'
+  -p cartalith-render --lib river_field::  [('30', '2')]  river_field::tests::the_outline_is_a_one_pixel_line_on_each_bank_and_nowhere_else, river_field::tests::the_shader_mirrors_the_bank_outline_constants
+
+RED  meander: the amplitude 0.3 to 0.6 cells
+  crates/cartalith-render/src/river_meander.rs
+  - 'pub const MEANDER_AMP_CELLS: f64 = 0.3;'
+  + 'pub const MEANDER_AMP_CELLS: f64 = 0.6;'
+  -p cartalith-render --lib river_meander::  [('4', '2')]  river_meander::tests::a_straight_run_wanders_inside_its_cells_and_keeps_its_ends, river_meander::tests::the_meander_constants_are_pinned_by_literals
+
+RED  realism: the reach gate opens at 16 to 12
+  crates/cartalith-render/src/river_realism.rs
+  - 'pub const REACH_GATE_HI_Z: f32 = 16.0;'
+  + 'pub const REACH_GATE_HI_Z: f32 = 12.0;'
+  -p cartalith-render --lib river_realism::  [('10', '2')]  river_realism::tests::the_gates_open_at_the_ruled_zooms, river_realism::tests::the_shader_mirrors_the_realism_law
+
+RED  realism: a head is as opaque as the volume, 0.65 to 0.85
+  crates/cartalith-render/src/river_realism.rs
+  - 'pub const VOLUME_ALPHA_HEAD: f32 = 0.65;'
+  + 'pub const VOLUME_ALPHA_HEAD: f32 = 0.85;'
+  -p cartalith-render --lib river_realism::  [('11', '1')]  river_realism::tests::the_shader_mirrors_the_realism_law
+
+RED  straight: the axis tolerance 3 to 30 degrees
+  crates/cartalith-render/src/river_straight.rs
+  - 'pub const AXIS_TOL_DEG: f64 = 3.0;'
+  + 'pub const AXIS_TOL_DEG: f64 = 30.0;'
+  -p cartalith-render --lib river_straight::  [('2', '1')]  river_straight::tests::straight_stretches_are_found_and_classed
+
+RED  stroke: the headwater rank 0.5 to 0.6
+  crates/cartalith-render/src/river_stroke_core.rs
+  - 'pub const HEADWATER_U_LO: f32 = 0.5;'
+  + 'pub const HEADWATER_U_LO: f32 = 0.6;'
+  -p cartalith-render --lib river_stroke_core::  [('42', '2')]  river_stroke_core::tests::the_towns_stream_rank_is_the_maps_headwater_rank, river_stroke_core::tests::the_visibility_rule_has_the_ruled_values
+
+RED  valley: a sculpted lock is a carved one
+  crates/cartalith-render/src/valley_shade.rs
+  - 'pub(crate) const LOCK_SCULPT: u8 = 2;'
+  + 'pub(crate) const LOCK_SCULPT: u8 = 1;'
+  -p cartalith-render --lib valley_shade::  [('18', '1')]  valley_shade::tests::a_sculpt_commit_marks_only_the_locks_it_made
+
+RED  valley: the shoulder starts at 1 to 4 cells
+  crates/cartalith-render/src/valley_shade.rs
+  - 'const SHOULDER_MIN_CELLS: f64 = 1.0;'
+  + 'const SHOULDER_MIN_CELLS: f64 = 4.0;'
+  -p cartalith-render --lib valley_shade::  [('17', '2')]  valley_shade::tests::the_profile_is_full_on_the_bed_and_zero_at_the_rim, valley_shade::tests::the_valley_is_cut_along_the_drawn_line_not_the_carve
+
+RED  town water: the coast switch follows the flood plain one
+  crates/cartalith-render/src/town_water_core.rs
+  - 'coast: p.urban_coastal_setback, river: p.urban_floodplain_setback'
+  + 'coast: p.urban_floodplain_setback, river: p.urban_floodplain_setback'
+  -p cartalith-render --lib town_water_core::  [('0', '1')]  town_water_core::tests::each_setback_parameter_reaches_its_own_switch
+
+GREEN  town water: the shore field forgets the forced lakes
+  crates/cartalith-render/src/town_water_core.rs
+  - 'render::lakes_rain_gated(balance), forced_mask, gw'
+  + 'render::lakes_rain_gated(balance), None, gw'
+  -p cartalith-godot --lib town_water::  [('1', '0')]  
+
+RED  way curve: a chord four times as long
+  crates/cartalith-render/src/way_render.rs
+  - 'const WAY_RENDER_STEP_CELLS: f64 = 0.25;'
+  + 'const WAY_RENDER_STEP_CELLS: f64 = 1.0;'
+  -p cartalith-render --lib way_render::  [('4', '3')]  way_render::way_render_tests::a_repeated_cell_in_a_rounded_way_does_not_produce_nan, way_render::way_render_tests::a_two_point_straight_leg_stays_straight, way_render::way_render_tests::resamples_a_way_to_render_density
+
+RED  way curve: the end is where the spline lands
+  crates/cartalith-render/src/way_render.rs
+  - '        points[first] = run[0];\n'
+  + ''
+  -p cartalith-render --lib way_render::  [('5', '2')]  way_render::way_render_tests::remaps_breaks_onto_the_resampled_list, way_render::way_render_tests::resamples_a_way_to_render_density
+
+RED  river curve: no simplification before the spline
+  crates/cartalith-render/src/way_render.rs
+  - 'const RIVER_RDP_EPS_CELLS: f64 = 0.5;'
+  + 'const RIVER_RDP_EPS_CELLS: f64 = 0.0;'
+  -p cartalith-render --lib way_render::  [('6', '1')]  way_render::way_render_tests::river_curve_leaves_the_staircase_but_keeps_its_pins
+
+RED  sample: the slope up and down the map is doubled
+  crates/cartalith-render/src/sample.rs
+  - '    ((r - l) * 0.5, (d - u) * 0.5)\n'
+  + '    ((r - l) * 0.5, d - u)\n'
+  -p cartalith-render --lib sample::  [('32', '4')]  sample::tests::aspect_points_downhill, sample::tests::lifted_raster_arms_are_byte_identical_to_before_the_refactor, sample::tests::one_cell_lithology_and_soil_match_the_full_grid, sample::tests::slope_at_matches_build_slope_field
+
+RED  sample: a compass point is cut off, not rounded
+  crates/cartalith-render/src/sample.rs
+  - '((deg / 22.5).round() as i64)'
+  + '((deg / 22.5).floor() as i64)'
+  -p cartalith-render --lib sample::  [('35', '1')]  sample::tests::compass_covers_the_circle
+
+RED  sample: a map no world can draw says it can
+  crates/cartalith-render/src/sample.rs
+  - 'GAP_LAYERS: &[&str] = &["velo", "popdensity", "siteprofile"]'
+  + 'GAP_LAYERS: &[&str] = &["popdensity", "siteprofile"]'
+  -p cartalith-render --lib sample::  [('33', '3')]  sample::tests::available_matches_debug_raster, sample::tests::every_advertised_layer_draws_and_only_advertised_ones_do, sample::tests::the_orogeny_row_is_not_offered
+
+RED  sample: the rain map colours the sea by its rain
+  crates/cartalith-render/src/sample.rs
+  - '    if water { WATER_NAVY } else { rain_color(rain) }'
+  + '    if water { rain_color(rain) } else { rain_color(rain) }'
+  -p cartalith-render --lib sample::  [('35', '1')]  sample::tests::lifted_raster_arms_are_byte_identical_to_before_the_refactor
+
+GREEN  sample: the info tiles read the maps' colours: age warmer
+  crates/cartalith-render/src/sample.rs
+  - '    (c * 0.92, c * 0.97, c)'
+  + '    (c, c * 0.97, c)'
+  -p cartalith-godot --lib info_tile::  [('8', '0')]  
+
+RED  sample, the test left behind: every region feeds a party alike
+  crates/cartalith-render/src/sample.rs
+  - '        if self.gw == 0 || self.gh == 0 || self.richness.is_empty() {\n            return 1.0;'
+  + '        if self.gw != 0 || self.gh == 0 || self.richness.is_empty() {\n            return 1.0;'
+  -p cartalith-godot --lib sample_journey_tests::  [('0', '1')]  sample_journey_tests::a_rich_region_and_a_poor_region_forage_differently
+
+RED  guard: a developer word in the name of a map
+  crates/cartalith-render/src/sample.rs
+  - '                "Aspect",\n'
+  + '                "Aspect heightfield",\n'
+  -p cartalith-godot --test gui_text_words  [('2', '1')]  no_rust_text_for_the_screen_holds_a_developer_word
+
+RED  guard: a civilisation rock chosen in river_field.rs
+  crates/cartalith-render/src/river_field.rs
+  - 'pub const CHANNELS: usize = 4;'
+  + 'pub const CHANNELS: usize = 4;\n#[cfg(any())]\nfn t3b_mutant() { cartalith_civ::build_lithology(); }'
+  -p cartalith-godot --lib nothing_else_chooses  [('0', '1')]  rock_column_tests::nothing_else_chooses_a_civilisations_rock
+
+RED  guard: a platform sine in way_render.rs
+  crates/cartalith-render/src/way_render.rs
+  - 'const RIVER_RDP_EPS_CELLS: f64 = 0.5;'
+  + 'const RIVER_RDP_EPS_CELLS: f64 = 0.5;\npub fn t3b_mutant(x: f64) -> f64 { x.sin() }'
+  -p cartalith-jsmath --test std_maths_ban  [('3', '1')]  world_shaping_code_calls_no_platform_maths
+
+RED  guard: a platform sine in a function of river_delta.rs that has no leave
+  crates/cartalith-render/src/river_delta.rs
+  - 'pub const EXPOSURE_OPEN: f32 = 0.8;'
+  + 'pub const EXPOSURE_OPEN: f32 = 0.8;\npub fn t3b_mutant(x: f64) -> f64 { x.sin() }'
+  -p cartalith-jsmath --test std_maths_ban  [('3', '1')]  world_shaping_code_calls_no_platform_maths
+
+RED  guard: the shader draws a wider bank than the raster
+  godot-project/shell/map_shore.gdshader
+  - 'const float BANK_WIDTH_PX = 1.0;'
+  + 'const float BANK_WIDTH_PX = 2.0;'
+  -p cartalith-render --lib river_field::  [('31', '1')]  river_field::tests::the_shader_mirrors_the_bank_outline_constants
+
+RED  guard: a test compiles river_realism.rs again
+  crates/cartalith-godot/tests/params_it/main.rs
+  - 'use cartalith_render::{river_realism, river_straight};'
+  + 'use cartalith_render::{river_realism, river_straight};\n#[cfg(any())]\n#[path = "../../../cartalith-render/src/river_realism.rs"]\nmod t3b_mutant;'
+  -p cartalith-engine --test layering  [('12', '1')]  path_includes_are_the_known_ones
+
+RED  retry: the mask colour is warmer, against its own tests
+  crates/cartalith-render/src/sample.rs
+  - '    (c * 0.92, c * 0.97, c)'
+  + '    (c, c * 0.97, c)'
+  -p cartalith-render --lib sample::  [('35', '1')]  sample::tests::lifted_raster_arms_are_byte_identical_to_before_the_refactor

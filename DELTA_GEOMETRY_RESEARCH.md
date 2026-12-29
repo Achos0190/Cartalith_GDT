@@ -140,7 +140,7 @@ segments), so no new primitive is needed.
 
 ## 6. Cartalith's deltas, read at the symbols (origin/main `54e3aace`)
 
-Deltas are made in `cartalith-godot/src/river_delta.rs::delta_fans` (RIM-4, Ruling BU): render-only, a pure function of the drawn network (`river_stroke::RiverGeometry`) and the drawn-water classification, cached in `WorldGen::river_delta_fans`, added to the river distance field, the colour field, the deep-zoom tiles and the export behind one gate, `river_delta::fans_drawn`. There is no delta logic in generation; the source project's v2.41 sediment-built deltas (`RC_ENGINE_CHANGES.md` §6g) are not ported. Cut 2026-11-29 (Ruling IG); the full text is in `archive/DELTA_GEOMETRY_RESEARCH_2026-11-29.md` under the same heading.
+Deltas are made in `cartalith-render/src/river_delta.rs::delta_fans` (RIM-4, Ruling BU): render-only, a pure function of the drawn network (`river_stroke::RiverGeometry`) and the drawn-water classification, cached in `WorldGen::river_delta_fans`, added to the river distance field, the colour field, the deep-zoom tiles and the export behind one gate, `river_delta::fans_drawn`. There is no delta logic in generation; the source project's v2.41 sediment-built deltas (`RC_ENGINE_CHANGES.md` §6g) are not ported. Cut 2026-11-29 (Ruling IG); the full text is in `archive/DELTA_GEOMETRY_RESEARCH_2026-11-29.md` under the same heading.
 
 ## 7. The redesign
 

@@ -1,0 +1,26 @@
+# T2-d: the public surface, 9cee3fd61 against the step. The app crate has no public Rust item, so nothing goes; `cartalith_civ::pipeline` gains the pass, its helpers and the module `mil_world`.
+new cartalith_civ::pipeline::CONTINENT_MIN_CELLS # read by cartalith-godot: lake.rs, regen_turn.rs
+new cartalith_civ::pipeline::adopt_junction_hamlets # read by cartalith-godot: junction_timeline_tests.rs, lib.rs
+new cartalith_civ::pipeline::civ_merge # read by cartalith-godot: lib.rs, world_digest.rs, zero_factions_tests.rs
+new cartalith_civ::pipeline::civ_reprovince # read by cartalith-godot: border_harness.rs, city_state_bridge.rs, geojson_bridge.rs, lib.rs, project_bridge.rs, regen_bridge.rs
+new cartalith_civ::pipeline::civ_river_network # read by cartalith-godot: border_harness.rs, city_state_bridge.rs, export_raster.rs
+new cartalith_civ::pipeline::civ_unclaim_all # read by cartalith-godot: lib.rs, regen_bridge.rs
+new cartalith_civ::pipeline::claim_grid_known # read by cartalith-godot: civ_military_bridge.rs, knowledge_bridge.rs, lib.rs
+new cartalith_civ::pipeline::coarse_ocean_wind_fields # read by cartalith-godot: bank_site.rs, border_harness.rs, bugsweep_seed707.rs, device_stage_bench.rs, fh_r2_baseline.rs, gen_watch.rs, label_bridge.rs, lib.rs, project_bridge.rs, river_leg_current_census.rs, rock_column_tests.rs, sea_live_bridge.rs, sea_site_census.rs, seam_wiring_tests.rs, story_bridge.rs, town_river_census.rs, urban_bridge.rs, way_census.rs, way_join_census.rs, world_digest.rs, zero_factions_tests.rs
+new cartalith_civ::pipeline::compute_civilisation_with # read by cartalith-godot: lib.rs
+new cartalith_civ::pipeline::controlling_faction # read by cartalith-godot: lib.rs
+new cartalith_civ::pipeline::faction_claimed_cells # read by cartalith-godot: knowledge_bridge.rs, lib.rs
+new cartalith_civ::pipeline::faction_economy # read by cartalith-godot: lib.rs
+new cartalith_civ::pipeline::hamlet_ground # read by cartalith-godot: junction_timeline_tests.rs, lib.rs
+new cartalith_civ::pipeline::harbour_badge # read by cartalith-godot: lib.rs
+new cartalith_civ::pipeline::jp_merge_stage_override # read by cartalith-godot: lib.rs
+new cartalith_civ::pipeline::junction_founding_on # read by cartalith-godot: lib.rs
+new cartalith_civ::pipeline::junction_step_hook # read by cartalith-godot: junction_timeline_tests.rs, lib.rs
+new cartalith_civ::pipeline::landmark_geology_inputs # read by cartalith-godot: lib.rs, way_census.rs
+new cartalith_civ::pipeline::landmark_resource_pairs # read by cartalith-godot: lib.rs, way_census.rs
+new cartalith_civ::pipeline::landmark_room_estimate # read by cartalith-godot: lib.rs
+new cartalith_civ::pipeline::map_river_net # read by cartalith-godot: infra_tools_bridge.rs, river_leg_current_census.rs, sea_site_census.rs, story_bridge.rs
+new cartalith_civ::pipeline::map_river_network # read by cartalith-godot: border_harness.rs, city_state_bridge.rs, export_raster.rs, sea_site_census.rs
+new cartalith_civ::pipeline::mil_world # the military reading: civ_military_bridge.rs builds it for the panels, g1_baseline.rs and knowledge_bridge.rs beside it
+new cartalith_civ::pipeline::province_cell_counts # read by cartalith-godot: lib.rs
+new cartalith_civ::pipeline::religion_shares # read by cartalith-godot: lib.rs

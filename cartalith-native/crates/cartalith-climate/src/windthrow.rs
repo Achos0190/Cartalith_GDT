@@ -5,7 +5,7 @@
 //! format. It reuses the W1 wind field the Wind view already derives and
 //! the biome raster the civilisation layer already builds — the same
 //! "derive when picked, keep nothing after" rule [`super::current_wind_field`]
-//! and `sample_bridge`'s own debug rasters follow.
+//! and `cartalith_render::sample`'s own debug rasters follow.
 //!
 //! Risk = prevailing wind speed × forest canopy density × slope exposure,
 //! zero over water.

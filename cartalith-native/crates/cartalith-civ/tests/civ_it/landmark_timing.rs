@@ -91,7 +91,7 @@ struct World {
 /// seconds the corridor pass took on its own.
 /// Why: that corridor pass (`build_raw_slope_field`, `river_flow_thresh`,
 /// `build_route_corridors`) is what `landmark_geology_inputs()` in
-/// `cartalith-godot/src/lib.rs` repeats on every `landmark_run()`, so it is
+/// `cartalith_civ::pipeline` repeats on every `landmark_run()`, so it is
 /// timed separately from `generate`.
 /// Must never: be used as a golden; the three resource blobs and two
 /// settlements are labelled judgement placements.
@@ -103,7 +103,7 @@ fn world(gw: usize, gh: usize, width_km: f64) -> (World, f64) {
     let order = cartalith_hydrology::strahler_from_receivers(&ch.recv, &flow, &ch.chan);
     let wb = cartalith_civ::build_water_bodies(&field, gw, gh, SEA, false, None);
 
-    // This half is what `landmark_geology_inputs()` in cartalith-godot/src/lib.rs
+    // This half is what `landmark_geology_inputs()` in `cartalith_civ::pipeline`
     // redoes on every `landmark_run()`; time the corridor pass on its own.
     let t = Instant::now();
     let raw_slope = cartalith_civ::build_raw_slope_field(&field, gw, gh, false);
@@ -252,7 +252,7 @@ fn landmark_generate_at_the_shipping_default() {
     run_at(2048, 1311, 800.0, 2);
 }
 
-/// Protects: `landmark_geology_inputs()` (cartalith-godot/src/lib.rs) redoes the whole
+/// Protects: `landmark_geology_inputs()` (`cartalith_civ::pipeline`) redoes the whole
 /// lithology + biome + resource-potential + slope + corridor chain on every
 /// `landmark_run()`. Time that half on its own at the shipping default.
 #[test]
