@@ -1,0 +1,28 @@
+# T3-d, 1: in place, the seams. Parent 19cc72c1a.
+doc cartalith-godot/src/export_raster.rs::AtlasFields::build  # the link to `CivData` by its own path, for the same reason
+edited cartalith-godot/src/export_raster.rs::AtlasFields::build 2 differences cdbaed9d  # read: `crate::` was `lib.rs`'s `use` of `cartalith_civ::pipeline`; the paths name the functions themselves
+wider cartalith-godot/src/export_raster.rs::AtlasFields field biome: Private to Pub  # `export_raster.rs`'s `export_channel_atlas` builds it and reads every field
+wider cartalith-godot/src/export_raster.rs::AtlasFields field carry: Private to Pub  # `export_raster.rs`'s `export_channel_atlas` builds it and reads every field
+wider cartalith-godot/src/export_raster.rs::AtlasFields field lithology: Private to Pub  # `export_raster.rs`'s `export_channel_atlas` builds it and reads every field
+wider cartalith-godot/src/export_raster.rs::AtlasFields field resources: Private to Pub  # `export_raster.rs`'s `export_channel_atlas` builds it and reads every field
+wider cartalith-godot/src/export_raster.rs::AtlasFields field soil: Private to Pub  # `export_raster.rs`'s `export_channel_atlas` builds it and reads every field
+wider cartalith-godot/src/export_raster.rs::AtlasFields field suit: Private to Pub  # `export_raster.rs`'s `export_channel_atlas` builds it and reads every field
+wider cartalith-godot/src/export_raster.rs::AtlasFields field water: Private to Pub  # `export_raster.rs`'s `export_channel_atlas` builds it and reads every field
+wider cartalith-godot/src/export_raster.rs::AtlasFields: Private to Pub  # `export_raster.rs`'s `export_channel_atlas` builds it and reads every field
+wider cartalith-godot/src/export_raster.rs::AtlasFields::build: Private to Pub  # `export_raster.rs`'s `export_channel_atlas` builds it and reads every field
+wider cartalith-godot/src/export_raster_core.rs::BAKE_WIDTHS: Crate to Pub  # read by `export_raster.rs`
+wider cartalith-godot/src/export_raster_core.rs::ExportRiverInputs: Crate to Pub  # read by `export_raster.rs`
+wider cartalith-godot/src/export_raster_core.rs::ExportRiverSource: Crate to Pub  # read by `export_raster.rs`
+wider cartalith-godot/src/export_raster_core.rs::HEIGHTMAP_PEAK_BYTES_PER_PIXEL: Crate to Pub  # read by `export_raster.rs`
+wider cartalith-godot/src/export_raster_core.rs::PEAK_BYTES_PER_PIXEL: Crate to Pub  # read by `export_raster.rs`
+wider cartalith-godot/src/export_raster_core.rs::TILE_SIZE: Crate to Pub  # read by `export_raster.rs`
+wider cartalith-godot/src/export_raster_core.rs::UNGATED_MAX_WIDTH: Crate to Pub  # read by `export_raster.rs`
+wider cartalith-godot/src/export_raster_core.rs::bake_crop: Crate to Pub  # read by `export_raster.rs`
+wider cartalith-godot/src/export_raster_core.rs::encode_picture_png: Crate to Pub  # read by `export_raster.rs`
+wider cartalith-godot/src/export_raster_core.rs::estimate_file_bytes: Crate to Pub  # read by `export_raster.rs`
+wider cartalith-godot/src/export_raster_core.rs::estimate_jpeg_file_bytes: Crate to Pub  # read by `export_raster.rs`
+wider cartalith-godot/src/export_raster_core.rs::export_river_inputs: Crate to Pub  # read by `export_raster.rs`
+wider cartalith-godot/src/export_raster_core.rs::jpeg_estimate_is_extrapolated: Crate to Pub  # read by `export_raster.rs`
+wider cartalith-godot/src/export_raster_core.rs::with_export_rivers: Crate to Pub  # read by `export_raster.rs`
+wider cartalith-godot/src/export_raster_core.rs::write_file: Crate to Pub  # read by `export_raster.rs`
+wider cartalith-godot/src/export_raster_core.rs::write_tiles: Crate to Pub  # read by `export_raster.rs`

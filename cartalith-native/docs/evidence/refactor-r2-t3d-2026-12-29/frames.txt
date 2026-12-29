@@ -1,0 +1,21 @@
+The nine cells run (`gui/record.sh`):
+exportdialog_desktop: PASS exit=0 wall=19s frames=5 script_errors=0 fails=0 dll=f20a1c1d7f2d of aae558ceb
+exportdialog_tablet: PASS exit=0 wall=19s frames=5 script_errors=0 fails=0 dll=f20a1c1d7f2d of aae558ceb
+exportdialog_phone: PASS exit=0 wall=19s frames=5 script_errors=0 fails=0 dll=f20a1c1d7f2d of aae558ceb
+declutter_desktop: PASS exit=0 wall=18s frames=5 script_errors=0 fails=0 dll=f20a1c1d7f2d of aae558ceb
+declutter_tablet: PASS exit=0 wall=19s frames=5 script_errors=0 fails=0 dll=f20a1c1d7f2d of aae558ceb
+declutter_phone: PASS exit=0 wall=34s frames=5 script_errors=0 fails=0 dll=f20a1c1d7f2d of aae558ceb
+viewerframe_desktop: PASS exit=0 wall=117s frames=5 script_errors=0 fails=0 dll=f20a1c1d7f2d of aae558ceb
+plateframe_desktop: PASS exit=0 wall=28s frames=15 script_errors=0 fails=0 dll=f20a1c1d7f2d of aae558ceb
+plateframe_phone: PASS exit=0 wall=39s frames=15 script_errors=0 fails=0 dll=f20a1c1d7f2d of aae558ceb
+
+`frame_gate.py --rust-step` against C:/cw/rr_ref/gui2 with the RR masks, the rows of those cells (its exit code is 1 for the 31 cells not run):
+declutter desktop             2      2    1        496        0       70          0  PASS
+declutter phone               2      2    1       1250        0       70          0  PASS
+declutter tablet              2      2    1        594        0       70          0  PASS
+exportdialog desktop          0      5    0          0        0       60          0  PASS
+exportdialog phone            0      5    0          0        0       60          0  PASS
+exportdialog tablet           0      5    0          0        0       60          0  PASS
+plateframe desktop            0     13    2          0        0       65          0  PASS
+plateframe phone              0     13    2          0        0       64          0  PASS
+viewerframe desktop           5      0    0          0        0       11          0  PASS

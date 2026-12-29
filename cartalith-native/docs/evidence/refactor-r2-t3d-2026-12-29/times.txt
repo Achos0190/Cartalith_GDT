@@ -1,0 +1,35 @@
+0 no  parent raster 3754 png 3675 bigtiff 5422 jpeg 4004 atlas 220 session 4481 processor 258188
+0 no  step   raster 3394 png 3515 bigtiff 5171 jpeg 3627 atlas 186 session 3615 processor 263000
+0 no  copy   raster 3369 png 3423 bigtiff 5085 jpeg 3634 atlas 216 session 3484 processor 258500
+1 yes step   raster 3397 png 3445 bigtiff 5112 jpeg 3627 atlas 185 session 3512 processor 261703
+1 yes copy   raster 3383 png 3498 bigtiff 5083 jpeg 3633 atlas 200 session 3481 processor 261344
+1 yes parent raster 3377 png 3503 bigtiff 5141 jpeg 3653 atlas 185 session 3507 processor 260344
+2 yes copy   raster 3368 png 3371 bigtiff 5086 jpeg 3573 atlas 185 session 3496 processor 258797
+2 yes parent raster 3389 png 3407 bigtiff 5085 jpeg 3595 atlas 189 session 3491 processor 260953
+2 yes step   raster 3452 png 3425 bigtiff 5164 jpeg 3621 atlas 186 session 3524 processor 263812
+3 yes parent raster 3357 png 3360 bigtiff 5069 jpeg 3588 atlas 184 session 3485 processor 259406
+3 yes step   raster 3407 png 3426 bigtiff 5155 jpeg 3631 atlas 194 session 3527 processor 264438
+3 yes copy   raster 3471 png 3371 bigtiff 5089 jpeg 3599 atlas 184 session 3477 processor 261125
+4 yes step   raster 3403 png 3414 bigtiff 5129 jpeg 3665 atlas 183 session 3560 processor 262078
+4 yes copy   raster 3470 png 3402 bigtiff 5093 jpeg 3596 atlas 198 session 3508 processor 261188
+4 yes parent raster 3393 png 3388 bigtiff 5096 jpeg 3590 atlas 185 session 3508 processor 259281
+5 yes copy   raster 3381 png 3375 bigtiff 5093 jpeg 3569 atlas 184 session 3499 processor 260141
+5 yes parent raster 3374 png 3386 bigtiff 5079 jpeg 3603 atlas 185 session 3485 processor 260109
+5 yes step   raster 3466 png 3469 bigtiff 5130 jpeg 3635 atlas 186 session 3535 processor 263438
+6 yes parent raster 3364 png 3363 bigtiff 5088 jpeg 3606 atlas 184 session 3502 processor 260000
+6 yes step   raster 3424 png 3451 bigtiff 5124 jpeg 3759 atlas 200 session 3527 processor 264406
+6 yes copy   raster 3387 png 3376 bigtiff 5130 jpeg 3620 atlas 184 session 3500 processor 259828
+7 yes step   raster 3410 png 3421 bigtiff 5126 jpeg 3617 atlas 186 session 3559 processor 261609
+7 yes copy   raster 3386 png 3401 bigtiff 5084 jpeg 3597 atlas 184 session 3517 processor 261188
+7 yes parent raster 3389 png 3465 bigtiff 5095 jpeg 3605 atlas 184 session 3517 processor 259375
+8 yes copy   raster 3372 png 3376 bigtiff 5074 jpeg 3587 atlas 185 session 3494 processor 258891
+8 yes parent raster 3411 png 3424 bigtiff 5111 jpeg 3676 atlas 183 session 3514 processor 259500
+8 yes step   raster 3445 png 3438 bigtiff 5172 jpeg 3642 atlas 188 session 3529 processor 261672
+8 rounds count of 9 run; waited 104 s for other compilers
+raster     parent   3382.5 ms | step   3416.8 ms, by pairs median +1.2 %, range +0.3 to +2.7, slower in 8 of 8 | copy   3384.5 ms, by pairs median +0.2 %, range -1.1 to +3.4, slower in 5 of 8
+png        parent   3397.5 ms | step   3432.3 ms, by pairs median +0.6 %, range -1.7 to +2.6, slower in 6 of 8 | copy   3376.0 ms, by pairs median -0.2 %, range -1.8 to +0.4, slower in 3 of 8
+bigtiff    parent   5091.3 ms | step   5129.9 ms, by pairs median +0.9 %, range -0.6 to +1.7, slower in 7 of 8 | copy   5087.3 ms, by pairs median -0.0 %, range -1.1 to +0.8, slower in 4 of 8
+jpeg       parent   3604.0 ms | step   3632.9 ms, by pairs median +0.8 %, range -0.9 to +4.3, slower in 6 of 8 | copy   3596.2 ms, by pairs median -0.4 %, range -2.4 to +0.4, slower in 3 of 8
+atlas      parent    184.7 ms | step    186.2 ms, by pairs median +1.0 %, range -1.7 to +8.6, slower in 6 of 8 | copy    184.8 ms, by pairs median +0.3 %, range -1.9 to +7.9, slower in 5 of 8
+session    parent   3504.6 ms | step   3528.0 ms, by pairs median +1.1 %, range +0.1 to +1.5, slower in 8 of 8 | copy   3497.2 ms, by pairs median -0.0 %, range -0.8 to +0.4, slower in 3 of 8
+processor  parent 259750.0 ms | step 262757.8 ms, by pairs median +1.1 %, range +0.5 to +1.9, slower in 8 of 8 | copy 260632.8 ms, by pairs median +0.2 %, range -0.8 to +0.7, slower in 5 of 8

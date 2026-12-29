@@ -1,0 +1,10 @@
+parent exit 0 6 files, 0 lines with FAIL
+step exit 0 6 files, 0 lines with FAIL
+equal   796a72eb15fd799a 796a72eb15fd799a composite.png
+equal   1d08d8d15f17cbbf 1d08d8d15f17cbbf composite_stack.png
+equal   d87bba03a450ca82 d87bba03a450ca82 run_no_borders.png
+equal   2d552daf0623a575 2d552daf0623a575 run_one_tile.png
+equal   e4e7ca240e82f48e e4e7ca240e82f48e run_tiled.png
+equal   d667b6aa4039f7de d667b6aa4039f7de terrain.png
+119 and 119 answer lines, 0 differ
+ALL EQUAL

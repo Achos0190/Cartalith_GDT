@@ -1,0 +1,38 @@
+tools/mutants.py in an exported copy of 762131587 (SURVIVED on a control line: green).
+First run; it stopped at the fourth mutant, whose test hung (the script had no limit yet):
+control before -p cartalith-render --lib -- export_ atlas_fields SURVIVED test result: ok. 72 passed; 0 failed; 2 ignored; 0 measured; 364 filtered out; finished in 4.73s
+control before -p cartalith-godot --lib -- rock_column SURVIVED test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1156 filtered out; finished in 0.66s
+control before -p cartalith-engine --test layering SURVIVED test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+control before -p cartalith-jsmath --test std_maths_ban SURVIVED test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+atlas: the forced lakes are not handed to the water: red   atlas_fields::tests::a_forced_lake_is_water_in_the_channel_atlas
+atlas: the older rock whatever the civilisation stood on: red   rock_column_tests::the_app_hands_on_the_rock_of_its_open_civilisation
+atlas: the rebuilt river network, never the map's: SURVIVED test result: ok. 72 passed; 0 failed; 2 ignored; 0 measured; 364 filtered out; finished in 4.26s
+
+Second run, the other seven, with a limit of 90 s:
+control before -p cartalith-render --lib -- export_ atlas_fields SURVIVED test result: ok. 72 passed; 0 failed; 2 ignored; 0 measured; 364 filtered out; finished in 3.99s
+control before -p cartalith-godot --lib -- rock_column SURVIVED test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1156 filtered out; finished in 0.78s
+control before -p cartalith-engine --test layering SURVIVED test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+control before -p cartalith-jsmath --test std_maths_ban SURVIVED test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+session: a cancel does not wait for the thread that still renders: red   hangs (no end in 90 s; the control needs 5)
+session: the panic of the closer reads otherwise: SURVIVED test result: ok. 72 passed; 0 failed; 2 ignored; 0 measured; 364 filtered out; finished in 3.67s
+tiles: the manifest gives the wrong tile width: SURVIVED test result: ok. 72 passed; 0 failed; 2 ignored; 0 measured; 364 filtered out; finished in 3.68s
+an export's fans under no look: none: red   export_raster_core::own_look_tests::an_export_asks_for_fans_and_paint_under_its_own_look, export_raster_core::own_look_tests::an_export_with_no_rivers_or_no_network_asks_for_no_fans_or_paint
+a second copy of the session comes back to cartalith-godot: red   the_ratchets_fail_on_growth_and_on_a_new_include, godot_free_lines_never_rise
+an export codec comes back to cartalith-godot: red   control_is_green, workspace_layering_holds, leaves_godot_wgpu_and_unranked_crates_are_held, stage_trace_on_by_default_fails_and_off_by_default_passes, an_inherited_workspace_rename_is_resolved_to_its_package
+the maths ban looks for the file in its old place: red   world_shaping_code_calls_no_platform_maths
+control after -p cartalith-render --lib -- export_ atlas_fields SURVIVED test result: ok. 72 passed; 0 failed; 2 ignored; 0 measured; 364 filtered out; finished in 4.39s
+control after -p cartalith-godot --lib -- rock_column red   hangs (no end in 90 s; the control needs 5)
+Traceback (most recent call last):
+  File "C:\cw\exitc_d\tools\mutants.py", line 45, in <module>
+    control('after')
+    ~~~~~~~^^^^^^^^^
+  File "C:\cw\exitc_d\tools\mutants.py", line 33, in control
+    r = test(a); print('control', when, ' '.join(a), r, flush=True); assert r.startswith('SURVIVED') and ' 0 passed' not in r
+                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+The three survivors on the parent, 19cc72c1a:
+control before -p cartalith-godot --lib -- export_ atlas_fields SURVIVED test result: ok. 80 passed; 0 failed; 2 ignored; 0 measured; 1155 filtered out; finished in 7.32s
+atlas: the rebuilt river network, never the map's: SURVIVED test result: ok. 80 passed; 0 failed; 2 ignored; 0 measured; 1155 filtered out; finished in 7.82s
+session: the panic of the closer reads otherwise: SURVIVED test result: ok. 80 passed; 0 failed; 2 ignored; 0 measured; 1155 filtered out; finished in 10.70s
+tiles: the manifest gives the wrong tile width: SURVIVED test result: ok. 80 passed; 0 failed; 2 ignored; 0 measured; 1155 filtered out; finished in 3.45s

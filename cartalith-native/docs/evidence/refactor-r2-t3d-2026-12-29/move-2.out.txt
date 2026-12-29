@@ -1,0 +1,228 @@
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 924, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:924): `423 ) , ( "export_digest.rs" , 436 ) , ( "export_raster.rs" , 306 ) , ( "export_raster_core.rs" , 2765 ) , ( "export_session.rs" , 2129 ) , ( "fh_r2_baseline.rs" , 1314 )` became `423 ) , ( "export_raster.rs" , 126 ) , ( "fh_r2_baseline.rs" , 1314 )`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 924, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:924): `, ( "lib.rs" , 3844 ) , ( "llm_bridge.rs"` became `, ( "lib.rs" , 3829 ) , ( "llm_bridge.rs"`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 924, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:924): `, ( "rock_column_tests.rs" , 170 ) , ( "rules_question.rs"` became `, ( "rock_column_tests.rs" , 171 ) , ( "rules_question.rs"`
+note  edited cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock (line 120, was cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock:120): `want = [ ( "export_digest.rs" , [ 1` became `want = [ ( "atlas_fields.rs" , [ 0 , 1 , 0 ] ) , ( "export_digest.rs" , [ 1`
+note  edited cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock (line 120, was cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock:120): `, [ 1 , 1 , 0 ] )` became `, [ 1 , 0 , 0 ] )`
+note  edited cartalith-godot/src/rock_column_tests.rs::the_app_hands_on_the_rock_of_its_open_civilisation (line 158, was cartalith-godot/src/rock_column_tests.rs::the_app_hands_on_the_rock_of_its_open_civilisation:157): `) ; once ( "export_raster.rs" , "cartalith_civ::civ_lithology(ws, sea, p.peak_m, rock_column);" ) ;` became `) ; once ( "../../cartalith-render/src/atlas_fields.rs" , "cartalith_civ::civ_lithology(ws, sea, p.peak_m, rock_column);" ) ;`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"draw only: the scale bar and the scale text of a printed sheet" ) , ( "cartalith-godot/src/export_raster_core.rs" , & [ "file_model_scale"` became `"draw only: the scale bar and the scale text of a printed sheet" ) , ( "cartalith-render/src/export_raster_core.rs" , & [ "file_model_scale"`
+note  doc cartalith-render/src/lib.rs::gate_world::moddoc: - The generated worlds the gates read, and what they are drawn with. `cartalith-godot`'s `export_digest.rs` compiles the same file until T3-d.
+note  doc cartalith-render/src/lib.rs::gate_world::moddoc: - `planet_world` is read there only, hence the `allow`.
+note  doc cartalith-render/src/lib.rs::gate_world::moddoc: + The generated worlds the gates read, and what they are drawn with.
+note  comment line gone (1x) 7428290b: // + 16: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the export session.
+note  comment line gone (1x) 593f86d6: // 2128 + 1: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): its tests.
+note  comment line gone (1x) 8fe0d4ba: // 332 + 74: P-2 (2026-12-28), test-only: the live export's water and volcanoes, and the second (young-volcano) world.
+note  comment line gone (1x) 98b800de: // 406 + 6: P-2 after its independent check (2026-12-28), test-only: the gate draws as the app exports.
+note  comment line gone (1x) aaf399fe: // 412 + 24: P-2, the recheck's gaps (2026-12-28), test-only: delta fans and the planet world.
+note  comment line gone (1x) 1c6fbde5: // R2 T3-0: 423 more than fell there and in `bake_bridge.rs` (28): the tests of an export's own look, which the old count took for Godot's because one of
+note  comment line gone (1x) c9676629: // REFACTOR_PLAN.md G0-g (2026-12-21): GT-export, the files every export path writes; an ignored record, test-only. The
+note  comment line gone (1x) 1c9e5595: // This crate, the renderer's (its files left this one at T3-a to T3-c), and the files of cartalith-civ that came from this one (T2-c, T2-d).
+note  comment line gone (1x) 4893c7af: // `screen_grid` and `tinted_lake_cell` are read there only, hence the `allow`.
+note  comment line gone (1x) 0805160a: // generated world it reads stands in `cartalith-render`, whose own two gates (GT-lod, GT-info) read it too; compiled here as well until T3-d.
+note  comment line gone (1x) ac6f9ef4: // the drawn map, exported; the data maps, by the civilisation's own flag
+note  comment line gone (1x) 5967a47c: // them names `godot_api` in a string (that one stayed), and a module doc. One line of doc with the callers' commit.
+note  comment lines new: 6
+note  moved 28: cartalith-native/crates/cartalith-godot/src/export_digest.rs  -> cartalith-native/crates/cartalith-render/src/export_digest.rs 
+note  moved 2: cartalith-native/crates/cartalith-godot/src/export_raster.rs  -> cartalith-native/crates/cartalith-render/src/atlas_fields.rs 
+note  moved 2: cartalith-native/crates/cartalith-godot/src/export_raster.rs tests -> cartalith-native/crates/cartalith-render/src/atlas_fields.rs tests
+note  moved 29: cartalith-native/crates/cartalith-godot/src/export_raster_core.rs  -> cartalith-native/crates/cartalith-render/src/export_raster_core.rs 
+note  moved 33: cartalith-native/crates/cartalith-godot/src/export_raster_core.rs adjust_census_tests -> cartalith-native/crates/cartalith-render/src/export_raster_core.rs adjust_census_tests
+note  moved 13: cartalith-native/crates/cartalith-godot/src/export_raster_core.rs band_identity_tests -> cartalith-native/crates/cartalith-render/src/export_raster_core.rs band_identity_tests
+note  moved 4: cartalith-native/crates/cartalith-godot/src/export_raster_core.rs ete1_label_tests -> cartalith-native/crates/cartalith-render/src/export_raster_core.rs ete1_label_tests
+note  moved 21: cartalith-native/crates/cartalith-godot/src/export_raster_core.rs own_look_tests -> cartalith-native/crates/cartalith-render/src/export_raster_core.rs own_look_tests
+note  moved 24: cartalith-native/crates/cartalith-godot/src/export_raster_core.rs rv5_parity_tests -> cartalith-native/crates/cartalith-render/src/export_raster_core.rs rv5_parity_tests
+note  moved 14: cartalith-native/crates/cartalith-godot/src/export_raster_core.rs tests -> cartalith-native/crates/cartalith-render/src/export_raster_core.rs tests
+note  moved 47: cartalith-native/crates/cartalith-godot/src/export_session.rs  -> cartalith-native/crates/cartalith-render/src/export_session.rs 
+note  moved 63: cartalith-native/crates/cartalith-godot/src/export_session.rs tests -> cartalith-native/crates/cartalith-render/src/export_session.rs tests
+note  moved 1: cartalith-native/crates/cartalith-godot/src/lib.rs png_chunks -> cartalith-native/crates/cartalith-render/src/lib.rs png_chunks
+note  moved 9: cartalith-native/crates/cartalith-render/tests/support/png_chunks.rs  -> cartalith-native/crates/cartalith-render/tests/support/png_chunks.rs 
+note  items: 27865 before, 27870 after; 27861 with equal tokens (290 moved), 4 edited (NOT proven by this tool)
+note  file cartalith-native/Cargo.lock: - "jpeg-encoder",
+note  file cartalith-native/Cargo.lock: - "tiff",
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `EXPORT_SCOPE.md` §7 milestone E2, `cartalith-render`'s `export_stream.rs`: a 16K/32K raster is
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# written band by band and never held whole, so the encoder must take rows
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# incrementally. `image`'s `PngEncoder` takes a whole buffer; `png`'s
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `StreamWriter` does not. Not a new package: 0.18.1 was already resolved in
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `Cargo.lock` through `cartalith-assets`' `image` png feature. This only
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# makes it direct.
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: +# Tests only (their own PNGs, and the profiles of imported colours) since the export writers went to `cartalith-render`
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: +# (T3-a, T3-d), whose manifest says why each codec was chosen; version and features must be the same there.
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# The same module's BigTIFF (§6.1: MIT, pure Rust, so the Android cross-build
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# is unaffected). **New to the tree.** `default-features = false` keeps only
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `deflate`; the defaults would add `fax`, `zune-jpeg`, `zune-core` and
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `weezl`, decode-side codecs an export never reads (§6.2). `flate2` and
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `half` were already in the lockfile. Not `zstd`, which is a C library.
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -tiff = { version = "0.11.3", default-features = false, features = ["deflate"] }
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `EDITING_TOOLS_SCOPE.md` ET-E1 (Ruling CB item 1): the Display P3 ICC profile
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# a P3 export embeds (`export_stream::display_p3_icc`), built by moxcms rather
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# than hand-written so the profile's tags are a maintained library's. Not a new
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# package: 0.8.1 was already resolved in `Cargo.lock` as a dependency of
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `image` 0.25.10 (with the same default features), so this only makes it
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# direct. BSD-3-Clause OR Apache-2.0, pure Rust. Owner-authorised 2026-10-11.
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `EXPORT_SCOPE.md` E5 (Ruling AZ: "offer JPEG alongside PNG"): the baseline
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# JPEG writer in `export_stream::write_jpeg`. **New to the tree, one package,
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# no dependencies of its own.** Chosen because its `ImageBuffer` trait asks for
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# the image one row at a time, in order (`fill_buffers(y)`, read in 0.7.1's
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `encoder.rs::encode_image_interleaved`), so a 16K/32K raster can be fed band
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# by band without being held; it embeds an ICC profile as APP2 segments
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# (`add_icc_profile`) and takes a 1-100 quality. Pure Rust, so the Android
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# cross-build is unaffected. Licence `(MIT OR Apache-2.0) AND IJG`: the IJG
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# part is its forward DCT (`fdct.rs`, ported from mozjpeg), a permissive
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# licence whose one condition is an acknowledgement, which `credits.gd` gives;
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `deny.toml` allows `IJG` on that basis. Default features only (`std`): the
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `simd` feature's AVX2 path is not taken, so the bytes do not depend on the
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# CPU the export runs on.
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -jpeg-encoder = "0.7.1"
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# The export tests' ICC profile check (`cartalith-render/tests/support/png_chunks.rs`) and the imported-colour tests inflate with it;
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: +# The imported-colour tests and a town census deflate with it;
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: -# The export codecs. Why these four were chosen, with their licences, stands in `cartalith-godot/Cargo.toml`, which
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: -# still lists them until T3-d (`tiff` and `jpeg-encoder` have no use left there); versions and features must be the same there.
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# The export codecs (`cartalith-godot` lists `png` and `moxcms` too, for its tests: same versions and features).
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# `EXPORT_SCOPE.md` §7 milestone E2, `export_stream.rs`: a 16K/32K raster is
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# written band by band and never held whole, so the encoder must take rows
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# incrementally. `image`'s `PngEncoder` takes a whole buffer; `png`'s
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# `StreamWriter` does not. Not a new package: 0.18.1 was already resolved in
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# `Cargo.lock` through `cartalith-assets`' `image` png feature. This only
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# makes it direct.
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# The same module's BigTIFF (§6.1: MIT, pure Rust, so the Android cross-build
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# is unaffected). **New to the tree.** `default-features = false` keeps only
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# `deflate`; the defaults would add `fax`, `zune-jpeg`, `zune-core` and
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# `weezl`, decode-side codecs an export never reads (§6.2). `flate2` and
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# `half` were already in the lockfile. Not `zstd`, which is a C library.
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# `EDITING_TOOLS_SCOPE.md` ET-E1 (Ruling CB item 1): the Display P3 ICC profile
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# a P3 export embeds (`export_stream::display_p3_icc`), built by moxcms rather
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# than hand-written so the profile's tags are a maintained library's. Not a new
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# package: 0.8.1 was already resolved in `Cargo.lock` as a dependency of
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# `image` 0.25.10 (with the same default features), so this only makes it
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# direct. BSD-3-Clause OR Apache-2.0, pure Rust. Owner-authorised 2026-10-11.
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# `EXPORT_SCOPE.md` E5 (Ruling AZ: "offer JPEG alongside PNG"): the baseline
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# JPEG writer in `export_stream::write_jpeg`. **New to the tree, one package,
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# no dependencies of its own.** Chosen because its `ImageBuffer` trait asks for
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# the image one row at a time, in order (`fill_buffers(y)`, read in 0.7.1's
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# `encoder.rs::encode_image_interleaved`), so a 16K/32K raster can be fed band
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# by band without being held; it embeds an ICC profile as APP2 segments
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# (`add_icc_profile`) and takes a 1-100 quality. Pure Rust, so the Android
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# cross-build is unaffected. Licence `(MIT OR Apache-2.0) AND IJG`: the IJG
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# part is its forward DCT (`fdct.rs`, ported from mozjpeg), a permissive
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# licence whose one condition is an acknowledgement, which `credits.gd` gives;
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# `deny.toml` allows `IJG` on that basis. Default features only (`std`): the
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# `simd` feature's AVX2 path is not taken, so the bytes do not depend on the
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# CPU the export runs on.
+note  16 files changed, 0 of them .md (not judged)
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-engine/tests/layering.rs:939:    // 907 - 28: R2 T3-0, `human_bytes` to `export_raster_core.rs`, with its test.
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-engine/tests/layering.rs:1052:    // 8830 + 2: R2 T3-0, the `mod` lines of `river_stroke_core.rs` and `export_raster_core.rs`.
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-engine/tests/layering.rs:1064:    // 3844 - 15: R2 T3-d, the `mod` lines of `export_raster_core.rs` and `export_session.rs`, `export_digest.rs` with the inc
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-godot/src/export_raster.rs:68://! # What stands here, and what in `export_raster_core.rs`
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-godot/src/rock_column_tests.rs:131:        ("export_digest.rs", [1, 0, 0]),  // a gate's own drawing of the map
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-godot/src/rock_column_tests.rs:133:        ("export_session.rs", [3, 0, 0]), // the drawn map, and two tests of it
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:82:    ("cartalith-render/src/export_raster_core.rs", &["file_model_scale", "jpeg_quality_factor"], "talk only: the expected s
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/src/export_digest.rs:2://! 2026-12-21). The refactor moves `render.rs`, `export_session.rs`, `export_stream.rs`, `export_options.rs`, the
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/src/export_options.rs:18://! draw, through E4's overlay session (`export_session.rs`,
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/src/export_options.rs:438:/// whole raster at `export_raster_core.rs`'s `UNGATED_MAX_WIDTH`, the largest
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/src/export_raster_core.rs:404:/// (`export_session.rs`), so there is one way an export gets its rivers.
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/src/export_stream.rs:188:    /// `Filter::Adaptive`. So `export_raster_core.rs`' fitted file-size model and its
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/src/gate_world.rs:22://! `cartalith-godot`'s, whose `export_digest.rs` reads it: every `crate::` path here must hold in both.
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/src/print_sheet.rs:75:/// `export_raster_core.rs::BAKE_WIDTHS`), or the ladder's largest when none reaches
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/src/render.rs:1035:// three**, on top of the 23 B/px `export_raster_core.rs::PEAK_BYTES_PER_PIXEL`
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/src/render.rs:10197:/// `export_raster_core.rs`'s *measured* 23 B/px peak gate, invalidating the
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/src/render.rs:11465:    /// paints either side (`export_raster_core.rs`'s RV-5 parity test). Reads only;
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/src/render.rs:12182:/// stage's blur buffers, which are what `export_raster_core.rs`'s
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/tests/render_it/canopy_and_mottle.rs:26://! (`export_raster_core.rs`' census, `color_space.rs`); this file pins behaviour.
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/tests/render_it/colour_paint.rs:11://!   literal-hash censuses in `export_raster_core.rs` hold the absent case against
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/tests/render_it/export_bands.rs:258:    // The app's own 2048 x 1311 grid (`export_raster_core.rs`'s measured worlds).
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/tests/render_it/export_options.rs:28:/// The band plan the export would use at `w`x`h`: the ungated-8K budget (`UNGATED_PX`) at 23 bytes per pixel, w
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/tests/render_it/satellite_relief.rs:24://! `export_raster_core.rs`'s `empty_stacks_render_every_consumer_byte_identical_to_head`
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/tests/support/png_chunks.rs:2://! last) and the Display P3 profile check, shared by `export_raster_core.rs`'s and
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-render/tests/support/png_chunks.rs:3://! `export_session.rs`'s unit tests and `tests/render_it/export_stream.rs`. Written
+note  named as text: fdee4c4cc:cartalith-native/crates/cartalith-terrain/src/lib.rs:840:/// (`export_raster_core.rs::PEAK_BYTES_PER_PIXEL` in `cartalith-godot`). Must never
+note  named as text: fdee4c4cc:cartalith-native/godot-project/_exportdialog_probe.gd:294:	## stopping its terrain render (`export_session.rs::STOPPING`); give it time.
+note  named as text: fdee4c4cc:cartalith-native/godot-project/_exportraster_probe.gd:134:## `export_raster_core.rs::rv5_parity_tests` pins in Rust. `STATUS.md`'s RV-5 entry
+note  named as text: fdee4c4cc:cartalith-native/godot-project/_exportraster_probe.gd:644:	## `export_raster_core.rs`'s `adjust_census_tests` use, as JSON. The screen weights
+note  named as text: fdee4c4cc:cartalith-native/godot-project/_rv5export_probe.gd:22:## assertions are `export_raster_core.rs`'s `rv5_parity_tests`.
+note  named as text: fdee4c4cc:cartalith-native/godot-project/map_overlay.gd:12436:## band paints (`export_session.rs`, RV-5; Ruling AZ), so the overlay must not
+note  named as text: fdee4c4cc:cartalith-native/godot-project/shell/export_dialog.gd:37:## (`export_raster_core.rs::estimate_jpeg_file_bytes`) and is labelled an estimate.
+note  named as text: fdee4c4cc:cartalith-native/godot-project/shell/export_dialog.gd:75:## `export_raster_core.rs::BAKE_WIDTHS`) -- the same five rungs, copied so a dialog
+note  named as text: fdee4c4cc:cartalith-native/godot-project/shell/export_dialog.gd:557:## `export_raster_core.rs::PEAK_BYTES_PER_PIXEL` = 23 bytes, measured 2026-09-06)
+note  named as text: fdee4c4cc:cartalith-native/godot-project/shell/export_overlay.gd:191:## once -- the session refuses a gap or an overlap (`export_session.rs`).
+note  named as text: fdee4c4cc:cartalith-native/godot-project/shell/export_overlay.gd:414:## renders off the main thread (`export_session.rs`, `BandFeed`), and so does
+listed  added moddoc cartalith-render/src/atlas_fields.rs::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::atlas_fields::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::export_digest::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::export_raster_core::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::export_session::moddoc
+listed  comment-gone 0805160a
+listed  comment-gone 1c6fbde5
+listed  comment-gone 1c9e5595
+listed  comment-gone 4893c7af
+listed  comment-gone 593f86d6
+listed  comment-gone 5967a47c
+listed  comment-gone 7428290b
+listed  comment-gone 8fe0d4ba
+listed  comment-gone 98b800de
+listed  comment-gone aaf399fe
+listed  comment-gone ac6f9ef4
+listed  comment-gone c9676629
+listed  doc cartalith-render/src/lib.rs::gate_world::moddoc
+listed  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 3 differences 94b4c523
+listed  edited cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock 2 differences 9b8f94d4
+listed  edited cartalith-godot/src/rock_column_tests.rs::the_app_hands_on_the_rock_of_its_open_civilisation 1 difference 7d23c790
+listed  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED 1 difference 5901d549
+listed  file cartalith-native/Cargo.lock
+listed  file cartalith-native/crates/cartalith-godot/Cargo.toml
+listed  file cartalith-native/crates/cartalith-render/Cargo.toml
+listed  glob cartalith-render - godot::prelude
+listed  glob cartalith-render - rayon::prelude
+listed  glob cartalith-render::atlas_fields - godot::prelude
+listed  glob cartalith-render::atlas_fields::tests - godot::prelude
+listed  glob cartalith-render::atlas_fields::tests super
+listed  glob cartalith-render::export_raster_core::own_look_tests super
+listed  glob cartalith-render::export_raster_core::tests super
+listed  glob cartalith-render::export_session::tests super
+listed  home cartalith-native/crates/cartalith-render/src/gate_world.rs - cartalith-native/crates/cartalith-godot/src/lib.rs
+listed  home cartalith-native/crates/cartalith-render/tests/support/png_chunks.rs + cartalith-native/crates/cartalith-render/src/lib.rs
+listed  home cartalith-native/crates/cartalith-render/tests/support/png_chunks.rs - cartalith-native/crates/cartalith-godot/src/lib.rs
+listed  mod + cartalith-render::atlas_fields Pub
+listed  mod + cartalith-render::atlas_fields::tests Private
+listed  mod + cartalith-render::export_digest Private
+listed  mod + cartalith-render::export_raster_core Pub
+listed  mod + cartalith-render::export_raster_core::adjust_census_tests Private
+listed  mod + cartalith-render::export_raster_core::band_identity_tests Private
+listed  mod + cartalith-render::export_raster_core::ete1_label_tests Private
+listed  mod + cartalith-render::export_raster_core::own_look_tests Private
+listed  mod + cartalith-render::export_raster_core::rv5_parity_tests Private
+listed  mod + cartalith-render::export_raster_core::tests Private
+listed  mod + cartalith-render::export_session Pub
+listed  mod + cartalith-render::export_session::tests Private
+listed  mod + cartalith-render::png_chunks Private
+listed  mod - cartalith-godot::export_digest Private
+listed  mod - cartalith-godot::export_raster::tests Private
+listed  mod - cartalith-godot::export_raster_core Private
+listed  mod - cartalith-godot::export_raster_core::adjust_census_tests Private
+listed  mod - cartalith-godot::export_raster_core::band_identity_tests Private
+listed  mod - cartalith-godot::export_raster_core::ete1_label_tests Private
+listed  mod - cartalith-godot::export_raster_core::own_look_tests Private
+listed  mod - cartalith-godot::export_raster_core::rv5_parity_tests Private
+listed  mod - cartalith-godot::export_raster_core::tests Private
+listed  mod - cartalith-godot::export_session Private
+listed  mod - cartalith-godot::export_session::tests Private
+listed  mod - cartalith-godot::gate_world Private
+listed  mod - cartalith-godot::png_chunks Private
+listed  name DOC_VERSION -> cartalith-spatial/src/colour_paint.rs::DOC_VERSION
+listed  name build -> cartalith-render/src/print_sheet.rs::build
+listed  name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies
+listed  name civ_lithology -> cartalith-civ/src/lib.rs::civ_lithology
+listed  name count -> cartalith-render/tests/support/png_chunks.rs::count
+listed  name crc32 -> cartalith-render/tests/support/png_chunks.rs::crc32
+listed  name decode_png -> cartalith-assets/src/raster.rs::decode_png
+listed  name fnv -> cartalith-render/src/gate_world.rs::fnv
+listed  name manifest_json -> cartalith-io/src/tiles.rs::manifest_json
+listed  name painted -> cartalith-render/src/river_field.rs::painted
+listed  name scale -> cartalith-render/src/river_stroke_core.rs::scale
+listed  place cartalith-render/src/export_session.rs::ExportSessionCore::begin cfg(test)
+listed  place cartalith-render/src/export_session.rs::ExportSessionCore::terrain_thread_name cfg(test)
+listed  place cartalith-render/src/export_session.rs::ExportSnapshot::render_band cfg(test)
+listed  static cartalith-render/src/export_session.rs::tests::thread_local!
+listed  trait cartalith-render::atlas_fields::tests - std::path::Path
+listed  trait cartalith-render::atlas_fields::tests - std::path::PathBuf
+listed  two-places volc in World and WorldParams
+listed  value cartalith-godot/src/rock_column_tests.rs::the_app_hands_on_the_rock_of_its_open_civilisation line: & str | { let text = std::fs::read_to_string ( std::path::Path::new ( env ! ( "CARGO_MANIFEST_DIR" ) ) . join ( "src" ) ... 17fb89cc => & str | { let text = std::fs::read_to_string ( std::path::Path::new ( env ! ( "CARGO_MANIFEST_DIR" ) ) . join ( "src" ) ... 1eaa0d8c
+GREEN

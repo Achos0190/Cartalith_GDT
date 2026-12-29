@@ -1,0 +1,15 @@
+nothing changed, both guards: green
+nothing changed, the rows alone: green
+nothing changed, the floor alone: green
+the walk skips every subfolder, both guards: red   (3 tests) not scanned, but with a row in GODOT_FREE_CEILING: ["city_state_bridge/tests.rs", "icon_bridge/brush.rs", "icon_bridge/generate.rs", "icon_bridge/pick
+the walk skips every subfolder, the rows alone: red   (3 tests) not scanned, but with a row in GODOT_FREE_CEILING: ["city_state_bridge/tests.rs", "icon_bridge/brush.rs", "icon_bridge/generate.rs", "icon_bridge/pick
+the walk skips every subfolder, the floor alone: red   (3 tests) found only 101 of 116 files under cartalith-godot/src: the walk is broken, or a step took files out and must lower GODOT_FILES
+the walk stops after 100 files, both guards: red   (3 tests) not scanned, but with a row in GODOT_FREE_CEILING: ["trace_bridge.rs", "travel_bridge.rs", "undo.rs", "undo_group_bridge.rs", "urban_bridge.rs", "vaul
+the walk stops after 100 files, the rows alone: red   (3 tests) not scanned, but with a row in GODOT_FREE_CEILING: ["trace_bridge.rs", "travel_bridge.rs", "undo.rs", "undo_group_bridge.rs", "urban_bridge.rs", "vaul
+the walk stops after 100 files, the floor alone: red   (3 tests) found only 100 of 116 files under cartalith-godot/src: the walk is broken, or a step took files out and must lower GODOT_FILES
+the walk stops one file early, both guards: red   (3 tests) not scanned, but with a row in GODOT_FREE_CEILING: ["zero_factions_tests.rs"]. The walk is broken, or the file is gone and its row must go too
+the walk stops one file early, the rows alone: red   (3 tests) not scanned, but with a row in GODOT_FREE_CEILING: ["zero_factions_tests.rs"]. The walk is broken, or the file is gone and its row must go too
+the walk stops one file early, the floor alone: red   (3 tests) found only 115 of 116 files under cartalith-godot/src: the walk is broken, or a step took files out and must lower GODOT_FILES
+nothing changed, both guards: green
+nothing changed, the rows alone: green
+nothing changed, the floor alone: green
