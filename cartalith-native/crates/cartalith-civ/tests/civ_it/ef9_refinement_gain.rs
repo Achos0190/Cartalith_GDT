@@ -57,8 +57,8 @@ use cartalith_spatial::FloatRegion;
 use cartalith_terrain::amplify::{sample_elevation, z_base_for_tile_size, AmplifyOpts};
 use rayon::prelude::*;
 
-/// Shipped tile size in texels: `cartalith_godot::lod_bridge::TILE_PX` (256).
-/// Restated because `cartalith-godot` is not a dependency of this crate; the
+/// Shipped tile size in texels: `cartalith_render::lod_bridge::TILE_PX` (256).
+/// Restated because `cartalith-render` is not a dependency of this crate; the
 /// measurement test asserts [`z_base_for_tile_size`] of it is 4, the value
 /// every EF test pins.
 const TILE_PX: usize = 256;

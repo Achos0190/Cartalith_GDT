@@ -2297,7 +2297,7 @@ pub struct WorldState {
     pub sea_level: f64,
     /// `Arc`, not a plain `Vec` — and so are `temperature`, `rainfall` and
     /// `flow_discharge` below. These four are the grids a background LOD
-    /// worker needs a whole copy of (`cartalith_godot::lod_worker::
+    /// worker needs a whole copy of (`cartalith_render::lod_worker::
     /// SnapshotInputs`), and LOD-D6 reported the per-snapshot clone of them
     /// at **43.0 MB** at 2 048 × 1 311 — 10.74 MB each — against its own
     /// 60 MiB budget. A worker cannot borrow from the world, so the only way
@@ -2338,7 +2338,7 @@ pub struct WorldState {
     pub stress_field: Vec<f32>,
     /// **The second `Arc` group**, with `resistance_field`, `crust_field` and
     /// `volcanic_field` below — the four tectonic-substrate grids
-    /// `cartalith_godot::lod_worker::LithoSource` needs, for the one call
+    /// `cartalith_render::lod_worker::LithoSource` needs, for the one call
     /// `LodSnapshot::build` makes to `cartalith_civ::build_lithology`. They
     /// were plain `Vec`s and were deep-cloned into every LOD snapshot, which
     /// [`WorldState::field`]'s own doc flagged as the next ~43 MB of the same

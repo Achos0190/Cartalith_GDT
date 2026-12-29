@@ -71,7 +71,7 @@ The Cargo workspace is `cartalith-native/crates/`; the Godot project is `cartali
 | `cartalith-climate` | temperature, wind and ocean currents, the weather grid, Köppen, tides, geoid, windthrow |
 | `cartalith-engine` | `generate_terrain_inner`, the stage driver, plus whole-world ops (erosion, rock paint, export, LOD sources) and the app's parameter table (`params`) |
 | `cartalith-civ` | factions, territory, city-states, ways and routes, the journey planner, landmarks, lakes, the timeline; the layer's data (`pipeline::CivData`), the faction roster, the keep rules of a rebuild and the water classification |
-| `cartalith-render` | the picture without Godot: the renderer and its looks, the icon packs, the export writers and options, the print sheet |
+| `cartalith-render` | the picture without Godot: the renderer and its looks, the zoom tiles and their worker, the icon packs, the export writers and options, the print sheet |
 | `cartalith-urban` | the town layout generator, standalone: "no gdext, no civ types" (its `Cargo.toml` description) |
 | `cartalith-spatial` | generic tiling, dirty-tracking and geometry pieces (its `lib.rs` header), including colour paint |
 | `cartalith-io` | the `.zip` save format (read and write), legacy reading, the atlas tile store, GeoJSON import, slippy tiles |
@@ -152,7 +152,7 @@ Only one thing may use `WorldGen` at a time; the rest of the threading is separa
   While `generating` is true no `#[func]` may be called from the main thread (the file says so and the wrappers refuse).
   The same pattern, other workers: `_import_worker` (`import_heightmap`), `load_save_warmed`'s `_open_warm_worker`
   (`warm_open_caches`), `region_new_world`, `landmark_run` and `landmark_refine_view`.
-- **`LodWorker`** (`lod_worker.rs`): its own `rayon::ThreadPool` whose threads are named `cartalith-lod-<i>`, spawned by hand
+- **`LodWorker`** (`lod_worker.rs`, in `cartalith-render`): its own `rayon::ThreadPool` whose threads are named `cartalith-lod-<i>`, spawned by hand
   so the `JoinHandle`s are kept for shutdown; `spawn_tracked(name, f)` is the counted `std::thread` spawn for jobs that can
   outlive the `WorldGen` that started them (users: `bank_site.rs` twice, `ef9_bridge.rs`).
 - **The Rayon pool** for engine maths: `cartalith_engine::ensure_thread_pool` builds it, sized from settings, and
@@ -523,7 +523,7 @@ All symbols below were opened at `8b2fc431`; behavioural details beyond what is 
   (Ruling LA (a)).
 - **Quality tiers.** `render::QualityTier`; `render::recommended_quality_tier` caps Android at Balanced (Quality becomes
   Balanced); `lod_worker::budget_for_tier` sets the LOD budget per tier.
-- **Deep zoom** (`LOD_DETAIL_SCOPE.md`, Ruling FG). `lod_bridge::{TILE_PX, BASE_MAX_LEVEL, level_for_zoom_to, tile_bounds}`;
+- **Deep zoom** (`LOD_DETAIL_SCOPE.md`, Ruling FG; `cartalith-render`). `lod_bridge::{TILE_PX, BASE_MAX_LEVEL, level_for_zoom_to, tile_bounds}`;
   the maximum level follows kilometres per cell (`lod_bridge::{max_level_for_map, tier_max_for_map, DETAIL_FLOOR_KM,
   MAX_LEVEL}`); the added relief's floor is per cell on every map (`amplify::ZOOM_DETAIL_KM_RELIEF_FLOOR`). Tiles are re-synthesised by
   `lod_bridge::synthesize_tile_rgba_rivers` (and `synthesize_tile_rgba_rivers_conformed`), off the main thread in

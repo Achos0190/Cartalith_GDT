@@ -44,7 +44,7 @@ use cartalith_terrain::geology::{Jointing, Rock};
 use render::{GridPrecompute, QualityTier, RenderCtx, RockDetail, TerrainAppearance, TileBounds, TileFields, ROCK_CAP_EDGE_BIT};
 
 /// `lod_bridge::TILE_PX`, restated for the reason `zoom_detail_ladder.rs`
-/// gives (`lod_bridge.rs` is above this crate).
+/// gives (`lod_bridge.rs` was above this crate).
 const TILE_PX: usize = 256;
 /// `lod_bridge::MAX_LEVEL`, same reason.
 const MAX_LEVEL: i32 = 10;

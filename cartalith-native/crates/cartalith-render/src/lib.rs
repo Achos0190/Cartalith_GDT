@@ -4,8 +4,8 @@
 //! Why a crate of its own: `cartalith-godot` is a `cdylib`: outside its own unit tests it is reached through a running
 //! Godot, or by compiling its files again into a test program. This crate links like any other, and a change to a `#[func]` does not compile it again.
 //!
-//! In these files' comments `WorldGen`, `lib.rs`, `export_raster.rs`, `river_stroke`, `town_water.rs`, `bank_site` and
-//! `lod_bridge` are `cartalith-godot`'s, where the pictures are asked for.
+//! In these files' comments `WorldGen`, `lib.rs`, `export_raster.rs`, `river_stroke`, `town_water.rs`, `bank_site`,
+//! `project_bridge.rs` and `ef9_bridge` are `cartalith-godot`'s, where the pictures are asked for.
 //!
 //! Must never: depend on `godot` (`cartalith-engine/tests/layering.rs` holds that), or decide anything about the world.
 //! Heights, waters and towns come from the crates below; what is worked out here is drawn and then forgotten.

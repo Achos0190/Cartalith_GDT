@@ -20,7 +20,7 @@
 //! Today's display (`godot-project/shell/viewport_host.gd`, `_update_lod`)
 //! draws **one pyramid level `z` for the whole view**:
 //!
-//! * `z = lod_level_for_zoom(...)` (`cartalith_godot::lod_bridge::level_for_zoom`,
+//! * `z = lod_level_for_zoom(...)` (`cartalith_render::lod_bridge::level_for_zoom`,
 //!   which is `cartalith_spatial::pyramid::pyramid_level_for_zoom`), then
 //!   clamped by `lod_max_level()` and by LOD-D6's per-tier `max_level`;
 //! * the wanted set is every tile `(z, col, row)` with `col in c0..=c1`,
@@ -502,7 +502,7 @@ pub fn select_with(
 ///
 /// The encoding EF-9.4 sends across the gdext boundary: a mask names which of
 /// a tile's same-level neighbours lie on ground drawn **one level coarser**,
-/// and `cartalith_godot`'s tile path resolves each set bit to that
+/// and `cartalith_render`'s tile path resolves each set bit to that
 /// neighbour's rect with [`neighbour_rects`]. Same-level rects are enough --
 /// `cartalith_engine::elevation`'s
 /// `same_level_neighbour_rects_conform_exactly_as_the_coarse_tile_does` shows

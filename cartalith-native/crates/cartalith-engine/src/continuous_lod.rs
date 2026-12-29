@@ -124,7 +124,7 @@ pub const PREFETCH_LEVELS: f64 = 0.25;
 // ------------------------------------------------------------- the weights
 
 /// GLSL `smoothstep(0.0, 1.0, x)`: clamp, then `x²(3 − 2x)`. The same curve as
-/// `cartalith_godot::lod_bridge`'s private `smoothstep01` (LOD-D3's morph), and
+/// `cartalith_render::lod_bridge`'s private `smoothstep01` (LOD-D3's morph), and
 /// `lod_tile.gdshader` evaluates the same expression per pixel.
 #[must_use]
 pub fn smoothstep01(x: f64) -> f64 {

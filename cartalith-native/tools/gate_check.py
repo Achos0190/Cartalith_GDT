@@ -33,6 +33,8 @@ from source_stamp import git_state, newest_source  # noqa: E402
 _LIB = ["cargo", "test", "-p", "cartalith-godot", "--lib"]
 _ALONE = ["--", "--ignored", "--nocapture", "--test-threads", "1"]
 _REL = ["cargo", "test", "--release", "-p", "cartalith-godot", "--lib"]
+# The harnesses of the map's tiles stand beside the tiles since R2 T3-c.
+_REL_RENDER = ["cargo", "test", "--release", "-p", "cartalith-render", "--lib"]
 _TRACE = ["cargo", "test", "-p", "cartalith-engine", "--features", "stage-trace", "--test"]
 _PAR = ({}, ["python", "tools/par_test.py", "--out", "{dir}/par_logs"])
 _BENCH = _REL + ["device_stage_bench"] + _ALONE
@@ -68,9 +70,9 @@ GATES = {
     "save": (r"^\s+(?:Deflated|Stored|Zstd|other\(.*\))\s+\d+\s+\S", True, [
         ({}, ["cargo", "test", "-p", "cartalith-godot", "--test", "resave_gate", "--", "--nocapture"])]),
     "lod": (r"BENCH (?:digest-of-digests|.*per-tile median)", True,
-            [({"TILE_REPS": "7", "TILE_DIGESTS": "{dir}/lod.txt"}, _REL + ["lod_tile_bench"] + _ALONE)] * 3),
+            [({"TILE_REPS": "7", "TILE_DIGESTS": "{dir}/lod.txt"}, _REL_RENDER + ["lod_tile_bench"] + _ALONE)] * 3),
     "export": (r"EXPORT (?:\S+\s+\d+ bytes|digest-of-digests)", True, [({}, _REL + ["export_digest"] + _ALONE)]),
-    "info": (r"INFO (?:\S+\s+x\d|digest-of-digests)", True, [({}, _REL + ["info_tile_digest"] + _ALONE)]),
+    "info": (r"INFO (?:\S+\s+x\d|digest-of-digests)", True, [({}, _REL_RENDER + ["info_tile_digest"] + _ALONE)]),
     # No tests: cargo-deny's verdict line, and cargo's `Finished` for the arm64 check.
     "deny": (r"advisories ok", False, [({}, ["cargo", "deny", "check"])]),
     "android": (r"^\s*Finished ", False, [({}, ["cargo", "ndk", "-t", "arm64-v8a", "check", "-p", "cartalith-godot"])]),

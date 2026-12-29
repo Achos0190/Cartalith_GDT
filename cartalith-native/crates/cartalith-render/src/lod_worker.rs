@@ -881,7 +881,7 @@ pub struct LodSnapshot {
     age: Option<Arc<Vec<f32>>>,
     resistance: Option<Arc<Vec<f32>>>,
     /// LOD-D7: the River-flow view's whole-map normaliser
-    /// (`sample_bridge::flow_log_max`), scanned ONCE here so every tile shares
+    /// (`sample::flow_log_max`), scanned ONCE here so every tile shares
     /// one scale and no edge seams. The `1e-6` floor when there is no flow.
     flow_log_max: f64,
     /// EF-9.4's colour half (2026-10-18): the last few PLAIN tiles this
@@ -1238,7 +1238,7 @@ impl LodSnapshot {
     }
 
     /// The sea level and peak height this snapshot's heights are read
-    /// against: `sample_bridge::FieldRefs::elevation_m`'s law,
+    /// against: `sample::FieldRefs::elevation_m`'s law,
     /// `(h - sea) / (1 - sea) * peak_m`, is how the 3D view turns a relief
     /// tile into metres (3D-2).
     pub fn sea_and_peak(&self) -> (f64, f64) {

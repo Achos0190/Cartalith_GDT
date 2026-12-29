@@ -27,8 +27,8 @@
 //! Acceptance bar 2 (*"detail per screen pixel is non-decreasing from zoom 4
 //! to 40"*) is **not here**: it is a statement about synthesized pyramid
 //! tiles at real levels, and it lives beside the pyramid in
-//! `src/lod_bridge.rs`'s own test module, where `lod_sweep::detail_per_pixel`
-//! — the LOD-D0 harness's own statistic — is reachable. Bar 3 (*"pops stay at
+//! `src/lod_bridge.rs`'s own test module, which reads `tile_detail::detail_per_pixel`,
+//! the LOD-D0 harness's own statistic. Bar 3 (*"pops stay at
 //! zero"*) is a framebuffer measurement and belongs to `_lodsweep_probe.gd`.
 
 use crate::render;

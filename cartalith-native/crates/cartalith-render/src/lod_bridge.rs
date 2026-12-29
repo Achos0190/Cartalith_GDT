@@ -3,11 +3,11 @@
 //! not the whole map."
 //!
 //! Deliberately **free of any `godot` dependency**, the same isolation
-//! `sculpt_bridge.rs`'s own module doc argues for: `lib.rs` owns the thin
+//! `sculpt_bridge.rs`'s own module doc argues for: `cartalith-godot`'s `lib.rs` owns the thin
 //! `Variant`<->Rust conversion and the `#[func]` surface (`lod_level_for_zoom`/
 //! `lod_tiles_per_axis`/`lod_synthesize_tile`); this module owns the actual
 //! synthesis — which tile, at what bounds, coloured how — with its own
-//! `#[cfg(test)]` suite, exercised by plain `cargo test -p cartalith-godot`
+//! `#[cfg(test)]` suite, exercised by plain `cargo test -p cartalith-render`
 //! with no Godot runtime.
 //!
 //! # Why this exists at all — and why it stops here
@@ -1018,7 +1018,7 @@ pub fn synthesize_tile_water_mask(ctx: &RenderCtx, tf: &TileFields, z: i32, col:
 /// **`4`, not [`MAX_LEVEL`], and not `5` or `6` either — measured, not
 /// guessed, on the real target grid, 2026-09-22** (`CARTALITH_LOD_GW=2048
 /// CARTALITH_LOD_GH=1311 CARTALITH_LOD_SEED=24601 cargo test -p
-/// cartalith-godot --release --lib -- --ignored --nocapture
+/// cartalith-render --release --lib -- --ignored --nocapture
 /// measure_a_stored_pyramid`, one world, one sample per depth — see
 /// [`pyramid_mask_bytes`]'s own doc for the fuller table): `0..=4` deflates to
 /// **18.10 MiB** in 1.45 s of synthesis, `0..=5` to **49.60 MiB** in 6.29 s,
@@ -1194,7 +1194,7 @@ pub fn appearance_fingerprint(a: &render::TerrainAppearance) -> u64 {
 /// **The stored figure is smaller and is content-dependent, so it is not
 /// returned from here.** Re-measured 2026-09-22 on the real target grid
 /// (`CARTALITH_LOD_GW=2048 CARTALITH_LOD_GH=1311 CARTALITH_LOD_SEED=24601
-/// cargo test -p cartalith-godot --release --lib -- --ignored --nocapture
+/// cargo test -p cartalith-render --release --lib -- --ignored --nocapture
 /// measure_a_stored_pyramid`, one world, one sample per depth — the
 /// **previous** paragraph here (8.1-9.4% / 10.0-12.7%) was the pre-LOD-D2
 /// one-channel figure, silently carried into a doc comment that already
@@ -1232,9 +1232,9 @@ pub fn pyramid_mask_bytes(gw: usize, gh: usize, z_max: i32) -> Option<u64> {
 /// attachments (lithology, splat, paint, ink, colour space) by hand. This
 /// function stays live through `measure_a_stored_pyramid` below, which is
 /// still the right harness for re-measuring the deflate ratio, and through
-/// its own tests; the `#[warn(dead_code)]` on it outside `#[cfg(test)]` is
-/// the accurate report that nothing in the shipped save path calls it any
-/// more, not a sign it should be deleted.
+/// its own tests; that nothing in the shipped save path calls it any more is
+/// not a sign it should be deleted. (The compiler reported it until R2 T3-c;
+/// it does not for a `pub` function of a library.)
 ///
 /// Returns `(tile_w, tile_h, tiles)` in exactly the shape
 /// `cartalith_io::project::LodTiles` takes. `None` on the same preconditions
@@ -2829,7 +2829,7 @@ mod tests {
     /// rasters. Run it on its own, in release:
     ///
     /// ```text
-    /// cargo test -p cartalith-godot --release --lib -- --ignored --nocapture --test-threads=1 the_tile_context_costs
+    /// cargo test -p cartalith-render --release --lib -- --ignored --nocapture --test-threads=1 the_tile_context_costs
     /// ```
     ///
     /// Median with min..max over five, never a point estimate. What it
@@ -2946,7 +2946,7 @@ mod tests {
     /// from the fixture's western sea.
     ///
     /// ```text
-    /// cargo test -p cartalith-godot --release --lib -- --ignored --nocapture --test-threads=1 deep_tile_cost_by_level
+    /// cargo test -p cartalith-render --release --lib -- --ignored --nocapture --test-threads=1 deep_tile_cost_by_level
     /// ```
     ///
     /// Protects: nothing by assertion (it is a measurement, never a budget);
@@ -3055,7 +3055,7 @@ mod tests {
     /// the container's does, so the same pyramid costs ~2.9x more.
     ///
     /// ```text
-    /// cargo test -p cartalith-godot --release --lib -- --ignored --nocapture measure_a_stored_pyramid
+    /// cargo test -p cartalith-render --release --lib -- --ignored --nocapture measure_a_stored_pyramid
     /// CARTALITH_LOD_GW=2048 CARTALITH_LOD_GH=1311 CARTALITH_LOD_ZMAX=6 CARTALITH_LOD_SEED=24601 ...
     /// ```
     ///

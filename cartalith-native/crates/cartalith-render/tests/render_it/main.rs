@@ -10,7 +10,7 @@
 //! What stands elsewhere, on purpose, in `cartalith-godot`: the gates that are called by their own name (`coast_detail`,
 //! `resave_gate`, `switch_dump`, `regen_keep_gate`), `params_mapping`, `planner_audit_*`, `godot_it` and `params_it`.
 //!
-//! In these files `lib.rs`, `lod_bridge` and `river_stroke` are `cartalith-godot`'s. That crate keeps a `render_it` of its
+//! In these files `lib.rs` and `river_stroke` are `cartalith-godot`'s. That crate keeps a `render_it` of its
 //! own for one file, `paint_preview_cost`, until T5-c.
 //!
 //! Must never: set a process-wide value (environment variable, working directory) in one module; the modules share

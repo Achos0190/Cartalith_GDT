@@ -18,7 +18,8 @@
 //! runs), turn the GPU path on (its terrain digest is this PC's only, `REFACTOR_PLAN.md` GT-bench), or be used by
 //! a test that asserts a pixel value (it gates *equality with the record*, not a look).
 //!
-//! Only built under `cfg(test)` (`lib.rs` declares it so).
+//! Only built under `cfg(test)` (`lib.rs` declares it so), and by the unit tests of two crates: this one's, and until T3-d
+//! `cartalith-godot`'s, whose `export_digest.rs` reads it: every `crate::` path here must hold in both.
 
 use cartalith_engine::WorldState;
 
@@ -120,7 +121,7 @@ pub(crate) fn non_uniform(b: &[u8]) -> bool {
 // ---------------------------------------------------------------------------
 // The live export's and tiles' set-up, for the gates that draw pictures (GT-export, GT-lod).
 //
-// Where the live code has a free function, it is called: `session_npr`, `sea_live_bridge::water_bodies_at`,
+// Where the live code has a free function, it is called: `render::session_npr`, `cartalith_civ::water::water_bodies_at`,
 // `valley_shade::valley_shade_field`, `river_field::PaintSource`, `render::volcano_index_for`, the shore field. Where
 // it is a method of `WorldGen` (`appearance_rebased`, `export_render_with`'s composition), a `cargo test` cannot call
 // it and the lines are copied here; a change to those methods is not seen by a gate until this copy follows. Taking
