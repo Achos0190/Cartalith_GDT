@@ -426,7 +426,7 @@ pub struct ReachCounts {
 /// cell gradient as the waterfall detector reads it, the rain, the flow, the
 /// height-to-metres scale, and the knickpoints the drawing may read (Ruling ES
 /// item 3). Borrowed from the world; derives nothing that is stored.
-pub(crate) struct NetworkInputs<'a> {
+pub struct NetworkInputs<'a> {
     gw: usize,
     gh: usize,
     field: &'a [f32],
@@ -454,7 +454,7 @@ pub(crate) struct NetworkInputs<'a> {
 
 /// One run's RR values, per point of the run's drawn points (`run_pts`: the
 /// traced cells, then any extension or bridge target).
-pub(crate) struct RunRealism {
+pub struct RunRealism {
     /// [`turbidity`] per point (NaN: no reading, drawn untinted).
     pub turbidity: Vec<f32>,
     /// [`reach_white`] per point.
@@ -484,7 +484,7 @@ impl<'a> NetworkInputs<'a> {
     /// nothing in the cdylib and `tests/params_it/river_realism_measurement.rs` can
     /// include it by path and measure the very law the map draws.
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn new(
+    pub fn new(
         gw: usize,
         gh: usize,
         sea_level: f64,
@@ -543,7 +543,7 @@ impl<'a> NetworkInputs<'a> {
     /// fall marks), from the **same** [`Self::run`] the map draws with, so the
     /// card's numbers are the marks on screen. `None` for an empty branch
     /// (never a plausible `(0, 0)`).
-    pub(crate) fn branch_reaches(&self, cells: &[usize], water: &dyn Fn(usize) -> bool) -> Option<(usize, usize)> {
+    pub fn branch_reaches(&self, cells: &[usize], water: &dyn Fn(usize) -> bool) -> Option<(usize, usize)> {
         if cells.is_empty() || cells.iter().any(|&c| c >= self.gw * self.gh) {
             return None;
         }
@@ -555,7 +555,7 @@ impl<'a> NetworkInputs<'a> {
 
     /// The cell gradient at `i` (rise over run), for the harness's tables.
     #[allow(dead_code)]
-    pub(crate) fn grad_at(&self, i: usize) -> f32 {
+    pub fn grad_at(&self, i: usize) -> f32 {
         self.grad[i]
     }
 
@@ -566,7 +566,7 @@ impl<'a> NetworkInputs<'a> {
 
     /// Whether the knickpoints were readable on this world (a rock column). Read by the measurement harness only.
     #[allow(dead_code)] // Read by `tests/params_it/river_realism_measurement.rs`; the diagnostic that read it was cut (Ruling KW (c)).
-    pub(crate) fn has_rock(&self) -> bool {
+    pub fn has_rock(&self) -> bool {
         self.knick.is_some()
     }
 
@@ -575,7 +575,7 @@ impl<'a> NetworkInputs<'a> {
     /// traced point is a trunk's junction cell (a tributary); `true_head`
     /// whether its head is a channel head (not a lake outlet, not a
     /// continuation); `wet[k]` whether point `k` is drawn water.
-    pub(crate) fn run(&self, pts: &[(f64, f64)], traced: usize, joins_trunk: bool, true_head: bool, wet: &[bool]) -> RunRealism {
+    pub fn run(&self, pts: &[(f64, f64)], traced: usize, joins_trunk: bool, true_head: bool, wet: &[bool]) -> RunRealism {
         let n = pts.len();
         let traced = traced.min(n);
         let cells: Vec<usize> = pts.iter().map(|&p| self.cell(p)).collect();

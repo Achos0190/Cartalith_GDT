@@ -1069,7 +1069,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 8832 + 4: R2 T3-a, the declaration of the export tests' `png_chunks`, which `export_stream.rs` (805, was 931) no longer holds.
     // 8836 - 5: R2 T3-a, the `mod` lines of the six modules that went to `cartalith-render` (one `pub(crate) use` in their place).
     // 8831 - 5: the same step, comments that named the renderer's second compilation.
-    ("lib.rs", 8826),
+    // 8826 - 302: R2 T3-b, in place: the two render curves with their tests to `way_render.rs`, and three `mod` lines.
+    ("lib.rs", 8524),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1187,7 +1188,11 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 72: R1.5 C-8 (as `lib.rs`): the panel and the layers read the civilisation's rock, the wildlife cache hashes it, and their tests.
     // 4351 + 16: R1.5 C-13: the height view over a settled sea floor.
     // +3: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): the height view, the currents and the tides read it.
-    ("sample_bridge.rs", 4370),
+    // 4370 - 371: R2 T3-b, in place: the fixture world, and the two tests that name `journey_bridge`.
+    ("sample_bridge.rs", 3999),
+    // R2 T3-b, in place: both cut from `sample_bridge.rs`.
+    ("sample_bridge/tests/world.rs", 189),
+    ("sample_journey_tests.rs", 169),
     // 1539 + 1: R1.5 FX-08a (as `regen_keep.rs`).
     ("sculpt_bridge.rs", 1540),
     // 306 - 28: T2-a, `water_bodies_at` with it.
@@ -1211,7 +1216,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("town_layout_bridge/tests/census.rs", 244),
     ("town_measures.rs", 510),
     ("town_river_census.rs", 3931),
-    ("town_water.rs", 214),
+    // 214 - 142: R2 T3-b, in place: the point test and the setback's switches.
+    ("town_water.rs", 72),
+    ("town_water_core.rs", 155),
     ("trace_bridge.rs", 7),
     ("travel_bridge.rs", 1811),
     ("undo.rs", 1600),
@@ -1230,6 +1237,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("way_census.rs", 1190),
     ("way_drag_window_census.rs", 157),
     ("way_join_census.rs", 531),
+    // R2 T3-b, in place: the two render curves of `lib.rs`.
+    ("way_render.rs", 313),
     ("world_art.rs", 315),
     // New: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness itself, a `#[cfg(test)]` module (cdylib-only crate, so not `tests/`).
     // 758 + 3: R1.5 FX-08a (as `regen_keep.rs`). + 52: R1.5 C-2, one digest line per parameter (`param_lines`) and its test, asked for by the preparation's review.
