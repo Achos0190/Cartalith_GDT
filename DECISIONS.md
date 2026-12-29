@@ -139,8 +139,8 @@ The JS engine carries 200+ versions of measured, owner-verified correctness —
 scale-invariant terrain detail, river formation, climate coupling, settlement
 placement. Re-deriving that by feel would discard it silently.
 
-Parity makes the existing engine ground truth the port is checked against
-mechanically. `PARITY_TESTING.md` covers how, and why exact bit-identity — the
+Parity made the existing engine ground truth the port was checked against
+mechanically (ended by Ruling LE, §7p). `PARITY_TESTING.md` covers how, and why exact bit-identity — the
 standard the HTML project holds itself to JS-to-JS — is not achievable across
 languages.
 
@@ -972,7 +972,7 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
 
 **Ruling LE (owner, 2026-12-22): the comparison with the HTML ends.** Once the owner has approved the refactor's
 world-movers, our own results at the app's settings become the baseline and the switches that exist only for parity go
-(`REFACTOR_PLAN.md` RR-4, RR-5). Until then the rule above holds.
+(`REFACTOR_PLAN.md` RR-4, RR-5). RR-4 recorded that baseline (2026-12-29); the switches go with RR-5 (planned).
 
 **Amendment, 2026-12-21 (owner, Ruling LC item 12; `REFACTOR_PLAN.md` D-2).** A switch introduced for a refactor
 R1.5 fix is **on when absent from a save**: it is hidden, on in `params::defaults`, off in `WorldParams::defaults`, and
