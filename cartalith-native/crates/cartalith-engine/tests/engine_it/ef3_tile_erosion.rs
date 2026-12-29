@@ -245,7 +245,7 @@ struct Network {
 /// catch that function being wrong.
 ///
 /// One substitution: `std::collections::BinaryHeap` stands in for the kernel's
-/// own ported `MinHeap`. Both are binary heaps with an unspecified tie-break,
+/// `cartalith_jsmath::JsMinHeap`. Both are binary heaps with an unspecified tie-break,
 /// and the fill's `+1e-5` step is what makes exact ties vanishingly rare on a
 /// real field, so the two orders agree except where the answer does not depend
 /// on them.

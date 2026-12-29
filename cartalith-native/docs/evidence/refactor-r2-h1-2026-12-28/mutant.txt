@@ -1,0 +1,79 @@
+mutant 1, a tie of the two children goes right: crates/cartalith-jsmath/src/heap.rs
+  usize::from(e[r].0 < e[l].0)
+  became usize::from(e[r].0 <= e[l].0)
+  cargo test -p cartalith-jsmath --lib  -> exit 101
+    FAILED heap::minheap_tests::minheap_matches_the_previous_pop_for_pop
+    FAILED heap::minheap_tests::minheap_matches_the_swap_form_pop_for_pop
+    FAILED heap::minheap_tests::the_shared_heap_pops_as_each_heap_it_replaced
+    test result: FAILED. 21 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+    error: test failed, to rerun pass `-p cartalith-jsmath --lib`
+  cargo test -p cartalith-erosion  -> exit 101
+    FAILED golden_parity_passes::glacial_kernel_case_2
+    FAILED golden_parity_passes::glacial_kernel_case_4
+    test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.16s
+    test result: FAILED. 55 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+    error: test failed, to rerun pass `-p cartalith-erosion --test erosion_it`
+  cargo test -p cartalith-civ --lib  -> exit 101
+    FAILED way_join::tests::a_return_is_never_laid_along_an_undrawn_edge
+    FAILED way_join::tests::a_route_that_crosses_to_a_parallel_edge_and_back_is_laid_along_the_way
+    test result: FAILED. 1274 passed; 2 failed; 5 ignored; 0 measured; 0 filtered out; finished in 21.32s
+    error: test failed, to rerun pass `-p cartalith-civ --lib`
+  cargo test -p cartalith-civ --test civ_it -- golden  -> exit 0
+    test result: ok. 180 passed; 0 failed; 0 ignored; 0 measured; 176 filtered out; finished in 1.17s
+  cargo test -p cartalith-urban  -> exit 101
+    FAILED astar::tests::golden_every_scenario_reproduces_the_reference_path_exactly
+    test result: FAILED. 608 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 41.90s
+    error: test failed, to rerun pass `-p cartalith-urban --lib`
+  restored, the same bytes
+mutant 2, a new entry rises past an equal parent: crates/cartalith-jsmath/src/heap.rs
+  if self.e[par].0 <= prio {
+  became if self.e[par].0 < prio {
+  cargo test -p cartalith-jsmath --lib  -> exit 101
+    FAILED heap::minheap_tests::minheap_matches_the_swap_form_pop_for_pop
+    FAILED heap::minheap_tests::the_shared_heap_pops_as_each_heap_it_replaced
+    FAILED heap::minheap_tests::minheap_matches_the_previous_pop_for_pop
+    test result: FAILED. 21 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+    error: test failed, to rerun pass `-p cartalith-jsmath --lib`
+  cargo test -p cartalith-erosion  -> exit 101
+    FAILED golden_parity_passes::glacial_kernel_case_2
+    FAILED golden_parity_passes::glacial_kernel_case_4
+    FAILED stream_power_refresh::a_long_run_leaves_fewer_pits_when_the_routing_is_refreshed
+    test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.65s
+    test result: FAILED. 54 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+    error: test failed, to rerun pass `-p cartalith-erosion --test erosion_it`
+  cargo test -p cartalith-civ --lib  -> exit 101
+    FAILED tools::tests::settlement_gravity_picks_the_pass_a_settlement_sits_in
+    FAILED way_join::tests::a_return_is_never_laid_along_an_undrawn_edge
+    FAILED way_join::tests::a_route_that_crosses_to_a_parallel_edge_and_back_is_laid_along_the_way
+    test result: FAILED. 1273 passed; 3 failed; 5 ignored; 0 measured; 0 filtered out; finished in 20.44s
+    error: test failed, to rerun pass `-p cartalith-civ --lib`
+  cargo test -p cartalith-civ --test civ_it -- golden  -> exit 0
+    test result: ok. 180 passed; 0 failed; 0 ignored; 0 measured; 176 filtered out; finished in 1.69s
+  cargo test -p cartalith-urban  -> exit 101
+    FAILED astar::tests::golden_every_scenario_reproduces_the_reference_path_exactly
+    test result: FAILED. 608 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 50.29s
+    error: test failed, to rerun pass `-p cartalith-urban --lib`
+  restored, the same bytes
+mutant 3, the road search orders by f32: crates/cartalith-civ/src/lib.rs
+  let mut heap = JsMinHeap::<f64, usize>::with_capacity(n);
+  became struct Narrow(JsMinHeap<f32, usize>);
+    impl Narrow {
+        fn push(&mut self, p: f64, v: usize) {
+            self.0.push(p as f32, v)
+        }
+        fn pop(&mut self) -> usize {
+            self.0.pop()
+        }
+        fn size(&self) -> usize {
+            self.0.size()
+        }
+    }
+    let mut heap = Narrow(JsMinHeap::with_capacity(n));
+  cargo test -p cartalith-civ --lib  -> exit 101
+    FAILED tests::road_dijkstra_single_source_list_is_the_scalar_form
+    FAILED tools::tests::settlement_gravity_picks_the_pass_a_settlement_sits_in
+    test result: FAILED. 1274 passed; 2 failed; 5 ignored; 0 measured; 0 filtered out; finished in 35.25s
+    error: test failed, to rerun pass `-p cartalith-civ --lib`
+  cargo test -p cartalith-civ --test civ_it -- golden  -> exit 0
+    test result: ok. 180 passed; 0 failed; 0 ignored; 0 measured; 176 filtered out; finished in 1.68s
+  restored, the same bytes

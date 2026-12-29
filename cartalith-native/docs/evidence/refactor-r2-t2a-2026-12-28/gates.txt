@@ -1,0 +1,47 @@
+commit 34e08d9a2 dirty=0 start 22:53:11
+GATE surface: OK
+rr_gates: 1 of 1 passed
+step.exe from C:/cw/pile-target/release/deps/cartalith_godot-832d48ef7f2350a1.exe 23:06:19
+gate_check layer: OK  lines 2 (record 2), tests 15 (record 15); now compare the values
+GATE layer: OK
+   layer done 23:06:22
+GATE names: OK
+   names done 23:12:15
+GATE lint: OK
+   lint done 23:13:37
+gate_check switch: OK  lines 720 (record 720), tests 1 (record 1); now compare the values
+GATE switch: OK
+   switch done 23:13:37
+gate_check save: OK  lines 79 (record 79), tests 4 (record 4); now compare the values
+GATE save: OK
+   save done 23:13:38
+GATE has: OK
+   has done 23:13:39
+gate_check android: OK  lines 1 (record 1), tests 0 (record 0); now compare the values
+GATE android: OK
+   android done 23:13:54
+gate_check bench: OK  lines 1 (record 1), tests 1 (record 1); now compare the values
+GATE bench: OK
+   bench done 23:15:08
+gate_check bench: OK  lines 1 (record 1), tests 1 (record 1); now compare the values
+GATE bench-gpu: OK
+   bench-gpu done 23:16:21
+gate_check bench: OK  lines 1 (record 1), tests 1 (record 1); now compare the values
+GATE bench-planet: OK
+   bench-planet done 23:17:31
+gate_check world: OK  lines 1960 (record 1960), tests 1 (record 1); now compare the values
+GATE world: OK
+   world done 23:17:51
+gate_check export: OK  lines 35 (record 35), tests 1 (record 1); now compare the values
+GATE export: OK
+   export done 23:18:03
+gate_check lod: OK  lines 75 (record 75), tests 3 (record 3); now compare the values
+GATE lod: OK
+   lod done 23:21:20
+gate_check base: OK  lines 7246 (record 7246), tests 12 (record 12); now compare the values
+GATE base: OK
+   base done 23:24:17
+gate_check coast: OK  lines 90 (record 90), tests 1 (record 1); now compare the values
+GATE coast: OK
+   coast done 23:39:47
+commit 34e08d9a2 dirty=0 end 23:39:47

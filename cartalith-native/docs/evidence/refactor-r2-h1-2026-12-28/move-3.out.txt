@@ -1,0 +1,15 @@
+note  doc cartalith-urban/src/astar.rs::moddoc: - **The heap is ported literally rather than swapped for [`std::collections::
+note  doc cartalith-urban/src/astar.rs::moddoc: + **The heap is the reference's own ([`JsMinHeap`]) rather than [`std::collections::
+note  edited cartalith-urban/src/astar.rs::astar (line 59, was cartalith-urban/src/astar.rs::astar:105): `x ; let mut open : Vec < ( usize , f64 ) > = Vec::new ( ) ; let mut` became `x ; let mut open = JsMinHeap :: < f64 , usize > :: with_capacity ( 0 ) ; let mut`
+note  edited cartalith-urban/src/astar.rs::astar (line 59, was cartalith-urban/src/astar.rs::astar:105): `] = 0.0 ; push ( & mut open , si , 0.0 ) ; while ! open . is_empty ( ) { let ( i , _ ) = pop ( & mut open ) ; if i` became `] = 0.0 ; open . push ( 0.0 , si ) ; while open . size ( ) > 0 { let i = open . pop ( ) ; if i`
+note  edited cartalith-urban/src/astar.rs::astar (line 59, was cartalith-urban/src/astar.rs::astar:105): `as f64 ) ; push ( & mut open , ni , c + hh *` became `as f64 ) ; open . push ( c + hh *`
+note  edited cartalith-urban/src/astar.rs::astar (line 59, was cartalith-urban/src/astar.rs::astar:105): `+ hh * 0.9 ) ; } }` became `+ hh * 0.9 , ni ) ; } }`
+note  comment lines new: 0
+note  items: 28297 before, 28295 after; 28294 with equal tokens (0 moved), 1 edited (NOT proven by this tool)
+note  1 files changed, 0 of them .md (not judged)
+listed  deleted fn cartalith-urban/src/astar.rs::pop
+listed  deleted fn cartalith-urban/src/astar.rs::push
+listed  doc cartalith-urban/src/astar.rs::moddoc
+listed  edited cartalith-urban/src/astar.rs::astar 4 differences 5277a7bc
+listed  value cartalith-urban/src/astar.rs::astar y: usize | y * w + x ; let mut open : Vec < ( usize , f64 ) > = Vec::new ( ) ; let mut g0 = vec ! [ f64::INFINITY ; w * h ]... cc9729f0 => usize | y * w + x ; let mut open = JsMinHeap :: < f64 , usize > :: with_capacity ( 0 ) ; let mut g0 = vec ! [ f64::INFIN... 3d025be7
+GREEN

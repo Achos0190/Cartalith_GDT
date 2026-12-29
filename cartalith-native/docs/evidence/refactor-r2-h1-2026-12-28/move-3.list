@@ -1,0 +1,6 @@
+# H1, commit 3 (00d4037a1): the town generator's heap is JsMinHeap. Parent 86b9b2897.
+deleted fn cartalith-urban/src/astar.rs::pop  # urban has the shared heap; the old bodies are oracles in cartalith-jsmath
+deleted fn cartalith-urban/src/astar.rs::push  # urban has the shared heap; the old bodies are oracles in cartalith-jsmath
+doc cartalith-urban/src/astar.rs::moddoc  # prose: whose heap it is
+edited cartalith-urban/src/astar.rs::astar 4 differences 5277a7bc  # read: the heap, and (priority, value) for (value, priority) in its calls; the priorities and the order of the pushes stand
+value cartalith-urban/src/astar.rs::astar y: usize | y * w + x ; let mut open : Vec < ( usize , f64 ) > = Vec::new ( ) ; let mut g0 = vec ! [ f64::INFINITY ; w * h ]... cc9729f0 => usize | y * w + x ; let mut open = JsMinHeap :: < f64 , usize > :: with_capacity ( 0 ) ; let mut g0 = vec ! [ f64::INFIN... 3d025be7  # read: the heap, and (priority, value) for (value, priority) in its calls; the priorities and the order of the pushes stand

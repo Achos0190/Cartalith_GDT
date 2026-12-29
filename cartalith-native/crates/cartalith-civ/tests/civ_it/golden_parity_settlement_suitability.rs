@@ -396,8 +396,8 @@ fn legacy_coast_proxy(coast_sdf: &[f32]) -> Vec<f32> {
 // A faithful, hand-verified copy of `build_water_bodies` as it stood
 // immediately before Ruling Q (same connected-components pass, same
 // largest-component-wins ocean rule, same priority-flood depression pass
-// -- including the hand-ported `MinHeap`, whose own doc comment in
-// `src/lib.rs` warns that a `std::collections::BinaryHeap` substitute is
+// -- including the hand-ported heap, today `cartalith_jsmath::JsMinHeap`,
+// whose doc comment warns that a `std::collections::BinaryHeap` substitute is
 // not safe here because equal-priority pop order decides lake shape).
 // Returns just the classification, which is all this file's `wb`/`biome`
 // derivation needs.

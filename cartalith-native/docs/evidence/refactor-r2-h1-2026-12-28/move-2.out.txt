@@ -1,0 +1,54 @@
+note  edited cartalith-civ/src/lib.rs::wb_seed (line 504, was cartalith-civ/src/lib.rs::wb_seed:589): `heap : & mut MinHeap ) { if !` became `heap : & mut JsMinHeap < f32 , u32 > ) { if !`
+note  edited cartalith-civ/src/lib.rs::wb_seed (line 504, was cartalith-civ/src/lib.rs::wb_seed:589): `i ] , i ) ; } }` became `i ] , i as u32 ) ; } }`
+note  edited cartalith-civ/src/lib.rs::wb_visit (line 515, was cartalith-civ/src/lib.rs::wb_visit:600): `heap : & mut MinHeap , basin : & mut` became `heap : & mut JsMinHeap < f32 , u32 > , basin : & mut`
+note  edited cartalith-civ/src/lib.rs::wb_visit (line 515, was cartalith-civ/src/lib.rs::wb_visit:600): `j ] , j ) ; }` became `j ] , j as u32 ) ; }`
+note  edited cartalith-civ/src/lib.rs::build_water_bodies (line 644, was cartalith-civ/src/lib.rs::build_water_bodies:729): `let mut heap = MinHeap::with_capacity ( n ) ;` became `let mut heap = JsMinHeap::with_capacity ( n ) ;`
+note  edited cartalith-civ/src/lib.rs::build_water_bodies (line 644, was cartalith-civ/src/lib.rs::build_water_bodies:729): `. pop ( ) ; let x =` became `. pop ( ) as usize ; let x =`
+note  edited cartalith-civ/src/lib.rs::road_dijkstra_multi (line 7368, was cartalith-civ/src/lib.rs::road_dijkstra_multi:7536): `let mut heap = DijkstraHeap::with_capacity ( n ) ;` became `let mut heap = JsMinHeap :: < f64 , usize > :: with_capacity ( n ) ;`
+note  edited cartalith-civ/src/tests.rs::min_heap_pops_in_ascending_priority_order (line 394, was cartalith-civ/src/tests.rs::min_heap_pops_in_ascending_priority_order:394): `let mut h = MinHeap::with_capacity ( 8 ) ;` became `let mut h = JsMinHeap::with_capacity ( 8 ) ;`
+note  doc cartalith-civ/src/tests.rs::min_heap_pops_in_ascending_priority_order: - Protects: `MinHeap` pops in ascending priority order (the order between equal
+note  doc cartalith-civ/src/tests.rs::min_heap_pops_in_ascending_priority_order: + Protects: `JsMinHeap` pops in ascending priority order (the order between equal
+note  edited cartalith-civ/src/tests.rs::water_bodies_basin_leaves_fill_and_classification_unchanged (line 1140, was cartalith-civ/src/tests.rs::water_bodies_basin_leaves_fill_and_classification_unchanged:1140): `let mut heap = MinHeap::with_capacity ( n ) ;` became `let mut heap = JsMinHeap::with_capacity ( n ) ;`
+note  edited cartalith-civ/src/tests.rs::water_bodies_basin_leaves_fill_and_classification_unchanged (line 1140, was cartalith-civ/src/tests.rs::water_bodies_basin_leaves_fill_and_classification_unchanged:1140): `heap : & mut MinHeap | { if !` became `heap : & mut JsMinHeap < f32 , usize > | { if !`
+note  edited cartalith-civ/src/tests.rs::road_dijkstra_at_head (line 2306, was cartalith-civ/src/tests.rs::road_dijkstra_at_head:2306): `let mut heap = DijkstraHeap::with_capacity ( n ) ;` became `let mut heap = JsMinHeap :: < f64 , usize > :: with_capacity ( n ) ;`
+note  comment line gone (1x) 78d2f561: // -- including the hand-ported `MinHeap`, whose own doc comment in
+note  comment line gone (1x) b443fd31: // 4-neighbour, EPS raise; same MinHeap (tie order is part of the output).
+note  comment line gone (1x) 26864ec8: // `src/lib.rs` warns that a `std::collections::BinaryHeap` substitute is
+note  comment lines new: 8
+note  items: 28307 before, 28297 after; 28290 with equal tokens (0 moved), 7 edited (NOT proven by this tool)
+note  4 files changed, 1 of them .md (not judged)
+note  named as text: 86b9b2897:cartalith-native/crates/cartalith-civ/src/garrison.rs:57:/// (`cartalith-civ/src/lib.rs`, golden-verified). This is its population
+note  named as text: 86b9b2897:cartalith-native/crates/cartalith-civ/src/landmark.rs:1815:/// `build_resource_potentials`, `cartalith-civ/src/lib.rs`, and already
+note  named as text: 86b9b2897:cartalith-native/crates/cartalith-civ/src/landmark.rs:3335:/// (`cartalith-civ/src/lib.rs`); since GF-6 it reads §2.3's strength `s`
+note  named as text: 86b9b2897:cartalith-native/crates/cartalith-civ/src/landmark.rs:3794:/// `volc_th` is `0.35` (`cartalith-civ/src/lib.rs`), so a cell this pass calls
+note  named as text: 86b9b2897:cartalith-native/crates/cartalith-civ/src/lib.rs:611:/// [`build_water_bodies`] (`git show c6de2a2:crates/cartalith-civ/src/lib.rs`)
+note  named as text: 86b9b2897:cartalith-native/crates/cartalith-civ/src/lib.rs:697:/// c6de2a2:crates/cartalith-civ/src/lib.rs`): the single largest below-sea
+note  named as text: 86b9b2897:cartalith-native/crates/cartalith-civ/src/tests.rs:2307:/// form was ported (`git show 7521c64:cartalith-native/crates/cartalith-civ/src/lib.rs`),
+note  named as text: 86b9b2897:cartalith-native/crates/cartalith-godot/src/lib.rs:29948:/// `RESOURCE_KEYS`' own declaration order (`cartalith-civ/src/lib.rs`),
+note  named as text: 86b9b2897:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:296:/// `(crate-relative path such as "cartalith-civ/src/lib.rs", its scan)` of every source file of one crate that is
+note  named as text: 86b9b2897:cartalith-native/godot-project/shell/right_dock.gd:4513:##   `cartalith-civ/src/lib.rs` states the sentinel -- *"or `0` for
+note  named as text: 86b9b2897:cartalith-native/godot-project/shell/right_dock.gd:4904:## negative)"* (`cartalith-civ/src/lib.rs`). So a full bar means "this axis is
+note  named as text: 86b9b2897:cartalith-native/godot-project/shell/workspaces/civilization_workspace.gd:4208:## and the zero is faithful rather than missing -- `cartalith-civ/src/lib.rs`
+listed  comment-gone 26864ec8
+listed  comment-gone 78d2f561
+listed  comment-gone b443fd31
+listed  deleted member cartalith-civ/src/lib.rs::DijkstraHeap::pop
+listed  deleted member cartalith-civ/src/lib.rs::DijkstraHeap::push
+listed  deleted member cartalith-civ/src/lib.rs::DijkstraHeap::size
+listed  deleted member cartalith-civ/src/lib.rs::DijkstraHeap::with_capacity
+listed  deleted member cartalith-civ/src/lib.rs::MinHeap::pop
+listed  deleted member cartalith-civ/src/lib.rs::MinHeap::push
+listed  deleted member cartalith-civ/src/lib.rs::MinHeap::size
+listed  deleted member cartalith-civ/src/lib.rs::MinHeap::with_capacity
+listed  deleted struct cartalith-civ/src/lib.rs::DijkstraHeap
+listed  deleted struct cartalith-civ/src/lib.rs::MinHeap
+listed  doc cartalith-civ/src/tests.rs::min_heap_pops_in_ascending_priority_order
+listed  edited cartalith-civ/src/lib.rs::build_water_bodies 2 differences 4297d654
+listed  edited cartalith-civ/src/lib.rs::road_dijkstra_multi 1 difference 95d6c825
+listed  edited cartalith-civ/src/lib.rs::wb_seed 2 differences ee224b67
+listed  edited cartalith-civ/src/lib.rs::wb_visit 2 differences 176f9f19
+listed  edited cartalith-civ/src/tests.rs::min_heap_pops_in_ascending_priority_order 1 difference d5074b89
+listed  edited cartalith-civ/src/tests.rs::road_dijkstra_at_head 1 difference 95d6c825
+listed  edited cartalith-civ/src/tests.rs::water_bodies_basin_leaves_fill_and_classification_unchanged 2 differences f9b4cffa
+listed  value cartalith-civ/src/tests.rs::water_bodies_basin_leaves_fill_and_classification_unchanged heap: & mut MinHeap | { if ! done [ i ] { done [ i ] = true ; heap . push ( filled [ i ] , i ) ; } } ; for x in 0 .. gw { seed... e99e5742 => & mut JsMinHeap < f32 , usize > | { if ! done [ i ] { done [ i ] = true ; heap . push ( filled [ i ] , i ) ; } } ; for x... 2826e26c
+GREEN

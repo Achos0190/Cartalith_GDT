@@ -11,7 +11,7 @@
 //! route survives as a differently-shaped arterial, and every block, parcel and
 //! building that grows against that arterial moves with it.
 //!
-//! **The heap is ported literally rather than swapped for [`std::collections::
+//! **The heap is the reference's own ([`JsMinHeap`]) rather than [`std::collections::
 //! BinaryHeap`].** This is not stylistic. The reference's search is not an
 //! optimal one — the heuristic is `0.9 ·` Euclidean *in cells* while a step's
 //! cost is the trapezoidal average of two raster values that are metres-scaled
@@ -32,6 +32,7 @@
 //! `tests/golden.rs` is the reference's, not this port's.
 
 use crate::geom::js_hypot;
+use cartalith_jsmath::JsMinHeap;
 use std::f64::consts::SQRT_2;
 
 /// Milestone 3's tests, at `astar/tests.rs`. Given its own doc line here for
@@ -54,53 +55,6 @@ const DIRS: [(isize, isize, f64); 8] = [
     (-1, 1, SQRT_2),
     (-1, -1, SQRT_2),
 ];
-
-/// `push(i, f)` — sift-up. Stops on `open[p].f <= open[c].f`, so an entry that
-/// ties its parent stays where it is.
-fn push(open: &mut Vec<(usize, f64)>, i: usize, f: f64) {
-    open.push((i, f));
-    let mut c = open.len() - 1;
-    while c > 0 {
-        let p = (c - 1) >> 1;
-        if open[p].1 <= open[c].1 {
-            break;
-        }
-        open.swap(p, c);
-        c = p;
-    }
-}
-
-/// `pop()` — returns the root and sifts the former last element down. Both child
-/// comparisons are strict `<`, so a tie leaves `m == c` and the left child wins
-/// over the right.
-///
-/// Note the reference's own shape here: it reads `open[0]` *before* popping the
-/// tail, so a one-element heap returns that element and leaves an empty list
-/// without ever entering the sift loop.
-fn pop(open: &mut Vec<(usize, f64)>) -> (usize, f64) {
-    let t = open[0];
-    let l = open.pop().expect("pop is only called on a non-empty open list");
-    if !open.is_empty() {
-        open[0] = l;
-        let mut c = 0usize;
-        loop {
-            let mut m = c;
-            let (a, b) = (2 * c + 1, 2 * c + 2);
-            if a < open.len() && open[a].1 < open[m].1 {
-                m = a;
-            }
-            if b < open.len() && open[b].1 < open[m].1 {
-                m = b;
-            }
-            if m == c {
-                break;
-            }
-            open.swap(m, c);
-            c = m;
-        }
-    }
-    t
-}
 
 /// `astar(cost, W, H, start, goal)` — least-cost 8-connected path over a
 /// row-major `w * h` cost raster, returning the cells from `start` to `goal`
@@ -149,16 +103,16 @@ pub fn astar(
     assert!(goal.0 < w && goal.1 < h, "goal {goal:?} is outside the {w}x{h} raster");
 
     let idx = |x: usize, y: usize| y * w + x;
-    let mut open: Vec<(usize, f64)> = Vec::new();
+    let mut open = JsMinHeap::<f64, usize>::with_capacity(0);
     let mut g0 = vec![f64::INFINITY; w * h];
     let mut came = vec![-1i32; w * h];
 
     let (si, gi) = (idx(start.0, start.1), idx(goal.0, goal.1));
     g0[si] = 0.0;
-    push(&mut open, si, 0.0);
+    open.push(0.0, si);
 
-    while !open.is_empty() {
-        let (i, _) = pop(&mut open);
+    while open.size() > 0 {
+        let i = open.pop();
         if i == gi {
             break;
         }
@@ -180,7 +134,7 @@ pub fn astar(
                 g0[ni] = c;
                 came[ni] = i as i32;
                 let hh = js_hypot(nx as f64 - goal.0 as f64, ny as f64 - goal.1 as f64);
-                push(&mut open, ni, c + hh * 0.9);
+                open.push(c + hh * 0.9, ni);
             }
         }
     }

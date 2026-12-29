@@ -391,11 +391,11 @@ fn build_water_access_is_one_underwater() {
     assert_eq!(out[0], 1.0);
 }
 
-/// Protects: `MinHeap` pops in ascending priority order (the order between equal
+/// Protects: `JsMinHeap` pops in ascending priority order (the order between equal
 /// priorities is left open), which the water-body flood relies on.
 #[test]
 fn min_heap_pops_in_ascending_priority_order() {
-    let mut h = MinHeap::with_capacity(8);
+    let mut h = JsMinHeap::with_capacity(8);
     for (pr, va) in [(5.0f32, 0usize), (1.0, 1), (3.0, 2), (1.0, 3), (2.0, 4)] {
         h.push(pr, va);
     }
@@ -1148,12 +1148,12 @@ fn water_bodies_basin_leaves_fill_and_classification_unchanged() {
     let wb = build_water_bodies(&field, gw, gh, sea, false, Some(&rain));
 
     // Independent legacy flood: border seeds, then ocean (class 1) seeds,
-    // 4-neighbour, EPS raise; same MinHeap (tie order is part of the output).
+    // 4-neighbour, EPS raise; same heap (tie order is part of the output).
     let n = gw * gh;
     let mut filled = field.clone();
     let mut done = vec![false; n];
-    let mut heap = MinHeap::with_capacity(n);
-    let seed = |i: usize, filled: &[f32], done: &mut Vec<bool>, heap: &mut MinHeap| {
+    let mut heap = JsMinHeap::with_capacity(n);
+    let seed = |i: usize, filled: &[f32], done: &mut Vec<bool>, heap: &mut JsMinHeap<f32, usize>| {
         if !done[i] {
             done[i] = true;
             heap.push(filled[i], i);
@@ -2325,7 +2325,7 @@ fn road_dijkstra_at_head(
     let n = gw * gh;
     let mut dist = vec![f32::INFINITY; n];
     let mut prev = if want_prev { vec![-1i32; n] } else { Vec::new() };
-    let mut heap = DijkstraHeap::with_capacity(n);
+    let mut heap = JsMinHeap::<f64, usize>::with_capacity(n);
     let si = sy * gw + sx;
     dist[si] = 0.0;
     heap.push(0.0, si);

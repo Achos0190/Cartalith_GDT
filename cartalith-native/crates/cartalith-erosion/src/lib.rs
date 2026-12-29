@@ -6,7 +6,7 @@
 //! coastal, hillslope, sediment routing, tidal flats — which `generate()`
 //! never runs in the reference either. See that module's own header.
 
-use cartalith_jsmath::{js_hypot, js_pow, js_tan};
+use cartalith_jsmath::{js_hypot, js_pow, js_tan, JsMinHeap};
 use cartalith_rng::Mulberry32;
 use cartalith_terrain::d8_table;
 use rayon::prelude::*;
@@ -492,116 +492,6 @@ pub fn threshold_hillslope(fld: &mut [f32], w: usize, h: usize, passes: i32, wra
             *t = by_rock[r as usize];
         });
         thermal_core(fld, w, h, 1, 0.0, Some(&talus), wrap, top);
-    }
-}
-
-/// Array-based binary min-heap, ported field-for-field from the JS
-/// `MinHeap` inside `streamPowerKernel` (reference HTML lines
-/// 4098-4107) — **not** substituted for `std::collections::BinaryHeap`.
-/// `PROVENANCE.md` names priority-flood fill specifically: "equal-
-/// priority pop order decides the fill tie-break and therefore lake
-/// shape" — this exact sift-up/sift-down comparison and swap order is
-/// the thing being ported, not just "a min-heap."
-pub(crate) struct MinHeap {
-    /// `(priority, value)` pairs in heap layout. One array of pairs rather
-    /// than the reference's two parallel arrays (2026-11-15): a sift reads
-    /// and moves both halves of an entry together, so keeping them in one
-    /// cache line is the whole saving. The layout of entries is unchanged.
-    e: Vec<(f32, i32)>,
-    len: usize,
-}
-
-impl MinHeap {
-    /// Preallocates the entry array to `cap` (the grid's cell count -- the
-    /// heap never holds more than one entry per cell), so `push` never
-    /// reallocates mid-fill.
-    pub(crate) fn new(cap: usize) -> Self {
-        Self { e: vec![(0.0, 0); cap], len: 0 }
-    }
-
-    /// Current entry count (not capacity) -- callers loop `while size() > 0`
-    /// to drain the heap.
-    pub(crate) fn size(&self) -> usize {
-        self.len
-    }
-
-    /// Appends `(prio, val)` and sifts it up toward the root by parent
-    /// comparison, matching the JS `MinHeap.push` exactly (the tie-break this
-    /// port must reproduce, per the struct's own doc comment). Written with a
-    /// moving hole instead of the reference's pairwise swaps (2026-11-15):
-    /// every comparison is the reference's, made against the same value (the
-    /// entry being sifted, which a swap would have carried along), so every
-    /// entry ends in the slot the swap form leaves it in, with fewer writes.
-    /// `minheap_matches_the_swap_form_pop_for_pop` holds it to the swap form.
-    ///
-    /// **A priority must never be NaN** (Ruling JP): [`MinHeap::pop`]'s
-    /// branch-light sift is the old sift's choice only for NaN-free
-    /// priorities, so a debug build refuses one here, at the place it enters,
-    /// rather than letting a release build pick another slot silently. The
-    /// fill pushes terrain heights, which the engine never lets go NaN.
-    pub(crate) fn push(&mut self, prio: f32, val: i32) {
-        debug_assert!(!prio.is_nan(), "MinHeap::push of a NaN priority (value {val})");
-        let mut i = self.len;
-        self.len += 1;
-        while i > 0 {
-            let par = (i - 1) / 2;
-            if self.e[par].0 <= prio {
-                break;
-            }
-            self.e[i] = self.e[par];
-            i = par;
-        }
-        self.e[i] = (prio, val);
-    }
-
-    /// Removes and returns the minimum-priority value: takes the last entry
-    /// as the one to sift, shrinks `len`, then sifts it down from the root,
-    /// moving the smaller child up while it is strictly below the sifted
-    /// entry. Ties keep the left child (strict `<` on the right), which is
-    /// the tie order of the JS `MinHeap.pop`, and what makes the fill order
-    /// (and therefore lake shape) reproducible. A moving hole, as in
-    /// [`MinHeap::push`].
-    ///
-    /// **Branch-light (Ruling JP, `PERFORMANCE_TECHNIQUES_RESEARCH.md`
-    /// sections 6.4 and 7.2).** The previous form made two data-dependent
-    /// branches a level (is the left child below the sifted entry, then is the
-    /// right below the smaller so far), and a sift of random priorities
-    /// mispredicts about half of them. This form picks the smaller child with
-    /// a compare that compiles to a select, then makes one branch a level. For
-    /// priorities that are not NaN the two choose the same slot in every
-    /// case: when `e[l] < x` both take the right child exactly when
-    /// `e[r] < e[l]`; when `e[l] >= x` both move to the right exactly when
-    /// `e[r] < x`, which forces `e[r] < e[l]`, and both stop otherwise.
-    /// **With a NaN they can differ**, which is why [`MinHeap::push`] refuses
-    /// one in a debug build. `minheap_matches_the_previous_pop_for_pop` holds
-    /// it to the previous form and `minheap_matches_the_swap_form_pop_for_pop`
-    /// to the reference's.
-    /// Must never be called on an empty heap (indexes `e[0]`
-    /// unconditionally); callers guard with [`MinHeap::size`].
-    pub(crate) fn pop(&mut self) -> i32 {
-        let rv = self.e[0].1;
-        self.len -= 1;
-        let last = self.len;
-        if last > 0 {
-            let x = self.e[last];
-            let e = &mut self.e[..last];
-            let mut i = 0usize;
-            loop {
-                let l = 2 * i + 1;
-                if l >= last {
-                    break;
-                }
-                let r = l + 1;
-                let c = if r < last { l + usize::from(e[r].0 < e[l].0) } else { l };
-                if e[c].0 >= x.0 {
-                    break;
-                }
-                e[i] = e[c];
-                i = c;
-            }
-            e[i] = x;
-        }
-        rv
     }
 }
 
@@ -1613,9 +1503,9 @@ fn stream_power_routing(
     let mut rdist = vec![0f32; n];
     let mut done = vec![false; n];
     let mut filled: Vec<f32> = fld.to_vec();
-    let mut heap = MinHeap::new(n);
+    let mut heap = JsMinHeap::with_capacity(n);
 
-    let seed_cell = |x: usize, y: usize, done: &mut Vec<bool>, filled: &[f32], heap: &mut MinHeap| {
+    let seed_cell = |x: usize, y: usize, done: &mut Vec<bool>, filled: &[f32], heap: &mut JsMinHeap<f32, i32>| {
         let i = y * w + x;
         if !done[i] {
             done[i] = true;
@@ -2026,180 +1916,6 @@ mod mfd_area_tests {
             mfd_area_scatter(&mut got, &order, &filled, w, h, wrap, &d8);
             assert!(got.iter().zip(&want).all(|(a, b)| a.to_bits() == b.to_bits()), "default block differs");
         }
-    }
-}
-
-/// Tests of `MinHeap` against the reference's two-array pairwise-swap heap (`SwapHeap`, kept as the oracle): every pop must match.
-#[cfg(test)]
-mod minheap_tests {
-    use super::*;
-
-    /// The reference's two-array, pairwise-swap heap exactly as this file
-    /// carried it before 2026-11-15, kept as the oracle.
-    struct SwapHeap {
-        p: Vec<f32>,
-        v: Vec<i32>,
-        len: usize,
-    }
-    impl SwapHeap {
-        /// Pushes `val` with priority `prio`, sifting up exactly as the reference does.
-        fn push(&mut self, prio: f32, val: i32) {
-            let mut i = self.len;
-            self.len += 1;
-            self.p[i] = prio;
-            self.v[i] = val;
-            while i > 0 {
-                let par = (i - 1) / 2;
-                if self.p[par] <= self.p[i] {
-                    break;
-                }
-                self.p.swap(par, i);
-                self.v.swap(par, i);
-                i = par;
-            }
-        }
-        /// Pops the value with the lowest priority, sifting down exactly as the reference does.
-        fn pop(&mut self) -> i32 {
-            let rv = self.v[0];
-            self.len -= 1;
-            let last = self.len;
-            if last > 0 {
-                self.p[0] = self.p[last];
-                self.v[0] = self.v[last];
-                let mut i = 0usize;
-                loop {
-                    let l = 2 * i + 1;
-                    let r = 2 * i + 2;
-                    let mut s = i;
-                    if l < last && self.p[l] < self.p[s] {
-                        s = l;
-                    }
-                    if r < last && self.p[r] < self.p[s] {
-                        s = r;
-                    }
-                    if s == i {
-                        break;
-                    }
-                    self.p.swap(s, i);
-                    self.v.swap(s, i);
-                    i = s;
-                }
-            }
-            rv
-        }
-    }
-
-    /// The hole-sift `pop` as it stood before Ruling JP (two branches a
-    /// level), kept test-only as the old implementation for
-    /// `minheap_matches_the_previous_pop_for_pop`.
-    fn pop_previous(h: &mut MinHeap) -> i32 {
-        let rv = h.e[0].1;
-        h.len -= 1;
-        let last = h.len;
-        if last > 0 {
-            let x = h.e[last];
-            let mut i = 0usize;
-            loop {
-                let l = 2 * i + 1;
-                let r = 2 * i + 2;
-                let mut s = i;
-                let mut sp = x.0;
-                if l < last && h.e[l].0 < sp {
-                    s = l;
-                    sp = h.e[l].0;
-                }
-                if r < last && h.e[r].0 < sp {
-                    s = r;
-                }
-                if s == i {
-                    break;
-                }
-                h.e[i] = h.e[s];
-                i = s;
-            }
-            h.e[i] = x;
-        }
-        rv
-    }
-
-    /// Protects: the branch-light `pop` removes the same value as the
-    /// previous two-branch `pop` and leaves the **whole heap array** the
-    /// same (entries compared slot for slot, not just the popped values), on
-    /// random priorities with heavy ties (eight levels), with `-0.0` and
-    /// `+0.0` both present (equal under `<`, distinct in bits), infinities,
-    /// and heaps whose last parent has one child. A mutant that takes the
-    /// right child on a tie (`<=`) or stops on `>` instead of `>=` fails.
-    #[test]
-    fn minheap_matches_the_previous_pop_for_pop() {
-        let mut r = Mulberry32::new(11);
-        for levels in [3.0f64, 8.0, 1000.0] {
-            let cap = 600;
-            let mut a = MinHeap::new(cap);
-            let mut b = MinHeap::new(cap);
-            let mut next = 0i32;
-            for step in 0..6_000 {
-                if a.size() < cap && (a.size() == 0 || r.next_f64() < 0.55) {
-                    let q = (r.next_f64() * levels).floor() / levels;
-                    let prio = match step % 97 {
-                        0 => f32::INFINITY,
-                        1 => -0.0,
-                        2 => 0.0,
-                        _ => q as f32,
-                    };
-                    a.push(prio, next);
-                    b.push(prio, next);
-                    next += 1;
-                } else {
-                    assert_eq!(a.pop(), pop_previous(&mut b), "step {step} levels {levels}");
-                }
-                assert_eq!(a.size(), b.len);
-                assert!(
-                    a.e[..a.len].iter().zip(&b.e[..b.len]).all(|(x, y)| x.0.to_bits() == y.0.to_bits() && x.1 == y.1),
-                    "heap arrays differ at step {step} levels {levels}"
-                );
-            }
-        }
-    }
-
-    /// Protects: a NaN priority is refused at `push` in a debug build, the
-    /// guard `pop`'s branch-light sift depends on. A mutant that drops the
-    /// `debug_assert!` fails here.
-    #[cfg(debug_assertions)]
-    #[test]
-    #[should_panic(expected = "NaN priority")]
-    fn minheap_push_refuses_a_nan_priority() {
-        MinHeap::new(2).push(f32::NAN, 0);
-    }
-
-    /// Protects: the hole-sift, paired-array heap pops values in exactly the
-    /// swap form's order under heavy ties (priorities drawn from eight
-    /// levels), interleaved pushes and pops, and full drains -- the
-    /// tie order is what decides fill order and lake shape downstream.
-    #[test]
-    fn minheap_matches_the_swap_form_pop_for_pop() {
-        let mut r = Mulberry32::new(7);
-        let cap = 4000;
-        let mut a = MinHeap::new(cap);
-        let mut b = SwapHeap { p: vec![0.0; cap], v: vec![0; cap], len: 0 };
-        let mut next = 0i32;
-        let mut pops = 0usize;
-        for _ in 0..20_000 {
-            if a.size() < cap && (a.size() == 0 || r.next_f64() < 0.55) {
-                let prio = ((r.next_f64() * 8.0).floor() / 8.0) as f32;
-                a.push(prio, next);
-                b.push(prio, next);
-                next += 1;
-            } else {
-                assert_eq!(a.pop(), b.pop(), "pop {pops} differs");
-                pops += 1;
-            }
-            assert_eq!(a.size(), b.len);
-        }
-        while a.size() > 0 {
-            assert_eq!(a.pop(), b.pop(), "drain pop {pops} differs");
-            pops += 1;
-        }
-        assert!(pops > 5_000, "the sequence must exercise many pops ({pops})");
     }
 }
 

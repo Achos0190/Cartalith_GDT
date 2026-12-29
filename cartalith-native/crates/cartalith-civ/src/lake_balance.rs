@@ -37,7 +37,7 @@
 //! lakes keeps its meaning, and the cell is land, drawn by the climate biome
 //! beneath it (arid country reads as sand). Recorded as the minimal choice in
 //! Ruling ET. The dried floor is marked separately in `WaterBodies::playa`
-//! (built by `render::water_bodies_floored_balanced`), which the salt-flat tint
+//! (built by [`crate::water::water_bodies_floored_balanced`]), which the salt-flat tint
 //! and the trade salt-lake source read; it never moves the classification.
 //!
 //! Must never run with a missing or wrong-length flow or temperature field

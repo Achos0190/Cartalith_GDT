@@ -1,0 +1,62 @@
+note  doc cartalith-civ/src/lib.rs::WaterBodies: - `render::water_bodies_floored_balanced`), never "no playa": a consumer
+note  doc cartalith-civ/src/lib.rs::WaterBodies: + [`water::water_bodies_floored_balanced`]), never "no playa": a consumer
+note  doc cartalith-civ/src/lake_balance.rs::moddoc: - (built by `render::water_bodies_floored_balanced`), which the salt-flat tint
+note  doc cartalith-civ/src/lake_balance.rs::moddoc: + (built by [`crate::water::water_bodies_floored_balanced`]), which the salt-flat tint
+note  doc cartalith-civ/src/water.rs::lakes_rain_gated: - **Whether the rain test decided a world's lakes**, for
+note  doc cartalith-civ/src/water.rs::lakes_rain_gated: - [`shore_field_forced_with`] and its siblings: `true` unless Ruling ET's
+note  doc cartalith-civ/src/water.rs::lakes_rain_gated: + **Whether the rain test decided a world's lakes**, for the renderer's
+note  doc cartalith-civ/src/water.rs::lakes_rain_gated: + `shore_field_forced_with` and its siblings: `true` unless Ruling ET's
+note  edited cartalith-civ/src/water.rs::apply_forced_lakes (line 15, was cartalith-civ/src/water.rs::apply_forced_lakes:15): `# [ allow ( dead_code ) ] fn apply_forced_lakes ( classification` became `fn apply_forced_lakes ( classification`
+note  doc cartalith-civ/src/water.rs::apply_forced_lakes: - marks becomes a lake (`2`) -- `cartalith_civ::apply_force_lake`, the
+note  doc cartalith-civ/src/water.rs::apply_forced_lakes: + marks becomes a lake (`2`) -- [`crate::apply_force_lake`], the
+note  edited cartalith-civ/src/water.rs::water_bodies_floored (line 35, was cartalith-civ/src/water.rs::water_bodies_floored:36): `[ allow ( clippy::too_many_arguments , dead_code ) ] fn water_bodies_floored` became `[ allow ( clippy::too_many_arguments ) ] fn water_bodies_floored`
+note  doc cartalith-civ/src/water.rs::water_bodies_floored: - ([`cartalith_civ::apply_lake_area_floor`] at
+note  doc cartalith-civ/src/water.rs::water_bodies_floored: - [`cartalith_civ::lake_area_floor_cells`] for this grid), then Ruling BO's
+note  doc cartalith-civ/src/water.rs::water_bodies_floored: - lake is never removed (`cartalith_civ`'s
+note  doc cartalith-civ/src/water.rs::water_bodies_floored: - Every production `build_water_bodies` call in this crate goes through
+note  doc cartalith-civ/src/water.rs::water_bodies_floored: - here (`sea_live_bridge::water_bodies_at` is this function), so the base
+note  doc cartalith-civ/src/water.rs::water_bodies_floored: + ([`crate::apply_lake_area_floor`] at
+note  doc cartalith-civ/src/water.rs::water_bodies_floored: + [`crate::lake_area_floor_cells`] for this grid), then Ruling BO's
+note  doc cartalith-civ/src/water.rs::water_bodies_floored: + lake is never removed (this crate's test
+note  doc cartalith-civ/src/water.rs::water_bodies_floored: + Every production `build_water_bodies` call of `cartalith-godot` goes through
+note  doc cartalith-civ/src/water.rs::water_bodies_floored: + here ([`water_bodies_at`] is this function), so the base
+note  edited cartalith-civ/src/water.rs::water_bodies_floored_keep (line 69, was cartalith-civ/src/water.rs::water_bodies_floored_keep:70): `[ allow ( clippy::too_many_arguments , dead_code ) ] fn water_bodies_floored_keep` became `[ allow ( clippy::too_many_arguments ) ] fn water_bodies_floored_keep`
+note  doc cartalith-civ/src/water.rs::LakeBalanceInputs: - **Ruling ET: the fields the lake water balance reads** (`cartalith_civ::
+note  doc cartalith-civ/src/water.rs::LakeBalanceInputs: - lake_balance`): the world's routed discharge and its temperature, both
+note  doc cartalith-civ/src/water.rs::LakeBalanceInputs: + **Ruling ET: the fields the lake water balance reads**
+note  doc cartalith-civ/src/water.rs::LakeBalanceInputs: + ([`crate::lake_balance`]): the world's routed discharge and its temperature, both
+note  edited cartalith-civ/src/water.rs::water_bodies_floored_balanced (line 98, was cartalith-civ/src/water.rs::water_bodies_floored_balanced:99): `[ allow ( clippy::too_many_arguments , dead_code ) ] fn water_bodies_floored_balanced` became `[ allow ( clippy::too_many_arguments ) ] fn water_bodies_floored_balanced`
+note  doc cartalith-civ/src/water.rs::water_bodies_floored_balanced: - every production classification runs. The balance (`cartalith_civ::
+note  doc cartalith-civ/src/water.rs::water_bodies_floored_balanced: - apply_lake_balance`) runs straight after the flood and **before** Ruling
+note  doc cartalith-civ/src/water.rs::water_bodies_floored_balanced: + every production classification runs. The balance
+note  doc cartalith-civ/src/water.rs::water_bodies_floored_balanced: + ([`crate::lake_balance::apply_lake_balance`]) runs straight after the flood and **before** Ruling
+note  doc cartalith-civ/src/water.rs::water_bodies_at: - reference's own order) -- [`crate::render::water_bodies_floored`], the
+note  doc cartalith-civ/src/water.rs::water_bodies_at: - nothing (`render::apply_forced_lakes`). Pure; never mutates its inputs.
+note  doc cartalith-civ/src/water.rs::water_bodies_at: - lake stands under the floor (`render::water_bodies_floored_keep`).
+note  doc cartalith-civ/src/water.rs::water_bodies_at: + reference's own order) -- [`water_bodies_floored`], the
+note  doc cartalith-civ/src/water.rs::water_bodies_at: + nothing ([`apply_forced_lakes`]). Pure; never mutates its inputs.
+note  doc cartalith-civ/src/water.rs::water_bodies_at: + lake stands under the floor ([`water_bodies_floored_keep`]).
+note  doc cartalith-engine/src/lib.rs::WorldParams: - (`cartalith_godot::render::water_bodies_floored_keep`).
+note  doc cartalith-engine/src/lib.rs::WorldParams: + (`cartalith_civ::water::water_bodies_floored_balanced`).
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 928, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `, ( "render.rs" , 17131 ) , ( "river_delta.rs"` became `, ( "render.rs" , 16950 ) , ( "river_delta.rs"`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 928, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:928): `, ( "sea_live_bridge.rs" , 306 ) , ( "sea_site_census.rs"` became `, ( "sea_live_bridge.rs" , 278 ) , ( "sea_site_census.rs"`
+note  comment line gone (1x) 9e30bc40: // Function by function, so that a new one that decides something (as `keep_maar_lakes` does, on the helpers) is seen.
+note  comment lines new: 3
+note  items: 28291 before, 28291 after; 28286 with equal tokens (0 moved), 5 edited (NOT proven by this tool)
+note  7 files changed, 0 of them .md (not judged)
+listed  comment-gone 9e30bc40
+listed  doc cartalith-civ/src/lake_balance.rs::moddoc
+listed  doc cartalith-civ/src/lib.rs::WaterBodies
+listed  doc cartalith-civ/src/water.rs::LakeBalanceInputs
+listed  doc cartalith-civ/src/water.rs::apply_forced_lakes
+listed  doc cartalith-civ/src/water.rs::lakes_rain_gated
+listed  doc cartalith-civ/src/water.rs::water_bodies_at
+listed  doc cartalith-civ/src/water.rs::water_bodies_floored
+listed  doc cartalith-civ/src/water.rs::water_bodies_floored_balanced
+listed  doc cartalith-engine/src/lib.rs::WorldParams
+listed  edited cartalith-civ/src/water.rs::apply_forced_lakes 1 difference 1f5d084b
+listed  edited cartalith-civ/src/water.rs::water_bodies_floored 1 difference 2f2cace6
+listed  edited cartalith-civ/src/water.rs::water_bodies_floored_balanced 1 difference 093cf006
+listed  edited cartalith-civ/src/water.rs::water_bodies_floored_keep 1 difference 4c387bac
+listed  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 2 differences d6b9ffe1
+GREEN

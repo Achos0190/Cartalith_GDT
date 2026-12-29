@@ -12,6 +12,7 @@
 //! crate-per-subsystem rule. Zero dependency on `gdext`.
 
 use cartalith_engine::WorldState;
+use cartalith_jsmath::JsMinHeap;
 use cartalith_terrain::geology::{m_to_norm, GeologyColumn, R_EXPOSE_M};
 use cartalith_terrain::slope_at;
 use rayon::prelude::*;
@@ -27,6 +28,7 @@ use rayon::prelude::*;
 pub mod belief;
 pub mod belief_map;
 pub mod lake_balance;
+pub mod water;
 /// Name shaping for things the reference does not name -- a length bound, a
 /// per-map uniqueness set, and feature-kind templates. Confined to callers
 /// with no parity contract; see the module header for why nothing here
@@ -481,7 +483,7 @@ pub struct WaterBodies {
     /// flood with Ruling CC's floor) and dry land under the lake water balance
     /// -- the floor of a basin the balance emptied. **Empty means "no playa
     /// information"** (the balance is off, or this value was not built by
-    /// `render::water_bodies_floored_balanced`), never "no playa": a consumer
+    /// [`water::water_bodies_floored_balanced`]), never "no playa": a consumer
     /// length-checks before reading. Render and trade read it; it never moves
     /// `classification`, so every lake consumer keeps its meaning.
     pub playa: Vec<u8>,
@@ -499,100 +501,14 @@ pub struct WaterBodies {
     pub basin_outlet: Vec<usize>,
 }
 
-/// Binary min-heap backing the priority-flood fill below, hand-ported to
-/// match the reference's own array-based heap (line ~5786) index-for-index
-/// and comparison-for-comparison -- `PROVENANCE.md` flags this exact
-/// algorithm as "hand-port, carefully: equal-priority pop order decides
-/// the fill tie-break and therefore lake shape." `std::collections::
-/// BinaryHeap` (or any other heap) is not a safe substitute here: two
-/// cells can genuinely tie on priority (before either is EPS-raised), and
-/// tie-break order is decided by this exact sift-up/-down shape, not by
-/// the priority values alone.
-///
-/// Priorities are `f32` (matching the reference's `Float32Array`-backed
-/// `p`) -- every priority a caller pushes must already be truncated to
-/// `f32` the same way the reference's `filled` (also `Float32Array`)
-/// truncates on every store.
-struct MinHeap {
-    p: Vec<f32>,
-    v: Vec<usize>,
-}
-
-impl MinHeap {
-    /// An empty heap whose two parallel vectors each reserve `cap` entries. `cap` is
-    /// only a capacity hint (the heap still grows past it); the water-body flood
-    /// passes the cell count `n` so the pushes never reallocate.
-    fn with_capacity(cap: usize) -> Self {
-        MinHeap {
-            p: Vec::with_capacity(cap),
-            v: Vec::with_capacity(cap),
-        }
-    }
-
-    /// Number of queued entries (the length of the priority vector).
-    fn size(&self) -> usize {
-        self.p.len()
-    }
-
-    /// Sift-up break condition is `p[parent] <= p[child]` (non-strict) --
-    /// reference line: `if(p[pa]<=p[i])break;`.
-    fn push(&mut self, pr: f32, va: usize) {
-        self.p.push(pr);
-        self.v.push(va);
-        let mut i = self.p.len() - 1;
-        while i > 0 {
-            let pa = (i - 1) / 2;
-            if self.p[pa] <= self.p[i] {
-                break;
-            }
-            self.p.swap(pa, i);
-            self.v.swap(pa, i);
-            i = pa;
-        }
-    }
-
-    /// Sift-down child selection is strict `<` -- reference lines:
-    /// `if(l<m&&p[l]<p[s])s=l; if(r<m&&p[r]<p[s])s=r;`.
-    fn pop(&mut self) -> usize {
-        let rv = self.v[0];
-        let last = self.p.len() - 1;
-        if last > 0 {
-            self.p[0] = self.p[last];
-            self.v[0] = self.v[last];
-        }
-        self.p.pop();
-        self.v.pop();
-        let m = self.p.len();
-        let mut i = 0usize;
-        loop {
-            let l = 2 * i + 1;
-            let r = 2 * i + 2;
-            let mut s = i;
-            if l < m && self.p[l] < self.p[s] {
-                s = l;
-            }
-            if r < m && self.p[r] < self.p[s] {
-                s = r;
-            }
-            if s == i {
-                break;
-            }
-            self.p.swap(s, i);
-            self.v.swap(s, i);
-            i = s;
-        }
-        rv
-    }
-}
-
 /// Queues border cell `i` at its current `filled` level, once. The `done` flag
 /// is set as it is queued, so a cell reached by two border sweeps (a corner) is
 /// pushed a single time; the pop order, and therefore the lake shape, depends on
 /// that. Used only by `build_water_bodies`'s border seeding.
-fn wb_seed(i: usize, filled: &[f32], done: &mut [bool], heap: &mut MinHeap) {
+fn wb_seed(i: usize, filled: &[f32], done: &mut [bool], heap: &mut JsMinHeap<f32, u32>) {
     if !done[i] {
         done[i] = true;
-        heap.push(filled[i], i);
+        heap.push(filled[i], i as u32);
     }
 }
 
@@ -616,7 +532,7 @@ fn wb_visit(
     world: bool,
     filled: &mut [f32],
     done: &mut [bool],
-    heap: &mut MinHeap,
+    heap: &mut JsMinHeap<f32, u32>,
     basin: &mut [u32],
     basin_outlet: &mut Vec<usize>,
 ) {
@@ -652,7 +568,7 @@ fn wb_visit(
             basin[j] = basin_outlet.len() as u32;
         }
     }
-    heap.push(filled[j], j);
+    heap.push(filled[j], j as u32);
 }
 
 /// Reference line ~5764's `nb` closure (connected-components flood fill,
@@ -950,7 +866,9 @@ pub fn build_water_bodies(
     // ---- above-sea depression lakes via priority-flood fill ----
     let mut filled: Vec<f32> = field.to_vec();
     let mut done = vec![false; n];
-    let mut heap = MinHeap::with_capacity(n);
+    // `f32` priorities, as in the reference's `Float32Array` heap: they are `filled`'s own values. Cells as `u32`, so that an
+    // entry is 8 bytes and not 16; `basin` counts cells in `u32` too, and no grid comes near 4 G cells.
+    let mut heap = JsMinHeap::with_capacity(n);
     // Additive basin records (see `WaterBodies::basin`); `0` = no basin.
     let mut basin = vec![0u32; n];
     let mut basin_outlet: Vec<usize> = Vec::new();
@@ -972,7 +890,7 @@ pub fn build_water_bodies(
     }
 
     while heap.size() > 0 {
-        let i = heap.pop();
+        let i = heap.pop() as usize;
         let x = (i % gw) as isize;
         let y = (i / gw) as isize;
         let cur = filled[i] as f64;
@@ -7333,91 +7251,6 @@ pub fn civ_select_metropolises(
 // `buildRoadsOp()` (reads `state.places`, user-clicked map markers, a
 // distinct manual-placement tool) and not any civ-auto-populate wiring.
 
-/// `roadDijkstra`'s own local min-heap (reference lines 3286-3288) is a
-/// DIFFERENT precision regime from this crate's existing `MinHeap`
-/// (used by `build_water_bodies`): the reference's v1.89 comment confirms
-/// a Float32Array-backed heap was tried here and measured WORSE (reverted)
-/// -- `roadDijkstra` deliberately keeps a PLAIN (untyped, therefore
-/// double/`f64`) JS array heap. `build_water_bodies`'s heap stores true
-/// `f32` priorities (its `filled` array is genuinely `Float32Array`-backed
-/// in the reference); this heap stores `f64` priorities computed fresh
-/// each push (`nd`, `cartalith-rust-conventions`: f32 fields read-promote
-/// to f64 for arithmetic, matching JS). Reusing the crate's f32 `MinHeap`
-/// here would silently diverge from the reference -- this is the exact
-/// "Float64 push priorities vs Float32 dist array" mismatch the
-/// reference's own v0.70 comment documents as load-bearing, not
-/// incidental.
-struct DijkstraHeap {
-    p: Vec<f64>,
-    v: Vec<usize>,
-}
-
-impl DijkstraHeap {
-    /// An empty heap reserving `cap` entries in each parallel vector (a capacity
-    /// hint only; it still grows).
-    fn with_capacity(cap: usize) -> Self {
-        DijkstraHeap {
-            p: Vec::with_capacity(cap),
-            v: Vec::with_capacity(cap),
-        }
-    }
-
-    /// Number of queued entries.
-    fn size(&self) -> usize {
-        self.p.len()
-    }
-
-    /// Sift-up break condition `p[parent] <= p[child]` -- reference:
-    /// `if(hp[par]<=hp[i])break;`.
-    fn push(&mut self, pr: f64, va: usize) {
-        self.p.push(pr);
-        self.v.push(va);
-        let mut i = self.p.len() - 1;
-        while i > 0 {
-            let pa = (i - 1) / 2;
-            if self.p[pa] <= self.p[i] {
-                break;
-            }
-            self.p.swap(pa, i);
-            self.v.swap(pa, i);
-            i = pa;
-        }
-    }
-
-    /// Sift-down child selection strict `<` -- reference:
-    /// `if(l<m&&hp[l]<hp[s])s=l; if(r<m&&hp[r]<hp[s])s=r;`.
-    fn pop(&mut self) -> usize {
-        let rv = self.v[0];
-        let last = self.p.len() - 1;
-        if last > 0 {
-            self.p[0] = self.p[last];
-            self.v[0] = self.v[last];
-        }
-        self.p.pop();
-        self.v.pop();
-        let m = self.p.len();
-        let mut i = 0usize;
-        loop {
-            let l = 2 * i + 1;
-            let r = 2 * i + 2;
-            let mut s = i;
-            if l < m && self.p[l] < self.p[s] {
-                s = l;
-            }
-            if r < m && self.p[r] < self.p[s] {
-                s = r;
-            }
-            if s == i {
-                break;
-            }
-            self.p.swap(s, i);
-            self.v.swap(s, i);
-            i = s;
-        }
-        rv
-    }
-}
-
 /// `buildTravelCost` (reference line 3257): slope^2 travel cost, water
 /// cells impassable (`Infinity`). `slopeK=50`/`waterCost=Infinity` are the
 /// reference's own `opts` defaults -- no caller in this port's current
@@ -7563,7 +7396,10 @@ pub(crate) fn road_dijkstra_multi(
     let n = gw * gh;
     let mut dist = vec![f32::INFINITY; n];
     let mut prev = if want_prev { vec![-1i32; n] } else { Vec::new() };
-    let mut heap = DijkstraHeap::with_capacity(n);
+    // `f64` priorities, unlike the lake flood's: the reference keeps a plain (double) JS array here, its v1.89 comment records that
+    // a `Float32Array` heap was tried and measured worse, and its v0.70 comment calls the mismatch with `dist` ("Float64 push
+    // priorities vs Float32 dist array") load-bearing. `f32` would be another search, with other roads.
+    let mut heap = JsMinHeap::<f64, usize>::with_capacity(n);
     for &si in sources {
         if dist[si] != 0.0 {
             dist[si] = 0.0;
