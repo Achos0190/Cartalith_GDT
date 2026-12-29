@@ -95,8 +95,10 @@ INFO_CELLS = {
 # civilcensus, factionhub, townpins, llmpanel):
 # the only differences in the check lines were these, and nothing else.  Each pattern is applied in this order.
 _NORMALISERS = [
-    # scratch roots and the user-data path: the run folder's name, the project copy's `config/name`, the frames folder
-    (re.compile(r"[A-Za-z]:[\\/][^\s\"']*?[\\/]frames[\\/][^\\/\s\"']+[\\/][^\\/\s\"']+"), "<FRAMES>"),
+    # scratch roots and the user-data path: the run folder's name, the project copy's `config/name`, the frames folder.
+    # That one is `frames/<probe>/<form>[_<tag>]`, the form by name: a run root that is itself called `frames` is no frames
+    # folder, and read as one it made a scratch path under it a new ERROR line (T3-b's check, 2026-12-29).
+    (re.compile(r"[A-Za-z]:[\\/][^\s\"']*?[\\/]frames[\\/][^\\/\s\"']+[\\/](?:desktop|tablet|phone|headless)(?:_[^\\/\s\"']+)?(?=[\\/\s\"']|$)"), "<FRAMES>"),
     # the run's scratch APPDATA however deep `--scratch` is (RR-2: a folder per pass read as a new ERROR line)
     (re.compile(r"[A-Za-z]:[\\/][^\"'\n]*?[\\/](?=appdata[\\/]Godot[\\/]app_userdata)"), "<SCRATCH>/"),
     (re.compile(r"[A-Za-z]:[\\/]cw[\\/][^\\/\s\"']+[\\/][^\\/\s\"']+"), "<SCRATCH>"),
