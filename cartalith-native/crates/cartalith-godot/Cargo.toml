@@ -181,10 +181,8 @@ jpeg-decoder = { version = "0.3.2", default-features = false }
 # page MediaBox, the image's /Width and /Height, and the text in the content
 # stream. Test-only; MIT.
 lopdf = { version = "0.48.0", default-features = false }
-# `tests/params_it/gf0_geology_harness.rs` (GEOLOGY_FIRST_SCOPE.md GF-0, bar B6)
-# re-runs `glacial_kernel` alone on the pre-glacial field, so it measures the
-# kernel's lowering without the isostatic rebound that follows it, and checks
-# kernel + rebound reproduces the generated world bit for bit. Test-only: the
+# `tests/params_it/`'s geology measurements (`gf0_geology_harness.rs`,
+# `gf4_glacial_coastal.rs`) run single erosion kernels. Test-only: the
 # shipping crate still reaches erosion through `cartalith-engine` alone.
 cartalith-erosion = { path = "../cartalith-erosion" }
 # `SCULPT_LIVE_SCOPE.md` milestone L0's timing harness

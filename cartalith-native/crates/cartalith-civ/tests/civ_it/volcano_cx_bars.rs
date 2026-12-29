@@ -143,8 +143,6 @@ fn arm(p: &mut WorldParams, name: &str) {
         }
         "no_rim" => p.volc.super_scalloped_rim = false,
         "no_maar_water" => p.volc.maar_water_sites = false,
-        // The app before R1.5 C-2 (the causal tail: rivers last, ice on its own climate).
-        "old_order" => p.causal_tail = false,
         // The app before R1.5 C-5 (volcanoes weathered by their own years).
         "unaged" => p.volc.age_weathering = false,
         other => panic!("unknown arm {other:?}"),

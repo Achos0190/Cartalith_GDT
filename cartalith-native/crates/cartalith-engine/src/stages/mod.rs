@@ -5,11 +5,10 @@
 //!
 //! - **Signatures are the data flow.** A stage takes `&` to what it reads, `&mut` to what it rewrites, and by value what
 //!   it is the last reader of (so the memory goes where it always went). A stage called before its input exists does not
-//!   compile, with one exception: S18's discharge, which exists and is empty on a carving world until S19h or K1. Only the tail
-//!   drivers ([`crate::tails`]) and their sub-driver [`carve::light_block`] take the whole [`GenState`].
-//! - **A stage holds what it does and whether the user asked for it (its toggle); a driver holds where it runs.** A process
-//!   that runs at one of two places takes a [`Here`] from its driver. A stage must never decide its place from `p`: a second
-//!   driver would lose it there.
+//!   compile, with one exception: S18's discharge, which exists and is empty on a carving world until K1. Only the tail
+//!   driver ([`crate::tails`]) and its sub-driver [`carve::light_block`] take the whole [`GenState`].
+//! - **A stage holds what it does and whether the user asked for it (its toggle); a driver holds where it runs.** S18, which
+//!   runs on some worlds only, takes a [`Here`] from its driver. A stage must never decide its place from `p`.
 //! - **Kinds**, from the Ruling KK audit: DERIVES (a function of the layer below), ADDS (an independent term on top),
 //!   REPLACES (recomputes wholesale).
 //! - **T8 moved these bodies and changed nothing;** R1.5 then moves stages one step at a time (C-1: S7 ahead of S6), so the
@@ -33,17 +32,11 @@ use cartalith_climate::{ClimateParams, WeatherParams};
 use cartalith_hydrology::ChannelResult;
 use cartalith_terrain::hypsometry::{LandCurve, LandFit};
 
-/// **Placement**: whether the driver runs this process at this call, for the processes the reference's order runs at one
-/// place on some worlds and at another on the rest (the ice, the coastal pass, the first discharge). The stage prints its trace
-/// row either way. Not a toggle: a driver may read `p` to fill it, a stage must only obey it. `tests/stage_graph.rs` lists
+/// **Placement**: whether the driver runs this process at this call ([`surface::precarve_discharge`] alone). The stage prints its
+/// trace row either way. Not a toggle: a driver may read `p` to fill it, a stage must only obey it. `tests/stage_graph.rs` lists
 /// every value a driver passes.
 #[derive(Clone, Copy)]
 pub(crate) struct Here(pub(crate) bool);
-
-/// **Which of its two rules a stage follows**, for the two that the orders do differently and not only elsewhere: the late breach
-/// and the river carve (Ruling LC items 31 and 38). `Causal(true)` comes from the causal driver alone. Not a toggle, as [`Here`].
-#[derive(Clone, Copy)]
-pub(crate) struct Causal(pub(crate) bool);
 
 /// Where every flow accumulation and the channel network route: S3 makes it once so they all route one tree.
 pub(crate) struct Routing {
@@ -132,11 +125,11 @@ pub(crate) struct GenState {
     pub(crate) resistance_field: Vec<f32>,
     /// The rock column (S14's).
     pub(crate) geology: Geology,
-    /// S17's temperature, then S19h's, then S20's; in the causal order S17's, K1's, K6's. The rain and the discharge likewise.
+    /// S17's temperature, then K1's, then K6's.
     pub(crate) temperature: Vec<f32>,
-    /// S17's rain, then S19h's, then S20's.
+    /// S17's rain, then K1's, then K6's.
     pub(crate) rainfall: Vec<f32>,
-    /// S18's discharge, then S19h's, then S20's. Empty between S18 and S19h (K1) on a carving world (S18's doc): not computed yet,
+    /// S18's discharge, then K1's, then K6's. Empty between S18 and K1 on a carving world (S18's doc): not computed yet,
     /// which this type cannot say, so no stage between them may take it.
     pub(crate) flow_discharge: Vec<f32>,
     /// S19g's rivers; `None` without `carve_rivers`.
@@ -236,7 +229,7 @@ pub(crate) struct Settled<'a> {
     pub(crate) super_site: Option<&'a cartalith_terrain::volcano_kinds::SuperSite>,
     /// S13's caldera floors under the sea, each with its height before; empty without `collapse_below_sea`.
     pub(crate) caldera_floors: &'a [(usize, f32)],
-    /// K10's: the ground under the volcanoes younger than the ice; `None` without `volc.young_after_ice` in the causal order, and without such a volcano.
+    /// K10's: the ground under the volcanoes younger than the ice; `None` without `volc.young_after_ice`, and without such a volcano.
     pub(crate) young_ground: Option<&'a YoungGround>,
     /// S4g's crust.
     pub(crate) base_raw: &'a [f32],
@@ -287,10 +280,10 @@ mod tests {
             let (mut own, mut alone) = (Vec::new(), Vec::new());
             let (world, none) = generate_terrain_inner(&p, false, false, |p, s, belt, land, st| {
                 own = at_the_door(s, &belt, &land, st);
-                tails::tail_causal(p, s, belt, land, st);
+                tails::tail(p, s, belt, land, st);
             });
             assert!(none.is_none(), "{name}: nothing is kept unasked");
-            // The run listened to is the one that makes the world: the app's order is the causal one.
+            // The run listened to is the one that makes the world.
             let made = generate_terrain(&p);
             assert!(world.field == made.field && world.flow_discharge == made.flow_discharge, "{name}: another run than the world's own");
             let mut young = 0;

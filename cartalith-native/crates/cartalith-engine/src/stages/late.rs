@@ -1,12 +1,12 @@
-//! Stages S21 to S24, K2 to K4, K7 and K8: the young cones taken off and laid down, the repairs and the late volcano forms on the eroded field. In the reference's order all four move it
-//! after the rivers and the climate were computed from it; in the causal one the rivers and the closing climate follow them. See the parent module for the rules these functions keep.
+//! Stages S21 to S24, K2 to K4, K7 and K8: the young cones taken off and laid down, the repairs and the late volcano forms on the eroded field.
+//! The rivers and the closing climate follow them. See the parent module for the rules these functions keep.
 
-use super::{relief::stamped, Causal, Routing, YoungCones, YoungGround};
+use super::{relief::stamped, Routing, YoungCones, YoungGround};
 use crate::{breach_leaves_deep_sea, Geology, RockContext, WorldParams};
 use cartalith_terrain::{geology::NO_LAYER, young_cones, PlacedEdifice};
 use std::sync::Arc;
 
-/// **K7, the young cones off** (the causal order's own stage; C-7, CO-2; `volc.young_after_ice`): lays bare the ground under the volcanoes younger than the
+/// **K7, the young cones off** (C-7, CO-2; `volc.young_after_ice`): lays bare the ground under the volcanoes younger than the
 /// ice. DERIVES. Returns them for K8; `None` without K10's `ground`, and nothing moves.
 ///
 /// - Reads: `ground` (K10's), the volcano table (before any dome or maar is in it), `volcanic_field`, `sea_level`, `world_top`.
@@ -38,7 +38,7 @@ pub(crate) fn young_cones_off(
     Some(YoungCones { rows: ground.rows.clone(), rock })
 }
 
-/// **K8, the young cones on** (the causal order's own stage; C-7, CO-2): lays K7's cones on the ground the rivers and the ice have left. ADDS.
+/// **K8, the young cones on** (C-7, CO-2): lays K7's cones on the ground the rivers and the ice have left. ADDS.
 ///
 /// - Reads: `young` (by value: this is its last reader; `None`, and nothing moves), the volcano table, `sea_level`, `world_top`.
 /// - Writes: `field`, and the column where such a cone is the top rock: its lava on the rock that is there now, from the height the
@@ -60,17 +60,14 @@ pub(crate) fn young_cones_on(p: &WorldParams, sea_level: f64, world_top: f32, yo
 
 /// **S21, the edifice pit fill** (owner Ruling CO): fills the closed hollows on volcano flanks. DERIVES.
 ///
-/// Reads `volcanic_field`; writes `field`. After every stage that can cut them again, which is why it is this late. In the
-/// reference's order flow, rivers and climate are not recomputed after it; the causal order runs it before the trace.
+/// Reads `volcanic_field`; writes `field`. After every stage that can cut them again, which is why it is this late, and
+/// before the trace.
 pub(crate) fn edifice_pit_fill(p: &WorldParams, volcanic_field: &[f32], field: &mut [f32]) {
     let (gw, gh) = (p.gw, p.gh);
     // Owner Ruling CO (2026-10-18): fill the closed hollows left on edifice
     // flanks in the FINAL field, after every stage that can re-cut them (a
     // stamp-time fill measured almost no change in the 1-3-cell lakes on
-    // edifices: erosion and the carve cut them again downstream). Flow,
-    // channels and climate are not recomputed -- integrated drainage already
-    // routes over a filled surface -- so this moves only `field` and what is
-    // derived from it later. See `VolcanismParams::fill_edifice_pits`; off in
+    // edifices: erosion and the carve cut them again downstream). See `VolcanismParams::fill_edifice_pits`; off in
     // `WorldParams::defaults`, so the parity path skips it by control flow.
     if p.volc.fill_edifice_pits && p.volc.edifice_model {
         cartalith_terrain::edifice_pits::fill_edifice_pits(gw, gh, p.world && p.seam_fit, field, volcanic_field);
@@ -102,8 +99,8 @@ pub(crate) fn open_sea(p: &WorldParams, sea_level: f64, field: &[f32]) -> Option
 ///   runs), `volcanic_field`, `sea_level`, and `causal_sea` for whether a causal belt was drawn.
 /// - Writes: `field` (notched sills, filled hollows below the sea). Must never touch the open sea.
 ///
-/// In the reference's order it runs after the carve and can move a river cell; the causal order runs it before the trace, so it finds
-/// no valley the rivers have opened: with `causal` it opens those that step over a corner itself (`orogen::breach_belt_valleys`, Ruling LC item 38). With `seam_fit` its flood goes
+/// It runs before the trace, so it finds no valley the rivers have opened, and opens those that step over a corner itself
+/// (`orogen::breach_belt_valleys`, Ruling LC item 38). With `seam_fit` its flood goes
 /// over a planet's date line; without, it reads the line as a map edge (F-05, Ruling LC item 18). `open_sea` is [`open_sea`]'s.
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn late_belt_breach(
@@ -113,7 +110,6 @@ pub(crate) fn late_belt_breach(
     orogen_belt: Option<Vec<u8>>,
     volcanic_field: &[f32],
     open_sea: Option<&[bool]>,
-    causal: Causal,
     field: &mut [f32],
 ) {
     let (gw, gh) = (p.gw, p.gh);
@@ -124,7 +120,7 @@ pub(crate) fn late_belt_breach(
     // closed hollows there, which the water-body classifier pools into
     // 1-3-cell lakes (measured: 63-355 per world against 16-61 with the term
     // off; `MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md` §7). Drained by
-    // `orogen::breach_belt_pits` over the belt's land and its enclosed
+    // `orogen::breach_belt_valleys` over the belt's land and its enclosed
     // below-sea hollows (never the open sea; a volcano's summit depression is
     // never touched). Until the 2026-10-19 follow-up (§7.7) this was the CO
     // fill's Priority-Flood+ε, which left every filled hollow dead flat (flat
@@ -158,11 +154,7 @@ pub(crate) fn late_belt_breach(
                 }
             })
             .collect();
-        if causal.0 {
-            cartalith_terrain::orogen::breach_belt_valleys(gw, gh, wrap, field, &mask, sea_level, max_depth);
-        } else {
-            cartalith_terrain::orogen::breach_belt_pits(gw, gh, wrap, field, &mask, sea_level, max_depth);
-        }
+        cartalith_terrain::orogen::breach_belt_valleys(gw, gh, wrap, field, &mask, sea_level, max_depth);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S22 late belt breach", "field" => field);
 }
@@ -192,12 +184,11 @@ pub(crate) fn supervolcano_row(
 
 /// **S23b, the late kinds** (VA-6): lava domes and maars, stamped on the field and appended to the table. ADDS.
 ///
-/// - Reads: `sea_level`, `world_top`, `rainfall` and `chan` (the river cells: the traced ones in the reference's order, K2's mask of where
-///   they will run in the causal one; `None` without a carve, which this reads as "no river anywhere", so it must never stand in
-///   for "not traced yet").
+/// - Reads: `sea_level`, `world_top`, `rainfall` and `chan` (K2's mask of the cells the rivers will run on; `None`
+///   is read as "no river anywhere", so it must never stand in for "not traced yet").
 /// - Writes: `field` and `volcanoes`.
 ///
-/// Late so the young forms stand uncut by erosion and ice. In the reference's order the climate and the discharge do not see them.
+/// Late so the young forms stand uncut by erosion and ice.
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn late_kinds(
     p: &WorldParams,
@@ -226,7 +217,7 @@ pub(crate) fn late_kinds(
 /// **S23c, the flood basalt's row** (Ruling DJ item 4): one table row, drawn and never stamped. ADDS a row; moves no cell.
 ///
 /// Reads `field` and `base_raw` (its site) and `sea_level`; appends to `volcanoes`. Must stay the last stage that appends, so
-/// no row's index moves. The causal order runs it on the finished land.
+/// no row's index moves. It runs on the finished land.
 pub(crate) fn flood_basalt_row(
     p: &WorldParams,
     sea_level: f64,
@@ -297,8 +288,7 @@ pub(crate) fn lava_benches(p: &WorldParams, sea_level: f64, volcanoes: Option<&A
 /// **S24, the coast hold** (Ruling IH): land the remap kept that has since sunk to the sea is set one metre above it. ADDS.
 ///
 /// Reads `sea_level` and `land_at_remap` (S12's, by value: this is its last reader; `None` without the remap, and nothing
-/// runs). Writes `field`. In the reference's order the last field writer, where it can lift a carved river cell. In the causal
-/// order the river carve follows it: that never takes land under the sea (`carve_channel_network`'s `CARVE_LAND_MARGIN`), so the
+/// runs). Writes `field`. The river carve follows it: that never takes land under the sea (`carve_graded_network`'s `CARVE_LAND_MARGIN`), so the
 /// coast stays held and no river cell is lifted (I-10).
 ///
 /// The hold is there against the passes that must not drown the coast, not against a caldera that rightly fell below the sea: S13 took
@@ -320,8 +310,8 @@ pub(crate) fn coast_hold(p: &WorldParams, sea_level: f64, land_at_remap: Option<
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S24 coast hold", "field" => field);
 }
 
-/// **K2, the water sites** (the causal order's own stage): 1 on every cell where the rivers will run. DERIVES. [`late_kinds`] reads it
-/// where the reference's order hands it the traced channels, because here the rivers are traced later.
+/// **K2, the water sites**: 1 on every cell where the rivers will run. DERIVES. [`late_kinds`] reads it,
+/// because the rivers are traced only after it.
 ///
 /// It is the trace's own network ([`super::carve::network`]) on the land the vents are about to be sited on, so it cannot disagree
 /// with the trace about what a river is. A first form thresholded K1's discharge, which costs nothing, and was dropped: with it a
@@ -346,7 +336,7 @@ pub(crate) fn water_sites(
     water
 }
 
-/// **K3, the ground under the vents** (the causal order's own stage): every cell [`late_kinds`] moved, with its height before. DERIVES.
+/// **K3, the ground under the vents**: every cell [`late_kinds`] moved, with its height before. DERIVES.
 /// Empty where it moved none.
 ///
 /// Reads `before`, the land it was handed (by value: this is its last reader; `None` where K2 found nothing to site), and `field`.
@@ -356,7 +346,7 @@ pub(crate) fn vent_ground(before: Option<Vec<f32>>, field: &[f32]) -> Vec<(usize
     vents
 }
 
-/// **K4, the land the rivers are traced on** (the causal order's own stage): `field` with its domes and maars taken off (K3). DERIVES.
+/// **K4, the land the rivers are traced on**: `field` with its domes and maars taken off (K3). DERIVES.
 ///
 /// A dome or a maar is sited beside a river, never in one (owner Ruling DJ item 2), and the river keeps its bed. Traced over the
 /// maar itself, a hollow of a hundred metres and more, the river would turn into it: that happened to 16 of 36 maars on the worlds of K2's
@@ -456,25 +446,19 @@ mod tests {
             assert!(open == rule(&f, SEA, GW, GH, wrap, largest), "{map:?}: the open sea");
             assert_eq!((open[INLAND], open[6 * GW + GW - 1]), (largest, !wrap), "{map:?}: the inland sea and the pond at the edge");
 
-            for causal in [false, true] {
-                // The belt is every cell: only a volcano's summit and the open sea are left out.
-                let (mut got, mut want) = (f.clone(), f.clone());
-                late_belt_breach(&p, SEA, None, Some(vec![1; GW * GH]), &m, Some(&open), Causal(causal), &mut got);
-                let mask: Vec<u8> = edifice_pits::flank_mask_from_volcanic_field(&m, GW, GH, wrap)
-                    .iter()
-                    .zip(&open)
-                    .map(|(&k, &o)| if k == edifice_pits::FLANK_CALDERA { k } else if o { edifice_pits::FLANK_NONE } else { edifice_pits::FLANK_FLANK })
-                    .collect();
-                let depth = cartalith_terrain::geology::m_to_norm(orogen::OrogenTuning::default().breach_max_depth_m, SEA, p.peak_m);
-                if causal {
-                    orogen::breach_belt_valleys(GW, GH, wrap, &mut want, &mask, SEA, depth);
-                } else {
-                    orogen::breach_belt_pits(GW, GH, wrap, &mut want, &mask, SEA, depth);
-                }
-                assert!(got == want, "{map:?}: the breach");
-                assert_eq!(f64::from(got[INLAND]) < SEA, largest, "{map:?}: a sea that is not open is filled");
-                seen.insert((if causal { "valleys" } else { "pits" }, bits(&got)));
-            }
+            // The belt is every cell: only a volcano's summit and the open sea are left out.
+            let (mut got, mut want) = (f.clone(), f.clone());
+            late_belt_breach(&p, SEA, None, Some(vec![1; GW * GH]), &m, Some(&open), &mut got);
+            let mask: Vec<u8> = edifice_pits::flank_mask_from_volcanic_field(&m, GW, GH, wrap)
+                .iter()
+                .zip(&open)
+                .map(|(&k, &o)| if k == edifice_pits::FLANK_CALDERA { k } else if o { edifice_pits::FLANK_NONE } else { edifice_pits::FLANK_FLANK })
+                .collect();
+            let depth = cartalith_terrain::geology::m_to_norm(orogen::OrogenTuning::default().breach_max_depth_m, SEA, p.peak_m);
+            orogen::breach_belt_valleys(GW, GH, wrap, &mut want, &mask, SEA, depth);
+            assert!(got == want, "{map:?}: the breach");
+            assert_eq!(f64::from(got[INLAND]) < SEA, largest, "{map:?}: a sea that is not open is filled");
+            seen.insert(("valleys", bits(&got)));
 
             let (mut got, mut want) = (f.clone(), f.clone());
             dry_active_craters(&p, SEA, Some(&Arc::new(table.clone())), Some(&open), &mut got);
@@ -483,7 +467,7 @@ mod tests {
             seen.insert(("crater", bits(&got)));
         }
         // The fixture tells the maps apart, or it would hold nothing.
-        for (what, n) in [("flanks", 2), ("pits", 3), ("valleys", 3), ("crater", 3)] {
+        for (what, n) in [("flanks", 2), ("valleys", 3), ("crater", 3)] {
             assert_eq!(seen.iter().filter(|s| s.0 == what).count(), n, "{what}");
         }
     }

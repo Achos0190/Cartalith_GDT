@@ -618,12 +618,12 @@ pub fn breach_belt_pits(gw: usize, gh: usize, wrap: bool, field: &mut [f32], mas
     breach(gw, gh, wrap, field, mask, sea, max_depth, false)
 }
 
-/// **The causal order's breach** (Ruling LC item 38): [`breach_belt_pits`], and water also passes over a corner.
+/// **The breach the generator runs** (Ruling LC item 38): [`breach_belt_pits`], and water also passes over a corner.
 ///
 /// The erosion before it cuts its valleys along eight directions, and the rivers after it are routed along eight; the flood
 /// here, like the water map, knows four. A valley that takes one diagonal step is therefore closed to it by the two cells beside
-/// that step, however deep the valley, and it filled whole canyons to 50 m under their rims: 67 m above the sea became 867 m. In
-/// the reference's order the rivers have opened those steps before it runs. Here it opens them itself: where two cells touch at a
+/// that step, however deep the valley, and it filled whole canyons to 50 m under their rims: 67 m above the sea became 867 m. The
+/// rivers run after it and cannot have opened those steps, so it opens them itself: where two cells touch at a
 /// corner and both cells beside it stand higher, the lower of these is cut down to the higher of the two, the level at which
 /// the water passes. A hollow that has no way out over a corner either is notched and filled as there.
 ///
@@ -1321,7 +1321,7 @@ mod tests {
     }
 
     /// Protects (Ruling LC item 38): a canyon whose steps are diagonal keeps its bed, and only cells beside a step are cut, each to
-    /// the bed and no lower. The breach of the reference's order (the control) fills the same canyon to under its rim.
+    /// the bed and no lower. [`breach_belt_pits`] (the control) fills the same canyon to under its rim.
     /// MUTATION: `field[c].max(field[j])` to `field[c].min(field[j])`, which cuts under the bed, or `corners` never read; red.
     #[test]
     fn a_canyon_that_steps_over_corners_keeps_its_bed() {
@@ -1369,7 +1369,7 @@ mod tests {
         }
     }
 
-    /// Protects: a hollow without a way out over a corner is treated as in the reference's order, and no wall is cut down to the
+    /// Protects: a hollow without a way out over a corner is treated as by [`breach_belt_pits`], and no wall is cut down to the
     /// sea, so an inlet never opens over a corner. MUTATION: `sea_bits + 1` to `0`; red.
     #[test]
     fn the_causal_breach_fills_a_true_hollow_and_opens_no_inlet() {

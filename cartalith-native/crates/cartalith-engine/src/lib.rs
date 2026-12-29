@@ -50,8 +50,7 @@
 //!   `WeatherParams::currents`'s own doc comment. **Defaults `true` here
 //!   since 2026-08-15**, matching JS: `golden_parity_ocean_current.rs` and
 //!   the re-extracted `golden_parity_weather.rs` (its own `currents_case`)
-//!   cover it on. `golden_parity_carve.rs` alone still pins it `false`
-//!   explicitly, by choice, not by any remaining default.
+//!   cover it on.
 //! - **Terrain wind deflection** (`buildWind`'s `deflectFlow` block, JS
 //!   unconditional since v1.78): ported (`cartalith_climate::deflect_flow`,
 //!   now golden-verified — `golden_parity_deflect_flow.rs`, bit-exact) and
@@ -62,9 +61,7 @@
 //!   exactly. **Defaults `true` here since 2026-08-15**
 //!   (`WorldParams::defaults()`), matching JS's own unconditional (always-on)
 //!   behaviour: `golden_parity_deflect_flow.rs` and the re-extracted
-//!   `golden_parity_weather.rs`/`golden_parity_pipeline.rs` cover it on.
-//!   `golden_parity_carve.rs` alone still pins it `false` explicitly, by
-//!   choice (see that file), not by any remaining default.
+//!   `golden_parity_weather.rs` cover it on.
 //! - **Dynamic lithology** (`state.tect.dynamicLithology`, default `false`):
 //!   ported and wired in (`recompute_resistance_after_erosion`, gated on
 //!   `p.tect.dynamic_lithology` exactly as JS gates it on the flag of the
@@ -743,7 +740,7 @@ pub struct VolcanismParams {
     /// what they left (`cartalith_terrain::young_cones`; stages K7 to K10). Older volcanoes, domes, maars and the supervolcano stay where they were in
     /// the order. No draw, row, mark or sea level moves.
     ///
-    /// Acts in the causal order (`causal_tail`) on a world with a volcano table (`geology_model`); inert elsewhere, on the reference's
+    /// Acts on a world with a volcano table (`geology_model`); inert elsewhere, on the reference's
     /// cone, which has no kind, and without `tect.orogen_relief`, whose hard top cuts summits off for good.
     ///
     /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (owner Ruling LC item 60), saved ones included at their
@@ -853,8 +850,7 @@ pub struct ClimateInputParams {
     /// no equivalent flag (always on since v1.78); since 2026-08-15 this
     /// defaults `true` here too, matching JS's real, unconditional
     /// behaviour (`golden_parity_deflect_flow.rs`) -- see
-    /// [`WorldParams::defaults`]'s own comment. `golden_parity_carve.rs`
-    /// still pins both flags off explicitly, by choice, not by the default.
+    /// [`WorldParams::defaults`]'s own comment.
     pub terrain_wind_deflection: bool,
     /// `cartalith_climate::WeatherParams::currents`/`apply_ocean_currents`'s
     /// own gate, passed straight through. Since 2026-08-15 this defaults
@@ -2226,16 +2222,6 @@ pub struct WorldParams {
     /// reloads with it off (`params::apply_saved_state`). Hidden
     /// (`params::NOT_OFFERED`).
     pub geology_carve: bool,
-    /// **The causal tail** (`REFACTOR_PLAN.md` C-2, there `gen.causal_tail`; owner Ruling LC items 11 and 22): which order the
-    /// surface processes run in. On, `tails::tail_causal`: erosion, the climate of the eroded land, the ice, the repairs, the young
-    /// volcano forms, then the rivers, then the closing climate. Off, `tails::tail_reference`, the reference's.
-    ///
-    /// **Off here** (the goldens' baseline), **on in every world of the app since SW-1** (2026-12-23, Ruling LC items 31, 38 and 41), saved
-    /// ones included at their next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Read once, by
-    /// [`generate_terrain`]; no stage may read it. The breach and the carve have a rule for each order and are told which by
-    /// their driver (`stages::Causal`): in this one a river falls by its discharge and the distance, and the breach opens valleys
-    /// that step over a corner (Ruling LC items 31 and 38).
-    pub causal_tail: bool,
     /// **A rebound lifts the beds with the land** (`REFACTOR_PLAN.md` C-8, FR-1's fault 5b). On, every isostatic rebound of a
     /// world with a rock column raises the bed boundary (`GeologyColumn::contact`) by what it raised the land
     /// (`cartalith_erosion::lift_column`), whether or not [`Self::geology_processes`] is on. Off, only with the processes on:
@@ -2479,8 +2465,6 @@ impl WorldParams {
             geology_karst: false,
             // GF-6 (§4.7): off at both boundaries; see the field's doc comment.
             geology_carve: false,
-            // The reference's order, which the goldens stand on; see the field's doc comment.
-            causal_tail: false,
             // Off here (D-2), on in the app; see the field's doc comment.
             rebound_lifts_beds: false,
             // Off here (D-2), on in the app; see the field's doc comment.
@@ -2536,14 +2520,7 @@ impl WorldParams {
             // stamp_volcanoes_provinces is golden-verified
             // (cartalith-terrain/tests/terrain_it/golden_parity_volc_provinces.rs --
             // captured by driving the real reference `generate()` under
-            // Node with a small grid, bit-exact), and golden_parity_pipeline.rs
-            // has been re-extracted against this default (2026-08-15,
-            // cartalith-native/docs/CHANGELOG.md). `terrain_wind_deflection`/
-            // `currents` below were flipped to their own JS-matching
-            // defaults (`true`) the same day; golden_parity_carve.rs pins
-            // both `false` explicitly rather than reading the struct
-            // default, and was not re-extracted since it never claimed to
-            // cover this volcanism default.
+            // Node with a small grid, bit-exact).
             // `exclude_transform: false` is the parity baseline: the
             // reference puts volcanoes on transform margins and the goldens
             // pin that. See `VolcanismParams::exclude_transform`.
@@ -2631,8 +2608,6 @@ impl WorldParams {
                 // (golden_parity_deflect_flow.rs, golden_parity_ocean_current.rs,
                 // golden_parity_weather.rs's own currents_case) as of
                 // cartalith-native/docs/CHANGELOG.md, 2026-08-15.
-                // golden_parity_carve.rs still assumes both off -- pinned
-                // there explicitly rather than left to silently break.
                 terrain_wind_deflection: true,
                 currents: true,
                 current_k: 1.0,
@@ -3635,8 +3610,7 @@ impl RockContext {
 /// doc comment for the exact JS functions this mirrors and what's
 /// deliberately not reproduced yet.
 pub fn generate_terrain(p: &WorldParams) -> WorldState {
-    let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };
-    generate_terrain_inner(p, false, false, tail).0
+    generate_terrain_inner(p, false, false, tails::tail).0
 }
 
 /// **Ruling IH's measurement instrument**: the orogen belt weight `generate_terrain(p)` builds
@@ -4528,8 +4502,8 @@ fn late_breach_cells(belt: &[f32], pin: f32, zone: Option<&[u8]>) -> Vec<u8> {
 }
 
 /// `generate_terrain`'s body: the generation stages ([`stages`]) in the order they run, and what passes between them. The
-/// head (S1 to S18) and the end (S25) are written here; the surface processes between them (S19 to S24) are [`tails`]'. The
-/// order is the reference's plus the port's own stages; `CAUSAL_ORDER_DESIGN.md` §4.2 is the order R1.5 moves it to. A
+/// head (S1 to S18) and the end (S25) are written here; the surface processes between them (S19 to S24, K1 to K8) are [`tails`]'. The
+/// order is `CAUSAL_ORDER_DESIGN.md` §4.2's. A
 /// stage's work belongs in its function, never here. One test-only escape hatch:
 /// `force_precarve_flow` restores the reference's own literal call order
 /// (the pre-carve `computeFlow(true)` that the carve path never reads --
@@ -4539,7 +4513,7 @@ fn late_breach_cells(belt: &[f32], pin: f32, zone: Option<&[u8]>) -> Vec<u8> {
 /// rather than an argument in a comment.
 ///
 /// **The head by itself** (`REFACTOR_PLAN.md` T2-f, owner Ruling LF item 6). `tail` is what runs between the head and the end: [`generate_terrain`]
-/// passes the order the world asks for, a caller that is after the head alone one that does nothing. With `keep` the head also hands back
+/// passes [`tails::tail`], a caller that is after the head alone one that does nothing. With `keep` the head also hands back
 /// what its stages use up and no world holds ([`HandDown`]), so that a zoom tile can get it by running the head of its world again and the save need
 /// not hold it. Without, as for every world, that is `None`, nothing is copied, and each value goes where its last reader ends. `keep` must never
 /// change the world: it copies, and takes nothing from the stage that reads it next.
@@ -4672,12 +4646,11 @@ fn generate_terrain_inner(
     let climate_params = climate_params_for(p, sea_level);
     let weather_params = weather_params_for(p, sea_level);
     let (temperature, rainfall) = surface::priming_climate(p, sea_level, &climate_params, &weather_params, &flow_area, &field);
-    // S18 only where the reference's order reads it before S19h (`DECISIONS.md` §7f), or under the test hatch. The causal order
-    // computes its own (K1) and reads this one nowhere.
+    // S18 on a world without a carve (`DECISIONS.md` §7f), or under the test hatch. K1 computes its own and nothing reads this one.
     let flow_discharge =
         surface::precarve_discharge(p, Here(!p.carve_rivers || force_precarve_flow), sea_level, &routing, &rainfall, &field);
 
-    // S19 to S24: the surface processes, over one state, in the order of the tail driver the caller passed.
+    // S19 to S24: the surface processes, over one state, by the tail the caller passed.
     let mut st = GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river: None, volcanoes };
     let settled = Settled {
         sea_level,
@@ -4925,15 +4898,8 @@ fn roughness_seed_bits(seed: i64) -> u64 {
 /// reads a value this call has not produced. `computeSeasons()` stays
 /// deferred, as it is in `generate_terrain` itself.
 ///
-/// What it moves: every caller of this function. `generate_terrain` calls it
-/// only when an erosion pass is on (`ErosionPassParams::any`), which
-/// `WorldParams::defaults` -- and so every golden -- leaves off, so the
-/// reference path is bit-identical by control flow. The shipped default
-/// (`passes.glacial`, Ruling AU) does end here, and its drainage and rainfall
-/// move. So do both refreshes of the causal order (`stages::passes::climate_on_eroded` and `closing_refresh`, on every
-/// world), so there one function serves the climate before the ice, the closing one and the recompute after an edit.
-/// The refresh after the carve (S19h, `stages::carve::postcarve_refresh`) keeps the
-/// reference order, because it is golden-pinned; see `STATUS.md`.
+/// Generation calls it twice on every world (`stages::passes::climate_on_eroded` and `closing_refresh`), so one function
+/// serves the climate before the ice, the closing one and the recompute after an edit.
 ///
 /// CPU only. `p.use_gpu` selects GPU paths inside `generate_terrain` where a
 /// device handle is in scope; per `HARDWARE_ACCELERATION.md` §27 a CPU path
@@ -4956,7 +4922,7 @@ pub fn refresh_climate(
     refresh_climate_routed(p, sea_level, &Routing::of(p), field, climate_params, weather_params, temperature, rainfall, flow_discharge);
 }
 
-/// [`refresh_climate`] over a routing already made: what S20e, S20i, K1 and K6 call, so that a stage which refreshes the climate shows
+/// [`refresh_climate`] over a routing already made: what S20e, K1 and K6 call, so that a stage which refreshes the climate shows
 /// in its signature that it reads the routing. `routing` must be the world's own ([`Routing::of`] the same `p`): another tilt or
 /// roughness gives a discharge no other flow of this world agrees with.
 #[allow(clippy::too_many_arguments)]
@@ -6334,8 +6300,8 @@ mod tests {
     /// Protects: Ruling CO's `VolcanismParams::fill_edifice_pits` reaching
     /// generation and doing only what it says: on a small morphological-edifice
     /// world it moves the height field, only upward, only on edifice ground
-    /// (`volcanic_field > 0`), and leaves every other output (placement,
-    /// flow, channels, climate) bit-identical, because it runs after them. With
+    /// (`volcanic_field > 0`), and leaves the placement bit-identical. No rivers here: they
+    /// are carved after the fill, so a filled hollow turns them. With
     /// `edifice_model` off it is inert (the gate the doc states). And it is off
     /// in `WorldParams::defaults`, a literal.
     #[test]
@@ -6345,6 +6311,7 @@ mod tests {
         base.volc.edifice_model = true;
         base.volc.count = 12;
         base.integrate_drainage = true;
+        base.carve_rivers = false;
         let off = generate_terrain(&base);
         let mut p = base.clone();
         p.volc.fill_edifice_pits = true;
@@ -6360,10 +6327,6 @@ mod tests {
         }
         assert!(moved > 0, "the fill moved nothing");
         assert_eq!(on.volcanic_field, off.volcanic_field, "placement moved");
-        assert_eq!(on.flow_discharge, off.flow_discharge, "flow is computed before the fill");
-        assert_eq!(on.rainfall, off.rainfall, "climate is computed before the fill");
-        let ch = |w: &WorldState| w.channels.as_ref().map(|c| (c.recv.clone(), c.chan.clone()));
-        assert_eq!(ch(&on), ch(&off), "channels are computed before the fill");
         let mut cone = base.clone();
         cone.volc.edifice_model = false;
         let a = generate_terrain(&cone);
@@ -7031,10 +6994,8 @@ mod tests {
     /// Several seeds and both `world` modes, because the carve block's
     /// reads are what the claim rests on and a wrapped world takes
     /// different branches through `compute_flow`, `build_channels` and
-    /// `carve_channel_network`. The `carve_rivers = false` case is here
-    /// too: there the call is **not** dead, so `force_precarve_flow` must
-    /// make no difference for the opposite reason, and a skip that leaked
-    /// into that path would show up as an empty `flow_discharge`.
+    /// `carve_graded_network`. The `carve_rivers = false` case is here
+    /// too: a skip that leaked past K1 would show up as an empty `flow_discharge`.
     #[test]
     fn precarve_flow_skip_leaves_generation_bit_identical() {
         // Protects: DECISIONS.md §7f -- skipping the pre-carve compute_flow
@@ -7051,8 +7012,8 @@ mod tests {
             let mut p = WorldParams::defaults(gw, gh, seed);
             p.world = world;
             p.carve_rivers = carve;
-            let skipped = generate_terrain_inner(&p, false, false, tails::tail_reference).0;
-            let faithful = generate_terrain_inner(&p, true, false, tails::tail_reference).0;
+            let skipped = generate_terrain_inner(&p, false, false, tails::tail).0;
+            let faithful = generate_terrain_inner(&p, true, false, tails::tail).0;
             let label = format!("{gw}x{gh} seed={seed} world={world} carve={carve}");
             assert_eq!(skipped.field, faithful.field, "field ({label})");
             assert_eq!(skipped.temperature, faithful.temperature, "temperature ({label})");
@@ -7158,7 +7119,8 @@ mod tests {
         // Protects: the tidal-flats kernel's direction and ceiling -- accretion
         // only, only on submerged cells, never past sea level -- which a bare
         // "something moved" check cannot distinguish from a sign or swap error.
-        let base_p = WorldParams::defaults(48, 36, 991);
+        // Without rivers: they are carved after the pass, over its flats.
+        let base_p = WorldParams { carve_rivers: false, ..WorldParams::defaults(48, 36, 991) };
         let base = generate_terrain(&base_p);
         let mut p = base_p.clone();
         p.passes.tidal_flats = true;

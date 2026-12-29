@@ -6067,8 +6067,7 @@ mod crater_degradation_tests {
 
     /// Protects: **Golden safety.** The reference has no degradation term, so the
     /// reference path must ignore `surface_age_myr` entirely — bit for bit,
-    /// which is what keeps `golden_parity_volc_craters`, `golden_parity_carve`,
-    /// `golden_parity_pipeline` and the 16 `cartalith-civ` suites untouched.
+    /// which is what keeps `golden_parity_volc_craters` and the 16 `cartalith-civ` suites untouched.
     #[test]
     fn the_reference_path_ignores_the_surface_age() {
         // Protects: golden safety -- the reference path (physical_model

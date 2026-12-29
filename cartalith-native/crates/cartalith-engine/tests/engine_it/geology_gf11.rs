@@ -13,10 +13,9 @@
 //! - A skip (world-structure on) is recorded with its reason and leaves the
 //!   processes-on world, bit for bit.
 //!
-//! That the built stage is the arm GF-11's bars measured, bit for bit, is
-//! `cartalith-godot`'s `gf0_geology_harness.rs`
-//! (`gf11_built_stage_reproduces_the_measured_arm`), which holds the
-//! measured prototype.
+//! That the built stage was the arm GF-11's bars measured, bit for bit, was
+//! asserted on whole worlds until the HTML's order of the surface processes,
+//! which the arm ran on, went (RR-5a, 2026-12-29).
 
 use cartalith_engine::{generate_terrain, ErosionPassParams, WorldParams, WorldState};
 use cartalith_terrain::geology::{Construction, ConstructionSkip};

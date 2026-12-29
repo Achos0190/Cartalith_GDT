@@ -41,7 +41,7 @@ pub(crate) fn continentality(p: &WorldParams) -> Option<Vec<f32>> {
 }
 
 /// **S3, the device set and the routing switches**: the GPU devices this generation may use, and [`Routing`], built once
-/// so every flow routing below (S16, S18, S19f, S19g, S19h, S20) and the stored world route one tree.
+/// so every flow routing below (S16, S18, S19f, S19g, S20, K1, K6) and the stored world route one tree.
 ///
 /// Reads `use_gpu`, `integrate_drainage`, `rough_routing`, `basin_routing`, the seed and the grid. Writes the returned
 /// pair, and records the opened backend for the diagnostics report. Must run before the substrate, the only stage that
@@ -245,7 +245,7 @@ pub(crate) fn uplift_envelope(p: &WorldParams, belt_env: Option<BeltEnvelope>) -
 /// age.
 ///
 /// Reads `base_raw` and `age_field` in a planet window, else `plate_id`, `plates` and `age_field`. Writes the returned
-/// field, which S19a, S19d, S19e and S20 read. Runs ahead of the relief stage (S6) because rock comes before the relief cut
+/// field, which S19a, S19d and S20 read. Runs ahead of the relief stage (S6) because rock comes before the relief cut
 /// into it (`CAUSAL_ORDER_DESIGN.md` CO-9; moved there by R1.5's C-1, so the ids no longer run in number order). The move
 /// changed no value: S6 writes none of this stage's inputs and does not read its output (C-4 found no bed in it and reads the rock column instead).
 pub(crate) fn resistance(
@@ -370,7 +370,7 @@ pub(crate) fn stamped(p: &WorldParams, sea_level: f64, world_top: f32) -> young_
 ///
 /// After the relief stage, so the cones stand on the ridged belt; before the craters, the reference's order. Every
 /// edifice is stamped here, the young ones too, because the sea level, the land and the rock are settled on the land with all of
-/// them. With `volc.young_after_ice` (C-7) the causal order then lifts the young ones off and lays them down after the ice (K7, K8);
+/// them. With `volc.young_after_ice` (C-7) the tail then lifts the young ones off and lays them down after the ice (K7, K8);
 /// without it the rivers and the ice cut cones younger than they are.
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn volcanism(
@@ -763,8 +763,6 @@ fn collapse(p: &WorldParams, sea_level: f64, world_top: f32, edifices: &[cartali
 /// - Reads: `field`, the table of S8, and what S12 will level by, where it will.
 /// - Returns `None`, and no copy is made, without the switch, without a volcano under
 ///   [`cartalith_terrain::volcano_age::FRESH_YEARS`], and without `tect.orogen_relief`: there the stamps cut every summit off at 1, what stood over it is gone, and the volcanoes stay as planned.
-///
-/// In the reference's order nothing reads K10's ground, and the two only cost their time: which order runs is asked once, where the tail is chosen.
 pub(crate) fn land_before_ceiling(
     p: &WorldParams,
     sea: &SeaSolver,

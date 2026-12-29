@@ -144,108 +144,12 @@ fn with_the_switch_on_the_world_changes() {
 // pass's input only while glacial ran after the trace. With the processes on
 // it now runs ahead of the trace on `glacial_kernel_rock`, an input no
 // `WorldState` carries. Its two claims are held elsewhere: the strip and the
-// column lift at that call site by the pipeline replica
-// (`cartalith-godot/tests/params_it/gf0_geology_harness.rs`,
-// `replica_reproduces_generate_terrain`, which compares regolith and contact
-// bit for bit), and `RockContext::glacial`'s own sequence by `lib.rs`'s
+// column lift at that call site by the record of a world with the rock processes on
+// (`fixtures/stage_reference_app.txt`), and `RockContext::glacial`'s own sequence by `lib.rs`'s
 // `gf4_rock_context_glacial_is_the_rock_kernel_strip_and_rebound`.
 
-/// Protects the light pass end to end and the RV-1 carve's regolith-first
-/// stripping (§4.9), by exact replay from the pre-erosion world (carve off,
-/// passes off: nothing after the geology stage writes the field or the column
-/// there). Replayed: the rock kernel, §4.9's net-change accounting, rebound
-/// with the column lifted (§4.2), and since GF-3 the threshold hillslope
-/// stage (§4.3: `THRESHOLD_HILLSLOPE_PASSES` passes at `cell_m =
-/// map_width_km·1000/gw`, its net change accounted as regolith). The world
-/// with passes off then differs from that replay only by the carve, so the
-/// carve's lowering must have stripped regolith exactly as `account_regolith`
-/// would.
-///
-/// Run at the default 800 km and at 20 km. At 800 km over 256 cells (3.1 km
-/// cells) the threshold stage has nothing over-steep to move; at 20 km (78 m
-/// cells) it must move cells, or its call site is not what is being replayed.
-#[test]
-fn the_light_pass_and_the_carve_replay_exactly() {
-    // Protects: the light pass end to end and RV-1 carve's regolith-first
-    // stripping, at both a scale where the GF-3 threshold stage has nothing
-    // to move (800 km) and one where it must move cells (20 km) -- see
-    // light_pass_and_carve_replay's own doc for the full replay chain.
-    light_pass_and_carve_replay(800.0, false);
-    light_pass_and_carve_replay(20.0, true);
-}
-
-/// The shared body [`the_light_pass_and_the_carve_replay_exactly`] runs
-/// twice: replays the rock kernel, §4.9's net-change accounting, rebound
-/// with the lifted column, and the GF-3 threshold hillslope stage, then
-/// checks the carve's own lowering stripped regolith exactly as
-/// `account_regolith` would.
-fn light_pass_and_carve_replay(km: f64, threshold_must_move: bool) {
-    let mut p = app_params(483920);
-    p.geology_model = true;
-    p.map_width_km = km;
-    p.passes = cartalith_engine::ErosionPassParams::off();
-    let mut pre_p = p.clone();
-    pre_p.carve_rivers = false;
-    let pre = generate_terrain(&pre_p);
-    let w = generate_terrain(&p);
-    let sea = pre.sea_level;
-    let mut field = pre.field.to_vec();
-    let mut col = pre.geology.column().unwrap().clone();
-    let r_expose = cartalith_terrain::geology::m_to_norm(cartalith_terrain::geology::R_EXPOSE_M, sea, p.peak_m) as f32;
-    // `generate_terrain_inner`'s light pass: max(4, round(iters·0.6)).
-    let iters = ((p.stream.iters as f64 * 0.6).round() as i32).max(4);
-    let sp = cartalith_erosion::StreamPowerParams {
-        k: p.stream.k,
-        uplift: p.stream.uplift,
-        deposit: p.stream.deposit,
-        climate_k: p.stream.climate_k,
-        iters,
-        resist: p.tect.resist,
-        g: p.planet.g,
-        world: p.world,
-        sea,
-    };
-    let start = field.clone();
-    cartalith_erosion::stream_power_kernel_rock(
-        &mut field,
-        &pre.stress_field,
-        &pre.rainfall,
-        GW,
-        GH,
-        &sp,
-        &mut cartalith_erosion::StreamPowerRock { column: &mut col, contrast: p.tect.resist, r_expose },
-    );
-    cartalith_erosion::account_regolith(&mut col, &start, &field, true);
-    let before_rebound = field.clone();
-    cartalith_erosion::isostatic_rebound(&mut field, &start, GW, GH, p.tect.blur_r, p.world);
-    cartalith_erosion::lift_column(&mut col, &before_rebound, &field);
-    // GF-3's threshold hillslope, as `RockContext::threshold_hillslope` runs it.
-    let before_threshold = field.clone();
-    cartalith_erosion::threshold_hillslope(
-        &mut field,
-        GW,
-        GH,
-        cartalith_erosion::THRESHOLD_HILLSLOPE_PASSES,
-        p.world,
-        &cartalith_erosion::ThresholdHillslope { column: &col, r_expose, cell_m: km * 1000.0 / GW as f64, sea, peak_m: p.peak_m },
-    );
-    let moved = before_threshold.iter().zip(field.iter()).filter(|(a, b)| a.to_bits() != b.to_bits()).count();
-    if threshold_must_move {
-        assert!(moved > 0, "{km} km: the threshold stage moved nothing, so its replay cannot fail");
-    }
-    cartalith_erosion::account_regolith(&mut col, &before_threshold, &field, true);
-    // Everything off the carve's footprint must already match, or the replay
-    // is not the pass the world ran.
-    let mask = w.river_mask.as_ref().unwrap();
-    let carved: Vec<usize> = (0..GW * GH).filter(|&i| w.field[i].to_bits() != field[i].to_bits()).collect();
-    assert!(!carved.is_empty(), "the carve moved nothing, so this test cannot fail");
-    assert!(carved.iter().all(|&i| mask[i] != 0), "the replay differs off the carve's footprint");
-    assert_eq!(bits(&col.contact), bits(&w.geology.column().unwrap().contact), "rebound's column lift");
-    let stripped = carved.iter().filter(|&&i| col.regolith[i] > 0.0 && w.field[i] < field[i]).count();
-    assert!(stripped > 0, "no carved cell held regolith, so this test cannot fail");
-    cartalith_erosion::account_regolith(&mut col, &field, &w.field, false);
-    assert_eq!(bits(&col.regolith), bits(&w.geology.column().unwrap().regolith), "carve stripping");
-}
+// The replay of the light pass and of the carve's stripping is a stage's own test now (`stages/carve.rs`,
+// `the_light_pass_and_the_carve_replay_exactly`): the rain it ran on is in no finished world.
 
 /// Protects the sediment-routing call site (§4.9: routed deposits become
 /// regolith) by exact replay of the `sediment_fill` pass on the state it
@@ -258,6 +162,8 @@ fn routed_sediment_becomes_regolith_exactly() {
     let mut p = app_params(314159);
     p.geology_model = true;
     p.passes.glacial = false;
+    // The rivers are carved after the pass, so without them its land is the finished land.
+    p.carve_rivers = false;
     let off = p.clone();
     p.passes.sediment_fill = true;
     let w0 = generate_terrain(&off);

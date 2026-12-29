@@ -388,7 +388,7 @@ fn fixed_counts_hold_on_real_worlds() {
         (384, 314159, [3, 5, 8, 12, 20]),
         (384, 7, [0, 4, 6, 0, 10]),
         // More than a 256-cell world has sites for, so the short branch runs.
-        (256, 12345, [2, 3, 5, 40, 400]),
+        (256, 12345, [2, 3, 5, 40, 4000]),
     ] {
         let w = world_placements(size, seed);
         let ps = w.place_counted(want);

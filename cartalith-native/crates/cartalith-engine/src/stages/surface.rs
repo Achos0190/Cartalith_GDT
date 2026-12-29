@@ -223,9 +223,8 @@ pub(crate) fn priming_drainage(p: &WorldParams, sea_level: f64, routing: &Routin
 
 /// **S17, the priming climate**: `(temperature, rainfall)` on the uncarved surface. DERIVES.
 ///
-/// Reads `field`, `sea_level`, `flow_area` (S16's) and the climate parameters. Writes nothing but its result. S18 and S19
-/// read it until S19h replaces it; on a world without a carve S20's passes read it, and with no pass on either it is the
-/// climate the world keeps. Before the erosion it drives, by design: it stands in for the past climate that cut
+/// Reads `field`, `sea_level`, `flow_area` (S16's) and the climate parameters. Writes nothing but its result. S18, S19a
+/// and S20a read it until K1 replaces it. Before the erosion it drives, by design: it stands in for the past climate that cut
 /// the valleys (`CAUSAL_ORDER_DESIGN.md` §2.1, §4.5).
 pub(crate) fn priming_climate(
     p: &WorldParams,
@@ -292,10 +291,10 @@ pub(crate) fn priming_climate(
 }
 
 /// **S18, the pre-carve discharge** (`computeFlow(true)` before `carveRiverValleys()`): rain-weighted flow on the uncarved
-/// surface. The driver runs it where something reads it: not with `carve_rivers` on, where it is returned **empty** until S19h
-/// fills it (`DECISIONS.md` §7f); with it off this is the discharge the world keeps, unless S20 refreshes it.
+/// surface. The driver runs it where something reads it: not with `carve_rivers` on, where it is returned **empty** until K1
+/// fills it (`DECISIONS.md` §7f). With it off nothing reads it before K1 either; the row stays because `stage_reference_app.txt` holds it.
 ///
-/// Reads `field`, `rainfall`, `sea_level` and `routing`. Nothing may read its result before S19h on a carving world: empty
+/// Reads `field`, `rainfall`, `sea_level` and `routing`. Nothing may read its result before K1 on a carving world: empty
 /// means "not computed", never "dry".
 pub(crate) fn precarve_discharge(
     p: &WorldParams,
@@ -315,12 +314,11 @@ pub(crate) fn precarve_discharge(
     // `p.carve_rivers` is on (the default) every statement in the carve
     // block reads `field`, `pre`, `stress`, `resistance_field`,
     // `rainfall` and its own `flow_for_network` -- never `flow_discharge` --
-    // before step (3) overwrites it wholesale. So on the default path the
+    // before K1 overwrites it wholesale. So on the default path the
     // call's result is discarded unread: 402 ms of a measured 4.83 s
     // generation at 2048^2 (~8 %), for a skip rather than an algorithm.
     //
-    // When `carve_rivers` is off this call **is** the output, so the skip is
-    // conditional, never unconditional.
+    // When `carve_rivers` is off the call runs, as it always did.
     //
     // `gpu_stages_used` is unaffected: no flow call reaches the GPU (Ruling
     // EZ item 3).

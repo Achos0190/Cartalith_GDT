@@ -2633,7 +2633,7 @@ fn power(x: f64, e: f64) -> f64 {
     js_exp(e * js_log(x))
 }
 
-/// **The causal order's river carve** (Ruling LC items 31 and 38): [`carve_channel_network`] with every rule of its doc but four.
+/// **The generator's river carve** (Ruling LC items 31 and 38): [`carve_channel_network`] with every rule of its doc but four.
 ///
 /// 1. **A bed falls by the river's discharge and the distance** ([`RiverGrade`]), not by a share of the height scale at every
 ///    cell. That share was 3 to 34 m a cell on the maps it was measured on, whatever the ground, so a river over level land sank

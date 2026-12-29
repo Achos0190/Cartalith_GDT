@@ -203,18 +203,15 @@ fn an_imported_planet_fits_and_a_region_does_not_change() {
     }
 }
 
-/// Protects: a river valley at the date line has both its sides on planets of fine cells (0.4 km), in both orders of the
-/// surface processes. MUTATION: `let wraps = world && p.seam_fit` as `false` in `river_carve`.
+/// Protects: a river valley at the date line has both its sides on planets of fine cells (0.4 km). MUTATION: `let wraps = world && p.seam_fit` as `false` in `river_carve`.
 #[test]
 fn a_valley_leaves_no_cliff_at_the_line() {
-    for causal in [false, true] {
-        for seed in 0..12 {
-            let mut p = world(seed, 100.0, true, true);
-            (p.carve_rivers, p.causal_tail) = (true, causal);
-            // 17 to 240 columns step more. With the valley cut off at the edge none does on seven to eight of the twelve.
-            let n = steeper(&generate_terrain(&p).field);
-            assert!(n >= 10, "causal {causal}, seed {seed}: {n} columns step more than the line");
-        }
+    for seed in 0..12 {
+        let mut p = world(seed, 100.0, true, true);
+        p.carve_rivers = true;
+        // 17 to 240 columns step more. With the valley cut off at the edge none does on seven to eight of the twelve.
+        let n = steeper(&generate_terrain(&p).field);
+        assert!(n >= 10, "seed {seed}: {n} columns step more than the line");
     }
 }
 

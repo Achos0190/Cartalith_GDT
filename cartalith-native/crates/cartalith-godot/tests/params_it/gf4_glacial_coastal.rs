@@ -27,8 +27,7 @@
 //!   the trace (coastal in `5627735d`, glacial under Ruling CH), the legacy
 //!   chains were also asserted to reproduce the generated world bit for bit,
 //!   and held on all five seeds; that is what ties these inputs to the
-//!   pipeline. B6 at glacial's moved position is `gf0_geology_harness.rs`'s
-//!   `gf4_b6_moved`.
+//!   pipeline.
 //! - **Treatment arm:** the same kernels at the app's `c = tect.resist`
 //!   (0.50, `WorldParams::defaults`; §9 Q5 repurposes it as `c`).
 //!
@@ -308,8 +307,7 @@ fn gf4_bars() {
         // rebound). Until Ruling CH moved glacial ahead of the trace on
         // processes-on worlds this chain + clamp was asserted bit for bit
         // against the generated world (it held on all five seeds at
-        // 2048 x 1311); B6 at the moved position is
-        // `gf0_geology_harness.rs`'s `gf4_b6_moved`.
+        // 2048 x 1311).
         let mut col = col0.clone();
         cartalith_erosion::account_regolith(&mut col, &pre.field, &legacy, false);
         let mut after_rb = legacy.clone();

@@ -1319,7 +1319,6 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.volc.cinder_floor_cull = false; // Ruling IU item 4 (2026-12-05)
     neutral.volc.super_scalloped_rim = false; // the Volcano leftovers row (2026-12-13)
     neutral.volc.maar_water_sites = false; // the Volcano leftovers row (2026-12-13)
-    neutral.causal_tail = false; // R1.5 C-2 with LC-31, Ruling LC items 31, 38 and 41 (SW-1, 2026-12-23)
     neutral.crater.own_age = false; // R1.5 C-6b, Ruling LC item 34 (SW-1)
     neutral.volc.age_weathering = false; // R1.5 C-5, Ruling LC item 35 (SW-1)
     neutral.seam_fit = false; // R1.5 LC-32 with OG-11b, Ruling LC items 32, 43 and 44 (2026-12-23)
@@ -1761,13 +1760,13 @@ fn every_fix_switch_is_on_whatever_a_save_says() {
 
 /// Protects: SW-1's load rule on a generated world (Ruling LC item 1: "saved worlds regenerate with the fix"). A project the app
 /// made comes back from its own save as itself, and regenerates equal to itself: the check of LC-31 found that a reopened one said
-/// `causal_tail = false` and regenerated today's land. A project from before the fixes, whether its save lacks the keys or says `false`,
+/// a fix was off and regenerated today's land. A project from before the fixes, whether its save lacks the keys or says `false`,
 /// regenerates exactly as a new world with its settings does, and not as the land it was made with.
 /// MUTATIONS: `R15_FIXES` without any one of its keys; `apply_saved_state` without `settle_fixes`; red.
 #[test]
 fn an_old_save_regenerates_with_the_fixes() {
     // Named here, not read from `R15_FIXES`: the test must notice a key that falls out of that list.
-    const FIXES: [&str; 15] = ["gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open", "gen.geology_cover", "gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
+    const FIXES: [&str; 14] = ["crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open", "gen.geology_cover", "gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
     let settled = |p: &cartalith_engine::WorldParams| small_world(p.clone(), true);
     // The other two act on worlds of their own: the date line on a planet, the largest sea on a region that holds it whole. That one is
     // the one 400 km region of 40 the check of OG-11 found to move (seed 105887, 90 % land; 8 to 10 cells), at the size it was found at.
@@ -1841,40 +1840,18 @@ fn an_old_save_regenerates_with_the_fixes() {
 }
 
 /// Protects: CB-9's save rule (2026-12-21; `DECISIONS.md` section 7p, Rulings KM O4, LA (am) and (ap)). A save made
-/// before the causal belts carries none of the three keys: it loads all three off and regenerates the terrain it was
-/// made with, bit for bit but for R1.5's fixes (the literal is the digest the build BEFORE the flip, `238ec842`, generated for the same
-/// world from `params::defaults()`: recorded, not computed here); the offer lists all three, and writing today's
-/// defaults for them leaves nothing to offer. A new world gets all three on, and its terrain differs. A Classic world
-/// (no World Structure) never reads them: its digest is the pre-flip build's too.
+/// before the causal belts carries none of the three keys: it loads all three off the offer lists all three, and writing today's
+/// defaults for them leaves nothing to offer. Until RR-5 it also held that such a save regenerated the land it was made with; the owner
+/// ruled that a very old project generated again takes today's rules (Ruling LC item 50).
 /// MUTATION: `LOADS_WHEN_ABSENT`'s `tect.belt_causal` row to `Bool(true)` (red: the load, and through the coupled
 /// `set_fn` all three on).
 #[test]
-fn an_old_save_without_the_causal_belts_regenerates_as_made_and_is_offered_all_three() {
+fn an_old_save_without_the_causal_belts_loads_them_off_and_is_offered_all_three() {
     const BELTS: [&str; 3] = ["tect.belt_causal", "tect.belt_sheets", "tect.belt_rock"];
-    // Recorded at `238ec842` (pre-flip): `small_world(params::defaults(), true)` and `(.., false)`, then 0x1480_114a_94c4_376c and
-    // 0x98ff_81e4_39e9_bb4f. RE-BASELINED 2026-12-22, for the 300 m cap on lava domes (owner Ruling LC item 35, a fix with no
-    // switch, so it reaches old saves too): both worlds have a dome, 3 km a cell wide here, and nothing else in them moved
-    // (`stage_reference.txt`'s re-record of the same day shows the stages).
-    const OLD_EARTH: u64 = 0x2a14_ec40_a2bf_81e5; // 0x1cb0_c51d_202c_0989 before the maths calls of erosion (FX-10d, 2026-12-23; no switch)
-    const OLD_CLASSIC: u64 = 0x2a09_81f2_61f5_dc1a; // 0x208c_1e74_0e96_eaa0 before the maths calls of erosion (FX-10d, 2026-12-23; no switch)
     let state = old_save_without(&BELTS);
     assert_eq!(params::rules_absent_from(&state), BELTS.to_vec());
     let (mut p, behind) = offer_for(&state);
-    // The digests are of the belts' rule alone. R1.5's fixes reach an old save too, by ruling, so its terrain is not bit for bit the old one any more
-    // (`params::R15_FIXES`; `an_old_save_regenerates_with_the_fixes`); they are off here, as they were when the digests were recorded.
-    let before_fixes = |mut q: cartalith_engine::WorldParams| {
-        (q.causal_tail, q.crater.own_age, q.volc.age_weathering, q.volc.young_after_ice) = (false, false, false, false);
-        (q.geology_cover, q.rebound_lifts_beds, q.collapse_below_sea, q.relief_reads_rock) = (false, false, false, false);
-        (q.volc.height_limit, q.volc.lava_course, q.sea_floor_earth, q.civ.crater_keep_out) = (false, false, false, false);
-        q
-    };
-    let old = cartalith_engine::generate_terrain(&small_world(before_fixes(p.clone()), true));
-    let classic = cartalith_engine::generate_terrain(&small_world(before_fixes(params::defaults()), false));
-    assert_eq!((old.field.len(), classic.field.len()), (256 * 164, 256 * 164), "the probe generated nothing");
-    eprintln!("old save earth digest {:#018x}, classic digest {:#018x}", height_digest(&old.field), height_digest(&classic.field));
     assert_eq!((p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock), (false, false, false), "an old save loads the belts off");
-    assert_eq!(height_digest(&old.field), OLD_EARTH, "but for R1.5's fixes, an old save regenerates the terrain it was made with");
-    assert_eq!(height_digest(&classic.field), OLD_CLASSIC, "a Classic world never reads the belt switches");
     assert_eq!(behind, BELTS.to_vec(), "the offer lists all three, in LOADS_WHEN_ABSENT order");
     let app = params::defaults();
     for k in &behind {
@@ -1882,8 +1859,6 @@ fn an_old_save_without_the_causal_belts_regenerates_as_made_and_is_offered_all_t
     }
     assert_eq!((p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock), (true, true, true), "Update writes all three on");
     assert!(params::rules_behind(&p, &params::rules_absent_from(&state)).is_empty(), "nothing left to offer once updated");
-    let new = cartalith_engine::generate_terrain(&small_world(before_fixes(params::defaults()), true));
-    assert_ne!(height_digest(&new.field), OLD_EARTH, "a new Earth-like world is made with the causal belts");
 }
 
 /// Protects: Ruling LA (ap) (owner, 2026-12-21): the three belt switches move together, so no surface can make the

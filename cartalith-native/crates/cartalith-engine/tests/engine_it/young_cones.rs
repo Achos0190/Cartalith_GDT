@@ -8,7 +8,7 @@ use cartalith_terrain::{EdificeKind, PlacedEdifice};
 /// A cold Classic world with the app's volcano rules and nothing that moves land but what a test turns on; 1.56 km a cell.
 fn params(seed: i32) -> WorldParams {
     let mut p = WorldParams::defaults(256, 164, seed);
-    (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers, p.geology_model, p.causal_tail) = (400.0, 0.42, 6000.0, false, true, true);
+    (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers, p.geology_model) = (400.0, 0.42, 6000.0, false, true);
     (p.climate.lat_n, p.climate.lat_s, p.crater.physical_model, p.crater.count) = (75.0, 68.0, true, 0);
     // The stamps' soft top, without which no volcano waits: a hard one cuts summits off for good.
     p.tect.orogen_relief = true;
@@ -48,7 +48,7 @@ fn lava_of(p: &WorldParams, w: &WorldState, i: usize) -> Option<PlacedEdifice> {
 
 /// Protects I-6, on the rock: ice that cut the ground takes nothing off the lava of a volcano younger than 10 000 years, which came after it, and does take it off an older one's;
 /// without the switch it takes it off both. And I-7 and I-8: the volcanoes, their marks and the sea level are those of the world without the switch.
-/// MUTATIONS: `young_cones_on` ahead of the ice in `tail_causal`; `young_after_ice` read as `true` in `land_before_ceiling`; `FRESH_YEARS` a hundred times as long; red.
+/// MUTATIONS: `young_cones_on` ahead of the ice in `tails::tail`; `young_after_ice` read as `true` in `land_before_ceiling`; `FRESH_YEARS` a hundred times as long; red.
 #[test]
 fn ice_cuts_the_old_volcanoes_and_not_the_young() {
     // By switch and by age (old, young): how much lava the ice left less than there would be without it, m, and over how many cells it cut the ground.
@@ -133,7 +133,7 @@ fn the_lava_lies_on_the_ground_that_was_there() {
 }
 
 /// Protects: no young cone is lost, doubled or left with a moat on a world that rivers, slopes and ice have worn: each stands over the land round it between
-/// two thirds and one and a half times as high as it was planned. MUTATIONS: either of the two calls in `tail_causal` left out; red.
+/// two thirds and one and a half times as high as it was planned. MUTATIONS: either of the two calls in `tails::tail` left out; red.
 #[test]
 fn every_young_volcano_stands_once() {
     let mut n = 0;
@@ -164,11 +164,11 @@ fn every_young_volcano_stands_once() {
     assert!(n >= 5, "only {n} cones stand alone");
 }
 
-/// Protects: where there is no young cone to lay, the switch does nothing at all: in the reference's order, without a volcano table, on the reference's cones, which have no kind, with no volcano, and under the hard top that cuts summits off.
-/// MUTATIONS: `p.tect.orogen_relief` left out of `land_before_ceiling`; red. (The others are held by control flow: no K7, no table, no kind, no row.)
+/// Protects: where there is no young cone to lay, the switch does nothing at all: without a volcano table, on the reference's cones, which have no kind, with no volcano, and under the hard top that cuts summits off.
+/// MUTATIONS: `p.tect.orogen_relief` left out of `land_before_ceiling`; red. (The others are held by control flow: no table, no kind, no row.)
 #[test]
 fn elsewhere_the_switch_does_nothing() {
-    let worlds: [fn(&mut WorldParams); 5] = [|p| p.causal_tail = false, |p| p.geology_model = false, |p| p.volc.edifice_model = false, |p| p.volc.count = 0, |p| p.tect.orogen_relief = false];
+    let worlds: [fn(&mut WorldParams); 4] = [|p| p.geology_model = false, |p| p.volc.edifice_model = false, |p| p.volc.count = 0, |p| p.tect.orogen_relief = false];
     for (k, change) in worlds.into_iter().enumerate() {
         let run = |on: bool| {
             let mut p = params(24601);
