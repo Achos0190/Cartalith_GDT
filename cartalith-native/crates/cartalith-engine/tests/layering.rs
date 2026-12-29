@@ -1069,8 +1069,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 8836 - 5: R2 T3-a, the `mod` lines of the six modules that went to `cartalith-render` (one `pub(crate) use` in their place).
     // 8831 - 5: the same step, comments that named the renderer's second compilation.
     // 8826 - 302: R2 T3-b, in place: the two render curves with their tests to `way_render.rs`, and three `mod` lines.
-    // 8524 - 7: R2 T3-b, the river family's `mod` lines.
-    ("lib.rs", 8517),
+    // 8524 - 7: R2 T3-b, the river family's `mod` lines; - 2: those of `way_render.rs` and `town_water_core.rs`.
+    ("lib.rs", 8515),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1199,7 +1199,6 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("town_river_census.rs", 3931),
     // 214 - 142: R2 T3-b, in place: the point test and the setback's switches.
     ("town_water.rs", 72),
-    ("town_water_core.rs", 155),
     ("trace_bridge.rs", 7),
     ("travel_bridge.rs", 1811),
     ("undo.rs", 1600),
@@ -1217,8 +1216,6 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("way_census.rs", 1190),
     ("way_drag_window_census.rs", 157),
     ("way_join_census.rs", 531),
-    // R2 T3-b, in place: the two render curves of `lib.rs`.
-    ("way_render.rs", 313),
     ("world_art.rs", 315),
     // New: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness itself, a `#[cfg(test)]` module (cdylib-only crate, so not `tests/`).
     // 758 + 3: R1.5 FX-08a (as `regen_keep.rs`). + 52: R1.5 C-2, one digest line per parameter (`param_lines`) and its test, asked for by the preparation's review.

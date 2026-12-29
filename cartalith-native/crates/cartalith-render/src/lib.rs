@@ -34,5 +34,9 @@ pub mod river_realism;
 pub mod river_straight;
 /// The river stroke: its geometry, which rivers show at a zoom and how wide, and the rasters of it.
 pub mod river_stroke_core;
+/// Where the map draws lake and sea, as a point test for the towns; the setback's switches.
+pub mod town_water_core;
 /// The ground the light falls on along a drawn river; the world keeps its own heights.
 pub mod valley_shade;
+/// The drawn curve of a road and of a river, sampled finely enough that no chord shows.
+pub mod way_render;

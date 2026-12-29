@@ -19,7 +19,7 @@ use godot::classes::{IRefCounted, INode, Image, ImageTexture, Node, RefCounted};
 use godot::init::{ExtensionLibrary, InitStage, gdextension};
 use godot::prelude::*;
 // The renderer (T3-a). Named here so that `crate::render::...` still leads there from every file of this crate.
-pub(crate) use cartalith_render::{export_options, export_stream, pack, print_gamut, print_sheet, render, river_delta, river_field, river_meander, river_realism, river_straight, river_stroke_core, valley_shade};
+pub(crate) use cartalith_render::{export_options, export_stream, pack, print_gamut, print_sheet, render, river_delta, river_field, river_meander, river_realism, river_straight, river_stroke_core, valley_shade, way_render};
 
 // The adjustment stacks (ET-C1/C2) are `render::adjust`; see that declaration's doc.
 mod annotation_bridge;
@@ -80,7 +80,6 @@ mod town_river_census;
 // module so Ruling HM's live census (`bank_site::town_bank_census`) reads the same ones.
 mod town_measures;
 mod town_water;
-mod town_water_core;
 #[cfg(test)]
 mod sea_site_census;
 // Owner Ruling GO (2026-11-22): the border straightness and terrain census of
@@ -185,7 +184,6 @@ mod travel_bridge;
 mod undo;
 mod undo_group_bridge;
 mod urban_bridge;
-mod way_render;
 mod vault_bridge;
 mod chronos_bridge;
 mod vault_saf;

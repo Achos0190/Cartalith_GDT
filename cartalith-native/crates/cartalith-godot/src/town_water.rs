@@ -5,7 +5,7 @@
 //!
 //! **Must never** decide where water is: a rule here would be a second one beside the tiles' own.
 
-pub(crate) use crate::town_water_core::*;
+pub(crate) use cartalith_render::town_water_core::*;
 use crate::{WorldGen, WorldSource};
 
 impl WorldGen {
