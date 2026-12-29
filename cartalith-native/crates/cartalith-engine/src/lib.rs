@@ -5529,7 +5529,7 @@ mod tests {
     /// and no later stage reads it.)
     #[test]
     fn rift_edifices_record_their_trend_and_nothing_else_does() {
-        let mut p = WorldParams::defaults(512, 328, 71_077_345);
+        let p = WorldParams::defaults(512, 328, 71_077_345);
         let a = generate_terrain(&p);
         let t = a.volcanoes.as_ref().expect("a volcano table");
         let rifts = t.iter().filter(|e| e.setting == cartalith_terrain::VolcanicSetting::Rift).count();

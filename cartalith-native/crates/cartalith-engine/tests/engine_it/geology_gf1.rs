@@ -81,7 +81,7 @@ fn the_column_does_not_depend_on_erosion_or_climate() {
     // derivation (rock_top/rock_sub/volcanic_setting) is a function of
     // pre-erosion causes only, whether or not the variant actually changed
     // the finished terrain or climate (checked directly, not assumed).
-    let mut base = params(483920, true);
+    let base = params(483920, true);
     let ref_ws = crate::shared_world(&base);
     let ref_live = crate::shared_world(&WorldParams { geology_processes: true, ..base.clone() });
     let reference = column(&ref_ws);
@@ -130,7 +130,7 @@ fn the_column_does_not_depend_on_erosion_or_climate() {
 fn the_column_is_deterministic() {
     // Protects: determinism of the whole GF-1 derivation, not just of
     // generate_terrain's other fields.
-    let mut p = params(71077345, true);
+    let p = params(71077345, true);
     let a = generate_terrain(&p);
     let b = generate_terrain(&p);
     assert_same_column(column(&a), column(&b), "same seed twice");
@@ -145,7 +145,7 @@ fn real_worlds_have_a_live_consistent_column() {
     // where volcanism actually reached the cell, GF-1 writes no regolith)
     // over several real, generated worlds at test size.
     for seed in [483920, 24601, 71077345, 12345, 314159] {
-        let mut p = params(seed, true);
+        let p = params(seed, true);
         // The column with the processes off (regolith = 0 everywhere). GF-2's evolved column is checked in `geology_gf2.rs`.
         let ws = crate::shared_world(&p);
         let c = column(&ws);

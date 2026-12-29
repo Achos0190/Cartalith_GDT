@@ -28,11 +28,6 @@ fn params(seed: i32) -> WorldParams {
     p
 }
 
-/// The raw bit patterns of `v`: compares two fields byte for byte, where `==` on `f32` would call two NaNs different and `-0.0` and `0.0` equal.
-fn bits(v: &[f32]) -> Vec<u32> {
-    v.iter().map(|x| x.to_bits()).collect()
-}
-
 /// Protects: that the table is the stamp's own: the owner rule evaluated from
 /// the recorded centres, radii and ages alone reproduces `volcanic_field` at
 /// every cell (rounded to `f32` as the stamp stores it), and every edifice

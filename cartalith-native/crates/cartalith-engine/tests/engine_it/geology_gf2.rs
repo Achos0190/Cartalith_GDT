@@ -20,13 +20,7 @@
 
 use cartalith_engine::{generate_terrain, WorldParams};
 
-/// The treatment: GF-2's processes on (they are off at both boundaries,
-/// `GEOLOGY_FIRST_SCOPE.md` §5.6, so every test here turns them on itself).
-fn treated(p: &WorldParams) -> cartalith_engine::WorldState {
-    generate_terrain(&WorldParams { geology_processes: true, ..p.clone() })
-}
-
-/// The control: the same world with the processes off -- the rebound alone lifts its beds.
+/// The control: the world with GF-2's processes off (as at both boundaries, `GEOLOGY_FIRST_SCOPE.md` §5.6) -- the rebound alone lifts its beds.
 fn inert(p: &WorldParams) -> &'static cartalith_engine::WorldState {
     crate::shared_world(&WorldParams { geology_processes: false, ..p.clone() })
 }
@@ -97,7 +91,7 @@ fn with_the_switch_on_the_world_changes() {
     // Protects: GF-2 actually moves the terrain (a no-op GF-2 would pass
     // every identity test above and be inert), on both the light pass and a
     // later pass (evolve cycles + sediment fill).
-    let mut p = app_params(483920);
+    let p = app_params(483920);
     let treated = crate::shared_world(&p);
     let control = inert(&p);
     let moved = treated.field.iter().zip(control.field.iter()).filter(|(a, b)| a.to_bits() != b.to_bits()).count();
@@ -190,7 +184,7 @@ fn the_evolved_column_stays_well_formed() {
     // ever raised (nothing in GF-2 lowers one), and the derivation itself
     // untouched -- over several real, generated worlds.
     for seed in [483920, 24601, 71077345, 12345, 314159] {
-        let mut p = app_params(seed);
+        let p = app_params(seed);
         let t = crate::shared_world(&p);
         let c = inert(&p);
         let (tc, cc) = (t.geology.column().unwrap(), c.geology.column().unwrap());

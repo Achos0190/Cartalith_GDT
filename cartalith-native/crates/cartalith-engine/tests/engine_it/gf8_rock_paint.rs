@@ -236,7 +236,7 @@ fn with_the_processes_off_the_bake_stands_and_nothing_erodes() {
 fn a_world_without_a_column_refuses() {
     // Protects: §2.6's reader rule -- no column, no rock paint, nothing
     // written, and the reason is the column's own.
-    let mut p = params(SEEDS[0]);
+    let p = params(SEEDS[0]);
     let mut ws = generate_terrain(&p);
     // As a project saved without a column opens.
     ws.geology = cartalith_engine::Geology::Absent(cartalith_engine::GeologyAbsent::Restored);
