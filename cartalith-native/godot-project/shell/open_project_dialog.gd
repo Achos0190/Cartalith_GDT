@@ -1182,7 +1182,7 @@ func _grid_action_tile(glyph: Control, caption: String, sub: String, on_press: C
 		var l := DccTheme.mono_label(part[0], part[1], part[2], part[3])
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(l)
-	_ignore_mouse(wrap)
+	DccWidgets.ignore_mouse(wrap)
 	wrap.gui_input.connect(func(event: InputEvent):
 		var mb := event as InputEventMouseButton
 		## On the press, as the world cards below do (`_build_tile`'s picker branch).
@@ -1233,7 +1233,7 @@ func _build_import_tile() -> Control:
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(line)
 
-	_ignore_mouse(wrap)
+	DccWidgets.ignore_mouse(wrap)
 	wrap.gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 			_browse_from_disk())
@@ -1339,8 +1339,8 @@ func _build_tile(path: String, meta: Dictionary, picker: bool = false) -> Contro
 		"text_dim" if picker else "text_faint",
 		DccTheme.FS_MICRO if picker else DccTheme.FS_TINY))
 
-	_ignore_mouse(wrap)
-	## Delete (owner 2026-11-14): a red can at the card's bottom right, added AFTER `_ignore_mouse` so it keeps
+	DccWidgets.ignore_mouse(wrap)
+	## Delete (owner 2026-11-14): a red can at the card's bottom right, added AFTER `ignore_mouse` so it keeps
 	## its own press; `world_delete.gd` refuses the open world and asks first.
 	var trash := WorldDelete.make_button(func():
 		WorldDelete.ask(_host, path, display_title, _say, _refresh))
@@ -2031,17 +2031,6 @@ static func identicon(path: String) -> Texture2D:
 	t.width = 96
 	t.height = 72
 	return t
-
-## A whole tile is one click target, so nothing inside it may eat the event.
-## Godot's default `mouse_filter` is `STOP` on every `Control`, containers
-## included, which means an unattended `VBoxContainer` silently swallows the
-## click the tile around it is listening for. Every clickable composite in this
-## shell that is built from containers rather than from a `Button` needs this.
-static func _ignore_mouse(node: Node) -> void:
-	for child in node.get_children():
-		if child is Control:
-			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_ignore_mouse(child)
 
 ## Wrap `child` in a `MarginContainer` with the four given margins in px; the frame-padding helper
 ## every composition here uses.

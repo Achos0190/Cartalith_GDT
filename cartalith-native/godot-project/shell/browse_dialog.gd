@@ -1086,7 +1086,7 @@ func _build_row(path: String, entry_name: String, live: bool, meta: String) -> C
 	meta_label.name = "Meta"
 	row.add_child(meta_label)
 
-	_ignore_mouse(wrap)
+	DccWidgets.ignore_mouse(wrap)
 	if live or is_dir:
 		## Click selects, double-click enters (a folder) or confirms (a file) --
 		## the two gestures every file browser has, and the reason the row is a
@@ -1163,7 +1163,7 @@ func _build_new_folder_row() -> Control:
 
 	## Everything in the row is inert so the row itself catches the click --
 	## except the field, which has to keep its own caret once it appears.
-	_ignore_mouse(wrap)
+	DccWidgets.ignore_mouse(wrap)
 	field.mouse_filter = Control.MOUSE_FILTER_STOP
 	## On touch the row handles taps itself, so it asks the shell for the shared touch scroll (`DccWidgets.TAP_META`) and
 	## acts on the tap's RELEASE (`DccWidgets.is_tap`): a drag that begins on it scrolls the list instead of opening the
@@ -1289,16 +1289,6 @@ static func _size_text(path: String) -> String:
 	if bytes < 1024 * 1024:
 		return "%.0f KB" % (bytes / 1024.0)
 	return "%.1f MB" % (bytes / 1048576.0)
-
-## A whole row is one click target, so nothing inside it may eat the event.
-## Godot's default `mouse_filter` is `STOP` on every `Control`, containers
-## included, which means an unattended `HBoxContainer` silently swallows the
-## click the row around it is listening for.
-static func _ignore_mouse(node: Node) -> void:
-	for child in node.get_children():
-		if child is Control:
-			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_ignore_mouse(child)
 
 ## The outlined input-well style shared by the path field and the SAVE name
 ## field. Margins are the mockup's well padding (judgement, matched by eye).

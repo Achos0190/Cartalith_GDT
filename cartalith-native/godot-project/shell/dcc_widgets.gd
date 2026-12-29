@@ -4806,6 +4806,16 @@ static func pad(parent: Control, l: int, t: int, r: int, b: int) -> MarginContai
 	parent.add_child(m)
 	return m
 
+## A whole row or tile is one click target, so nothing inside it may eat the event: sets every `Control` below `node`
+## (never `node` itself) to `MOUSE_FILTER_IGNORE`. Godot's default is `STOP` on every `Control`, containers included, so
+## an unattended `HBoxContainer` silently swallows the click the wrapper around it is listening for. Call it before
+## adding a child that must keep its own press (`world_delete.gd`'s red can).
+static func ignore_mouse(node: Node) -> void:
+	for child in node.get_children():
+		if child is Control:
+			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ignore_mouse(child)
+
 # ---------------------------------------------------------------------------
 # Grading a window against the phone protocol -- and the two helpers that make
 # a call site pass it by construction

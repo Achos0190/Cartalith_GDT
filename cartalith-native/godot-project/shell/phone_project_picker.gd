@@ -410,8 +410,8 @@ func _build_world_row(path: String) -> Control:
 	cap_row.add_child(DccTheme.mono_label(
 		DccIcons.SYMBOLS["expand"], "text_ghost", DccTheme.FS_BODY))
 
-	_ignore_mouse(wrap)
-	## Delete (owner 2026-11-14): after `_ignore_mouse` so the can keeps its press; see `world_delete.gd`.
+	DccWidgets.ignore_mouse(wrap)
+	## Delete (owner 2026-11-14): after `ignore_mouse` so the can keeps its press; see `world_delete.gd`.
 	var trash := WorldDelete.make_button(func():
 		WorldDelete.ask(_host, path, display_title, _show_error, _refresh))
 	cap_row.add_child(trash)
@@ -500,23 +500,6 @@ func _on_open_zip() -> void:
 		PackedStringArray(OpenProjectDialog.PROJECT_EXTENSIONS),
 		DccSettings.storage_root("projects"),
 		"Cartalith projects are .ctl saves (.zip still opens)", _pick_world)
-
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
-
-## Same duplicated-by-design micro-helper `open_project_dialog.gd` and
-## `browse_dialog.gd` each already carry their own copy of (their own doc
-## comments on it are identical to this one): Godot's default `mouse_filter`
-## is `STOP` on every `Control`, containers included, so an unattended
-## `VBoxContainer`/`HBoxContainer` inside a clickable wrapper silently
-## swallows the click the wrapper is listening for.
-static func _ignore_mouse(node: Node) -> void:
-	for child in node.get_children():
-		if child is Control:
-			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_ignore_mouse(child)
-
 
 ## MS-1 S4.5 (`window_represent.gd`, `S4_INVENTORY.md` section 18.7): the phone's entry screen holds nothing unconfirmed (a list
 ## of worlds and an error line that `open()` clears), so a swap no longer waits for it. It is not in `DccApp.REPRESENTED_WINDOWS`,
