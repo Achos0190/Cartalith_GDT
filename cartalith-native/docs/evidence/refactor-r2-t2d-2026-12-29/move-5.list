@@ -1,0 +1,12 @@
+# T2-d, commit 5 of the branch (see README.md).
+map cartalith_civ => crate  # it stands in that crate now
+added moddoc cartalith-civ/src/pipeline/mil_world.rs::moddoc  # the new file's own lines
+glob cartalith-civ::pipeline::mil_world - godot::prelude  # the bridge had it for its #[func]s; what came uses no name of it
+mod + cartalith-civ::pipeline::mil_world Pub  # the new module; the shell reads it
+mod + cartalith-civ::pipeline::mil_world::garrison_is_capital_tests Private  # came, with its tests
+mod + cartalith-civ::pipeline::mil_world::way_logistics_weight_tests Private  # came, with its tests
+mod + cartalith-civ::pipeline::mil_world::year_record_tests Private  # came, with its tests
+mod - cartalith-godot::civ_military_bridge::garrison_is_capital_tests Private  # went, with its tests
+mod - cartalith-godot::civ_military_bridge::way_logistics_weight_tests Private  # went, with its tests
+mod - cartalith-godot::civ_military_bridge::year_record_tests Private  # went, with its tests
+name Garrison -> cartalith-civ/src/garrison.rs::Garrison  # read: `cartalith_civ::garrison::Garrison`, the same item as before the move; the workspace has the name twice
