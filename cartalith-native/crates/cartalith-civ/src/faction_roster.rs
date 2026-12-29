@@ -53,9 +53,9 @@
 
 use std::collections::HashMap;
 
-use cartalith_civ::NamedSettlement;
-use cartalith_civ::religion_library::{ReligionChoice, ReligionLibrary};
-use cartalith_civ::roster::{
+use crate::NamedSettlement;
+use crate::religion_library::{ReligionChoice, ReligionLibrary};
+use crate::roster::{
     AG_TECH_LEVELS, CIV_FACTION_BASE, CIV_GOVERNMENTS, CIV_RELIGIONS, CIV_SPECIALISATIONS,
     CIV_TRAITS, civ_default_government, civ_default_religion, civ_faction_color, has_key,
 };
@@ -216,7 +216,7 @@ impl FactionEntry {
             Some(&(n, c)) => (n.to_string(), c),
             None => (format!("Faction {i}"), civ_faction_color(i)),
         };
-        let culture = cartalith_civ::civ_default_culture(i as i32).key.to_string();
+        let culture = crate::civ_default_culture(i as i32).key.to_string();
         let (religion, government) = if i == 0 {
             ("none".to_string(), "none".to_string())
         } else {
@@ -263,7 +263,7 @@ impl FactionRoster {
         let mut r = Self::seeded(count);
         let key = usize::try_from(base_ag_tech)
             .ok()
-            .and_then(|i| cartalith_civ::roster::AG_TECH_LEVELS.get(i))
+            .and_then(|i| crate::roster::AG_TECH_LEVELS.get(i))
             .map_or("traditionalAgrarian", |l| l.key);
         for e in r.0.iter_mut().skip(1) {
             e.ag_tech = key.to_string();
@@ -280,10 +280,10 @@ impl FactionRoster {
     /// index 0 is the "Unclaimed" row and the index IS the id) -- the roster half of a
     /// year's [`cartalith_civ::timeline::YearRecord`] (`MILITARY_MANPOWER_SCOPE.md`
     /// §5.7). Keys are copied verbatim, never validated or defaulted here.
-    pub fn institutions_record(&self) -> Vec<cartalith_civ::timeline::YearFactionInstitutions> {
+    pub fn institutions_record(&self) -> Vec<crate::timeline::YearFactionInstitutions> {
         self.0
             .iter()
-            .map(|e| cartalith_civ::timeline::YearFactionInstitutions {
+            .map(|e| crate::timeline::YearFactionInstitutions {
                 ag_tech: e.ag_tech.clone(),
                 government: e.government.clone(),
             })
@@ -372,12 +372,12 @@ impl FactionRoster {
     }
 
     /// Every nonzero tariff, as the engine's sparse rows.
-    pub fn tariff_rows(&self) -> Vec<cartalith_civ::trade::Tariff> {
+    pub fn tariff_rows(&self) -> Vec<crate::trade::Tariff> {
         self.0
             .iter()
             .enumerate()
             .flat_map(|(i, e)| {
-                e.tariffs.iter().map(move |(&x, &rate)| cartalith_civ::trade::Tariff {
+                e.tariffs.iter().map(move |(&x, &rate)| crate::trade::Tariff {
                     importer: i as i32,
                     exporter: x as i32,
                     rate,
@@ -420,7 +420,7 @@ impl FactionRoster {
                     cur.rate = None;
                 } else {
                     match v.parse::<f64>() {
-                        Ok(r) if cartalith_civ::currency::valid_rate(r) => cur.rate = Some(r),
+                        Ok(r) if crate::currency::valid_rate(r) => cur.rate = Some(r),
                         _ => return false,
                     }
                 }
@@ -465,7 +465,7 @@ impl FactionRoster {
             }
             "culture" => {
                 // Ruling FZ: a registered name style (`style:<id>`) is a culture too.
-                if !cartalith_civ::CIV_CULTURES.iter().any(|c| c.key == value) && cartalith_civ::name_style::style_for_key(value).is_none() {
+                if !crate::CIV_CULTURES.iter().any(|c| c.key == value) && crate::name_style::style_for_key(value).is_none() {
                     return false;
                 }
                 entry.culture = value.to_string();
@@ -491,7 +491,7 @@ impl FactionRoster {
             // FH-R2 R2-6. Refused for Unclaimed (index 0: no ruler to hold a
             // policy) and for a key outside the vocabulary.
             "religious_policy" => {
-                if fid == 0 || cartalith_civ::religious_policy::ReligiousPolicy::from_key(value).is_none() {
+                if fid == 0 || crate::religious_policy::ReligiousPolicy::from_key(value).is_none() {
                     return false;
                 }
                 entry.religious_policy = value.to_string();
@@ -674,14 +674,14 @@ pub struct PlaceExtrasTable(pub HashMap<u64, PlaceExtras>);
 /// older (the model is monotone in population), which is the growth order the timeline and the
 /// reference's own age inference already assume. It draws no random number.
 pub fn generation_founding_year(pop: u32) -> i64 {
-    -(cartalith_civ::urban_adapter::um_infer_age((pop as f64).max(20.0)) as i64)
+    -(crate::urban_adapter::um_infer_age((pop as f64).max(20.0)) as i64)
 }
 
 /// The place extras a fresh generation starts with: with `founding_year` on, one row per
 /// settlement carrying only its [`generation_founding_year`]; with it off, the empty table every
 /// generation started with before Ruling FO (so a world made without the switch is unchanged).
 pub fn generation_place_extras(
-    settlements: &[cartalith_civ::NamedSettlement],
+    settlements: &[crate::NamedSettlement],
     founding_year: bool,
 ) -> PlaceExtrasTable {
     let mut t = PlaceExtrasTable::default();
@@ -711,17 +711,17 @@ impl PlaceExtrasTable {
     pub fn override_record(
         &self,
         tids: impl IntoIterator<Item = u64>,
-    ) -> std::collections::BTreeMap<u64, cartalith_civ::timeline::YearPlaceOverride> {
+    ) -> std::collections::BTreeMap<u64, crate::timeline::YearPlaceOverride> {
         let mut out = std::collections::BTreeMap::new();
         for tid in tids {
             let Some(e) = self.0.get(&tid) else { continue };
-            let rec = cartalith_civ::timeline::YearPlaceOverride {
+            let rec = crate::timeline::YearPlaceOverride {
                 walls: e.walls,
                 age: e.age,
                 traits: e.traits.clone(),
                 specialisation: e.specialisation.clone(),
             };
-            if rec != cartalith_civ::timeline::YearPlaceOverride::default() {
+            if rec != crate::timeline::YearPlaceOverride::default() {
                 out.insert(tid, rec);
             }
         }
@@ -735,7 +735,7 @@ impl PlaceExtrasTable {
     /// military reading consumes are meaningful in the result; the rest stay default.
     pub fn resolve_for_reading(
         &self,
-        recorded: Option<&std::collections::BTreeMap<u64, cartalith_civ::timeline::YearPlaceOverride>>,
+        recorded: Option<&std::collections::BTreeMap<u64, crate::timeline::YearPlaceOverride>>,
         tid: u64,
     ) -> PlaceExtras {
         match recorded {
@@ -849,7 +849,7 @@ impl PlaceExtrasTable {
         rules_preset: Option<&str>,
         variant: Option<u32>,
     ) -> bool {
-        use cartalith_civ::urban_adapter::{CULTURE_PROFILES, rules_preset as preset};
+        use crate::urban_adapter::{CULTURE_PROFILES, rules_preset as preset};
         if culture.is_some_and(|c| !c.is_empty() && !CULTURE_PROFILES.iter().any(|p| p.id == c)) {
             return false;
         }
@@ -927,9 +927,9 @@ mod tests {
         t.set_founded(9, Some(15));
         assert_eq!(t.get(9).founded, Some(15));
 
-        let s = |tid: u64, pop: u32| cartalith_civ::NamedSettlement {
+        let s = |tid: u64, pop: u32| crate::NamedSettlement {
             tid,
-            placement: cartalith_civ::SettlementPlacement { x: 1, y: 1, suit: 0.5, faction: 1, capital: false, kind: cartalith_civ::SettlementKind::Town, coastal: false },
+            placement: crate::SettlementPlacement { x: 1, y: 1, suit: 0.5, faction: 1, capital: false, kind: crate::SettlementKind::Town, coastal: false },
             name: format!("S{tid}"),
             pop,
         };
@@ -940,7 +940,7 @@ mod tests {
     }
 
     use super::*;
-    use cartalith_civ::{SettlementKind, SettlementPlacement};
+    use crate::{SettlementKind, SettlementPlacement};
 
     /// Test fixture: a Town of pop 100 named "T" at (1, 1) owned by `faction`, keyed by `tid`.
     fn settlement(tid: u64, faction: i32) -> NamedSettlement {
@@ -1123,7 +1123,7 @@ mod tests {
         assert_eq!(r.0[2].tariffs.get(&1), Some(&0.25), "refusals changed nothing");
         let rows = r.tariff_rows();
         assert_eq!(rows.len(), 2);
-        assert!(rows.contains(&cartalith_civ::trade::Tariff { importer: 2, exporter: 1, rate: 0.25 }));
+        assert!(rows.contains(&crate::trade::Tariff { importer: 2, exporter: 1, rate: 0.25 }));
         assert!(r.set_tariff(2, 1, 0.0));
         assert!(r.set_tariff(2, 0, 0.0));
         assert!(r.0[2].tariffs.is_empty(), "rate 0 is the absence of a row, not a stored 0");
@@ -1142,7 +1142,7 @@ mod tests {
         assert!(r.remove_last(&mut s, &mut t));
         let _ = r.add(); // a new faction at index 3 must not inherit them
         let rows = r.tariff_rows();
-        assert_eq!(rows, vec![cartalith_civ::trade::Tariff { importer: 1, exporter: 2, rate: 0.1 }]);
+        assert_eq!(rows, vec![crate::trade::Tariff { importer: 1, exporter: 2, rate: 0.1 }]);
     }
 
     /// Protects: Ruling GI (owner, 2026-11-21): the last real faction can be removed, its
@@ -1285,8 +1285,8 @@ mod tests {
         let mut lib = ReligionLibrary::new();
         let id = lib.create("Hearth Path", "none", (1, 2, 3), "").unwrap();
         let tide = lib.create("Church of the Tide", "sea_lords", (1, 2, 3), "").unwrap();
-        let hearth = cartalith_civ::religion_library::custom_religion_key(id);
-        let tide = cartalith_civ::religion_library::custom_religion_key(tide);
+        let hearth = crate::religion_library::custom_religion_key(id);
+        let tide = crate::religion_library::custom_religion_key(tide);
         assert!(!r.set_religion(1, "custom:99", &lib), "never creates a dangling reference");
         assert!(!r.set_religion(9, &tide, &lib), "unknown faction");
         assert!(!r.set_religion(1, "cargo_cult", &lib), "unknown built-in still refused");
@@ -1474,7 +1474,7 @@ mod tests {
         // Recorded when 7 was unwalled and 8 had no override at all.
         let recorded = std::collections::BTreeMap::from([(
             7,
-            cartalith_civ::timeline::YearPlaceOverride {
+            crate::timeline::YearPlaceOverride {
                 walls: Some(false),
                 ..Default::default()
             },

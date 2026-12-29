@@ -97,6 +97,9 @@ pub mod journey_progress;
 /// The faction roster's and place editor's vocabulary tables, plus
 /// `_civFactionColor` (`PARITY_AUDIT.md` §5 items 3, 9, 10).
 pub mod roster;
+/// The faction roster with the user's edits, and the place editor's rows beside the settlements: the state whose vocabulary
+/// [`roster`] holds.
+pub mod faction_roster;
 /// Custom religions as named variants of the eight built-ins
 /// (`FACTION_HUB_DESIGN.md` §6 R1): the record, the library, and the
 /// boundary resolver every engine consumer reads a faction's religion through.

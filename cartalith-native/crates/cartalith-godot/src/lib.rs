@@ -117,7 +117,7 @@ mod volcano_wire_tests;
 mod seam_wiring_civ_tests;
 mod campaign_bridge;
 mod civ_military_bridge;
-mod civ_roster_bridge;
+use cartalith_civ::faction_roster as civ_roster_bridge;
 mod civ_religion_bridge;
 mod religion_layer_bridge;
 mod civ_tools_bridge;
