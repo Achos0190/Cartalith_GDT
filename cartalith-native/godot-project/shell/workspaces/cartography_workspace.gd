@@ -658,29 +658,6 @@ func _build_landmark_filter(parent: Control) -> void:
 	panel.setup(app.viewport, bridge)
 
 
-## A category-level expander that shares a section's geometry: heading and rows
-## at the § inset, 14 px in from the body's edge like the sections beside it.
-##
-## The CIVIL half of this same re-sort found the defect and wrote this helper
-## (`civilization_workspace.gd::category_expander()`, commit 5f839d7, defect
-## L2): `DccWidgets.group()` called with a *category* as its parent draws flush
-## at x=0, a whole inset left of every `§` heading around it. CARTO has one such
-## expander -- Settlements · by class -- and it had the defect before Ruling L
-## touched it (measured at heading_x=0 against section_x=14 by
-## `_cartocensus_probe.gd`'s "before" run). Copied rather than shared because
-## the two files are owned by different lanes in this batch and a shared helper
-## would have to land in `dcc_widgets.gd`, which neither owns.
-static func category_expander(parent: Control, title: String, open: bool = true) -> VBoxContainer:
-	var pad := MarginContainer.new()
-	pad.add_theme_constant_override("margin_left", 14)
-	parent.add_child(pad)
-	var col := VBoxContainer.new()
-	pad.add_child(col)
-	var body := DccWidgets.group(col, title, open)
-	(body.get_parent() as MarginContainer).add_theme_constant_override("margin_left", 0)
-	return body
-
-
 ## Ruling L CARTO ▸ LAYERS ▸ § Ways · by type (◄ Roads & routes,
 ## `left_rail_tree_resorted.md` L318). The per-type visibility switches, with
 ## the rest of the visibility switches -- the owner's own grouping rule for this

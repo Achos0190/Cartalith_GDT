@@ -5960,12 +5960,15 @@ fn pool_volcanic(c: &Ctx<'_>) -> Option<Pool> {
 /// summit crater instead (`PlacedEdifice::crater` is `Some`; most stratocones
 /// in the app since owner Ruling CX item 1 turned the morphometry on). Never
 /// a guessed sub-kind: with no table, no owning edifice, or an edifice with
-/// no morphology, the fact says so and why.
+/// no morphology, the fact says so and why. A generated world has no table only
+/// with no volcano placed (`cartalith-engine`'s `stages::surface`); an import has
+/// none, nor has a save from before 2026-10-24 or one made with the old geology
+/// switch off.
 fn volcanic_sub_kind(c: &Ctx<'_>, x: usize, y: usize) -> String {
     use cartalith_terrain::volcano_attr::{activity, owner_of, stands_over_the_line, years, zones, Activity};
     use cartalith_terrain::EdificeKind;
     let Some(table) = c.inp.volcanoes else {
-        return "sub-kind: — (this world has no volcano table: geology model off, an imported heightmap, or a save from before 2026-10-24)".to_string();
+        return "sub-kind: — (this world has no volcano table: it has no volcanoes, it was imported, or an older version saved it)".to_string();
     };
     // LC-32: a volcano over a planet's date line is one volcano.
     let planet = c.inp.volcanism.filter(|v| c.inp.world && v.len() == c.inp.gw * c.inp.gh).map(|v| (v, c.inp.gw));

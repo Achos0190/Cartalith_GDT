@@ -1421,7 +1421,7 @@ func _fill_roads(parent: Control) -> void:
 func _build_sea_lanes(parent: Control) -> void:
 	var sea := bridge.sea_routes()
 	if not sea.is_empty():
-		var lanes := CivilizationWorkspace.category_expander(parent, "Sea lanes")
+		var lanes := category_expander(parent, "Sea lanes")
 		for i in range(mini(6, sea.size())):
 			_route_row(lanes, sea[i], "sea")
 

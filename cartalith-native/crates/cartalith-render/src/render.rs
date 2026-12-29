@@ -2383,8 +2383,8 @@ pub struct TerrainAppearance {
     /// `0.0` -- `default()`, every look but Satellite relief, `js_reference()`
     /// -- skips the stage by control flow (question 4: Satellite relief
     /// first, every other look byte-identical). Inert, too, without a volcano
-    /// table attached ([`RenderCtx::with_volcanoes`]: a world generated with
-    /// the geology model off, an import, a save from before 2026-10-24) or a
+    /// table attached ([`RenderCtx::with_volcanoes`]: a world generated
+    /// without volcanoes, an import, a save from before 2026-10-24) or a
     /// known map width.
     #[serde(skip_serializing_if = "is_zero_f64")]
     pub volcano_look: f64,

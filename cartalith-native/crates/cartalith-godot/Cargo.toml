@@ -23,8 +23,7 @@ cartalith-hydrology = { path = "../cartalith-hydrology" }
 cartalith-assets = { path = "../cartalith-assets" }
 # T3-a (`REFACTOR_PLAN.md`): the renderer and the export writers, Godot-free, in a crate of their own.
 cartalith-render = { path = "../cartalith-render" }
-# The civilisation's sea lanes read the wind and the currents (`lib.rs`: `current_wind_field`, `current_ocean_field`),
-# worked out when they are asked for.
+# Read by `tests/planner_audit_journey.rs` and `examples/ws_tile_timing.rs` only, since the civilisation pass moved to cartalith-civ (T2-d).
 cartalith-climate = { path = "../cartalith-climate" }
 # Their coarse-grid sizing (`WW=min(GW,240), WH=round(WW*GH/GW)`,
 # reference HTML line 5557) needs `Math.round`'s own tie-break (`js_round`),

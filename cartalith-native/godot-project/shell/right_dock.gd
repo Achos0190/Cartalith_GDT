@@ -7602,10 +7602,10 @@ func _history_undone(parent: Control, committed_rows: int, labels: PackedStringA
 ## reports "Nothing to redo" and rebuilds, which is the honest end of a walk
 ## that could not finish.
 ##
-## Refused while `bridge.generating` (`_engine_busy`, arming-panics sweep 2026-10-11): the
+## Refused while `bridge.generating` (`Workspace.engine_busy`, arming-panics sweep 2026-10-11): the
 ## History rows stay clickable across a Generate and every call here reaches the engine.
 func _redo_to(steps: int) -> void:
-	if _engine_busy("Redo"):
+	if Workspace.engine_busy(bridge, app, "Redo"):
 		return
 	## LLM-5: a walk that would re-apply part of an undone grouped change on
 	## its own is refused with the reason (`undo_group.gd::blocks_engine_redo`);
@@ -7788,10 +7788,10 @@ func _confirm_revert(seq: int, steps: int) -> void:
 ## (lighter than `ViewportHost.refresh()`), invalidates LOD tiles and clears the
 ## preview, reports the step count in the status bar and rebuilds. A dropped snapshot (<= 0 steps)
 ## is reported and rebuilt without touching the map. Refused while `bridge.generating`
-## (`_engine_busy`, arming-panics sweep 2026-10-11): the bridge would answer 0 and this would
+## (`Workspace.engine_busy`, arming-panics sweep 2026-10-11): the bridge would answer 0 and this would
 ## then wrongly say the snapshot was dropped.
 func _do_revert(seq: int) -> void:
-	if _engine_busy("Revert"):
+	if Workspace.engine_busy(bridge, app, "Revert"):
 		return
 	## LLM-5: a revert that would pop part of a grouped change is refused with
 	## the reason (`undo_group.gd::blocks_revert_to`); no group, no change.
@@ -8165,30 +8165,16 @@ func _build_selected_stamp(parent: Control, selected: int, stamps: Array) -> voi
 	DccWidgets.action(actions, "Move down", _on_stamp_move_down.bind(selected))
 	DccWidgets.action(actions, "Delete", _on_stamp_delete.bind(selected))
 
-## **The gate for a stamp-stack / History handler** (arming-panics sweep 2026-10-11). These
-## buttons stay clickable across a Generate (a draft survives one), and the map context card's
-## stamp rows reach the same handlers from a card built while idle; while a worker holds the
-## `WorldGen` each `bridge.sculpt_*` / undo call below is the `Gd<T>::bind() failed` panic.
-## Returns `true` (the caller must STOP) while `bridge.generating`, after a "Not done" status
-## naming `what`; the write is SKIPPED, not queued -- a replayed click would hit a different
-## world. `false` otherwise. Never use it for a read (reads use the deferred-rebuild gates).
-func _engine_busy(what: String) -> bool:
-	if bridge == null or not bridge.generating:
-		return false
-	if app != null:
-		app.set_status("hint", "Not done: %s -- the world is generating. Try again when it finishes." % what, "warn")
-	return true
-
 ## Stamp stack Undo button: `bridge.sculpt_undo()` then redraw via `show_sculpt_stack()`.
 func _on_sculpt_stack_undo() -> void:
-	if _engine_busy("Undo last stamp"):
+	if Workspace.engine_busy(bridge, app, "Undo last stamp"):
 		return
 	bridge.sculpt_undo()
 	show_sculpt_stack()
 
 ## Stamp stack Redo button: `bridge.sculpt_redo()` then redraw via `show_sculpt_stack()`.
 func _on_sculpt_stack_redo() -> void:
-	if _engine_busy("Redo stamp"):
+	if Workspace.engine_busy(bridge, app, "Redo stamp"):
 		return
 	bridge.sculpt_redo()
 	show_sculpt_stack()
@@ -8196,7 +8182,7 @@ func _on_sculpt_stack_redo() -> void:
 ## `map_view` is written directly (lighter than `ViewportHost.refresh()`), as
 ## `world_workspace.gd`'s own `_on_sculpt_commit` does.
 func _on_sculpt_stack_commit() -> void:
-	if _engine_busy("Commit to map"):
+	if Workspace.engine_busy(bridge, app, "Commit to map"):
 		return
 	bridge.sculpt_commit("sculpt")
 	if app != null and app.viewport != null:
@@ -8211,7 +8197,7 @@ func _on_sculpt_stack_commit() -> void:
 ## Stamp stack `Discard draft`: `bridge.sculpt_discard()`, clears the viewport preview
 ## texture, redraws. Never touches the committed heightfield.
 func _on_sculpt_stack_discard() -> void:
-	if _engine_busy("Discard draft"):
+	if Workspace.engine_busy(bridge, app, "Discard draft"):
 		return
 	bridge.sculpt_discard()
 	if app != null and app.viewport != null:
@@ -8220,14 +8206,14 @@ func _on_sculpt_stack_discard() -> void:
 
 ## Stamp row `select` button: `bridge.sculpt_select_stamp(index)` then redraw.
 func _on_stamp_select(index: int) -> void:
-	if _engine_busy("Select stamp"):
+	if Workspace.engine_busy(bridge, app, "Select stamp"):
 		return
 	bridge.sculpt_select_stamp(index)
 	show_sculpt_stack()
 
 ## Selected-stamp `Deselect` button: `bridge.sculpt_select_stamp(-1)` then redraw.
 func _on_stamp_deselect() -> void:
-	if _engine_busy("Deselect stamp"):
+	if Workspace.engine_busy(bridge, app, "Deselect stamp"):
 		return
 	bridge.sculpt_select_stamp(-1)
 	show_sculpt_stack()
@@ -8235,28 +8221,28 @@ func _on_stamp_deselect() -> void:
 ## Selected-stamp `Show`/`Hide`: sets the stamp hidden to the opposite of its current
 ## `hidden` via `bridge.sculpt_set_stamp_hidden`, then redraws.
 func _on_stamp_toggle_hidden(index: int, hidden: bool) -> void:
-	if _engine_busy("Show / Hide stamp"):
+	if Workspace.engine_busy(bridge, app, "Show / Hide stamp"):
 		return
 	bridge.sculpt_set_stamp_hidden(index, not hidden)
 	show_sculpt_stack()
 
 ## Selected-stamp `Move up`: `bridge.sculpt_move_stamp_up(index)` then redraw.
 func _on_stamp_move_up(index: int) -> void:
-	if _engine_busy("Move stamp up"):
+	if Workspace.engine_busy(bridge, app, "Move stamp up"):
 		return
 	bridge.sculpt_move_stamp_up(index)
 	show_sculpt_stack()
 
 ## Selected-stamp `Move down`: `bridge.sculpt_move_stamp_down(index)` then redraw.
 func _on_stamp_move_down(index: int) -> void:
-	if _engine_busy("Move stamp down"):
+	if Workspace.engine_busy(bridge, app, "Move stamp down"):
 		return
 	bridge.sculpt_move_stamp_down(index)
 	show_sculpt_stack()
 
 ## Selected-stamp `Delete`: `bridge.sculpt_delete_stamp(index)` then redraw.
 func _on_stamp_delete(index: int) -> void:
-	if _engine_busy("Delete stamp"):
+	if Workspace.engine_busy(bridge, app, "Delete stamp"):
 		return
 	bridge.sculpt_delete_stamp(index)
 	show_sculpt_stack()
@@ -8479,7 +8465,7 @@ func _on_paint_commit_from_dock() -> void:
 	## Refused while `generating` (mid-generation sweep, 2026-10-12), like the stamp-stack buttons
 	## beside it: `paint_commit` and `color_texture` reach the engine the worker thread holds (the
 	## `bind() failed` panic). The draft stays pending, so Commit works after the run.
-	if _engine_busy("Commit paint"):
+	if Workspace.engine_busy(bridge, app, "Commit paint"):
 		return
 	var summary: Dictionary = bridge.paint_commit()
 	if app != null and app.viewport != null:
@@ -8502,7 +8488,7 @@ func _on_paint_commit_from_dock() -> void:
 func _on_paint_discard_from_dock() -> void:
 	## Refused while `generating` (mid-generation sweep, 2026-10-12), for `_on_paint_commit_from_dock`'s
 	## reason; the draft is kept for after the run.
-	if _engine_busy("Discard paint draft"):
+	if Workspace.engine_busy(bridge, app, "Discard paint draft"):
 		return
 	bridge.paint_discard()
 	if app != null and app.viewport != null:
@@ -8595,7 +8581,7 @@ func _build_ramp_bar(parent: Control, stops: Array, mode: String) -> void:
 	if stops.is_empty():
 		return
 	var bar: Control = preload("res://shell/ramp_bar.gd").new()
-	bar.setup(bridge, _on_ramp_bar_edited, _ramp_metres, _look_begin)
+	bar.setup(bridge, _on_ramp_bar_edited, bridge.ramp_metres, _look_begin)
 	parent.add_child(bar)
 	bar.set_stops(stops, mode, _stops_selected)
 	_stops_bar = bar
@@ -8682,7 +8668,7 @@ func _stops_row(parent: Control, idx: int, stops: Array) -> void:
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(l)
 	_stops_row_lbl[idx] = l
-	row.add_child(DccTheme.mono_label("%d m" % int(round(_ramp_metres(float(pair[0])))), "text_dim", fs))
+	row.add_child(DccTheme.mono_label("%d m" % int(round(bridge.ramp_metres(float(pair[0])))), "text_dim", fs))
 	var sel := Button.new()
 	sel.text = "selected" if idx == _stops_selected else "select"
 	sel.disabled = idx == _stops_selected
@@ -8736,7 +8722,7 @@ func _build_selected_stop(body: Control, idx: int, stops: Array) -> void:
 	_stops_head_lbl = DccTheme.mono_label("#%s" % col.to_html(false).to_upper(), "text", DccTheme.FS_SMALL)
 	head.add_child(_stops_head_lbl)
 	head.add_child(DccTheme.spacer())
-	head.add_child(DccTheme.mono_label("%d m" % int(round(_ramp_metres(float(pair[0])))), "accent",
+	head.add_child(DccTheme.mono_label("%d m" % int(round(bridge.ramp_metres(float(pair[0])))), "accent",
 		DccTheme.role_px("fs_readout") if DccTheme.is_tablet() else DccTheme.FS_SMALL))
 	sec.add_child(head)
 
@@ -8759,11 +8745,11 @@ func _build_selected_stop(body: Control, idx: int, stops: Array) -> void:
 	pos_slider.custom_minimum_size.y = 14
 	pos_slider.focus_mode = Control.FOCUS_NONE
 	pos_row.add_child(pos_slider)
-	var pos_readout := DccTheme.mono_label("%d m" % int(round(_ramp_metres(float(pair[0])))), "text", DccTheme.FS_SMALL)
+	var pos_readout := DccTheme.mono_label("%d m" % int(round(bridge.ramp_metres(float(pair[0])))), "text", DccTheme.FS_SMALL)
 	pos_readout.custom_minimum_size.x = 56
 	pos_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	pos_row.add_child(pos_readout)
-	pos_slider.value_changed.connect(func(v: float): pos_readout.text = "%d m" % int(round(_ramp_metres(v))))
+	pos_slider.value_changed.connect(func(v: float): pos_readout.text = "%d m" % int(round(bridge.ramp_metres(v))))
 	pos_slider.drag_started.connect(_look_begin)
 	pos_slider.drag_ended.connect(func(_c: bool): _on_stop_position_committed(idx, pos_slider.value))
 	sec.add_child(pos_row)
@@ -8772,17 +8758,6 @@ func _build_selected_stop(body: Control, idx: int, stops: Array) -> void:
 	del.disabled = stops.size() <= 1
 	if stops.size() <= 1:
 		del.tooltip_text = "A ramp needs at least two stops."
-
-## Metres above sea level a relative ramp position stands for on THIS world --
-## the same formula `render_workspace.gd::_ramp_metres` uses, duplicated for
-## the same "no shared home for a two-line helper" reason `_build_ramp_bar`
-## gives. `0` before parameters are read, which reads as `0 m` honestly
-## rather than a metre figure derived from a peak nobody has measured yet.
-func _ramp_metres(at: float) -> float:
-	if not bridge.params_available():
-		return 0.0
-	var peak = bridge.param_get("peak_m")
-	return at * (float(peak) if peak != null else 0.0)
 
 ## Re-finds a stop by the position it should now have, after any edit that
 ## can change `get_color_ramp()`'s own sort order (a moved stop crossing a

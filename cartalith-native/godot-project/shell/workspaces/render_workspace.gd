@@ -2814,7 +2814,7 @@ func _build_ramp() -> void:
 	## double-click-for-colour on the stops, writing the engine ramp live. Above
 	## the rows, which stay (the bar is additive).
 	_ramp_bar = preload("res://shell/ramp_bar.gd").new()
-	_ramp_bar.setup(bridge, _on_ramp_bar_edited, _ramp_metres, func(): look_begin(["ramp"]))
+	_ramp_bar.setup(bridge, _on_ramp_bar_edited, bridge.ramp_metres, func(): look_begin(["ramp"]))
 	body.add_child(_ramp_bar)
 
 	_ramp_host = VBoxContainer.new()
@@ -2935,15 +2935,6 @@ func _on_ramp_bar_edited(_stops_now: Array, _selected: int, final: bool) -> void
 		look_commit("Ramp bar edit", ["ramp"])
 		call_deferred("_sync_ramp")
 
-## Metres above sea level a relative position stands for on *this* world.
-## `0` before the parameter table is read, which reads as `0 m` on every row --
-## honest, and better than a metre figure derived from a peak nobody has yet.
-func _ramp_metres(at: float) -> float:
-	if not bridge.params_available():
-		return 0.0
-	var peak = bridge.param_get("peak_m")
-	return at * (float(peak) if peak != null else 0.0)
-
 ## Tear down and redraw one editor row per stop from `_ramp`: swatch, position
 ## slider, alpha slider, metre readout and delete button. A full teardown rather
 ## than an in-place update because a reorder changes which row is which. Never
@@ -3000,12 +2991,12 @@ func _rebuild_ramp_rows() -> void:
 		var readout := DccTheme.mono_label("", "text", DccTheme.FS_SMALL, 0)
 		readout.custom_minimum_size.x = 62
 		readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		readout.text = "%d m" % int(round(_ramp_metres(float(_ramp[idx][0]))))
+		readout.text = "%d m" % int(round(bridge.ramp_metres(float(_ramp[idx][0]))))
 		row.add_child(readout)
 
 		pos.value_changed.connect(func(v: float):
 			_ramp[idx][0] = v
-			readout.text = "%d m" % int(round(_ramp_metres(v)))
+			readout.text = "%d m" % int(round(bridge.ramp_metres(v)))
 			_update_ramp_bar())
 		## Commit on release, like every other row in this dock: a full-map
 		## re-render is not a per-drag-pixel operation.

@@ -931,10 +931,13 @@ func find_pin(pin_key: String) -> Dictionary:
 			return r
 	return {}
 
+## Appends every `MenuButton` under `n` to `out`, depth first in tree order, which is menu order. The shortcuts dialog
+## (`shortcuts_dialog.gd::_find_menu_bar`) collects through it too.
+##
 ## `get_children(true)` -- a MenuButton keeps its popup as an INTERNAL child,
 ## so the default walk finds none of them. `_loddbg_probe.gd` cost a run
 ## learning that.
-func _gather_menu_buttons(n: Node, out: Array) -> void:
+static func _gather_menu_buttons(n: Node, out: Array) -> void:
 	if n is MenuButton:
 		out.append(n)
 	for c in n.get_children(true):

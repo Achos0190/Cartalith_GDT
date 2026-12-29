@@ -20812,7 +20812,7 @@ impl WorldGen {
         // row was recorded with: Ruling CX item 2's for a new world, Ruling
         // CW's for a table saved before it) and `volcano_activity` (`active`
         // / `dormant` / `extinct`, derived from the age the same way). Omitted off every edifice and for a world
-        // with no table (geology model off, an import, a save from before
+        // with no table (no volcanoes, an import, a save from before
         // 2026-10-24), never a placeholder; `volcano_kind` is omitted alone
         // for an edifice the reference model drew (no morphology).
         if let Some(WorldSource::Generated(ws)) = self.source.as_ref()

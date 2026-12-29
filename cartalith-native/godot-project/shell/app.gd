@@ -7036,10 +7036,11 @@ func _answer_bank_offer(key: String, yes: bool, keys: PackedStringArray = Packed
 
 ## The answer of the question before Generate, just before the run: keeps which boxes were left unticked (`left`, by id) in
 ## the project, then writes the rules of the others as one undo step. `false` when that failed; then nothing is written
-## and the run must not start. `_rules_after_run` takes all of it back when the run is refused or fails.
+## and the run must not start. `_rules_after_run` takes all of it back when the run is refused or fails. A project with
+## older land and no box is answered too (Ruling LC item 78), so that it is not warned about land it then no longer has.
 func take_rules(left: PackedStringArray) -> bool:
 	var rules := bridge.rules_question()
-	if rules.is_empty():
+	if rules.is_empty() and not bool(bridge.regenerate_plan().get("older_land", false)):
 		return true
 	var keys := PackedStringArray()
 	for r in rules:

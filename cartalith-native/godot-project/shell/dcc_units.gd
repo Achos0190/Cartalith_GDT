@@ -149,6 +149,15 @@ static func group_digits(text: String) -> String:
 static func thousands(n: int) -> String:
 	return group_digits(str(n))
 
+## Tiles in a pyramid of `depth` levels, (4^(depth+1) - 1) / 3, grouped for the screen: the "LOD 0-n" labels of the
+## Preferences menu and of the WORLD dock's Finalize section. Written out rather than read from `bake_estimate()`
+## because each surface builds NINE labels at once and `bake_estimate` opens the atlas directory; the arithmetic is exact.
+static func pyramid_tiles(depth: int) -> String:
+	var n := 0
+	for z in range(0, depth + 1):
+		n += (1 << z) * (1 << z)
+	return thousands(n)
+
 ## `text` with the separator written as an ordinary space, which is what a person can type: for a name that will be
 ## saved in the project and for both sides of a text search.
 static func plain(text: String) -> String:
