@@ -64,10 +64,10 @@ cartalith-native/                 (workspace root, new repository)
 │   │                              spatial, io, assets, gpu]
 │   ├── cartalith-civ/            civilisation layer [jsmath, engine, erosion, hydrology,
 │   │                             rng, terrain, urban, noise] (dev-dep: spatial)
-│   ├── cartalith-render/         the picture: renderer, looks, icon packs, export
-│   │                             writers, print; no Godot  [jsmath, noise, spatial,
-│   │                             terrain, hydrology, civ, assets, io] (dev-deps:
-│   │                             engine, climate, erosion, gpu)
+│   ├── cartalith-render/         the picture: renderer, looks, rivers, data maps,
+│   │                             icon packs, export writers, print; no Godot
+│   │                             [jsmath, noise, spatial, terrain, climate, hydrology,
+│   │                             engine, civ, assets, io] (dev-deps: erosion, gpu)
 │   └── cartalith-godot/          the only crate that depends on gdext; depends on
 │                                 every crate above except urban, erosion (a
 │                                 dev-dependency) and llm-loopback; urban and
