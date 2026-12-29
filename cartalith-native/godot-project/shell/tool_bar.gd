@@ -152,7 +152,7 @@ func rebuild() -> void:
 	app.set_tool_options(_build)
 
 ## **The gate for a handler on this bar** (arming-panics sweep 2026-10-11, the sibling of
-## `world_workspace.gd::_engine_busy`): every segment, slider and chip here WRITES the engine
+## `Workspace.engine_busy`): every segment, slider and chip here WRITES the engine
 ## (`sculpt_set_feature`, `paint_set_brush`, `sculpt_commit` ...), and the bar's controls stay
 ## clickable across a Generate. Returns `true` (the caller must STOP) while `bridge.generating`,
 ## after a "Not done" status naming `what`; the click is SKIPPED, not queued, because a replay
