@@ -353,8 +353,8 @@ pub(crate) fn stamped(p: &WorldParams, sea_level: f64, world_top: f32) -> young_
 ///   for the cinder law `sea_for_scale`, an estimate of the sea level S11 settles, solved here on the field without
 ///   volcanoes (a named estimate, like S6's `sea0`: no signature shows it), or the level itself where S6b settled it (`sea`). Draws the volcano stream (`seed ^ 0x5bf03635`), which no
 ///   other stage may draw.
-/// - Writes: `field`, `volcanic_field`, and the returned edifice table with each rift edifice's trend (`None` with the
-///   geology model off or no volcano).
+/// - Writes: `field`, `volcanic_field`, and the returned edifice table with each rift edifice's trend (`None` with no
+///   volcano).
 ///
 /// After the relief stage, so the cones stand on the ridged belt; before the craters, the reference's order. Every
 /// edifice is stamped here, the young ones too, because the sea level, the land and the rock are settled on the land with all of

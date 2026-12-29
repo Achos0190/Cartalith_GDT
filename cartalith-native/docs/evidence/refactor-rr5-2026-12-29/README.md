@@ -94,9 +94,23 @@ floor, so `WorldParams::defaults` says `true`; with `false`, a world of the cons
   2, 0.3027 without the settled sea floor. The study's bar of 0.005 is missed there, on the parent too.**
 - GT-coast's roughness test: seeds 4242 and 810621, bar 1.08 kept. **At the app's settings seed 12345 reads 1.058 and 71077345 reads 1.014**: the bar
   holds on chosen worlds only.
-- `crater_own_age` holds on chosen seeds of World Structure worlds only; the caldera shore bound of G4b on the chosen worlds only (up to 6 shore cells
-  elsewhere, down to -112 m). Both as on the parent.
+- `crater_own_age` and the caldera shore bound of G4b hold on chosen worlds only. Measured again 2026-12-29: the three kinds of `crater_own_age`
+  on seeds 1 to 8 (24 worlds) give 8 that pass whole, 8 with too few craters and 8 with a crater outside the depth bound; the caldera shore bound
+  fails on 4 of 28 worlds (seeds 1 to 14, region and planet), up to 6 shore cells and down to -105 m. Both tests' comments now say so.
 - `hypsometry_climate` (kept, off) over-corrects by 1.7 C under today's curve.
+
+Seven more moved and were not named here (found by the independent check, added with Ruling LC item 78). In each, the arm the old bar
+compared against was a switch that no longer exists, or the test's world now takes the app's land rules:
+
+| Test | Before | After | Why |
+|---|---|---|---|
+| `hypsometry_ih` | land median within 25 % of 420.5 m (315 to 526) | from 420.5 m to half the median without the remap; **since item 78: 882 m within 15** | the remap now keeps the lowlands and bounds the lift, and the world reads 882 m, not Earth's |
+| `hypsometry_ii` | deep basins at least 5 times the older remap's | at least 0.7 of the count without the remap | the older remap alone cannot be made any more |
+| `hypsometry_ki` | median and frozen land between Ruling II's and Ruling IL's worlds | median under 990 m and frozen under 12.75 % (882 m, 12.22 % as built; 1 096 m, 13.29 % without the bound) | neither of the two older worlds can be made |
+| `the_island_cells_stand_over_the_land_share_in_the_generated_world` | excess over the share at least a third of the island cells | at least a fifth (1 808 of 6 195 as built, 785 with the islands counted) | the world takes every app land rule, and the later stages move the coast further |
+| `belt_causal_moves_only_belts_drawn_in_zones` | raised share of zone land under 0.7 of the older pipeline's | under 0.045 | the older pipeline is gone |
+| `the_ground_under_the_young_volcanoes_is_the_ground` | every cell within 0.1 m | cells off by more lie where an old and a young cone overlap: at most 20, none by 20 m | the two tables are stamped one after the other, so shared ground is added, not joined |
+| `caldera_sea` | five of six worlds with a caldera under the sea; no cell outside a rim sank | three of four; outside a rim at most 2 shore cells, under 20 m, to no lower than -25 m | the older order is gone, and the comparison is now against a world without calderas, whose rivers run another way |
 
 ## Mutants
 

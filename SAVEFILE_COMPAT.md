@@ -777,7 +777,10 @@ origin_for_key`), because an archive from before this member restores every
 other element of that key exactly and a distinct fourth value would change the
 key of every such project on reopen and orphan tiles its owner already baked.
 It does not write that substitution back: the loaded value stays absent, so a
-re-save omits the member as the rule above requires.
+re-save omits the member as the rule above requires. The key also digests the
+generation parameters (`params::world_key_state`), so since RR-5 took 34 of them
+out, tiles baked before it are under another key and are not found again, in
+every project (baking is hidden).
 
 **No `format_version` bump for this member.** It is additive and MAY: a
 version-1 reader meets it and ignores it under §14.3, and a reader that knows
@@ -1099,9 +1102,13 @@ moved).
 
 **Keys a reader must ignore: the 34 switches RR-5 took out** (2026-12-29, Rulings LE and LC item 50). Archives written before it may carry these
 in `params.json` → `cartalith`, with any value: `civ.crater_keep_out`, `civ.rock_column`, `crater.own_age`, `gen.causal_tail`, `gen.collapse_below_sea`, `gen.geology_cover`, `gen.largest_sea_open`, `gen.rebound_lifts_beds`, `gen.relief_reads_rock`, `gen.sea_floor_earth`, `gen.seam_fit`, `geology_carve`, `geology_model`, `hypsometry_ii`, `hypsometry_il`, `hypsometry_ki`, `hypsometry_kq`, `peak_earth`, `tect.belt_causal`, `tect.belt_folds`, `tect.belt_rock`, `tect.belt_sheets`, `tect.belt_zones`, `tect.boundary_crossing_number`, `tect.orogen_gully_irregular`, `tect.planet_window`, `volc.age_weathering`, `volc.cinder_floor_cull`, `volc.gully_by_kind`, `volc.height_limit`, `volc.lava_course`, `volc.maar_water_sites`, `volc.super_scalloped_rim`, `volc.young_after_ice`. Each chose between
-an older land rule and today's, and there is one rule now. A reader MUST open the archive, MUST NOT act on them and need not keep them; this
-build's next save leaves them out. Opening such a project never changes its stored land; generating it again gives today's land, whatever the key
-said. How a stored land was made is not in `params.json`: `geology.volcanoes_aged` (§8.4) says it for the volcanoes,
+an older land rule and today's, and there is one rule now. A reader MUST open the archive, MUST NOT let them change what it makes and need not
+keep them. This build's next save leaves them out, but for two it may write back as `false`: `geology_model`, the witness that a project's rules
+are older than the rock column (`rules_question.rs`, `ROCK_WITNESS`; while the question before Generate still holds such a rule), and
+`gen.causal_tail`, while a project holds one of these rules off and has not been generated since (`LAND_MARK`, Ruling LC item 78). Opening such a
+project never changes its stored land; generating it again gives today's land, whatever the key said. This build reads them, and the absence of
+`substrate.sea_floor_settled`, for one thing: to say before the first Generate of such a project that the land will change (which projects:
+`rules_question.rs`). How a stored land was made is not in `params.json`: `geology.volcanoes_aged` (§8.4) says it for the volcanoes,
 `substrate.sea_floor_settled` (§8.3) for the sea floor, `rock_column` (§9) for the rock a civilisation was placed on, and the marks of a volcano in
 `volcanic_field` whether it stands over a planet's date line. An older build that opens an archive without the keys applies its own rule for an absent key.
 

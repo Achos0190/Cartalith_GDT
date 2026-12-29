@@ -22,6 +22,10 @@ fn metres(p: &WorldParams, w: &WorldState) -> Vec<f64> {
 /// the ground inside a caldera sank below the sea, to no more than 300 m, outside one at most two shore cells did, and no channel's bed lies under the sea there.
 /// MUTATIONS: the floors not taken out of `held` in `old_volcano_kinds` (they come back at 1 m, and too few worlds have one); `settle_calderas` left out of
 /// `coast_hold` (kilometres deep); an empty list handed to the tail; red.
+///
+/// **The shore bound holds on the four chosen worlds, not on every seed** (measured 2026-12-29, seeds 1 to 14 as a region
+/// and as a planet, 28 worlds): 4 break it, with up to 6 shore cells sunk and one as deep as -105 m (seed 4 region -104 m,
+/// seed 11 region -105 m, seed 10 planet 6 cells, seed 12 region 3 cells). The floor bound and the river rule held on all 28.
 #[test]
 fn a_caldera_that_fell_below_the_sea_stays_there() {
     let mut worlds = 0;

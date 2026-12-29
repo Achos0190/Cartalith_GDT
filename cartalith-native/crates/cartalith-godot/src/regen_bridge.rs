@@ -963,6 +963,8 @@ impl WorldGen {
     /// - `held`: present and `true` when the last regenerate failed and its data waits. There is no open world; the same
     ///   call again brings the data back, and anything else that makes or opens a world drops it, so ask first.
     /// - `lost`: `[{kind, name, count, reason, stored}]`: **show these before the run** (Ruling LC item 22). The edits of the ground a regenerate cannot apply again.
+    /// - `older_land`: present and `true` when the open map's land was made before today's land rules, so the run gives other
+    ///   land: **say so before it** (Ruling LC item 78; which projects: `rules_question.rs`).
     ///
     /// What will no longer *fit* cannot be known before the world is made; ask [`Self::regenerate_unfitted`] afterwards.
     #[func]
@@ -975,6 +977,9 @@ impl WorldGen {
         }
         if self.source.is_none() && self.regen_held.is_some() {
             d.set("held", true);
+        }
+        if self.land_is_older() {
+            d.set("older_land", true);
         }
         let mut kept = self.regen_inventory();
         if why.is_some() {

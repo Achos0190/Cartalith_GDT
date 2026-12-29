@@ -59,6 +59,12 @@ fn craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map() {
 
 /// The checks of [`craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map`] on the world `p`, which must have at least `least` craters
 /// to check on quiet ground and in a belt.
+///
+/// **It holds on the chosen seeds, not on every seed** (measured 2026-12-29, the three kinds on seeds 1 to 8, 24 worlds):
+/// 8 pass whole, 8 have fewer craters than `least` asks, and 8 hold a crater outside the depth bound (seed 3 levelled and not levelled: 94 m and 78 m
+/// where the rule leaves 206 m; seed 3 World Structure: 6 m for 137 m; seed 5 World Structure: 133 m for 71 m; seed 6
+/// not levelled and World Structure: 93 m for 133 m and 105 m for 63 m; seed 7 not levelled: 58 m for 143 m; seed 8
+/// World Structure: 47 m for 113 m). Why those craters read otherwise has not been looked into.
 fn keep_their_depth(what: &str, mut p: WorldParams, least: (usize, usize)) {
     // Young enough that the old craters still have a bowl to measure, and many of them.
     (p.crater.surface_age_myr, p.crater.count) = (20.0, 1500);

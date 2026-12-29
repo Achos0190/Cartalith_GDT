@@ -5097,15 +5097,15 @@ mod tests {
     /// cap is a sea, not a hollow. 800 km seed 2 on 1 024 x 656 cells, the app's height flags ([`app_flag_window`]) draws the
     /// front tier over an ocean-continent margin whose forearc basin the arc and the continent enclose, which the breach's
     /// fill raised out of the sea (land share 0.30 -> 0.336 on the first build) until the mask left deep sea out.
-    /// Two reads. (1) **The sea itself** (the direct one; the follow-up of 2026-12-20 replaced a land-share read that the
-    /// mutant moved by only 0.006): the enclosed sea cells ([`enclosed_sea`]) deeper than the notch cap (50 m) number over
-    /// 2 000 (4 498 as built; 4 079 before the sea floor was Earth's, 530 then with the rule dropped). (2) **Bar B13a on this world, islands included** (the verifier's
-    /// finding 5 on `0f5bb3fb`: +0.0064 there, over the 0.005 bar): the finished land share is within 0.0075 of
-    /// the archetype's 0.30. **It misses the study's 0.005 at the app's settings**: 0.3059 as built, 0.3027 with
-    /// `sea_floor::settle_sea_floor` taken out of `frame_as_drawn` (measured 2026-12-29), so the last stages gain land over a shallower sea floor. MUTATION: `&& !deep_sea(i)`
-    /// dropped from the mask in `stages::late::late_belt_breach` (the enclosed deep sea falls to 530: red on (1)).
-    /// (2) is the B13a bar's own row for this world and is guarded in the harness by the island constants; no one literal
-    /// turns it red.
+    /// Two reads of one chosen world. (1) **The sea itself** (the direct one): the enclosed sea cells ([`enclosed_sea`])
+    /// deeper than the notch cap (50 m) number over 2 000 (4 498 as built, 75 with the rule dropped). (2) **Bar B13a,
+    /// islands included**: the finished land share is within 0.0075 of the archetype's 0.30 (0.3059 as built, 0.3124 with
+    /// the rule dropped). Both values are **this seed's**, and this world has the app's height flags only, not the app's
+    /// settings. Measured 2026-12-29 on seeds 1 to 10: the share reads 0.3017 to 0.3114, so seeds 3, 4, 6 and 7 miss
+    /// (2) and only seeds 8 and 9 meet the study's 0.005; (1) reads 559 to 4 498 deep cells. Without
+    /// `sea_floor::settle_sea_floor` in `frame_as_drawn` seed 2 reads 0.3027, so the last stages gain land over a
+    /// shallower sea floor. MUTATION: `&& !deep_sea(i)` dropped from the mask in `stages::late::late_belt_breach` (red on
+    /// (2); (1) would read 75).
     #[test]
     fn belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach() {
         let mut p = app_flag_window(2);

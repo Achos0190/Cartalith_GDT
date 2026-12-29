@@ -963,3 +963,14 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   generated again: the model is no switch any more, so nothing asks (`rules_question.rs`, `ROCK_WITNESS`).
 - **GT-coast held C-4, C-7, `height_limit`, `lava_course` and `sea_floor_earth` off in every arm:** its 17 lines are at the app's settings now.
 - **`mrb_belts.rs`'s arm suffix `+cv`** went with the switch of the sediment cover: every arm has the cover.
+
+## 2026-12-29 (Ruling LC item 78, and what RR-5's check left, branch `r2-warn`)
+
+- **Closed, "An older project's first Generate gives other land":** every such project is now told before its first Generate
+  (`cartalith-native/docs/evidence/refactor-r2-warn-2026-12-29/README.md`). The line as it stood:
+    > **An older project's first Generate gives other land, and nothing says so for the fixes** (2026-12-23, found at the go-live check; the tick boxes of Ruling LC item 55 ask about the older rules that are still switches; the 34 land rules RR-5 took out are in no box, and a project whose only older rules were among them is not asked at all): the ruling accepts the other land (LC items 1 and 43), but the same seed and size used to mean the same world, and the button's tip says only that it makes the world from the current settings and seed. Proposed: one sentence before that first Generate. `world_workspace.gd::_regenerate_live`, `regenerate_cards.gd`; `cartalith-native/docs/evidence/refactor-r1.5-merge7-verify-2026-12-23/README.md` section 4.
+- **Closed from "What RR-5's check left to mend":** the seven bars are named in RR-5's README; `hypsometry_ih` reads its recorded median and
+  turns red on a moved target (500 or 600 m); the 0.0075 land-share bar, `crater_own_age` and `caldera_sea` say that they hold on chosen seeds and
+  what the others read; `SAVEFILE_COMPAT.md` covers the two keys written back and the orphaned atlas tiles; `volcanic_sub_kind`'s text no longer
+  names the geology switch. `npr.lava_course` stays open in `OUTSTANDING_WORK.md`. The line as it stood:
+    > **What RR-5's check left to mend** (its README, "Independent check"): seven test bars that moved are not in the README's list; `hypsometry_ih`'s bar no longer sees a moved median target; the 0.0075 land-share bar is fitted to one seed and its comment calls that world the app's; `crater_own_age` and `caldera_sea`'s shore bound hold only on chosen seeds and do not say so; no library test holds `npr.lava_course = true`; `SAVEFILE_COMPAT.md` says all 34 keys are left out on the next save, but `geology_model` may be written back as `false` (`ROCK_WITNESS`); old baked atlas tiles are orphaned and no document says so; `landmark.rs::volcanic_sub_kind` still says "geology model off".
