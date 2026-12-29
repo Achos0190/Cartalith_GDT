@@ -1,0 +1,57 @@
+0 parent 33 s, sum 301.0 ms, rustc 0, godot 2
+0 copy 33 s, sum 301.2 ms, rustc 0, godot 2
+0 joined 34 s, sum 305.3 ms, rustc 0, godot 2
+1 copy 34 s, sum 302.8 ms, rustc 0, godot 2
+1 joined 33 s, sum 304.6 ms, rustc 0, godot 2
+1 parent 33 s, sum 302.3 ms, rustc 0, godot 2
+2 joined 33 s, sum 305.3 ms, rustc 0, godot 2
+2 parent 33 s, sum 300.4 ms, rustc 0, godot 2
+2 copy 33 s, sum 305.0 ms, rustc 0, godot 2
+3 parent 34 s, sum 310.2 ms, rustc 0, godot 2
+3 copy 34 s, sum 303.1 ms, rustc 0, godot 2
+3 joined 34 s, sum 305.7 ms, rustc 0, godot 2
+4 copy 33 s, sum 302.6 ms, rustc 0, godot 2
+4 joined 34 s, sum 306.9 ms, rustc 0, godot 2
+4 parent 34 s, sum 306.7 ms, rustc 0, godot 2
+5 joined 34 s, sum 306.8 ms, rustc 0, godot 2
+5 parent 34 s, sum 303.6 ms, rustc 0, godot 2
+5 copy 33 s, sum 302.2 ms, rustc 0, godot 2
+6 parent 34 s, sum 303.1 ms, rustc 0, godot 2
+6 copy 34 s, sum 304.8 ms, rustc 0, godot 2
+6 joined 34 s, sum 308.1 ms, rustc 0, godot 2
+7 copy 34 s, sum 302.6 ms, rustc 0, godot 2
+7 joined 34 s, sum 306.8 ms, rustc 0, godot 2
+7 parent 34 s, sum 303.5 ms, rustc 0, godot 2
+digests {'parent': {'4b3500e86d805ddb'}, 'copy': {'4b3500e86d805ddb'}, 'joined': {'4b3500e86d805ddb'}}
+copy: median of 30 views +0.0 %, range -1.4 to +1.4 %, slower views 8; the sum, median of the rounds -0.1 %, slower in 4 of 8 rounds
+joined: median of 30 views +1.3 %, range -0.6 to +2.7 %, slower views 28; the sum, median of the rounds +1.1 %, slower in 7 of 8 rounds
+world40k x4 z5 conform00:                parent    6.6 ms  copy  +0.0 %  joined  +0.8 %
+world40k x4 z5 conformff:                parent    7.3 ms  copy  -0.7 %  joined  +0.7 %
+world40k x16 z7 conform00:               parent    6.3 ms  copy  +0.0 %  joined  +0.8 %
+world40k x16 z7 conformff:               parent    7.1 ms  copy  +0.0 %  joined  +1.4 %
+world40k x64 z9 conform00:               parent    5.6 ms  copy  +0.0 %  joined  +2.7 %
+world40k x64 z9 conformff:               parent    6.8 ms  copy  -0.7 %  joined  +0.0 %
+planet-seam x4 z5 conform00:             parent    6.1 ms  copy  +0.0 %  joined  +0.8 %
+planet-seam x4 z5 conformff:             parent    6.5 ms  copy  +0.0 %  joined  +0.8 %
+planet-seam x16 z7 conform00:            parent    5.5 ms  copy  +0.0 %  joined  +1.8 %
+planet-seam x16 z7 conformff:            parent    6.5 ms  copy  +0.0 %  joined  +0.8 %
+planet-seam x64 z9 conform00:            parent    5.4 ms  copy  +0.0 %  joined  +1.9 %
+planet-seam x64 z9 conformff:            parent    6.3 ms  copy  +0.8 %  joined  +0.8 %
+region800 x4 z5 conform00:               parent   21.1 ms  copy  +1.4 %  joined  +1.7 %
+region800 x4 z5 conformff:               parent   21.8 ms  copy  +0.5 %  joined  +1.4 %
+region800 x16 z7 conform00:              parent    8.4 ms  copy  +1.2 %  joined  +2.4 %
+region800 x16 z7 conformff:              parent    9.2 ms  copy  +0.0 %  joined  +1.6 %
+region800 x64 z9 conform00:              parent    9.2 ms  copy  +0.0 %  joined  +1.6 %
+region800 x64 z9 conformff:              parent   10.1 ms  copy  +1.0 %  joined  +2.0 %
+young-lake x4 z5 conform00:              parent   22.8 ms  copy  +0.0 %  joined  +0.0 %
+young-lake x4 z5 conformff:              parent   23.1 ms  copy  -0.2 %  joined  +1.5 %
+young-lake x16 z7 conform00:             parent   16.9 ms  copy  +0.6 %  joined  +0.3 %
+young-lake x16 z7 conformff:             parent   17.9 ms  copy  -1.4 %  joined  -0.6 %
+young-lake x64 z9 conform00:             parent    8.6 ms  copy  +0.0 %  joined  +1.2 %
+young-lake x64 z9 conformff:             parent    9.7 ms  copy  +0.0 %  joined  +1.0 %
+young-delta x4 z5 conform00:             parent    7.6 ms  copy  +0.0 %  joined  +2.0 %
+young-delta x4 z5 conformff:             parent    8.0 ms  copy  +0.0 %  joined  +1.2 %
+young-delta x16 z7 conform00:            parent    7.4 ms  copy  +0.0 %  joined  +1.4 %
+young-delta x16 z7 conformff:            parent    8.3 ms  copy  +0.0 %  joined  +1.2 %
+young-delta x64 z9 conform00:            parent    7.3 ms  copy  +0.7 %  joined  +2.7 %
+young-delta x64 z9 conformff:            parent    8.3 ms  copy  +0.0 %  joined  +2.4 %
