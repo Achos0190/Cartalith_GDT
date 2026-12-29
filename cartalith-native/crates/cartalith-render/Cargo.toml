@@ -10,6 +10,10 @@ description = "The map's picture without Godot: the renderer, its colour code, t
 [dependencies]
 cartalith-assets = { path = "../cartalith-assets" }
 cartalith-civ = { path = "../cartalith-civ" }
+# The river laws read the generated world's own record (`cartalith_engine::WorldState`); nothing here generates one.
+# The wind, current, climate-zone, tide and wind-throw maps are worked out when one is asked for (`sample.rs`).
+cartalith-climate = { path = "../cartalith-climate" }
+cartalith-engine = { path = "../cartalith-engine" }
 cartalith-hydrology = { path = "../cartalith-hydrology" }
 cartalith-io = { path = "../cartalith-io" }
 cartalith-jsmath = { path = "../cartalith-jsmath" }
@@ -56,7 +60,5 @@ jpeg-decoder = { version = "0.3.2", default-features = false }
 # The renderer's tests (`tests/render_it`) draw worlds the engine generates; `sculpt_live_l0_bench.rs` measures its climate,
 # weather (also on the card) by themselves, and some harnesses erode or shape a field alone. Test-only: the crate itself
 # is handed its rasters.
-cartalith-engine = { path = "../cartalith-engine" }
-cartalith-climate = { path = "../cartalith-climate" }
 cartalith-erosion = { path = "../cartalith-erosion" }
 cartalith-gpu = { path = "../cartalith-gpu" }

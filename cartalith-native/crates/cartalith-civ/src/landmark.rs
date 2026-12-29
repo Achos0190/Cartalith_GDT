@@ -1814,8 +1814,8 @@ pub const QUARRY_RESOURCES: [&str; 4] = ["buildstone", "clay", "flint", "obsidia
 /// read at all**: `timber` (forestry), `sulfur` and `alum` (both computed by
 /// `build_resource_potentials`, `cartalith-civ/src/lib.rs`, and already
 /// carried this whole way — `RESOURCE_KEYS`' own doc calls the list "frozen/
-/// append-only", and `landmark_resource_pairs` in `cartalith-godot/src/
-/// lib.rs` zips all fifteen into `LandmarkInputs::resources` unconditionally,
+/// append-only", and `landmark_resource_pairs` in
+/// `pipeline.rs` zips all fifteen into `LandmarkInputs::resources` unconditionally,
 /// not just the twelve Mine and Quarry claim).
 ///
 /// **Why this kind is buildable and not a duplicate.** §29's own list gives
@@ -7249,8 +7249,8 @@ mod tests {
     /// `cartalith_engine::generate_terrain` really produced — not this
     /// module's hand-shaped fixture.
     ///
-    /// `compute_civilisation` (`cartalith-godot/src/lib.rs`) is a private
-    /// function in a cdylib, so its call sequence is reproduced here.
+    /// The app's own pass is [`crate::pipeline::compute_civilisation_with`]. It was a
+    /// private function in a cdylib when this was written (until R2 T2-d), so its call sequence is reproduced here.
     ///
     /// *This cited `examples/_peakaudit_peak.rs` as a second place doing the
     /// same thing until 2026-09-03, when that probe and its two siblings were

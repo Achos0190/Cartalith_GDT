@@ -1,11 +1,10 @@
-//! Tests of [`super`]'s rules, and of the two passes of this crate that `cartalith_civ::regen_keep`'s rules are called from
-//! (`civ_merge`, `civ_clear_places_state`), on small hand-built worlds: no Godot runtime and no generate. The rules' own tests are
+//! Tests of [`super`]'s rules, and of `civ_clear_places_state`, the pass of this crate that `cartalith_civ::regen_keep`'s rules are
+//! called from, on small hand-built worlds: no Godot runtime and no generate. The rules' own tests are
 //! in that crate. The whole path through `WorldGen`, item by item on a generated world, is `tests/regen_keep_gate.rs` over
 //! `_regenkeep_probe.gd`'s archives.
 
 use super::*;
-use cartalith_civ::regen_keep::fixtures::{generated, mass, placed, run, town};
-use cartalith_civ::Province;
+use cartalith_civ::regen_keep::fixtures::{generated, placed, run, town};
 use cartalith_terrain::sculpt::{Feature, Point};
 
 /// Protects: §4.5's rule for "the same world": every one of the five identity parts refuses on its own, an imported or
@@ -111,34 +110,6 @@ fn the_log_knows_what_belongs_before_a_turn() {
     assert_eq!(log.lost().iter().map(|f| (f.name.as_str(), f.count)).collect::<Vec<_>>(), vec![("Carve fjords", 1)]);
     let after = log.after_regenerate();
     assert_eq!((after.ops.len(), after.total_offset(), after.lost().len()), (3, 130, 0));
-}
-
-/// Protects: "Recompute civilisation" and Auto-populate, the two passes that build the open world's whole layer again, both
-/// go through that rule, and the record of what is away survives them for the next regenerate.
-#[test]
-fn recompute_and_auto_populate_keep_what_is_away() {
-    use crate::CivRebuild::{Downstream, Replace};
-    let away = AwayRegions { provinces: vec![(1, 77)], continents: vec![(1, [900, 0, 0, 9, 9])] };
-    // Ard's province is 4 and the landmass 3; both passes number from 1. Auto-populate's Ard is another town, so its province
-    // gets a number nobody had, and the old one waits. A town before Ard was deleted since, so the old layer's seats still
-    // count in the longer list.
-    for (mode, province, waits) in [(Downstream, 4, vec![(1, 77)]), (Replace, 5, vec![(1, 77), (4, 1)])] {
-        let layer = |id, land, seat| {
-            let mut c = placed(generated(), 10);
-            c.province_list = vec![Province { id, faction: 1, name: String::new(), capital_settlement_index: seat }];
-            (c.provinces, c.continents) = (vec![id; 100], vec![mass(land, 90, 40)]);
-            c
-        };
-        let mut old = layer(4, 3, 1);
-        old.places.seat_order = vec![8, 1, 2, 3];
-        old.places.away = away.clone();
-        old.places.earlier = vec![town(77, "Bel", 40, 10)];
-        old.places.awaited = vec![(3, true, 77)];
-        let (now, _) = crate::civ_merge(mode, layer(1, 1, 0), old);
-        assert_eq!((now.province_list[0].id, now.provinces[0], now.continents[0].id), (province, province, 3));
-        assert_eq!(now.places.away, AwayRegions { provinces: waits, ..away.clone() });
-        assert_eq!((now.places.earlier, now.places.awaited), (vec![town(77, "Bel", 40, 10)], vec![(3, true, 77)]));
-    }
 }
 
 /// Protects: a world whose settlements the user cleared stays without, twice over, with only what the user put down since

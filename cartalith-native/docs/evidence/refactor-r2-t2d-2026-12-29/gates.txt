@@ -1,0 +1,45 @@
+Gates on 04bb137a4, parent 9cee3fd61. Engine records: docs/evidence/refactor-rr-2026-12-28/records; screens: C:/cw/rr_ref/gui2.
+
+GATE names: OK
+GATE layer: OK
+GATE lint: OK
+GATE par: OK
+GATE gold: OK
+GATE bench: OK
+GATE base: OK
+GATE world: OK
+GATE trace: OK
+GATE switch: OK
+GATE save: OK
+GATE info: OK
+GATE deny: OK
+GATE android: OK
+GATE has: OK
+GATE coast: OK
+rr_gates: 16 of 16 passed
+GATE save-app: OK
+GATE func: OK
+rr_gates: 2 of 2 passed
+GATE surface: OK (run apart, 26 lines of surface.list)
+
+par:  par_test: OK  passed 7443  failed 0  ignored 259  binaries 64  wall 223s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (20 runs)
+gold: par_test: OK  passed 7443  failed 0  ignored 259  binaries 64  wall 266s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (20 runs)
+
+GT-frame (frame_gate.py --rust-step), one line a cell:
+civilcensus_desktop     1 cells, 1 frames and saves compared, 65 reference check lines, 0 cell(s) failed -> PASS
+civilcensus_phone       1 cells, 1 frames and saves compared, 68 reference check lines, 0 cell(s) failed -> PASS
+declutter_desktop       1 cells, 4 frames and saves compared, 70 reference check lines, 0 cell(s) failed -> PASS
+declutter_phone         1 cells, 4 frames and saves compared, 70 reference check lines, 0 cell(s) failed -> PASS
+declutter_tablet        1 cells, 4 frames and saves compared, 70 reference check lines, 0 cell(s) failed -> PASS
+factionhub_desktop      1 cells, 28 frames and saves compared, 574 reference check lines, 0 cell(s) failed -> PASS
+factionhub_phone        1 cells, 29 frames and saves compared, 619 reference check lines, 2 frame(s) ROUNDING, 0 cell(s) failed -> PASS
+factionhub_tablet       1 cells, 28 frames and saves compared, 575 reference check lines, 0 cell(s) failed -> PASS
+func_shape_desktop      1 cells, 1 frames and saves compared, 1 reference check lines, 0 cell(s) failed -> PASS
+regenflow_desktop       1 cells, 23 frames and saves compared, 583 reference check lines, 0 cell(s) failed -> PASS
+regenflow_phone         1 cells, 22 frames and saves compared, 656 reference check lines, 0 cell(s) failed -> PASS
+regenflow_shots_phone   1 cells, 17 frames and saves compared, 181 reference check lines, 0 cell(s) failed -> PASS
+savereopen_headless     1 cells, 0 frames and saves compared, 1 reference check lines, 0 cell(s) failed -> PASS
+townpins_desktop        1 cells, 4 frames and saves compared, 106 reference check lines, 0 cell(s) failed -> PASS
+townpins_phone          1 cells, 0 frames and saves compared, 106 reference check lines, 0 cell(s) failed -> PASS
+viewerframe_desktop     1 cells, 5 frames and saves compared, 11 reference check lines, 0 cell(s) failed -> PASS
+viewkeep_desktop        1 cells, 0 frames and saves compared, 69 reference check lines, 0 cell(s) failed -> PASS

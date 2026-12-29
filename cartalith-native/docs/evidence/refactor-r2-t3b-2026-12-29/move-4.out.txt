@@ -1,0 +1,129 @@
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 922, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:922): `, ( "lib.rs" , 6931 ) , ( "llm_bridge.rs"` became `, ( "lib.rs" , 6930 ) , ( "llm_bridge.rs"`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 922, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:922): `327 ) , ( "sample_bridge.rs" , 3999 ) , ( "sample_bridge/tests/world.rs" , 189 ) , ( "sample_journey_tests.rs" , 169 )` became `327 ) , ( "sample_journey_tests.rs" , 169 )`
+note  edited cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock (line 123, was cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock:123): `] ) , ( "sample_bridge.rs" , [ 5 ,` became `] ) , ( "sample.rs" , [ 5 ,`
+note  edited cartalith-godot/tests/gui_text_words.rs::no_rust_text_for_the_screen_holds_a_developer_word (line 172, was cartalith-godot/tests/gui_text_words.rs::no_rust_text_for_the_screen_holds_a_developer_word:172): `) in [ ( "sample_bridge.rs" , include_str ! (` became `) in [ ( "sample.rs" , include_str ! (`
+note  edited cartalith-godot/tests/gui_text_words.rs::no_rust_text_for_the_screen_holds_a_developer_word (line 172, was cartalith-godot/tests/gui_text_words.rs::no_rust_text_for_the_screen_holds_a_developer_word:172): `, include_str ! ( "../src/sample_bridge.rs" ) , "pub const LAYER_GROUPS" ,` became `, include_str ! ( "../../cartalith-render/src/sample.rs" ) , "pub const LAYER_GROUPS" ,`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"draw only: the colours of volcanoes and lava" ) , ( "cartalith-godot/src/sample_bridge.rs" , & [ "slope_at"` became `"draw only: the colours of volcanoes and lava" ) , ( "cartalith-render/src/sample.rs" , & [ "slope_at"`
+note  edited cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED (line 26, was cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED:26): `"cartalith-assets" , "cartalith-civ" , "cartalith-engine" , "cartalith-hydrology" ,` became `"cartalith-assets" , "cartalith-civ" , "cartalith-climate" , "cartalith-engine" , "cartalith-hydrology" ,`
+note  comment line gone (1x) 4197cda7: // + 72: R1.5 C-8 (as `lib.rs`): the panel and the layers read the civilisation's rock, the wildlife cache hashes it, and their tests.
+note  comment line gone (1x) bfc68c6b: // +3: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): the height view, the currents and the tides read it.
+note  comment line gone (1x) 71b1b5a4: // 4351 + 16: R1.5 C-13: the height view over a settled sea floor.
+note  comment line gone (1x) 4d8231ac: // 4370 - 371: R2 T3-b, in place: the fixture world, and the two tests that name `journey_bridge`.
+note  comment line gone (1x) 216aa043: // 6940 - 7: R2 T3-b, the river family's `mod` lines; - 2: those of `way_render.rs` and `town_water_core.rs`.
+note  comment line gone (1x) 3a69c4b1: // R2 T3-b, in place: both cut from `sample_bridge.rs`.
+note  comment lines new: 2
+note  moved 72: cartalith-native/crates/cartalith-godot/src/sample_bridge.rs  -> cartalith-native/crates/cartalith-render/src/sample.rs 
+note  moved 41: cartalith-native/crates/cartalith-godot/src/sample_bridge.rs tests -> cartalith-native/crates/cartalith-render/src/sample.rs tests
+note  moved 1: cartalith-native/crates/cartalith-godot/src/sample_bridge.rs tests::world -> cartalith-native/crates/cartalith-render/src/sample.rs tests::world
+note  moved 5: cartalith-native/crates/cartalith-godot/src/sample_bridge/tests/world.rs  -> cartalith-native/crates/cartalith-render/src/sample/tests/world.rs 
+note  items: 28121 before, 28122 after; 28116 with equal tokens (119 moved), 5 edited (NOT proven by this tool)
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# The wind, current, climate-zone, tide and wind-throw maps are worked out when one is asked for (`sample.rs`).
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +cartalith-climate = { path = "../cartalith-climate" }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: -cartalith-climate = { path = "../cartalith-climate" }
+note  13 files changed, 0 of them .md (not judged)
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_affordance.rs:20:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what they are a
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_biome.rs:43:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what they are and wh
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_carrying_capacity.rs:29:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what the
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_civ_tools.rs:88:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what they are an
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_faction_aggregates.rs:115:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what t
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_hierarchical_network.rs:68:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what 
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_resource_potentials.rs:28:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what t
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_road_consolidation.rs:50:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what th
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_road_network.rs:48:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what they are
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_sea_routes.rs:73:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what they are a
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_settlement_naming.rs:115:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what th
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_settlement_placement.rs:38:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what 
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_settlement_prereqs.rs:57:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what th
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_settlement_suitability.rs:120:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says wh
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_smelting_salt.rs:103:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what they a
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/golden_parity_waterbodies.rs:52:// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what they are 
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/main.rs:12:/// `pre_rv1_world.rs`, compiled once here and shared by the modules below (they `use crate::pre_rv1_world;`).
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-civ/tests/civ_it/main.rs:13:#[path = "../../../cartalith-engine/tests/fixtures/pre_rv1_world.rs"]
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-climate/src/lib.rs:1929:    /// (`sample_bridge.rs`, `LAYER_GROUPS`'s Climate group) — this is not a
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/src/lib.rs:3009:// `sample_bridge.rs` and `bake.rs` also run `par_iter()` outside
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/src/lib.rs:3030:// passing through it -- `render.rs`, `sample_bridge.rs` and `bake.rs` all do,
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/src/lib.rs:3167:        // `par_iter()` in `render.rs`/`sample_bridge.rs`/`bake.rs` builds it
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/tests/engine_it/ef3_tile_erosion.rs:6://! `vector_features_real_world.rs` does: the function under test is another
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/tests/engine_it/golden_parity_carve.rs:18://! pre_rv1_world.rs`), within the same tolerance as ever: that is what keeps
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/tests/engine_it/golden_parity_carve.rs:51:// Ruling KH (test trim): `pre_rv1_world` is compiled once, in this binary's main.rs, from `pre_rv1_world.r
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/tests/engine_it/golden_parity_carve.rs:70:/// The capture `pre_rv1_world.rs` reads is whole: every configuration is
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/tests/engine_it/golden_parity_carve.rs:138:    // evidence behind `fixtures/pre_rv1_world.rs`, which the civ golden suites
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/tests/engine_it/golden_parity_carve.rs:194:    // evidence behind `fixtures/pre_rv1_world.rs`, which the civ golden suites
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/tests/engine_it/main.rs:9:/// `pre_rv1_world.rs`, compiled once here and shared by the modules below (they `use crate::pre_rv1_world;`).
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/tests/engine_it/main.rs:10:#[path = "../fixtures/pre_rv1_world.rs"]
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/tests/engine_it/vector_features_real_world.rs:2://! synthetic fixture — the same reason `bake_real_world.rs` exists.
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/tests/layering.rs:1007:    ("gate_world.rs", 286),
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/tests/layering.rs:1073:    // 6940 - 7: R2 T3-b, the river family's `mod` lines; - 2: those of `way_render.rs` and `town_water_core.rs`; - 1: that of
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/tests/layering.rs:1166:    // 167 + 1: P-2 (2026-12-28), test-only: the row for the gates' copy of the screen's grid raster (`gate_world.rs`).
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/tests/layering.rs:1173:    // R2 T3-b, in place: cut from `sample_bridge.rs`.
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-engine/tests/thread_pool_setter_honesty.rs:10://! `render.rs`, `sample_bridge.rs` and `bake.rs` do not.
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-godot/src/bake_bridge.rs:344:/// Checked against a real bake (`cartalith-engine/tests/engine_it/bake_real_world.rs`; the figures here are cited from it, not
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-godot/src/bake_bridge.rs:391:/// `cartalith-engine/tests/engine_it/bake_real_world.rs`), rounded to a flat 10% as a
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-godot/src/bake_bridge.rs:657:        // `bake_real_world.rs` at 2048x1311, tile 1024, depth 3 reported 85
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-godot/src/lib.rs:19005:        // (`bake_real_world.rs`). One number for one machine and one tile
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-godot/src/lib.rs:23468:/// See `sample_bridge.rs`'s own module doc for the memory rule this block
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-godot/src/lib.rs:24191:    /// measured, in `sample_bridge.rs`'s own `timing_probe_*` tests.
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-godot/src/lib.rs:24255:            // visualization audit, `sample_bridge.rs`'s module doc) --
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-godot/src/rock_column_tests.rs:136:        ("gate_world.rs", [1, 0, 0]),     // the gates' copy of the screen's grid raster (GT-lod)
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-godot/src/sample_journey_tests.rs:7:#[path = "../../cartalith-render/src/sample/tests/world.rs"]
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-godot/src/world_summary.rs:22://!   that three-line formula, deliberately: `sample_bridge.rs` cannot be included by a godot-free
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-render/src/render.rs:275:/// **Canonical here, not in `sample_bridge.rs`**, which re-exports these two
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-render/src/render.rs:278:/// consumer, and `sample_bridge.rs` is in `cartalith-godot`, above this crate.
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-render/src/render.rs:10901:/// lives here rather than in `sample_bridge.rs` next to the other layer
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-render/src/sample.rs:3542:    /// has to prove `sample_bridge.rs`'s own wiring, not the algorithm
+note  named as text: 352cdf6e0:cartalith-native/crates/cartalith-terrain/src/vector.rs:223:    // `vector_features_real_world.rs` reads it), so it keeps the tracer its
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/engine_bridge.gd:3493:## `par_iter()` runs anywhere -- and `render.rs`/`sample_bridge.rs`/`bake.rs`
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/engine_bridge.gd:8451:# sample_bridge.rs
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/layers_popover.gd:21:## `sample_bridge.rs` keeps the original's Base / Climate / Tectonics /
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/layers_popover.gd:70:## `LAYER_GROUPS` (`sample_bridge.rs`) is the *reference's* verbatim
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/layers_popover.gd:83:## Seven rows can come back unavailable (`sample_bridge.rs::layer_available`; the views no world can
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/layers_popover.gd:177:## for anyone reading `sample_bridge.rs`, a tooltip that names one, or this
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/paint_original.gd:14:## (`sample_bridge.rs`). So the original needs no Rust: this asks
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/paint_original.gd:41:## one's original is. Source: `sample_bridge.rs` `LAYER_GROUPS` ("bclass" is
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/paint_original.gd:108:## own availability answer (`sample_bridge.rs::layer_available`).
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/phone_menu.gd:1262:		var world_halves := world.rsplit(" · ", true, 1)
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/right_dock.gd:30:## does** (`sample_bridge.rs`, `bridge.sample_cell()`), so §6's Sample
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/right_dock.gd:287:## against a `WorldGen` that exported no field sampler; `sample_bridge.rs` is
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/section_strip.gd:381:## (`sample_bridge.rs` already owns three) that nothing pins against.
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/viewport_host.gd:1059:	## The Layers popover's field raster (`sample_bridge.rs`'s debug views),
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/viewport_host.gd:4584:## · temp · rain`; this shell's Layers popover is driven by `sample_bridge.rs`'s
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/viewport_host.gd:4802:## `sample_cell()` reads only `WorldState::field` -- `sample_bridge.rs`'s own
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/wind_fx_layer.gd:11:## **The static rasters are untouched.** `sample_bridge.rs`'s hue-by-bearing
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/wind_fx_layer.gd:73:## keep nothing after" rule `sample_bridge.rs`'s own rasters follow. Polling
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/wind_fx_layer.gd:105:## Must match `FLOWFX_SCALE` in `sample_bridge.rs` -- the half-range its
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/wind_fx_layer.gd:108:## `sample_bridge.rs`; the Rust round-trip test pins the encode side.
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/wind_fx_layer.gd:360:## The 12/12/8 layout is `flow_fx_raster`'s (`sample_bridge.rs`); the two
+note  named as text: 352cdf6e0:cartalith-native/godot-project/shell/workspaces/cartography_workspace.gd:843:	## The contested-borders view (`sample_bridge.rs`'s "contested"), the one border drawing this category has.
+note  named as text: 352cdf6e0:cartalith-native/godot-project/tools/dock_value_wrap_drive.gd:7:## + distance; `sample_bridge.rs` and `RightDock._sample_field_text`) into those rows' real value Labels and takes a frame.
+listed  added moddoc cartalith-render/src/lib.rs::sample::moddoc
+listed  comment-gone 216aa043
+listed  comment-gone 3a69c4b1
+listed  comment-gone 4197cda7
+listed  comment-gone 4d8231ac
+listed  comment-gone 71b1b5a4
+listed  comment-gone bfc68c6b
+listed  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 2 differences 7ff66609
+listed  edited cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock 1 difference d36871a6
+listed  edited cartalith-godot/tests/gui_text_words.rs::no_rust_text_for_the_screen_holds_a_developer_word 2 differences e6b78ed4
+listed  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED 1 difference 26aad449
+listed  edited cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED 1 difference ffb66656
+listed  file cartalith-native/crates/cartalith-render/Cargo.toml
+listed  glob cartalith-render::sample::tests super
+listed  home cartalith-native/crates/cartalith-render/src/sample/tests/world.rs + cartalith-native/crates/cartalith-godot/src/lib.rs
+listed  mod + cartalith-render::sample Pub
+listed  mod + cartalith-render::sample::tests Private
+listed  mod + cartalith-render::sample::tests::world Private
+listed  mod - cartalith-godot::sample_bridge Private
+listed  mod - cartalith-godot::sample_bridge::tests Private
+listed  mod - cartalith-godot::sample_bridge::tests::world Private
+listed  name RIFT -> cartalith-terrain/src/geology.rs::setting_code::RIFT
+listed  name RIFT -> cartalith-terrain/src/lib.rs::btype::RIFT
+listed  name WeatherParams -> cartalith-climate/src/lib.rs::WeatherParams
+listed  name bil_c -> cartalith-terrain/src/lib.rs::bil_c
+listed  name local_relief -> cartalith-terrain/src/analysis.rs::local_relief
+listed  name owned -> cartalith-render/src/sample/tests/world.rs::owned
+listed  name setting_code -> unknown
+listed  name territory_influence -> cartalith-civ/src/lib.rs::territory_influence
+listed  name view -> cartalith-render/src/sample/tests/world.rs::view
+listed  static cartalith-render/src/sample/tests/world.rs::TEST_CLIMATE
+GREEN

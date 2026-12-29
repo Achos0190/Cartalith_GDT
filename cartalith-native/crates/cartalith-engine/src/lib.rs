@@ -834,7 +834,7 @@ pub struct ErosionPassParams {
     /// reachable. `PlanetParams` carries no moon roster, so the field is
     /// built with `TideParams::default()`'s single Earth–Moon-equivalent
     /// companion at this world's own `planet.g` — the same substitution
-    /// `sample_bridge`'s Tides debug view already documents.
+    /// `cartalith_render::sample`'s Tides debug view already documents.
     pub tidal_flats: bool,
     /// `applyTidalSedimentation`'s accretion rate. The reference's own
     /// default, and its only caller's, is `0.45`.
@@ -909,9 +909,8 @@ pub struct WorldStructureParams {
 ///
 /// **`generate_terrain` reads none of them.** This struct is carried on
 /// [`WorldParams`] rather than consumed here, and its one reader is
-/// `cartalith-godot`'s `compute_civilisation` — the civ layer is built above
-/// this crate (`ARCHITECTURE.md`: `cartalith-civ` is stateless, the
-/// orchestration lives in the Godot bridge), so there is no `cartalith-engine`
+/// `cartalith_civ::pipeline::compute_civilisation_with` — the civ layer is built above
+/// this crate (`ARCHITECTURE.md`), so there is no `cartalith-engine`
 /// stage to read it. It lives here anyway because the app's
 /// `params::PARAMS` table is keyed on `WorldParams` field paths, and the
 /// alternative — a second parameter table beside it — is exactly the
@@ -975,7 +974,7 @@ pub struct CivParams {
     /// make that move, per that field's own closing note.
     ///
     /// **Not read by `generate_terrain`, like every other field on this
-    /// struct** -- `cartalith-godot`'s `civ_military_bridge.rs` reads it
+    /// struct** -- `cartalith_civ`'s `pipeline::mil_world` reads it
     /// fresh every time a garrison is asked for, never cached, so there is
     /// nothing to invalidate and moving this dial re-generates nothing
     /// (`cartalith-engine`'s `params.rs` special-cases
@@ -995,7 +994,7 @@ pub struct CivParams {
     /// generated road network is re-traced so routes that come close on the
     /// way to the same place share one trunk instead of running as parallel
     /// strokes (`cartalith_civ::way_merge::civ_merge_network_paths`, called by
-    /// `cartalith-godot`'s `compute_civilisation` after the centrality loop).
+    /// `cartalith_civ`'s `compute_civilisation_with` after the centrality loop).
     /// The edge pairs, the settlement tiers and the metropolis pick are
     /// unchanged; only each edge's cells, the per-cell usage count and so the
     /// drawn ways move.
@@ -1032,7 +1031,7 @@ pub struct CivParams {
     /// traced along `channels`, the rivers the map draws and the town layouts
     /// read) instead of the civ pass's rebuild
     /// (`cartalith_civ::fresh_river_network_with`), which shares only about two
-    /// thirds of its cells with it. In `cartalith-godot`'s `compute_civilisation`
+    /// thirds of its cells with it. In `cartalith_civ`'s `compute_civilisation_with`
     /// that is Ruling N's suitability river term (`build_river_reach`), the road
     /// network's ford/bridge crossing costs and navigable discount
     /// (`civ_iterative_network`, `way_merge`), and the settlement panel's river
@@ -1212,7 +1211,7 @@ pub struct CivParams {
     /// world is in"): the **base agricultural technology** every faction's roster row starts with, an index into
     /// `cartalith_civ::roster::AG_TECH_LEVELS` (`0` subsistence, `1` traditional agrarian, `2` advanced agrarian, `3`
     /// improved agrarian, `4` early industrial, `5` industrial). It is read once, where a generation seeds the faction
-    /// roster (`cartalith-godot`'s `compute_civilisation`, `FactionRoster::seeded_with_tech`), so it sets `ag_tech` for
+    /// roster (`cartalith_civ`'s `compute_civilisation_with`, `FactionRoster::seeded_with_tech`), so it sets `ag_tech` for
     /// factions 1..=`factions`; a faction's own pick in CIVIL stays its own, and a roster already built is not rewritten
     /// by moving this (the roster survives `civ_populate`, by design). `ag_tech` in turn feeds
     /// `farmers_per_urbanite`, which the military manpower model (levy reach, standing-army upkeep) and the trade
@@ -1234,7 +1233,7 @@ pub struct CivParams {
     /// **`false` here, `true` in the shipped app** (the app's
     /// `params::defaults`), the `DECISIONS.md` §7p split: off is the MM-6 rule
     /// every earlier world was read with. A save without the key loads it off
-    /// (`params::LOADS_WHEN_ABSENT`). Read fresh by `civ_military_bridge.rs` at
+    /// (`params::LOADS_WHEN_ABSENT`). Read fresh by `cartalith_civ::pipeline::mil_world` at
     /// every garrison read, never by `compute_civilisation`.
     pub loose_garrisons: bool,
     /// Owner Ruling GO (2026-11-22): **borders follow terrain**, as a strength
@@ -1909,8 +1908,8 @@ pub struct WorldParams {
     /// Entirely off by default — see [`ErosionPassParams`].
     pub passes: ErosionPassParams,
     pub world_structure: WorldStructureParams,
-    /// The civ layer's dials. Read by `cartalith-godot`'s
-    /// `compute_civilisation`, by no stage in this crate — see [`CivParams`].
+    /// The civ layer's dials. Read by `cartalith_civ`'s
+    /// `compute_civilisation_with`, by no stage in this crate — see [`CivParams`].
     pub civ: CivParams,
     /// The GPU path: run the kernels [`GPU_PATH_KERNELS`] names on the GPU
     /// instead of the CPU (plate assignment and the plate-base blur since
@@ -2547,7 +2546,7 @@ impl Geology {
 // (`ThreadPoolBuilder::build_global`'s own doc: "this function may only be
 // called once"). A rebuildable *scoped* pool installed only around
 // `generate_terrain` was the alternative and was rejected: `render.rs`,
-// `sample_bridge.rs` and `bake.rs` also run `par_iter()` outside
+// `cartalith-render/src/sample.rs` and `bake.rs` also run `par_iter()` outside
 // `generate_terrain`'s own call graph, in files this lane does not own, and
 // would keep reading the *un*configured global pool underneath a scoped one
 // -- silently covering only part of the engine's parallel work is the exact
@@ -2568,7 +2567,7 @@ impl Geology {
 // "the pool is still unbuilt" from `ACTIVE_THREADS == 0`, but only
 // `ensure_thread_pool` ever writes that counter, while *any* `par_iter()`
 // anywhere in the process builds Rayon's global pool implicitly without
-// passing through it -- `render.rs`, `sample_bridge.rs` and `bake.rs` all do,
+// passing through it -- `render.rs`, `cartalith-render/src/sample.rs` and `bake.rs` all do,
 // outside `generate_terrain`'s call graph. In a shell that had drawn
 // anything, `set_configured_thread_count(2)` therefore found `ACTIVE_THREADS`
 // still `0`, ran `build_global()` (which returned `Err`, discarded),
@@ -2705,7 +2704,7 @@ pub fn ensure_thread_pool() {
         }
         // `Err` whenever the global pool already exists -- which is the
         // ordinary case in the Godot shell, not an exotic one: an implicit
-        // `par_iter()` in `render.rs`/`sample_bridge.rs`/`bake.rs` builds it
+        // `par_iter()` in `render.rs`/`cartalith-render/src/sample.rs`/`bake.rs` builds it
         // at Rayon's own default long before any settings row is opened. The
         // `Result` **is** needed, and discarding it is what let
         // `set_configured_thread_count` claim a count it never applied.
@@ -4208,8 +4207,8 @@ fn generate_terrain_inner(
 
     // Ecology & biomes (8) / Resources & soils (9): no code in this function
     // at all -- see `progress.rs`'s own doc comment for what actually
-    // computes biome/soil/resource fields (`cartalith-godot::
-    // compute_civilisation`, outside this function and outside the WORLD
+    // computes biome/soil/resource fields (`cartalith_civ::pipeline::
+    // compute_civilisation_with`, outside this function and outside the WORLD
     // domain's ten-stage pipeline this counter represents). Both tick
     // through together, honestly reporting "no engine work here" rather
     // than lingering as if real computation were happening.

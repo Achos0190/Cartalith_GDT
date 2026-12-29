@@ -887,7 +887,7 @@ mod tests {
             name: name.to_string(),
             pop: 100,
         };
-        let mut civ = crate::civ_timeline_tests::empty_civ(vec![mk(1, "Hand Named"), mk(2, "Gen Two"), mk(3, "Gen Three"), mk(4, "Gen Four")], vec![0; 4]);
+        let mut civ = cartalith_civ::pipeline::fixtures::empty_civ(vec![mk(1, "Hand Named"), mk(2, "Gen Two"), mk(3, "Gen Three"), mk(4, "Gen Four")], vec![0; 4]);
         civ.place_extras.set_name_given(1, true);
         civ.names_tracked = true;
         civ.continents.push(cartalith_civ::Continent { id: 1, name: "Old Land".into(), cells: 4, min_x: 0, min_y: 0, max_x: 3, max_y: 0, cx: 1.0, cy: 0.0, faction: 0 });

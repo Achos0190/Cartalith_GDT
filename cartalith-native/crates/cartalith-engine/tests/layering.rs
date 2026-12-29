@@ -27,7 +27,7 @@
 //!
 //! **Rules pending**, reported by [`workspace_layering_holds`] and not enforced: **7** (only `cartalith-render`
 //! depends on the export codecs, from T3) and **8** (no test target `#[path]`-includes another target's source,
-//! from T2). Rule 8's present state is held by [`path_includes_are_the_known_ones`], which pins today's 9 includes
+//! from T2). Rule 8's present state is held by [`path_includes_are_the_known_ones`], which pins today's 7 includes
 //! (`REFACTOR_PLAN.md` §4.4) so none is added and each is removed as its step lands.
 //!
 //! **The ratchet** ([`godot_free_lines_never_rise`]): Godot-free lines inside `cartalith-godot/src` may only fall
@@ -704,10 +704,11 @@ fn the_reader_refuses_what_it_cannot_classify() {
 // Rule 8 (pending): the `#[path]` includes test targets make of another file's source
 // ---------------------------------------------------------------------------
 
-/// The 9 `#[path = ".../src/..."]` includes the test targets make today, as `(including file, included file)`
+/// The 7 `#[path = ".../src/..."]` includes the test targets make today, as `(including file, included file)`
 /// relative to `crates/` (`REFACTOR_PLAN.md` §4.4; `grep -rn '#\[path *= *"[^"]*src/' crates/*/tests`). **This list
-/// may only shrink**: T3-b, T4 and T5 remove the rest as the modules move (26 until 2026-12-28, when five test files
-/// became modules of the shared programs; 18 until T1 took the five of `params.rs`; 13 until T3-a took the renderer's four). Each entry
+/// may only shrink**: T4 and T5 remove the rest as the modules move (26 until 2026-12-28, when five test files
+/// became modules of the shared programs; 18 until T1 took the five of `params.rs`; 13 until T3-a took the renderer's four;
+/// 9 until T3-b took `river_straight.rs` and `river_realism.rs`). Each entry
 /// must still exist, so the test is red when a step removes an include without removing its line here, and
 /// red when an include is added.
 ///
@@ -719,8 +720,6 @@ const KNOWN_PATH_INCLUDES: &[(&str, &str)] = &[
     ("cartalith-godot/tests/params_it/main.rs", "cartalith-godot/src/world_summary.rs"),
     ("cartalith-godot/tests/params_it/main.rs", "cartalith-godot/src/substrate.rs"),
     ("cartalith-godot/tests/params_it/main.rs", "cartalith-godot/src/geology_save.rs"),
-    ("cartalith-godot/tests/params_it/main.rs", "cartalith-godot/src/river_straight.rs"),
-    ("cartalith-godot/tests/params_it/main.rs", "cartalith-godot/src/river_realism.rs"),
     ("cartalith-godot/tests/render_it/main.rs", "cartalith-godot/src/paint_bridge.rs"),
     ("cartalith-gpu/tests/multi_gpu.rs", "cartalith-gpu/src/timing_harness.rs"),
 ];
@@ -814,7 +813,7 @@ fn include_diff(seen: &BTreeSet<(String, String)>, known: &BTreeSet<(String, Str
 
 /// Protects: rule 8's reader (verifier finding, 2026-12-21). An include on the same line as another attribute,
 /// two on one line, and one with spacing variants are each found; a comment that names the attribute, a trailing
-/// comment and a value without `src/` are not. A same-line include added to a real-shaped test file is a tenth the
+/// comment and a value without `src/` are not. A same-line include added to a real-shaped test file is an eighth the
 /// pin rejects, through [`includes_in`]'s own path (not just the set arithmetic).
 #[test]
 fn a_same_line_path_include_is_seen_and_a_comment_is_not() {
@@ -822,7 +821,7 @@ fn a_same_line_path_include_is_seen_and_a_comment_is_not() {
     assert_eq!(path_attrs_in("#[path=\"../src/a.rs\"] mod a; #[ path = \"../../src/b.rs\" ] mod b;"), vec!["../src/a.rs", "../../src/b.rs"]);
     assert_eq!(path_attrs_in("    #[path = \"../../../cartalith-godot/src/params.rs\"]\nmod params;"), vec!["../../../cartalith-godot/src/params.rs"]);
     assert!(path_attrs_in("//! names #[path = \"../src/lib.rs\"] in prose\nlet x = 1; // #[path = \"../src/lib.rs\"]\n#[path = \"helpers/mod.rs\"] mod h;").is_empty());
-    // End to end: the 9 plus one same-line include is a tenth.
+    // End to end: the 7 plus one same-line include is an eighth.
     let crates = workspace_root().join("crates");
     let file = crates.join("cartalith-godot/tests/params_mapping.rs");
     let known: BTreeSet<(String, String)> = KNOWN_PATH_INCLUDES.iter().map(|&(a, b)| (a.to_string(), b.to_string())).collect();
@@ -832,14 +831,14 @@ fn a_same_line_path_include_is_seen_and_a_comment_is_not() {
     assert_eq!((added, stale.len()), (vec![("cartalith-godot/tests/params_mapping.rs".to_string(), "cartalith-godot/src/lib.rs".to_string())], 0));
 }
 
-/// Protects: rule 8's pending state. The test targets include exactly the 9 known source files, in every form
+/// Protects: rule 8's pending state. The test targets include exactly the 7 known source files, in every form
 /// (cross-crate too), none new and none stale; every included file exists; the count is printed as the
 /// number the steps lower.
 #[test]
 fn path_includes_are_the_known_ones() {
     let known: BTreeSet<(String, String)> = KNOWN_PATH_INCLUDES.iter().map(|&(a, b)| (a.to_string(), b.to_string())).collect();
     let seen: BTreeSet<(String, String)> = scan_path_includes().into_iter().collect();
-    assert_eq!(known.len(), 9, "KNOWN_PATH_INCLUDES must list the 9 of REFACTOR_PLAN.md §4.4 until a step removes some");
+    assert_eq!(known.len(), 7, "KNOWN_PATH_INCLUDES must list the 7 of REFACTOR_PLAN.md §4.4 until a step removes some");
     let (added, stale) = include_diff(&seen, &known);
     assert!(added.is_empty(), "new `#[path]` includes of another target's source (rule 8; none may be added): {added:?}");
     assert!(stale.is_empty(), "includes listed in KNOWN_PATH_INCLUDES that no longer exist: delete these lines (the list only shrinks): {stale:?}");
@@ -936,7 +935,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("asset_store_tests.rs", 327),
     // 664 + 243: R1.5 AK-1, the land digest (`field_digest`) and its tests: the atlas key follows the heights.
     // 907 - 28: R2 T3-0, `human_bytes` to `export_raster_core.rs`, with its test.
-    ("bake_bridge.rs", 879),
+    // 879 - 1: RR-5 (2026-12-29), the switches and what read them.
+    ("bake_bridge.rs", 878),
     // 1900 + 1: FX-10d, the import of the maths helpers.
     ("bank_site.rs", 1901),
     // +7: R1.5 SW-1, a test asks for a seat on its own land and takes another seed, with the reasons.
@@ -946,7 +946,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("chronos_bridge.rs", 123),
     ("city_state_bridge.rs", 418),
     ("city_state_bridge/tests.rs", 222),
-    ("civ_military_bridge.rs", 706),
+    // 706 - 668: R2 T2-d, `MilWorld`, `CivView`, the garrison and institution rules and their tests to `cartalith_civ::pipeline::mil_world`.
+    ("civ_military_bridge.rs", 38),
     // 279 - 224: R2 T2-c, `CivData`'s two blocks, `custom_religion_name` and their tests to `cartalith_civ::pipeline`.
     ("civ_religion_bridge.rs", 55),
     ("civ_tools_bridge.rs", 997),
@@ -958,8 +959,6 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 27: R1.5 test holes (2026-12-27), a province's seat through `regen_keep::seat_now`, and its test.
     ("conflict_bridge.rs", 298),
     ("context_pick_bridge.rs", 1811),
-    // Test-only: C-12's wiring through `compute_civilisation`, private to `lib.rs` (Ruling LC item 62).
-    ("crater_keep_out_tests.rs", 114),
     ("device_stage_bench.rs", 351),
     ("ef9_bridge.rs", 236),
     // 410 + 13: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `erode_with_recompute_for_tests`.
@@ -994,7 +993,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +3: R1.5 C-7's switch-on, the note of its new pins (a test-only file).
     // +3: R1.5, the volcano and sea switch-on (2026-12-27): the note of its new pins.
     // +2: R1.5, the crater mend (2026-12-28): the same.
-    ("fh_r2_baseline.rs", 1407),
+    // 1407 - 93: RR-5 (2026-12-29), the switches and what read them.
+    ("fh_r2_baseline.rs", 1314),
     // +8: R1.5 LC-32 and OG-11 switched on, the notes of the planet rows.
     // + 2: FX-10d, the note on its re-recorded hashes.
     // +8: R1.5 SW-2, the notes of the re-record.
@@ -1027,7 +1027,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("journey_bridge.rs", 1290),
     ("junction_census.rs", 96),
     // 148 + 35: Test-only: a recovery run beside a living crater (C-12).
-    ("junction_timeline_tests.rs", 183),
+    // 183 - 11: R2 T2-d, the test of the switch alone, to `cartalith_civ::pipeline`.
+    // 172 - 2: RR-5, counted on the joined tree.
+    ("junction_timeline_tests.rs", 170),
     // + 20: R1.5 test holes (2026-12-27), the same.
     ("knowledge_bridge.rs", 991),
     ("knowledge_service.rs", 404),
@@ -1064,13 +1066,18 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // function a test can call (`WorldSource`, 14), its two test modules (4), and the currents and tides over a settled sea floor (`WorldState::sea_floor_settled`, 3).
     // + 2: R1.5 test holes (2026-12-27), the `mod seam_wiring_civ_tests` lines.
     // 8851 - 51: R2 T1 and T1-b, `mod params`, `with_call_args` and `reference_grid_h` to the engine.
-    // 8800 + 30: R2 T2-b, `compute_civilisation` as the wrapper that hands the pass its log hook. The pass goes to civ at T2-d; the wrapper stays (D-7).
+    // 8800 + 30: R2 T2-b, `compute_civilisation` as the wrapper that hands the pass its log hook. The pass went to civ at T2-d; the wrapper stays (D-7).
     // 8830 + 2: R2 T3-0, the `mod` lines of `river_stroke_core.rs` and `export_raster_core.rs`.
     // 8832 + 4: R2 T3-a, the declaration of the export tests' `png_chunks`, which `export_stream.rs` (805, was 931) no longer holds.
     // 8836 - 5: R2 T3-a, the `mod` lines of the six modules that went to `cartalith-render` (one `pub(crate) use` in their place).
     // 8831 - 5: the same step, comments that named the renderer's second compilation.
     // 8826 - 1584: R2 T2-c, `CivData` and what belongs to it to `cartalith_civ::pipeline`, `civ_roster_bridge.rs` whole to `cartalith_civ::faction_roster`.
-    ("lib.rs", 7242),
+    // 7242 - 302: R2 T3-b, in place: the two render curves with their tests to `way_render.rs`, and three `mod` lines.
+    // 6940 - 7: R2 T3-b, the river family's `mod` lines; - 2: those of `way_render.rs` and `town_water_core.rs`; - 1: that of `sample_bridge.rs`.
+    // 6930 - 3: RR-5, the forced fixes and the switch list, counted on the joined tree.
+    // 6927 - 3096: R2 T2-d, the civilisation pass, its helpers, `CivData`'s Godot-free operations and their tests to `cartalith_civ::pipeline`.
+    // 3831 + 23: the test that holds what the wrapper hands on (T2-d's check, 2026-12-29); it reads `compute_civilisation`, which stays here.
+    ("lib.rs", 3854),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1108,8 +1115,10 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +1: R1.5 C-4's switch-on.
     // +1: R1.5 C-7's.
     // +4: R1.5, the volcano and sea switch-on (2026-12-27): the four switches.
-    ("param_catalogue.rs", 448),
-    ("peak_refit_harness.rs", 1089),
+    // 448 - 37: RR-5 (2026-12-29), the switches and what read them.
+    ("param_catalogue.rs", 411),
+    // 1089 - 864: RR-5 (2026-12-29), the switches and what read them.
+    ("peak_refit_harness.rs", 225),
     ("poi_bridge.rs", 436),
     // R1.5 shell-small (Ruling LC item 43): the empty namespace struct of a new bridge file; the total stays under its ceiling.
     ("popout_close.rs", 7),
@@ -1131,7 +1140,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 10613 + 31: R1.5, the softer relief (Ruling LC item 65), test-only: a saved project and a saved look under it.
     // 10692 + 28: one test, what a saved look and a saved project do with the form in steep snow (Ruling LC item 65).
     // +1: R1.5, the volcano and sea switch-on (2026-12-27): a test's note.
-    ("project_bridge.rs", 10765),
+    // 10765 - 2: RR-5 (2026-12-29), the switches and what read them.
+    ("project_bridge.rs", 10763),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
@@ -1152,54 +1162,36 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 850 + 129: R1.5 one seed, the tests of that.
     // + 30: R1.5 test holes (2026-12-27), their test.
     // 1009 - 831: R2 T2-c, the tests of those rules.
-    ("regen_keep_tests.rs", 178),
+    // 178 - 29: R2 T2-d, the test through `civ_merge`, to `cartalith_civ::regen_keep`.
+    ("regen_keep_tests.rs", 149),
     // 0 + 329: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
     // +20: R1.5 OG-11d (as `label_bridge/lake.rs`).
     ("regen_turn.rs", 349),
     ("region_edit_bridge.rs", 39),
-    // 16764 + 47: R1.5, the rich palette of Natural Vibrant (Ruling LC item 46).
-    // 16811 + 60: R1.5, its sea by metres (item 47).
-    // 16871 - 13: R1.5, calm plains, held amplitude, mottle fade (item 47).
-    // 16858 + 73: R1.5, the pale coast edge (item 47).
-    // +3: R1.5, the lava course, a fact of the world the flows drawn must read (the owner's lava check, 2026-12-27).
-    // +27: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): the setting and its two questions.
-    // +11: R1.5 C-13: the sea's colours over a settled floor (`Npr::sea_floor`), and the plain contour over lava in Tanaka relief.
-    // 16931 + 47: R1.5, the softer relief's two settings (`tile_meso_match`, `zoom_detail_hold`), off.
-    // 16978 + 13: R1.5, that relief on in Natural Vibrant and Satellite relief (item 65).
-    // 16991 + 97: R1.5, the softer relief mended (Ruling LC item 65): steep snow keeps its form (`snow_form`), with its test.
-    // +2: R1.5, the volcano and sea switch-on (2026-12-27): the lava of every style on, and its doc.
-    // 17131 - 181: T2-a (2026-12-28), the water classification to `cartalith_civ::water`.
-    ("river_delta.rs", 2101),
-    ("river_field.rs", 2001),
     ("river_leg_current_census.rs", 1283),
-    ("river_meander.rs", 270),
-    ("river_realism.rs", 854),
-    ("river_straight.rs", 303),
     // 3411 - 3408: R2 T3-0 (REFACTOR_PLAN.md), the geometry stands in a file of its own, in place; T3-b takes that file to `cartalith-render`.
     ("river_stroke.rs", 3),
-    // R2 T3-0: `river_stroke.rs`'s geometry and its tests, 34 lines more than fell there: the module doc, which counted as Godot's above `use godot::prelude`.
-    ("river_stroke_core.rs", 3442),
     ("rock_detail_bridge.rs", 55),
     // Test-only: C-8's wiring, the keep rule and the guard against a second rock.
     // 167 + 1: P-2 (2026-12-28), test-only: the row for the gates' copy of the screen's grid raster (`gate_world.rs`).
     // 168 + 3: R2 T3-a, test-only: the guard reads the renderer's crate too, which left this one.
     // 171 + 2: R2 T2-c, the count of the rock's readers follows `CivData` into cartalith-civ.
-    ("rock_column_tests.rs", 173),
+    // 173 - 3: RR-5 (2026-12-29), the switches and what read them.
+    ("rock_column_tests.rs", 170),
     // R1.5, the tick boxes of the newer rules before Generate (owner, 2026-12-24). Here because it holds a `#[godot_api]` block; T1 left it.
     // 324 + 3: the rules in doubt, for the card (its check, 2026-12-24).
     // 327 + 41: RR-5 (2026-12-29), the age witness of a project whose old rock rules are gone (`ROCK_WITNESS`), and its test.
-    ("rules_question.rs", 368),
-    // + 72: R1.5 C-8 (as `lib.rs`): the panel and the layers read the civilisation's rock, the wildlife cache hashes it, and their tests.
-    // 4351 + 16: R1.5 C-13: the height view over a settled sea floor.
-    // +3: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): the height view, the currents and the tides read it.
-    ("sample_bridge.rs", 4370),
+    ("rules_question.rs", 459),
+    // R2 T3-b, in place: cut from `sample_bridge.rs`.
+    ("sample_journey_tests.rs", 169),
     // 1539 + 1: R1.5 FX-08a (as `regen_keep.rs`).
     ("sculpt_bridge.rs", 1540),
     // 306 - 28: T2-a, `water_bodies_at` with it.
     ("sea_live_bridge.rs", 278),
     ("sea_site_census.rs", 677),
-    // Test-only, R1.5 test holes (2026-12-27): the seam wraps `seam_wiring_tests.rs` could not hold (it drives `compute_civilisation`, still this crate's).
-    ("seam_wiring_civ_tests.rs", 102),
+    // Test-only, R1.5 test holes (2026-12-27): the seam wraps `seam_wiring_tests.rs` could not hold.
+    // 102 - 63: R2 T2-d, the village track and the ocean distance, with the pass, to `cartalith_civ::pipeline`.
+    ("seam_wiring_civ_tests.rs", 39),
     // Test-only: the app passes the seam fixes their `wrap` (RX-07, RX-08).
     // + 25: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line under the Sample panel, and the cone the other two share.
     ("seam_wiring_tests.rs", 137),
@@ -1207,7 +1199,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 516 + 4: R1.5 FX-08a (as `regen_keep.rs`).
     ("story_bridge.rs", 520),
     // +8: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): its key.
-    ("substrate.rs", 424),
+    // 424 - 1: RR-5 (2026-12-29), the switches and what read them.
+    ("substrate.rs", 423),
     ("timeline_bridge.rs", 1174),
     // 571 + 7: R1.5 FX-08a, the frozen-town warning.
     ("town_layout_bridge.rs", 578),
@@ -1216,14 +1209,14 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("town_layout_bridge/tests/census.rs", 244),
     ("town_measures.rs", 510),
     ("town_river_census.rs", 3931),
-    ("town_water.rs", 214),
+    // 214 - 142: R2 T3-b, in place: the point test and the setback's switches.
+    ("town_water.rs", 72),
     ("trace_bridge.rs", 7),
     ("travel_bridge.rs", 1811),
     ("undo.rs", 1600),
     ("undo_group_bridge.rs", 154),
     // 568 - 24: R2 T2-c, `CivData::town_faith` to `cartalith_civ::pipeline`.
     ("urban_bridge.rs", 544),
-    ("valley_shade.rs", 904),
     ("vault_bridge.rs", 517),
     ("vault_saf.rs", 167),
     // 1252 + 93: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): `style_lava`, most of it documentation.
@@ -1231,7 +1224,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 1386 + 9: R1.5, acid water in a crater only (2026-12-28): the reason, and its test.
     // Test-only: the screen's and the direct export's volcano table, private to `lib.rs` (the check of 2026-12-27).
     // +13: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): the test of who reads it.
-    ("volcano_wire_tests.rs", 59),
+    // 59 + 4: it reads `cartalith-civ`'s `pipeline.rs` too (T2-d's check, 2026-12-29).
+    ("volcano_wire_tests.rs", 63),
     ("wall_gap_census.rs", 162),
     ("way_census.rs", 1190),
     ("way_drag_window_census.rs", 157),
@@ -1243,11 +1237,12 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 3: R1.5 C-8 (as `lib.rs`).
     // +6: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): its line.
     // 828 + 59: RR-4 (REFACTOR_PLAN.md, Ruling LE): the record of the civilisation layer at the app's settings, a test. It calls
-    // `compute_civilisation`, which only this crate sees; it moves with it (T5).
+    // `compute_civilisation`, the shell's wrapper; it moves with it (T5).
     ("world_digest.rs", 887),
     ("world_summary.rs", 129),
     // + 1: R1.5 C-8 (as `lib.rs`).
-    ("zero_factions_tests.rs", 370),
+    // 370 + 3: R2 T2-d, its own imports, which the military bridge handed it before.
+    ("zero_factions_tests.rs", 373),
 ];
 
 /// The files whose Godot-free count is above their ceiling (a file with no ceiling has zero), as messages naming

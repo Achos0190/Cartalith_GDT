@@ -974,3 +974,10 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   what the others read; `SAVEFILE_COMPAT.md` covers the two keys written back and the orphaned atlas tiles; `volcanic_sub_kind`'s text no longer
   names the geology switch. `npr.lava_course` stays open in `OUTSTANDING_WORK.md`. The line as it stood:
     > **What RR-5's check left to mend** (its README, "Independent check"): seven test bars that moved are not in the README's list; `hypsometry_ih`'s bar no longer sees a moved median target; the 0.0075 land-share bar is fitted to one seed and its comment calls that world the app's; `crater_own_age` and `caldera_sea`'s shore bound hold only on chosen seeds and do not say so; no library test holds `npr.lava_course = true`; `SAVEFILE_COMPAT.md` says all 34 keys are left out on the next save, but `geology_model` may be written back as `false` (`ROCK_WITNESS`); old baked atlas tiles are orphaned and no document says so; `landmark.rs::volcanic_sub_kind` still says "geology model off".
+
+## 2026-12-29 (refactor, T3-b and T2-d joined, branch `r2-join1`)
+
+- **T3-b and T2-d** are in (`cartalith-native/docs/evidence/refactor-r2-join1-2026-12-29/README.md`), with what their checks found: the wrapper's two arguments and the sea floor of the
+  currents have their tests back, six functions of `cartalith_render::sample` are `#[inline]` for the debug build, `frame_gate.py` reads a run root called `frames`.
+- **Closed:**
+    > - **`CivData::belief_key`'s doc starts with a stale sentence** (XS, `cartalith-civ/src/pipeline.rs`): replace its first three lines by "Every input [`crate::belief::belief_seed`] reads, in one value: the key [`Self::belief_seed_key`] remembers."

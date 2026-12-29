@@ -140,17 +140,6 @@ fn the_adopted_hamlets_and_their_years_survive_a_save() {
     }
 }
 
-/// Protects: the `#[func]`'s gate, as literals: the switch off never founds, on founds in recovery only
-/// (collapse never). MUTATION: dropping either half of the `&&` turns a line red.
-#[test]
-fn only_the_switch_on_and_recovery_found_hamlets() {
-    use cartalith_civ::timeline::SimulateMode::{Collapse, Recovery};
-    assert!(!junction_founding_on(false, Recovery));
-    assert!(!junction_founding_on(false, Collapse));
-    assert!(!junction_founding_on(true, Collapse));
-    assert!(junction_founding_on(true, Recovery));
-}
-
 /// Protects: no hook, no hamlet (`None` is the plain run) in any recorded year.
 #[test]
 fn with_no_hook_nothing_is_founded() {

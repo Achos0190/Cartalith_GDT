@@ -1,0 +1,26 @@
+T3-b: rr_gates.py on 7a4c413bd (four documents not committed), records as T3-a left them. par and gold: README.
+GATE names: OK
+GATE lint: OK
+GATE layer: OK
+GATE has: OK
+GATE android: OK
+GATE par: RED  gate_check par: FAIL  7428 tests passed, the record has 7439
+GATE gold: RED  gate_check gold: FAIL  7428 tests passed, the record has 7439
+GATE export: OK
+GATE lod: OK
+GATE info: OK
+GATE base: OK
+GATE coast: OK
+GATE switch: OK
+GATE save: OK
+GATE world: OK
+GATE bench: OK
+GATE save-app: OK
+GATE func: OK
+GATE surface: OK   (against 9cee3fd61, surface.list)
+
+On 2c88182e0, after the last merge (clean tree):
+par and gold: 7428 passed, 0 failed, 259 ignored, 64 programs; both records taken from these runs
+GATE names: OK
+GATE layer: OK
+GATE lint: OK

@@ -391,7 +391,7 @@ func _ready() -> void:
 ## (tid 2, this probe's pinned town, faction 1's *highest-population* place,
 ## which `FactionAggregates::capital`'s fallback used to hand the capital
 ## weight to instead). The garrison rule no longer reads that fallback
-## (`garrison_is_capital`, `civ_military_bridge.rs`), so the pinned town's
+## (`garrison_is_capital`, `mil_world.rs`), so the pinned town's
 ## own garrison drops from the pre-fix 2194/3679 to the correct 1940/3425 --
 ## less than before because it no longer carries a capital weight that was
 ## never really its due.

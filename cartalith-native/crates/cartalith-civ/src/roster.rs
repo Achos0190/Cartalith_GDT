@@ -45,7 +45,7 @@
 //! - Separately, `cartalith_civ::manpower::civ_military_manpower`'s
 //!   agricultural-labour-ratio term reads
 //!   [`crate::roster::AgTechLevel`]'s `farmers_per_urbanite` field directly,
-//!   wired at `civ_military_bridge.rs` (`MILITARY_MANPOWER_SCOPE.md`,
+//!   wired at `pipeline::mil_world` (`MILITARY_MANPOWER_SCOPE.md`,
 //!   2026-08-25).
 //!   That route has nothing to do with food logistics -- it is the labour
 //!   force behind an army's headcount.
@@ -245,7 +245,7 @@ pub const CIV_RELIGIONS_REFERENCE_LEN: usize = 8;
 /// nothing in this port does either."* The reference half is still true --
 /// but this port's own `manpower::GOVERNMENT_EXTRACTION` and
 /// `manpower::CITIZEN_SHARE` are keyed by exactly these strings and are read
-/// per faction through `civ_military_bridge.rs` (`entry.government`), so a
+/// per faction through `pipeline::mil_world` (`entry.government`), so a
 /// faction's government genuinely moves its military-manpower ladder and its
 /// citizen-population band. **A faction's default government is therefore
 /// not inert flavour** -- changing what a fresh faction defaults to changes
@@ -608,7 +608,7 @@ pub fn civ_default_religion(culture_key: &str, faction_index: usize) -> &'static
 /// wired live 2026-09-23, the same day and for the same reason as
 /// [`civ_default_religion`]: `manpower::GOVERNMENT_EXTRACTION` and
 /// `manpower::CITIZEN_SHARE` are keyed by exactly this vocabulary and read
-/// per faction (`civ_military_bridge.rs`), so varying the default changes a
+/// per faction (`pipeline::mil_world`), so varying the default changes a
 /// fresh world's military-manpower numbers. See [`CIV_GOVERNMENTS`]'s own doc
 /// for the correction -- this is no longer "pure flavour".
 ///

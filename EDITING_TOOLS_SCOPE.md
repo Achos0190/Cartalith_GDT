@@ -281,7 +281,7 @@ Built: the adjustment model and its maths in Rust (`adjust.rs`: levels, curves, 
   texture, `#[func] get/set_adjust_stack(layer)`)
 - `crates/cartalith-godot/src/export_raster.rs`
 - `crates/cartalith-godot/src/lod_bridge.rs` (tile caller)
-- `crates/cartalith-godot/src/river_field.rs` (only if the weight is read
+- `crates/cartalith-render/src/river_field.rs` (only if the weight is read
   there)
 
 **Untouched.** `LayerStack` and its blend modes, the grade, `ColorSpace`,

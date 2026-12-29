@@ -11,7 +11,7 @@ extends RefCounted
 ## classification as two debug views: `bclass` (the 15-class biome grid) and
 ## `cterrain` (the 13-class terrain grid), both built from the world's own
 ## height/climate/water and neither reading the override arrays
-## (`sample_bridge.rs`). So the original needs no Rust: this asks
+## (`cartalith-render/src/sample.rs`). So the original needs no Rust: this asks
 ## `EngineBridge.debug_texture()` for the view and hands it to
 ## `ViewportHost.set_paint_original()`. Two limits, both disclosed rather than
 ## hidden:
@@ -38,7 +38,7 @@ extends RefCounted
 ## `app.gd` preloads it, so no other file needs to know its path.
 
 ## The two layers that have a generated raster, and the engine debug view each
-## one's original is. Source: `sample_bridge.rs` `LAYER_GROUPS` ("bclass" is
+## one's original is. Source: `cartalith-render/src/sample.rs` `LAYER_GROUPS` ("bclass" is
 ## `buildCartBiome()`'s grid, "cterrain" is `buildCartTerrain()`'s) -- the same
 ## grids `paint_bridge.rs` overrides, so the two line up cell for cell.
 const ORIGINAL_VIEW := {"biome": "bclass", "terrain": "cterrain"}
@@ -105,7 +105,7 @@ func _showing() -> bool:
 
 ## The engine's reason this layer has no usable original, or `""` when it has
 ## one. Used for the bar's hint; `bridge.debug_layers()` is the engine's
-## own availability answer (`sample_bridge.rs::layer_available`).
+## own availability answer (`cartalith_render::sample::layer_available`).
 func unavailable_reason(layer: String) -> String:
 	if layer == "":
 		return "no paint layer"

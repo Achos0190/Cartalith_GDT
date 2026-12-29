@@ -4,6 +4,7 @@
 //! Not covered here: the timeline's recovery hamlets (`civ_run_collapse_simulation`), which build the same mask with the same [`barred_sites`].
 
 use super::*;
+use cartalith_engine::params::{self, reference_grid_h, with_call_args};
 
 /// Grid width of the test world: about a second to generate in a debug build. A labelled choice, as `rock_column_tests`.
 const GW: usize = 192;
@@ -17,7 +18,7 @@ fn params(km: f64) -> cartalith_engine::WorldParams {
 
 fn civ(ws: &cartalith_engine::WorldState, p: &cartalith_engine::WorldParams, keep: Option<KeptCiv>) -> CivData {
     let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
-    compute_civilisation(ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], keep, (&o, &w), None, p.lake_balance, p.lake_inflow_fill)
+    compute_civilisation_with(&|_| {}, ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], keep, (&o, &w), None, p.lake_balance, p.lake_inflow_fill)
 }
 
 /// A stratocone that last erupted in living memory, 24 cells across with its crater's rim 3 cells from the vent, so that the zone is some cells wide.
@@ -103,7 +104,7 @@ fn a_settlement_that_stands_is_not_moved_for_a_crater() {
         settlements: a.settlements.clone(),
         next_tid: a.next_tid,
         village_tids: a.village_tids.clone(),
-        way_tids: cartalith_civ::timeline::civ_way_tid_index(&a.ways, &a.settlements),
+        way_tids: crate::timeline::civ_way_tid_index(&a.ways, &a.settlements),
     };
     assert_eq!(at(&civ(&ws, &params(800.0), Some(keep))), at(&a), "a settlement that stands was moved or removed");
 }

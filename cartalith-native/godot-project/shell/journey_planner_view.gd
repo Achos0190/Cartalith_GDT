@@ -182,7 +182,7 @@ const CROSSHAIR := preload("res://shell/journey_crosshair.gd")
 ##   not "None"** -- `jp_foraging` returns before it reads the modifier in
 ##   that mode, which is the default. The cost that made this a cache
 ##   problem rather than a one-liner, and the fingerprint that keeps it from
-##   going stale, are documented on `sample_bridge::WildlifeCache`.
+##   going stale, are documented on `cartalith_render::sample::WildlifeCache`.
 ## - **Fodder ceiling under "Supplies carried"**: real as of 2026-08-26
 ##   (JP-16, `PARITY_AUDIT.md` §23 F13). This line used to restate the
 ##   current supply setting from the last compute's own `capacity.fodder`;

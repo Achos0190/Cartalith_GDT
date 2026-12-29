@@ -1,0 +1,190 @@
+note  doc cartalith-engine/tests/layering.rs::moddoc: - from T2). Rule 8's present state is held by [`path_includes_are_the_known_ones`], which pins today's 9 includes
+note  doc cartalith-engine/tests/layering.rs::moddoc: + from T2). Rule 8's present state is held by [`path_includes_are_the_known_ones`], which pins today's 7 includes
+note  edited cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES (line 707, was cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES:707): `"cartalith-godot/src/geology_save.rs" ) , ( "cartalith-godot/tests/params_it/main.rs" , "cartalith-godot/src/river_straight.rs" ) , ( "cartalith-godot/tests/params_it/main.rs" , "cartalith-godot/src/river_realism.rs" ) , ( "cartalith-godot/tests/render_it/main.rs" , "cartalith-godot/src/paint_bridge.rs" )` became `"cartalith-godot/src/geology_save.rs" ) , ( "cartalith-godot/tests/render_it/main.rs" , "cartalith-godot/src/paint_bridge.rs" )`
+note  doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES: - The 9 `#[path = ".../src/..."]` includes the test targets make today, as `(including file, included file)`
+note  doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES: - may only shrink**: T3-b, T4 and T5 remove the rest as the modules move (26 until 2026-12-28, when five test files
+note  doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES: - became modules of the shared programs; 18 until T1 took the five of `params.rs`; 13 until T3-a took the renderer's four). Each entry
+note  doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES: + The 7 `#[path = ".../src/..."]` includes the test targets make today, as `(including file, included file)`
+note  doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES: + may only shrink**: T4 and T5 remove the rest as the modules move (26 until 2026-12-28, when five test files
+note  doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES: + became modules of the shared programs; 18 until T1 took the five of `params.rs`; 13 until T3-a took the renderer's four;
+note  doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES: + 9 until T3-b took `river_straight.rs` and `river_realism.rs`). Each entry
+note  doc cartalith-engine/tests/layering.rs::a_same_line_path_include_is_seen_and_a_comment_is_not: - comment and a value without `src/` are not. A same-line include added to a real-shaped test file is a tenth the
+note  doc cartalith-engine/tests/layering.rs::a_same_line_path_include_is_seen_and_a_comment_is_not: + comment and a value without `src/` are not. A same-line include added to a real-shaped test file is an eighth the
+note  edited cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones (line 834, was cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones:835): `len ( ) , 9 , "KNOWN_PATH_INCLUDES must list the 9 of REFACTOR_PLAN.md §4.4 until a step removes some" ) ; let (` became `len ( ) , 7 , "KNOWN_PATH_INCLUDES must list the 7 of REFACTOR_PLAN.md §4.4 until a step removes some" ) ; let (`
+note  doc cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones: - Protects: rule 8's pending state. The test targets include exactly the 9 known source files, in every form
+note  doc cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones: + Protects: rule 8's pending state. The test targets include exactly the 7 known source files, in every form
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 922, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:923): `, ( "lib.rs" , 8524 ) , ( "llm_bridge.rs"` became `, ( "lib.rs" , 8517 ) , ( "llm_bridge.rs"`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 922, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:923): `39 ) , ( "river_delta.rs" , 2101 ) , ( "river_field.rs" , 2001 ) , ( "river_leg_current_census.rs" , 1283 )` became `39 ) , ( "river_leg_current_census.rs" , 1283 )`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 922, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:923): `1283 ) , ( "river_meander.rs" , 270 ) , ( "river_realism.rs" , 854 ) , ( "river_straight.rs" , 303 ) , ( "river_stroke.rs" , 3 )` became `1283 ) , ( "river_stroke.rs" , 3 )`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 922, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:923): `3 ) , ( "river_stroke_core.rs" , 3442 ) , ( "rock_detail_bridge.rs" , 55 )` became `3 ) , ( "rock_detail_bridge.rs" , 55 )`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 922, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:923): `568 ) , ( "valley_shade.rs" , 904 ) , ( "vault_bridge.rs" , 517 )` became `568 ) , ( "vault_bridge.rs" , 517 )`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"draw only: where a map picture shows marsh icons" ) , ( "cartalith-godot/src/river_delta.rs" , & [ "downhill"` became `"draw only: where a map picture shows marsh icons" ) , ( "cartalith-render/src/river_delta.rs" , & [ "downhill"`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"draw only: the arms of a drawn delta; towns read the river without them (`bank_site::StrokeIndex`)" ) , ( "cartalith-godot/src/river_realism.rs" , & [ "tone_order"` became `"draw only: the arms of a drawn delta; towns read the river without them (`bank_site::StrokeIndex`)" ) , ( "cartalith-render/src/river_realism.rs" , & [ "tone_order"`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"draw only: the colour of a river by its rank" ) , ( "cartalith-godot/src/river_straight.rs" , & [ "straight_stats"` became `"draw only: the colour of a river by its rank" ) , ( "cartalith-render/src/river_straight.rs" , & [ "straight_stats"`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"measurement only: how straight drawn rivers are" ) , ( "cartalith-godot/src/river_stroke_core.rs" , & [ "visible_share_at"` became `"measurement only: how straight drawn rivers are" ) , ( "cartalith-render/src/river_stroke_core.rs" , & [ "visible_share_at"`
+note  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED (line 40, was cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED:40): `"draw only: which spot a rock picture is taken of" ) , ( "cartalith-godot/src/valley_shade.rs" , & [ "recut_run"` became `"draw only: which spot a rock picture is taken of" ) , ( "cartalith-render/src/valley_shade.rs" , & [ "recut_run"`
+note  edited cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED (line 26, was cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED:26): `"cartalith-assets" , "cartalith-civ" , "cartalith-hydrology" , "cartalith-io" ,` became `"cartalith-assets" , "cartalith-civ" , "cartalith-engine" , "cartalith-hydrology" , "cartalith-io" ,`
+note  comment line gone (1x) 06f8fc02: // +11: R1.5 C-13: the sea's colours over a settled floor (`Npr::sea_floor`), and the plain contour over lava in Tanaka relief.
+note  comment line gone (1x) bb4cf319: // +27: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): the setting and its two questions.
+note  comment line gone (1x) 1b07b0f0: // +2: R1.5, the volcano and sea switch-on (2026-12-27): the lava of every style on, and its doc.
+note  comment line gone (1x) 3c175652: // +3: R1.5, the lava course, a fact of the world the flows drawn must read (the owner's lava check, 2026-12-27).
+note  comment line gone (1x) 49cee7df: // 16764 + 47: R1.5, the rich palette of Natural Vibrant (Ruling LC item 46).
+note  comment line gone (1x) d5336016: // 16811 + 60: R1.5, its sea by metres (item 47).
+note  comment line gone (1x) 317cf801: // 16858 + 73: R1.5, the pale coast edge (item 47).
+note  comment line gone (1x) 577494bf: // 16871 - 13: R1.5, calm plains, held amplitude, mottle fade (item 47).
+note  comment line gone (1x) decad0fd: // 16931 + 47: R1.5, the softer relief's two settings (`tile_meso_match`, `zoom_detail_hold`), off.
+note  comment line gone (1x) cb65402c: // 16978 + 13: R1.5, that relief on in Natural Vibrant and Satellite relief (item 65).
+note  comment line gone (1x) 4c650614: // 16991 + 97: R1.5, the softer relief mended (Ruling LC item 65): steep snow keeps its form (`snow_form`), with its test.
+note  comment line gone (1x) 277c26ee: // 17131 - 181: T2-a (2026-12-28), the water classification to `cartalith_civ::water`.
+note  comment line gone (1x) d995b875: // End to end: the 9 plus one same-line include is a tenth.
+note  comment line gone (1x) 8e4bb293: // R2 T3-0: `river_stroke.rs`'s geometry and its tests, 34 lines more than fell there: the module doc, which counted as Godot's above `use godot::prelude`.
+note  comment line gone (1x) d829c3fa: // The modules below say `use crate::params;`.
+note  comment lines new: 3
+note  moved 66: cartalith-native/crates/cartalith-godot/src/river_delta.rs  -> cartalith-native/crates/cartalith-render/src/river_delta.rs 
+note  moved 39: cartalith-native/crates/cartalith-godot/src/river_delta.rs tests -> cartalith-native/crates/cartalith-render/src/river_delta.rs tests
+note  moved 55: cartalith-native/crates/cartalith-godot/src/river_field.rs  -> cartalith-native/crates/cartalith-render/src/river_field.rs 
+note  moved 42: cartalith-native/crates/cartalith-godot/src/river_field.rs tests -> cartalith-native/crates/cartalith-render/src/river_field.rs tests
+note  moved 7: cartalith-native/crates/cartalith-godot/src/river_meander.rs  -> cartalith-native/crates/cartalith-render/src/river_meander.rs 
+note  moved 8: cartalith-native/crates/cartalith-godot/src/river_meander.rs tests -> cartalith-native/crates/cartalith-render/src/river_meander.rs tests
+note  moved 55: cartalith-native/crates/cartalith-godot/src/river_realism.rs  -> cartalith-native/crates/cartalith-render/src/river_realism.rs 
+note  moved 13: cartalith-native/crates/cartalith-godot/src/river_realism.rs tests -> cartalith-native/crates/cartalith-render/src/river_realism.rs tests
+note  moved 13: cartalith-native/crates/cartalith-godot/src/river_straight.rs  -> cartalith-native/crates/cartalith-render/src/river_straight.rs 
+note  moved 5: cartalith-native/crates/cartalith-godot/src/river_straight.rs tests -> cartalith-native/crates/cartalith-render/src/river_straight.rs tests
+note  moved 92: cartalith-native/crates/cartalith-godot/src/river_stroke_core.rs  -> cartalith-native/crates/cartalith-render/src/river_stroke_core.rs 
+note  moved 50: cartalith-native/crates/cartalith-godot/src/river_stroke_core.rs tests -> cartalith-native/crates/cartalith-render/src/river_stroke_core.rs tests
+note  moved 18: cartalith-native/crates/cartalith-godot/src/valley_shade.rs  -> cartalith-native/crates/cartalith-render/src/valley_shade.rs 
+note  moved 22: cartalith-native/crates/cartalith-godot/src/valley_shade.rs tests -> cartalith-native/crates/cartalith-render/src/valley_shade.rs tests
+note  items: 28098 before, 28103 after; 28091 with equal tokens (485 moved), 5 edited (NOT proven by this tool)
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +# The river laws read the generated world's own record (`cartalith_engine::WorldState`); nothing here generates one.
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: +cartalith-engine = { path = "../cartalith-engine" }
+note  file cartalith-native/crates/cartalith-render/Cargo.toml: -cartalith-engine = { path = "../cartalith-engine" }
+note  22 files changed, 0 of them .md (not judged)
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-engine/tests/layering.rs:711:/// 9 until T3-b took `river_straight.rs` and `river_realism.rs`). Each entry
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-engine/tests/layering.rs:1067:    // 8830 + 2: R2 T3-0, the `mod` lines of `river_stroke_core.rs` and `export_raster_core.rs`
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-godot/src/river_stroke.rs:5://! `river_stroke_core.rs` since R2 T3-0 (`REFACTOR_PLAN.md`), so that T3-b can move that file wh
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-godot/tests/params_it/river_basin_routing_measurement.rs:48:// Ruling KH (test trim): `river_straight` is compiled once, in t
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-godot/tests/params_it/river_gate_measurement.rs:10://! discharge, or both"*). Today `cartalith-godot/src/river_delta.rs`
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-godot/tests/params_it/river_gate_measurement.rs:80:/// `river_delta.rs` (whose constants are private to the cdylib in any cas
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-godot/tests/params_it/river_realism_measurement.rs:26://! the shipped ones: `src/river_realism.rs` is included by path.
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-godot/tests/params_it/river_realism_measurement.rs:40:// Ruling KH (test trim): `river_realism` is compiled once, in this bin
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-godot/tests/params_it/river_routing_measurement.rs:58:// Ruling KH (test trim): `river_straight` is compiled once, in this bi
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-hydrology/src/lib.rs:2266:/// `river_stroke_core.rs`, which carries the stroke on to that cell's shore) read,
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:87:    ("cartalith-render/src/river_delta.rs", &["downhill", "grow", "delta_fans", "shape_of"],
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:88:    ("cartalith-render/src/river_realism.rs", &["tone_order"], "draw only: the colour of a r
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:89:    ("cartalith-render/src/river_straight.rs", &["straight_stats", "comb_stats"], "measureme
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:90:    ("cartalith-render/src/river_stroke_core.rs", &["visible_share_at"], "draw only: how man
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:92:    ("cartalith-render/src/valley_shade.rs", &["recut_run"], "draw only: the ground the ligh
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-render/src/river_field.rs:5://! pixels (`river_stroke_core.rs`, `map_overlay.gd::_draw_rivers_into`). RV-4 gave
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-render/src/river_meander.rs:58:/// UNCONFIRMED in `river_delta.rs`) and a trickle keeps the 4-cell floor.
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-render/src/river_realism.rs:44:/// (`river_delta.rs`) is this law with discharge conserved, so the fans and the
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:494:    // (`river_stroke_core.rs`'s `every_river_style_key_moves_the_raster`).
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:500:    // RIM-7's). It is proved where it lives: `river_field.rs`'s
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:575:    // `src/river_realism.rs`'s tests (`turbidity_reads_slope_and_aridity`,
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/crates/cartalith-render/tests/render_it/appearance_tiers.rs:577:    // mirror `the_shader_mirrors_the_realism_law`), `src/river_field.rs`'s
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/godot-project/_rivstyle_probe.gd:10:## deep-zoom tile rasterizes its own (`river_stroke_core.rs::rasterize`). Each
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/godot-project/_rivstyle_probe.gd:451:##      region every drawing path draws as water (`river_stroke_core.rs`, "River
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/godot-project/_rivstyle_probe.gd:574:## every drawing path draws water (`river_stroke_core.rs`, "River mouths").
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/godot-project/_rivstyle_probe.gd:670:## the carry into the water (`river_stroke_core.rs::shore_reach` stops once a zero-width cap fits two wet
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/godot-project/_rivstyle_probe.gd:812:## there": a one-pixel neighbourhood, because the display meander (`river_stroke_core.rs`, RR-3/RR-4 deta
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/godot-project/_rivstyle_probe.gd:930:	## the centreline stands on open water (`river_stroke_core.rs::extend_shore_ends`), which can be more th
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/godot-project/_rv3shade_probe.gd:9:## valley re-cut along the drawn line (`valley_shade.rs`). This probe measures
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/godot-project/map_overlay.gd:491:## `river_stroke_core.rs`) were drawn here from 2026-09-22 in one fixed palette, so
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/godot-project/map_overlay.gd:498:## its own (`river_stroke_core.rs::rasterize`).
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/godot-project/shell/overlay_adjust.gd:14:## Lightness in OkLCh and Gradient map. This is the `river_field.rs` / `map_shore.gdshader`
+note  named as text: 665ee1958baf2775a00dc5fcff0360b2f0dd2d05:cartalith-native/godot-project/shell/workspaces/render_workspace.gd:135:	## composited at full river coverage (`river_stroke_core.rs`), so every preset
+listed  added moddoc cartalith-render/src/lib.rs::river_delta::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::river_field::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::river_meander::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::river_realism::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::river_straight::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::river_stroke_core::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::valley_shade::moddoc
+listed  comment-gone 06f8fc02
+listed  comment-gone 1b07b0f0
+listed  comment-gone 277c26ee
+listed  comment-gone 317cf801
+listed  comment-gone 3c175652
+listed  comment-gone 49cee7df
+listed  comment-gone 4c650614
+listed  comment-gone 577494bf
+listed  comment-gone 8e4bb293
+listed  comment-gone bb4cf319
+listed  comment-gone cb65402c
+listed  comment-gone d5336016
+listed  comment-gone d829c3fa
+listed  comment-gone d995b875
+listed  comment-gone decad0fd
+listed  deleted moddoc cartalith-godot/tests/params_it/main.rs::river_realism::moddoc
+listed  deleted moddoc cartalith-godot/tests/params_it/main.rs::river_straight::moddoc
+listed  doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES
+listed  doc cartalith-engine/tests/layering.rs::a_same_line_path_include_is_seen_and_a_comment_is_not
+listed  doc cartalith-engine/tests/layering.rs::moddoc
+listed  doc cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones
+listed  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 5 differences 4d1cf5c1
+listed  edited cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES 1 difference aa023055
+listed  edited cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones 1 difference 50e990a0
+listed  edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED 5 differences b4f447dd
+listed  edited cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED 1 difference d50d1351
+listed  file cartalith-native/crates/cartalith-render/Cargo.toml
+listed  glob cartalith-godot::river_stroke cartalith_render::river_stroke_core
+listed  glob cartalith-render::river_delta::tests super
+listed  glob cartalith-render::river_field rayon::prelude
+listed  glob cartalith-render::river_field::tests super
+listed  glob cartalith-render::river_meander::tests super
+listed  glob cartalith-render::river_realism::tests super
+listed  glob cartalith-render::river_straight::tests super
+listed  glob cartalith-render::river_stroke_core::tests super
+listed  glob cartalith-render::valley_shade::tests super
+listed  home cartalith-native/crates/cartalith-render/src/river_realism.rs - cartalith-native/crates/cartalith-godot/tests/params_it/main.rs
+listed  home cartalith-native/crates/cartalith-render/src/river_straight.rs - cartalith-native/crates/cartalith-godot/tests/params_it/main.rs
+listed  mod + cartalith-render::river_delta Pub
+listed  mod + cartalith-render::river_delta::tests Private
+listed  mod + cartalith-render::river_field Pub
+listed  mod + cartalith-render::river_field::tests Private
+listed  mod + cartalith-render::river_meander Pub
+listed  mod + cartalith-render::river_meander::tests Private
+listed  mod + cartalith-render::river_realism Pub
+listed  mod + cartalith-render::river_realism::tests Private
+listed  mod + cartalith-render::river_straight Pub
+listed  mod + cartalith-render::river_straight::tests Private
+listed  mod + cartalith-render::river_stroke_core Pub
+listed  mod + cartalith-render::river_stroke_core::tests Private
+listed  mod + cartalith-render::valley_shade Pub
+listed  mod + cartalith-render::valley_shade::tests Private
+listed  mod - cartalith-godot/tests/params_it/main.rs::river_realism Private
+listed  mod - cartalith-godot/tests/params_it/main.rs::river_realism::tests Private
+listed  mod - cartalith-godot/tests/params_it/main.rs::river_straight Private
+listed  mod - cartalith-godot/tests/params_it/main.rs::river_straight::tests Private
+listed  mod - cartalith-godot::river_delta Private
+listed  mod - cartalith-godot::river_delta::tests Private
+listed  mod - cartalith-godot::river_field Private
+listed  mod - cartalith-godot::river_field::tests Private
+listed  mod - cartalith-godot::river_meander Private
+listed  mod - cartalith-godot::river_meander::tests Private
+listed  mod - cartalith-godot::river_realism Private
+listed  mod - cartalith-godot::river_realism::tests Private
+listed  mod - cartalith-godot::river_straight Private
+listed  mod - cartalith-godot::river_straight::tests Private
+listed  mod - cartalith-godot::river_stroke_core Private
+listed  mod - cartalith-godot::river_stroke_core::tests Private
+listed  mod - cartalith-godot::valley_shade Private
+listed  mod - cartalith-godot::valley_shade::tests Private
+listed  name Item -> unknown
+listed  name build -> cartalith-render/src/river_field.rs::build
+listed  name coverage -> cartalith-render/src/river_field.rs::coverage
+listed  name exposure -> cartalith-civ/src/setback.rs::exposure
+listed  name gate -> cartalith-render/src/river_realism.rs::gate
+listed  name painted -> cartalith-render/src/river_field.rs::painted
+listed  name scale -> cartalith-render/src/river_stroke_core.rs::scale
+listed  place cartalith-render/src/river_field.rs::PaintSource::texels cfg(test)
+listed  place cartalith-render/src/river_field.rs::f16_to_f32 cfg(test)
+listed  place cartalith-render/src/river_field.rs::implRiverField cfg(test)
+listed  place cartalith-render/src/river_field.rs::tests::the_shader_mirrors_the_bank_outline_constants include_str!(../../../godot-project/shell/map_shore.gdshader)
+listed  place cartalith-render/src/river_field.rs::tests::the_shader_mirrors_the_floodplain_tint include_str!(../../../godot-project/shell/map_shore.gdshader)
+listed  place cartalith-render/src/river_field.rs::tests::the_shader_mirrors_the_visibility_law include_str!(../../../godot-project/shell/map_shore.gdshader)
+listed  place cartalith-render/src/river_field.rs::tests::the_shader_mirrors_the_wet_bank include_str!(../../../godot-project/shell/map_shore.gdshader)
+listed  place cartalith-render/src/river_realism.rs::tests::the_shader_mirrors_the_realism_law include_str!(../../../godot-project/shell/map_shore.gdshader)
+listed  static cartalith-render/src/river_stroke_core.rs::FIT_PPC_BITS
+listed  static cartalith-render/src/river_stroke_core.rs::START_BITS
+listed  static cartalith-render/src/river_stroke_core.rs::thread_local!
+GREEN

@@ -138,6 +138,12 @@ def synthetic(results):
     cell("newworld_sync: equal runs pass with their lines counted", "newworld_sync", tagged, tagged, want="        2          0  PASS")
     cell("newworld_sync: a dropped [tag] OK line", "newworld_sync", tagged, tagged[:1], want_rc=1, want="OK LINE MISSING")
     cell("newworld_sync: a [tag] FAIL line", "newworld_sync", tagged, tagged + ["[newworld_sync]   FAIL third"], want_rc=1, want="NEW FAIL LINE")
+    # A run root called `frames`: its scratch folder and its real frames folder read as the reference's do, and another file is still another line.
+    def said(root, scratch, name="w.ctl"):
+        return flow + [f"ERROR: cannot open {scratch}/regenflow_desktop/appdata/Godot/app_userdata/P/{name}", f"FLOW ok   wrote {root}/frames/regenflow/desktop/a.png"]
+    there = said("C:/cw/rr_ref/gui2", "C:/cw/rr_scratch")
+    cell("a run root called frames is no frames folder", "regenflow", there, said("C:/cw/x/frames", "C:/cw/x/frames/scratch"), save(), save(minute=7), want="PASS")
+    cell("under it, an ERROR line on another file is new", "regenflow", there, said("C:/cw/x/frames", "C:/cw/x/frames/scratch", "v.ctl"), save(), save(minute=7), want_rc=1, want="NEW ERROR LINE")
     cell("an ok line naming SCRIPT ERROR, dropped, is a missing OK line", "regenflow", flow + [named], flow, want_rc=1, want="OK LINE MISSING")
     # A run's own scratch folder, at any depth, and the two probes' varying readings; a number elsewhere still gates.
     gone = "ERROR: Couldn't open directory at path \"C:/cw/%s/appdata/Godot/app_userdata/P q/Worlds\"."

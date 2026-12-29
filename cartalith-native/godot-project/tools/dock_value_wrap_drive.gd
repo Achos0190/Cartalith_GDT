@@ -4,7 +4,7 @@ extends "res://tools/text_size_drive.gd"
 ## What it does: starts a small world; for each of 100 % and 150 % (picked through Preferences > Text size with the REAL
 ## input `text_size_drive.gd` uses), moves the real mouse over the map so the Sample panel fills from the engine, then writes
 ## the two longest readings the engine produces ("— single-layer column" for Beneath, "transform (shear) · on it" for Boundary
-## + distance; `sample_bridge.rs` and `RightDock._sample_field_text`) into those rows' real value Labels and takes a frame.
+## + distance; `cartalith-render/src/sample.rs` and `RightDock._sample_field_text`) into those rows' real value Labels and takes a frame.
 ## FAIL (exit 1) unless, at every size, neither value is ellipsised (every line visible, no line wider than the label, and
 ## the label no more than 2 lines), and a SHORT value ("1.2") still occupies one line (the wrap changes nothing else).
 ## The mutant that must turn it red: `row_v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART` in `RightDock._build_sample` replaced by `AUTOWRAP_OFF` (an exact-literal

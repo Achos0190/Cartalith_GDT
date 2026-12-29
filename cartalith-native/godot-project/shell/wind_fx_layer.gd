@@ -8,7 +8,7 @@ class_name WindFxLayer
 ## exactly that ("the ocean current layer isnt animated as the HTML version
 ## is. (same for wind)", 2026-08-23).
 ##
-## **The static rasters are untouched.** `sample_bridge.rs`'s hue-by-bearing
+## **The static rasters are untouched.** `cartalith-render/src/sample.rs`'s hue-by-bearing
 ## Wind view and SST-anomaly Ocean view still draw underneath; this is the
 ## second, independent overlay the reference also keeps separate ("independent
 ## of the normal render pipeline (renderNow/drawLODView never touch
@@ -70,7 +70,7 @@ class_name WindFxLayer
 ## node holds no field, no particles and is `visible = false`, so `_draw()`
 ## is never called either. Deriving the flow field is likewise deferred to
 ## the first frame a view is actually up -- the same "derive when picked,
-## keep nothing after" rule `sample_bridge.rs`'s own rasters follow. Polling
+## keep nothing after" rule `cartalith-render/src/sample.rs`'s own rasters follow. Polling
 ## rather than hooking `set_debug_layer` is the reference's own choice too
 ## (`_windFxStep` re-reads `state.debug` every tick and stops itself), and
 ## here it is strictly better: the port sets the debug view from four call
@@ -102,10 +102,10 @@ const WIND_COLOR := Color(238.0 / 255.0, 244.0 / 255.0, 250.0 / 255.0, 0.55)
 ## Ocean-current stroke colour and alpha, reference line 2193.
 const CUR_COLOR := Color(127.0 / 255.0, 232.0 / 255.0, 255.0 / 255.0, 0.8)
 
-## Must match `FLOWFX_SCALE` in `sample_bridge.rs` -- the half-range its
+## Must match `FLOWFX_SCALE` in `cartalith-render/src/sample.rs` -- the half-range its
 ## 12-bit packing encodes each flow component against.
 ## Half-range of the 12-bit flow packing. Must equal `FLOWFX_SCALE` in
-## `sample_bridge.rs`; the Rust round-trip test pins the encode side.
+## `cartalith-render/src/sample.rs`; the Rust round-trip test pins the encode side.
 const FLOWFX_SCALE := 8.0
 
 ## Spawn margin around the visible slice, as a fraction of its larger side, so
@@ -357,7 +357,7 @@ func _step() -> void:
 	_slot = next
 
 ## Bilinear read of component `c` (0 = u, 1 = v) out of the packed raster.
-## The 12/12/8 layout is `flow_fx_raster`'s (`sample_bridge.rs`); the two
+## The 12/12/8 layout is `flow_fx_raster`'s (`cartalith-render/src/sample.rs`); the two
 ## sides are round-tripped against each other by
 ## `flowfx_channel_round_trips_the_flow_vectors` there, which is what keeps
 ## this decode from silently drifting off the encode.

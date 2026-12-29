@@ -840,7 +840,7 @@ func _build_feature_style(parent: Control) -> void:
 		func(): app.select_domain_category("civilization", "Territories"))
 	edit.alignment = HORIZONTAL_ALIGNMENT_LEFT
 
-	## The contested-borders view (`sample_bridge.rs`'s "contested"), the one border drawing this category has.
+	## The contested-borders view (`cartalith-render/src/sample.rs`'s "contested"), the one border drawing this category has.
 	var borders := DccWidgets.section(parent, "Borders")
 	var contested := DccWidgets.action(borders, "Contested borders → Layers",
 		func():

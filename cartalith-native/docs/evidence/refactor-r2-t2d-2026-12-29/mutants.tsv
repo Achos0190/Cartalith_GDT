@@ -1,0 +1,25 @@
+# on 04bb137a4 (tools/mutants.py): cartalith-civ's pipeline and regen_keep tests, then the whole cartalith-godot library
+control	cartalith-civ	SURVIVED	90 passed
+control	cartalith-godot	SURVIVED	1445 passed
+merge-routes-keeps-the-old-lanes	RED	-p cartalith-godot: 1: civ_merge_tests::routes_keeps_derived_state_and_says_so
+merge-downstream-drops-the-place-edits	RED	-p cartalith-godot: 1: civ_merge_tests::downstream_rederives_every_derived_field_and_carries_boundary_state
+merge-replace-forgets-the-parked-places	SURVIVED	1445 passed
+reprovince-always-cuts-anew	RED	-p cartalith-godot: 1: border_harness::provinces_follow_terrain_through_reprovince_and_polity_move
+pass-rock-by-the-live-switch	RED	-p cartalith-godot: 2: rock_column_tests::a_kept_civilisation_keeps_the_rock_it_was_placed_on, seam_wiring_tests::a_planet_cut_at_another_column_has_the_same_places_and_layers
+pass-a-step-is-not-named	RED	-p cartalith-godot: 1: gen_watch::tests::the_civilisation_pass_logs_its_fourteen_steps_from_this_module
+pass-crater-bar-not-read	RED	-p cartalith-civ: 1: pipeline::crater_keep_out_tests::no_pass_founds_a_settlement_beside_a_living_crater
+river-network-switch-turned	RED	-p cartalith-civ: 2: pipeline::pass_tests::every_drawn_river_crossing_costs_the_road_network, pipeline::pass_tests::towns_and_roads_read_the_maps_rivers
+ocean-and-wind-swapped	RED	-p cartalith-godot: 1: world_digest::the_civ_layer_at_the_apps_settings_is_as_recorded
+controlling-faction-on-the-sea	RED	-p cartalith-civ: 1: pipeline::tests::controlling_faction_tests::controlling_faction_is_omitted_unless_a_claimed_non_ocean_cell
+landmark-pairs-swapped	SURVIVED	1445 passed
+economy-without-the-density	SURVIVED	1445 passed
+garrison-seat-not-read	RED	-p cartalith-civ: 1: pipeline::mil_world::garrison_is_capital_tests::true_only_for_a_real_seat_of_a_claimed_place
+garrison-without-the-dial	SURVIVED	1445 passed
+manpower-levy-switch-not-read	RED	-p cartalith-godot: 1: g1_baseline::the_improved_agrarian_levy_switch_reaches_the_app_chain
+a-second-reader-of-the-rock	RED	-p cartalith-godot: 1: rock_column_tests::nothing_else_chooses_a_civilisations_rock
+# the survivors on the parent 9cee3fd61 (tools/mutants_parent.py): the whole cartalith-godot library
+none	SURVIVED	1481
+merge-replace-forgets-the-parked-places	SURVIVED	1481
+landmark-pairs-swapped	SURVIVED	1481
+economy-without-the-density	SURVIVED	1481
+garrison-without-the-dial	SURVIVED	1481

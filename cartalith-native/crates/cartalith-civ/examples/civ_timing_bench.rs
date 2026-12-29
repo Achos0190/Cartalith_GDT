@@ -5,8 +5,8 @@
 // carrying capacity/NPP -> resource potentials -> corridors/landmass/coast
 // SDF/flood -> settlement suitability -> travel cost), at this project's
 // established sizes (128/512/1024/2048). `compute_civilisation()` itself
-// (`cartalith-godot`) can't be benchmarked directly from here -- it's a
-// private fn in a cdylib-only crate (`ARCHITECTURE.md`'s gdext boundary) --
+// was a private fn of the cdylib-only `cartalith-godot` when this was written
+// (its body is `cartalith_civ::pipeline::compute_civilisation_with` since R2 T2-d);
 // this covers the actual per-cell compute this milestone parallelized,
 // which is the dominant cost of that function's own upstream half.
 // `cargo run --release --example civ_timing_bench -p cartalith-civ` (the example's file name; the earlier text said `timing_bench`, which is the engine crate's example).
@@ -20,8 +20,8 @@ use std::time::Instant;
 /// landmass, coast reach, flood, suitability and travel cost. The late
 /// results are bound to `_`-prefixed names and unused, so the output of the
 /// run is its timing only.
-/// Must never: be taken to time `compute_civilisation` itself, which is
-/// private to the cdylib crate (see the header).
+/// Must never: be taken to time `compute_civilisation` itself (see the
+/// header).
 fn run_civ_layer(ws: &cartalith_engine::WorldState, gw: usize, gh: usize, world: bool, map_width_km: f64) {
     let wb = cartalith_civ::build_water_bodies(&ws.field, gw, gh, ws.sea_level, world, Some(&ws.rainfall));
     let biome = cartalith_civ::build_biome_raster(&wb.classification, &ws.temperature, &ws.rainfall);

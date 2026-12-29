@@ -14,6 +14,9 @@ name = "cartalith_civ"
 serde_json = "1.0.151"
 cartalith-jsmath = { path = "../cartalith-jsmath" }
 cartalith-engine = { path = "../cartalith-engine" }
+# R2 T2-d: `pipeline::coarse_ocean_wind_fields` bakes the currents and the wind the sea lanes read with this crate's own
+# functions. Already in this crate's tree via `cartalith-engine`; a new edge, not a new crate.
+cartalith-climate = { path = "../cartalith-climate" }
 cartalith-hydrology = { path = "../cartalith-hydrology" }
 cartalith-rng = { path = "../cartalith-rng" }
 cartalith-terrain = { path = "../cartalith-terrain" }

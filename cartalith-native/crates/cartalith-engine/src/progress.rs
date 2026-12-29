@@ -107,8 +107,8 @@
 //!
 //!     **Caveat worth a human's attention, not silently folded into the gap
 //!     note**: biome classification and soil/resource potentials genuinely
-//!     ARE computed on every `generate()` -- in `cartalith-godot::
-//!     compute_civilisation` (`build_biome_raster`, `build_soil_fertility`,
+//!     ARE computed on every `generate()` -- in `cartalith_civ::pipeline::
+//!     compute_civilisation_with` (`build_biome_raster`, `build_soil_fertility`,
 //!     `build_resource_potentials`), called right after
 //!     `generate_terrain_inner` returns. That is real engine work, just
 //!     outside the WORLD domain's ten-stage pipeline this readout

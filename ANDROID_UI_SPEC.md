@@ -648,7 +648,7 @@ background `var(--wash)`/`transparent`. **The note slot is always empty**:
 `row(kind,id,label,on,note)` takes a fifth argument and all eight call sites
 pass four. It is a slot, not content.
 
-| Group | Row | `kind` | Engine id (`sample_bridge.rs::LAYER_GROUPS`) |
+| Group | Row | `kind` | Engine id (`cartalith_render::sample::LAYER_GROUPS`) |
 |---|---|---|---|
 | `SURFACE · BASE` | Relief | `base` | `off` — "No overlay (base map)" |
 | | Biome | `base` | `bclass` — "Biomes" |

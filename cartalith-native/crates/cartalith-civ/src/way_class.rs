@@ -42,8 +42,8 @@
 //!
 //! Two other per-type tables read this enum but are **different quantities**,
 //! so they are not derived from the planner row (found-bug sweep 2026-10-11,
-//! R4, read at their symbols): `cartalith-godot`'s
-//! `civ_military_bridge::way_logistics_weight` is the share of a way's
+//! R4, read at their symbols):
+//! `pipeline::mil_world::way_logistics_weight` is the share of a way's
 //! kilometres that counts toward an army's `road_density` (highway 1.00 ...
 //! track/ancient 0.30: how much baggage a way carries, calibrated against
 //! generated networks), and `landmark::way_rank` is an ordinal load class
@@ -78,8 +78,8 @@ pub enum WayClass {
 
 impl WayClass {
     /// Every class, in declaration order. Each per-class table outside this
-    /// module (the military logistics weight in `cartalith-godot`'s
-    /// `civ_military_bridge`, the landmark load rank in [`crate::landmark`])
+    /// module (the military logistics weight in
+    /// `pipeline::mil_world`, the landmark load rank in [`crate::landmark`])
     /// is a `match` over `WayClass` and carries a test walking this list, so a
     /// class added here cannot be forgotten by one consumer and silently
     /// defaulted (found-bug sweep 2026-10-11, R4). Must list every variant; the

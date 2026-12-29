@@ -4,8 +4,8 @@
 //! Why a crate of its own: `cartalith-godot` is a `cdylib`: outside its own unit tests it is reached through a running
 //! Godot, or by compiling its files again into a test program. This crate links like any other, and a change to a `#[func]` does not compile it again.
 //!
-//! In these files' comments `lib.rs`, `export_raster.rs`, `river_stroke`, `lod_bridge` and `sample_bridge` are
-//! `cartalith-godot`'s, where the pictures are asked for.
+//! In these files' comments `WorldGen`, `lib.rs`, `export_raster.rs`, `river_stroke`, `town_water.rs`, `bank_site` and
+//! `lod_bridge` are `cartalith-godot`'s, where the pictures are asked for.
 //!
 //! Must never: depend on `godot` (`cartalith-engine/tests/layering.rs` holds that), or decide anything about the world.
 //! Heights, waters and towns come from the crates below; what is worked out here is drawn and then forgotten.
@@ -22,3 +22,23 @@ pub mod print_gamut;
 pub mod print_sheet;
 /// The renderer: the look, the per-pixel pass, the tiles, the export bands. Holds `adjust` and `volcano_look`.
 pub mod render;
+/// The river deltas: the extra runs a mouth splits into.
+pub mod river_delta;
+/// The painted river: the distance field the screen's shader, the tiles and an export all contour.
+pub mod river_field;
+/// The small wander a drawn river gets at close zoom.
+pub mod river_meander;
+/// The laws of a drawn river's width, tone, turbidity, heads and white water.
+pub mod river_realism;
+/// How straight and how comb-like drawn rivers are: measurement only, nothing draws from it.
+pub mod river_straight;
+/// The river stroke: its geometry, which rivers show at a zoom and how wide, and the rasters of it.
+pub mod river_stroke_core;
+/// One cell's readings for the Sample panel, and the data maps of the Layers list with their colours and legends.
+pub mod sample;
+/// Where the map draws lake and sea, as a point test for the towns; the setback's switches.
+pub mod town_water_core;
+/// The ground the light falls on along a drawn river; the world keeps its own heights.
+pub mod valley_shade;
+/// The drawn curve of a road and of a river, sampled finely enough that no chord shows.
+pub mod way_render;
