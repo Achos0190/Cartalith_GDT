@@ -281,16 +281,6 @@ func _dot(dot: Label, token: String) -> void:
 	dot.add_theme_color_override("font_color", DccTheme.c(token))
 
 
-## The height a text field must be at this density: 44 on a phone (the touch floor), the
-## tablet button floor on a tablet, and a compact figure on a pointer.
-func _field_h() -> int:
-	if DccTheme.is_phone():
-		return DccTheme.PHONE_TAP_MIN
-	if DccTheme.is_tablet():
-		return DccTheme.role_px("btn_min_h")
-	return 26
-
-
 ## Floors a control this window built to the touch size, **on both axes where it is a switch**.
 ## `DccWidgets.toggle` and `choice` floor only the tablet's HEIGHT (`btn_min_h`) and a phone not at
 ## all (a 24 px switch row measured on the phone pass), and `phone_fit()` runs once at open while
@@ -343,7 +333,7 @@ func _field(parent: Control, label_text: String, value: String, placeholder: Str
 	le.placeholder_text = placeholder
 	le.secret = secret
 	le.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	le.custom_minimum_size.y = _field_h()
+	le.custom_minimum_size.y = DccTheme.field_h()
 	le.tooltip_text = tooltip
 	DccWidgets.well(le)
 	## A phone keyboard's Done and a desktop Enter both commit; so does leaving the field.

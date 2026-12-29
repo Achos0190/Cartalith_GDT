@@ -1826,6 +1826,15 @@ static func role_px(role: String) -> int:
 	var pair: Array = ROLE[role]
 	return int(pair[1] if is_tablet() else pair[0])
 
+## The least height of a text field or button in the two Assistant windows, for the form this session runs on: 44 on a
+## phone (the touch floor), the tablet's button floor on a tablet, and 26 on a pointer (a compact figure, a judgement).
+static func field_h() -> int:
+	if is_phone():
+		return PHONE_TAP_MIN
+	if is_tablet():
+		return role_px("btn_min_h")
+	return 26
+
 ## The reverse of `c()`. Given a colour some node already has (painted under
 ## `old_pal`, the palette that was active when it was built) and that same
 ## `old_pal`, returns the colour the *token that produced it* now resolves to
