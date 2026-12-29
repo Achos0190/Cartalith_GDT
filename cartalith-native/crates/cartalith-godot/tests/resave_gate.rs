@@ -356,9 +356,38 @@ fn io_resave_matches_its_record() {
     assert!(bad.is_empty(), "GT-save io route:\n{}", bad.join("\n"));
 }
 
-/// The parameters the app has gained since the populated fixture was saved (2026-12-21): R1.5's fixes (2026-12-23, 26 and 27), which are on after any
-/// project is opened (`params::R15_FIXES`), so its re-save writes them `true`. A step that adds a saved parameter adds it here.
-const KEYS_SINCE_THE_FIXTURE: [&str; 15] = ["gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open", "gen.geology_cover", "gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
+/// **The keys RR-5 takes out of the parameter table** (`REFACTOR_PLAN.md`, row RR-5; Rulings LE and LC item 50): the only keys a project's
+/// `params.json` may hold before a re-save and not after it. The app route leaves them out on both sides ([`without_removed`]), so its records
+/// were taken once, before the first key went, and stand through the step. A key that is not here and goes missing is red.
+/// The archives themselves are never changed: that one of them still holds a removed key is what the gate opens.
+const REMOVED_KEYS: [&str; 34] = [
+    "peak_earth", "hypsometry_ii", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "geology_carve", "geology_model",
+    "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds",
+    "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock",
+    "volc.gully_by_kind", "volc.cinder_floor_cull", "volc.super_scalloped_rim", "volc.maar_water_sites",
+    "gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open", "gen.geology_cover",
+    "gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice",
+    "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth",
+];
+
+/// `params` (a `params.json`) without [`REMOVED_KEYS`]; everything else as it stands.
+fn without_removed(mut params: serde_json::Value) -> serde_json::Value {
+    if let Some(native) = params["cartalith"].as_object_mut() {
+        native.retain(|k, _| !REMOVED_KEYS.contains(&k.as_str()));
+    }
+    params
+}
+
+/// [`members`] of an app re-save as its record holds them: `params.json` by the length and digest of its JSON [`without_removed`], in both digest
+/// columns (its compressed bytes follow the removed keys too, so they say nothing here); every other member as it is.
+fn app_members(bytes: &[u8]) -> Vec<Member> {
+    let mut ms = members(bytes);
+    for m in ms.iter_mut().filter(|m| m.name == "params.json") {
+        let text = without_removed(params_json(bytes)).to_string();
+        (m.dec_len, m.dec_fnv, m.raw_fnv) = (text.len(), fnv64(text.as_bytes()), fnv64(text.as_bytes()));
+    }
+    ms
+}
 
 /// `params.json` of the archive `bytes`, parsed.
 fn params_json(bytes: &[u8]) -> serde_json::Value {
@@ -371,8 +400,8 @@ fn params_json(bytes: &[u8]) -> serde_json::Value {
 /// Protects (GT-save, app route): the archives `_resavefix_probe.gd` re-saved through the app's own
 /// `project_open` + `project_save_with_documents` equal their committed records, keep the method rule, and -- the
 /// anchor nobody recorded -- the populated fixture's app re-save equals the fixture itself, every member and every
-/// method and (unless `RESAVE_GATE_DECOMPRESSED_ONLY=1`) every compressed byte, but for `params.json`, which equals the fixture's once the
-/// keys of [`KEYS_SINCE_THE_FIXTURE`] are taken out. Ignored because it needs the probe's
+/// method and (unless `RESAVE_GATE_DECOMPRESSED_ONLY=1`) every compressed byte, but for `params.json`, which equals the fixture's once
+/// [`REMOVED_KEYS`] are taken out of both. Ignored because it needs the probe's
 /// output: `RESAVE_APP_OUT=<dir> cargo test -p cartalith-godot --test resave_gate -- --ignored --nocapture`.
 #[test]
 #[ignore = "needs _resavefix_probe.gd's output in RESAVE_APP_OUT (two-step command in the lane README)"]
@@ -381,7 +410,7 @@ fn app_resave_matches_its_record() {
     let mut bad = Vec::new();
     for ((stem, path), file) in fixtures().into_iter().zip(["populated_resaved.ctl", "presub_resaved.ctl", "legacy_resaved.ctl"]) {
         let out = std::fs::read(dir.join(file)).unwrap_or_else(|e| panic!("{file}: {e}"));
-        let got = members(&out);
+        let got = app_members(&out);
         assert!(got.len() >= 8, "{stem}: an app re-save of {} members cannot be a world", got.len());
         print_table(stem, "app", &got);
         bad.extend(method_rule(stem, "app", &got));
@@ -390,18 +419,29 @@ fn app_resave_matches_its_record() {
             let input = std::fs::read(&path).expect("committed");
             let bytes = |ms: Vec<Member>| ms.into_iter().filter(|m| m.name != "params.json").collect::<Vec<_>>();
             bad.extend(diff(&bytes(members(&input)), &bytes(got)).into_iter().map(|d| format!("{stem} (app, against the fixture itself): {d}")));
-            let mut now = params_json(&out);
-            let native = now["cartalith"].as_object_mut().expect("the native block");
-            for k in KEYS_SINCE_THE_FIXTURE {
-                assert_eq!(native.remove(k), Some(serde_json::json!(true)), "{stem}: {k}, a fix that opening any project turns on");
-            }
-            if now != params_json(&input) {
-                bad.push(format!("{stem} (app, against the fixture itself): params.json differs by more than the keys added since"));
+            if without_removed(params_json(&out)) != without_removed(params_json(&input)) {
+                bad.push(format!("{stem} (app, against the fixture itself): params.json differs by more than the removed keys"));
             }
         }
     }
     refuse_if_recording();
     assert!(bad.is_empty(), "GT-save app route:\n{}", bad.join("\n"));
+}
+
+/// Protects the allowance itself: [`without_removed`] takes a listed key and leaves every other one, so the app route still sees any other key go.
+/// Its premise is the populated fixture: a save of 2026-12-21 that holds removed keys.
+#[test]
+fn only_the_removed_keys_are_let_go() {
+    let [(_, populated), ..] = fixtures();
+    let full = params_json(&std::fs::read(&populated).expect("committed"));
+    let native = |v: &serde_json::Value| v["cartalith"].as_object().expect("the native block").len();
+    let held = REMOVED_KEYS.iter().filter(|k| full["cartalith"].get(**k).is_some()).count();
+    assert_eq!(held, 19, "premise: the 18 land switches and the rock model; the 15 fixes are younger than the fixture");
+    let cut = without_removed(full.clone());
+    assert_eq!(native(&cut), native(&full) - held);
+    let mut other = full.clone();
+    other["cartalith"].as_object_mut().expect("the native block").remove("civ.border_friction").expect("premise: a key that stays");
+    assert_ne!(without_removed(other), cut, "another key that goes is seen");
 }
 
 /// Protects the one method no fixture exercises: none of the three archives carries `preview.png` (the app writes one
