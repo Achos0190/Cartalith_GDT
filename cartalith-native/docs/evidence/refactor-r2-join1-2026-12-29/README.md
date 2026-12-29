@@ -46,7 +46,7 @@ Branch `r2-join1` from `1a72dfa8b` (RR-5 in), worktree `C:/cw/fx08c`. Two checke
 | names, layer, deny, has, switch, save | green |
 | lod, info, export, world, bench, bench-planet, base, trace, coast, android, surface (`--parent 1a72dfa8b`, both steps' lists) | green, every value the working branch's |
 | save-app, func (windowed) | green |
-| lint | the list written anew: 974 findings for 983. The nine are T3-b's second copies; none is new |
+| lint | the list written anew: 974 findings for 983. Four of the nine are T3-b's second copies, five are unused items that are `pub` in a library now; none is new |
 | par, gold (the full suite, twice, on `1544f7300`; only records and pages changed after it) | 7 383 passed, 0 failed, 226 ignored, 64 programs; both records written anew |
 
 **GT-frame**, eight cells against `C:/cw/rr_ref/gui2`: factionhub (desktop, tablet, phone), exportdialog, vault, newproj and lmglyph (desktop) pass. vault has no picture and newproj none that two
