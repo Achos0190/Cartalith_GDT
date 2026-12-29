@@ -4806,6 +4806,17 @@ static func pad(parent: Control, l: int, t: int, r: int, b: int) -> MarginContai
 	parent.add_child(m)
 	return m
 
+## [`pad`] the other way round: wraps `child` in a new `MarginContainer` with the given pixel margins and returns it
+## with no parent, for a composition that is handed back to its caller. `child` must have no parent yet.
+static func padded(child: Control, l: int, t: int, r: int, b: int) -> MarginContainer:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", l)
+	m.add_theme_constant_override("margin_top", t)
+	m.add_theme_constant_override("margin_right", r)
+	m.add_theme_constant_override("margin_bottom", b)
+	m.add_child(child)
+	return m
+
 ## A whole row or tile is one click target, so nothing inside it may eat the event: sets every `Control` below `node`
 ## (never `node` itself) to `MOUSE_FILTER_IGNORE`. Godot's default is `STOP` on every `Control`, containers included, so
 ## an unattended `HBoxContainer` silently swallows the click the wrapper around it is listening for. Call it before

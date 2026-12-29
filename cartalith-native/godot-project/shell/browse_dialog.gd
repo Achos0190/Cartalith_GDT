@@ -553,7 +553,7 @@ func _build_head(dialog_title: String) -> Control:
 	close.add_theme_color_override("font_hover_color", DccTheme.c("text_bright"))
 	close.pressed.connect(func(): hide())
 	row.add_child(close)
-	return _pad(row, 28, 22, 28, 16)
+	return DccWidgets.padded(row, 28, 22, 28, 16)
 
 ## `Home › Documents › Cartalith`, every segment a jump target, the last one
 ## accent. A breadcrumb is also the whole of this dialog's "go up": the parent
@@ -624,7 +624,7 @@ func _build_breadcrumb() -> Control:
 	row.add_theme_constant_override("separation", 6)
 	row.add_child(_crumb_scroll)
 	row.add_child(_build_home_button())
-	return _pad(row, 28, 14, 28, 0)
+	return DccWidgets.padded(row, 28, 14, 28, 0)
 
 ## `⌂ Home` -- "at the right" in the mockup, and built once here rather than
 ## per navigation, because it is the one crumb that never changes and the one
@@ -709,7 +709,7 @@ func _build_places() -> Control:
 	## typeable field sitting under the real one.
 	scroll.add_theme_stylebox_override("panel", DccTheme.empty())
 	scroll.add_child(row)
-	return _pad(scroll, 28, 2, 28, 10)
+	return DccWidgets.padded(scroll, 28, 2, 28, 10)
 
 ## The typeable path field. It never errors at the user: a bad entry simply
 ## restores the current folder text ([`_on_path_submitted`]).
@@ -725,7 +725,7 @@ func _build_path_well() -> Control:
 	## navigates there, typing a matching file in file mode picks it, and
 	## anything else leaves the well alone rather than erroring at the user.
 	_path_edit.text_submitted.connect(_on_path_submitted)
-	return _pad(_path_edit, 28, 12, 28, 0)
+	return DccWidgets.padded(_path_edit, 28, 12, 28, 0)
 
 ## The mockup's foot is *"a hint, `Cancel`, `Use this folder`"*, and until this
 ## rewrite no call site of this dialog had ever put a hint on screen. Two
@@ -833,7 +833,7 @@ func _build_foot(footnote: String) -> Control:
 		primary_text = "Save"
 	_primary = DccWidgets.modal_button(row, primary_text, _confirm, true)
 	stack.add_child(row)
-	return _pad(stack, 28, 14, 28, 14)
+	return DccWidgets.padded(stack, 28, 14, 28, 14)
 
 # ---------------------------------------------------------------------------
 # Navigation
@@ -1299,14 +1299,3 @@ func _well() -> StyleBoxFlat:
 	sb.content_margin_top = 8
 	sb.content_margin_bottom = 8
 	return sb
-
-## Wraps `child` in a `MarginContainer` with the given left/top/right/bottom
-## margins in pixels; the dialog's only padding mechanism.
-func _pad(child: Control, l: int, t: int, r: int, b: int) -> MarginContainer:
-	var m := MarginContainer.new()
-	m.add_theme_constant_override("margin_left", l)
-	m.add_theme_constant_override("margin_top", t)
-	m.add_theme_constant_override("margin_right", r)
-	m.add_theme_constant_override("margin_bottom", b)
-	m.add_child(child)
-	return m

@@ -563,7 +563,7 @@ func _build_head() -> Control:
 	row.add_child(_subtitle_label)
 	row.add_child(DccTheme.spacer())
 	row.add_child(_head_close())
-	return _pad(row, 30, 22, 30, 16)
+	return DccWidgets.padded(row, 30, 22, 30, 16)
 
 ## **The fourth button path in this file, found the way `_picker_button()` was.**
 ##
@@ -653,7 +653,7 @@ func _build_toolbar() -> Control:
 	row.add_child(well)
 
 	row.add_child(_build_scopes())
-	return _pad(row, 30, 16, 30, 0)
+	return DccWidgets.padded(row, 30, 16, 30, 0)
 
 ## Build the `Recent` / `All worlds` chips, which set `_scope`.
 func _build_scopes() -> Control:
@@ -722,7 +722,7 @@ func _build_foot() -> Control:
 	DccWidgets.modal_button(row, "Cancel", func(): hide())
 	_open_btn = DccWidgets.modal_button(row, "Open selected", _confirm, true)
 	_open_btn.disabled = true
-	return _pad(row, 30, 14, 30, 14)
+	return DccWidgets.padded(row, 30, 14, 30, 14)
 
 # ---------------------------------------------------------------------------
 # The cold-start picker (08-31 canvas, `state.scr = 'picker'`)
@@ -1111,7 +1111,7 @@ func _build_world_grid() -> Control:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_pad(col, 40, 34, 40, 34))
+	scroll.add_child(DccWidgets.padded(col, 40, 34, 40, 34))
 	(scroll.get_child(0) as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var head := HBoxContainer.new()
@@ -1121,11 +1121,11 @@ func _build_world_grid() -> Control:
 	## `500 var(--m2)`, `.3em` (9 px -> 3), `var(--acc)`.
 	words.add_child(DccTheme.mono_label("CARTALITH", "accent", DccTheme.FS_MICRO, 3, true))
 	## `400 26px`, `var(--ink)`, `padding:10px 0 4px`.
-	words.add_child(_pad(DccTheme.mono_label("Open a world", "text_bright", DccTheme.FS_HERO), 0, 10, 0, 4))
+	words.add_child(DccWidgets.padded(DccTheme.mono_label("Open a world", "text_bright", DccTheme.FS_HERO), 0, 10, 0, 4))
 	## `var(--m1)`, `var(--faint)`, `padding-bottom:22px`. Wrapped, never clipped (`MISTAKES.md`).
 	_wgrid_note = DccTheme.mono_label("", "text_faint", DccTheme.FS_TINY)
 	_wgrid_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.add_child(_pad(_wgrid_note, 0, 0, 0, 22))
+	words.add_child(DccWidgets.padded(_wgrid_note, 0, 0, 0, 22))
 	head.add_child(words)
 	var out := DccWidgets.text_button(head, "Continue without a world", func(): hide())
 	out.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -2031,18 +2031,6 @@ static func identicon(path: String) -> Texture2D:
 	t.width = 96
 	t.height = 72
 	return t
-
-## Wrap `child` in a `MarginContainer` with the four given margins in px; the frame-padding helper
-## every composition here uses.
-func _pad(child: Control, l: int, t: int, r: int, b: int) -> MarginContainer:
-	var m := MarginContainer.new()
-	m.add_theme_constant_override("margin_left", l)
-	m.add_theme_constant_override("margin_top", t)
-	m.add_theme_constant_override("margin_right", r)
-	m.add_theme_constant_override("margin_bottom", b)
-	m.add_child(child)
-	return m
-
 
 ## MS-1 S4.5 (`window_represent.gd`, `S4_INVENTORY.md` section 18.7): what the user set in the picker, read BEFORE the swap
 ## unmounts anything. A closed dialog carries `open: false` and nothing else (every open starts clean: `open()` clears the
