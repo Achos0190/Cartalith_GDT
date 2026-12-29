@@ -8274,7 +8274,7 @@ mod tests {
             let text = serde_json::to_string(&parked_dtos(&rows)).unwrap();
             assert_eq!(parked_from_dtos(&serde_json::from_str::<Vec<ParkedDto>>(&text).unwrap()), rows);
         }
-        let mut civ = crate::civ_timeline_tests::empty_civ(Vec::new(), vec![0; 4]);
+        let mut civ = cartalith_civ::pipeline::fixtures::empty_civ(Vec::new(), vec![0; 4]);
         civ.places.earlier = vec![s(5, "Ard"), s(5, "Bel")];
         civ.places.awaited = vec![(3, true, 5)];
         civ.places.placed = vec![ParkedPlace { tid: 6, generated: Some(s(6, "Ard")), live: None, extras: None, village: false, set: Default::default(), placed: true, reason: ParkReason::NoPlace }];
@@ -8290,7 +8290,7 @@ mod tests {
     /// reopen in between; and a world that waits for none writes neither member.
     #[test]
     fn regions_that_are_away_round_trip() {
-        let mut civ = crate::civ_timeline_tests::empty_civ(Vec::new(), vec![0; 4]);
+        let mut civ = cartalith_civ::pipeline::fixtures::empty_civ(Vec::new(), vec![0; 4]);
         let written = |civ: &CivData| {
             let mut out = BTreeMap::new();
             civ_documents(civ, None, &mut out);

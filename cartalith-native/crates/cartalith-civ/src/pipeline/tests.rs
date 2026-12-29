@@ -2,7 +2,7 @@
 //! own snapshot semantics; and the belief layer's and the custom religions' half that stands on [`CivData`]. The tests that also
 //! need `civ_merge` or `religion_shares` are in `cartalith-godot`'s `civ_timeline_tests`.
 
-use super::fixtures::{empty_civ, linked_pair, mk_settlement};
+use super::fixtures::{FRESH, OLD, empty_civ, linked_pair, mk_settlement, tagged};
 use super::*;
 use crate::religion_profile::Membership;
 
@@ -702,5 +702,298 @@ mod regime_tests {
         civ.faction_roster.0[1].religious_policy = "future_policy".to_string();
         let r = civ.belief_regime();
         assert_eq!(r.terms[r.of[0].unwrap()].conversion(one), 1.0);
+    }
+}
+
+/// Protects: a custom religion survives `civ_rebuild`'s two
+/// roster-keeping merges with the roster that points into it -- a
+/// Recompute must not leave a faction holding a dangling `custom:` key.
+#[test]
+fn the_religion_library_travels_with_the_roster_through_civ_merge() {
+    for mode in [super::CivRebuild::Downstream, super::CivRebuild::Replace] {
+        let mut old = linked_pair();
+        let id = old.religions.create("Kept Faith", "old_gods", (1, 2, 3), "").unwrap();
+        let key = crate::religion_library::custom_religion_key(id);
+        let CivData { faction_roster, religions, .. } = &mut old;
+        assert!(faction_roster.set_religion(1, &key, religions));
+        let (merged, _) = super::civ_merge(mode, linked_pair(), old);
+        assert_eq!(merged.faction_roster.0[1].religion, key);
+        assert_eq!(merged.religions.engine_key(&key), "old_gods", "{mode:?}: the record came along");
+    }
+}
+
+// ---- `religion_shares`: the share vector's own export ----
+//
+// OUTSTANDING_WORK.md §2.2. `get_settlements` itself cannot run here (it
+// builds `VarDictionary`s), so what is tested is the decision it
+// marshals: which religions are emitted, and which are left out.
+
+/// Builds a `SettlementReligionState` from `(religion key, share)` pairs, panicking on a key
+/// that is not in the roster; fixture only.
+fn state_of(pairs: &[(&str, f64)]) -> crate::belief::SettlementReligionState {
+    let mut share = [0.0f64; crate::belief::CIV_RELIGION_COUNT];
+    for (k, v) in pairs {
+        share[crate::belief::religion_index(k).expect("roster key")] = *v;
+    }
+    crate::belief::SettlementReligionState { share }
+}
+
+/// Protects: `religion_shares` emits every religion with a nonzero share in roster order and
+/// omits exact zeros, while `none` is emitted when held, so an absent key means zero and a
+/// present one is real data.
+#[test]
+fn religion_shares_omits_a_zero_and_keeps_every_real_one() {
+    let s = state_of(&[("sun_cult", 0.7), ("old_gods", 0.3)]);
+    assert_eq!(
+        super::religion_shares(&s),
+        vec![("sun_cult", 0.7), ("old_gods", 0.3)],
+        "roster order, and the five religions with no share are not emitted as 0.0"
+    );
+    // The literal that matters: `none` is a roster key like any other and
+    // is emitted when it is held, so its absence here is data.
+    assert!(
+        !super::religion_shares(&s).iter().any(|(k, _)| *k == "none"),
+        "a share of exactly zero must not arrive looking like a held share"
+    );
+    assert_eq!(
+        super::religion_shares(&state_of(&[("none", 0.6), ("sea_lords", 0.4)])),
+        vec![("none", 0.6), ("sea_lords", 0.4)],
+        "`none` is the unaffiliated remainder, not a missing value"
+    );
+}
+
+/// Protects: a settlement wholly of one faith emits exactly that one religion at share 1.0.
+#[test]
+fn a_settlement_wholly_of_one_faith_emits_exactly_that_one() {
+    let s = crate::belief::SettlementReligionState::wholly(
+        crate::belief::religion_index("flame_creed").unwrap(),
+    );
+    assert_eq!(super::religion_shares(&s), vec![("flame_creed", 1.0)]);
+}
+
+/// Protects: at population 0 `adherents` is all zeros while `religion_shares` still carries the
+/// real shares, which are population-independent.
+///
+/// The row's own case, and the reason the key exists: at population 0
+/// `adherents` is empty for a settlement whose shares are real.
+#[test]
+fn population_zero_empties_adherents_and_leaves_the_shares_alone() {
+    let s = state_of(&[("sun_cult", 0.75), ("old_gods", 0.25)]);
+    assert!(
+        s.adherents(0).iter().all(|&n| n == 0),
+        "head-counts of nobody are nothing -- this is what makes the dictionary empty"
+    );
+    assert_eq!(
+        super::religion_shares(&s),
+        vec![("sun_cult", 0.75), ("old_gods", 0.25)],
+        "the shares are population-independent and must survive the same settlement"
+    );
+}
+
+/// Protects: a minority too small to be one person (1% of 10) is dropped by `adherents`
+/// (largest-remainder rounding) yet kept by `religion_shares`, and every religion `adherents`
+/// counts is also present in the shares.
+///
+/// `adherents` rounds; `religion_shares` does not. A minority too small to
+/// be one person is present in exactly one of the two.
+#[test]
+fn a_minority_below_one_person_survives_in_shares_and_not_in_adherents() {
+    let s = state_of(&[("none", 0.99), ("sun_cult", 0.01)]);
+    let counts = s.adherents(10);
+    assert_eq!(counts[crate::belief::religion_index("sun_cult").unwrap()], 0);
+    assert_eq!(counts[crate::belief::RELIGION_NONE], 10, "largest remainder gives it all");
+    assert_eq!(super::religion_shares(&s), vec![("none", 0.99), ("sun_cult", 0.01)]);
+    // Stated as an invariant rather than as this one case: every religion
+    // `adherents` counts is one `religion_shares` also carries, for a
+    // share vector that sums to 1 -- which is what `belief_step`
+    // maintains. The converse is exactly what this test disproves.
+    for (r, &n) in counts.iter().enumerate() {
+        let key = crate::belief::religion_key(r).unwrap();
+        assert!(
+            n == 0 || super::religion_shares(&s).iter().any(|(k, _)| *k == key),
+            "{key} was counted but not shared"
+        );
+    }
+}
+
+/// Protects: a population-0 settlement linked to a populated one takes up its neighbour's faith
+/// as a minority that only `religion_shares` can express; `adherents(0)` is all zeros.
+///
+/// The row's premise, built rather than assumed: a population-0
+/// settlement linked to a populated one **does** take up its neighbour's
+/// faith, and that minority is representable in `religion_shares` and in
+/// nothing else this boundary emits. (`_shares_probe.gd` measures the
+/// other half — on a real world the village add-ons have no populated
+/// neighbour, so they stay wholly one faith.)
+#[test]
+fn a_population_zero_neighbour_holds_a_minority_only_the_shares_can_show() {
+    let mut civ = linked_pair();
+    civ.settlements[1].pop = 0; // the village add-on's own shape
+    civ.settlements[1].placement.faction = 2;
+    civ.faction_roster.set_field(1, "religion", "sun_cult");
+    civ.faction_roster.set_field(2, "religion", "old_gods");
+    civ.civ_belief_run(40, &[]);
+    let shares = super::religion_shares(&civ.belief[1]);
+    assert!(
+        shares.iter().any(|&(k, v)| k == "sun_cult" && v > 0.0),
+        "the populated neighbour's faith must reach it: {shares:?}"
+    );
+    assert!(
+        shares.len() >= 2,
+        "a settlement of nobody still holds a mixture: {shares:?}"
+    );
+    assert!(
+        civ.belief[1].adherents(0).iter().all(|&n| n == 0),
+        "and `adherents` can show none of it -- every head-count is zero"
+    );
+}
+
+/// Protects: after a real 40-year run the emitted shares of every settlement still sum to 1.0
+/// (within 1e-12) and are never empty, so the export loses nothing.
+///
+/// Not a restatement of `belief_step`'s renormalisation: what is asserted
+/// is that the *export* loses nothing, so a shell reading only the
+/// emitted keys still sees a whole settlement.
+#[test]
+fn the_emitted_shares_still_sum_to_one_after_a_real_run() {
+    let mut civ = linked_pair();
+    civ.settlements[1].placement.faction = 2;
+    civ.faction_roster.set_field(1, "religion", "sun_cult");
+    civ.faction_roster.set_field(2, "religion", "old_gods");
+    civ.civ_belief_run(40, &[]);
+    for (i, state) in civ.belief.iter().enumerate() {
+        let emitted: f64 = super::religion_shares(state).iter().map(|(_, v)| v).sum();
+        assert!(
+            (emitted - 1.0).abs() < 1e-12,
+            "settlement {i}: emitted shares sum to {emitted}, not 1.0"
+        );
+        assert!(
+            !super::religion_shares(state).is_empty(),
+            "settlement {i}: a covered settlement always holds something, even if it is `none`"
+        );
+    }
+}
+
+/// Protects: `civ_merge`'s `Routes` arm leaves the faction roster bit-identical, so a hand edit
+/// (religion, government) made before Generate Roads is not overwritten by the fresh pass's
+/// default roster.
+///
+/// `civ_merge`'s `Routes` arm never even names `faction_roster` -- this
+/// pins that down rather than trusting the reading. A hand edit made
+/// before "Generate Roads" must come out bit-identical, not just
+/// unchanged in length.
+#[test]
+fn routes_never_touches_the_faction_roster() {
+    let fresh = tagged(FRESH);
+    let mut old = tagged(OLD);
+    old.faction_roster.0[1].religion = "old_gods".to_string();
+    old.faction_roster.0[1].government = "theocracy".to_string();
+    let before = old.faction_roster.clone();
+
+    let (merged, _) = civ_merge(CivRebuild::Routes, fresh, old);
+    assert_eq!(merged.faction_roster, before, "never overwrites an existing faction");
+}
+
+/// Protects: the `#[func]`'s gate, as literals: the switch off never founds, on founds in recovery only
+/// (collapse never). MUTATION: dropping either half of the `&&` turns a line red.
+#[test]
+fn only_the_switch_on_and_recovery_found_hamlets() {
+    use crate::timeline::SimulateMode::{Collapse, Recovery};
+    assert!(!junction_founding_on(false, Recovery));
+    assert!(!junction_founding_on(false, Collapse));
+    assert!(!junction_founding_on(true, Collapse));
+    assert!(junction_founding_on(true, Recovery));
+}
+
+/// Tests of `province_cell_counts`, the per-province tally behind the Territory tab's "cells" column. Test code only.
+#[cfg(test)]
+mod province_cell_count_tests {
+    use super::province_cell_counts;
+
+    /// Protects: the Territory tab's per-province "cells" figure. Counts are per
+    /// id, `0` (no province) and negatives are never reported, and an empty grid
+    /// stays empty rather than becoming a plausible "0 cells".
+    #[test]
+    fn counts_each_province_and_skips_unowned_cells() {
+        let grid = [0, 2, 2, 0, 5, 2, -1, 5, 0];
+        assert_eq!(province_cell_counts(&grid), vec![(2, 3), (5, 2)]);
+        assert_eq!(province_cell_counts(&[]), Vec::<(i32, i64)>::new());
+        assert_eq!(province_cell_counts(&[0, 0, 0]), Vec::<(i32, i64)>::new());
+    }
+}
+
+/// Tests for [`controlling_faction`], the per-cell faction pair `sample_cell` reports, over
+/// hand-built rosters (no engine, no Godot types).
+#[cfg(test)]
+mod controlling_faction_tests {
+    use super::{faction_roster::FactionRoster, controlling_faction};
+
+    /// Protects: `sample_cell`'s `controlling_faction` pair staying OMITTED
+    /// (`None`) over unclaimed land, ocean, a missing claim grid and an owner
+    /// the roster does not hold, and present -- with the roster's own name, not
+    /// a defaulted one -- over a claimed land or lake cell. Hand-built: a
+    /// `seeded(3)` roster (index 0 = "Unclaimed" plus factions 1..=3, so ids
+    /// 0..=3 exist and 4 does not) with factions 1 and 2 renamed, so a name
+    /// read from the wrong index, or from the id's digits, fails. Encoding under test is `CivData::territory`'s: `0` unowned.
+    #[test]
+    fn controlling_faction_is_omitted_unless_a_claimed_non_ocean_cell() {
+        let mut roster = FactionRoster::seeded(3);
+        assert!(roster.set_field(1, "name", "The Concord"));
+        assert!(roster.set_field(2, "name", "Veldmark"));
+        let r = Some(&roster);
+        // The `water_body` class codes the live map draws, as `Option<u8>`: `0` land, `1` ocean,
+        // `2` lake (`build_water_bodies`'s classes; see `sample_water_word`). Spelled as literals
+        // so a swapped arm in `controlling_faction` fails.
+        const LAND: Option<u8> = Some(0);
+        // Live water class `1` = ocean (see `LAND`).
+        const OCEAN: Option<u8> = Some(1);
+        // Live water class `2` = lake (see `LAND`).
+        const LAKE: Option<u8> = Some(2);
+
+        // Claimed land: the id and the roster's name for THAT id.
+        assert_eq!(controlling_faction(Some(2), LAND, r), Some((2, "Veldmark".to_string())));
+        assert_eq!(controlling_faction(Some(1), LAND, r), Some((1, "The Concord".to_string())));
+        // A claimed lake cell stays inside the faction's territory.
+        assert_eq!(controlling_faction(Some(1), LAKE, r), Some((1, "The Concord".to_string())));
+        // No live water classification (a path with none): the claim alone decides.
+        assert_eq!(controlling_faction(Some(2), None, r), Some((2, "Veldmark".to_string())));
+
+        // Unclaimed land: 0 is "unowned", never a faction.
+        assert_eq!(controlling_faction(Some(0), LAND, r), None);
+        // Ocean, even over a stale owner id in the claim grid.
+        assert_eq!(controlling_faction(Some(1), OCEAN, r), None);
+        assert_eq!(controlling_faction(Some(0), OCEAN, r), None);
+        // No claim grid at all (no civ layer / a grid that is not whole).
+        assert_eq!(controlling_faction(None, LAND, r), None);
+        // An owner id past the roster's end, and a missing roster.
+        assert_eq!(controlling_faction(Some(4), LAND, r), None);
+        assert_eq!(controlling_faction(Some(1), LAND, None), None);
+        // A negative id is not a faction either.
+        assert_eq!(controlling_faction(Some(-1), LAND, r), None);
+    }
+}
+
+/// Tests for the claim-grid helpers [`claim_grid_known`] and [`faction_claimed_cells`], which
+/// separate "the grid is unknown" from "the grid is known and the faction owns nothing".
+#[cfg(test)]
+mod claim_grid_tests {
+    use super::{claim_grid_known, faction_claimed_cells};
+
+    /// Protects: an unknown claim grid (empty, or the wrong size) counts as `None`, never
+    /// `Some(0)`; a known grid counts per faction, and a faction owning nothing on a known grid is
+    /// a real `Some(0)`.
+    ///
+    /// An unknown claim grid is `None`, never `Some(0)`; a known one counts,
+    /// and a faction that claims nothing on a known grid is a real `Some(0)`.
+    #[test]
+    fn an_unknown_claim_grid_counts_as_unknown_not_zero() {
+        let grid = [0, 2, 2, 1, 0, 2];
+        assert_eq!(faction_claimed_cells(&grid, 3, 2, 2), Some(3));
+        assert_eq!(faction_claimed_cells(&grid, 3, 2, 1), Some(1));
+        assert_eq!(faction_claimed_cells(&grid, 3, 2, 5), Some(0), "known and empty is a real zero");
+        assert_eq!(faction_claimed_cells(&[], 3, 2, 2), None, "an unrestored grid");
+        assert_eq!(faction_claimed_cells(&grid[..5], 3, 2, 2), None, "a wrong-sized grid");
+        assert!(claim_grid_known(&grid, 3, 2));
+        assert!(!claim_grid_known(&[], 0, 0), "no world is not a known empty grid");
     }
 }

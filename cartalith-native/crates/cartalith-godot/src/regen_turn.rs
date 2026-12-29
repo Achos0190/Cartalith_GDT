@@ -454,7 +454,7 @@ mod tests {
     #[test]
     fn a_recorded_years_borders_turn() {
         let t = Turn { off: 1, gw: 3 };
-        let mut c = crate::civ_timeline_tests::empty_civ(Vec::new(), vec![0; 6]);
+        let mut c = cartalith_civ::pipeline::fixtures::empty_civ(Vec::new(), vec![0; 6]);
         c.civ_add_year(1);
         c.civ_add_year(2);
         c.timeline[0].territory = TerritoryFrame::Key(vec![1, 2, 3, 4, 5, 6]);

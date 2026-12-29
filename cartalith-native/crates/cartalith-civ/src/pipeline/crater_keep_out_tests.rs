@@ -4,6 +4,7 @@
 //! Not covered here: the timeline's recovery hamlets (`civ_run_collapse_simulation`), which build the same mask with the same [`barred_sites`].
 
 use super::*;
+use cartalith_engine::params::{self, reference_grid_h, with_call_args};
 
 /// Grid width of the test world: about a second to generate in a debug build. A labelled choice, as `rock_column_tests`.
 const GW: usize = 192;
@@ -108,7 +109,7 @@ fn a_settlement_that_stands_is_not_moved_for_a_crater() {
         settlements: a.settlements.clone(),
         next_tid: a.next_tid,
         village_tids: a.village_tids.clone(),
-        way_tids: cartalith_civ::timeline::civ_way_tid_index(&a.ways, &a.settlements),
+        way_tids: crate::timeline::civ_way_tid_index(&a.ways, &a.settlements),
     };
     assert_eq!(at(&civ(&ws, &params(800.0, true), Some(keep))), at(&a), "a settlement that stands was moved or removed");
 }

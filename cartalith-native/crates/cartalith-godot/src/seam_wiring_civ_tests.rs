@@ -6,70 +6,7 @@
 //! see what decides the answer.
 
 use super::*;
-use cartalith_civ::{NamedSettlement, SettlementKind, SettlementPlacement, WayType};
-
-/// Grid width of the drawn planets; a labelled choice, small enough for a debug build.
-const GW: usize = 64;
-
-/// A generated planet 320 km round with its ground replaced by `ground(x, y)` in height units, its rivers and flow
-/// dropped, so that nothing left over from the generation decides a route or a mask. The sea level is the app's.
-fn drawn_planet(ground: impl Fn(usize, usize) -> f32) -> (cartalith_engine::WorldState, cartalith_engine::WorldParams) {
-    let gh = reference_grid_h(GW, true);
-    let mut p = with_call_args(params::defaults(), 7, 320.0, GW, gh);
-    (p.world, p.use_gpu) = (true, false);
-    cartalith_engine::resolve_peak(&mut p);
-    let mut ws = cartalith_engine::generate_terrain(&p);
-    (ws.channels, ws.stream_order, ws.river_mask, ws.river_floor) = (None, None, None, None);
-    ws.field = std::sync::Arc::new((0..GW * gh).map(|i| ground(i % GW, i / GW)).collect());
-    ws.flow_discharge = std::sync::Arc::new(vec![0.0; GW * gh]);
-    (ws, p)
-}
-
-/// Protects: Recompute civilisation on a planet asks the village tracks for the slope across the date line. Flat land
-/// with a step between the last column and the first. A village in column 0 has a town 20 cells down that column and
-/// another 21 cells east on the flat. Seen across the line the first column is steep, and the track goes east; with the
-/// line taken as a map edge the nearer town down the column wins.
-/// MUTATION: `wrap_slope: false` in `compute_civilisation`'s village-track `RouteContext`.
-#[test]
-fn a_village_track_on_a_planet_counts_the_step_at_the_date_line() {
-    // Heights 0.5 and 1.0: both land; across the line the first column is four times as dear as flat ground.
-    let (ws, p) = drawn_planet(|x, _| if x < GW / 2 { 0.5 } else { 1.0 });
-    let place = |tid: u64, x: usize, y: usize, kind, capital| NamedSettlement {
-        tid,
-        placement: SettlementPlacement { x, y, suit: 0.5, faction: 1, capital, kind, coastal: false },
-        name: format!("T{tid}"),
-        pop: 1_000,
-    };
-    let keep = KeptCiv {
-        rock_column: false,
-        seed_villages: false,
-        settlements: vec![place(1, 0, 6, SettlementKind::Capital, true), place(2, 0, 26, SettlementKind::Hamlet, false), place(3, 21, 26, SettlementKind::Town, false)],
-        next_tid: 4,
-        village_tids: [2].into_iter().collect(),
-        way_tids: Default::default(),
-    };
-    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, true, ws.sea_level, ws.sea_floor_settled, &p);
-    let civ = compute_civilisation_with(&|_| {}, &ws, p.gw, p.gh, true, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], Some(keep), (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
-    let tracks: Vec<u64> = civ.ways.iter().filter(|w| w.way_type == WayType::Ancient).map(|w| civ.settlements[w.b_idx].tid).collect();
-    assert_eq!(tracks, [3], "one track, to the town on the flat");
-}
-
-/// Protects: placement on a planet measures a site's distance to the ocean across the date line, and near the ocean it
-/// looks 30 km for a water's edge, not 12. The sea is the last three columns and a river runs down column 4, three
-/// cells of 5 km from the first column: only the ocean across the line lets a town at column 0 move to the river bank.
-/// MUTATIONS: `false` for `world` after `opts.port_reach` in `compute_civilisation`'s placement call; `false` for
-/// `wrap_ocean` at `civ_ocean_dist_field` in `cartalith-civ`.
-#[test]
-fn a_town_by_the_date_line_reaches_a_river_bank_because_the_ocean_is_near() {
-    // Sea level is 0.42; the land rises slowly from the first column, so nothing on it is a lake.
-    let (mut ws, p) = drawn_planet(|x, _| if x >= GW - 3 { 0.3 } else { 0.55 + 0.002 * x as f32 });
-    ws.flow_discharge = std::sync::Arc::new((0..ws.field.len()).map(|i| if i % GW == 4 { 1.0e4 } else { 0.0 }).collect());
-    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, true, ws.sea_level, ws.sea_floor_settled, &p);
-    let civ = compute_civilisation_with(&|_| {}, &ws, p.gw, p.gh, true, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
-    let by_the_line: Vec<usize> = civ.settlements.iter().map(|s| s.placement.x).filter(|&x| x < 8).collect();
-    assert!(!by_the_line.is_empty(), "premise: towns between the date line and the river");
-    assert!(by_the_line.iter().all(|&x| x == 3 || x == 5), "each beside the river: columns {by_the_line:?}");
-}
+use cartalith_civ::pipeline::fixtures::{GW, drawn_planet};
 
 /// Protects: the Fjord layer on a planet measures its distance to the coast across the date line. Cold, broken ground
 /// with the only sea in the last four columns: column 0 is its shore, sixty cells from it the other way round.
