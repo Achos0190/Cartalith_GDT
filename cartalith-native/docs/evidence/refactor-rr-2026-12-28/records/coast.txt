@@ -91,4 +91,21 @@ COAST world40k s71077345 w1: land 0.3007, height digest 0x69d94a2c3fb5e04d | gen
 COAST world40k s71077345 k1: land 0.3010, height digest 0x196e3bfa956aae4d | generate 10087 ms
 COAST world40k s71077345 f1: land 0.3010, height digest 0x196e3bfa956aae4d | generate 11251 ms
 COAST world40k s71077345 c0: land 0.3002, height digest 0xd55c5891d3492630 | generate 17967 ms
+COAST region800 s12345 app: land 0.3023, height digest 0xc2be3b3c7792a564 | generate 15661 ms
+COAST region800 s31337 app: land 0.3026, height digest 0xc41be1600378ec56 | generate 18404 ms
+COAST region800 s4242 app: land 0.3017, height digest 0xbe494e5708cd920c | generate 18560 ms
+COAST region800 s810621 app: land 0.3018, height digest 0x3e5e43cad99dcf94 | generate 25058 ms
+COAST region800 s71077345 app: land 0.3037, height digest 0xb110d21ceaeadd58 | generate 21282 ms
+COAST region3200 s12345 app: land 0.3023, height digest 0xda53cd8986c30caf | generate 12039 ms
+COAST region3200 s31337 app: land 0.3032, height digest 0x17147a85e466faa1 | generate 21481 ms
+COAST region3200 s4242 app: land 0.3018, height digest 0xf3c117ded8d65da5 | generate 20496 ms
+COAST region3200 s810621 app: land 0.3020, height digest 0xdd065b49b034bfe0 | generate 22193 ms
+COAST region3200 s71077345 app: land 0.3020, height digest 0xa60bd9927f92ccdb | generate 36162 ms
+COAST world40k s12345 app: land 0.3004, height digest 0x82faaf8566412840 | generate 11357 ms
+COAST world40k s31337 app: land 0.3001, height digest 0x13649fc0fad03c49 | generate 10450 ms
+COAST world40k s4242 app: land 0.3006, height digest 0x49b921f7f72d5f5e | generate 11247 ms
+COAST world40k s810621 app: land 0.3002, height digest 0x0d25c85af505c4aa | generate 11281 ms
+COAST world40k s71077345 app: land 0.3003, height digest 0x954f5931655e3550 | generate 12969 ms
+COAST region200 s6 app: land 0.3004, height digest 0x8ba7ccb04b9dad6b | generate 1263 ms
+COAST region200 s31 app: land 0.3007, height digest 0xd2422de728a6589c | generate 1591 ms
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 852.23s

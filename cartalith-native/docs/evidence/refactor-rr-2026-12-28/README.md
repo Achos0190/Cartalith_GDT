@@ -54,7 +54,7 @@ Times: this PC, build done. The first release build of the tests takes about 10 
 |---|---|---|---|
 | `par`, `gold` | 3 to 5 min | a broken shell; `#[ignore]` tests; a test that returns early when its file is missing | `par.txt`, `gold.txt` |
 | `names` | 1.5 min | two test programs of one name count as one | `names.txt`, `ignored.txt`, `names.list` |
-| `coast` | 14 to 16 min | C-4, C-7, the height limit, the lava's course and the sea depth: its harness holds them off | `coast.txt` |
+| `coast` | about 20 min | generation settings none of its seven arms sets; C-4, C-7, the height limit, the lava's course and the sea depth are on in arm `app` only (17 of the 107 lines; the lava's course on the two `region200` ones alone) | `coast.txt` |
 | `bench`, `bench-gpu`, `bench-planet` | 1 min each | anything outside one world's terrain and civilisation digest in each arm; the card arm holds on this PC only | `bench*.txt` |
 | `base` | 3 min | what its own harness worlds and settings do not reach | `base.txt` |
 | `switch` | 5 s | code that reads a setting: it dumps the table's values | `switch.txt` |
@@ -63,7 +63,7 @@ Times: this PC, build done. The first release build of the tests takes about 10 
 | `save-app` | 10 s and a window | saves of other worlds than the three fixtures | `cartalith-godot/tests/fixtures/resave_gate/` |
 | `func` | 7 s and a window | a class its probe does not name (`PopoutClose.hold`); values, and most functions are listed, not called | `func_shape.tsv` |
 | `has` | 5 s | a call by name that is not behind `_has("x")` | `has.txt` |
-| `export` | 15 s | a moved seam in the live export: the harness copies `export_render_with`'s composition | `export.txt` |
+| `export` | 15 s | a moved seam in the live export: the harness copies `export_render_with`'s composition. What `fans_under` answers reaches no file at all (`../refactor-r2-gaps-2026-12-29/`) | `export.txt` |
 | `info`, `lod` | 3 s, 3.5 min | anything but those tiles | `info.txt`, `lod*.txt` |
 | `lint` | 1.5 min | a finding that goes while another with the same text comes | `tools/clippy_list.tsv` |
 | `layer` | 5 s | run it on the merged tree: it counts test lines too | `layer.txt` |

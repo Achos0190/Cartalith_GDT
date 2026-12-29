@@ -2598,14 +2598,14 @@ mod tests {
     /// Protects: the overlay's chunked river rebuild (`map_overlay.gd` layer
     /// cache) drawing the SAME stroke as the whole call -- every chunking of the
     /// runs, glued in order, is bit-identical to `0..len`, including a range
-    /// running past the end and an empty one.
+    /// running past the end and an empty one. And a pan moves no UV.
     #[test]
     fn chunked_view_mesh_is_the_whole_mesh_in_order() {
         let g = five_runs();
         let a = render::TerrainAppearance::default();
         let (scale, offset, view) = ((12.0, 12.0), (3.0, -2.0), (-50.0, -50.0, 1000.0, 1000.0));
         let whole = view_mesh(&g, &a, 64, 48, scale, offset, view, 0..g.runs.len());
-        assert!(!whole.indices.is_empty(), "the fixture must draw something");
+        assert!(!whole.indices.is_empty() && whole.uvs.iter().zip(view_mesh(&g, &a, 64, 48, scale, (0.0, 0.0), view, 0..g.runs.len()).uvs).all(|(p, q)| p.0 > 0.0 && (p.0 - q.0).abs() < 1e-5 && (p.1 - q.1).abs() < 1e-5), "the fixture must draw, and a pan must not move the texture under its rivers (all at x > 0: a UV below 0 is mirrored)");
         for cuts in [vec![0, 5], vec![0, 1, 5], vec![0, 2, 3, 5], vec![0, 1, 2, 3, 4, 5], vec![0, 0, 3, 3, 99]] {
             let parts: Vec<ViewMesh> = cuts.windows(2).map(|w| view_mesh(&g, &a, 64, 48, scale, offset, view, w[0]..w[1])).collect();
             let glued = glue(&parts);

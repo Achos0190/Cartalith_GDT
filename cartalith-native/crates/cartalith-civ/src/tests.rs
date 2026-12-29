@@ -773,7 +773,9 @@ fn lake_area_floor_does_not_join_pools_touching_diagonally() {
 /// last (the production order, `water_bodies_floored`). A 2-cell pool
 /// under the floor with one painted cell ends with the painted cell a
 /// lake and the unpainted one land -- the stated consequence of the
-/// pass taking no mask (its doc says why).
+/// pass taking no mask (its doc says why). Between the two, Ruling DJ
+/// item 2's maar exemption restores no cell outside the maar's rim, even
+/// one inside its edifice's radius.
 #[test]
 fn lake_area_floor_then_force_keeps_every_forced_cell() {
     let (gw, gh) = (24, 12);
@@ -786,8 +788,14 @@ fn lake_area_floor_then_force_keeps_every_forced_cell() {
     force[8 * gw + 20] = 1;
     let mut wb = build_water_bodies(&field, gw, gh, FLOOR_SEA, false, None);
     assert_eq!(lake_cells(&wb.classification), vec![a, b], "precondition");
+    let raw = wb.classification.clone();
     apply_lake_area_floor(&mut wb, &field, gw, gh, FLOOR_SEA, false, 4);
     assert!(lake_cells(&wb.classification).is_empty(), "the floor removes the 2-cell pool");
+    // A maar on `a`, its edifice 2 cells and its rim a quarter of that: `b`, one cell off, is on the flank.
+    let maar = cartalith_terrain::PlacedEdifice { setting: cartalith_terrain::VolcanicSetting::Rift, cx: 9.0, cy: 3.0, r: 2.0, h: 0.002, kind: Some(cartalith_terrain::EdificeKind::Maar), age: 0.1, years: None, crater: Some((0.1, 0.25)), rift_bearing: None };
+    let mut kept = wb.classification.clone();
+    assert_eq!(crate::water::keep_maar_lakes(&mut kept, &raw, &[maar], gw, gh), 1);
+    assert_eq!(lake_cells(&kept), vec![a], "nothing outside the crater's rim comes back");
     apply_force_lake(&mut wb.classification, &force);
     assert_eq!(lake_cells(&wb.classification), vec![a, 8 * gw + 20], "floor then force: every painted cell is a lake");
 }
