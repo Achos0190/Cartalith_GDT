@@ -1,6 +1,6 @@
 # RR-5: the HTML path goes (2026-12-29)
 
-Branch `r2-rr5` from `c2d2b4446`. The generator has one path now, the app's: 34 hidden switches are gone, with the HTML's order of the last stages,
+Branch `r2-rr5` from `c2d2b4446`, with the working branch merged in (`b5dc531e0`: T3-a and T2-c). The generator has one path now, the app's: 34 hidden switches are gone, with the HTML's order of the last stages,
 the code only they reached and the tests that needed them. **A world made at the app's settings has not moved by one byte** (nine worlds in
 `stage_reference_app.txt`, the 17 lines of GT-coast, GT-world, GT-bench, GT-base, the civilisation's record: all unedited but for lines that named a
 removed switch or a product that went with it). A very old project generated **again** takes today's land (Ruling LE); opened, it is as it was.
@@ -65,8 +65,9 @@ Every edit is a commit of its own, without product code.
 | `world.txt` | the rows `params.<key>` of 33 switches, 7 each, 231 lines (`world_lines_gone.txt`); `params.sea_floor_earth` stays | what is left equals the run, line for line, in order |
 | `switch.txt` (`79c88555c`) | the 133 lines of the 34 switches (`switch_lines_gone.txt`). **One value changed:** `DUMPE\|WorldParams.sea_floor_earth`, `false` to `true`, see below | the same |
 | `stage_reference_app.txt` (`4ceeedb0b`) | the fields `stamp_before` and `fold` of the line `S4j orogeny`, nine worlds (`trace_fields_gone.txt`), see below | no other byte changes; the file equals what the program writes |
-| `names.list` | one line for each test gone, with its reason (word `testgone`, new in `move_check`) | GT-names |
-| `par.txt`, `gold.txt`, `trace.txt` | the counts | old - gone + new = the new count, below |
+| `names.list` (`8f327f797`) | 34 tests renamed, 82 gone (33 of them ignored harnesses), each with its reason (the word `testgone`, new in `move_check`, `9e7327063`), 4 new, and one line for eight tests that run in the crate's own program now | GT-names, which also found a test file G1 had left out of the build (`golden_parity_carve.rs`, put back in `44a4cf1c2`) |
+| `tools/clippy_list.tsv` (`f95045f71`) | 27 findings of 8 kinds that went with the code, 1,010 to 983 | a script: no kind has more, none is new. `collapsible_if` 116 to 114, `doc_lazy_continuation` 45 to 37, `four_forward_slashes` 1 to 0, `needless_borrow` 120 to 111, `needless_range_loop` 1 to 0, `too_many_arguments` (10/7) 2 to 1 and (8/7) 27 to 26, `type_complexity` 127 to 123 |
+| `par.txt`, `gold.txt`, `trace.txt` | the counts | by name: the working branch (`36c7a3084`) runs 7,443; 77 went and 31 came, renames counted on both sides, so 7,397. Ignored 259 to 226 |
 
 `tests/fixtures/resave_gate/*.app.tsv` (G0) lost the 34 keys from the size and digest of `params.json`. `cartalith-engine/tests/stage_graph.txt` moved in
 six groups: it lists what each stage reads, and a stage no longer reads a switch. `civ_record_app.txt` is unedited.
@@ -83,8 +84,8 @@ floor, so `WorldParams::defaults` says `true`; with `false`, a world of the cons
 `params::defaults` said `true` before. A project whose save has no such record opens as not settled
 (`project_bridge.rs::a_reopened_world_remembers_whether_its_sea_floor_was_settled`), and a region cut from it stays so
 (`region_export.rs::region_as_new_world_keeps_the_record_of_the_sea_floor`); mutants SEA-1 and SEA-2.
-**No number of a test on the plain constructor changed because of it:** with the constructor at `false` the engine's and the shell's whole suites
-fail in two tests only, the two records at the app's settings, because `params::defaults` takes the value from the constructor now. No tolerance moved.
+**No number of a test on the plain constructor changed because of it:** with the constructor at `false` the whole suites of the four crates that read it
+(engine, shell, civilisation, renderer) fail in two tests only, the two records at the app's settings, because `params::defaults` takes the value from the constructor now. No tolerance moved.
 
 ## Tests whose bar moved, because it was set on a world the app no longer makes
 
@@ -128,4 +129,35 @@ fail in two tests only, the two records at the app's settings, because `params::
 
 ## Gates
 
-Written after the last run, below.
+On the joined tree (`f95045f71`; after it only records and documents), by `tools/rr_gates.py`, processor builds with two jobs.
+
+| Gate | Result |
+|---|---|
+| par, gold | 7,397 passed, 0 failed, 226 ignored, 64 programs; green after the count was written (`c9476ab33`) |
+| trace | nine worlds equal; green after its counts were written (15 to 14, 5 to 2; the same commit) |
+| names, layer, lint, switch, world, save, coast, base, export, info, lod, deny, android, has | green |
+| bench: processor, card, planet | green |
+| func, save-app (windowed) | green |
+
+**GT-frame.** Nine of its cells were taken, for the New world window, the question for an old project and opening a project:
+
+- **Pass:** `savereopen` headless; `newworld_sync` desktop and tablet; `newproj`, `viewerframe`, `townpins` and `viewkeep` desktop.
+- **`regenflow` desktop and tablet are red, for the saves alone:** 10 saves each differ from the record in `params.json`, in the 34 removed keys and in
+  nothing else (compared key by key). Its check lines pass. Its pictures do not count; the largest difference (`tablet_2_waiting_list_refused`,
+  24,922 pixels) is the working branch's: the picture is equal to the one T3-a's check drew before this merge.
+
+**The question for an old project**, both drives on the desktop with the parent's library and this one: all pass. One line differs: "the borders follow
+the land: 4 lines", 3 on the parent, because the land that is made again takes today's rules.
+
+## Not run, and what the checker should look at hardest
+
+- The other 31 cells of GT-frame, every phone cell among them. No device.
+- GT-frame's own verdict is red, because it counts the 31 cells that were not taken.
+- Between G1 and G8 only the crates a group touched were tested; the full suite ran at the end.
+- `sea_floor_earth` in the plain constructor and the two S4j products: values that moved in a record, by reasoning and the trial above.
+- The arguments kept in the kernels: each says who still asks for it.
+
+## For the merge with T2 and T3 work that is still out
+
+`cartalith-godot/src/lib.rs` changes in about ten small places (the switch list, the forced fixes, `crater_keep_out`, the comments); the renderer in one
+line and `pack.rs` in none. `CivData`'s doc comment is in `cartalith-civ/src/pipeline.rs` now.

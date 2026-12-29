@@ -1509,10 +1509,10 @@ save table could not see two switches that are swapped, and the test that a regi
 mended, with five rows for faults no test caught; 20 mutants are red (`mutants_mend.tsv`). With X1 and T2-f merged in, the
 suite is 7,499 passed, 0 failed, 259 ignored.
 
-**RR-5, the HTML path is out (2026-12-29; built on `r2-rr5`, its independent check open; evidence `evidence/refactor-rr5-2026-12-29/`).**
-The generator has one path, the app's: 34 hidden switches, the HTML's order of the last stages and what only they reached are gone, 3,482 lines of product code
-and 10,674 in all, with the tests that needed them. No world at the app's settings moved: nine worlds of every stage, GT-coast's 17 lines and the other
-engine records are equal but for lines that named a removed switch. Old saves open as before (eight compared with the parent, a save that carries a removed
+**RR-5, the HTML path is out (2026-12-29; built on `r2-rr5`, T3-a and T2-c merged in, suite 7,397 passed, 0 failed, 226 ignored; its independent check open; evidence `evidence/refactor-rr5-2026-12-29/`).**
+The generator has one path, the app's: 34 hidden switches, the HTML's order of the last stages and what only they reached are gone, about 3,500 lines of product code
+and 10,600 in all, with the tests that needed them. No world at the app's settings moved: nine worlds of every stage, GT-coast's 17 lines and the other
+engine records are equal but for what a removed switch or its product had written there (the README lists every line). Old saves open as before (eight compared with the parent, a save that carries a removed
 key tested); generated again they take today's land. The tick-box question for an old project names fewer rules, and is not asked where only removed
 ones were old. Gates, mutants and what a bar now reads are in the README.
 
