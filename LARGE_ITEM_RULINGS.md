@@ -3617,6 +3617,10 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
 78. **An older project is always warned before its first Generate** (owner, 2026-12-29, question dialog: "Always warn"). Since RR-5 a Generate makes the land by today's rules, whatever the
     box "Mountains, rock, volcanoes and ice" says, and a project whose only older rules RR-5 took out was asked nothing. Before the first Generate of an older project the app says that the land will
     change and that the open map stays as it is on Cancel; the land box says what it still controls. Opening an older project goes on showing its saved land.
+79. **The last step of the split is the small version** (owner, 2026-12-30: *"Yea"*, to "Shall I make that last step the small version, with 60 to 80
+    functions instead of all 641?"). T5-2 thins only the `#[func]` bodies that touch the user's own data, the three compositions that
+    `gate_world` copies, and the largest ones. It amends item 50's "the full design later": Fable review 2 (FR-2) found three of four sampled
+    bodies already thin (`cartalith-native/docs/evidence/refactor-fr2-2026-12-30/FR2.md`).
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
