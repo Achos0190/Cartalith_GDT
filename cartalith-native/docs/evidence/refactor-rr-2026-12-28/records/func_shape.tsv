@@ -25,7 +25,6 @@ WorldGen.undo_next_subsystem	noworld	String
 WorldGen.icon_brush	noworld	{}
 WorldGen.icon_placement_families	noworld	Array[{family:String,filled:int,key:String,slots:int}]
 WorldGen.knowledge_world_documents	noworld	{ok:bool,reason:String}
-WorldGen.knowledge_world_input_json	noworld	String
 WorldGen.auto_label_list	noworld	Array[]
 WorldGen.settlement_name_rows	noworld	Array[]
 WorldGen.label_class_table	noworld	{classes:Array[{halo:float,halo_em:float,ink:String,italic:bool,key:String,label:String,size:float,tracking:float,tracking_em:float}],defaults:Array[{halo:float,halo_em:float,ink:String,italic:bool,key:String,label:String,size:float,tracking:float,tracking_em:float}],halo_range:Array[float],lake_min_cells:int,size_range:Array[float],tracking_range:Array[float]}
@@ -64,7 +63,6 @@ WorldGen.stale_stages	noworld	{}
 WorldGen.civ_seed_villages_can_undo	noworld	bool
 WorldGen.get_map_width_km	noworld	float
 WorldGen.get_map_height_km	noworld	float
-WorldGen.asset_pack_colour	noworld	Array[]
 WorldGen.has_asset_pack	noworld	bool
 WorldGen.feature_icon_overlay	noworld	bool
 WorldGen.sprite_area_blit	noworld	bool
@@ -145,7 +143,6 @@ WorldGen.build_paint_preview_patch	noworld	{}
 WorldGen.paint_painted_counts	noworld	{}
 WorldGen.paint_draft_count	noworld	int
 WorldGen.paint_can_undo	noworld	bool
-WorldGen.route_join_ways	noworld	bool
 WorldGen.route_count	noworld	int
 WorldGen.journey_list	noworld	Array[]
 WorldGen.measure_result	noworld	{}
@@ -239,7 +236,6 @@ WorldGen.river_detail_texture	noworld	null
 WorldGen.rivers_painted	noworld	bool
 WorldGen.river_paint_params	noworld	{}
 WorldGen.river_delta_stats	noworld	{}
-WorldGen.rock_lod_detail	noworld	bool
 WorldGen.rock_lod_detail_stats	noworld	{active:bool}
 WorldGen.rock_lod_detail_active	noworld	bool
 WorldGen.sea_level_live_note	noworld	String
@@ -296,7 +292,6 @@ WorldGen.undo_next_subsystem	world	String
 WorldGen.icon_brush	world	{density:float,on:bool,radius:float}
 WorldGen.icon_placement_families	world	Array[{family:String,filled:int,key:String,slots:int}]
 WorldGen.knowledge_world_documents	world	{bytes:int,count:int,documents:Array[{body:String,header:String,id:String,kind:String,locator:String,title:String}],elapsed_ms:int,ok:bool}
-WorldGen.knowledge_world_input_json	world	String
 WorldGen.auto_label_list	world	Array[]
 WorldGen.settlement_name_rows	world	Array[]
 WorldGen.label_class_table	world	{classes:Array[{halo:float,halo_em:float,ink:String,italic:bool,key:String,label:String,size:float,tracking:float,tracking_em:float}],defaults:Array[{halo:float,halo_em:float,ink:String,italic:bool,key:String,label:String,size:float,tracking:float,tracking_em:float}],halo_range:Array[float],lake_min_cells:int,size_range:Array[float],tracking_range:Array[float]}
@@ -335,7 +330,6 @@ WorldGen.stale_stages	world	{}
 WorldGen.civ_seed_villages_can_undo	world	bool
 WorldGen.get_map_width_km	world	float
 WorldGen.get_map_height_km	world	float
-WorldGen.asset_pack_colour	world	Array[]
 WorldGen.has_asset_pack	world	bool
 WorldGen.feature_icon_overlay	world	bool
 WorldGen.sprite_area_blit	world	bool
@@ -416,7 +410,6 @@ WorldGen.build_paint_preview_patch	world	{}
 WorldGen.paint_painted_counts	world	{counts:Dictionary<int:int>,layer:String,total:int}
 WorldGen.paint_draft_count	world	int
 WorldGen.paint_can_undo	world	bool
-WorldGen.route_join_ways	world	bool
 WorldGen.route_count	world	int
 WorldGen.journey_list	world	Array[{departure:String,id:int,km:float,mode:String,name:String,party_preset:String,start_year:int}]
 WorldGen.measure_result	world	{elevation_delta_m:float,has_relief:bool,point_count:int,segments:Array[],sinuosity:float,straight_line_cells:float,straight_line_km:float,total_cells:float,total_km:float,total_km_3d:float}
@@ -510,7 +503,6 @@ WorldGen.river_detail_texture	world	ImageTexture
 WorldGen.rivers_painted	world	bool
 WorldGen.river_paint_params	world	{bank:float,bank_color:Vector3,fit_ppc:float,floodplain_arid:float,open_start:float,translucency:float,wet_bank:float,width:float}
 WorldGen.river_delta_stats	world	Dictionary<String:bool|float|int>
-WorldGen.rock_lod_detail	world	bool
 WorldGen.rock_lod_detail_stats	world	{active:bool}
 WorldGen.rock_lod_detail_active	world	bool
 WorldGen.sea_level_live_note	world	String

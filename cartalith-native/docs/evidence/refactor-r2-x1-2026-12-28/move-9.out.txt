@@ -1,0 +1,80 @@
+note  doc cartalith-civ/src/lib.rs::build_water_bodies: + **Not one flood with `cartalith_hydrology::build_routing_surface_with`** (`DECISIONS.md` §7o; REFACTOR_PLAN.md
+note  doc cartalith-civ/src/lib.rs::build_water_bodies: + D-9). This one is the reference's heap with its raise of `1e-6`, stored as `f32`, and the lakes are drawn from it;
+note  doc cartalith-civ/src/lib.rs::build_water_bodies: + the other raises by the smallest step and rivers are routed on it. Either raise in the other's place moves lakes or
+note  doc cartalith-civ/src/lib.rs::build_water_bodies: + rivers.
+note  doc cartalith-civ/src/lib.rs::civ_lake_flooded: + Not the drawn shore (`render::shore_margins_with`: wet where `fill - LAKE_DEPTH` is above the ground, across the
+note  doc cartalith-civ/src/lib.rs::civ_lake_flooded: + seam too), and never to be merged with it (REFACTOR_PLAN.md D-9): this is the reference's placement rule, without
+note  doc cartalith-civ/src/lib.rs::civ_lake_flooded: + the depth and without the seam, and it keeps settlements off a band the map draws dry.
+note  doc cartalith-civ/src/lib.rs::civ_consolidate_and_smooth_ways: + `compute_civilisation` in `cartalith-godot` calls it, or its merged form, three times, for three purposes, and the
+note  doc cartalith-civ/src/lib.rs::civ_consolidate_and_smooth_ways: + calls are never to be made one (Ruling LC item 15; REFACTOR_PLAN.md D-9): on the base network, so that the junction
+note  doc cartalith-civ/src/lib.rs::civ_consolidate_and_smooth_ways: + hamlets have roads to stand on; on the grown list of settlements, for the network of the world; and on what a
+note  doc cartalith-civ/src/lib.rs::civ_consolidate_and_smooth_ways: + recovery leaves. The first two only look like a repeat: the list of settlements has grown between them.
+note  doc cartalith-civ/src/lake_balance.rs::lake_pools: + Finds its pools with a walk of its own, after `build_water_bodies` is done (REFACTOR_PLAN.md D-9): it reads that
+note  doc cartalith-civ/src/lake_balance.rs::lake_pools: + flood's `fill_level` and needs whole pools, where the flood works cell by cell from the sea inwards.
+note  doc cartalith-civ/src/landmark.rs::landmark_seed: + Its loop looks like the FNV-1a folds elsewhere and is not one (REFACTOR_PLAN.md D-9): it takes whole words and mixes
+note  doc cartalith-civ/src/landmark.rs::landmark_seed: + after each. Another fold would give every landmark another seed.
+note  doc cartalith-civ/src/landmark.rs::pool_lake: + Its bodies are those of the civ layer's own classification (`Inputs::water`), not of the drawn one
+note  doc cartalith-civ/src/landmark.rs::pool_lake: + (REFACTOR_PLAN.md D-9): landmarks belong to the world the civilisation was built on.
+note  doc cartalith-civ/src/border_terrain.rs::box_blur: + Not `cartalith_terrain::{box_h, box_v}` in a row (REFACTOR_PLAN.md D-9): the window is cut at the edge and divided by
+note  doc cartalith-civ/src/border_terrain.rs::box_blur: + its own size, from one table of `f64` sums, where those repeat the edge cell and round to `f32` in between.
+note  doc cartalith-erosion/src/passes.rs::bilin: + Not `cartalith_terrain::bil_c` (REFACTOR_PLAN.md D-9): the reference has both forms, this one a sum of four
+note  doc cartalith-erosion/src/passes.rs::bilin: + weighted corners and that one a blend of two blends. They differ in the last bit, which the goldens see.
+note  doc cartalith-godot/src/lib.rs::WorldGen::drawn_water_bodies: + The civ layer keeps its own copy (`CivData::water_bodies`), taken when the civilisation was computed, and the two
+note  doc cartalith-godot/src/lib.rs::WorldGen::drawn_water_bodies: + calls are never to be made one (REFACTOR_PLAN.md D-9): this one follows a later edit, that one is what the towns
+note  doc cartalith-godot/src/lib.rs::WorldGen::drawn_water_bodies: + were placed on, and the edits that must move both write both.
+note  doc cartalith-godot/src/peak_refit_harness.rs::lake_components: - Lakes as 4-connected components of `water_bodies == 2` (wrapping in x on a planet).
+note  doc cartalith-godot/src/peak_refit_harness.rs::lake_components: + Lakes as 4-connected components of `water_bodies == 2` (wrapping in x on a planet). Kept apart: `lake_floor_measurement.rs::bodies` says why.
+note  doc cartalith-godot/src/sea_live_bridge.rs::water_counts: - so the three can sum to less than the grid — never to more.
+note  doc cartalith-godot/src/sea_live_bridge.rs::water_counts: + so the three can sum to less than the grid — never to more. Cells, not lakes: kept apart from the lake counters, as `lake_floor_measurement.rs::bodies` says.
+note  doc cartalith-godot/tests/params_it/lake_floor_measurement.rs::bodies: + The lake counters of the harnesses (this one, `peak_refit_harness::lake_components`,
+note  doc cartalith-godot/tests/params_it/lake_floor_measurement.rs::bodies: + `gf9_karst_carve.rs::lake_bodies`, `integrated_drainage.rs::lake_cells`, `sea_live_bridge::water_counts`)
+note  doc cartalith-godot/tests/params_it/lake_floor_measurement.rs::bodies: + stay apart (REFACTOR_PLAN.md D-9): each counts another classification (bare, floored, drawn) with its own
+note  doc cartalith-godot/tests/params_it/lake_floor_measurement.rs::bodies: + seam rule, so one shared counter would move a recorded number.
+note  doc cartalith-godot/tests/render_it/gf9_karst_carve.rs::lake_bodies: + Does not wrap in x. Not one counter with the others: `lake_floor_measurement.rs::bodies` says why.
+note  doc cartalith-hydrology/src/lib.rs::build_routing_surface_with: + **Not one flood with `cartalith_civ::build_water_bodies`** (`DECISIONS.md` §7o; REFACTOR_PLAN.md D-9): that one
+note  doc cartalith-hydrology/src/lib.rs::build_routing_surface_with: + draws the lakes with the reference's own heap and raise; its doc says what a merge would move.
+note  doc cartalith-hydrology/src/rough.rs::mix: - integer hash: a well-mixed `u64` of its input.
+note  doc cartalith-hydrology/src/rough.rs::mix: + integer hash: a well-mixed `u64` of its input. Not `cartalith_noise`'s hash, which is the reference's and bound by the
+note  doc cartalith-hydrology/src/rough.rs::mix: + goldens (REFACTOR_PLAN.md D-9): this roughness is the port's own (`DECISIONS.md` §7p).
+note  doc cartalith-spatial/src/colour_paint/material.rs::hash2: + This and the two noises below stay apart from `cartalith_noise` (REFACTOR_PLAN.md D-9): that crate is the reference's
+note  doc cartalith-spatial/src/colour_paint/material.rs::hash2: + noise, bound by the goldens, and this one is a paint texture in kilometres. A saved paint mark is drawn with it
+note  doc cartalith-spatial/src/colour_paint/material.rs::hash2: + again, so another noise would change the look of maps that people have painted.
+note  doc cartalith-terrain/src/analysis.rs::box_h: + Not [`crate::box_h`], and neither is [`box_v`] its [`crate::box_v`] (REFACTOR_PLAN.md D-9): these two leave out the
+note  doc cartalith-terrain/src/analysis.rs::box_h: + cells beyond an edge and divide by how many are left, where those repeat the edge cell and keep a running sum.
+note  doc cartalith-terrain/src/volcano_kinds.rs::fill_new_pockets: + Its own small flood, not one of the map's (REFACTOR_PLAN.md D-9): it compares two spill levels, before and after the
+note  doc cartalith-terrain/src/volcano_kinds.rs::fill_new_pockets: + dome, inside one window, and must not touch a hollow that was there already. The whole-map floods fill every hollow.
+note  doc cartalith-terrain/src/planet_window.rs::bilinear: + Not [`crate::bil_c`] (REFACTOR_PLAN.md D-9): at the last column and row this one weighs the cell before the edge by
+note  doc cartalith-terrain/src/planet_window.rs::bilinear: + zero instead of reading the edge cell twice. Equal for finite fields, another value beside an infinity or a NaN.
+note  comment line gone (1x) 4b5f3020: // (`civ_consolidate_merged_ways`' doc). The reference's network keeps it.
+note  comment line gone (1x) f2e7f038: // The 64-bit golden-ratio multiplier (2^64 / phi) as a mixing constant, as in many multiply-xorshift hashes [recalled]; the 0xcbf29ce484222325 seed below is the FNV-1a offset basis. Not a security parameter: the hash only names files.
+note  comment lines new: 2
+note  items: 28277 before, 28277 after; 28277 with equal tokens (0 moved), 0 edited (NOT proven by this tool)
+note  file cartalith-native/godot-project/shell/shore_field.gdshaderinc: +//
+note  file cartalith-native/godot-project/shell/shore_field.gdshaderinc: +// `render.rs` has the same rule twice in f64 (`BakeFields::shore_cover` over the
+note  file cartalith-native/godot-project/shell/shore_field.gdshaderinc: +// stored field, `is_lake_pixel` over depths it works out itself). The three stay
+note  file cartalith-native/godot-project/shell/shore_field.gdshaderinc: +// apart on purpose (REFACTOR_PLAN.md D-9): f32 on the GPU, f64 on the CPU, and
+note  file cartalith-native/godot-project/shell/shore_field.gdshaderinc: +// another order of additions in each, so one form would move pixels of the shore.
+note  18 files changed, 0 of them .md (not judged)
+listed  comment-gone 4b5f3020
+listed  comment-gone f2e7f038
+listed  doc cartalith-civ/src/border_terrain.rs::box_blur
+listed  doc cartalith-civ/src/lake_balance.rs::lake_pools
+listed  doc cartalith-civ/src/landmark.rs::landmark_seed
+listed  doc cartalith-civ/src/landmark.rs::pool_lake
+listed  doc cartalith-civ/src/lib.rs::build_water_bodies
+listed  doc cartalith-civ/src/lib.rs::civ_consolidate_and_smooth_ways
+listed  doc cartalith-civ/src/lib.rs::civ_lake_flooded
+listed  doc cartalith-erosion/src/passes.rs::bilin
+listed  doc cartalith-godot/src/lib.rs::WorldGen::drawn_water_bodies
+listed  doc cartalith-godot/src/peak_refit_harness.rs::lake_components
+listed  doc cartalith-godot/src/sea_live_bridge.rs::water_counts
+listed  doc cartalith-godot/tests/params_it/lake_floor_measurement.rs::bodies
+listed  doc cartalith-godot/tests/render_it/gf9_karst_carve.rs::lake_bodies
+listed  doc cartalith-hydrology/src/lib.rs::build_routing_surface_with
+listed  doc cartalith-hydrology/src/rough.rs::mix
+listed  doc cartalith-spatial/src/colour_paint/material.rs::hash2
+listed  doc cartalith-terrain/src/analysis.rs::box_h
+listed  doc cartalith-terrain/src/planet_window.rs::bilinear
+listed  doc cartalith-terrain/src/volcano_kinds.rs::fill_new_pockets
+listed  file cartalith-native/godot-project/shell/shore_field.gdshaderinc
+GREEN

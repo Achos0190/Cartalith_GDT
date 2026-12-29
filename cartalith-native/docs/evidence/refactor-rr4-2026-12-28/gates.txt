@@ -1,6 +1,6 @@
 The gates of RR-4, 2026-12-28 and 29. How to run them: refactor-rr-2026-12-28/README.md.
 
-On the finished tree (records par.txt and gold.txt written from this run, then compared):
+On ad5e39214, before the check (records par.txt and gold.txt written from this run, then compared):
 par_test: OK  passed 7490  failed 0  ignored 259  binaries 62  wall 198s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
 gate_check par: OK  lines 0 (record 0), tests 7490 (record 7490); now compare the values
 GATE par: OK
@@ -45,3 +45,16 @@ With a window, from a project copy with this tree's library; and `has`:
 GATE func: OK
 GATE save-app: OK
 GATE has: OK
+
+After the check, on the tree with claude/codebase-refactor (5fa049aca) merged in (par.txt and gold.txt written again from this run):
+par_test: OK  passed 7499  failed 0  ignored 259  binaries 62  wall 184s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+gate_check par: OK  lines 0 (record 0), tests 7499 (record 7499); now compare the values
+GATE par: OK
+gate_check gold: OK  lines 0 (record 0), tests 7499 (record 7499); now compare the values
+GATE gold: OK
+GATE names: OK
+gate_check layer: OK  lines 2 (record 2), tests 15 (record 15); now compare the values
+GATE layer: OK
+gate_check trace: OK  lines 2 (record 2), tests 23 (record 20); now compare the values
+GATE trace: OK
+GATE lint: OK

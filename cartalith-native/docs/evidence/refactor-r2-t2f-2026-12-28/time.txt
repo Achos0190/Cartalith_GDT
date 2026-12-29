@@ -1,0 +1,17 @@
+20:17:13 0 parent terrain [7171.0, 5807.0, 5497.9, 5683.6, 5825.5] TOTAL [10967.6, 9379.9, 8944.7, 9060.6, 9458.6] cpu 202.7 s
+20:18:11 0 step terrain [6101.2, 5954.7, 6042.3, 6143.1, 6420.8] TOTAL [9999.8, 9287.6, 9957.4, 9649.3, 10023.1] cpu 199.9 s
+20:19:10 1 step terrain [6389.5, 5670.7, 6203.6, 6107.4, 6063.9] TOTAL [10191.4, 9561.5, 9673.9, 9882.8, 9466.7] cpu 206.6 s
+20:20:14 1 parent terrain [6998.4, 5693.0, 7812.0, 5806.0, 6922.1] TOTAL [10446.7, 9605.8, 11500.3, 9271.8, 11991.8] cpu 203.3 s
+20:21:10 2 parent terrain [5953.0, 5715.6, 5791.3, 5697.0, 5934.7] TOTAL [9367.5, 9049.4, 9167.9, 9197.7, 9581.3] cpu 200.0 s
+20:22:07 2 step terrain [5547.0, 5890.6, 5958.3, 5524.9, 5928.8] TOTAL [9023.1, 9330.0, 9529.5, 8978.2, 10351.0] cpu 202.5 s
+{'DIGEST terrain=94f1d385f5e84499 civ=d2e3de4f7ce48f94 settlements=49 ways=73 gpu_stages_used=[]'}
+terrain                            parent median    5807.0 [5497.9..7812.0] ms n=15
+terrain                            step   median    6042.3 [5524.9..6420.8] ms n=15
+terrain                            step/parent +4.05 %
+TOTAL                              parent median    9379.9 [8944.7..11991.8] ms n=15
+TOTAL                              step   median    9649.3 [8978.2..10351.0] ms n=15
+TOTAL                              step/parent +2.87 %
+process processor time             parent median  202734.4 [200000.0..203328.1] ms n=3
+process processor time             step   median  202531.2 [199921.9..206609.4] ms n=3
+process processor time             step/parent -0.10 %
+exit 0

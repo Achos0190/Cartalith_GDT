@@ -146,6 +146,9 @@ fn nb4(i: usize, gw: usize, gh: usize, wrap: bool) -> impl Iterator<Item = usize
 /// pool shallower than two `LAKE_DEPTH`s whatever its inflow. A spilling pool
 /// is the same under both: every one of its cells already stands `LAKE_DEPTH`
 /// under the spill level. Must never hold a cell its inflow does not pay for.
+///
+/// Finds its pools with a walk of its own, after `build_water_bodies` is done (REFACTOR_PLAN.md D-9): it reads that
+/// flood's `fill_level` and needs whole pools, where the flood works cell by cell from the sea inwards.
 #[allow(clippy::too_many_arguments)]
 pub fn lake_pools(field: &[f32], flow: &[f32], temp: &[f32], fill: &[f32], gw: usize, gh: usize, sea: f64, wrap: bool, ek: f64, share: f64, inflow_fill: bool) -> Vec<LakePool> {
     let n = gw * gh;

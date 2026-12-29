@@ -59,7 +59,7 @@ changed: only tests, their fixtures and documents.
 ## After the independent check
 
 `check.md` said FAIL on 2026-12-29: two protections were lost, and six of its mutants were caught by no test. Mended, in tests only
-(`mutants_mend.tsv`: 20 mutants, all red, the control green):
+(`mutants_mend.tsv`: 20 mutants, all red, the control green; run before the merge of `claude/codebase-refactor` and again after it):
 
 - **The save table** (`params_mapping.rs::a_save_without_a_switch_reloads_as_it_was_made`) set and read each switch through its key only, so two
   swapped keys agreed with each other. Each row names its struct field now: `set` must move that field and no other, and `get` must read it.
@@ -125,7 +125,10 @@ and 3 of the tests marked "goes with RR-5". So no record that stays leans on an 
 ## The gates, and what was not run
 
 `gates.txt` holds one block of result lines, on the finished tree. `records/par.txt` and `gold.txt` of RR-1 were written again (7,712 tests before,
-the joined tables now); no other record of RR-1 changed.
+the joined tables now); RR-4 changed no other record of RR-1.
+
+After the check, `claude/codebase-refactor` (`5fa049aca`, with X1 and T2-f) was merged in. On that tree `par`, `gold`, `names`, `layer`, `lint` and `trace` ran again:
+7,499 passed (X1 and T2-f brought 9 tests, the mends none). The other gates were not run again there: RR-4 has no product line, and X1 and T2-f ran them on their own trees.
 
 - **The ratchet on Godot-free lines** (`cartalith-engine/tests/layering.rs`) went up by 59, for `world_digest.rs`: the record of the civilisation layer
   calls `compute_civilisation`, which only the app's crate sees, and that crate cannot be linked from a `tests/` folder. The pin asks for a step the

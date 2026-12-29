@@ -172,18 +172,37 @@ pub struct WorldStructure<'a> {
     pub continental_field: &'a [f32],
 }
 
+/// The distances to the eight D8 neighbours, row-major by `(dy + 1) * 3 + (dx + 1)`: `1.0` for the four orthogonal
+/// ones, `sqrt(2)` for the four diagonal ones, `0.0` for the centre, which no caller reads as a distance. The one
+/// table of the stream-power routing (`cartalith-erosion`) and of the drainage tree (`cartalith-hydrology`), so the
+/// two measure a slope over the same step.
+///
+/// Built by the loop the reference writes, not pinned as nine literals: a literal table would be a second definition
+/// to keep in step for no gain. The nine values are bit-identical under `Math.hypot` and `f64::hypot` (hydrology's
+/// `slope_hypot_divergence_is_measured_not_assumed` asserts it). Must never be read for the centre cell.
+#[inline]
+pub fn d8_table() -> [f64; 9] {
+    let mut d8 = [0f64; 9];
+    for dy in -1i32..=1 {
+        for dx in -1i32..=1 {
+            d8[((dy + 1) * 3 + (dx + 1)) as usize] = js_hypot(dx as f64, dy as f64);
+        }
+    }
+    d8
+}
+
 /// Bilinear sample on a coarse `ww`×`wh` grid, with optional x-wrap —
-/// `bilC()` (reference HTML line 5537). Duplicated locally rather than
-/// shared with `cartalith-climate`'s own private `bil_c` (same reasoning
-/// as `js_round`'s per-crate duplication elsewhere in this port): one
-/// line's worth of dependency isn't worth a shared crate for. The map
-/// sampler in `cartalith-godot` (`sample_bridge::bil_c`) calls this one
-/// (FU-01, X-08, Ruling LC item 18).
+/// `bilC()` (reference HTML line 5537). The one corner sampler of the
+/// workspace: terrain's coarse fields, the climate grid
+/// (`cartalith-climate`), the map sampler in `cartalith-godot`
+/// (`sample_bridge::bil_c`; FU-01, X-08, Ruling LC item 18) and, without
+/// the wrap, every reader of [`sample_arr`].
 ///
 /// The wrap is the reference's `((x%n)+n)%n`: its outer `%` keeps the result
 /// below `ww` even for a tiny negative `fx`, where `rem_euclid` rounds up to
 /// `ww` itself and would read outside the row. Must never be called with a
 /// zero-sized grid.
+#[inline]
 pub fn bil_c(a: &[f32], fx: f64, fy: f64, ww: usize, wh: usize, wrap_x: bool) -> f64 {
     let fx = if wrap_x {
         ((fx % ww as f64) + ww as f64) % ww as f64
@@ -205,6 +224,21 @@ pub fn bil_c(a: &[f32], fx: f64, fy: f64, ww: usize, wh: usize, wrap_x: bool) ->
     let top = a[y0 * ww + x0] as f64 * (1.0 - tx) + a[y0 * ww + x1] as f64 * tx;
     let bot = a[y1 * ww + x0] as f64 * (1.0 - tx) + a[y1 * ww + x1] as f64 * tx;
     top * (1.0 - ty) + bot * ty
+}
+
+/// `sampleArr(a, fx, fy)` (reference HTML line 10242): bilinear sample of a
+/// grid-resolution field at a fractional cell position, clamped to the grid
+/// on both axes. The reference writes it out beside `bilC`; its clamp, its
+/// corners and the order of its additions are [`bil_c`]'s without the wrap,
+/// so it is that call.
+///
+/// Never wraps, even in world mode. That is the reference's behaviour and it
+/// is also the right one for an export: the raster's left and right edges
+/// are the plate's edges, not a seam to blend across. Must never be called
+/// with a zero-sized grid: a caller that can hold one checks it first.
+#[inline]
+pub fn sample_arr(a: &[f32], fx: f64, fy: f64, gw: usize, gh: usize) -> f64 {
+    bil_c(a, fx, fy, gw, gh, false)
 }
 
 /// `generateContinentalityField()` (reference HTML lines 2556-2589) —
@@ -676,8 +710,53 @@ pub fn assign_plates(
     plate_id
 }
 
+/// `slopeAt(x, y)` (reference HTML line 7584): the central-difference slope of `field` at cell `(x, y)`, in the field's
+/// own units a cell. In `x` a `world` map wraps; every other edge cell reads itself for the neighbour it lacks, so `y`
+/// clamps at both poles.
+///
+/// The one copy for what a world or a journey is computed from: soil, towns, routes and the planner (`cartalith-civ`),
+/// wind-throw (`cartalith-climate`) and the tidal marsh (`cartalith-erosion`). The drawing side keeps its own
+/// (`RenderCtx::slope_at`, `sample_bridge::slope_at` and `pack::slope_at` in `cartalith-godot`): they end in
+/// `f64::hypot`, another last bit than this one, and no world reads them.
+///
+/// The final `Math.hypot` is [`js_hypot`], **not** `f64::hypot`. This is a
+/// measured 1-ulp divergence, not a precaution: the urban block-2 golden's
+/// `Small/cornerClamped` profile disagreed on `slope_n` alone, and the two
+/// candidate expressions were run in `node` v24.19.0 over the failing cell's
+/// own operands (`a = 0x3f58938000000000`, `b = 0x3f7a9fc000000000`):
+///
+/// | | `slopeAt(95,63) * GW` |
+/// |---|---|
+/// | `Math.hypot(a,b)` — the reference, and the captured golden | `0x3fe47e2979e9bda9` |
+/// | `Math.sqrt(a*a+b*b)` — what `f64::hypot` returns here | `0x3fe47e2979e9bda8` |
+///
+/// `build_slope_field` in `cartalith-civ` truncates to `f32` and so never saw
+/// it; `slope_n` on its `urban_adapter::SiteProfile` is `f64` and did. Must
+/// never round through `f32`, and must never be asked for a cell outside the
+/// grid.
+#[inline]
+pub fn slope_at(field: &[f32], gw: usize, gh: usize, world: bool, x: usize, y: usize) -> f64 {
+    let (xl, xr) = if world {
+        ((x + gw - 1) % gw, (x + 1) % gw)
+    } else {
+        (
+            if x > 0 { x - 1 } else { x },
+            if x + 1 < gw { x + 1 } else { x },
+        )
+    };
+    let (yu, yd) = (
+        if y > 0 { y - 1 } else { y },
+        if y + 1 < gh { y + 1 } else { y },
+    );
+    let l = field[y * gw + xl] as f64;
+    let r = field[y * gw + xr] as f64;
+    let u = field[yu * gw + x] as f64;
+    let d = field[yd * gw + x] as f64;
+    js_hypot((r - l) * 0.5, (d - u) * 0.5)
+}
+
 /// `boxH()` (reference HTML line 2511): horizontal sliding-window box
-/// blur. The running sum (`acc`) stays `f64` throughout — matching JS,
+/// blur, for this crate's stages and for the map renderer. The running sum (`acc`) stays `f64` throughout — matching JS,
 /// where `acc` is a plain number even though it sums `Float32Array`
 /// reads — and is only rounded to `f32` at the point of writing `dst`.
 ///
@@ -688,7 +767,7 @@ pub fn assign_plates(
 /// are untouched; `blur_tests::box_h_matches_the_division_form` holds it to
 /// the old expression. Must never change which cell is read, only how the
 /// index is computed.
-fn box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {
+pub fn box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {
     debug_assert_eq!(src.len(), w * h);
     debug_assert_eq!(dst.len(), w * h);
     let norm = 1.0 / (2.0 * r as f64 + 1.0);
@@ -747,24 +826,32 @@ fn box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {
 /// same `acc += src[i] as f64 - src[o] as f64` in the same `y` order. Lanes
 /// never mix, so every output is the old output bit for bit
 /// (`blur_tests::box_v_matches_the_column_at_a_time_form`); only which task
-/// computes which column, and in what memory order, changed. The scratch is
-/// block-major (`block * BOX_V_BLOCK * h + y * BOX_V_BLOCK + lane`) and is
-/// copied back one destination row per task, in parallel, with `f32` moves
-/// and no arithmetic. Measured about 8 times faster on the whole three-pass
-/// blur at 2048 wide; the figures are in
+/// computes which column, and in what memory order, changed. Measured about 8
+/// times faster on the whole three-pass blur at 2048 wide; the figures are in
 /// `evidence/perf-jp-landed-2026-12-07/README.md`.
+///
+/// **[`BOX_V_BAND`] rows at a time** (`REFACTOR_PLAN.md` step X1). The blocks
+/// write into a scratch that holds one band (block-major:
+/// `(block * rows + y) * BOX_V_BLOCK + lane`), which is copied into `dst` one
+/// row per task before the next band starts; the running sums live on from
+/// band to band, so no addition moves. Until X1 the scratch held the whole
+/// grid, 4 bytes a cell: the map renderer, which joined this blur then, runs
+/// it over export rasters and budgets their memory without a scratch
+/// (`export_raster.rs::PEAK_BYTES_PER_PIXEL` in `cartalith-godot`). Must never
+/// seed the sums again for a later band: a fresh sum rounds otherwise than a
+/// running one.
 ///
 /// Must never mix lanes (a shared accumulator would reorder the additions),
 /// and must handle a last block narrower than [`BOX_V_BLOCK`] (`bw`).
-fn box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
+pub fn box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
     let norm = 1.0 / (2.0 * r as f64 + 1.0);
     let hi = h as i64;
     let nb = w.div_ceil(BOX_V_BLOCK);
-    let mut scratch = vec![0f32; nb * BOX_V_BLOCK * h];
-    scratch.par_chunks_mut(BOX_V_BLOCK * h).enumerate().for_each(|(bi, blk)| {
+    let rows = BOX_V_BAND.min(h);
+    let mut sums = vec![[0f64; BOX_V_BLOCK]; nb];
+    sums.par_iter_mut().enumerate().for_each(|(bi, acc)| {
         let x0 = bi * BOX_V_BLOCK;
         let bw = BOX_V_BLOCK.min(w - x0);
-        let mut acc = [0f64; BOX_V_BLOCK];
         for k in -r..=r {
             let idx = k.clamp(0, hi - 1) as usize;
             let row = &src[idx * w + x0..idx * w + x0 + bw];
@@ -772,29 +859,38 @@ fn box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
                 *a += v as f64;
             }
         }
-        for y in 0..h {
-            let out = &mut blk[y * BOX_V_BLOCK..y * BOX_V_BLOCK + bw];
-            for (o, &a) in out.iter_mut().zip(&acc) {
-                *o = (a * norm) as f32;
-            }
-            let yi = y as i64;
-            let o = (yi - r).clamp(0, hi - 1) as usize;
-            let i = (yi + r + 1).clamp(0, hi - 1) as usize;
-            let row_in = &src[i * w + x0..i * w + x0 + bw];
-            let row_out = &src[o * w + x0..o * w + x0 + bw];
-            for ((a, &vi), &vo) in acc.iter_mut().zip(row_in).zip(row_out) {
-                *a += vi as f64 - vo as f64;
-            }
-        }
     });
-    dst[..w * h].par_chunks_mut(w).enumerate().for_each(|(y, drow)| {
-        for bi in 0..nb {
+    let mut scratch = vec![0f32; nb * BOX_V_BLOCK * rows];
+    for (band, drows) in dst[..w * h].chunks_mut(w * rows).enumerate() {
+        let y0 = band * rows;
+        let band_rows = drows.len() / w;
+        scratch.par_chunks_mut(BOX_V_BLOCK * rows).zip(&mut sums).enumerate().for_each(|(bi, (blk, acc))| {
             let x0 = bi * BOX_V_BLOCK;
             let bw = BOX_V_BLOCK.min(w - x0);
-            let from = bi * BOX_V_BLOCK * h + y * BOX_V_BLOCK;
-            drow[x0..x0 + bw].copy_from_slice(&scratch[from..from + bw]);
-        }
-    });
+            for y in 0..band_rows {
+                let out = &mut blk[y * BOX_V_BLOCK..y * BOX_V_BLOCK + bw];
+                for (o, &a) in out.iter_mut().zip(acc.iter()) {
+                    *o = (a * norm) as f32;
+                }
+                let yi = (y0 + y) as i64;
+                let o = (yi - r).clamp(0, hi - 1) as usize;
+                let i = (yi + r + 1).clamp(0, hi - 1) as usize;
+                let row_in = &src[i * w + x0..i * w + x0 + bw];
+                let row_out = &src[o * w + x0..o * w + x0 + bw];
+                for ((a, &vi), &vo) in acc.iter_mut().zip(row_in).zip(row_out) {
+                    *a += vi as f64 - vo as f64;
+                }
+            }
+        });
+        drows.par_chunks_mut(w).enumerate().for_each(|(y, drow)| {
+            for bi in 0..nb {
+                let x0 = bi * BOX_V_BLOCK;
+                let bw = BOX_V_BLOCK.min(w - x0);
+                let from = (bi * rows + y) * BOX_V_BLOCK;
+                drow[x0..x0 + bw].copy_from_slice(&scratch[from..from + bw]);
+            }
+        });
+    }
 }
 
 /// Columns one [`box_v`] task blurs together: 16 `f32` is one 64-byte cache
@@ -802,6 +898,13 @@ fn box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
 /// micro-benchmark of `PERFORMANCE_TECHNIQUES_RESEARCH.md` section 7.2
 /// (a measurement, not a derivation); it changes speed only, never a value.
 const BOX_V_BLOCK: usize = 16;
+
+/// Rows [`box_v`] blurs before it copies them into place, so its scratch is
+/// this many rows and not the whole grid. 64 from a measurement of 32, 64, 128
+/// and 256 at 2048 x 1311 and 8192 x 5244 (`evidence/refactor-r2-x1-2026-12-28/`):
+/// the quickest or level with it at both, 2 MiB of scratch at the larger where
+/// the whole grid took 164. It changes speed and memory only, never a value.
+const BOX_V_BAND: usize = 64;
 
 /// `gaussBlur()` (reference HTML line 2513), the CPU/golden-parity path —
 /// JS's own reference falls back to exactly this code when its GPU path is
@@ -5130,10 +5233,19 @@ pub fn build_orogeny_field(polylines: &[BoundaryPolyline], stress: &[f32], crust
 /// a small blur (radius proportional to `blur_r`) rounds them off.
 pub fn smooth_orogeny(u: &[f32], w: usize, h: usize, blur_r: f64, wrap: bool) -> Vec<f32> {
     let r = (js_round((if blur_r == 0.0 { 18.0 } else { blur_r }) * 0.16) as i64).max(1);
-    let mut tmp = vec![0f32; w * h];
-    let mut out = u.to_vec();
-    box_h(&out, &mut tmp, w, h, r, wrap);
-    box_v(&tmp, &mut out, w, h, r);
+    blur_once(u, w, h, r, wrap)
+}
+
+/// One pass of the separable box blur at radius `r`: [`box_h`], then [`box_v`], into a new field. [`smooth_orogeny`]'s
+/// whole body, and the map renderer's blur for occlusion, wetness, glaciers and local contrast.
+///
+/// Must never be given a field of another length than the grid: a longer one would be blurred in part, so it panics.
+pub fn blur_once(src: &[f32], w: usize, h: usize, r: i64, wrap: bool) -> Vec<f32> {
+    assert_eq!(src.len(), w * h, "blur_once: the field is not the {w} x {h} grid");
+    let mut b = vec![0f32; src.len()];
+    let mut out = vec![0f32; src.len()];
+    box_h(src, &mut b, w, h, r, wrap);
+    box_v(&b, &mut out, w, h, r);
     out
 }
 
@@ -6202,9 +6314,11 @@ mod blur_tests {
     }
 
     /// Shapes that matter to the blocking: narrower than a block, exactly one
-    /// block, a ragged last block, a height below the radius, and a width
-    /// below it (the wrap's far path).
-    const SHAPES: [(usize, usize); 8] = [(1, 1), (5, 3), (15, 9), (16, 16), (17, 9), (33, 40), (64, 7), (97, 61)];
+    /// block, a ragged last block, a height below the radius, a width
+    /// below it (the wrap's far path), one whole band of [`BOX_V_BAND`] rows,
+    /// one row more, and three bands with a short last one.
+    const SHAPES: [(usize, usize); 11] =
+        [(1, 1), (5, 3), (15, 9), (16, 16), (17, 9), (33, 40), (64, 7), (97, 61), (17, 64), (5, 65), (33, 150)];
 
     /// Protects: `box_v` (blocked) writes the old column-at-a-time `box_v`'s
     /// bits on every shape and radius, including a last block narrower than 16
@@ -6237,6 +6351,100 @@ mod blur_tests {
                     box_h(&src, &mut a, w, h, r, wrap);
                     box_h_reference(&src, &mut b, w, r, wrap);
                     assert!(same_bits(&a, &b), "box_h differs at {w}x{h} r {r} wrap {wrap}");
+                }
+            }
+        }
+    }
+
+    /// The map renderer's own `box_h` (`cartalith-godot`'s `render.rs`) until step X1 of `REFACTOR_PLAN.md`, kept
+    /// test-only as the oracle, its rows in turn instead of in parallel. It must never be changed to follow the
+    /// shared one.
+    fn old_render_box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {
+        let norm = 1.0 / (2 * r + 1) as f64;
+        dst[..w * h].chunks_mut(w).enumerate().for_each(|(y, drow)| {
+            let row = y * w;
+            let mut acc = 0.0f64;
+            let idx = |k: i64| -> usize {
+                if wrap {
+                    (((k % w as i64) + w as i64) % w as i64) as usize
+                } else {
+                    k.clamp(0, w as i64 - 1) as usize
+                }
+            };
+            for k in -r..=r {
+                acc += src[row + idx(k)] as f64;
+            }
+            for (x, d) in drow.iter_mut().enumerate() {
+                *d = (acc * norm) as f32;
+                let o = idx(x as i64 - r);
+                let i = idx(x as i64 + r + 1);
+                acc += src[row + i] as f64 - src[row + o] as f64;
+            }
+        });
+    }
+
+    /// The map renderer's own `box_v` until step X1, serial as it was; as [`old_render_box_h`].
+    fn old_render_box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
+        let norm = 1.0 / (2 * r + 1) as f64;
+        let clamp_y = |k: i64| -> usize { k.clamp(0, h as i64 - 1) as usize };
+        for x in 0..w {
+            let mut acc = 0.0f64;
+            for k in -r..=r {
+                acc += src[clamp_y(k) * w + x] as f64;
+            }
+            for y in 0..h {
+                dst[y * w + x] = (acc * norm) as f32;
+                let o = clamp_y(y as i64 - r);
+                let i = clamp_y(y as i64 + r + 1);
+                acc += src[i * w + x] as f64 - src[o * w + x] as f64;
+            }
+        }
+    }
+
+    /// Protects: [`box_h`] and [`box_v`] give the map renderer the bits of the two it had, on every shape, at radii
+    /// from one cell to wider than the grid, wrapped and not, on a field of numbers and on one that also holds `-0.0`,
+    /// NaN and both infinities (there "equal" is NaN in both). 55 shapes and radii.
+    #[test]
+    fn the_shared_box_passes_are_the_renderers() {
+        let same = |a: &[f32], b: &[f32]| a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits() || (x.is_nan() && y.is_nan()));
+        for (si, &(w, h)) in SHAPES.iter().enumerate() {
+            let plain = field(w, h, 0x5EA_0000 + si as u64);
+            let mut odd = plain.clone();
+            odd[w * h / 3] = f32::NAN;
+            odd[w * h / 2] = f32::INFINITY;
+            odd[w * h - 1] = f32::NEG_INFINITY;
+            odd[0] = -0.0;
+            for r in [1i64, 2, 8, 20, 70] {
+                for src in [&plain, &odd] {
+                    let (mut a, mut b) = (vec![7f32; w * h], vec![9f32; w * h]);
+                    for wrap in [false, true] {
+                        box_h(src, &mut a, w, h, r, wrap);
+                        old_render_box_h(src, &mut b, w, h, r, wrap);
+                        assert!(same(&a, &b), "box_h differs at {w}x{h} r {r} wrap {wrap}");
+                    }
+                    box_v(src, &mut a, w, h, r);
+                    old_render_box_v(src, &mut b, w, h, r);
+                    assert!(same(&a, &b), "box_v differs at {w}x{h} r {r}");
+                }
+            }
+        }
+    }
+
+    /// Protects: [`smooth_orogeny`] through [`blur_once`] gives the bits of its own two passes until step X1 of
+    /// `REFACTOR_PLAN.md` (they started from a copy of the field, not from zeros), wrapped and not, at the default
+    /// radius (`blur_r` 0), a radius of one cell and a wide one. 66 cases.
+    #[test]
+    fn the_one_pass_blur_is_the_orogeny_smoothing_it_replaced() {
+        for (si, &(w, h)) in SHAPES.iter().enumerate() {
+            let u = field(w, h, 0x0E0_6E00 + si as u64);
+            for blur_r in [0.0f64, 1.0, 60.0] {
+                for wrap in [false, true] {
+                    let r = (js_round((if blur_r == 0.0 { 18.0 } else { blur_r }) * 0.16) as i64).max(1);
+                    let mut tmp = vec![0f32; w * h];
+                    let mut out = u.to_vec();
+                    box_h(&out, &mut tmp, w, h, r, wrap);
+                    box_v(&tmp, &mut out, w, h, r);
+                    assert!(same_bits(&smooth_orogeny(&u, w, h, blur_r, wrap), &out), "smooth_orogeny differs at {w}x{h} r {blur_r} wrap {wrap}");
                 }
             }
         }

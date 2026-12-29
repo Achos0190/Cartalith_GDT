@@ -62,6 +62,7 @@ extends Node
 ## `--before`: frames only, for a binary from before Ruling LA (a) (it has no `plate_margin_cells`); checks are reported
 ##   but the run's verdict is not the point.
 ## Result: `RESULT: PASS|FAIL (<n> failed) checks=<n>`; exit 0 pass, 1 fail, 2 bad argument or watchdog.
+const Kit := preload("res://_probe_kit.gd")
 
 ## A side "shows the frame" when at least this share of its in-view samples has the thick rule darker than the paper
 ## beside it by `RULE_DARKER` in luminance. Labelled judgement: the rule's ink noise varies its strength by 20 %
@@ -118,7 +119,7 @@ func _settled() -> Image:
 	return prev
 
 func _grab() -> Image:
-	await RenderingServer.frame_post_draw
+	await Kit.steady(_app)
 	var img: Image = _vp.get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
 	return img

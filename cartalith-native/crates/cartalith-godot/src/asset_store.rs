@@ -96,7 +96,7 @@ pub struct LibraryStore {
 /// names a file and detects accidental damage (a truncated or flipped file), which is all this store needs. Width and height are
 /// mixed in so two images of different shape with equal bytes cannot share a key.
 fn content_hash(img: &DecodedImage) -> u64 {
-    // The 64-bit golden-ratio multiplier (2^64 / phi) as a mixing constant, as in many multiply-xorshift hashes [recalled]; the 0xcbf29ce484222325 seed below is the FNV-1a offset basis. Not a security parameter: the hash only names files.
+    // The 64-bit golden-ratio multiplier (2^64 / phi) as a mixing constant, as in many multiply-xorshift hashes [recalled]; the 0xcbf29ce484222325 seed below is the FNV-1a offset basis. Not a security parameter: the hash only names files. Not an FNV-1a fold and never to be replaced by one (REFACTOR_PLAN.md D-9): the names of the picture files on disk come from it.
     const K: u64 = 0x9E37_79B9_7F4A_7C15;
     let mut h: u64 = 0xcbf2_9ce4_8422_2325 ^ (u64::from(img.w) << 32 | u64::from(img.h));
     let mut chunks = img.rgba.chunks_exact(8);

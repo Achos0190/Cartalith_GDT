@@ -13,6 +13,7 @@
 
 use cartalith_engine::WorldState;
 use cartalith_terrain::geology::{m_to_norm, GeologyColumn, R_EXPOSE_M};
+use cartalith_terrain::slope_at;
 use rayon::prelude::*;
 
 /// `RELIGION_DIFFUSION_SCOPE.md` — the culture/religion trait model and the
@@ -293,44 +294,6 @@ pub fn civ_lithology(ws: &WorldState, sea: f64, peak_m: f64, on_column: bool) ->
         Some(column) => column_lithology(column, &ws.field, sea, peak_m),
         None => build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea),
     }
-}
-
-/// `slopeAt` (render.rs already ports this identically for rendering --
-/// this is a deliberate, small, ponytail-sanctioned duplicate rather than a
-/// cross-crate extraction for one ~10-line pure function; `render.rs`'s
-/// copy lives in `cartalith-godot`, which this crate must not depend on).
-///
-/// The final `Math.hypot` is [`js_hypot`], **not** `f64::hypot`. This is a
-/// measured 1-ulp divergence, not a precaution: the block-2 golden's
-/// `Small/cornerClamped` profile disagreed on `slope_n` alone, and the two
-/// candidate expressions were run in `node` v24.19.0 over the failing cell's
-/// own operands (`a = 0x3f58938000000000`, `b = 0x3f7a9fc000000000`):
-///
-/// | | `slopeAt(95,63) * GW` |
-/// |---|---|
-/// | `Math.hypot(a,b)` — the reference, and the captured golden | `0x3fe47e2979e9bda9` |
-/// | `Math.sqrt(a*a+b*b)` — what `f64::hypot` returns here | `0x3fe47e2979e9bda8` |
-///
-/// [`build_slope_field`] truncates to `f32` and so never saw it; `slope_n`
-/// on [`crate::urban_adapter::SiteProfile`] is `f64` and did.
-fn slope_at(field: &[f32], gw: usize, gh: usize, world: bool, x: usize, y: usize) -> f64 {
-    let (xl, xr) = if world {
-        ((x + gw - 1) % gw, (x + 1) % gw)
-    } else {
-        (
-            if x > 0 { x - 1 } else { x },
-            if x + 1 < gw { x + 1 } else { x },
-        )
-    };
-    let (yu, yd) = (
-        if y > 0 { y - 1 } else { y },
-        if y + 1 < gh { y + 1 } else { y },
-    );
-    let l = field[y * gw + xl] as f64;
-    let r = field[y * gw + xr] as f64;
-    let u = field[yu * gw + x] as f64;
-    let d = field[yd * gw + x] as f64;
-    cartalith_jsmath::js_hypot((r - l) * 0.5, (d - u) * 0.5)
 }
 
 /// `currentSoil()`'s own inline `slopeN` build (reference line 5877):
@@ -852,6 +815,11 @@ pub const LAKE_RAIN: f64 = 0.22;
 /// from those of the sound field. Making a damaged height map sound is the
 /// caller's job, before this call, never this function's: it must not replace
 /// a height with a plausible value.
+///
+/// **Not one flood with `cartalith_hydrology::build_routing_surface_with`** (`DECISIONS.md` §7o; REFACTOR_PLAN.md
+/// D-9). This one is the reference's heap with its raise of `1e-6`, stored as `f32`, and the lakes are drawn from it;
+/// the other raises by the smallest step and rivers are routed on it. Either raise in the other's place moves lakes or
+/// rivers.
 pub fn build_water_bodies(
     field: &[f32],
     gw: usize,
@@ -5769,6 +5737,10 @@ pub fn label_land_components(
 /// neighbouring lake's pooled fill level, so it reads dry on the map but
 /// wet once a sub-cell renderer floods the shoreline band. `lake_fill` is
 /// `WaterBodies::fill_level` (milestone 2's `build_water_bodies` output).
+///
+/// Not the drawn shore (`render::shore_margins_with`: wet where `fill - LAKE_DEPTH` is above the ground, across the
+/// seam too), and never to be merged with it (REFACTOR_PLAN.md D-9): this is the reference's placement rule, without
+/// the depth and without the seam, and it keeps settlements off a band the map draws dry.
 fn civ_lake_flooded(
     x: usize,
     y: usize,
@@ -10488,6 +10460,11 @@ pub struct Way {
 /// milestone 12 used (`civ_routing_grid` is a pure function of
 /// `field`/`gw`/`gh` -- deterministic, safe to recompute rather than
 /// threading `rw`/`sc` through `HierarchicalNetworkResult` for this alone).
+///
+/// `compute_civilisation` in `cartalith-godot` calls it, or its merged form, three times, for three purposes, and the
+/// calls are never to be made one (Ruling LC item 15; REFACTOR_PLAN.md D-9): on the base network, so that the junction
+/// hamlets have roads to stand on; on the grown list of settlements, for the network of the world; and on what a
+/// recovery leaves. The first two only look like a repeat: the list of settlements has grown between them.
 pub fn civ_consolidate_and_smooth_ways(
     topology: &HierarchicalNetworkResult,
     places: &[NamedSettlement],

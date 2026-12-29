@@ -194,8 +194,8 @@ rule (`MISTAKES.md`, "Change generated output") applies to values the generator 
 the fans are neither (6.1). The code's precedent for a render-only look change is the lava-flow and acid-crater
 entries under §7p: the new drawing replaces the old by control flow, and the reference look (`js_reference`)
 stays byte-identical. That is what is done here: the old rake is removed, not kept as an option; `fans_drawn`
-is unchanged, so `js_reference` and every look that keeps the stroke draw no fan, and `set_river_deltas(false)`
-is the same byte-identical no-fan render it always was. No world field, save key, golden or generated value
+is unchanged, so `js_reference` and every look that keeps the stroke draw no fan, and the off switch
+(`WorldGen::river_delta_off`; its setter had no caller and went with step X1 of `REFACTOR_PLAN.md`) is the same byte-identical no-fan render it always was. No world field, save key, golden or generated value
 moves.
 
 ## 8. Bars
@@ -345,8 +345,8 @@ The owner world's "before" reproduces section 11 exactly (58.1 % and 44.5 %).
   at the owner world's opening view, 0.55 at x4, 2.2 at x16 and 8.8 at x64.
 - **One law.** The meander is part of the one drawn geometry (`RiverGeometry`) that the screen's field, the deep-zoom
   tiles, the export and picking all read, so they agree, and the visibility law is untouched. No shader changed.
-- **Render only.** No world field, save key or golden. A probe switch (`WorldGen::set_river_meander`, in the
-  network's cache key; `_riverzoom_probe.gd --meander-off` (since deleted)) draws without it.
+- **Render only.** No world field, save key or golden. A probe switch (`WorldGen::river_meander_off`, in the
+  network's cache key; its setter went with step X1 of `REFACTOR_PLAN.md`; `_riverzoom_probe.gd --meander-off` (since deleted)) draws without it.
 
 13.6 **Verified.**
 - `cargo test --workspace` (separate target dir): 268 result lines, 7 850 passed, 0 failed, 147 ignored.

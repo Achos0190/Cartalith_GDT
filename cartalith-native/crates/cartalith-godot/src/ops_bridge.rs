@@ -2,7 +2,7 @@
 //!
 //! Each of these exists in `cartalith-*`, is tested there, and had no `#[func]`
 //! and no caller: `extract_region_as_world`,
-//! `estimate_regional_density_km2`, `arc_label_line_width`, the icon brush
+//! `estimate_regional_density_km2`, the icon brush
 //! (`icon_brush_rule` / `icon_brush_stamp`) and the asset-library operations
 //! (`to_library_json`, `drop_collection`, `apply_library_file_with_items`,
 //! `referenced_files`, `slot_paths`, `filled_count`).
@@ -203,29 +203,6 @@ impl WorldGen {
             out.set("claimed", claimed.round() as i64);
         }
         out
-    }
-
-    /// `ctx.lineWidth = Math.max(1, sizePx * 0.16)` — the arc-label halo
-    /// stroke (`cartalith_civ::labels::arc_label_line_width`,
-    /// `PARITY_AUDIT.md` §23 F13).
-    ///
-    /// **The one existing call site deliberately does not use this, and that
-    /// is the right answer rather than an unfinished one.** `map_overlay.gd`'s
-    /// `_draw_labels` (reference `drawArcLabel`, HTML line ~15244) computes
-    /// `maxi(1, int(font_px * 0.16))` inline. Routing it through here was
-    /// considered and rejected on 2026-08-26: that file holds no bridge
-    /// reference at all — it is a pure renderer fed data — and the expression
-    /// sits inside a per-label draw loop, so calling the engine would add an
-    /// FFI round-trip per label per frame to save one multiplication. That is
-    /// strictly worse than the duplication.
-    ///
-    /// The binding is kept for callers that are not in a draw loop, and this
-    /// paragraph exists so a later reachability audit does not re-flag the
-    /// GDScript copy as drift. The two are one constant apart; if `0.16` ever
-    /// moves, both move.
-    #[func]
-    fn arc_label_line_width(&self, size_px: f64) -> f64 {
-        cartalith_civ::labels::arc_label_line_width(size_px)
     }
 
     /// `AssetCollections::drop_collection` (`PARITY_AUDIT.md` §23 F13): drop

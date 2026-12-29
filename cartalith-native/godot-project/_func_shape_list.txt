@@ -26,7 +26,6 @@ WorldGen	tl_override	&self	0	call	no-argument readout (body read; callees traced
 WorldGen	tl_override_set	&mut self	4	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	timeline_decide_undo	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	timeline_items	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
-WorldGen	timeline_export	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	timeline_open_document	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	timeline_resync_plan	&self	5	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	timeline_resync_apply	&mut self	8	exclude	takes arguments (no fixed argument table at G0-e2)
@@ -120,7 +119,6 @@ WorldGen	export_snapshot_png	&self	5	exclude	takes arguments (no fixed argument 
 WorldGen	export_layer_previews	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	export_channel_atlas	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	export_geojson	&self	0	exclude	export surface
-WorldGen	geojson_inspect	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	apply_geojson_document	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	icon_brush_set	&mut self	3	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	icon_brush	&self	0	call	no-argument readout (body read; callees traced two hops)
@@ -136,7 +134,6 @@ WorldGen	knowledge_eval_prepare	&self	1	exclude	takes arguments (no fixed argume
 WorldGen	knowledge_gate_inputs	&self	2	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	embeddings_request_body	&self	4	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	embeddings_parse	&self	3	exclude	takes arguments (no fixed argument table at G0-e2)
-WorldGen	knowledge_world_input_json	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	auto_label_list	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	settlement_name_rows	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	auto_label_get	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
@@ -240,7 +237,6 @@ WorldGen	get_map_height_km	&self	0	call	no-argument readout (body read; callees 
 WorldGen	load_save	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	save_project	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	load_asset_pack	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
-WorldGen	asset_pack_colour	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	has_asset_pack	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	set_feature_icon_overlay	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	feature_icon_overlay	&self	0	call	no-argument readout (body read; callees traced two hops)
@@ -428,7 +424,6 @@ WorldGen	route_append_stop	&mut self	2	exclude	takes arguments (no fixed argumen
 WorldGen	route_commit	&mut self	0	exclude	&mut self: may change state
 WorldGen	set_snap_zoom	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	set_route_join_ways	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
-WorldGen	route_join_ways	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	route_discard	&mut self	0	exclude	&mut self: may change state
 WorldGen	route_count	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	route_delete	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
@@ -700,8 +695,6 @@ LlmStream	on_end	&self	0	exclude	LLM
 LlmStream	on_transport_error	&self	1	exclude	LLM
 LlmStream	on_connect_error	&self	1	exclude	LLM
 LlmStream	cancel	&self	0	exclude	LLM
-LlmStream	is_cancelled	&self	0	exclude	LLM
-LlmStream	is_finished	&self	0	exclude	LLM
 LlmStream	reset	&self	0	exclude	LLM
 LlmStream	token_counts	&self	0	exclude	LLM
 LlmStream	cap_check	&self	1	exclude	LLM
@@ -734,7 +727,6 @@ WorldGen	ns_rename_all	&mut self	2	exclude	takes arguments (no fixed argument ta
 WorldGen	ns_rename_undo	&mut self	0	exclude	&mut self: may change state
 WorldGen	ns_can_undo_rename	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	civ_regional_population	&self	0	call	no-argument readout (body read; callees traced two hops)
-WorldGen	arc_label_line_width	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	as_drop_collection	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	region_new_world	&mut self	4	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	region_new_world_error	&self	0	call	no-argument readout (body read; callees traced two hops)
@@ -789,14 +781,11 @@ WorldGen	river_detail_texture	&self	0	call	no-argument readout (body read; calle
 WorldGen	rivers_painted	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	river_paint_params	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	set_river_view_size	&self	2	exclude	takes arguments (no fixed argument table at G0-e2)
-WorldGen	set_river_deltas	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
-WorldGen	set_river_meander	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	set_river_width_max_cells	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	river_comb	&self	2	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	river_delta_stats	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	debug_set_river_paint	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	set_rock_lod_detail	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
-WorldGen	rock_lod_detail	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	rock_lod_detail_stats	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	rock_lod_detail_active	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	set_sea_level_live	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)

@@ -41,12 +41,6 @@ use cartalith_jsmath::{js_max, js_min, js_round};
 use crate::{SettlementKind, terrain_ruggedness_d};
 use crate::urban_adapter::um_infer_age;
 
-/// The four rungs of `_umWallSpec`'s ladder, in ascending order. Returned
-/// as `&'static str` rather than an enum to match the reference's own
-/// string returns exactly, the same convention
-/// [`crate::civ_culture_terrain_fit`]'s `verdict` already uses.
-pub const WALL_SPECS: [&str; 4] = ["none", "ditch", "palisade", "stone"];
-
 /// Everything `_umWallSpec` reads off a place.
 ///
 /// The reference's `p.kind==='fortress'` branch has no analogue here:
@@ -101,7 +95,9 @@ fn wall_tier_rank(kind: SettlementKind) -> i32 {
 /// from tier + function + threat + wealth + age + command of ground.
 ///
 /// Ported rung for rung. The one branch that cannot be reached is
-/// `p.kind==='fortress'`; see [`WallPlace`].
+/// `p.kind==='fortress'`; see [`WallPlace`]. Returns `none`, `ditch`,
+/// `palisade` or `stone`, the reference's own strings and not an enum, as
+/// [`crate::civ_culture_terrain_fit`]'s `verdict` does.
 pub fn um_wall_spec(p: &WallPlace) -> &'static str {
     match p.walls_override {
         Some(true) => return "stone",

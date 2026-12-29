@@ -6196,7 +6196,7 @@ fn compute_civilisation_with(
     let mut is_village = vec![false; settlements.len()];
     // Ruling EU item 1: a merged network is consolidated without the
     // extend-back pass, which would draw each shared trunk twice
-    // (`civ_consolidate_merged_ways`' doc). The reference's network keeps it.
+    // (`civ_consolidate_merged_ways`' doc). The reference's network keeps it. Its three calls are never one: `civ_consolidate_and_smooth_ways`' doc.
     let consolidate = if opts.merge_ways {
         cartalith_civ::civ_consolidate_merged_ways
     } else {
@@ -7778,17 +7778,22 @@ struct WorldGen {
     /// (`_riverzoom_probe.gd` (since deleted)). `false` in a session; nothing in the shell sets it,
     /// and it must never be wired to the UI or settings.
     river_paint_off: std::cell::Cell<bool>,
-    /// **RIM-4's single off switch** (`set_river_deltas`): when set, the
+    /// **RIM-4's off switch**: when set, the
     /// painted river draws no delta fans ([`river_delta`]) and the river field
     /// and colour field are exactly what they were before RIM-4. `false` =
     /// fans ON, the default render path (`DECISIONS.md` 7p); a view setting,
-    /// never a world field and never saved.
+    /// never a world field and never saved. **Nothing sets it**: its setter,
+    /// `set_river_deltas`, had no caller and went with step X1 of
+    /// `REFACTOR_PLAN.md`; the field stays because it is a term of the tiles'
+    /// cache key ([`Self::lod_key_with`]).
     river_delta_off: std::cell::Cell<bool>,
-    /// **Ruling ER part B's probe switch** (`set_river_meander`): when set, the
+    /// **Ruling ER part B's probe switch**: when set, the
     /// drawn rivers carry no display meander ([`river_meander`]) -- the
     /// "before" of its frames. `false` = meander ON, the default render path;
     /// a view setting, never a world field and never saved. Part of the
     /// network's cache key, so every river raster rebuilds when it moves.
+    /// **Nothing sets it**, as [`Self::river_delta_off`]: its setter was
+    /// `set_river_meander`.
     river_meander_off: std::cell::Cell<bool>,
     /// **RR-1's width scale** (`set_river_width_max_cells`): the full width in
     /// cells of the world's largest drawn river, `river_realism::W_MAX_CELLS`
@@ -8975,6 +8980,10 @@ impl WorldGen {
     /// the mask itself to draw a forced lake's edge
     /// (`render::shore_field_forced`). A world with no forced lake gets the
     /// classification byte-identical to before this post-pass existed.
+    ///
+    /// The civ layer keeps its own copy (`CivData::water_bodies`), taken when the civilisation was computed, and the two
+    /// calls are never to be made one (REFACTOR_PLAN.md D-9): this one follows a later edit, that one is what the towns
+    /// were placed on, and the edits that must move both write both.
     pub(crate) fn drawn_water_bodies(&self) -> Option<cartalith_civ::WaterBodies> {
         // Owner Ruling DJ item 2: a generated world's table keeps its maar
         // lakes under the floor; a loaded save carries no table here.
@@ -12524,26 +12533,6 @@ impl WorldGen {
         }
     }
 
-    /// ET-E2: the colour reports of the loaded pack's images, one
-    /// `{"path": <archive path>, ...colour_report_dict}` per image that
-    /// carried any colour chunk, in decode order. Empty when no pack is
-    /// loaded or every image was untagged (the common case: this port's own
-    /// pack export writes untagged PNGs). Separate from `load_asset_pack`
-    /// because that `#[func]` returns a bare `bool`, which ET-E2 must not
-    /// change.
-    #[func]
-    fn asset_pack_colour(&self) -> Array<VarDictionary> {
-        let Some(pack) = self.asset_pack.as_ref() else { return Array::new() };
-        pack.colour
-            .iter()
-            .map(|(path, report)| {
-                let mut d = colour_report_dict(report);
-                d.set("path", path.as_str());
-                d
-            })
-            .collect()
-    }
-
     /// Whether a real asset pack is currently loaded (`load_asset_pack`) —
     /// lets a caller (verification tooling, a future importer UI) confirm
     /// the load actually took without re-deriving it from `build_color_texture`'s
@@ -15010,7 +14999,7 @@ impl WorldGen {
     /// points at [`WAY_RENDER_STEP_CELLS`] -- `cartalith_civ::
     /// civ_catmull_rom_sample`, the one definition, not a second smoothing
     /// pass. Nothing upstream moves: `Way::pts` (and therefore `km`, the
-    /// network metrics, and `urban_adapter::um_primary_paths`, which reads
+    /// network metrics, and `urban_adapter::um_primary_paths_reach`, which reads
     /// the ways directly) is untouched and every road golden-parity test
     /// still asserts against it. The reference's own precedent for treating
     /// a grid-quantised road coordinate as too coarse *once LOD zoom exists*
@@ -19960,12 +19949,6 @@ impl WorldGen {
         self.route_join_ways = on;
     }
 
-    /// Whether the way join is on (see `set_route_join_ways`).
-    #[func]
-    fn route_join_ways(&self) -> bool {
-        self.route_join_ways
-    }
-
     /// Discards the in-progress route without committing it.
     #[func]
     fn route_discard(&mut self) {
@@ -22774,7 +22757,7 @@ impl WorldGen {
             // `fl`: the forced-lake mask (Ruling BO), applied to every tile's
             // classification (`TileFields::with_forced_lakes`) and moving no
             // stage version, so a press must change the key on its own.
-            // `dl`: RIM-7's delta switch (`set_river_deltas`). The fans the
+            // `dl`: RIM-7's delta switch (`river_delta_off`). The fans the
             // tiles stroke (`river_fans`, `delta_fans_for`) are a function of the
             // network (keyed above as the rivers are), the look's gate and
             // river width (the appearance fingerprint), the grid (`gw x gh`)

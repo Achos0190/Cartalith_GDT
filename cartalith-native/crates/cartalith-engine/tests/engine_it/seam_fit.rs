@@ -53,12 +53,8 @@ fn nothing_on_a_region_reaches_round_it() {
                 .map(|c| (c.cx, c.cy, 1.25 * c.rad_cells.max(1.5)))
                 .collect();
             let volcanoes: Vec<_> = plain.volcanoes.as_ref().expect("forty volcanoes").iter().map(|v| (v.cx, v.cy, v.r)).collect();
-            let hits: [(&dyn Fn(usize) -> bool, &[(f64, f64, f64)]); 3] = [
-                (&|i| plain.impact_field[i] > 0.0, &craters),
-                (&|i| plain.volcanic_field[i] > 0.0, &volcanoes),
-                (&|i| cut.field[i] != plain.field[i], &volcanoes),
-            ];
-            for (n, (hit, discs)) in n.iter_mut().zip(hits) {
+            let hits: [&dyn Fn(usize) -> bool; 3] = [&|i| plain.impact_field[i] > 0.0, &|i| plain.volcanic_field[i] > 0.0, &|i| cut.field[i] != plain.field[i]];
+            for ((n, hit), discs) in n.iter_mut().zip(hits).zip([&craters, &volcanoes, &volcanoes]) {
                 let inside = |i: usize| discs.iter().any(|&(cx, cy, r)| ((i % GW) as f64 - cx).hypot((i / GW) as f64 - cy) <= r);
                 *n += (0..GW * GH).filter(|&i| hit(i) && !inside(i)).count();
             }

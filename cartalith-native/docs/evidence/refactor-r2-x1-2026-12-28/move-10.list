@@ -1,0 +1,5 @@
+# X1, commit 10 (2ba8b266c): comments only (D-9).
+doc cartalith-civ/src/junction.rs::civ_junction_settlements  # says why the three placement passes stay apart
+doc cartalith-civ/src/sea_lanes.rs::search  # says why the two searches stay apart
+doc cartalith-engine/src/stages/mod.rs::moddoc  # says why a call made in two stages is no repeat
+doc cartalith-godot/src/pack.rs::sample_bilinear  # says why the two samplers stay apart

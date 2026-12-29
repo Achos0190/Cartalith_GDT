@@ -1,0 +1,60 @@
+note  doc cartalith-engine/src/lib.rs::WorldParams: - `generate_terrain_inner`; no stage may read it. The breach and the carve have a rule for each order and are told which by
+note  doc cartalith-engine/src/lib.rs::WorldParams: + [`generate_terrain`]; no stage may read it. The breach and the carve have a rule for each order and are told which by
+note  edited cartalith-engine/src/lib.rs::generate_terrain (line 3633, was cartalith-engine/src/lib.rs::generate_terrain:3633): `) -> WorldState { generate_terrain_inner ( p ,` became `) -> WorldState { let tail = if p . causal_tail { tails::tail_causal } else { tails::tail_reference } ; generate_terrain_inner ( p ,`
+note  edited cartalith-engine/src/lib.rs::generate_terrain (line 3633, was cartalith-engine/src/lib.rs::generate_terrain:3633): `( p , false ) }` became `( p , false , false , tail ) . 0 }`
+note  doc cartalith-engine/src/lib.rs::BeltEnvelope: - rather than inferring it from the finished field. Never kept by generation: `generate_terrain_inner` reads only
+note  doc cartalith-engine/src/lib.rs::BeltEnvelope: - whether it exists (to skip the old remap site) and drops it as soon as the substrate returns.
+note  doc cartalith-engine/src/lib.rs::BeltEnvelope: + rather than inferring it from the finished field. A world does not keep it: S5 and S6 are its readers, and it goes with S6, but for the
+note  doc cartalith-engine/src/lib.rs::BeltEnvelope: + copy a head run asks for (`stages::HandDown`).
+note  edited cartalith-engine/src/lib.rs::generate_terrain_inner (line 4530, was cartalith-engine/src/lib.rs::generate_terrain_inner:4529): `, force_precarve_flow : bool ) -> WorldState { ensure_thread_pool ( )` became `, force_precarve_flow : bool , keep : bool , tail : impl FnOnce ( & WorldParams , & Settled < '_ > , Option < Vec < u8 > > , Option < Vec < bool > > , & mut GenState ) , ) -> ( WorldState , Option < HandDown > ) { ensure_thread_pool ( )`
+note  edited cartalith-engine/src/lib.rs::generate_terrain_inner (line 4530, was cartalith-engine/src/lib.rs::generate_terrain_inner:4529): `plates ) ; let OrogenRelief { orogen_belt ,` became `plates ) ; let kept_env = belt_env . as_ref ( ) . filter ( | _ | keep ) . cloned ( ) ; let OrogenRelief { orogen_belt ,`
+note  edited cartalith-engine/src/lib.rs::generate_terrain_inner (line 4530, was cartalith-engine/src/lib.rs::generate_terrain_inner:4529): `field ) ; let ( mut land_at_remap , land_curve` became `field ) ; let kept_weight = belt_weight . as_ref ( ) . filter ( | _ | keep ) . cloned ( ) ; let ( mut land_at_remap , land_curve`
+note  edited cartalith-engine/src/lib.rs::generate_terrain_inner (line 4530, was cartalith-engine/src/lib.rs::generate_terrain_inner:4529): `field ) ; let ( mut geology , volcanoes` became `field ) ; let hand_down = keep . then ( | | HandDown { belt_env : kept_env , belt_weight : kept_weight , cover : cover . clone ( ) , held_curve , land_curve , caldera_floors : caldera_floors . clone ( ) , } ) ; let ( mut geology , volcanoes`
+note  edited cartalith-engine/src/lib.rs::generate_terrain_inner (line 4530, was cartalith-engine/src/lib.rs::generate_terrain_inner:4529): `base_raw , } ; let tail = if p . causal_tail { tails::tail_causal } else { tails::tail_reference } ; tail ( p , &` became `base_raw , } ; tail ( p , &`
+note  edited cartalith-engine/src/lib.rs::generate_terrain_inner (line 4530, was cartalith-engine/src/lib.rs::generate_terrain_inner:4529): `) , } ; WorldState { sea_level ,` became `) , } ; let world = WorldState { sea_level ,`
+note  edited cartalith-engine/src/lib.rs::generate_terrain_inner (line 4530, was cartalith-engine/src/lib.rs::generate_terrain_inner:4529): `. sea_floor_earth , } }` became `. sea_floor_earth , } ; ( world , hand_down ) }`
+note  doc cartalith-engine/src/lib.rs::generate_terrain_inner: + **The head by itself** (`REFACTOR_PLAN.md` T2-f, owner Ruling LF item 6). `tail` is what runs between the head and the end: [`generate_terrain`]
+note  doc cartalith-engine/src/lib.rs::generate_terrain_inner: + passes the order the world asks for, a caller that is after the head alone one that does nothing. With `keep` the head also hands back
+note  doc cartalith-engine/src/lib.rs::generate_terrain_inner: + what its stages use up and no world holds ([`HandDown`]), so that a zoom tile can get it by running the head of its world again and the save need
+note  doc cartalith-engine/src/lib.rs::generate_terrain_inner: + not hold it. Without, as for every world, that is `None`, nothing is copied, and each value goes where its last reader ends. `keep` must never
+note  doc cartalith-engine/src/lib.rs::generate_terrain_inner: + change the world: it copies, and takes nothing from the stage that reads it next.
+note  edited cartalith-engine/src/lib.rs::tests::precarve_flow_skip_leaves_generation_bit_identical (line 7025, was cartalith-engine/src/lib.rs::tests::precarve_flow_skip_leaves_generation_bit_identical:7002): `& p , false ) ; let faithful =` became `& p , false , false , tails::tail_reference ) . 0 ; let faithful =`
+note  edited cartalith-engine/src/lib.rs::tests::precarve_flow_skip_leaves_generation_bit_identical (line 7025, was cartalith-engine/src/lib.rs::tests::precarve_flow_skip_leaves_generation_bit_identical:7002): `& p , true ) ; let label =` became `& p , true , false , tails::tail_reference ) . 0 ; let label =`
+note  doc cartalith-engine/src/stages/relief.rs::land_before_ceiling: - In the reference's order nothing reads K10's ground, and the two only cost their time: which order runs is asked once, in the driver.
+note  doc cartalith-engine/src/stages/relief.rs::land_before_ceiling: + In the reference's order nothing reads K10's ground, and the two only cost their time: which order runs is asked once, where the tail is chosen.
+note  doc cartalith-engine/src/tails.rs::moddoc: - change of the land. `generate_terrain_inner` runs the head (S1 to S18), calls the one `WorldParams::causal_tail` asks for,
+note  doc cartalith-engine/src/tails.rs::moddoc: - and packs the world (S25). Both call the same stages.
+note  doc cartalith-engine/src/tails.rs::moddoc: + change of the land. `generate_terrain` picks the one `WorldParams::causal_tail` asks for and hands it to `generate_terrain_inner`, which runs
+note  doc cartalith-engine/src/tails.rs::moddoc: + the head (S1 to S18), calls it, and packs the world (S25). Both call the same stages.
+note  comment line gone (1x) 75d9e7c2: // S19 to S24: the surface processes, over one state, in the tail driver's order.
+note  comment lines new: 7
+note  items: 28302 before, 28307 after; 28299 with equal tokens (0 moved), 3 edited (NOT proven by this tool)
+note  file cartalith-native/crates/cartalith-engine/tests/stage_graph.txt: +    generate_terrain_inner | let kept_env = belt_env.as_ref().filter(|_| keep).cloned();
+note  file cartalith-native/crates/cartalith-engine/tests/stage_graph.txt: +    generate_terrain_inner | let kept_weight = belt_weight.as_ref().filter(|_| keep).cloned();
+note  file cartalith-native/crates/cartalith-engine/tests/stage_graph.txt: +    generate_terrain_inner | let hand_down = keep.then(|| HandDown { belt_env: kept_env, belt_weight: kept_weight, cover: cover.clone(), held_curve, land_curve, caldera_floors: caldera_floors.clone()
+note  file cartalith-native/crates/cartalith-engine/tests/stage_graph.txt: -    generate_terrain_inner | let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };
+note  file cartalith-native/crates/cartalith-engine/tests/stage_graph.txt: -    generate_terrain_inner | WorldState { sea_level, field: Arc::new(field), plate_id, boundary_mask: stress.boundary_mask, stress_field: stress.stress_field, age_field: Arc::new(age_field), resistan
+note  file cartalith-native/crates/cartalith-engine/tests/stage_graph.txt: +    generate_terrain_inner | let world = WorldState { sea_level, field: Arc::new(field), plate_id, boundary_mask: stress.boundary_mask, stress_field: stress.stress_field, age_field: Arc::new(age_fiel
+note  file cartalith-native/crates/cartalith-engine/tests/stage_graph.txt: +    generate_terrain_inner | (world, hand_down)
+note  6 files changed, 1 of them .md (not judged)
+listed  added fn cartalith-engine/src/stages/mod.rs::tests::at_the_door
+listed  added fn cartalith-engine/src/stages/mod.rs::tests::the_head_alone_hands_down_what_the_world_was_made_from
+listed  added macro_rules cartalith-engine/src/stages/mod.rs::tests::named
+listed  added moddoc cartalith-engine/src/stages/mod.rs::tests::moddoc
+listed  added struct cartalith-engine/src/stages/mod.rs::HandDown
+listed  comment-gone 75d9e7c2
+listed  doc cartalith-engine/src/lib.rs::BeltEnvelope
+listed  doc cartalith-engine/src/lib.rs::WorldParams
+listed  doc cartalith-engine/src/lib.rs::generate_terrain_inner
+listed  doc cartalith-engine/src/stages/relief.rs::land_before_ceiling
+listed  doc cartalith-engine/src/tails.rs::moddoc
+listed  edited cartalith-engine/src/lib.rs::generate_terrain 2 differences b00bcd91
+listed  edited cartalith-engine/src/lib.rs::generate_terrain_inner 7 differences ed7e885f
+listed  edited cartalith-engine/src/lib.rs::tests::precarve_flow_skip_leaves_generation_bit_identical 2 differences 7b67c523
+listed  file cartalith-native/crates/cartalith-engine/tests/stage_graph.txt
+listed  mod + cartalith-engine::stages::tests Private
+listed  value cartalith-engine/src/lib.rs::generate_terrain_inner belt_env: (new) => kept_env
+listed  value cartalith-engine/src/lib.rs::generate_terrain_inner belt_weight: (new) => kept_weight
+listed  value cartalith-engine/src/lib.rs::generate_terrain_inner caldera_floors: (new) => caldera_floors . clone ( )
+listed  value cartalith-engine/src/lib.rs::generate_terrain_inner cover: (new) => cover . clone ( )
+GREEN

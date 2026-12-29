@@ -24,6 +24,7 @@ extends Node
 ##   `if wraps and (r.position.x` changed to `if false and (r.position.x` (nothing over the date line).
 ## Changing it to `if (r.position.x` (a Region map wraps too) is caught by the planet leg's Region half.
 ## Prints `PCLIP ok|FAIL`; exit 0 / 1 (a check failed) / 2 (cannot run).
+const Kit := preload("res://_probe_kit.gd")
 
 const SEED := 483920
 const GW := 384
@@ -63,6 +64,7 @@ func _settle() -> void:
 
 func _grab() -> Image:
 	await _settle()
+	await Kit.steady(app)
 	var img := _vp.get_texture().get_image()
 	img.convert(Image.FORMAT_RGBA8)
 	return img

@@ -281,7 +281,7 @@ notes, is `archive/PORT_ONLY_FEATURES.md`.
 | Feature | Kind | Where in the code |
 |---|---|---|
 | Markdown Vault, read and write | Improved | `cartalith-vault/src/*`; 52 entry points in `vault_bridge.rs`; `shell/vault_window.gd` |
-| GeoJSON import and inspection | New | `cartalith-io/src/geojson_import.rs::parse_geojson`; `geojson_bridge.rs::geojson_inspect` |
+| GeoJSON import | New | `cartalith-io/src/geojson_import.rs::parse_geojson`; `geojson_bridge.rs::apply_geojson_document` |
 | New project-archive slots | New | `cartalith-io/src/project.rs::DOCUMENT_SLOTS` |
 | Autosave | New | `shell/dcc_settings.gd` (`autosave_*`); `app.gd::_setup_autosave`, `_autosave_tick` |
 | Recent projects | New | `shell/dcc_settings.gd::recent_projects`, `remember_project` |

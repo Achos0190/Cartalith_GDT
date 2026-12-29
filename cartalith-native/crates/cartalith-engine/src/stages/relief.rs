@@ -764,7 +764,7 @@ fn collapse(p: &WorldParams, sea_level: f64, world_top: f32, edifices: &[cartali
 /// - Returns `None`, and no copy is made, without the switch, without a volcano under
 ///   [`cartalith_terrain::volcano_age::FRESH_YEARS`], and without `tect.orogen_relief`: there the stamps cut every summit off at 1, what stood over it is gone, and the volcanoes stay as planned.
 ///
-/// In the reference's order nothing reads K10's ground, and the two only cost their time: which order runs is asked once, in the driver.
+/// In the reference's order nothing reads K10's ground, and the two only cost their time: which order runs is asked once, where the tail is chosen.
 pub(crate) fn land_before_ceiling(
     p: &WorldParams,
     sea: &SeaSolver,

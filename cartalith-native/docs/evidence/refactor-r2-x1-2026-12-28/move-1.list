@@ -1,0 +1,8 @@
+# X1, commit 1 (9edb4d253): one D8 distance table. The two that went had the same loop token for token; every caller reads the shared one.
+added fn cartalith-hydrology/src/lib.rs::tests::the_shared_d8_table_is_the_one_both_crates_built  # the comparison with the loop both had
+added fn cartalith-terrain/src/lib.rs::d8_table  # the shared one
+deleted fn cartalith-erosion/src/lib.rs::d8_table  # same loop as the shared one
+deleted fn cartalith-hydrology/src/lib.rs::d8_table  # same loop as the shared one
+meaning crate::d8_table() gone:_cartalith-hydrology/src/lib.rs::d8_table => cartalith-terrain/src/lib.rs::d8_table x2  # the callers read the shared one through `use`
+meaning d8_table() gone:_cartalith-erosion/src/lib.rs::d8_table => cartalith-terrain/src/lib.rs::d8_table x3  # the callers read the shared one through `use`
+meaning d8_table() gone:_cartalith-hydrology/src/lib.rs::d8_table => cartalith-terrain/src/lib.rs::d8_table x3  # the callers read the shared one through `use`

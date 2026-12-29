@@ -1,4 +1,5 @@
 extends Node
+const Kit := preload("res://_probe_kit.gd")
 
 ## **FX-08b: "a regenerate keeps the user's data", walked in the real shell** with real input, on desktop, tablet and phone
 ## (`docs/evidence/refactor-r1.5-fx08b-2026-12-22/README.md`). The engine side has its own gates (`_regenkeep_probe.gd`,
@@ -80,7 +81,7 @@ func _shot(n: String) -> void:
 	if DisplayServer.get_name() == "headless":   ## while writing the probe only: nothing is drawn there
 		return
 	await _frames(3)
-	await RenderingServer.frame_post_draw
+	await Kit.steady(app)
 	_vp.get_texture().get_image().save_png(_out.path_join("%s_%s.png" % [_form, n]))
 	# Where each text of the open card lies, for `judge.py`.
 	var labels := []
@@ -884,6 +885,11 @@ func threed() -> void:
 				var c := im.get_pixelv(Vector2i(p))
 				ink += int(absf(c.r - 0.878) + absf(c.g - 0.639) + absf(c.b - 0.290) < 0.25)
 		_check("row %d: ringed in 3D, on the free map, and still in 3D" % i, app.viewport.is_3d() and _free_map().has_point(at) and not v.card_rect().has_point(at) and ink >= 28, [at, _free_map(), ink])
+	## The 3D card is rewritten when the test ends and again whenever tiles land: a frame taken before both are over shows
+	## the times the app measured where `Kit.steady` had just replaced them.
+	while app.viewport.view3d().busy():
+		await get_tree().process_frame
+	await app.viewport.view3d()._await_terrain_settled(20.0)
 	await _shot("9_in_3d")
 	# At the map's edges, from far above and from low down: at one press.
 	for low in [false, true]:

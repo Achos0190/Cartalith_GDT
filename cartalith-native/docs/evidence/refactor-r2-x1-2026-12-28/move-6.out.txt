@@ -1,0 +1,52 @@
+note  doc cartalith-godot/src/export_raster.rs::PEAK_BYTES_PER_PIXEL: - per blur; `render::blur_once` allocates **two** — `b` for `box_h`'s output
+note  doc cartalith-godot/src/export_raster.rs::PEAK_BYTES_PER_PIXEL: + per blur; `cartalith_terrain::blur_once` allocates **two** — `b` for `box_h`'s output
+note  edited cartalith-terrain/src/lib.rs::blur_once (line 5239, was cartalith-godot/src/render.rs::blur_once:4174): `[ f32 ] , gw : usize , gh : usize , rad : i64 , world : bool ) ->` became `[ f32 ] , w : usize , h : usize , r : i64 , wrap : bool ) ->`
+note  edited cartalith-terrain/src/lib.rs::blur_once (line 5239, was cartalith-godot/src/render.rs::blur_once:4174): `len ( ) , gw * gh , "blur_once: the field is not the {gw} x {gh} grid" ) ; let mut` became `len ( ) , w * h , "blur_once: the field is not the {w} x {h} grid" ) ; let mut`
+note  edited cartalith-terrain/src/lib.rs::blur_once (line 5239, was cartalith-godot/src/render.rs::blur_once:4174): `( ) ] ; cartalith_terrain::box_h ( src , &` became `( ) ] ; box_h ( src , &`
+note  edited cartalith-terrain/src/lib.rs::blur_once (line 5239, was cartalith-godot/src/render.rs::blur_once:4174): `& mut b , gw , gh , rad , world ) ; cartalith_terrain::box_v ( & b ,` became `& mut b , w , h , r , wrap ) ; box_v ( & b ,`
+note  edited cartalith-terrain/src/lib.rs::blur_once (line 5239, was cartalith-godot/src/render.rs::blur_once:4174): `& mut out , gw , gh , rad ) ; out }` became `& mut out , w , h , r ) ; out }`
+note  doc cartalith-terrain/src/lib.rs::blur_once: - Separable box blur at `rad`, one pass (`smooth_sea_h` does two at a
+note  doc cartalith-terrain/src/lib.rs::blur_once: - fixed radius; AO wants a single pass at each of two radii instead).
+note  doc cartalith-terrain/src/lib.rs::blur_once: - Panics on a field of another length than the grid, as that one does.
+note  doc cartalith-terrain/src/lib.rs::blur_once: + One pass of the separable box blur at radius `r`: [`box_h`], then [`box_v`], into a new field. [`smooth_orogeny`]'s
+note  doc cartalith-terrain/src/lib.rs::blur_once: + whole body, and the map renderer's blur for occlusion, wetness, glaciers and local contrast.
+note  doc cartalith-terrain/src/lib.rs::blur_once: + Must never be given a field of another length than the grid: a longer one would be blurred in part, so it panics.
+note  edited cartalith-godot/src/render.rs::relief_lowpass (line 4186, was cartalith-godot/src/render.rs::relief_lowpass:4198): `RELIEF_LOWPASS_PASSES { f = blur_once ( & f ,` became `RELIEF_LOWPASS_PASSES { f = cartalith_terrain::blur_once ( & f ,`
+note  doc cartalith-godot/src/render.rs::relief_lowpass: - passes of [`RELIEF_LOWPASS_RADIUS`] through [`blur_once`] (the helper AO
+note  doc cartalith-godot/src/render.rs::relief_lowpass: - already uses, so there is one box blur in this file). X wraps in world
+note  doc cartalith-godot/src/render.rs::relief_lowpass: + passes of [`RELIEF_LOWPASS_RADIUS`] through [`cartalith_terrain::blur_once`]
+note  doc cartalith-godot/src/render.rs::relief_lowpass: + (the helper AO already uses, so there is one box blur). X wraps in world
+note  edited cartalith-godot/src/render.rs::build_ao (line 4203, was cartalith-godot/src/render.rs::build_ao:4215): `; let b_broad = blur_once ( field , gw` became `; let b_broad = cartalith_terrain::blur_once ( field , gw`
+note  edited cartalith-godot/src/render.rs::build_ao (line 4203, was cartalith-godot/src/render.rs::build_ao:4215): `; let b_fine = blur_once ( field , gw` became `; let b_fine = cartalith_terrain::blur_once ( field , gw`
+note  edited cartalith-godot/src/render.rs::build_hydro_wetness (line 4452, was cartalith-godot/src/render.rs::build_hydro_wetness:4464): `let mut out = blur_once ( & gate ,` became `let mut out = cartalith_terrain::blur_once ( & gate ,`
+note  edited cartalith-godot/src/render.rs::local_contrast_rows (line 10010, was cartalith-godot/src/render.rs::local_contrast_rows:10022): `rayon::join ( | | blur_once ( & luma ,` became `rayon::join ( | | cartalith_terrain::blur_once ( & luma ,`
+note  edited cartalith-godot/src/render.rs::local_contrast_rows (line 10010, was cartalith-godot/src/render.rs::local_contrast_rows:10022): `) , | | blur_once ( & luma ,` became `) , | | cartalith_terrain::blur_once ( & luma ,`
+note  edited cartalith-godot/src/render.rs::build_glacier_potential_rows (line 12837, was cartalith-godot/src/render.rs::build_glacier_potential_rows:12848): `GLACIER_BLUR_CELLS > 0 { blur_once ( & p ,` became `GLACIER_BLUR_CELLS > 0 { cartalith_terrain::blur_once ( & p ,`
+note  edited cartalith-godot/src/render.rs::TileFields<'a>::new (line 13309, was cartalith-godot/src/render.rs::TileFields<'a>::new:13320): `rayon::join ( | | blur_once ( & luma ,` became `rayon::join ( | | cartalith_terrain::blur_once ( & luma ,`
+note  edited cartalith-godot/src/render.rs::TileFields<'a>::new (line 13309, was cartalith-godot/src/render.rs::TileFields<'a>::new:13320): `) , | | blur_once ( & luma ,` became `) , | | cartalith_terrain::blur_once ( & luma ,`
+note  edited cartalith-godot/src/render.rs::TileFields<'a>::new (line 13309, was cartalith-godot/src/render.rs::TileFields<'a>::new:13320): `ctx . world ) ) ; let mut` became `ctx . world ) , ) ; let mut`
+note  edited cartalith-terrain/src/lib.rs::smooth_orogeny (line 5230, was cartalith-terrain/src/lib.rs::smooth_orogeny:5230): `( 1 ) ; let mut tmp = vec ! [ 0f32 ; w * h ] ; let mut out = u . to_vec ( ) ; box_h ( & out , & mut tmp , w , h ,` became `( 1 ) ; blur_once ( u , w , h ,`
+note  edited cartalith-terrain/src/lib.rs::smooth_orogeny (line 5230, was cartalith-terrain/src/lib.rs::smooth_orogeny:5230): `r , wrap ) ; box_v ( & tmp , & mut out , w , h , r ) ; out }` became `r , wrap ) }`
+note  comment lines new: 0
+note  moved 1: cartalith-native/crates/cartalith-godot/src/render.rs  -> cartalith-native/crates/cartalith-terrain/src/lib.rs 
+note  items: 28297 before, 28298 after; 28289 with equal tokens (1 moved), 8 edited (NOT proven by this tool)
+note  3 files changed, 0 of them .md (not judged)
+note  named as text: f5534c947:cartalith-native/crates/cartalith-engine/tests/layering.rs:725:    ("cartalith-godot/tests/render_it/main.rs", "cartalith-godot/src/render.rs"),
+note  named as text: f5534c947:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:69:    ("cartalith-godot/src/render.rs", &[
+note  named as text: f5534c947:cartalith-native/godot-project/shell/overlay_adjust.gd:112:## `crates/cartalith-godot/src/render.rs::SRGB_TO_P3` (derived there from the sRGB and P3
+listed  added fn cartalith-terrain/src/lib.rs::blur_tests::the_one_pass_blur_is_the_orogeny_smoothing_it_replaced
+listed  doc cartalith-godot/src/export_raster.rs::PEAK_BYTES_PER_PIXEL
+listed  doc cartalith-godot/src/render.rs::relief_lowpass
+listed  doc cartalith-terrain/src/lib.rs::blur_once
+listed  edited cartalith-godot/src/render.rs::TileFields<'a>::new 3 differences 7f3f8028
+listed  edited cartalith-godot/src/render.rs::build_ao 2 differences 562b9d95
+listed  edited cartalith-godot/src/render.rs::build_glacier_potential_rows 1 difference ce1a8b3a
+listed  edited cartalith-godot/src/render.rs::build_hydro_wetness 1 difference 579359e8
+listed  edited cartalith-godot/src/render.rs::local_contrast_rows 2 differences 6ff4a849
+listed  edited cartalith-godot/src/render.rs::relief_lowpass 1 difference 539a29c4
+listed  edited cartalith-terrain/src/lib.rs::blur_once 5 differences 9a9cb22d
+listed  edited cartalith-terrain/src/lib.rs::smooth_orogeny 2 differences 8312b448
+listed  glob cartalith-terrain rayon::prelude
+listed  home cartalith-native/crates/cartalith-terrain/src/lib.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+listed  wider cartalith-terrain/src/lib.rs::blur_once: Private to Pub
+GREEN

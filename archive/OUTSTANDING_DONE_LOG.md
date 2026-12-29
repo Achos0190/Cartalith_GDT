@@ -929,3 +929,8 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 
 - **RR-4:** our own standard instead of the HTML's. Every golden test sorted, two records at the app's settings, 310 tests of one shape in 81 tables,
   a test of its own for the metropolis floor (`cartalith-native/docs/evidence/refactor-rr4-2026-12-28/README.md`). Finished on the branch.
+
+## 2026-12-28 (refactor G0-k closed, branch `r2-t2f`)
+
+- **Closed:** the quiet record is taken, and Ruling LC item 77 covers the 18 % (the moves go on, R3 wins it back). Row in `STATUS.md`. The line read:
+    > - **R2-0:** G0-k: a GT-time record on a PC proven quiet, and how much of RR-1's 2.3 s over 2026-12-21's is the machine: **answered 2026-12-28 on a quiet PC** (`refactor-r2-t2f-2026-12-28/README.md`): the planet takes 7.77 s today and G0-k's own commit 6.59 s, so 1.2 s is the program (Tectonics +0.6 s, the other terrain stages +0.2, civilisation +0.4); that commit is 0.2 s slower than on 2026-12-21, all in the civilisation, cause not looked for; the other 0.8 to 1.1 s of RR-1's 8.5 to 8.9 s was most likely the lanes beside it (a subtraction). Left: the coordinator closes the step, or names what it still wants.

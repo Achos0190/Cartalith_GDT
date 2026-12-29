@@ -137,9 +137,8 @@ func _shot(tag: String) -> void:
 	var dir := OS.get_environment("FACTIONHUB_SHOT_DIR")
 	if dir == "":
 		return
-	## The `stale` status slot is written by a one-second poll (`app.gd::_stale_timer`), so without this the slot's text in the frame
-	## depended on where the poll fell. `refresh_staleness` is public for exactly this. The slot no longer moves the bar (FX-12p-g1).
-	_app.refresh_staleness()
+	## Also reads the `stale` status slot, which is otherwise written by a one-second poll (`app.gd::_stale_timer`).
+	await Kit.steady(_app)
 	await _frames(3)
 	var tex := _vp.get_texture() if _vp != null else get_viewport().get_texture()
 	tex.get_image().save_png(dir.path_join("factionhub_%s.png" % tag))

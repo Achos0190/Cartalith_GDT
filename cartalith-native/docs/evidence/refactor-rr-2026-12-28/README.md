@@ -36,7 +36,7 @@ python -I tools/rr_gates.py $RUN time                 # printed, never compared
 python -I tools/rr_gates.py $RUN surface --parent <parent> --surface-list $RUN/surface.list
 # the screens (GT-frame): all 40 cells, then the comparison
 sh $GUI/record.sh $SHOTS; grep -v ': PASS' $SHOTS.log        # only DONE should be left
-python -I tools/frame_gate.py --ref C:/cw/rr_ref/gui --run $SHOTS --masks $GUI/masks --rust-step
+python -I tools/frame_gate.py --ref C:/cw/rr_ref/gui2 --run $SHOTS --masks $GUI/masks --rust-step
 ```
 
 - `--rust-step` for a step that changes Rust; leave it out for a GDScript-only step.
@@ -73,7 +73,7 @@ Times: this PC, build done. The first release build of the tests takes about 10 
 | `time` | 1 min | nothing is judged; compare with the parent on the same day | `time.txt` |
 | `move_check commits` | seconds | what an `added`, `deleted`, `edited` or `rewritten` item says; a `use` widened below `pub`; `#[macro_use]` put on a `mod` line; a `//` comment moved to the wrong item. Full list: `../refactor-p1-2026-12-28/README.md`, "What it cannot see" | the step's `.list` |
 | `surface` | 24 s, 78 s cold | `#[func]`s, code off this host's `cfg`, `pub(crate)`, docs, a type swapped for one of the same last name. **Read its list:** a line covers everything under its path, and `moved a => b` onto an item `b` that already looks the same hides a loss | the step's `surface.list` |
-| GT-frame | about 55 min of windows, more while another lane holds the lock | only 8 of the 23 cells with frames gate pixels (`gui/masks/info_cells.json` says why); the rest gate their check lines. A step that changes another screen runs that probe on parent and step and looks. Nothing a probe does not drive | `gui/`; frames in `C:/cw/rr_ref/gui` (`python -I $GUI/gui_ref.py verify C:/cw/rr_ref/gui`) |
+| GT-frame | about 55 min of windows, more while another lane holds the lock | 18 of the 23 cells with frames gate pixels (`gui/masks/info_cells.json` says why); the rest gate their check lines. A step that changes another screen runs that probe on parent and step and looks. Nothing a probe does not drive | `gui/`; frames in `C:/cw/rr_ref/gui` (`python -I $GUI/gui_ref.py verify C:/cw/rr_ref/gui`) |
 
 The screen reference, its cells and its masks: [`gui/README.md`](gui/README.md). The GT-time numbers and what RR-1 found:
 [`RR-1.md`](RR-1.md).

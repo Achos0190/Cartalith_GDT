@@ -448,6 +448,10 @@ pub(super) fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
 
 /// A 32-bit hash of a lattice cell and a salt (SplitMix64's finaliser over a
 /// mixed key). Deterministic on every platform: integer arithmetic only.
+///
+/// This and the two noises below stay apart from `cartalith_noise` (REFACTOR_PLAN.md D-9): that crate is the reference's
+/// noise, bound by the goldens, and this one is a paint texture in kilometres. A saved paint mark is drawn with it
+/// again, so another noise would change the look of maps that people have painted.
 fn hash2(ix: i64, iy: i64, salt: u32) -> u32 {
     let mut h = (ix as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (iy as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F) ^ (salt as u64).wrapping_mul(0x1656_67B1_9E37_79F9);
     h ^= h >> 30;

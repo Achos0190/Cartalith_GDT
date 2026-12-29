@@ -181,8 +181,7 @@ const REPRESENT_FIELDS := ["_tx_cols", "_tx_rows", "_tx_scheme", "_tx_zmax", "_t
 ##   GeoJSON is the
 ##   one that landed later: since `d79d776` its row imports for real
 ##   (`_run_geojson_import` -> `apply_geojson_document`, over
-##   `cartalith_io::parse_geojson`). The bound `WorldGen::geojson_inspect`
-##   still has no GDScript caller -- the import applies with no preview step.
+##   `cartalith_io::parse_geojson`). The import applies with no preview step.
 ## - **Conversion is gone, not disclosed.** See above.
 
 # ---------------------------------------------------------------------------

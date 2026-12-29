@@ -1,0 +1,62 @@
+note  another meaning: `bil_c()` in cartalith-climate/src/lib.rs::coarse_sample (written bil_c()): gone:_cartalith-climate/src/lib.rs::bil_c became cartalith-terrain/src/lib.rs::bil_c
+note  another meaning: `sample_arr()` in cartalith-climate/src/lib.rs::current_wind_field (written sample_arr()): gone:_cartalith-climate/src/lib.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-climate/src/lib.rs::current_ocean_field (written sample_arr()): gone:_cartalith-climate/src/lib.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-climate/src/lib.rs::apply_ocean_currents (written sample_arr()): gone:_cartalith-climate/src/lib.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `bil_c()` in cartalith-climate/src/lib.rs::apply_ocean_currents (written bil_c()): gone:_cartalith-climate/src/lib.rs::bil_c became cartalith-terrain/src/lib.rs::bil_c
+note  another meaning: `bil_c()` in cartalith-climate/src/lib.rs::simulate_weather_with (written bil_c()): gone:_cartalith-climate/src/lib.rs::bil_c became cartalith-terrain/src/lib.rs::bil_c
+note  another meaning: `sample_arr()` in cartalith-climate/src/lib.rs::build_weather_grid (written sample_arr()): gone:_cartalith-climate/src/lib.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-climate/src/lib.rs::apply_climate_moisture_correctors_with (written sample_arr()): gone:_cartalith-climate/src/lib.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `bil_c()` in cartalith-climate/src/lib.rs::tests::the_bilinear_arm_is_the_reference_sampler_exactly (written bil_c()): gone:_cartalith-climate/src/lib.rs::bil_c became cartalith-terrain/src/lib.rs::bil_c
+note  another meaning: `bil_c()` in cartalith-climate/src/windthrow.rs::build_wind_throw_field (written bil_c()): gone:_cartalith-climate/src/lib.rs::bil_c became cartalith-terrain/src/lib.rs::bil_c
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::RenderCtx<'a>::shelf_km_at_f (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::RenderCtx<'a>::coast_edge_at (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::RenderCtx<'a>::volcano_at (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::RenderCtx<'a>::h_f (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::RenderCtx<'a>::curvature_at_f (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::toon_water_f (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::BakeFields::pixel_at (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::BakeFields::shore_cover (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::BakeFields::water_cover (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::BakeFields::sea_px (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::BakeFields::land_px (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::tile_cryo_samples (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::tile_river_seeds (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::coarse_grad_f (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::tile_micro_tone (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::rock_styled_tile (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::detail_roughness_at (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  another meaning: `sample_arr()` in cartalith-godot/src/render.rs::render_biome_tile_rgba_water (written sample_arr()): gone:_cartalith-godot/src/render.rs::sample_arr became cartalith-terrain/src/lib.rs::sample_arr
+note  edited cartalith-terrain/src/lib.rs::bil_c (line 194, was cartalith-terrain/src/lib.rs::bil_c:194): `fn bil_c ( a` became `# [ inline ] fn bil_c ( a`
+note  doc cartalith-terrain/src/lib.rs::bil_c: - `bilC()` (reference HTML line 5537). Duplicated locally rather than
+note  doc cartalith-terrain/src/lib.rs::bil_c: - shared with `cartalith-climate`'s own private `bil_c` (same reasoning
+note  doc cartalith-terrain/src/lib.rs::bil_c: - as `js_round`'s per-crate duplication elsewhere in this port): one
+note  doc cartalith-terrain/src/lib.rs::bil_c: - line's worth of dependency isn't worth a shared crate for. The map
+note  doc cartalith-terrain/src/lib.rs::bil_c: - sampler in `cartalith-godot` (`sample_bridge::bil_c`) calls this one
+note  doc cartalith-terrain/src/lib.rs::bil_c: - (FU-01, X-08, Ruling LC item 18).
+note  doc cartalith-terrain/src/lib.rs::bil_c: + `bilC()` (reference HTML line 5537). The one corner sampler of the
+note  doc cartalith-terrain/src/lib.rs::bil_c: + workspace: terrain's coarse fields, the climate grid
+note  doc cartalith-terrain/src/lib.rs::bil_c: + (`cartalith-climate`), the map sampler in `cartalith-godot`
+note  doc cartalith-terrain/src/lib.rs::bil_c: + (`sample_bridge::bil_c`; FU-01, X-08, Ruling LC item 18) and, without
+note  doc cartalith-terrain/src/lib.rs::bil_c: + the wrap, every reader of [`sample_arr`].
+note  comment lines new: 0
+note  items: 28289 before, 28291 after; 28285 with equal tokens (0 moved), 1 edited (NOT proven by this tool)
+note  3 files changed, 0 of them .md (not judged)
+note  named as text: 98cd58101:cartalith-native/crates/cartalith-climate/tests/climate_it/deflect_flow_regression.rs:26://! `cartalith-climate/src/lib.rs` still carries the superseded "Still
+note  named as text: 98cd58101:cartalith-native/crates/cartalith-climate/tests/climate_it/ocean_current_regression.rs:26://! `cartalith-climate/src/lib.rs` still carries the superseded "this port
+note  named as text: 98cd58101:cartalith-native/crates/cartalith-engine/tests/layering.rs:725:    ("cartalith-godot/tests/render_it/main.rs", "cartalith-godot/src/render.rs"),
+note  named as text: 98cd58101:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:69:    ("cartalith-godot/src/render.rs", &[
+note  named as text: 98cd58101:cartalith-native/godot-project/shell/overlay_adjust.gd:112:## `crates/cartalith-godot/src/render.rs::SRGB_TO_P3` (derived there from the sRGB and P3
+listed  added fn cartalith-climate/src/lib.rs::tests::old_bil_c
+listed  added fn cartalith-climate/src/lib.rs::tests::old_render_sample_arr
+listed  added fn cartalith-climate/src/lib.rs::tests::old_sample_arr
+listed  added fn cartalith-climate/src/lib.rs::tests::the_shared_samplers_are_the_copies_they_replaced
+listed  added fn cartalith-terrain/src/lib.rs::sample_arr
+listed  deleted fn cartalith-climate/src/lib.rs::bil_c
+listed  deleted fn cartalith-climate/src/lib.rs::sample_arr
+listed  deleted fn cartalith-godot/src/render.rs::sample_arr
+listed  doc cartalith-terrain/src/lib.rs::bil_c
+listed  edited cartalith-terrain/src/lib.rs::bil_c 1 difference 4ce233f6
+listed  meaning bil_c() gone:_cartalith-climate/src/lib.rs::bil_c => cartalith-terrain/src/lib.rs::bil_c x5
+listed  meaning sample_arr() gone:_cartalith-climate/src/lib.rs::sample_arr => cartalith-terrain/src/lib.rs::sample_arr x5
+listed  meaning sample_arr() gone:_cartalith-godot/src/render.rs::sample_arr => cartalith-terrain/src/lib.rs::sample_arr x18
+GREEN
