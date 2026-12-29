@@ -17,7 +17,7 @@ It does not: that test turns every such field off together, so it cannot see a s
 | `urban_wall_hug` and `urban_riverbank` swapped | 2 red | 0 | 0 |
 | `relief_model` reaches `geology_processes` | 1 red | 0 | 0 |
 
-What a user would see: a save that records "domes on, maars off" comes back the other way round, and so does the switch on screen.
+What a user would see: the switch on screen turns the other thing, and a save made before the fault loads the two the other way round.
 To mend: give each row of the table its field (a `fn(&mut WorldParams) -> &mut bool`), check that `set` moves that field and no other, and correct the comment.
 
 **2. `seam_fit::a_regional_map_does_not_change` is wrongly in (c).** Its row says that it only shows that a switch changes nothing somewhere. It also holds
@@ -39,7 +39,7 @@ To mend: an app world in the record with a crater over a region's edge, or the t
 |---|---|
 | 1. No product code | Yes, by script. Outside tests, records and documents: a unit test in `timeline.rs`, an assert in `site/tests.rs`, `world_digest.rs` (compiled under `cfg(test)`), one comment in `rr_gates.py`. Two new `#[ignore]`, both on new tests. No wider tolerance, no early return, no smaller domain |
 | 2. The joins | All 81 by script. The 36 tables with a closure were expanded and compared case by case: same count, literals, arrays, asserts. The others keep the old bodies; five civ tables lost only their set-up. 29 read whole or in diff. Each prints its case first. Only the save table (above) is weaker |
-| 3. The sorting | All 14 (c) rows and 18 unsure rows at their symbols, 30 drawn (a) rows. One wrong: `seam_fit` (above). The other 13 test a branch or an off side that RR-5 takes out |
+| 3. The sorting | All 14 (c) rows and 18 unsure rows at their symbols, and for 30 drawn (a) rows the callers of their functions (not every argument). One wrong: `seam_fit` (above). The other 13 test a branch or an off side that RR-5 takes out |
 | 4. The two records | From `params::defaults`; the dialog sends its own settings back unchanged (`new_world_dialog.gd::request`). Exact, line count included, never empty, rewritten only with `STAGE_REFERENCE_WRITE` or `CIV_RECORD_WRITE` |
 | 5. The frozen worlds | Generated again the old way and compared: all seven are equal to the bit in every array the old form had pinned or generated for the civ tests, and in their settings. Seven faults put between terrain and civilisation: all seven caught by the new records, six by the old goldens |
 | 7. The village rules | True, on larger maps too: 8 worlds (three of 800 km, three of 2,000 km, two planets; 1,024 and 2,048 cells wide), 62 villages. Twice the road's reach, no step onto the river, and every candidate accepted: the same villages each time. So both rules do nothing in the app on any world tried. `hydro-slope` and `engine-channel` are explained correctly |
@@ -55,4 +55,4 @@ To mend: an app world in the record with a crater over a region's edge, or the t
   of the finished world; a region that wraps for volcanoes, crust age and valleys.
 - **Neither, so nothing lost, but nobody holds them:** ore counted just under the sea; outline of a small label (1.0 to 1.1); `CIV_MIGRATE_BETA` 1.5 to 1.6; a migrant's way round the planet; the plate count's upper bound (40 to 39);
   old volcano kinds that wrap on a region. The unit tests beside the code were not run for these.
-- The wide run had three tests red without any mutant: two need the frozen HTML or the shell, which the scratch tree lacks, and one counts the `old_*` programs. They are left out of the table.
+- The wide run had three tests red without any mutant: one reads the frozen HTML, which the scratch tree lacks, one counts the `old_*` programs' includes, and one reads the shell's words there (not looked into; it is green in `par` on the worktree). They are left out of the table.
