@@ -1,0 +1,35 @@
+The 15 cells run (`gui/record.sh`):
+savereopen_headless: PASS exit=0 wall=1s frames=0 script_errors=0 fails=0 dll=6f498e0c7bd0 of 282dab361
+view3d_quadtree_desktop: PASS exit=0 wall=204s frames=78 script_errors=0 fails=0 dll=6f498e0c7bd0 of 282dab361
+viewkeep_desktop: PASS exit=0 wall=57s frames=0 script_errors=0 fails=0 dll=6f498e0c7bd0 of 282dab361
+regenflow_desktop: PASS exit=0 wall=489s frames=12 script_errors=0 fails=0 dll=6f498e0c7bd0 of 4d6235c4b
+regenflow_tablet: PASS exit=0 wall=516s frames=12 script_errors=0 fails=0 dll=6f498e0c7bd0 of 4d6235c4b
+regenflow_phone: PASS exit=0 wall=547s frames=11 script_errors=0 fails=0 dll=6f498e0c7bd0 of 4d6235c4b
+regenflow_shots_phone: PASS exit=0 wall=169s frames=12 script_errors=0 fails=0 dll=6f498e0c7bd0 of 4d6235c4b
+plateframe_desktop: PASS exit=0 wall=38s frames=15 script_errors=0 fails=0 dll=6f498e0c7bd0 of 4d6235c4b
+plateframe_phone: PASS exit=0 wall=50s frames=15 script_errors=0 fails=0 dll=6f498e0c7bd0 of 4d6235c4b
+packclip_desktop: PASS exit=0 wall=43s frames=17 script_errors=0 fails=0 dll=6f498e0c7bd0 of 4d6235c4b
+townpins_desktop: PASS exit=0 wall=42s frames=8 script_errors=0 fails=0 dll=6f498e0c7bd0 of 4d6235c4b
+townpins_phone: PASS exit=0 wall=46s frames=8 script_errors=0 fails=0 dll=6f498e0c7bd0 of 4d6235c4b
+declutter_desktop: PASS exit=0 wall=18s frames=5 script_errors=0 fails=0 dll=6f498e0c7bd0 of 4d6235c4b
+declutter_tablet: PASS exit=0 wall=18s frames=5 script_errors=0 fails=0 dll=6f498e0c7bd0 of 4d6235c4b
+declutter_phone: PASS exit=0 wall=33s frames=5 script_errors=0 fails=0 dll=6f498e0c7bd0 of 4d6235c4b
+
+`frame_gate.py --rust-step` against C:/cw/rr_ref/gui2 with the RR masks, the rows of those cells:
+declutter desktop             2      2    1        466        0       70          0  PASS
+declutter phone               2      2    1       1216        0       70          0  PASS
+declutter tablet              2      2    1        684        0       70          0  PASS
+packclip desktop              0     13    4          0        0       34          0  PASS
+plateframe desktop            0     13    2          0        0       65          0  PASS
+plateframe phone              0     13    2          0        0       64          0  PASS
+regenflow desktop             1     12    0      29184    10015      583          0  FAIL
+regenflow phone               1     11    0       7316    13008      656          0  FAIL
+regenflow tablet              1     12    0      39232    28365      675          0  FAIL
+regenflow_shots phone         1     12    0        271        0      181          0  FAIL
+savereopen headless           0      0    0          0        0        1          0  PASS
+townpins desktop              0      4    4        872        0      106          0  PASS
+townpins phone                0      0    8          0        0      106          0  PASS
+view3d_quadtree desktop       0     57   21          0    94336       75          0  PASS
+viewkeep desktop              0      0    0          0        0       69          0  PASS
+
+The four red cells are red for `SAVE MISMATCH ... params.json` alone. Key by key over their 34 saves: 34 keys gone in every one (RR-5), none new, no value changed.

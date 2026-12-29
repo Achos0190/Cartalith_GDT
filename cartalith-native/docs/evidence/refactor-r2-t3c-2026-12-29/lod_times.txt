@@ -1,0 +1,112 @@
+Release, GT-lod's 30 views, TILE_REPS=3: parent = 5cf75ffe9, copy = the same file copied, step = r2-t3c, base = 1a72dfa8b. No compiler ran; a window of another lane did.
+0 parent 29 s, sum 324.6 ms, rustc 0, godot 3
+0 copy 28 s, sum 314.8 ms, rustc 0, godot 3
+0 step 30 s, sum 334.0 ms, rustc 0, godot 3
+0 base 29 s, sum 316.5 ms, rustc 0, godot 3
+1 copy 29 s, sum 318.1 ms, rustc 0, godot 3
+1 step 29 s, sum 339.6 ms, rustc 0, godot 3
+1 base 30 s, sum 330.9 ms, rustc 0, godot 3
+1 parent 30 s, sum 332.2 ms, rustc 0, godot 3
+2 step 28 s, sum 312.5 ms, rustc 0, godot 3
+2 base 28 s, sum 319.7 ms, rustc 0, godot 3
+2 parent 29 s, sum 323.0 ms, rustc 0, godot 3
+2 copy 31 s, sum 355.9 ms, rustc 0, godot 3
+3 base 30 s, sum 314.6 ms, rustc 0, godot 3
+3 parent 30 s, sum 318.9 ms, rustc 0, godot 3
+3 copy 30 s, sum 319.1 ms, rustc 0, godot 3
+3 step 31 s, sum 317.3 ms, rustc 0, godot 3
+4 parent 31 s, sum 329.6 ms, rustc 0, godot 3
+4 copy 29 s, sum 328.2 ms, rustc 0, godot 3
+4 step 29 s, sum 327.9 ms, rustc 0, godot 3
+4 base 29 s, sum 336.1 ms, rustc 0, godot 3
+5 copy 29 s, sum 335.6 ms, rustc 0, godot 3
+5 step 29 s, sum 322.6 ms, rustc 0, godot 2
+5 base 29 s, sum 324.0 ms, rustc 0, godot 3
+5 parent 28 s, sum 318.7 ms, rustc 0, godot 3
+6 step 30 s, sum 344.9 ms, rustc 0, godot 3
+6 base 29 s, sum 320.3 ms, rustc 0, godot 3
+6 parent 28 s, sum 316.6 ms, rustc 0, godot 3
+6 copy 30 s, sum 345.3 ms, rustc 0, godot 3
+7 base 29 s, sum 315.5 ms, rustc 0, godot 3
+7 parent 28 s, sum 316.9 ms, rustc 0, godot 3
+7 copy 30 s, sum 342.6 ms, rustc 0, godot 3
+7 step 29 s, sum 338.1 ms, rustc 0, godot 3
+digests {'parent': {'4b3500e86d805ddb'}, 'copy': {'4b3500e86d805ddb'}, 'step': {'4b3500e86d805ddb'}, 'base': {'4b3500e86d805ddb'}}
+copy: median of 30 views +0.0%, range -2.7% to +2.2%, slower views 12; the sum, median of the rounds +2.7%, slower in 5 of 8 rounds
+step: median of 30 views +0.0%, range -3.3% to +5.6%, slower views 11; the sum, median of the rounds +1.7%, slower in 5 of 8 rounds
+base: median of 30 views -1.7%, range -4.3% to +0.5%, slower views 2; the sum, median of the rounds -0.4%, slower in 3 of 8 rounds
+world40k x4 z5 conform00: parent 7.1 ms  copy +0.0%  step +0.0%  base -1.4%
+world40k x4 z5 conformff: parent 7.8 ms  copy +1.3%  step +0.6%  base -1.3%
+world40k x16 z7 conform00: parent 6.7 ms  copy +1.5%  step +1.5%  base +0.0%
+world40k x16 z7 conformff: parent 7.7 ms  copy +1.3%  step +0.0%  base -1.9%
+world40k x64 z9 conform00: parent 6.2 ms  copy +1.6%  step +0.8%  base -1.6%
+world40k x64 z9 conformff: parent 7.3 ms  copy -2.7%  step -1.4%  base -4.1%
+planet-seam x4 z5 conform00: parent 6.5 ms  copy +0.0%  step +0.0%  base -3.1%
+planet-seam x4 z5 conformff: parent 6.9 ms  copy +1.4%  step +1.4%  base -2.2%
+planet-seam x16 z7 conform00: parent 6.0 ms  copy +1.7%  step +1.7%  base -1.7%
+planet-seam x16 z7 conformff: parent 7.0 ms  copy -0.7%  step -0.7%  base -4.3%
+planet-seam x64 z9 conform00: parent 5.9 ms  copy +0.0%  step +0.0%  base -4.2%
+planet-seam x64 z9 conformff: parent 7.0 ms  copy -0.7%  step -0.7%  base -4.3%
+region800 x4 z5 conform00: parent 21.9 ms  copy -0.7%  step -1.8%  base -1.8%
+region800 x4 z5 conformff: parent 22.1 ms  copy +1.1%  step -0.9%  base +0.5%
+region800 x16 z7 conform00: parent 9.1 ms  copy +0.0%  step -3.3%  base -3.3%
+region800 x16 z7 conformff: parent 9.9 ms  copy -0.5%  step +2.0%  base -1.5%
+region800 x64 z9 conform00: parent 9.7 ms  copy +1.0%  step +1.5%  base +0.0%
+region800 x64 z9 conformff: parent 10.6 ms  copy +0.0%  step -0.9%  base +0.0%
+young-lake x4 z5 conform00: parent 23.2 ms  copy +2.2%  step -1.1%  base -0.6%
+young-lake x4 z5 conformff: parent 23.8 ms  copy +0.6%  step -0.8%  base -1.1%
+young-lake x16 z7 conform00: parent 17.3 ms  copy +1.4%  step +0.3%  base -1.2%
+young-lake x16 z7 conformff: parent 18.6 ms  copy -1.3%  step -2.2%  base -2.4%
+young-lake x64 z9 conform00: parent 9.0 ms  copy -1.1%  step +5.6%  base -0.6%
+young-lake x64 z9 conformff: parent 10.4 ms  copy -1.9%  step +1.4%  base -3.8%
+young-delta x4 z5 conform00: parent 8.1 ms  copy -1.2%  step +0.0%  base -3.1%
+young-delta x4 z5 conformff: parent 8.4 ms  copy +0.0%  step +1.2%  base -1.8%
+young-delta x16 z7 conform00: parent 7.8 ms  copy +0.0%  step +0.0%  base -1.3%
+young-delta x16 z7 conformff: parent 8.9 ms  copy -0.6%  step -1.7%  base -0.6%
+young-delta x64 z9 conform00: parent 7.6 ms  copy +0.0%  step -0.7%  base -2.0%
+young-delta x64 z9 conformff: parent 8.7 ms  copy +0.0%  step -0.6%  base -2.3%
+step against base, from the views above: median +1.8%, range -1.4% to +6.2%, slower in 24 of 30
+
+Debug, TILE_REPS=1:
+0 dparent 25 s, sum 391.4 ms, rustc 0, godot 3
+0 dcopy 26 s, sum 427.6 ms, rustc 0, godot 2
+0 dstep 25 s, sum 375.3 ms, rustc 0, godot 2
+1 dcopy 25 s, sum 401.5 ms, rustc 0, godot 2
+1 dstep 24 s, sum 372.2 ms, rustc 0, godot 2
+1 dparent 26 s, sum 391.8 ms, rustc 0, godot 2
+2 dstep 25 s, sum 377.7 ms, rustc 0, godot 2
+2 dparent 25 s, sum 391.9 ms, rustc 0, godot 3
+2 dcopy 28 s, sum 400.7 ms, rustc 0, godot 2
+digests {'dparent': {'4b3500e86d805ddb'}, 'dcopy': {'4b3500e86d805ddb'}, 'dstep': {'4b3500e86d805ddb'}}
+dcopy: median of 30 views -0.5%, range -6.9% to +9.5%, slower views 13; the sum, median of the rounds +2.5%, slower in 3 of 3 rounds
+dstep: median of 30 views -4.2%, range -8.9% to +0.9%, slower views 1; the sum, median of the rounds -4.1%, slower in 0 of 3 rounds
+world40k x4 z5 conform00: dparent 7.7 ms  dcopy +7.8%  dstep -3.9%
+world40k x4 z5 conformff: dparent 8.9 ms  dcopy +5.6%  dstep -4.5%
+world40k x16 z7 conform00: dparent 7.2 ms  dcopy +4.2%  dstep -5.6%
+world40k x16 z7 conformff: dparent 8.2 ms  dcopy +8.5%  dstep -1.2%
+world40k x64 z9 conform00: dparent 6.3 ms  dcopy +9.5%  dstep +0.0%
+world40k x64 z9 conformff: dparent 13.4 ms  dcopy +5.2%  dstep -1.5%
+planet-seam x4 z5 conform00: dparent 7.4 ms  dcopy -2.7%  dstep -8.1%
+planet-seam x4 z5 conformff: dparent 14.4 ms  dcopy -1.4%  dstep -7.6%
+planet-seam x16 z7 conform00: dparent 6.7 ms  dcopy +0.0%  dstep -7.5%
+planet-seam x16 z7 conformff: dparent 14.4 ms  dcopy +0.7%  dstep -6.2%
+planet-seam x64 z9 conform00: dparent 6.3 ms  dcopy +1.6%  dstep -4.8%
+planet-seam x64 z9 conformff: dparent 13.7 ms  dcopy +1.5%  dstep -7.3%
+region800 x4 z5 conform00: dparent 22.7 ms  dcopy -2.2%  dstep -2.2%
+region800 x4 z5 conformff: dparent 29.6 ms  dcopy +3.4%  dstep -2.0%
+region800 x16 z7 conform00: dparent 9.8 ms  dcopy +0.0%  dstep -1.0%
+region800 x16 z7 conformff: dparent 10.9 ms  dcopy +2.8%  dstep +0.9%
+region800 x64 z9 conform00: dparent 10.9 ms  dcopy -3.7%  dstep -3.7%
+region800 x64 z9 conformff: dparent 11.9 ms  dcopy +0.8%  dstep +0.0%
+young-lake x4 z5 conform00: dparent 25.6 ms  dcopy -6.2%  dstep -8.2%
+young-lake x4 z5 conformff: dparent 27.2 ms  dcopy -2.6%  dstep -5.9%
+young-lake x16 z7 conform00: dparent 18.9 ms  dcopy -1.1%  dstep -7.4%
+young-lake x16 z7 conformff: dparent 31.4 ms  dcopy -4.5%  dstep -8.9%
+young-lake x64 z9 conform00: dparent 9.9 ms  dcopy +2.0%  dstep -1.0%
+young-lake x64 z9 conformff: dparent 11.4 ms  dcopy -1.8%  dstep -3.5%
+young-delta x4 z5 conform00: dparent 8.8 ms  dcopy -3.4%  dstep -5.7%
+young-delta x4 z5 conformff: dparent 9.9 ms  dcopy -6.1%  dstep -6.1%
+young-delta x16 z7 conform00: dparent 8.7 ms  dcopy -1.1%  dstep -2.3%
+young-delta x16 z7 conformff: dparent 10.2 ms  dcopy -2.9%  dstep -3.9%
+young-delta x64 z9 conform00: dparent 8.7 ms  dcopy -4.6%  dstep -3.4%
+young-delta x64 z9 conformff: dparent 10.1 ms  dcopy -6.9%  dstep -5.9%

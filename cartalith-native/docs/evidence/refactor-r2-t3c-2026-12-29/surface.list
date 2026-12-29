@@ -1,0 +1,7 @@
+# T3-c: the public surface, 5cf75ffe9 against the step. cartalith-godot shows no item on either side, so the moved files are new here.
+new cartalith_render::lod_bridge  # the zoom tiles; were in cartalith-godot
+new cartalith_render::lod_worker  # their worker; was in cartalith-godot
+new cartalith_render::info_tile  # the information layers' tiles; were in cartalith-godot
+new cartalith_render::tile_detail  # the detail statistic, cut out of lod_sweep
+new cartalith_render::render::session_npr  # the session's look, cut out of lib.rs
+changed cartalith_render::render::river_post_rgb  # not the function: the dump prints the source line of its `cfg_attr`, and session_npr put eight lines above it
