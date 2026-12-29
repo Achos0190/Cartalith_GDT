@@ -647,7 +647,6 @@ fn build_world(gw: usize, gh: usize, seed: i32) -> World {
     p.integrate_drainage = true;
     p.tect.narrow_plate_base_blur = true;
     p.passes.glacial = true;
-    p.geology_model = true;
     p.map_width_km = 800.0;
     let ws = cartalith_engine::generate_terrain(&p);
     let (world, sea, km) = (p.world, ws.sea_level, p.map_width_km);

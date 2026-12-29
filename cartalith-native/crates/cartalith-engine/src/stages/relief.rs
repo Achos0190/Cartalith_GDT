@@ -148,7 +148,7 @@ pub(crate) fn arc_islands_sea(p: &WorldParams, belt_env: Option<&BeltEnvelope>, 
 ///
 /// After the substrate and before volcanism, so the cones stand on the ridged belt. Takes `oro` and `belt_env` by value
 /// because it is their last reader and must free both before the volcano fields are allocated. Outside the drawn
-/// belts its dissection reads no rock; with `relief_reads_rock` (C-4) the country there then wears by the rock of the belt's stage 6 column.
+/// belts its dissection reads no rock; the country there then wears (C-4) by the rock of the belt's stage 6 column.
 pub(crate) fn orogen_relief(
     p: &WorldParams,
     oro: Option<Vec<f32>>,
@@ -192,7 +192,7 @@ pub(crate) fn orogen_relief(
             .as_ref()
             .zip(belt_rock)
             .filter(|(b, _)| p.tect.belt_causal && !b.rise.is_empty())
-            .map(|(b, (zone, _, frame))| Cb8Ground { zone, env_m: &b.env_m, rise: &b.rise, cell_km: frame.cell_km, beds: b.beds.as_ref(), country: p.relief_reads_rock });
+            .map(|(b, (zone, _, frame))| Cb8Ground { zone, env_m: &b.env_m, rise: &b.rise, cell_km: frame.cell_km, beds: b.beds.as_ref() });
         let (belt, cut_m) = orogen_relief_stage(
             field,
             &cartalith_terrain::orogen::OrogenInputs {
@@ -383,7 +383,7 @@ pub(crate) fn volcanism(
     // and its setting (arc/rift/hotspot), which they otherwise discard after
     // placement. Recording only -- `field` and `volcanic_field` are the same
     // bytes either way. Dropped once the geology stage has read it.
-    let mut volcano_trace = (p.geology_model && volc_count > 0).then(|| cartalith_terrain::VolcanoTrace::new(gw * gh));
+    let mut volcano_trace = (volc_count > 0).then(|| cartalith_terrain::VolcanoTrace::new(gw * gh));
     if volc_count > 0 {
         // VA-5: the stamp's normalised heights stand at `peak_m / (1 -
         // sea)` metres per unit (`cartalith_terrain::geology::m_to_norm`'s
@@ -963,7 +963,7 @@ mod tests {
         const GH: usize = 64;
         let n = GW * GH;
         let mut p = WorldParams::defaults(GW, GH, 5);
-        (p.map_width_km, p.sea_level, p.peak_m, p.geology_model, p.crater.count) = (400.0, 0.42, 6000.0, true, 0);
+        (p.map_width_km, p.sea_level, p.peak_m, p.crater.count) = (400.0, 0.42, 6000.0, 0);
         (p.hypsometry_earth, p.hypsometry_il, p.hypsometry_ki, p.tect.orogen_relief, p.tect.high_ceiling, p.peak_earth) = (true, true, true, true, true, true);
         (p.volc.edifice_model, p.volc.morphometry, p.volc.cinder_grid_law, p.volc.provinces) = (true, true, true, false);
         let raw: Vec<f32> = (0..n).map(|i| 0.55 + 0.2 * ((i % GW) as f32 * 0.13).sin() * ((i / GW) as f32 * 0.17).cos()).collect();
@@ -1035,7 +1035,7 @@ mod tests {
         let base = |levelled: bool| {
             let mut p = WorldParams::defaults(GW, GH, 1);
             (p.world, p.map_width_km, p.sea_level, p.peak_m) = (true, 380.0, 0.42, 6000.0);
-            (p.geology_model, p.tect.orogen_relief, p.tect.high_ceiling, p.peak_earth) = (true, true, true, true);
+            (p.tect.orogen_relief, p.tect.high_ceiling, p.peak_earth) = (true, true, true);
             (p.hypsometry_earth, p.hypsometry_ii, p.hypsometry_il, p.hypsometry_ki) = (levelled, true, true, true);
             let v = &mut p.volc;
             (v.provinces, v.edifice_model, v.morphometry, v.cinder_grid_law, v.kind_caldera) = (false, true, true, true, true);

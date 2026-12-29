@@ -230,17 +230,19 @@ pub(crate) fn heterogeneity(p: &WorldParams, age_field: &[f32], warp_x: Option<&
 }
 
 /// **S4l, the platform cover** (C-10): the beds that lie on the continents' basement, before anything rises through them. ADDS:
-/// noise in planet kilometres, a root input but for the plates' margins; the parity path never runs it.
+/// noise in planet kilometres, a root input but for the plates' margins.
 ///
-/// `None` without `geology_cover` or without a rock column. `window_frame` is S4b's; a planet map is its own frame, and a classic
-/// region lies at its climate's latitude. Must stand before S4j: the belts rise through these beds.
+/// `window_frame` is S4b's; a planet map is its own frame, and a classic
+/// region lies at its climate's latitude. `with_cover` is [`crate::tectonic_substrate`]'s: `None` for the New world preview,
+/// which shows no rock. Must stand before S4j: the belts rise through these beds.
 pub(crate) fn platform_cover(
     p: &WorldParams,
     window_km: f64,
     window_frame: Option<PlanetFrame>,
     plates: &[Plate],
+    with_cover: bool,
 ) -> Option<cartalith_terrain::geology::cover::Cover> {
-    let cover = (p.geology_cover && p.geology_model).then(|| {
+    let cover = with_cover.then(|| {
         let (gw, gh, world) = (p.gw, p.gh, p.world);
         let frame = match window_frame {
             Some(f) => f,

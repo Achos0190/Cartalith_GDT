@@ -36,7 +36,6 @@ fn app_params(seed: i32, processes: bool, karst: bool) -> WorldParams {
     p.integrate_drainage = true;
     p.tect.narrow_plate_base_blur = true;
     p.passes.glacial = true;
-    p.geology_model = true;
     p.geology_processes = processes;
     p.geology_karst = karst;
     p
@@ -67,10 +66,9 @@ fn assert_same(a: &WorldState, b: &WorldState, what: &str) {
 
 /// Ruling IR item 3 (2026-12-01): the karst switch acts on its own. With
 /// the processes off it moves the world (the field or the stream order) on
-/// at least one of two seeds; with the model off (no column, the parity
-/// path) it is still inert, bit for bit.
+/// at least one of two seeds.
 #[test]
-fn with_the_processes_off_the_karst_switch_still_acts_and_without_a_column_changes_nothing() {
+fn with_the_processes_off_the_karst_switch_still_acts() {
     // Protects: the decoupling -- re-gating `RockContext::karst` on
     // `geology_processes` (the pre-IR `self.on && karst`) leaves every
     // processes-off pair identical and turns this red. 512 x 328 as well as
@@ -84,9 +82,6 @@ fn with_the_processes_off_the_karst_switch_still_acts_and_without_a_column_chang
         }
     }
     assert!(moved_any, "geology_karst on with the processes off moved no world (re-gated on the processes?)");
-    let parity = WorldParams::defaults(GW, GH, 7);
-    let with = generate_terrain(&WorldParams { geology_karst: true, ..parity.clone() });
-    assert_same(&crate::shared_world(&parity), &with, "parity baseline");
 }
 
 /// Processes on: the switch moves the world on at least one of two seeds

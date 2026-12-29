@@ -5,7 +5,7 @@ use cartalith_engine::{generate_terrain, WorldParams, WorldState};
 /// Islands (half the range of heights under the sea) with the app's volcano rules, the coast hold, erosion, ice and rivers.
 fn params(seed: i32) -> WorldParams {
     let mut p = WorldParams::defaults(256, 164, seed);
-    (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers, p.geology_model, p.hypsometry_earth) = (400.0, 0.5, 6000.0, true, true, true);
+    (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers, p.hypsometry_earth) = (400.0, 0.5, 6000.0, true, true);
     (p.passes.glacial, p.crater.physical_model, p.crater.count) = (true, true, 0);
     let v = &mut p.volc;
     (v.exclude_transform, v.edifice_model, v.morphometry, v.cinder_grid_law, v.kind_caldera) = (true, true, true, true, true);

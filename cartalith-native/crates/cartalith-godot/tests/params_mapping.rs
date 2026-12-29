@@ -356,7 +356,7 @@ fn the_civ_group_defaults_are_the_references_own_constants() {
 #[test]
 fn the_civ_group_is_a_real_contiguous_group_of_twenty_five() {
     let rows: Vec<&params::ParamSpec> = params::PARAMS.iter().filter(|s| s.group == "civ").collect();
-    assert_eq!(rows.len(), 38, "the civ group is thirty-eight rows"); // 37 until `civ.crater_keep_out` (R1.5 C-12, 2026-12-27); 36 until `civ.rock_column` (R1.5 SW-2, 2026-12-23); 35 until `civ.jp_river_reading_ki` (Ruling KI, 2026-12-13); 34 until `civ.river_ports` (Ruling JZ, 2026-12-12); 33 until `civ.jp_hull_pax_io` (Ruling IP follow-up, 2026-12-07); 32 until `civ.jp_hull_table_io` (Ruling IP, 2026-11-30); 31 until `civ.jp_river_current_im` (Ruling IM, 2026-11-30); 30 until `civ.bank_sites` (Ruling HG, 2026-11-22); 29 until `civ.city_states` (F26, 2026-11-22); 28 until `civ.junction_settlements` (F27, 2026-11-22); 27 until `civ.border_friction` (2026-11-22); 25 until `civ.sea_lanes` and `civ.site_map_terms` (2026-11-22)
+    assert_eq!(rows.len(), 37, "the civ group is thirty-seven rows"); // 38 until RR-5 took `civ.rock_column` (2026-12-29); 37 until `civ.crater_keep_out` (R1.5 C-12, 2026-12-27); 36 until `civ.rock_column` (R1.5 SW-2, 2026-12-23); 35 until `civ.jp_river_reading_ki` (Ruling KI, 2026-12-13); 34 until `civ.river_ports` (Ruling JZ, 2026-12-12); 33 until `civ.jp_hull_pax_io` (Ruling IP follow-up, 2026-12-07); 32 until `civ.jp_hull_table_io` (Ruling IP, 2026-11-30); 31 until `civ.jp_river_current_im` (Ruling IM, 2026-11-30); 30 until `civ.bank_sites` (Ruling HG, 2026-11-22); 29 until `civ.city_states` (F26, 2026-11-22); 28 until `civ.junction_settlements` (F27, 2026-11-22); 27 until `civ.border_friction` (2026-11-22); 25 until `civ.sea_lanes` and `civ.site_map_terms` (2026-11-22)
     assert!(params::groups().contains(&"civ"), "the GUI builds its sections from groups()");
     assert!(
         rows.iter().all(|s| s.key.starts_with("civ.")),
@@ -673,7 +673,6 @@ fn a_save_without_a_switch_reloads_as_it_was_made() {
         ("urban_river_smooth", |p, v| p.urban_river_smooth = on(v), Bool(true), Bool(false)), // RR-T1
         ("urban_riverbank", |p, v| p.urban_riverbank = on(v), Bool(true), Bool(false)), // 2026-11-15, under Ruling EX
         ("geology_karst", |p, v| p.geology_karst = on(v), Bool(true), Bool(false)), // GF-5, on since Ruling IU item 1
-        ("geology_carve", |p, v| p.geology_carve = on(v), Bool(true), Bool(false)), // GF-6, the same ruling
         // Off for a new world as well: the user turns them on (GF-2, GF-11).
         ("geology_processes", |p, v| p.geology_processes = on(v), Bool(false), Bool(false)),
         ("relief_model", |p, v| p.relief_model = on(v), Bool(false), Bool(false)),
@@ -781,7 +780,7 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     let mut p = params::defaults();
     // A real HTML export: no native block at all. It leaves the table at its
     // defaults -- except the v2.57 blur, the glacial pass and the geology
-    // model and processes, which a world that never recorded them was generated
+    // processes, which a world that never recorded them was generated
     // without (`a_save_without_a_switch_reloads_as_it_was_made`).
     assert_eq!(params::apply_saved_state(&mut p, &serde_json::json!({"tect": {"seed": 1, "plates": 30}})), 0);
     let mut expect = params::defaults();
@@ -789,8 +788,6 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     // absent key load ON, which equals the default.
     expect.tect.narrow_plate_base_blur = false;
     expect.passes.glacial = false;
-    // And the geology model (Ruling BH): a save without the key predates it.
-    expect.geology_model = false;
     expect.geology_processes = false;
     // And the rain up-sample (Ruling CM): a reference export's rain is bilinear.
     expect.climate.rain_bspline = false;
@@ -962,9 +959,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.tect.belt_sheets = false;
     // And the causal pipeline's rock types (CB-7, Ruling LA (r), 2026-12-20): a save without the key cut rock-blind.
     expect.tect.belt_rock = false;
-    // And Ruling IU item 1: a save without the keys had no karst and rock-blind valley widths.
+    // And Ruling IU item 1: a save without the key had no karst.
     expect.geology_karst = false;
-    expect.geology_carve = false;
     assert_eq!(p, expect, "a reference export must leave the table at its defaults");
 
     // Unknown keys, wrong types, and out-of-range values side by side.
@@ -1080,7 +1076,7 @@ use cartalith_engine::{WorldParams, WorldState};
 /// `tect.narrow_plate_base_blur` (source v2.57, `RC_ENGINE_CHANGES.md` §6i --
 /// registered by `DECISIONS.md` §7n, carried under Ruling AP, 2026-09-24);
 /// `passes.glacial` (owner Ruling AU, 2026-09-24, `LOD_DETAIL_SCOPE.md`
-/// question 3); `geology_model` (Ruling BH, `GEOLOGY_FIRST_SCOPE.md` §6.1);
+/// question 3);
 /// `climate.rain_bspline` (Ruling CM, 2026-10-18,
 /// `TERRAIN_STREAK_SPIKE_2026-10-18.md` variant (a)); and
 /// `volc.fill_edifice_pits` (Ruling CO, 2026-10-18,
@@ -1114,7 +1110,6 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
         "v2.57 plate-base blur, RC_ENGINE_CHANGES.md §6i"
     );
     assert!(app.passes.glacial && !parity.passes.glacial, "glacial pass on for new worlds, Ruling AU");
-    assert!(app.geology_model && !parity.geology_model, "geology-first model, Ruling BH (GEOLOGY_FIRST_SCOPE.md §6.1)");
     assert!(app.climate.rain_bspline && !parity.climate.rain_bspline, "B-spline rain up-sample, Ruling CM");
     assert!(app.volc.fill_edifice_pits && !parity.volc.fill_edifice_pits, "edifice flank-pit fill, Ruling CO");
     assert!(app.tect.orogen_relief && !parity.tect.orogen_relief, "orogen relief, Ruling CU item 1");
@@ -1295,7 +1290,6 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.urban_parallel_streets = false; // Ruling IB (2026-11-28)
     neutral.tect.narrow_plate_base_blur = false;
     neutral.passes.glacial = false;
-    neutral.geology_model = false;
     neutral.climate.rain_bspline = false;
     neutral.volc.fill_edifice_pits = false;
     neutral.tect.orogen_relief = false;
@@ -1307,15 +1301,10 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.tect.belt_causal = false; // CB-9 (2026-12-21)
     neutral.tect.belt_sheets = false; // CB-9 (2026-12-21)
     neutral.tect.belt_rock = false; // CB-9 (2026-12-21)
-    neutral.geology_cover = false; // R1.5 C-10, Ruling LC items 43, 53 and 54 (SW-2, 2026-12-23)
-    neutral.rebound_lifts_beds = false; // R1.5 C-8 (SW-2)
-    neutral.civ.rock_column = false; // R1.5 C-8, Ruling LC item 7 (SW-2)
-    neutral.relief_reads_rock = false; // R1.5 C-4, Ruling LC items 7, 57 and 58 (2026-12-26)
     neutral.civ.crater_keep_out = false; // R1.5 C-12, Ruling LC items 62 and 68 (2026-12-27)
     neutral.sea_floor_earth = false; // R1.5 C-13, Ruling LC item 67 (2026-12-27)
     neutral.passes.glacial_ela = false; // Ruling IQ item 1 (2026-12-01)
     neutral.geology_karst = false; // Ruling IU item 1 (2026-12-05)
-    neutral.geology_carve = false; // Ruling IU item 1 (2026-12-05)
     neutral.volc.morphometry = false;
     neutral.volc.cinder_grid_law = false;
     neutral.volc.dry_active_craters = false;
@@ -1340,8 +1329,8 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
 /// Three of the fifteen shipped divergences -- the volcanism/crater ones -- are
 /// not cosmetic: they generate a genuinely different world. Guards against the
 /// exact failure a flag flip has — landing in `params::defaults` while the code
-/// path behind it is dead. The other ten, `integrate_drainage`,
-/// `tect.narrow_plate_base_blur`, `passes.glacial`, `geology_model`, `climate.rain_bspline`,
+/// path behind it is dead. The other nine, `integrate_drainage`,
+/// `tect.narrow_plate_base_blur`, `passes.glacial`, `climate.rain_bspline`,
 /// `volc.fill_edifice_pits`, `tect.orogen_relief`, `volc.morphometry`, `volc.cinder_grid_law`
 /// and `volc.dry_active_craters`, are left on in both worlds here (the pit fill, the
 /// morphometry, the cinder law and the dry craters are inert on the parity side, whose
@@ -1709,15 +1698,15 @@ fn small_world(mut p: cartalith_engine::WorldParams, earth: bool) -> cartalith_e
 
 /// Protects: the load rule of R1.5's fixes (`REFACTOR_PLAN.md` D-2): whatever a save says about a fix's switch, or does not say, the
 /// fix is on after it is opened, so it is on for the next project and the next new world too. The rule itself is shown on a
-/// switch that saves do carry (`geology_carve`), so it is tested whether or not the list has a key; then every listed key
+/// switch that saves do carry (`geology_karst`), so it is tested whether or not the list has a key; then every listed key
 /// is held to the three conditions `R15_FIXES` states.
 /// MUTATIONS: `settle_fixes` that does nothing; `apply_saved_state` without its call; a listed key in `LOADS_WHEN_ABSENT`; red.
 #[test]
 fn every_fix_switch_is_on_whatever_a_save_says() {
     let mut p = params::defaults();
-    params::set(&mut p, "geology_carve", Value::Bool(false));
-    params::settle_fixes(&mut p, &["geology_carve"]);
-    assert!(p.geology_carve, "the rule puts a switch back to the app's value");
+    params::set(&mut p, "geology_karst", Value::Bool(false));
+    params::settle_fixes(&mut p, &["geology_karst"]);
+    assert!(p.geology_karst, "the rule puts a switch back to the app's value");
     for key in params::R15_FIXES {
         let on = params::get(&params::defaults(), key);
         assert_eq!(on, Some(Value::Bool(true)), "{key} is on in the app");
@@ -1746,15 +1735,8 @@ fn every_fix_switch_is_on_whatever_a_save_says() {
 #[test]
 fn an_old_save_regenerates_with_the_fixes() {
     // Named here, not read from `R15_FIXES`: the test must notice a key that falls out of that list.
-    const FIXES: [&str; 6] = ["gen.geology_cover", "gen.rebound_lifts_beds", "civ.rock_column", "gen.relief_reads_rock", "civ.crater_keep_out", "gen.sea_floor_earth"];
+    const FIXES: [&str; 2] = ["civ.crater_keep_out", "gen.sea_floor_earth"];
     let settled = |p: &cartalith_engine::WorldParams| small_world(p.clone(), true);
-    // The lava's course shapes land only where a flow ends in a bench at the sea, on cells under 1.2 km: seed 4 of ten tried.
-    let lava_coast = |p: &cartalith_engine::WorldParams| {
-        let mut p = p.clone();
-        (p.gw, p.gh, p.tect.seed, p.map_width_km, p.use_gpu) = (256, 164, 4, 200.0, false);
-        cartalith_engine::resolve_peak(&mut p);
-        p
-    };
     let land = |p: &cartalith_engine::WorldParams| height_digest(&cartalith_engine::generate_terrain(p).field);
     let new = land(&settled(&params::defaults()));
     let reopened = |state: &serde_json::Value| {
@@ -1779,10 +1761,8 @@ fn an_old_save_regenerates_with_the_fixes() {
     // Each fix moves its world by itself, so the equalities above are worth something.
     for k in FIXES {
         let made: &dyn Fn(&cartalith_engine::WorldParams) -> cartalith_engine::WorldParams = match k {
-            "volc.lava_course" => &lava_coast,
-            // They move towns and no land: `rock_column_tests::a_new_civilisation_is_placed_on_the_rock_that_lies_open` holds the one,
-            // `crater_keep_out_tests` the other.
-            "civ.rock_column" | "civ.crater_keep_out" => continue,
+            // It moves towns and no land: `crater_keep_out_tests` holds it.
+            "civ.crater_keep_out" => continue,
             _ => &settled,
         };
         let mut p = params::defaults();

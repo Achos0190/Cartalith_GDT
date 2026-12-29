@@ -35,7 +35,7 @@ const KM: f64 = 800.0;
 /// karst as given (on in the app since Ruling IU item 1, 2026-12-05; set here either way).
 fn world_params(seed: i32, gw: usize, karst: bool) -> WorldParams {
     let mut p = params::defaults();
-    assert!(p.geology_model && !p.geology_processes && !p.relief_model && p.geology_karst, "the app ships the model and karst on, the processes and relief off");
+    assert!(!p.geology_processes && !p.relief_model && p.geology_karst, "the app ships karst on, the processes and relief off");
     p.gw = gw;
     p.gh = ((gw as f64 * 0.64).round() as usize).max(4);
     p.tect.seed = seed;
@@ -108,9 +108,9 @@ fn the_view_refuses_every_world_the_karst_model_did_not_run_on() {
     let ws = generate_terrain(&q);
     assert!(KarstView::for_world(&ws, &q).is_ok(), "karst on, processes off: the view must exist (Ruling IR item 3)");
     // No column at all.
-    let mut r = world_params(483_920, gw, true);
-    r.geology_model = false;
-    let ws = generate_terrain(&r);
+    let r = world_params(483_920, gw, true);
+    let mut ws = generate_terrain(&r);
+    ws.geology = cartalith_engine::Geology::Absent(cartalith_engine::GeologyAbsent::Restored);
     assert!(matches!(KarstView::for_world(&ws, &r).unwrap_err(), KarstAbsent::NoColumn(_)));
     // Each reason is a sentence, not a value.
     assert!(KarstAbsent::KarstOff.reason().contains("karst model off"));

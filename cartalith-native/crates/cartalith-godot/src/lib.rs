@@ -501,10 +501,9 @@ impl WorldSource {
 /// and no territory, or if generation produced zero settlement candidates (a
 /// legitimate empty-map outcome, not an error).
 struct CivData {
-    /// C-8: whether this civilisation was placed on the world's rock column ([`cartalith_engine::CivParams::rock_column`]).
-    /// Every later reading of its soil and resources goes through [`CivData::lithology`], which follows this and not the
-    /// live switch: a civilisation from an older project keeps the rock it was made on until it is populated again (Ruling
-    /// LC item 7, Q-3). Saved in `entities/settlements.json`; absent there reads `false`.
+    /// C-8: whether this civilisation was placed on the world's rock column.
+    /// Every later reading of its soil and resources goes through [`CivData::lithology`], which follows this: a
+    /// civilisation from an older project keeps the rock it was made on until it is populated again (Ruling LC item 7, Q-3). Saved in `entities/settlements.json`; absent there reads `false`.
     rock_column: bool,
     settlements: Vec<cartalith_civ::NamedSettlement>,
     /// Consolidated, classified, Catmull-Rom-smoothed, named road
@@ -3799,7 +3798,7 @@ const FOUNDED_YEAR_LIMIT: u64 = 1_000_000;
 /// next method added here has to earn its own.
 impl CivData {
     /// The rock classes under this civilisation, for every reading of its soil, stone and ore after it was placed. Goes by
-    /// [`Self::rock_column`], never by the live switch, so what the panels and the trade say is what the towns were placed by.
+    /// [`Self::rock_column`], so what the panels and the trade say is what the towns were placed by.
     fn lithology(&self, ws: &cartalith_engine::WorldState, sea: f64, peak_m: f64) -> Vec<u8> {
         cartalith_civ::civ_lithology(ws, sea, peak_m, self.rock_column)
     }
@@ -5753,9 +5752,9 @@ fn compute_civilisation_with(
     let biome = cartalith_civ::build_biome_raster(&wb.classification, &ws.temperature, &ws.rainfall);
 
     let soil_slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
-    // C-8: the finished land's own rock where the world has a column. A kept layer reads what it was placed on, whatever the
-    // switch says now; only a new world or a re-populate asks the switch.
-    let rock_column = keep.as_ref().map_or(opts.rock_column, |k| k.rock_column) && ws.geology.column().is_some();
+    // C-8: the finished land's own rock where the world has a column. A kept layer reads what it was placed on, so one
+    // from before C-8 keeps the older rock until it is populated again.
+    let rock_column = keep.as_ref().is_none_or(|k| k.rock_column) && ws.geology.column().is_some();
     let lithology = cartalith_civ::civ_lithology(ws, sea_level, peak_m, rock_column);
     let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
 
@@ -30477,9 +30476,8 @@ impl WorldGen {
         inputs.karst = karst.as_ref();
         // GF-6 (`GEOLOGY_FIRST_SCOPE.md` §4.7, §4.11): rock formation's whole
         // input (the exposed rock's strength `s`, which replaces
-        // `resistance_field`) and waterfall's knickpoints. Every app world
-        // has a column (`geology_model` ships on), so rock formation reads
-        // rock there; the knickpoints are present only for a world generated
+        // `resistance_field`) and waterfall's knickpoints. Every generated
+        // world has a column, so rock formation reads rock there; the knickpoints are present only for a world generated
         // with `geology_processes` on (off in the app), so waterfall is its
         // rock-blind self. A refusal (no column: a save from before the
         // model) leaves `rock` absent and rock formation `no_terrain`. Same

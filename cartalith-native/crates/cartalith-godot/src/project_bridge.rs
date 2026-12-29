@@ -8971,8 +8971,8 @@ mod tests {
         // Ruling FF items 5 and 6 (2026-11-15): an old archive sites on the rebuilt network and badges on the radius.
         assert!(!p.civ.map_rivers && !p.civ.harbour_box, "an old archive keeps the rebuilt network and the radius badge");
         assert_eq!(
-            (p.tect.orogen_relief, p.tect.high_ceiling, p.passes.glacial, p.geology_model, p.climate.rain_bspline, p.volc.fill_edifice_pits),
-            (false, false, false, false, false, false)
+            (p.tect.orogen_relief, p.tect.high_ceiling, p.passes.glacial, p.climate.rain_bspline, p.volc.fill_edifice_pits),
+            (false, false, false, false, false)
         );
         assert_eq!((p.volc.morphometry, p.volc.cinder_grid_law, p.volc.dry_active_craters, p.volc.lava_bench), (false, false, false, false));
         assert_eq!(
@@ -9004,8 +9004,8 @@ mod tests {
         assert!(p.peak_auto, "a new world derives its peak from the plates (Ruling GL / F29)");
         assert_eq!(p.civ.border_friction, 0.6, "a new world starts at the app's border friction, not the older save's 0 (Ruling HY)");
         assert_eq!(
-            (p.tect.orogen_relief, p.tect.high_ceiling, p.passes.glacial, p.geology_model, p.climate.rain_bspline, p.volc.fill_edifice_pits),
-            (true, true, true, true, true, true)
+            (p.tect.orogen_relief, p.tect.high_ceiling, p.passes.glacial, p.climate.rain_bspline, p.volc.fill_edifice_pits),
+            (true, true, true, true, true)
         );
         assert_eq!((p.volc.morphometry, p.volc.cinder_grid_law, p.volc.dry_active_craters, p.volc.lava_bench), (true, true, true, true));
         assert_eq!(
@@ -9016,20 +9016,20 @@ mod tests {
         // ... the causal mountain belts with their thrust sheets and rock types, all three (CB-9, Rulings KM O4 and
         // LA (am), (ap), 2026-12-21; the fixture predates all three, so they load off) ...
         assert_eq!((p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock), (true, true, true));
-        // ... the geology processes stay off, as the app ships them, while karst and the rock-dependent valley
-        // width run without them (Ruling IU item 1, 2026-12-05) ...
-        assert_eq!((p.geology_processes, p.relief_model, p.geology_karst, p.geology_carve), (false, false, true, true));
+        // ... the geology processes stay off, as the app ships them, while karst
+        // runs without them (Ruling IU item 1, 2026-12-05) ...
+        assert_eq!((p.geology_processes, p.relief_model, p.geology_karst), (false, false, true));
         // ... and the settings the open world carried are untouched.
         assert_eq!(settings(&p), carried, "a New World carries the world on screen's settings");
         changed.sort_unstable();
         let mut want = vec![
             "rough_routing", "basin_routing", "lake_balance", "civ.merge_ways", "tect.orogen_relief", "tect.high_ceiling", "passes.glacial",
-            "geology_model", "climate.rain_bspline", "volc.fill_edifice_pits", "volc.morphometry", "volc.cinder_grid_law",
+            "climate.rain_bspline", "volc.fill_edifice_pits", "volc.morphometry", "volc.cinder_grid_law",
             "volc.dry_active_craters", "volc.lava_bench", "volc.kind_dome", "volc.kind_maar", "volc.kind_caldera",
             "volc.kind_supervolcano", "volc.kind_flood_basalt", "urban_wall_hug", "civ.river_front", "urban_river_kind_map", "urban_riverbank",
             "urban_street_village", "urban_market_scale", "civ.map_rivers", "civ.harbour_box", "civ.port_shore", "civ.map_crossings",
             "urban_harbour_front", "civ.port_reach", "civ.sea_lanes", "civ.river_ports", "civ.site_map_terms", "civ.junction_settlements", "civ.bank_sites", "civ.planner_dominant_biome", "civ.founding_year", "urban_river_stretch", "urban_market_road_bank", "urban_growth_water_widen", "urban_town_bridge_search", "urban_coastal_setback", "urban_floodplain_setback", "urban_river_smooth", "name_unnamed_kinds", "ws_tect_editable",
-            "urban_parallel_streets", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "lake_inflow_fill", "glacier_ela_draw", "civ.loose_garrisons", "civ.city_states", "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "civ.border_friction", "urban_snap_inputs", "urban_landing", "urban_coarse_terrace", "urban_sheltered_surge", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "geology_karst", "geology_carve",
+            "urban_parallel_streets", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "lake_inflow_fill", "glacier_ela_draw", "civ.loose_garrisons", "civ.city_states", "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "civ.border_friction", "urban_snap_inputs", "urban_landing", "urban_coarse_terrace", "urban_sheltered_surge", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "geology_karst",
         ];
         want.sort_unstable();
         assert_eq!(changed, want, "the restore reports exactly the rules it put back");

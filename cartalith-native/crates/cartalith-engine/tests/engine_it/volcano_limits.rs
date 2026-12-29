@@ -6,7 +6,7 @@ use cartalith_terrain::EdificeKind;
 /// A small Classic world with the app's volcano rules under a sea at `sea`; 1.56 km a cell.
 fn params(seed: i32, sea: f64) -> WorldParams {
     let mut p = WorldParams::defaults(256, 164, seed);
-    (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers, p.geology_model) = (400.0, sea, 6000.0, false, true);
+    (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers) = (400.0, sea, 6000.0, false);
     let v = &mut p.volc;
     (v.exclude_transform, v.edifice_model, v.morphometry, v.cinder_grid_law, v.lava_bench) = (true, true, true, true, true);
     v.count = 60;

@@ -3,12 +3,6 @@
 //! deposition becomes regolith.
 //!
 //! **What these tests protect.**
-//! - The switches: `geology_processes` (off at both boundaries until §5.6's
-//!   bars pass) acts only with `geology_model` on. With the model off, the
-//!   processes switch changes nothing, bit for bit -- the parity path is
-//!   untouched by control flow. The app-default world (model on, processes
-//!   off) is GF-1's, asserted by `geology_gf1.rs` and hashed against HEAD in
-//!   `GEOLOGY_FIRST_SCOPE.md` §5.6.
 //! - With it on, the world *does* change (a GF-2 that moved nothing would
 //!   pass every identity test and be inert).
 //! - The evolved column stays well formed: regolith finite and never
@@ -32,7 +26,7 @@ fn treated(p: &WorldParams) -> cartalith_engine::WorldState {
     generate_terrain(&WorldParams { geology_processes: true, ..p.clone() })
 }
 
-/// The control: the same world with the processes off -- GF-1's inert column.
+/// The control: the same world with the processes off -- the rebound alone lifts its beds.
 fn inert(p: &WorldParams) -> &'static cartalith_engine::WorldState {
     crate::shared_world(&WorldParams { geology_processes: false, ..p.clone() })
 }
@@ -54,7 +48,7 @@ fn app_params(seed: i32) -> WorldParams {
     p.tect.narrow_plate_base_blur = true;
     p.passes.glacial = true;
     // GF-2's processes: off at both boundaries (§5.6), on for every test
-    // here. They act only once a test also turns `geology_model` on.
+    // here.
     p.geology_processes = true;
     p
 }
@@ -63,25 +57,6 @@ fn app_params(seed: i32) -> WorldParams {
 /// signed-zero through `==`.
 fn bits(v: &[f32]) -> Vec<u32> {
     v.iter().map(|x| x.to_bits()).collect()
-}
-
-/// With `geology_model` off there is no column, so turning the processes on
-/// changes nothing, bit for bit -- on the parity baseline and on an app-like
-/// world with the model off.
-#[test]
-fn with_the_switch_off_rock_reads_change_nothing() {
-    // Protects: with geology_model off there is no column to read, so
-    // turning geology_processes on changes nothing bit for bit -- both on
-    // the parity baseline and an app-like world.
-    for p in [WorldParams::defaults(GW, GH, 12345), app_params(314159)] {
-        assert!(!p.geology_model);
-        let a = treated(&p);
-        let b = inert(&p);
-        assert_eq!(bits(&a.field), bits(&b.field), "field");
-        assert_eq!(bits(&a.rainfall), bits(&b.rainfall), "rainfall");
-        assert_eq!(a.stream_order, b.stream_order, "stream_order");
-        assert_eq!(a.river_mask, b.river_mask, "river_mask");
-    }
 }
 
 /// On, at contrast 0 (`tect.resist = 0`, which §4.1 repurposes as `c`):
@@ -96,13 +71,14 @@ fn at_contrast_zero_the_treatment_terrain_is_the_controls() {
     // rebound's column lift, regolith bookkeeping) writes nothing to the
     // field except through kappa -- proven by forcing kappa^c to exactly 1.
     let mut p = app_params(24601);
-    p.geology_model = true;
     p.tect.resist = 0.0;
     // RE-BASELINED 2026-10-12 (GF-4, Ruling CH): glacial off. With the
     // processes on it now runs ahead of the trace, so at any contrast the two
     // arms run it in a different place and cannot be equal; this test's claim
     // is about the rock factors, which glacial off still isolates.
     p.passes.glacial = false;
+    // No valleys: they are as wide as the rock in their way lets them be (K5), and the treatment's deposits are rock to them.
+    p.carve_rivers = false;
     p.passes.evolve_cycles = 1;
     p.passes.sediment_fill = true;
     let t = generate_terrain(&p);
@@ -122,7 +98,6 @@ fn with_the_switch_on_the_world_changes() {
     // every identity test above and be inert), on both the light pass and a
     // later pass (evolve cycles + sediment fill).
     let mut p = app_params(483920);
-    p.geology_model = true;
     let treated = crate::shared_world(&p);
     let control = inert(&p);
     let moved = treated.field.iter().zip(control.field.iter()).filter(|(a, b)| a.to_bits() != b.to_bits()).count();
@@ -160,7 +135,6 @@ fn routed_sediment_becomes_regolith_exactly() {
     // regolith, by exact replay of the sediment_fill pass against the same
     // world with that pass off.
     let mut p = app_params(314159);
-    p.geology_model = true;
     p.passes.glacial = false;
     // The rivers are carved after the pass, so without them its land is the finished land.
     p.carve_rivers = false;
@@ -217,10 +191,12 @@ fn the_evolved_column_stays_well_formed() {
     // untouched -- over several real, generated worlds.
     for seed in [483920, 24601, 71077345, 12345, 314159] {
         let mut p = app_params(seed);
-        p.geology_model = true;
         let t = crate::shared_world(&p);
         let c = inert(&p);
         let (tc, cc) = (t.geology.column().unwrap(), c.geology.column().unwrap());
+        // The boundaries as laid: the same world with nothing to erode it, so with no rebound.
+        let laid = generate_terrain(&WorldParams { carve_rivers: false, passes: cartalith_engine::ErosionPassParams::off(), ..p.clone() });
+        let laid = laid.geology.column().unwrap();
         assert_eq!(tc.rock_top, cc.rock_top, "seed {seed}: processes must not re-derive the rock");
         assert_eq!(tc.rock_sub, cc.rock_sub, "seed {seed}: rock_sub");
         assert_eq!(tc.volcanic_setting, cc.volcanic_setting, "seed {seed}: setting");
@@ -235,7 +211,7 @@ fn the_evolved_column_stays_well_formed() {
                 assert!(tc.contact[i].is_nan(), "seed {seed}: a single-layer cell grew a contact at {i}");
             } else {
                 assert!(tc.contact[i].is_finite(), "seed {seed}: a two-layer contact is not finite at {i}");
-                assert!(tc.contact[i] >= cc.contact[i], "seed {seed}: a contact went down at {i}: {} < {}", tc.contact[i], cc.contact[i]);
+                assert!(tc.contact[i] >= laid.contact[i], "seed {seed}: a contact went down at {i}: {} < {}", tc.contact[i], laid.contact[i]);
             }
         }
         // The light pass deposits (`stream.deposit = 0.3`), so some regolith
@@ -243,7 +219,7 @@ fn the_evolved_column_stays_well_formed() {
         assert!(deposited > 0, "seed {seed}: no regolith anywhere after generation");
         // And the rebound lifted some contact.
         assert!(
-            (0..GW * GH).any(|i| tc.rock_sub[i] != NO_LAYER && tc.contact[i] > cc.contact[i]),
+            (0..GW * GH).any(|i| tc.rock_sub[i] != NO_LAYER && tc.contact[i] > laid.contact[i]),
             "seed {seed}: rebound lifted no contact"
         );
     }

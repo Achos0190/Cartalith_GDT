@@ -187,7 +187,6 @@ fn diag_variants() {
         ("stream k=0 uplift=0", Box::new(|p| { p.stream.k = 0.0; p.stream.uplift = 0.0; })),
         ("integrate_drainage=false", Box::new(|p| p.integrate_drainage = false)),
         ("glacial=false", Box::new(|p| p.passes.glacial = false)),
-        ("geology_model=false", Box::new(|p| p.geology_model = false)),
         ("engine defaults (parity)", Box::new(|p| { *p = WorldParams::defaults(p.gw, p.gh, p.tect.seed); p.map_width_km = 1200.0; p.sea_level = 0.42; })),
     ];
     for (name, ed) in variants {

@@ -27,7 +27,7 @@ pub mod tile;
 /// `geology_karst` on. See the module's own header.
 pub mod karst;
 /// GF-6's rock-dependent river carve (`GEOLOGY_FIRST_SCOPE.md` §4.7): the
-/// valley-width factor `ω` the engine applies only with `geology_carve` on,
+/// valley-width factor `ω` the engine applies on every world with a rock column,
 /// and the knickpoints *waterfall* reads. See the module's own header.
 pub mod carve_width;
 

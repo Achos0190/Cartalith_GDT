@@ -24,8 +24,7 @@ pub(crate) fn light_block(p: &WorldParams, s: &Settled<'_>, st: &mut GenState) {
 ///
 /// - Reads: `rainfall` (S17's), `resistance_field` (S7's), `uplift_field` (the uplift source: S4e's signed stress, or under RX-05 the belt's envelope), `pre` (the rebound's
 ///   reference), `rock`.
-/// - Writes: `field`; the column when the rock processes are on, and its bed boundary, lifted by the rebound, also with
-///   `rebound_lifts_beds`.
+/// - Writes: `field`; the column when the rock processes are on, and its bed boundary, lifted by the rebound, always.
 ///
 /// Skipped where S15 `constructed` the surface (Ruling BY).
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
@@ -313,9 +312,8 @@ pub(crate) fn river_trace(
     // loop left pits at confluences, on every diagonal step and wherever a
     // lowland floor walked under sea level, and `build_water_bodies`
     // classified each one as a lake. See `carve_graded_network`.
-    // GF-6 (§4.7): with `geology_carve` and the rock gate on, each run's
-    // half-width takes its `ω`; off, nothing here runs.
-    rock.carve_widths(p.geology_carve, geology, field, gw, gh, sea_level, &polys, &mut half_ws);
+    // GF-6 (§4.7): each run's half-width takes its rock's `ω`.
+    rock.carve_widths(geology, field, gw, gh, sea_level, &polys, &mut half_ws);
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S19g1 river trace", "recv" => ch.recv, "chan" => ch.chan, "intensity" => ch.intensity, "order" => order, "runs" => polys.len(), "half_ws" => half_ws, "lake_surface" => lake_surface);
     TracedRivers { ch, order, polys, half_ws, lake_surface, flow: flow_for_network }
 }
@@ -399,7 +397,7 @@ mod tests {
         for (km, threshold_moves) in [(800.0, false), (20.0, true)] {
             let (gw, gh) = (256usize, 164usize);
             let mut p = WorldParams::defaults(gw, gh, 483_920);
-            (p.map_width_km, p.geology_model, p.geology_processes, p.integrate_drainage) = (km, true, true, true);
+            (p.map_width_km, p.geology_processes, p.integrate_drainage) = (km, true, true);
             (p.crater.physical_model, p.volc.exclude_transform, p.volc.edifice_model, p.tect.narrow_plate_base_blur) = (true, true, true, true);
             let pre = crate::generate_terrain_inner(&p, false, false, |_, _, _, _, _| ()).0;
             let light = crate::generate_terrain_inner(&p, false, false, |p, s, _, _, st| light_block(p, s, st)).0;
@@ -440,6 +438,46 @@ mod tests {
         }
     }
 
+    /// Protects GF-6 (`GEOLOGY_FIRST_SCOPE.md` §4.7): the valley width reads the rock at the trace, with the rock processes and (Ruling IR item 3) without them, and points the
+    /// way it should: the same rivers cut with the column and without it leave more carved cells on weak rock (`ω > 1`) and fewer on strong. 512 x 328: at half that no land
+    /// exposes limestone. MUTATIONS: the call of `carve_widths` left out; it gated on `RockContext::on`; `1 / ω`; red.
+    #[test]
+    fn valleys_widen_in_weak_rock_and_narrow_in_strong() {
+        use cartalith_terrain::geology::{m_to_norm, R_EXPOSE_M};
+        let (gw, gh) = (512usize, 328usize);
+        for processes in [false, true] {
+            // [weak, strong] x [without the column, with it].
+            let cells = std::cell::RefCell::new([[0usize; 2]; 2]);
+            for seed in [12_345, 483_920] {
+                let mut p = WorldParams::defaults(gw, gh, seed);
+                (p.geology_processes, p.integrate_drainage) = (processes, true);
+                (p.crater.physical_model, p.volc.exclude_transform, p.volc.edifice_model, p.tect.narrow_plate_base_blur) = (true, true, true, true);
+                crate::generate_terrain_inner(&p, false, false, |p, s, _, _, st| {
+                    light_block(p, s, st);
+                    let land = st.field.clone();
+                    let r = m_to_norm(R_EXPOSE_M, s.sea_level, p.peak_m) as f32;
+                    let none = Geology::Absent(crate::GeologyAbsent::Restored);
+                    for (arm, rock) in [&none, &st.geology].into_iter().enumerate() {
+                        let traced = river_trace(p, s.sea_level, s.routing, &s.rock, &st.rainfall, rock, &land);
+                        let mask = river_carve(p, s.sea_level, &s.rock, traced, &mut Geology::Absent(crate::GeologyAbsent::Restored), &mut land.clone()).river_mask;
+                        let col = st.geology.column().expect("rock");
+                        for i in (0..gw * gh).filter(|&i| mask[i] != 0) {
+                            let Some(rock) = col.exposed(i, land[i], r) else { continue };
+                            let w = cartalith_erosion::carve_width::valley_width_factor(rock);
+                            if (w - 1.0).abs() > 1e-6 {
+                                cells.borrow_mut()[usize::from(w < 1.0)][arm] += 1;
+                            }
+                        }
+                    }
+                });
+            }
+            let [weak, strong] = cells.into_inner();
+            println!("processes {processes}: carved cells on weak rock {weak:?}, on strong rock {strong:?}");
+            assert!(weak[0] >= 100 && strong[0] >= 100, "premise: too few carved cells to read");
+            assert!(weak[1] > weak[0] && strong[1] < strong[0], "processes {processes}: weak {weak:?}, strong {strong:?}");
+        }
+    }
+
     /// Protects (LC-32): a river's valley goes over the date line on a planet and never on a regional map. MUTATION: the second `world` of
     /// [`river_carve`]'s call as `true` or as `false`.
     #[test]
@@ -457,7 +495,7 @@ mod tests {
             let traced = TracedRivers { ch, order: vec![5; n], polys: vec![run], half_ws: vec![5.0], lake_surface: None, flow: vec![5.0e4; n] };
             let before: Vec<f32> = (0..n).map(|i| 0.9 - 0.004 * (i / gw) as f32).collect();
             let mut f = before.clone();
-            let mut geology = Geology::Absent(crate::GeologyAbsent::ModelOff);
+            let mut geology = Geology::Absent(crate::GeologyAbsent::Restored);
             let rock = crate::stages::surface::rock_context(&p, 0.42, 1.0, &geology);
             river_carve(&p, 0.42, &rock, traced, &mut geology, &mut f);
             assert!((0..n).any(|i| i % gw == 0 && f[i] < before[i]), "premise: the valley is cut");

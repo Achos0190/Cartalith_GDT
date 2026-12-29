@@ -686,8 +686,8 @@ fn measure_lowland_remap_il() {
 /// One arm of [`measure_frozen_ki`], from its name: a base world, then `/`-separated changes.
 /// Bases: `off` (no remap), `ii` (Ruling IH + II, base unshifted), `ij` (`ii` with Ruling IJ's base shift), `il` (Ruling
 /// IL's remap, the app before Ruling KI), `ki` (`il` with Ruling KI's bound), `kq` (`ki` with Ruling KQ (d)'s refit of mostly protected worlds, the app's state). Changes: `nobelt` / `belt` force `tect.belt_zones` off / on (the mountain-belt
-/// lane's switch), `noglac` turns the glacial erosion pass off (`passes.glacial`), `nokarst` / `nocarve` turn karst and
-/// rock-dependent carving off (`geology_karst`, `geology_carve`), `nobal` the lakes' water balance (`lake_balance`;
+/// lane's switch), `noglac` turns the glacial erosion pass off (`passes.glacial`), `nokarst` turns karst
+/// off (`geology_karst`), `nobal` the lakes' water balance (`lake_balance`;
 /// the civilisation layer reads it), `nocarveriv` / `novelo` / `nohill` / `nocoast` / `nobasin` / `nointeg` the river carve,
 /// the velocity, hillslope and coastal passes, basin routing and integrated drainage, `nocrater` / `novolc` / `nocaldera`
 /// no impact craters, no volcanoes, no caldera, supervolcano or maar kinds, `noero` / `nodep` no stream-power
@@ -717,7 +717,6 @@ fn ki_arm(p: &mut cartalith_engine::WorldParams, spec: &str) {
             "belt" => p.tect.belt_zones = true,
             "noglac" => p.passes.glacial = false,
             "nokarst" => p.geology_karst = false,
-            "nocarve" => p.geology_carve = false,
             "nobal" => p.lake_balance = false,
             // The passes that could breach or fill a basin after the remap, for 83744's and 51203's lakes.
             "nocarveriv" => p.carve_rivers = false,

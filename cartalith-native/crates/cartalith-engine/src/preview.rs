@@ -135,8 +135,6 @@ pub fn preview_params(p: &WorldParams, preview_w: usize) -> Option<WorldParams> 
     q.gh = preview_h;
     q.tect.blur_r = p.tect.blur_r * blur_scale;
     q.map_width_km = km * km_scale;
-    // The preview shows land and sea, no rock (C-10).
-    q.geology_cover = false;
     Some(q)
 }
 
@@ -173,7 +171,8 @@ pub fn preview_field(p: &WorldParams, preview_w: usize) -> Option<(Vec<f32>, f64
     let mut unused_gpu_stages = Vec::new();
     // BR-1's window is placed by the map's real width, which `q` scales with the
     // preview grid: pass `p`'s, so the preview shows the window generation makes.
-    let s = tectonic_substrate(&q, tect_plates, tect_vel, world_structure_arg, p.map_width_km, gpu_set.as_ref(), &mut unused_gpu_stages);
+    // Without the continents' sediments: it shows land and sea, no rock (C-10).
+    let s = tectonic_substrate(&q, tect_plates, tect_vel, world_structure_arg, p.map_width_km, false, gpu_set.as_ref(), &mut unused_gpu_stages);
     let sea_level = if q.world_structure.enabled {
         apply_world_structure_sea_level(&s.field, q.world_structure.continentality)
     } else {

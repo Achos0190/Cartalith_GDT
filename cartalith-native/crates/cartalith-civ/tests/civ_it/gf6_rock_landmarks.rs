@@ -30,7 +30,7 @@ const KM: f64 = 800.0;
 /// as given.
 fn world_params(seed: i32, gw: usize, processes: bool) -> WorldParams {
     let mut p = params::defaults();
-    assert!(p.geology_model && !p.geology_processes && !p.relief_model, "the app ships the model on, the processes and relief off");
+    assert!(!p.geology_processes && !p.relief_model, "the app ships the processes and relief off");
     p.gw = gw;
     p.gh = ((gw as f64 * 0.64).round() as usize).max(4);
     p.tect.seed = seed;

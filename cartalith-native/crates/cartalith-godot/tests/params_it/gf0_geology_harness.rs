@@ -857,11 +857,7 @@ fn app_params_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> Wo
     p.map_width_km = km;
     // The GF bars were measured with older volcanoes, craters and order of the surface processes. RR-5 took their switches away,
     // so the older tables cannot be measured again: a run here reads today's.
-    // SW-2's stay off: the sediments and the lifted beds (C-10, C-8).
-    (p.geology_cover, p.rebound_lifts_beds) = (false, false);
-    // And C-4 (on in the app since 2026-12-26): the replay does not wear the country by its rock.
-    p.relief_reads_rock = false;
-    // And C-13 (on in the app since 2026-12-27): no settled sea floor.
+    // C-13 (on in the app since 2026-12-27): no settled sea floor.
     p.sea_floor_earth = false;
     // The orogen relief term (Ruling CU item 1) and the height remap (`hypsometry_earth`, Ruling IH) stay OFF: the bars in
     // `GEOLOGY_FIRST_SCOPE.md` were measured on smooth belts and linear land heights. `GF0_TODAY=1` keeps both as the app has them
@@ -870,10 +866,9 @@ fn app_params_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> Wo
         p.tect.orogen_relief = false;
         p.hypsometry_earth = false;
     }
-    // GF-5's karst and GF-6's rock-dependent carve width stay OFF too: every GF table before 2026-12-05 was measured without them. A
-    // measurement that wants the app's world turns them back on ([`gf2_arms`] with `GF0_TODAY=1`).
+    // GF-5's karst stays OFF too: every GF table before 2026-12-05 was measured without it. A
+    // measurement that wants the app's world turns it back on ([`gf2_arms`] with `GF0_TODAY=1`).
     p.geology_karst = false;
-    p.geology_carve = false;
     p
 }
 
@@ -1292,8 +1287,8 @@ fn positive_control_through_the_rock_kernel() {
 /// on one shared pre-erosion rock map, printing B1-B4, B8, B10 and the column's evolution with
 /// each bar's PASS/FAIL/not-measurable verdict.
 ///
-/// Protects: only the measurement's own validity. It panics if `params::defaults()` does not run
-/// the geology model with processes off, if the pre-erosion run shares no `age_field` or sea
+/// Protects: only the measurement's own validity. It panics if `params::defaults()` runs
+/// the processes, if the pre-erosion run shares no `age_field` or sea
 /// level with the treatment, or (at 800 km) if the treatment is not deterministic.
 #[test]
 #[ignore = "GF-2 measurement: control vs treatment; minutes at 2048x1311; run alone in release"]
@@ -1302,17 +1297,16 @@ fn gf2_arms() {
     let seeds = env_list("GF0_SEEDS", &SEEDS);
     let extents = env_list("GF0_EXTENTS", &EXTENTS_KM);
     println!("GF-2 arms, grid {gw}x{gh}: control = params::defaults() (geology_processes off), treatment = the same with geology_processes on");
-    println!("karst and carve in both arms: {} (on exactly on the GF0_TODAY world, as the app ships them)", today_world());
+    println!("karst in both arms: {} (on exactly on the GF0_TODAY world, as the app ships it)", today_world());
     println!("strength map for BOTH arms: s of the rock exposed on the PRE-EROSION surface (§5.1); population = control's interior land");
     for &km in &extents {
         for &seed in &seeds {
             let mut p = app_params(seed, km, gw, gh);
-            // Both arms run `generate_terrain` only, so on today's world they take the app's karst and carve
+            // Both arms run `generate_terrain` only, so on today's world they take the app's karst
             // (Ruling IU item 1); see [`app_params_world`] for why the replay-based arms cannot.
             if today_world() {
-                (p.geology_karst, p.geology_carve) = (params::defaults().geology_karst, params::defaults().geology_carve);
+                p.geology_karst = params::defaults().geology_karst;
             }
-            assert!(p.geology_model, "params::defaults() must run the geology model");
             assert!(!p.geology_processes, "the control arm is the app's world: processes off (§5.6)");
             let world = p.world;
             let ctrl = generate_terrain(&p);
@@ -1699,7 +1693,7 @@ fn gf7_clock_sweep() {
     for &km in &extents {
         for &seed in &seeds {
             let p = app_params(seed, km, gw, gh);
-            assert!(p.geology_model && !p.geology_processes && p.geo_age == 1.0, "control is the app's world");
+            assert!(!p.geology_processes && p.geo_age == 1.0, "control is the app's world");
             let world = p.world;
             let ctrl = generate_terrain(&p);
             let mut pp = p.clone();

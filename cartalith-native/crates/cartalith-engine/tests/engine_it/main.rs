@@ -20,7 +20,6 @@ mod geology_gf1;
 mod geology_gf2;
 mod geology_gf4;
 mod geology_gf5;
-mod geology_gf6;
 mod geology_gf7;
 mod gf8_rock_paint;
 mod golden_parity_bake;

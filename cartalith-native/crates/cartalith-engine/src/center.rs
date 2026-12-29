@@ -387,7 +387,6 @@ mod tests {
         let mut p = WorldParams::defaults(96, 64, 24601);
         p.world = true;
         p.map_width_km = 4000.0;
-        p.geology_model = true;
         p.volc.edifice_model = true;
         let mut ws = generate_terrain(&p);
         let (gw, gh) = (p.gw, p.gh);

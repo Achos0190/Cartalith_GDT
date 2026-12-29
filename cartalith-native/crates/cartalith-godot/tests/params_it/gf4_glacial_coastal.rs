@@ -272,7 +272,7 @@ fn gf4_bars() {
     println!("GF-4 measurement at {KM} km, grid {gw}x{gh}; processes on, relief_model off (Ruling CG); kernels replayed alone");
     for &seed in &seeds {
         let app = app_params(seed, gw, gh);
-        assert!(app.geology_model && !app.geology_processes && !app.relief_model, "the app ships the model on and the processes and relief off");
+        assert!(!app.geology_processes && !app.relief_model, "the app ships the processes and relief off");
         let p = WorldParams { geology_processes: true, ..app.clone() };
         let c = p.tect.resist;
         let world = p.world;

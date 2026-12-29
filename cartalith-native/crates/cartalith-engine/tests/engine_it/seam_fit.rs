@@ -41,7 +41,7 @@ fn nothing_on_a_region_reaches_round_it() {
             let base = world(seed, 300.0, planet);
             let made = |caldera: bool, rare: bool| {
                 let mut p = base.clone();
-                (p.crater.count, p.volc.count, p.geology_model, p.volc.provinces) = (200, 40, true, seed % 2 == 0);
+                (p.crater.count, p.volc.count, p.volc.provinces) = (200, 40, seed % 2 == 0);
                 (p.volc.edifice_model, p.volc.morphometry, p.volc.kind_caldera) = (true, true, caldera);
                 (p.volc.kind_supervolcano, p.volc.kinds_force_rare) = (rare, rare);
                 generate_terrain(&p)
@@ -103,7 +103,7 @@ fn a_caldera_over_the_line_is_cut_on_both_sides() {
     for seed in 0..20 {
         let made = |caldera: bool| {
             let mut p = world(seed, 800.0, true);
-            (p.volc.count, p.geology_model, p.volc.edifice_model, p.volc.morphometry, p.volc.kind_caldera) = (40, true, true, true, caldera);
+            (p.volc.count, p.volc.edifice_model, p.volc.morphometry, p.volc.kind_caldera) = (40, true, true, caldera);
             generate_terrain(&p)
         };
         let (cut, plain) = (made(true), made(false));
@@ -122,7 +122,7 @@ fn an_arc_volcanos_core_is_one_rock_over_the_line() {
     let mut core = [[0usize; 2]; 2];
     for seed in 0..48 {
         let mut p = world(seed, 800.0, true);
-        (p.volc.count, p.geology_model, p.volc.edifice_model, p.volc.morphometry) = (40, true, true, true);
+        (p.volc.count, p.volc.edifice_model, p.volc.morphometry) = (40, true, true);
         let w = generate_terrain(&p);
         let (Some(v), Some(col)) = (w.volcanoes.as_ref(), w.geology.column()) else { continue };
         for i in 0..GW * GH {
@@ -184,7 +184,7 @@ fn a_turned_planet_keeps_its_volcanoes_whole() {
     let mut kept = 0;
     for seed in 0..16 {
         let mut p = world(seed, 800.0, true);
-        (p.volc.count, p.geology_model, p.volc.edifice_model, p.volc.morphometry) = (40, true, true, true);
+        (p.volc.count, p.volc.edifice_model, p.volc.morphometry) = (40, true, true);
         let mut w = generate_terrain(&p);
         let table = w.volcanoes.clone().expect("forty volcanoes");
         let over: Vec<_> = table.iter().filter(|e| stands_over_the_line(e, &w.volcanic_field, GW)).collect();
@@ -208,7 +208,7 @@ fn a_crater_over_the_line_is_dried_by_the_engine() {
     for seed in 0..48 {
         let made = |dry: bool| {
             let mut p = world(seed, 100.0, true);
-            (p.volc.count, p.geology_model, p.volc.edifice_model, p.volc.morphometry) = (60, true, true, true);
+            (p.volc.count, p.volc.edifice_model, p.volc.morphometry) = (60, true, true);
             // The youngest volcanoes there are: all active.
             (p.volc.age, p.volc.dry_active_craters) = (0.0, dry);
             generate_terrain(&p)

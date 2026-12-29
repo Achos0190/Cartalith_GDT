@@ -63,7 +63,7 @@ const HELPERS: [(&str, &str); 10] = [
 ];
 
 /// Names in the drivers that stand for other products: a borrow of one, a flag read off one, or a bundle.
-const ALIASES: [(&str, &[&str]); 17] = [
+const ALIASES: [(&str, &[&str]); 18] = [
     ("warp_x", &["warp"]),
     ("warp_y", &["warp"]),
     ("world_structure_arg", &["continental_field"]),
@@ -88,6 +88,8 @@ const ALIASES: [(&str, &[&str]); 17] = [
     ("chan", &["river"]),
     // The driver's own argument beside `p`: the map's real width.
     ("window_km", &[]),
+    // Likewise: a world asks for the cover, the New world preview does not.
+    ("with_cover", &[]),
 ];
 
 /// **Placement** (`stages::Here`): `(driver, stage, the value it passes)`, every one there is. The driver says where a stage runs,

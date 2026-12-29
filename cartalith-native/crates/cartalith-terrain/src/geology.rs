@@ -23,7 +23,7 @@
 //! against it would find exactly what it defined (§5.1). Every input here
 //! exists before erosion and before any climate is computed. The legacy
 //! function stays, unchanged, for the drawn map (GF-9), for a world without a
-//! column, and for a civilisation placed before `CivParams::rock_column`
+//! column, and for a civilisation placed before C-8
 //! (`cartalith_civ::civ_lithology` chooses; `RockProps::legacy_class` projects).
 //!
 //! # Numbers
@@ -457,7 +457,7 @@ pub const ARC_CORE_T: f64 = 0.4;
 /// |latitude| below which a cover cap is limestone rather than sandstone,
 /// degrees. Present latitude stands in for palaeolatitude (disclosed, §2.4).
 pub const CARBONATE_LAT_DEG: f64 = 30.0;
-/// C-10 (`WorldParams::geology_cover`): the same bands in kilometres, read instead of the four `W_*` where the continents wear
+/// C-10: the same bands in kilometres, read instead of the four `W_*` where the continents wear
 /// their cover, so that one margin has one width on every map. All four are judgements. A collision no belt was drawn on: schist
 /// to the outer edge of a wide core (`belt::CORE_KM`), gneiss within [`GNEISS_HALF_KM`].
 pub const OROGEN_KM: f64 = 50.0;

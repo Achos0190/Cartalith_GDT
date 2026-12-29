@@ -8,7 +8,7 @@ use cartalith_terrain::{volcano_age::weathering, volcano_kinds, EdificeKind};
 /// crater. 1.56 km a cell, so scoria cones and domes are a few cells wide.
 fn params(seed: i32) -> WorldParams {
     let mut p = WorldParams::defaults(256, 164, seed);
-    (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers, p.geology_model) = (400.0, 0.42, 6000.0, false, true);
+    (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers) = (400.0, 0.42, 6000.0, false);
     (p.crater.physical_model, p.crater.count) = (true, 0);
     let v = &mut p.volc;
     (v.exclude_transform, v.edifice_model, v.morphometry, v.cinder_grid_law) = (true, true, true, true);

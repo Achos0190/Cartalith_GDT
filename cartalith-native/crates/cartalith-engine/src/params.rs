@@ -357,18 +357,6 @@ pub fn defaults() -> WorldParams {
     // for the row's latitude, in metres, not a share of the peak (`ErosionPassParams::glacial_ela`). Off in
     // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`).
     p.passes.glacial_ela = true;
-    // R1.5 SW-2 (owner Ruling LC items 43, 51, 53 and 54): the continents wear their sediments (C-10), a rebound lifts the beds with the land and
-    // towns read the world's own rock (C-8), a caldera that collapses below the sea stays there (C-9). Fixes, as above.
-    p.geology_cover = true;
-    p.rebound_lifts_beds = true;
-    p.civ.rock_column = true;
-    // R1.5 C-4 (owner Ruling LC items 7, 57 and 58): the country outside the mountain belts wears by its rock (`WorldParams::relief_reads_rock`). A fix, as above.
-    p.relief_reads_rock = true;
-    // Owner Ruling BH (2026-09-27; `GEOLOGY_FIRST_SCOPE.md` §6.1): the
-    // geology-first lithology model runs in the app and stays off in
-    // `WorldParams::defaults`, the goldens' baseline. The column is built and
-    // stored; no process reads it while `geology_processes` is off.
-    p.geology_model = true;
     // GF-2's processes (stream power reads rock, rebound lifts the column,
     // deposition becomes regolith) stay OFF in the app for now: measured, B1
     // and B2 did not move and B8's small lakes rose past their bar on two of
@@ -385,15 +373,12 @@ pub fn defaults() -> WorldParams {
     // Written out, though it equals `WorldParams::defaults`.
     p.relief_model = false;
     // Owner Ruling IU item 1 (2026-12-05): GF-5's karst (`GEOLOGY_FIRST_SCOPE.md`
-    // §4.6) and GF-6's rock-dependent valley width (§4.7) run in new worlds with
-    // the processes off. Since `85e480fe` (Ruling IR item 3) both act whenever the
-    // world has a rock column (`geology_model`, on above), not only with
-    // `geology_processes`; measured processes-off on five seeds, karst passed B5
+    // §4.6) runs in new worlds with
+    // the processes off, since `85e480fe` (Ruling IR item 3); measured processes-off on five seeds, karst passed B5
     // and B8 and carve B8 on 5 of 5 (§7 "GF-9 after Ruling IR"). Off in
     // `WorldParams::defaults` (the goldens' baseline); off when a save lacks the
     // key (`LOADS_WHEN_ABSENT`). Not user controls (`NOT_OFFERED`).
     p.geology_karst = true;
-    p.geology_carve = true;
     // Owner Ruling CM (2026-10-18, `TERRAIN_STREAK_SPIKE_2026-10-18.md`
     // variant (a)): the rain field is brought up from the coarse weather grid
     // by a C2 cubic B-spline instead of the reference's bilinear, which creased
@@ -649,7 +634,7 @@ pub fn reference_grid_h(gw: usize, world: bool) -> usize {
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. Which ruling hid a key, and which way it stands in the
 /// app, is on its row in [`PARAMS`] and its line in [`defaults`]. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "gen.geology_cover", "gen.rebound_lifts_beds", "civ.rock_column", "gen.relief_reads_rock", "civ.crater_keep_out", "gen.sea_floor_earth"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "civ.crater_keep_out", "gen.sea_floor_earth"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -974,16 +959,9 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "lake_inflow_fill", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "A pool fills as far as its inflow pays", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.lake_inflow_fill), set_fn: |p, v| p.lake_inflow_fill = v != 0.0 },
-    // Ruling BH's switch (`GEOLOGY_FIRST_SCOPE.md` §6.1): ON at the app
-    // boundary, OFF in `WorldParams::defaults`. A row so a save records which
-    // model its world was generated with; **no GUI control** (§6.1) -- no
-    // workspace lists this key. GF-9 deletes it.
-    ParamSpec { key: "geology_model", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Geology-first lithology model", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.geology_model), set_fn: |p, v| p.geology_model = v != 0.0 },
     // GF-2's switch (`GEOLOGY_FIRST_SCOPE.md` §5.6): OFF at both boundaries
     // until the bars pass. A row so a save records whether its world's
-    // processes read rock; no GUI control, like `geology_model`.
+    // processes read rock; no GUI control.
     ParamSpec { key: "geology_processes", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Landform processes read the rock column", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.geology_processes), set_fn: |p, v| p.geology_processes = v != 0.0 },
@@ -1000,25 +978,7 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "geology_karst", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Karst dissolution and permeable runoff", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.geology_karst), set_fn: |p, v| p.geology_karst = v != 0.0 },
-    // GF-6's carve switch (`GEOLOGY_FIRST_SCOPE.md` §4.7): on in `defaults()`
-    // since Ruling IU item 1 (2026-12-05), off in `WorldParams::defaults`. A row so a save records whether its valleys were cut to a
-    // rock-dependent width; no GUI control, like `geology_karst`.
-    ParamSpec { key: "geology_carve", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Valley width reads rock", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.geology_carve), set_fn: |p, v| p.geology_carve = v != 0.0 },
-    // R1.5 SW-2's switches of the land: ON at the app boundary and after opening any save (`R15_FIXES`), OFF in `WorldParams::defaults`. A saved
-    // `true` therefore says what the next regenerate does, not what made the stored land. Not offered (`NOT_OFFERED`). `civ.rock_column` stands in the `civ` group.
-    ParamSpec { key: "gen.geology_cover", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "The continents wear their sediments", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.geology_cover), set_fn: |p, v| p.geology_cover = v != 0.0 },
-    ParamSpec { key: "gen.rebound_lifts_beds", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "A rebound lifts the beds with the land", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.rebound_lifts_beds), set_fn: |p, v| p.rebound_lifts_beds = v != 0.0 },
-    // R1.5 C-4's switch, as `gen.geology_cover`.
-    ParamSpec { key: "gen.relief_reads_rock", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Hills outside the mountain belts follow the rock", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.relief_reads_rock), set_fn: |p, v| p.relief_reads_rock = v != 0.0 },
-    // R1.5 C-13's switch, as `gen.geology_cover`. How the stored sea floor was made is the world's own record (`WorldState::sea_floor_settled`).
+    // R1.5 C-13's switch. How the stored sea floor was made is the world's own record (`WorldState::sea_floor_settled`).
     ParamSpec { key: "gen.sea_floor_earth", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "The sea is as deep as Earth's", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.sea_floor_earth), set_fn: |p, v| p.sea_floor_earth = v != 0.0 },
@@ -1247,7 +1207,6 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "volc.kind_flood_basalt", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "A flood-basalt plateau, drawn only", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.kind_flood_basalt), set_fn: |p, v| p.volc.kind_flood_basalt = v != 0.0 },
-    // R1.5 C-11's switch and the lava course's, as `gen.geology_cover`. The second is also read by every drawing of the flows, of a stored world too.
     ParamSpec { key: "crater.count", group: "volcanism", kind: Kind::Int, min: 0.0, max: 200.0, step: 2.0,
         label: "Craters", unit: "", reference_control: "crat",
         get_fn: |p| Value::Num(p.crater.count as f64), set_fn: |p, v| p.crater.count = v as i32 },
@@ -1725,19 +1684,7 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "civ.founding_year", group: "civ", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Settlements have a founding year", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.civ.founding_year), set_fn: |p, v| p.civ.founding_year = v != 0.0 },
-    // Owner request 2026-11-13 (New World's base technology, next to the recovery phase): the
-    // `AG_TECH_LEVELS` index every faction's roster row is seeded with. `0..=5` is the table's own length; an `Int`
-    // row, so a dropdown's `2.0000001` rounds rather than is rejected. Default `1` (`traditionalAgrarian`) is the
-    // reference's own default for every faction at BOTH boundaries, so a world made without touching it is
-    // bit-identical and there is no `DECISIONS.md` §7p split. No reference control: the reference edits the level
-    // per faction (`civFactionAgTech`). Read where a generation seeds the roster, so it needs a new Generate
-    // (`invalidates`' `civ.*` wildcard marks the civ layer stale, which is true of it) and a save without the key
-    // loads the default.
-    // R1.5 C-8's switch (SW-2), as `gen.geology_cover`. A stored civilisation keeps the rock it was placed on, whatever this says (`CivData::rock_column`).
-    ParamSpec { key: "civ.rock_column", group: "civ", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Towns read the world's own rock", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.civ.rock_column), set_fn: |p, v| p.civ.rock_column = v != 0.0 },
-    // R1.5 C-12's switch, as `gen.geology_cover`. It asks where a new settlement may stand and moves none that stands.
+    // R1.5 C-12's switch. It asks where a new settlement may stand and moves none that stands.
     ParamSpec { key: "civ.crater_keep_out", group: "civ", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "No new town at a living crater", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.civ.crater_keep_out), set_fn: |p, v| p.civ.crater_keep_out = v != 0.0 },
@@ -1919,24 +1866,14 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("lake_inflow_fill", ""),
     // Port-only (Ruling JQ item 4); the reference draws its ice from the share of the peak.
     ("glacier_ela_draw", ""),
-    // Port-only (Ruling BH); the reference has no lithology model.
-    ("geology_model", ""),
     // Port-only (GF-2); the reference has no lithology model.
     ("geology_processes", ""),
     // Port-only (GF-11); the reference has no lithology model.
     ("relief_model", ""),
     // Port-only (GF-5); the reference has no lithology model.
     ("geology_karst", ""),
-    // Port-only (GF-6); the reference has no lithology model.
-    ("geology_carve", ""),
-    // Port-only (R1.5 C-10, C-8 and C-9); the reference has no rock column and no caldera below the sea.
-    ("gen.geology_cover", ""),
-    ("gen.rebound_lifts_beds", ""),
-    ("civ.rock_column", ""),
     // Port-only (R1.5 C-12); the reference asks no volcano where a town may stand.
     ("civ.crater_keep_out", ""),
-    // Port-only (R1.5 C-4); no relief of the reference reads the rock.
-    ("gen.relief_reads_rock", ""),
     // Port-only (R1.5 C-13); the reference reads its sea floor at no scale.
     ("gen.sea_floor_earth", ""),
     // Port-only (GF-7); the reference has no geological clock.
@@ -2419,9 +2356,6 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     // it, because the reference runs `glacialKernel` from a button and never
     // inside generation -- or a native block from before that commit.
     ("passes.glacial", Value::Bool(false)),
-    // The geology model (Ruling BH, GF-1): every save without the key was
-    // generated before the model existed.
-    ("geology_model", Value::Bool(false)),
     // GF-2's processes: a save without the key was generated with no process
     // reading rock.
     ("geology_processes", Value::Bool(false)),
@@ -2447,9 +2381,6 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("hypsometry_ki", Value::Bool(false)),
     // Ruling KQ (d) (2026-12-15): a save without the key had its median fitted over the whole land, protected or not.
     ("hypsometry_kq", Value::Bool(false)),
-    // GF-6's carve switch: a save without the key was generated with every
-    // valley at the rock-blind width.
-    ("geology_carve", Value::Bool(false)),
     // GF-7's geological age, a setting: a save without the key was generated
     // before the clock, and τ = 1 reproduces exactly those pass counts by
     // control flow (`GEOLOGY_FIRST_SCOPE.md` §2.6: "Its clock is read as 1.0").
@@ -2699,7 +2630,7 @@ pub fn apply_saved_state(p: &mut WorldParams, state: &serde_json::Value) -> usiz
 /// Why absence alone does not do it: a key that is missing keeps the live table's value, and nothing resets that table when a
 /// project is opened. One save with an explicit `false` (made while the switch had a row and was off) would leave the fix off for
 /// every project opened after it and for every new world, until a restart, and each of those would save `false` again.
-pub const R15_FIXES: &[&str] = &["gen.geology_cover", "gen.rebound_lifts_beds", "civ.rock_column", "gen.relief_reads_rock", "civ.crater_keep_out", "gen.sea_floor_earth"];
+pub const R15_FIXES: &[&str] = &["civ.crater_keep_out", "gen.sea_floor_earth"];
 
 /// Puts each of `keys` at [`defaults`]' value. The end of [`apply_saved_state`]; a function of its own so that its rule can be tested
 /// on any switch.

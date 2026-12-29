@@ -525,7 +525,7 @@ mod tests {
             assert_eq!((bare.rock_top[i], bare.rock_sub[i], bare.contact[i].is_nan()), (top, sub, nan), "cell {i}");
         }
         let mut low = vec![0.01f32; GW * GH];
-        young_cones_off(&p, p.sea_level, TOP, Some(&ground), &marks, Some(&table), &mut Geology::Absent(crate::GeologyAbsent::ModelOff), &mut low);
+        young_cones_off(&p, p.sea_level, TOP, Some(&ground), &marks, Some(&table), &mut Geology::Absent(crate::GeologyAbsent::Restored), &mut low);
         assert!(low.iter().all(|v| *v >= 0.0) && low.contains(&0.0));
         // The ice takes a tenth off, but leaves one column of the young cone's ground standing high above it.
         const RIDGE: usize = 6;

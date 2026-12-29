@@ -21,11 +21,8 @@
 //! `cartalith_hydrology::carve_channel_network`, which this module does not
 //! touch: it only scales the half-widths handed to it.
 //!
-//! The engine applies `ω` only with `WorldParams::geology_carve` on and a rock
-//! column present (`geology_model`; since Ruling IR item 3, 2026-12-01, no
-//! longer also `geology_processes`). Off, the
-//! half-widths are not touched, so every world without the switch is the
-//! pre-GF-6 world by control flow.
+//! The engine applies `ω` on every world with a rock column (since Ruling IR
+//! item 3, 2026-12-01, with `geology_processes` off too).
 //!
 //! [`knickpoints`] is derived on demand from a column, a surface and the
 //! channel tree, like GF-5's spring line, so it cannot disagree with the

@@ -6,7 +6,7 @@
 //! worlds. Recorded in that document's §7.
 //!
 //! Per world and arm it prints one `CIV` line:
-//! - **rivers** -- RV-1's three B8 guards (`gf6_carve.rs`' walk, copied): ocean
+//! - **rivers** -- RV-1's three B8 guards (the walk of GF-6's harness, which RR-5 took away): ocean
 //!   cells on river paths (bar: 0), lake share of path cells, and 1-3-cell
 //!   lakes; plus the lake count;
 //! - **settlements** -- the app's default auto-populate chain (as
@@ -69,7 +69,7 @@ fn world_params(seed: i32, arche: Option<[f64; 5]>, km: f64, on: bool) -> WorldP
     p
 }
 
-/// RV-1's three B8 guards (`gf6_carve.rs`' `b8`, copied):
+/// RV-1's three B8 guards (the walk of GF-6's harness, which RR-5 took away):
 /// `(ocean cells on river paths, % of path cells that are lake, 1-3-cell lakes, path cells, lakes)`.
 fn b8(ws: &WorldState, class: &[u8], gw: usize, gh: usize, km: f64) -> (usize, f64, usize, usize, usize) {
     let (Some(order), Some(ch)) = (ws.stream_order.as_ref(), ws.channels.as_ref()) else {

@@ -27,8 +27,7 @@
 //! Read a grid index, a map's width or its resolution for a value: a region cut from a planet must show the planet's beds, and does, but for two
 //! things it does not share with it: its **limestone** follows the latitudes the region's own climate has (a new region keeps 55 to 5 degrees wherever it
 //! lies on its planet, and a coral sea must fit the climate the map shows), and the sand of a forearc follows the zones each map draws;
-//! touch a drawn belt's own beds ([`super::beds`]) or its core; draw a random number (every noise is planet km and the seed); run
-//! on the parity path (`WorldParams::geology_cover` is off there).
+//! touch a drawn belt's own beds ([`super::beds`]) or its core; draw a random number (every noise is planet km and the seed).
 //!
 //! # Sources
 //!
@@ -66,8 +65,7 @@ pub const SHIELD_LATTICE_KM: f64 = 2200.0;
 pub const SHIELD_BAY_KM: f64 = 550.0;
 /// See [`SHIELD_BAY_KM`].
 pub const SHIELD_BAY_SHARE: f64 = 0.22;
-/// The shield noise above which the basement is bare: **fitted** on six planets (2 048 cells, the new order, `geology_cover`
-/// on) so that a third of the stable inside of the continents is bare basement, shields and worn arches together: 35 % of the
+/// The shield noise above which the basement is bare: **fitted** on six planets (2 048 cells, the new order) so that a third of the stable inside of the continents is bare basement, shields and worn arches together: 35 % of the
 /// Precambrian platforms of the Atlantic continents (Goodwin 1986, table 1, read).
 pub const SHIELD_AT: f64 = 0.66;
 /// How the cover thickens away from a shield's edge, metres a kilometre: from a zero edge to 3 to 5 km over 600 to 1 200 km

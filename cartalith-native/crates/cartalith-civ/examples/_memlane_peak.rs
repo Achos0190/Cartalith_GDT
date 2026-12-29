@@ -181,15 +181,13 @@ fn main() {
     (p.gw, p.gh, p.tect.seed, p.map_width_km) = (gw, gh, seed, km);
     if !reference {
         cartalith_engine::resolve_peak(&mut p); // as `WorldGen::generate_sized`
-        // GF-1: the geology stage and its column.
-        p.geology_model &= std::env::var("MEMLANE_NO_GEOLOGY").is_err();
     }
     // GF-11's storage decision is measured as RELIEF against PROCESSES: the
     // only difference is construction and the structural surface it keeps.
     let relief = std::env::var("MEMLANE_RELIEF").is_ok();
     p.geology_processes |= relief || std::env::var("MEMLANE_PROCESSES").is_ok();
     p.relief_model |= relief;
-    println!("geology_model {} geology_processes {} relief_model {}", p.geology_model, p.geology_processes, p.relief_model);
+    println!("geology_processes {} relief_model {}", p.geology_processes, p.relief_model);
     let ws = cartalith_engine::generate_terrain(&p);
     cp("generate_terrain", &t0);
 

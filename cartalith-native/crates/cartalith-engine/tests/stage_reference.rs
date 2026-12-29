@@ -50,7 +50,7 @@ fn app(seed: i32, km: f64) -> WorldParams {
     (p.peak_auto, p.peak_earth, p.ws_tect_editable) = (true, true, false);
     (p.hypsometry_earth, p.hypsometry_ii, p.hypsometry_il, p.hypsometry_ki, p.hypsometry_kq) = (true, true, true, true, true);
     (p.passes.glacial, p.passes.glacial_ela) = (true, true);
-    (p.geology_model, p.geology_karst, p.geology_carve) = (true, true, true);
+    p.geology_karst = true;
     p.climate.rain_bspline = true;
     let t = &mut p.tect;
     (t.narrow_plate_base_blur, t.orogen_relief, t.orogen_gully_irregular, t.boundary_crossing_number, t.high_ceiling) = (true, true, true, true, true);

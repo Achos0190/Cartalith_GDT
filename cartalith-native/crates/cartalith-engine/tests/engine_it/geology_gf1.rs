@@ -1,17 +1,11 @@
-//! GF-1 of `GEOLOGY_FIRST_SCOPE.md`: the lithology model and column, read by
-//! no process.
+//! GF-1 of `GEOLOGY_FIRST_SCOPE.md`: the lithology model and column.
 //!
-//! - **Identity by control flow.** With `geology_model` on, every array
-//!   `generate_terrain` produced before GF-1 is bit-identical to the switch
-//!   off (done-means, §7 GF-1). GF-2's processes read the column only with
-//!   `geology_processes` on, which is off at both boundaries (§5.6), so this
-//!   identity is the app's own world. GF-2's tests are `geology_gf2.rs`.
 //! - **Not circular.** The column is built from pre-erosion causes only, so
 //!   changing erosion or climate must not move a single byte of it -- the
 //!   property the legacy `build_lithology` label lacks (§1.2).
 //! - **Alive and consistent** on real worlds (B10's shape, at test size).
 
-use cartalith_engine::{generate_terrain, Geology, GeologyAbsent, WorldParams, WorldState};
+use cartalith_engine::{generate_terrain, WorldParams, WorldState};
 use cartalith_terrain::geology::{Formation, GeologyColumn, Rock, NO_LAYER};
 
 /// This suite's fixed grid width -- large enough for B10's "alive and
@@ -44,40 +38,10 @@ fn bits(v: &[f32]) -> Vec<u32> {
     v.iter().map(|x| x.to_bits()).collect()
 }
 
-/// Every pre-GF-1 array, compared bit for bit.
-fn assert_same_world(a: &WorldState, b: &WorldState, label: &str) {
-    assert_eq!(a.sea_level.to_bits(), b.sea_level.to_bits(), "{label}: sea_level");
-    assert_eq!(bits(&a.field), bits(&b.field), "{label}: field");
-    assert_eq!(a.plate_id, b.plate_id, "{label}: plate_id");
-    assert_eq!(a.boundary_mask, b.boundary_mask, "{label}: boundary_mask");
-    assert_eq!(bits(&a.stress_field), bits(&b.stress_field), "{label}: stress");
-    assert_eq!(bits(&a.age_field), bits(&b.age_field), "{label}: age");
-    assert_eq!(bits(&a.resistance_field), bits(&b.resistance_field), "{label}: resistance");
-    assert_eq!(bits(&a.crust_field), bits(&b.crust_field), "{label}: crust");
-    assert_eq!(a.boundary_type, b.boundary_type, "{label}: boundary_type");
-    assert_eq!(bits(&a.shear_field), bits(&b.shear_field), "{label}: shear");
-    assert_eq!(bits(&a.volcanic_field), bits(&b.volcanic_field), "{label}: volcanic");
-    assert_eq!(bits(&a.impact_field), bits(&b.impact_field), "{label}: impact");
-    assert_eq!(bits(&a.temperature), bits(&b.temperature), "{label}: temperature");
-    assert_eq!(bits(&a.rainfall), bits(&b.rainfall), "{label}: rainfall");
-    assert_eq!(bits(&a.flow_discharge), bits(&b.flow_discharge), "{label}: flow");
-    assert_eq!(a.integrated_drainage, b.integrated_drainage, "{label}: integrated_drainage");
-    assert_eq!(a.channels.as_ref().map(|c| (&c.recv, &c.chan)), b.channels.as_ref().map(|c| (&c.recv, &c.chan)), "{label}: channels");
-    assert_eq!(
-        a.channels.as_ref().map(|c| bits(&c.intensity)),
-        b.channels.as_ref().map(|c| bits(&c.intensity)),
-        "{label}: intensity"
-    );
-    assert_eq!(a.stream_order, b.stream_order, "{label}: stream_order");
-    assert_eq!(a.river_mask, b.river_mask, "{label}: river_mask");
-    assert_eq!(a.river_floor.as_deref().map(bits), b.river_floor.as_deref().map(bits), "{label}: river_floor");
-    assert_eq!(a.gpu_stages_used, b.gpu_stages_used, "{label}: gpu_stages_used");
-}
-
 /// The world's geology column, or a panic -- every caller in this file
-/// already knows `geology_model` is on.
+/// reads a generated world.
 fn column(ws: &WorldState) -> &GeologyColumn {
-    ws.geology.column().expect("geology_model on must store a column")
+    ws.geology.column().expect("a generated world stores a column")
 }
 
 /// Every field of a [`GeologyColumn`], compared bit for bit (or exactly,
@@ -90,41 +54,14 @@ fn assert_same_column(a: &GeologyColumn, b: &GeologyColumn, label: &str) {
     assert_eq!(a.volcanic_setting, b.volcanic_setting, "{label}: volcanic_setting");
 }
 
-/// GF-1's "identity by control flow" contract: with `geology_model` on,
-/// every pre-GF-1 array is bit-identical to it being off.
+/// Protects: the simple (unprovinced) stamper's placements are marked unclassified (code 4) rather than given a setting
+/// they were never derived for.
 #[test]
-fn geology_stage_leaves_every_other_array_bit_identical() {
-    // Protects: GF-1's done-means (`GEOLOGY_FIRST_SCOPE.md` §7): the column
-    // is derived, never fed back into generation, across both the app-like
-    // and parity-baseline param sets and several seeds.
-    for &(seed, app) in &[(12345, false), (12345, true), (314159, true), (24601, true)] {
-        let off = params(seed, app);
-        let mut on = off.clone();
-        on.geology_model = true;
-        let a = crate::shared_world(&off);
-        let b = crate::shared_world(&on);
-        assert!(matches!(a.geology, Geology::Absent(GeologyAbsent::ModelOff)), "off must store no column");
-        assert_eq!(column(&b).len(), GW * GH, "the column must cover the grid");
-        assert_same_world(&a, &b, &format!("seed {seed} app {app}"));
-    }
-}
-
-/// The volcano setting survives when volcanism runs the simple (unprovinced)
-/// stamper too, and that path is still identity.
-#[test]
-fn simple_volcanism_path_is_identity_and_marks_unclassified() {
-    // Protects: the identity contract also holds on the simple
-    // (unprovinced) volcanism stamper, and its placements are marked
-    // unclassified (code 4) rather than assigned a real setting they were
-    // never derived for.
-    let mut off = params(2026, true);
-    off.volc.provinces = false;
-    let mut on = off.clone();
-    on.geology_model = true;
-    let a = generate_terrain(&off);
-    let b = generate_terrain(&on);
-    assert_same_world(&a, &b, "simple volcanism");
-    let c = column(&b);
+fn simple_volcanism_path_marks_unclassified() {
+    let mut p = params(2026, true);
+    p.volc.provinces = false;
+    let ws = generate_terrain(&p);
+    let c = column(&ws);
     let codes: std::collections::BTreeSet<u8> = c.volcanic_setting.iter().copied().collect();
     assert!(codes.contains(&4), "simple stamper placements are unclassified: {codes:?}");
     assert!(codes.iter().all(|&k| k == 0 || k == 4), "the simple stamper rolls no setting: {codes:?}");
@@ -134,11 +71,10 @@ fn simple_volcanism_path_is_identity_and_marks_unclassified() {
 /// pre-erosion causes only. Erosion off, every pass on, the stream-power
 /// constants and the whole climate moved -- the column must not change.
 ///
-/// With GF-2's processes on, the stored column also carries what erosion did
-/// to it (regolith, and contacts lifted by rebound), so the whole column is
-/// compared with them off, and with them on the **derivation** -- which rock
-/// is where (`rock_top`, `rock_sub`, `volcanic_setting`) -- must still not
-/// move.
+/// The stored column also carries what a rebound did to it (contacts lifted with
+/// the land, and with GF-2's processes on regolith), so what is compared is the
+/// **derivation**: which rock is where (`rock_top`, `rock_sub`,
+/// `volcanic_setting`), where a second layer is, and that no boundary went down.
 #[test]
 fn the_column_does_not_depend_on_erosion_or_climate() {
     // Protects: the fix for build_lithology's circularity -- the column's
@@ -146,7 +82,6 @@ fn the_column_does_not_depend_on_erosion_or_climate() {
     // pre-erosion causes only, whether or not the variant actually changed
     // the finished terrain or climate (checked directly, not assumed).
     let mut base = params(483920, true);
-    base.geology_model = true;
     let ref_ws = crate::shared_world(&base);
     let ref_live = crate::shared_world(&WorldParams { geology_processes: true, ..base.clone() });
     let reference = column(&ref_ws);
@@ -164,6 +99,7 @@ fn the_column_does_not_depend_on_erosion_or_climate() {
     other_climate.climate.wind_manual = true;
     other_climate.climate.wind_dir_deg = 200.0;
 
+    let mut uneroded: Option<Vec<f32>> = None;
     for (label, p) in [("no erosion", no_erosion), ("more erosion", more_erosion), ("other climate", other_climate)] {
         let live = generate_terrain(&WorldParams { geology_processes: true, ..p.clone() });
         let (a, b) = (column(&ref_live), column(&live));
@@ -177,7 +113,15 @@ fn the_column_does_not_depend_on_erosion_or_climate() {
             bits(&ws.field) != bits(&ref_ws.field) || bits(&ws.rainfall) != bits(&ref_ws.rainfall),
             "{label}: the variant changed nothing downstream, so it proves nothing"
         );
-        assert_same_column(reference, column(&ws), label);
+        let c = column(&ws);
+        assert_eq!(reference.rock_top, c.rock_top, "{label}: rock_top");
+        assert_eq!(reference.rock_sub, c.rock_sub, "{label}: rock_sub");
+        assert_eq!(reference.volcanic_setting, c.volcanic_setting, "{label}: volcanic_setting");
+        assert_eq!(bits(&reference.regolith), bits(&c.regolith), "{label}: regolith");
+        // The first variant erodes nothing, so its boundaries are as derived.
+        let derived = uneroded.get_or_insert_with(|| c.contact.to_vec());
+        let down = (0..c.len()).filter(|&i| derived[i].is_nan() != c.contact[i].is_nan() || c.contact[i] < derived[i]).count();
+        assert_eq!(down, 0, "{label}: a boundary may only be lifted by a rebound");
     }
 }
 
@@ -187,7 +131,6 @@ fn the_column_is_deterministic() {
     // Protects: determinism of the whole GF-1 derivation, not just of
     // generate_terrain's other fields.
     let mut p = params(71077345, true);
-    p.geology_model = true;
     let a = generate_terrain(&p);
     let b = generate_terrain(&p);
     assert_same_column(column(&a), column(&b), "same seed twice");
@@ -203,9 +146,7 @@ fn real_worlds_have_a_live_consistent_column() {
     // over several real, generated worlds at test size.
     for seed in [483920, 24601, 71077345, 12345, 314159] {
         let mut p = params(seed, true);
-        p.geology_model = true;
-        // The column as derived (GF-1's regolith = 0 everywhere; processes
-        // off). GF-2's evolved column is checked in `geology_gf2.rs`.
+        // The column with the processes off (regolith = 0 everywhere). GF-2's evolved column is checked in `geology_gf2.rs`.
         let ws = crate::shared_world(&p);
         let c = column(&ws);
         let n = GW * GH;
@@ -230,11 +171,12 @@ fn real_worlds_have_a_live_consistent_column() {
                     assert!(sub.props().formation < Formation::Regolith);
                 }
             }
-            // Oceanic crust is oceanic basalt, or volcanics built on it.
-            if ws.crust_field[i] < 0.0 {
+            // The ocean's floor is oceanic basalt, or volcanics built on it. (Ocean crust that stood over the sea when the
+            // rock was laid wears a cover as the continents do, C-10; 0.05 is 200 m and more, past what erosion cut.)
+            if ws.crust_field[i] < 0.0 && f64::from(ws.field[i]) < ws.sea_level - 0.05 {
                 assert!(
                     matches!(top, Rock::OceanicBasalt | Rock::Andesite | Rock::Tuff),
-                    "seed {seed}: oceanic crust topped by {top:?}"
+                    "seed {seed}: the ocean floor topped by {top:?}"
                 );
             }
             // A volcanic setting only where volcanism reached the cell.

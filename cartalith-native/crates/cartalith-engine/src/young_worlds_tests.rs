@@ -9,7 +9,7 @@ use cartalith_terrain::{EdificeKind, PlacedEdifice};
 /// A cold Classic world with the app's volcano rules and nothing that moves land but what a test turns on; 1.56 km a cell.
 fn params(seed: i32) -> WorldParams {
     let mut p = WorldParams::defaults(256, 164, seed);
-    (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers, p.geology_model) = (400.0, 0.42, 6000.0, false, true);
+    (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers) = (400.0, 0.42, 6000.0, false);
     (p.climate.lat_n, p.climate.lat_s, p.crater.physical_model, p.crater.count) = (75.0, 68.0, true, 0);
     // The stamps' soft top, without which no volcano waits: a hard one cuts summits off for good.
     p.tect.orogen_relief = true;

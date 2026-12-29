@@ -304,7 +304,7 @@ mod tests {
             let (plates, vel, volc_count) = world_structure_derived(&p);
             let land = relief::continentality(&p);
             let ws = land.as_deref().map(|continental_field| WorldStructure { ocean_depth: p.world_structure.ocean_depth, continental_field });
-            let mut s = tectonic_substrate(&p, plates, vel, ws, p.map_width_km, None, &mut Vec::new());
+            let mut s = tectonic_substrate(&p, plates, vel, ws, p.map_width_km, true, None, &mut Vec::new());
             assert_eq!(format!("{:?}", kept.belt_env), format!("{:?}", s.belt_env), "{name}: the belt's record");
             assert!(kept.cover == s.cover, "{name}: the cover");
             let mut sea = relief::arc_islands_sea(&p, s.belt_env.as_ref(), &s.field);
