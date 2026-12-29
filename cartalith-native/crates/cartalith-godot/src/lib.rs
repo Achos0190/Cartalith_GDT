@@ -523,7 +523,7 @@ fn civ_rebuild_dict(done: Result<CivRebuilt, String>, t0: std::time::Instant) ->
 ///
 /// The `false` half is not "something failed" — `Routes` succeeding is
 /// exactly the case that returns it.
-fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData, bool) {
+pub fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData, bool) {
     match mode {
         CivRebuild::Routes => {
             // Only the route network is taken; everything else on `fresh`
@@ -658,7 +658,7 @@ fn rules_revert_staleness(stages: &mut cartalith_spatial::StageGraph, saved: &mu
 /// Cost: one pass over the grid. It is a separate call from `get_provinces`
 /// so the metadata call, which the shell makes often, stays O(provinces).
 /// Never mutates anything.
-fn province_cell_counts(provinces: &[i32]) -> Vec<(i32, i64)> {
+pub fn province_cell_counts(provinces: &[i32]) -> Vec<(i32, i64)> {
     let mut counts: std::collections::BTreeMap<i32, i64> = std::collections::BTreeMap::new();
     for &id in provinces {
         if id > 0 {
@@ -685,7 +685,7 @@ fn province_cell_counts(provinces: &[i32]) -> Vec<(i32, i64)> {
 /// Ruling HR: on a world whose provinces follow the terrain
 /// (`CivData::provinces_follow_terrain`), the stored shape is carried over
 /// rather than re-cut by nearest seat.
-fn civ_reprovince(civ: &mut CivData, gw: usize, gh: usize) {
+pub fn civ_reprovince(civ: &mut CivData, gw: usize, gh: usize) {
     if civ.territory.len() != gw * gh {
         return;
     }
@@ -703,7 +703,7 @@ fn civ_reprovince(civ: &mut CivData, gw: usize, gh: usize) {
 }
 
 /// Leaves no cell of the `n` claimed and no province, and records that the user wanted it so (FX-08a).
-fn civ_unclaim_all(civ: &mut CivData, n: usize) {
+pub fn civ_unclaim_all(civ: &mut CivData, n: usize) {
     civ.territory = vec![0; n];
     civ.provinces = vec![0; n];
     civ.province_list.clear();
@@ -3391,7 +3391,7 @@ const FOUNDED_YEAR_LIMIT: u64 = 1_000_000;
 /// Returned as a `Vec` rather than an iterator borrowing `state`: one
 /// entry per `CIV_RELIGIONS` row at most (fifteen since FH-R2 R2-1), and the caller immediately drains it into a
 /// `VarDictionary`.
-fn religion_shares(
+pub fn religion_shares(
     state: &cartalith_civ::belief::SettlementReligionState,
 ) -> Vec<(&'static str, f64)> {
     state
@@ -3590,7 +3590,7 @@ mod civ_timeline_tests {
 /// placement will ever put a settlement on with room around it. Everything
 /// smaller is still in the partition and still scores settlement suitability;
 /// it just does not get an entry in a list a person is expected to read.
-const CONTINENT_MIN_CELLS: usize = 64;
+pub const CONTINENT_MIN_CELLS: usize = 64;
 
 /// The territory wash's default alpha — `82/255`, ~0.32, low enough for
 /// terrain and biome colour to read through. This port's own value and not
@@ -3692,7 +3692,7 @@ fn remap_after_recovery(
 /// makes the same point about `sea_level`, which is why that is a separate
 /// explicit parameter here too rather than `p.sea_level`. So is `settled`, the
 /// world's own `sea_floor_settled` and never `p.sea_floor_earth`.
-fn coarse_ocean_wind_fields(
+pub fn coarse_ocean_wind_fields(
     field: &[f32],
     gw: usize,
     gh: usize,
@@ -3804,7 +3804,7 @@ fn coarse_ocean_wind_fields(
 /// a free function so the project-substrate round trip (`project_bridge.rs`'s
 /// `substrate_tests`) can compare the economy of a generated world against the
 /// same world reopened, through the code the `#[func]` runs. `world`: the map wraps (RX-07).
-fn faction_economy(
+pub fn faction_economy(
     ws: &cartalith_engine::WorldState,
     civ: &CivData,
     gw: usize,
@@ -3864,13 +3864,13 @@ fn faction_economy_aggregates(ws: &cartalith_engine::WorldState, civ: &CivData, 
 /// known (not a whole `gw * gh` grid -- `CivData::territory`'s own doc). The
 /// one rule `get_factions()` and the faction aggregates' callers share, so
 /// "unknown" cannot come back as "claims nothing" from either.
-fn faction_claimed_cells(territory: &[i32], gw: usize, gh: usize, f: i32) -> Option<usize> {
+pub fn faction_claimed_cells(territory: &[i32], gw: usize, gh: usize, f: i32) -> Option<usize> {
     claim_grid_known(territory, gw, gh).then(|| territory.iter().filter(|&&t| t == f).count())
 }
 
 /// Whether `territory` is a whole claim grid for a `gw x gh` world -- the
 /// test every reader of `CivData::territory` makes before trusting a count.
-fn claim_grid_known(territory: &[i32], gw: usize, gh: usize) -> bool {
+pub fn claim_grid_known(territory: &[i32], gw: usize, gh: usize) -> bool {
     gw > 0 && gh > 0 && territory.len() == gw * gh
 }
 
@@ -3901,7 +3901,7 @@ fn claim_grid_known(territory: &[i32], gw: usize, gh: usize) -> bool {
 /// Introduced for `OUTSTANDING_WORK.md` "CM-2 follow-ups" (the CIVIL territory
 /// row's per-cell faction read): the context card's `Open <faction> in
 /// roster...` / `Claim for <faction>` rows gate on the key being present.
-fn controlling_faction(
+pub fn controlling_faction(
     control: Option<i64>,
     live_water: Option<u8>,
     roster: Option<&civ_roster_bridge::FactionRoster>,
@@ -4008,7 +4008,7 @@ mod claim_grid_tests {
 /// which keeps neither field). Shared by [`compute_civilisation`] and the
 /// export's suitability layer so both read one network. Must never return a
 /// rebuilt network: callers fall back to that themselves, by name.
-pub(crate) fn map_river_network(ws: &cartalith_engine::WorldState, gw: usize, gh: usize) -> Option<(Vec<Vec<(f64, f64)>>, &[i16])> {
+pub fn map_river_network(ws: &cartalith_engine::WorldState, gw: usize, gh: usize) -> Option<(Vec<Vec<(f64, f64)>>, &[i16])> {
     match (ws.stream_order.as_ref(), ws.channels.as_ref()) {
         (Some(order), Some(ch)) => Some((cartalith_hydrology::trace_river_polylines(order, &ch.recv, gw, gh, 1), order.as_slice())),
         _ => None,
@@ -4021,7 +4021,7 @@ pub(crate) fn map_river_network(ws: &cartalith_engine::WorldState, gw: usize, gh
 /// `JpWorld::drawn_net` and the River Transport router. `None` for a world that keeps
 /// no traced network (a loaded save); callers then keep the rebuilt network. Must
 /// never return a rebuilt network in its place.
-pub(crate) fn map_river_net(ws: &cartalith_engine::WorldState) -> Option<cartalith_civ::JpRiverNet<'_>> {
+pub fn map_river_net(ws: &cartalith_engine::WorldState) -> Option<cartalith_civ::JpRiverNet<'_>> {
     match (ws.stream_order.as_deref(), ws.channels.as_ref()) {
         (Some(order), Some(ch)) => Some(cartalith_civ::JpRiverNet { order, recv: &ch.recv }),
         _ => None,
@@ -4043,7 +4043,7 @@ pub(crate) fn map_river_net(ws: &cartalith_engine::WorldState) -> Option<cartali
 /// the fallback for a world with no map network. Must never mix the two: the
 /// order raster and the polylines always come from one network.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn civ_river_network(
+pub fn civ_river_network(
     ws: &cartalith_engine::WorldState,
     gw: usize,
     gh: usize,
@@ -4069,7 +4069,7 @@ pub(crate) fn civ_river_network(
 /// town the radius test refused stays inland. Callers apply it only with the
 /// switch on.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn harbour_badge(
+pub fn harbour_badge(
     radius_badge: bool,
     field: &[f32],
     water_bodies: &[u8],
@@ -4097,7 +4097,7 @@ fn barred_sites(class: &[u8], ws: &cartalith_engine::WorldState, soil: &[f32], g
 ///
 /// Its own function so that a test can ask it without Godot: `civ_simulate_timeline` and `junction_timeline_tests` found on the same ground.
 #[allow(clippy::too_many_arguments)] // the world's shape, as `barred_sites` takes it
-fn hamlet_ground(ws: &cartalith_engine::WorldState, civ: &CivData, opts: &cartalith_engine::CivParams, sea: f64, peak_m: f64, gw: usize, gh: usize, map_width_km: f64, world: bool) -> Vec<bool> {
+pub fn hamlet_ground(ws: &cartalith_engine::WorldState, civ: &CivData, opts: &cartalith_engine::CivParams, sea: f64, peak_m: f64, gw: usize, gh: usize, map_width_km: f64, world: bool) -> Vec<bool> {
     let barred = opts.crater_keep_out.then(|| {
         let slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
         let soil = cartalith_civ::build_soil_fertility(&civ.lithology(ws, sea, peak_m), &ws.temperature, &ws.rainfall, &slope, &ws.age_field);
@@ -4146,7 +4146,7 @@ fn compute_civilisation(
 /// civilisations), and runs on the CPU whatever `use_gpu` says (Ruling EZ item 3, noted at the resource potentials). The
 /// early `drop`s below are memory only: a release must follow the value's last reader, never precede it.
 #[allow(clippy::too_many_arguments)] // one parameter per fact read, so that a test can hand over each
-fn compute_civilisation_with(
+pub fn compute_civilisation_with(
     // Told each of the fourteen steps as it begins, in order and on the calling thread, for the log and its watchdog. A hook, so that
     // nothing here logs (`REFACTOR_PLAN.md` D-7); nothing computed here may depend on it.
     mark: &dyn Fn(&'static str),
@@ -23219,7 +23219,7 @@ fn jp_stage_pick_dict(p: &cartalith_civ::JpStagePick) -> VarDictionary {
 /// `over` layered on `base`, field by field -- `base` wins wherever it has a
 /// value, because `base` is the user's own per-stage override and `auto_stage`
 /// fills gaps rather than overruling a hand-set field.
-fn jp_merge_stage_override(
+pub fn jp_merge_stage_override(
     base: cartalith_civ::JpStageOverride,
     over: cartalith_civ::JpStageOverride,
 ) -> cartalith_civ::JpStageOverride {
@@ -25027,7 +25027,7 @@ impl WorldGen {
 /// step, `cartalith_civ::junction::civ_junction_settlements` over the carried-forward ways on a stream of
 /// the step's year, each hamlet given a fresh tid from `next_tid` and logged with that year into `log`.
 /// Shared by the `#[func]` and its tests so the tests drive the shipped wiring, not a copy of it.
-pub(crate) fn junction_step_hook<'a>(
+pub fn junction_step_hook<'a>(
     jw: &'a cartalith_civ::junction::JunctionWorld<'a>,
     step_scale: f64,
     next_tid: &'a mut u64,
@@ -25053,7 +25053,7 @@ pub(crate) fn junction_step_hook<'a>(
 /// shell repaints; village-flagged, no derived layer goes stale). A tid already live is skipped, so a
 /// repeat can never double a place. Must never be called for a run that did not happen; with no hamlets
 /// it changes nothing at all.
-pub(crate) fn adopt_junction_hamlets(civ: &mut CivData, founded: Vec<(cartalith_civ::NamedSettlement, i64)>, stamp: bool) -> usize {
+pub fn adopt_junction_hamlets(civ: &mut CivData, founded: Vec<(cartalith_civ::NamedSettlement, i64)>, stamp: bool) -> usize {
     let mut n = 0;
     for (h, year) in founded {
         if civ.settlements.iter().any(|s| s.tid == h.tid) {
@@ -25071,7 +25071,7 @@ pub(crate) fn adopt_junction_hamlets(civ: &mut CivData, founded: Vec<(cartalith_
 
 /// Whether a timeline run founds junction hamlets: `civ.junction_settlements` on **and** recovery mode (collapse
 /// never founds). The `#[func]`'s only gate, lifted out so a test can hold it (owner finding F27).
-pub(crate) fn junction_founding_on(switch: bool, mode: cartalith_civ::timeline::SimulateMode) -> bool {
+pub fn junction_founding_on(switch: bool, mode: cartalith_civ::timeline::SimulateMode) -> bool {
     switch && mode == cartalith_civ::timeline::SimulateMode::Recovery
 }
 
@@ -28321,7 +28321,7 @@ fn landmark_settings_dict(s: &cartalith_civ::landmark::LandmarkSettings) -> VarD
 /// `recompute_civilisation`'s own budget, `civilization_workspace.gd:1154`'s
 /// busy-state pattern on the caller's side) — this is within that same cost
 /// class, not a new one.
-fn landmark_geology_inputs(
+pub fn landmark_geology_inputs(
     ws: &cartalith_engine::WorldState,
     civ: &CivData,
     gw: usize,
@@ -28360,7 +28360,7 @@ fn landmark_geology_inputs(
 /// zipped against [`cartalith_civ::ResourcePotentials`]' own field order --
 /// the shape `LandmarkInputs::resources` wants, built once per
 /// `landmark_run()` call rather than duplicated at every call site.
-fn landmark_resource_pairs(rp: &cartalith_civ::ResourcePotentials) -> Vec<(&str, &[f32])> {
+pub fn landmark_resource_pairs(rp: &cartalith_civ::ResourcePotentials) -> Vec<(&str, &[f32])> {
     vec![
         ("copper", rp.copper.as_slice()),
         ("tin", rp.tin.as_slice()),
@@ -28388,7 +28388,7 @@ fn landmark_resource_pairs(rp: &cartalith_civ::ResourcePotentials) -> Vec<(&str,
 /// landmark at [`cartalith_civ::landmark::LandmarkSettings::radius_km`]'s
 /// own crowding-adjusted mean class radius. Zero before a generated world
 /// of the right size exists.
-fn landmark_room_estimate(
+pub fn landmark_room_estimate(
     ws: &cartalith_engine::WorldState,
     gw: i32,
     gh: i32,

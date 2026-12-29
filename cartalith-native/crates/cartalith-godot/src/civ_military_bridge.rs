@@ -125,15 +125,15 @@ const ROAD_DENSITY_REF_KM_PER_1000_KM2: f64 = 10.0;
 
 /// One settlement's fortification row, built once and reused by both
 /// entry points.
-pub(crate) struct Defence {
-    tid: u64,
-    name: String,
-    faction: i32,
-    kind: &'static str,
-    spec: &'static str,
-    walled: bool,
-    defensibility: f64,
-    pop: u32,
+pub struct Defence {
+    pub tid: u64,
+    pub name: String,
+    pub faction: i32,
+    pub kind: &'static str,
+    pub spec: &'static str,
+    pub walled: bool,
+    pub defensibility: f64,
+    pub pop: u32,
 }
 
 impl WorldGen {
@@ -298,26 +298,26 @@ impl WorldGen {
 /// of these and delegate, so the app and the harness share one body. A pure
 /// move: no arithmetic, order or input changed. Must never grow a field the
 /// `WorldGen` path does not fill from the same source.
-pub(crate) struct MilWorld<'a> {
-    pub(crate) civ: &'a CivData,
-    pub(crate) ws: &'a cartalith_engine::WorldState,
-    pub(crate) gw: usize,
-    pub(crate) gh: usize,
-    pub(crate) world: bool, // `WorldGen::world`: the map wraps
+pub struct MilWorld<'a> {
+    pub civ: &'a CivData,
+    pub ws: &'a cartalith_engine::WorldState,
+    pub gw: usize,
+    pub gh: usize,
+    pub world: bool, // `WorldGen::world`: the map wraps
     /// `WorldGen::sea_level`, the effective sea level (kept equal to
     /// `ws.sea_level` by that field's own invariant).
-    pub(crate) sea: f64,
-    pub(crate) map_width_km: f64,
+    pub sea: f64,
+    pub map_width_km: f64,
     /// `WorldParams::peak_m`, read only by [`CivData::lithology`].
-    pub(crate) peak_m: f64,
+    pub peak_m: f64,
     /// `WorldGen::seed`, read only as `UrbanWorld::world_seed`.
-    pub(crate) seed: i32,
+    pub seed: i32,
     /// `WorldParams::urban_river_kind_map`, read only as
     /// `UrbanWorld::river_kind_from_map` (the water-access row's river test).
-    pub(crate) river_kind_map: bool,
+    pub river_kind_map: bool,
     /// `WorldParams::improved_agrarian_levy` (Ruling IN item 3), read only as the flag of
     /// `civ_military_manpower_world_with`, so the knowledge base and CIVIL ▸ Military read the same bracket-3 levy.
-    pub(crate) improved_agrarian_levy: bool,
+    pub improved_agrarian_levy: bool,
 }
 
 /// The military chain's bodies, moved here from `impl WorldGen` (see
@@ -327,7 +327,7 @@ impl MilWorld<'_> {
     /// live or recorded year in `view`, using `defences` for which places are walled. With `with_resources` it rebuilds the
     /// biome, lithology and resource potentials from the world, which is the expensive part; without it the resource column is
     /// left out. Must never report a faction's figures from a different year than `view`.
-    pub(crate) fn aggregates_of(
+    pub fn aggregates_of(
         &self,
         view: &CivView,
         defences: &[Defence],
@@ -366,7 +366,7 @@ impl MilWorld<'_> {
     /// One [`Defence`] per settlement in `settlements`: its wall specification, whether it is walled, and its defensibility,
     /// from its tier, population, relative elevation and any wall, age or specialisation override in force for the year
     /// (`overrides`). The order matches `settlements`, which [`Self::aggregate_call`] relies on when it zips the two.
-    pub(crate) fn defences_of(
+    pub fn defences_of(
         &self,
         settlements: &[NamedSettlement],
         overrides: Option<&std::collections::BTreeMap<u64, YearPlaceOverride>>,
@@ -457,7 +457,7 @@ impl MilWorld<'_> {
     /// faction's land sustains, its settlements' water access, its road kilometres (a way between two factions counts for
     /// neither) and its road components, as the inputs of the manpower model. Reads only; a faction with no territory yields
     /// a row of zero capacity, which is a real zero, not a missing one.
-    pub(crate) fn manpower_rows_of(&self, view: &CivView, agg: &FactionAggregates) -> Vec<ManpowerRow> {
+    pub fn manpower_rows_of(&self, view: &CivView, agg: &FactionAggregates) -> Vec<ManpowerRow> {
         let (civ, ws) = (self.civ, self.ws);
         let n_f = civ.faction_roster.0.len();
         let (gw, gh) = (self.gw, self.gh);
@@ -616,30 +616,30 @@ impl WorldGen {
 /// world, or one recorded year's snapshot (MM-8, `MILITARY_MANPOWER_SCOPE.md`
 /// §5.7). A snapshot's `ways` index into its own `settlements`, so the two
 /// always travel together.
-pub(crate) struct CivView<'a> {
-    settlements: &'a [NamedSettlement],
-    ways: &'a [Way],
-    territory: &'a [i32],
+pub struct CivView<'a> {
+    pub settlements: &'a [NamedSettlement],
+    pub ways: &'a [Way],
+    pub territory: &'a [i32],
     /// The year's recorded institutions/overrides. `None` for the live world, and a
     /// recorded year then reads today's (see [`YearRecord`]); its members are
     /// individually optional.
-    record: Option<&'a YearRecord>,
+    pub record: Option<&'a YearRecord>,
 }
 
 impl<'a> CivView<'a> {
     /// The year's recorded place-editor overrides, or `None` when the view is the live
     /// world or the year recorded none (both read today's table).
-    fn overrides(&self) -> Option<&'a std::collections::BTreeMap<u64, YearPlaceOverride>> {
+    pub fn overrides(&self) -> Option<&'a std::collections::BTreeMap<u64, YearPlaceOverride>> {
         self.record.and_then(|r| r.place_overrides.as_ref())
     }
 
     /// The year's recorded faction institutions, or `None` (read today's roster).
-    fn institutions(&self) -> Option<&'a [YearFactionInstitutions]> {
+    pub fn institutions(&self) -> Option<&'a [YearFactionInstitutions]> {
         self.record.and_then(|r| r.institutions.as_deref())
     }
 
     /// The live view: today's settlements, ways and territory, with no recorded year, so every `overrides`/`institutions` lookup falls back to today's tables.
-    pub(crate) fn live(civ: &'a CivData) -> Self {
+    pub fn live(civ: &'a CivData) -> Self {
         CivView { settlements: &civ.settlements, ways: &civ.ways, territory: &civ.territory, record: None }
     }
 }
@@ -651,7 +651,7 @@ impl<'a> CivView<'a> {
 /// today's for that one key rather than reading a blank as a government. A faction id at or
 /// past the end of `recorded` was added after the year and reads today's. Must never be
 /// called with a live entry for a different faction than `f`.
-pub(crate) fn resolve_institutions<'a>(
+pub fn resolve_institutions<'a>(
     live: (&'a str, &'a str),
     recorded: Option<&'a [YearFactionInstitutions]>,
     f: usize,
@@ -681,7 +681,7 @@ pub(crate) fn resolve_institutions<'a>(
 /// Either way it is read with the world's base agricultural technology
 /// (`params.base_ag_tech`, Ruling GK item 2), never a faction's row. The
 /// zero-faction branch is taken on the roster's count, never on an empty `rows`.
-pub(crate) fn garrisons_for(
+pub fn garrisons_for(
     civ: &CivData,
     view: &CivView,
     defences: &[Defence],
@@ -1125,13 +1125,13 @@ fn garrison_keys(row: &mut VarDictionary, g: &Garrison) {
 /// One faction's [`cartalith_civ::manpower::Manpower`], plus the two land
 /// figures its `ecological_factor` was read from, so the shell can show the
 /// working behind the normalisation rather than only its result.
-pub(crate) struct ManpowerRow {
-    pub(crate) manpower: cartalith_civ::manpower::Manpower,
+pub struct ManpowerRow {
+    pub manpower: cartalith_civ::manpower::Manpower,
     /// Σ `dens × cellKm²` over the faction's territory, before normalisation.
-    land_capacity: f64,
+    pub land_capacity: f64,
     /// [`world_land_reference`]; `None` when the world has no land figures or
     /// no population, and then the dictionary omits the key.
-    land_reference: Option<f64>,
+    pub land_reference: Option<f64>,
 }
 
 /// One faction's manpower row as the shell reads it, or an empty dictionary
@@ -1557,9 +1557,9 @@ impl WorldGen {
 /// as a literal pair in the engine's `params.rs`'s `civ.garrison_exposure_scale`
 /// `ParamSpec` row rather than imported -- see that row's own comment for why
 /// (that table is the engine's, which cannot see this crate).
-pub(crate) const GARRISON_EXPOSURE_SCALE_MIN: f64 = 0.0;
+pub const GARRISON_EXPOSURE_SCALE_MIN: f64 = 0.0;
 // Upper bound is this port's own judgement, not a reference figure; see the doc above (`MILITARY_MANPOWER_SCOPE.md` §5.6).
-pub(crate) const GARRISON_EXPOSURE_SCALE_MAX: f64 = 5.0;
+pub const GARRISON_EXPOSURE_SCALE_MAX: f64 = 5.0;
 
 /// Ruling GI's end-to-end tests: a world with every faction deleted.
 #[cfg(test)]
