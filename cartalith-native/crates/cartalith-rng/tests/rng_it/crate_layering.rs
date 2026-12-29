@@ -31,6 +31,8 @@ const ALLOWED: &[(&str, &[&str])] = &[
     (
         "cartalith-civ",
         &[
+            // R2 T2-d: the ocean currents and the wind of the civilisation pass (`pipeline::coarse_ocean_wind_fields`).
+            "cartalith-climate",
             "cartalith-engine",
             "cartalith-erosion",
             "cartalith-hydrology",
