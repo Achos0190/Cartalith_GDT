@@ -1,0 +1,53 @@
+The cells run:
+view3d_quadtree_desktop: PASS exit=0 wall=200s frames=78 script_errors=0 fails=0 dll=e4884e5d16d2 of a8183eb97+2 changed
+viewkeep_desktop: PASS exit=0 wall=53s frames=0 script_errors=0 fails=0 dll=e4884e5d16d2 of a8183eb97+2 changed
+viewerframe_desktop: PASS exit=0 wall=145s frames=5 script_errors=0 fails=0 dll=e4884e5d16d2 of a8183eb97+2 changed
+plateframe_desktop: PASS exit=0 wall=38s frames=15 script_errors=0 fails=0 dll=e4884e5d16d2 of a8183eb97+2 changed
+plateframe_phone: PASS exit=0 wall=50s frames=15 script_errors=0 fails=0 dll=e4884e5d16d2 of a8183eb97+2 changed
+declutter_desktop: PASS exit=0 wall=27s frames=5 script_errors=0 fails=0 dll=e4884e5d16d2 of a8183eb97+2 changed
+declutter_tablet: PASS exit=0 wall=28s frames=5 script_errors=0 fails=0 dll=e4884e5d16d2 of a8183eb97+2 changed
+declutter_phone: PASS exit=0 wall=45s frames=5 script_errors=0 fails=0 dll=e4884e5d16d2 of a8183eb97+2 changed
+townpins_desktop: PASS exit=0 wall=71s frames=8 script_errors=0 fails=0 dll=e4884e5d16d2 of a8183eb97+2 changed
+townpins_phone: PASS exit=0 wall=58s frames=8 script_errors=0 fails=0 dll=e4884e5d16d2 of a8183eb97+2 changed
+packclip_desktop: PASS exit=0 wall=63s frames=17 script_errors=0 fails=0 dll=e4884e5d16d2 of a8183eb97+2 changed
+regenflow_shots_phone: PASS exit=0 wall=178s frames=12 script_errors=0 fails=0 dll=e4884e5d16d2 of a8183eb97+2 changed
+
+Against RR-2's reference (rr_ref/gui2):
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+view3d_quadtree desktop       0     57   21          0   232933       75          0  PASS
+      i INFO cell, pixels never fail: a frame taken in motion (MOVING_FRAMES)
+      i info: c_path_00.png: 94336 px outside the mask, bbox x0..229 y120..732 (frame 950x733)
+      i info: c_path_36.png: 138597 px outside the mask, bbox x579..949 y211..732 (frame 950x733)
+viewkeep desktop              0      0    0          0        0       69          0  PASS
+viewerframe desktop           5      0    0          0        0       11          0  PASS
+plateframe desktop            0     13    2          0        0       65          0  PASS
+plateframe phone              0     13    2          0        0       64          0  PASS
+declutter desktop             2      2    1        322        0       70          0  PASS
+declutter tablet              2      2    1        416        0       70          0  PASS
+declutter phone               2      2    1       1324        0       70          0  PASS
+townpins desktop              0      4    4        780        0      106          0  PASS
+townpins phone                0      0    8          0        0      106          0  PASS
+packclip desktop              0     13    4          0        0       34          0  PASS
+regenflow_shots phone         1     12    0     108878   487030      181          0  FAIL
+      = 4 save(s) compared member by member (GT-save's rule; the archive's clock is not read)
+      i INFO cell, pixels never fail: leaked in 1 of 5 held-out runs: B 94 px in 1 frame(s)
+      i info: phone_6_older_project.png: 486424 px outside the mask, bbox x39..1039 y199..1802 (frame 1080x2340)
+      i info: phone_7_a_place_shown.png: 606 px outside the mask, bbox x43..118 y26..44 (frame 1080x2340)
+      - cards.json: BYTE MISMATCH, bytes differ (sha256 7eebc2488c9f vs 51fa78d8fc90)
+      - fail_after.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - fail_before.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - odd.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - waiting.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+
+Two of them against the unchanged build (4e29ffb1a), run the same evening:
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+view3d_quadtree desktop       0     57   21          0   270002       75          0  PASS
+      i INFO cell, pixels never fail: a frame taken in motion (MOVING_FRAMES)
+      i info: c_path_00.png: 94336 px outside the mask, bbox x0..229 y120..732 (frame 950x733)
+      i info: c_path_12.png: 14521 px outside the mask, bbox x100..450 y513..732 (frame 950x733)
+      i info: c_path_24.png: 22548 px outside the mask, bbox x0..501 y674..732 (frame 950x733)
+      i info: c_path_36.png: 138597 px outside the mask, bbox x579..949 y211..732 (frame 950x733)
+regenflow_shots phone         1     12    0          0      606      181          0  PASS
+      = 4 save(s) compared member by member (GT-save's rule; the archive's clock is not read)
+      i INFO cell, pixels never fail: leaked in 1 of 5 held-out runs: B 94 px in 1 frame(s)
+      i info: phone_7_a_place_shown.png: 606 px outside the mask, bbox x43..118 y26..44 (frame 1080x2340)

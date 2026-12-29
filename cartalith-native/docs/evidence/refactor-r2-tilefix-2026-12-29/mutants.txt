@@ -1,0 +1,29 @@
+unchanged: GREEN (test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 317 filtered out; finished in 1.30s)
+KILLED       stale map tile accepted: a_tile_landing_after_an_invalidate_is_dropped, a_tile_of_the_world_before_never_lands
+KILLED       stale information tile accepted: a_tile_of_the_world_before_never_lands, an_info_tile_landing_after_an_invalidate_is_dropped
+KILLED       stale relief tile accepted: a_tile_of_the_world_before_never_lands
+KILLED       a late tile frees the present one's place: a_late_tile_leaves_the_present_snapshots_place_alone
+KILLED       take_ready: last first: finished_tiles_are_handed_out_in_the_order_they_landed
+KILLED       take_ready_info: last first: finished_tiles_are_handed_out_in_the_order_they_landed
+KILLED       take_ready_relief: last first: finished_tiles_are_handed_out_in_the_order_they_landed
+KILLED       shutdown_pool does not join: shutting_the_pool_down_waits_for_its_threads
+KILLED       trace name of the snapshot job: a_trace_names_the_jobs_as_it_always_did
+KILLED       trace name of the map job: a_trace_names_the_jobs_as_it_always_did
+KILLED       trace name of the information job: a_trace_names_the_jobs_as_it_always_did
+KILLED       trace name of the relief job: a_trace_names_the_jobs_as_it_always_did
+KILLED       slope without the pixel pitch: a_plane_has_the_same_slope_at_every_level, a_refined_view_gains_detail_the_raster_does_not_have
+KILLED       slope: the width for the height: a_plane_has_the_same_slope_at_every_level
+KILLED       mend 2: waiting relief tiles kept: a_new_snapshot_forgets_every_tile_of_the_one_before, worker_relief_tiles_equal_the_main_thread_in_colour_and_height
+KILLED       mend 2: relief places kept: a_new_snapshot_forgets_every_tile_of_the_one_before, a_tile_of_the_world_before_never_lands
+KILLED       mend 2: prepare forgets nothing: a_new_snapshot_forgets_every_tile_of_the_one_before, a_tile_of_the_world_before_never_lands
+KILLED       mend 2: install forgets nothing: a_job_that_panics_gives_its_place_back_and_is_not_run_again, a_new_snapshot_forgets_every_tile_of_the_one_before
+KILLED       mend 3: no place back after a panic: a_job_that_panics_gives_its_place_back_and_is_not_run_again
+KILLED       mend 3: the panic is not noted: a_job_that_panics_gives_its_place_back_and_is_not_run_again
+KILLED       mend 3: a panic does not count as dropped: a_job_that_panics_gives_its_place_back_and_is_not_run_again
+KILLED       mend 3: map tile drawn again: a_job_that_panics_gives_its_place_back_and_is_not_run_again
+KILLED       mend 3: information tile drawn again: a_job_that_panics_gives_its_place_back_and_is_not_run_again
+KILLED       mend 3: relief tile drawn again: a_job_that_panics_gives_its_place_back_and_is_not_run_again
+KILLED       mend 3: the note outlives the snapshot: a_job_that_panics_gives_its_place_back_and_is_not_run_again
+KILLED       map place not given back: a_job_that_panics_gives_its_place_back_and_is_not_run_again, a_late_tile_leaves_the_present_snapshots_place_alone, an_out_of_range_tile_is_dropped_not_hung, info_requests_share_the_cap_and_refuse_missing_inputs, shutting_the_pool_down_waits_for_its_threads
+KILLED       information place not given back: a_job_that_panics_gives_its_place_back_and_is_not_run_again, a_late_tile_leaves_the_present_snapshots_place_alone, info_tiles_from_the_worker_equal_the_main_thread_for_every_view
+KILLED       relief place not given back: a_job_that_panics_gives_its_place_back_and_is_not_run_again, a_late_tile_leaves_the_present_snapshots_place_alone, worker_relief_tiles_equal_the_main_thread_in_colour_and_height
