@@ -122,7 +122,7 @@ pub(crate) fn devices_and_routing(p: &WorldParams) -> (Option<cartalith_gpu::Gpu
 /// returned [`SeaSolver`], which S10 and S11 solve with. Before the relief stage, which moves the field the arcs are
 /// judged on and drops the record.
 pub(crate) fn arc_islands_sea(p: &WorldParams, belt_env: Option<&BeltEnvelope>, field: &[f32]) -> SeaSolver {
-    // CB-3 (`tect.belt_causal`, a causal belt drawn): the sea level the substrate levelled the ground against (study
+    // CB-3 (a belt drawn): the sea level the substrate levelled the ground against (study
     // section 11.1, stage 3, step 1, `S0`'s), `None` everywhere else. The world does not keep it: every later level is
     // solved after the volcanoes (section 11.8's fallback for bar B13a: kept, `S0`'s level left a rim of land a few metres
     // high round the coasts, +0.010 of the map on 3 200 km 31337 and +0.007 on 71077345, measured 2026-12-14, against
@@ -169,7 +169,7 @@ pub(crate) fn orogen_relief(
     let mut orogen_belt: Option<Vec<u8>> = None;
     // The belt weight itself, kept for Ruling IH's plateau protection (`hypsometry_earth`) only.
     let mut belt_weight: Option<Vec<f32>> = None;
-    // CB-7 (`tect.belt_rock`): stage 6 and CB-8's cut in metres, carried to the geology stage; `None` with it off.
+    // CB-7: stage 6 and CB-8's cut in metres, carried to the geology stage; `None` where no belt was drawn.
     let mut cb7_rock: Option<(cartalith_terrain::geology::beds::BeltBeds, Vec<f32>)> = None;
     if p.tect.orogen_relief {
         let t: Vec<f32> = match oro.as_deref() {
@@ -182,17 +182,16 @@ pub(crate) fn orogen_relief(
             p.sea_level
         };
         let tune = cartalith_terrain::orogen::OrogenTuning::default();
-        // CB-0 (`tect.belt_causal`, Rulings KK and KM): the zones the belt drew, where one was drawn (`belt_rock` is
-        // `None` on Classic worlds, without a planet frame and where Ruling KF's gate kept the stamps). Off, `None`,
-        // and the relief and S22's breach are as before by control flow.
-        let causal_zone = belt_rock.filter(|_| p.tect.belt_causal).map(|(zone, _, _)| zone.as_slice());
-        // CB-8 (study section 11.10, "CB-8's build specification, rock-free", steps 1-3): where a causal belt is drawn,
-        // `None` with the switch off or no causal belt drawn ([`orogen_relief_stage`] says what it changes).
+        // CB-0 (Rulings KK and KM): the zones the belt drew, where one was drawn (`belt_rock` is `None` on Classic worlds
+        // and without a planet frame).
+        let causal_zone = belt_rock.map(|(zone, _)| zone.as_slice());
+        // CB-8 (study section 11.10, "CB-8's build specification, rock-free", steps 1-3): where a causal belt is drawn
+        // ([`orogen_relief_stage`] says what it changes).
         let cb8 = belt_env
             .as_ref()
             .zip(belt_rock)
-            .filter(|(b, _)| p.tect.belt_causal && !b.rise.is_empty())
-            .map(|(b, (zone, _, frame))| Cb8Ground { zone, env_m: &b.env_m, rise: &b.rise, cell_km: frame.cell_km, beds: b.beds.as_ref() });
+            .filter(|(b, _)| !b.rise.is_empty())
+            .map(|(b, (zone, frame))| Cb8Ground { zone, env_m: &b.env_m, rise: &b.rise, cell_km: frame.cell_km, beds: b.beds.as_ref() });
         let (belt, cut_m) = orogen_relief_stage(
             field,
             &cartalith_terrain::orogen::OrogenInputs {
@@ -204,7 +203,7 @@ pub(crate) fn orogen_relief(
                 peak_m: p.peak_m,
                 sea: sea0,
                 t: &t,
-                irregular: p.tect.orogen_gully_irregular,
+                irregular: true,
                 zone: causal_zone,
             },
             cb8,
@@ -225,18 +224,18 @@ pub(crate) fn orogen_relief(
 
 /// **RX-05: the pattern of the stream power's uplift under the causal belt.** The kernel's uplift source was S4e's signed
 /// boundary stress, whose positive part is a blur along the plate boundaries and says nothing of where the belt stands once
-/// `tect.belt_causal` draws the ranges by their own envelope. Where the belt was drawn, the strength `stream.uplift` is not
-/// 0 and the switch is on, the envelope `E` ([`BeltEnvelope::env_m`], metres per cell, 0 off the belts) is the source
+/// the causal belt draws the ranges by their own envelope. Where the belt was drawn and the strength `stream.uplift` is not
+/// 0, the envelope `E` ([`BeltEnvelope::env_m`], metres per cell, 0 off the belts) is the source
 /// instead: the ranges rise where they stand. The kernel scales any source by its own maximum, so metres are fine.
 ///
-/// **Dormant by structure**: with `stream.uplift` at 0, which both defaults have, or `belt_causal` off, or no belt drawn
+/// **Dormant by structure**: with `stream.uplift` at 0, which both defaults have, or no belt drawn
 /// (Classic, no planet frame), this returns `None` and the stress is read as before; and at strength 0 the stream power
 /// multiplies whatever it reads by 0 (`u = ... * stream.uplift`), so the source could not matter anyway. The field is
 /// `gw * gh` long or it is not used (a record of another size would be read out of step). Takes the record by value: its other fields are of no use after S6, so this is where
 /// it ends, as before. Must never be given a pattern the strength did not ask for: that is the whole of "no default world
 /// moves".
 pub(crate) fn uplift_envelope(p: &WorldParams, belt_env: Option<BeltEnvelope>) -> Option<Vec<f32>> {
-    belt_env.filter(|b| p.tect.belt_causal && p.stream.uplift != 0.0 && b.env_m.len() == p.gw * p.gh).map(|b| b.env_m)
+    belt_env.filter(|b| p.stream.uplift != 0.0 && b.env_m.len() == p.gw * p.gh).map(|b| b.env_m)
 }
 
 /// **S7, the rock-resistance field** (`computeResistance`): how hard each cell is to cut. DERIVES from the crust and its
@@ -644,7 +643,7 @@ pub(crate) fn settle_sea_level(p: &WorldParams, sea: &SeaSolver, early_sea: Opti
     sea_level
 }
 
-/// Whether S12 levels this world's land, asked by S12 itself, by S9, which keeps its craters' relief for it, and by K9, which keeps for K10 what S12 will level by. CB-3 (`tect.belt_causal`, a causal belt drawn): there the land
+/// Whether S12 levels this world's land, asked by S12 itself, by S9, which keeps its craters' relief for it, and by K9, which keeps for K10 what S12 will level by. CB-3 (a belt drawn): there the land
 /// was levelled in the substrate, before the envelope joined (`causal_sea` is that branch's sea level), and nothing levels it again.
 fn levels_land(p: &WorldParams, causal_sea: Option<f64>) -> bool {
     p.hypsometry_earth && causal_sea.is_none()

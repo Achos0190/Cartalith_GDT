@@ -2343,8 +2343,7 @@ func _reveal_in_scroll(c: Control) -> void:
 ## range, step, label or unit is guessed here.
 ##
 ## An internal switch (`get_param_info`'s `offered` false, `params::NOT_OFFERED`) gets no row: owner Ruling IB ("On should be
-## the default and not have a visible switch") and, for the causal mountain belts, Ruling LA (ap) (CB-9, 2026-12-21, which
-## found every hidden key still drawn here: `_cb9_probe.gd` C2). Must never draw a row for a key the table marks not offered.
+## the default and not have a visible switch"; CB-9, 2026-12-21, found every hidden key still drawn here). Must never draw a row for a key the table marks not offered.
 func _build_param_row(parent: Control, key: String, stage_index: int) -> void:
 	var info := bridge.param_info(key)
 	if info.is_empty() or not bool(info.get("offered", true)):

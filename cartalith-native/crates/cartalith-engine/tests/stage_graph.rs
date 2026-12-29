@@ -69,10 +69,10 @@ const ALIASES: [(&str, &[&str]); 18] = [
     ("world_structure_arg", &["continental_field"]),
     ("window_cf", &["continental_field"]),
     ("belt_frame", &["window_frame"]),
-    ("belt_rock", &["stamps", "window_frame"]),
+    ("belt_rock", &["zones", "window_frame"]),
     ("window", &["window_crust"]),
     ("stress_field", &["stress"]),
-    // RX-05: the stream power's uplift source, S4e's stress or (belt_causal, belt drawn, `stream.uplift` not 0) the belt's envelope.
+    // RX-05: the stream power's uplift source, S4e's stress or (belt drawn, `stream.uplift` not 0) the belt's envelope.
     ("uplift_field", &["stress", "uplift_env"]),
     ("gpu_device", &["gpu_set"]),
     // `HeightFormula`, which borrows the fields S4a to S4i made.

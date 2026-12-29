@@ -685,18 +685,13 @@ fn measure_lowland_remap_il() {
 
 /// One arm of [`measure_frozen_ki`], from its name: a base world, then `/`-separated changes.
 /// Bases: `off` (no remap), `ii` (Ruling IH + II, base unshifted), `ij` (`ii` with Ruling IJ's base shift), `il` (Ruling
-/// IL's remap, the app before Ruling KI), `ki` (`il` with Ruling KI's bound), `kq` (`ki` with Ruling KQ (d)'s refit of mostly protected worlds, the app's state). Changes: `nobelt` / `belt` force `tect.belt_zones` off / on (the mountain-belt
-/// lane's switch), `noglac` turns the glacial erosion pass off (`passes.glacial`), `nokarst` turns karst
+/// IL's remap, the app before Ruling KI), `ki` (`il` with Ruling KI's bound), `kq` (`ki` with Ruling KQ (d)'s refit of mostly protected worlds, the app's state). Changes: `noglac` turns the glacial erosion pass off (`passes.glacial`), `nokarst` turns karst
 /// off (`geology_karst`), `nobal` the lakes' water balance (`lake_balance`;
 /// the civilisation layer reads it), `nocarveriv` / `novelo` / `nohill` / `nocoast` / `nobasin` / `nointeg` the river carve,
 /// the velocity, hillslope and coastal passes, basin routing and integrated drainage, `nocrater` / `novolc` / `nocaldera`
 /// no impact craters, no volcanoes, no caldera, supervolcano or maar kinds, `noero` / `nodep` no stream-power
 /// iterations, or no deposition in them, `earth` makes the world the New World
-/// dialog's Earth-like World Structure archetype (put it before `nobelt` / `belt`), `causal` turns `tect.belt_causal` on
-/// with the sheets and rock off (the causal belt pipeline, CB-3's section 11.6 arm; after `earth`), `cb9` turns it on
-/// with `tect.belt_sheets` and `tect.belt_rock` (what CB-9 ships, the app's default since 2026-12-21; after `earth`),
-/// `legacy` turns all three off (the stamped belts, the app before CB-9: the switch-off arm every KI/IH/II/IL record's
-/// "before" column was measured on; after `earth`). An unknown name panics, so a typo
+/// dialog's Earth-like World Structure archetype (its belts are the causal ones: the arms of the older belts went with their switches, RR-5). An unknown name panics, so a typo
 /// never measures the default world under a wrong label.
 fn ki_arm(p: &mut cartalith_engine::WorldParams, spec: &str) {
     let mut parts = spec.split('/');
@@ -713,8 +708,6 @@ fn ki_arm(p: &mut cartalith_engine::WorldParams, spec: &str) {
     p.hypsometry_kq = spec.split('/').next() == Some("kq");
     for change in parts {
         match change {
-            "nobelt" => p.tect.belt_zones = false,
-            "belt" => p.tect.belt_zones = true,
             "noglac" => p.passes.glacial = false,
             "nokarst" => p.geology_karst = false,
             "nobal" => p.lake_balance = false,
@@ -733,22 +726,11 @@ fn ki_arm(p: &mut cartalith_engine::WorldParams, spec: &str) {
             "novolc" => p.volc.count = 0,
             "nocaldera" => (p.volc.kind_caldera, p.volc.kind_supervolcano, p.volc.kind_maar) = (false, false, false),
             // The New World dialog's Earth-like archetype (`ARCHETYPES`' `earth` row), derived as the dialog does:
-            // the only worlds the belt lane's `tect.belt_zones` reaches (the harness's default is Classic).
+            // the only worlds with belts drawn in kilometres (the harness's default is Classic).
             "earth" => {
                 p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
                 cartalith_engine::apply_world_structure_derivation(p);
             }
-            // The causal belt pipeline without its sheets and rock (`tect.belt_causal`, owner Ruling KM O4):
-            // `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.6's switch-on arm as it stood before CB-6's sheets and CB-7's
-            // rock. Pinned in full since CB-9 put all three on in `params::defaults`. Put it after `earth`.
-            "causal" => (p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock) = (true, false, false),
-            // What CB-9 ships (Rulings KW (d), LA (am)): the causal pipeline with its thrust sheets and rock types
-            // (`tect.belt_sheets`, `tect.belt_rock`; folds are already on in `params::defaults`); since 2026-12-21 the
-            // app's default, kept as a label. Put it after `earth`.
-            "cb9" => (p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock) = (true, true, true),
-            // The stamped belts (all three off): the app before CB-9, so every `*/earth` record made before
-            // 2026-12-21 can be re-read on its own world. Put it after `earth`.
-            "legacy" => (p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock) = (false, false, false),
             other => panic!("unknown arm change {other}"),
         }
     }
@@ -967,8 +949,8 @@ fn measure_frozen_ki() {
     }
 }
 
-/// Ruling LA (an) (owner, 2026-12-20): the two effects the causal belts (CB-9: `tect.belt_causal`, `belt_sheets`,
-/// `belt_rock`) have on lakes and frozen land, and the general lake loss under CB-9, as `measure_frozen_ki` showed them
+/// Ruling LA (an) (owner, 2026-12-20): the two effects the causal belts (CB-9)
+/// have on lakes and frozen land, and the general lake loss under CB-9, as `measure_frozen_ki` showed them
 /// (`docs/evidence/kw-d-heights-2026-12-20/`). Per world (`CBX_WORLDS`, `seed:km` comma-separated), per arm (`CBX_ARMS`,
 /// `;`-separated [`ki_arm`] names; the investigation's ablations ran on temporary engine hooks this harness no longer
 /// carries, kept as `docs/evidence/cb9-belt-effects-2026-12-20/ablation_hooks.patch`), `CBX_GW` cells wide (default 384), the app's parameters:
@@ -993,7 +975,7 @@ fn measure_cb9_belt_effects() {
             (s.parse().expect("seed"), k.parse().expect("km"))
         })
         .collect();
-    let arms: Vec<String> = std::env::var("CBX_ARMS").unwrap_or_else(|_| "kq/earth;kq/earth/cb9".into()).split(';').map(str::to_string).collect();
+    let arms: Vec<String> = std::env::var("CBX_ARMS").unwrap_or_else(|_| "il/earth;kq/earth".into()).split(';').map(str::to_string).collect();
     let frames = std::env::var("CBX_FRAMES").ok();
     for &(seed, width) in &worlds {
         let mut first: Option<(Vec<bool>, Vec<f64>)> = None;

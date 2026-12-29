@@ -50,8 +50,9 @@ fn craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map() {
     // The Earth-like archetype of `stage_reference.rs`.
     structured.world_structure = WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
     structured.sea_level = 0.05;
-    // The World Structure world is mostly sea: fewer craters stand on its land, none of them alone in a belt.
-    for (what, p, least) in [("levelled", levelled, (8, 2)), ("not levelled", plain, (8, 2)), ("World Structure", structured, (5, 0))] {
+    structured.tect.seed = 31337;
+    // The World Structure world is mostly sea and its belts are drawn: few craters stand alone on its quiet land.
+    for (what, p, least) in [("levelled", levelled, (8, 2)), ("not levelled", plain, (8, 2)), ("World Structure", structured, (3, 0))] {
         keep_their_depth(what, p, least);
     }
 }

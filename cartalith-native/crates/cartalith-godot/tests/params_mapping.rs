@@ -941,24 +941,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.ws_tect_editable = false;
     // And Ruling IB: a save without the key laid its towns without parallel streets.
     expect.urban_parallel_streets = false;
-    // And Ruling IQ: a save without the keys had the snowline as a share of the peak and the regular gully lattice.
+    // And Ruling IQ: a save without the keys had the snowline as a share of the peak.
     expect.passes.glacial_ela = false;
-    expect.tect.orogen_gully_irregular = false;
-    // And the multi-ridge port (2026-12-13): a save without the key traced its margins with the raw neighbour count.
-    expect.tect.boundary_crossing_number = false;
-    // And BR-1 (Ruling KC D1): a save without the key laid its plates out in the map's own rectangle.
-    expect.tect.planet_window = false;
-    // And BR-2 (Rulings KC D2 and KE): a save without the key stamped its belts in grid cells.
-    expect.tect.belt_zones = false;
-    // And BR-3 and LB-3 (2026-12-14): a save without the key drew its belts without folds.
-    expect.tect.belt_folds = false;
-    // And the causal belt pipeline (Rulings KK and KM, 2026-12-14): a save without the key built its belts as stacked
-    // effects.
-    expect.tect.belt_causal = false;
-    // And the causal pipeline's thrust sheets (Ruling LA (e), 2026-12-20): a save without the key drew no sheets.
-    expect.tect.belt_sheets = false;
-    // And the causal pipeline's rock types (CB-7, Ruling LA (r), 2026-12-20): a save without the key cut rock-blind.
-    expect.tect.belt_rock = false;
     // And Ruling IU item 1: a save without the key had no karst.
     expect.geology_karst = false;
     assert_eq!(p, expect, "a reference export must leave the table at its defaults");
@@ -1190,18 +1174,6 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     assert!(app.labels_follow_lines && !parity.labels_follow_lines, "river names along their rivers and point-label candidates, Ruling IT item 2 (2026-12-05)");
     assert!(app.landmark_cultural_kinds && !parity.landmark_cultural_kinds, "temples, tombs, monuments and pilgrimage sites, Ruling IW (2026-12-05)");
     assert!(app.landmark_pilgrim_belief && !parity.landmark_pilgrim_belief, "a pilgrimage site's towns by the belief layer, Ruling IW Q7 (2026-12-07)");
-    // The neutral comparison below cannot see this one flip to off (it sets the field off on both sides), so it is
-    // asserted directly: the mutant `default_off` in the KF evidence's `tools/mutants.py`.
-    assert!(app.tect.belt_zones && !parity.tect.belt_zones, "BR-2's belts in km for new World Structure worlds, Ruling KF (2026-12-13)");
-    assert!(app.tect.belt_folds && !parity.tect.belt_folds, "BR-3's fold field for new worlds (2026-12-14)");
-    // CB-9 (2026-12-21, Rulings KM O4 and LA (am)): the causal mountain belts, their thrust sheets on wide bare
-    // flanks (Ruling LA (e)) and their rock types (CB-7, Ruling LA (r)) are on for new worlds, all three together
-    // (Ruling LA (ap)), and off at the parity boundary, so the JS goldens never see them. The neutral comparison below
-    // sets all three off on both sides, so it cannot see the flip; asserted directly. MUTATION: any of the three left
-    // `false` in `params::defaults` turns its line red; `belt_causal: true` in `WorldParams::defaults` turns the first red.
-    assert!(app.tect.belt_causal && !parity.tect.belt_causal, "the causal belt pipeline is on for new worlds since CB-9 (Rulings KM O4, LA (am))");
-    assert!(app.tect.belt_sheets && !parity.tect.belt_sheets, "the thrust sheets are on for new worlds since CB-9 (Rulings LA (e), (am))");
-    assert!(app.tect.belt_rock && !parity.tect.belt_rock, "the belts' rock types are on for new worlds since CB-9 (Rulings LA (r), (am))");
     // The streak spike's two ablations are NOT divergences: off at both
     // boundaries (`StreakSpikeParams`). Literals, not `Default`.
     assert_eq!(app.streak, cartalith_engine::StreakSpikeParams { skip_light_pass: false, skip_channel_carve: false });
@@ -1293,14 +1265,6 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.climate.rain_bspline = false;
     neutral.volc.fill_edifice_pits = false;
     neutral.tect.orogen_relief = false;
-    neutral.tect.orogen_gully_irregular = false; // Ruling IQ item 2 (2026-12-01)
-    neutral.tect.boundary_crossing_number = false; // the multi-ridge port (2026-12-13)
-    neutral.tect.planet_window = false; // BR-1, Ruling KC D1 (2026-12-13)
-    neutral.tect.belt_zones = false; // BR-2, Rulings KC D2, KE and KF (2026-12-13)
-    neutral.tect.belt_folds = false; // BR-3 and LB-3 (2026-12-14)
-    neutral.tect.belt_causal = false; // CB-9 (2026-12-21)
-    neutral.tect.belt_sheets = false; // CB-9 (2026-12-21)
-    neutral.tect.belt_rock = false; // CB-9 (2026-12-21)
     neutral.civ.crater_keep_out = false; // R1.5 C-12, Ruling LC items 62 and 68 (2026-12-27)
     neutral.sea_floor_earth = false; // R1.5 C-13, Ruling LC item 67 (2026-12-27)
     neutral.passes.glacial_ela = false; // Ruling IQ item 1 (2026-12-01)
@@ -1770,64 +1734,6 @@ fn an_old_save_regenerates_with_the_fixes() {
         assert_eq!(FIXES.map(|q| params::get(&p, q)), FIXES.map(|q| Some(Value::Bool(q != k))), "each key reads and writes its own switch");
         assert_ne!(land(&made(&p)), land(&made(&params::defaults())), "{k} moves nothing here: the fixture does not hold it");
     }
-}
-
-/// Protects: CB-9's save rule (2026-12-21; `DECISIONS.md` section 7p, Rulings KM O4, LA (am) and (ap)). A save made
-/// before the causal belts carries none of the three keys: it loads all three off the offer lists all three, and writing today's
-/// defaults for them leaves nothing to offer. Until RR-5 it also held that such a save regenerated the land it was made with; the owner
-/// ruled that a very old project generated again takes today's rules (Ruling LC item 50).
-/// MUTATION: `LOADS_WHEN_ABSENT`'s `tect.belt_causal` row to `Bool(true)` (red: the load, and through the coupled
-/// `set_fn` all three on).
-#[test]
-fn an_old_save_without_the_causal_belts_loads_them_off_and_is_offered_all_three() {
-    const BELTS: [&str; 3] = ["tect.belt_causal", "tect.belt_sheets", "tect.belt_rock"];
-    let state = old_save_without(&BELTS);
-    assert_eq!(params::rules_absent_from(&state), BELTS.to_vec());
-    let (mut p, behind) = offer_for(&state);
-    assert_eq!((p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock), (false, false, false), "an old save loads the belts off");
-    assert_eq!(behind, BELTS.to_vec(), "the offer lists all three, in LOADS_WHEN_ABSENT order");
-    let app = params::defaults();
-    for k in &behind {
-        params::set(&mut p, k, params::get(&app, k).unwrap());
-    }
-    assert_eq!((p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock), (true, true, true), "Update writes all three on");
-    assert!(params::rules_behind(&p, &params::rules_absent_from(&state)).is_empty(), "nothing left to offer once updated");
-}
-
-/// Protects: Ruling LA (ap) (owner, 2026-12-21): the three belt switches move together, so no surface can make the
-/// half pipeline the app never ships (causal belts without their sheets and rock). Writing `tect.belt_causal` writes
-/// all three; a save is still loaded exactly as written, whatever its keys' order (a world from the owner's early
-/// trials, causal on with no sheets or rock keys, loads sheets and rock off, as it was generated), and the offer for
-/// such a world lists the two it lacks; a save with an explicit causal `false` that predates the other two is offered
-/// all three (one group). MUTATIONS: `tect.belt_causal`'s `set_fn` writing only itself (red: the first block);
-/// `apply_saved_state` without its after-the-loop absent pass (red: the early-trial load); `rules_behind` without the
-/// group clause (red: the last block).
-#[test]
-fn the_three_belt_switches_move_together_but_load_as_saved() {
-    let mut p = params::defaults();
-    assert_eq!(params::set(&mut p, "tect.belt_causal", Value::Bool(false)), Outcome::Applied);
-    assert_eq!((p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock), (false, false, false), "off writes all three");
-    assert_eq!(params::set(&mut p, "tect.belt_causal", Value::Bool(true)), Outcome::Applied);
-    assert_eq!((p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock), (true, true, true), "on writes all three");
-
-    let mut early = old_save_without(&["tect.belt_sheets", "tect.belt_rock"]);
-    early[params::NATIVE_PARAMS_KEY]["tect.belt_causal"] = serde_json::json!(true);
-    let (q, behind) = offer_for(&early);
-    assert_eq!((q.tect.belt_causal, q.tect.belt_sheets, q.tect.belt_rock), (true, false, false), "loaded as saved");
-    assert_eq!(behind, vec!["tect.belt_sheets", "tect.belt_rock"]);
-
-    let mut explicit = params::save_state(&params::defaults());
-    let block = explicit[params::NATIVE_PARAMS_KEY].as_object_mut().unwrap();
-    for k in ["tect.belt_causal", "tect.belt_sheets", "tect.belt_rock"] {
-        block.insert(k.to_string(), serde_json::json!(false));
-    }
-    let (q, behind) = offer_for(&explicit);
-    assert_eq!((q.tect.belt_causal, q.tect.belt_sheets, q.tect.belt_rock), (false, false, false), "explicit offs load off");
-    assert!(behind.is_empty(), "explicit answers are not an old save: {behind:?}");
-
-    let mut mid = old_save_without(&["tect.belt_sheets", "tect.belt_rock"]);
-    mid[params::NATIVE_PARAMS_KEY]["tect.belt_causal"] = serde_json::json!(false);
-    assert_eq!(offer_for(&mid).1, vec!["tect.belt_causal", "tect.belt_sheets", "tect.belt_rock"], "the group is offered whole");
 }
 
 /// Protects: the offer's conditions, one per branch of `rules_absent_from` and `rules_behind`: a save that carries the

@@ -102,9 +102,9 @@ func _shot(tag: String) -> void:
 ## Scrolls the nearest ScrollContainer ancestor so `c` is inside its viewport. A real click can only reach a control that is
 ## on screen, and the docked Ask tab scrolls (PC-6): this probe's section 2-3 Send click landed on whatever was drawn at a
 ## Send that sat below the dock's scroller, so no request was ever made (found 2026-11-17).
-## The keys of `groups` in the registry minus the eight the catalogue never offers (`param_catalogue::EXCLUDED`), sorted.
+## The keys of `groups` in the registry minus the ones the catalogue never offers (`param_catalogue::EXCLUDED`), sorted.
 func _expected_keys(groups: Array) -> Array:
-	var withheld := ["use_gpu", "geology_model", "geology_processes", "relief_model", "geology_karst", "geology_carve", "rough_routing", "basin_routing"]
+	var withheld := ["use_gpu", "geology_processes", "relief_model", "geology_karst", "rough_routing", "basin_routing"]
 	var out: Array = []
 	var info: Dictionary = _app.bridge.world_gen.get_param_info()
 	for k in info:
@@ -348,7 +348,7 @@ func _ready() -> void:
 		var got_keys := _key_enum(b2, anth)
 		got_keys.sort()
 		_ok(want_keys.size() > 30 and got_keys == want_keys, "%s: the key enum is exactly the %d keys of weather + world + tectonics (excluding the withheld ones): %d offered" % [wire, want_keys.size(), got_keys.size()])
-		_ok(not _key_enum(b2, anth).has("use_gpu") and not _key_enum(b2, anth).has("geology_model"), "%s: no excluded key is offered" % wire)
+		_ok(not _key_enum(b2, anth).has("use_gpu") and not _key_enum(b2, anth).has("geology_processes"), "%s: no excluded key is offered" % wire)
 		var replay := String(_server.requests[r0 + 1]["body"]) if r0 + 1 < _server.requests.size() else ""
 		_ok(replay.contains("climate.rain_dep") and replay.contains("first ridge"), "%s: request 2 replays the schema result, desc included" % wire)
 		if anth:

@@ -40,8 +40,7 @@ fn sediments_cover_the_continents_and_basement_is_the_exception() {
 fn belted(seed: i32, km: f64) -> WorldParams {
     let mut p = world(seed, km, false);
     let t = &mut p.tect;
-    (t.narrow_plate_base_blur, t.orogen_relief, t.orogen_gully_irregular, t.boundary_crossing_number, t.high_ceiling) = (true, true, true, true, true);
-    (t.planet_window, t.belt_zones, t.belt_folds, t.belt_causal, t.belt_sheets, t.belt_rock) = (true, true, true, true, true, true);
+    (t.narrow_plate_base_blur, t.orogen_relief, t.high_ceiling) = (true, true, true);
     (p.volc.count, p.crater.count) = (0, 0);
     p
 }

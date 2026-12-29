@@ -4,9 +4,9 @@
 use cartalith_engine::{generate_terrain, WorldParams, WorldState, WorldStructureParams};
 use cartalith_terrain::EdificeKind;
 
-/// A small world with little land, so under a high sea (about 0.8), with the app's volcano rules; 3.1 km a cell under a peak of 8 900 m.
+/// A small world with little land, so under a high sea (about 0.8), with the app's volcano rules and a trench at Earth's deepest; 3.1 km a cell under a peak of 8 900 m.
 fn params(floor: bool, volcanoes: i32) -> WorldParams {
-    let mut p = WorldParams::defaults(256, 164, 6);
+    let mut p = WorldParams::defaults(256, 164, 23);
     (p.map_width_km, p.peak_m, p.carve_rivers, p.sea_floor_earth) = (800.0, 8900.0, false, floor);
     p.world_structure = WorldStructureParams { enabled: true, continentality: 0.05, fragmentation: 1.0, tectonic_energy: 0.9, ocean_depth: 0.8, hotspot_density: 1.0 };
     let v = &mut p.volc;

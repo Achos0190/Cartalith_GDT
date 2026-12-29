@@ -75,7 +75,7 @@ pub(crate) struct SeaSolver {
 impl SeaSolver {
     /// The World Structure sea level of `f` at the archetype's land share.
     ///
-    /// CB-4 (`tect.belt_causal`, a causal belt drawn; owner decision 2026-12-15): the world's own sea level, solved after
+    /// CB-4 (a causal belt drawn; owner decision 2026-12-15): the world's own sea level, solved after
     /// the volcanoes, is the exact order statistic (`cartalith_terrain::exact_world_structure_sea_level`) and not the
     /// reference's 2 000-bin histogram, whose coast bin goes whole to land (B13a on 3 200 km 31337: +0.0073 at the solve).
     /// Every other world, the switch off included, keeps the reference's solve, golden-pinned, by control flow.
@@ -101,10 +101,10 @@ pub(crate) struct OrogenRelief {
     /// The belt weight itself, kept for Ruling IH's plateau protection (`hypsometry_earth`) and for the craters' setting
     /// (C-6b): `None` where the relief stage did not run. It never means "quiet ground".
     pub(crate) belt_weight: Option<Vec<f32>>,
-    /// CB-7 (`tect.belt_rock`): stage 6 and CB-8's cut in metres, carried to the geology stage; `None` with it off.
+    /// CB-7: stage 6 and CB-8's cut in metres, carried to the geology stage; `None` with it off.
     pub(crate) cb7_rock: Option<Cb7Record>,
     /// RX-05: the causal belt's envelope `E` (metres per cell), handed on as the stream power's uplift pattern. `Some`
-    /// only with `tect.belt_causal` on, a belt drawn **and `stream.uplift != 0`**; `None` otherwise, which is both
+    /// only with a belt drawn **and `stream.uplift != 0`**; `None` otherwise, which is both
     /// defaults (the strength is 0 in each), so the field the stream power reads stays S4e's stress by control flow.
     pub(crate) uplift_env: Option<Vec<f32>>,
 }
@@ -112,8 +112,8 @@ pub(crate) struct OrogenRelief {
 /// CB-7's beds and CB-8's cut in metres per cell ([`OrogenRelief::cb7_rock`]).
 pub(crate) type Cb7Record = (cartalith_terrain::geology::beds::BeltBeds, Vec<f32>);
 
-/// The belt's zones, its fold field and the planet frame they were drawn in ([`crate::Substrate::belt_rock`]).
-pub(crate) type BeltRockRecord = (Vec<u8>, Vec<f32>, cartalith_terrain::planet_window::PlanetFrame);
+/// The belt's zones and the planet frame they were drawn in ([`crate::Substrate::belt_rock`]).
+pub(crate) type BeltRockRecord = (Vec<u8>, cartalith_terrain::planet_window::PlanetFrame);
 
 /// The land as the surface processes rewrite it: what S19 to S24 hand from one to the next. Built after S18, when every field
 /// has its first value, but for two: `flow_discharge` may still be empty and `river` is `None` until S19 has carved. Must hold only what a later stage reads and an
@@ -218,7 +218,7 @@ pub(crate) struct Settled<'a> {
     /// This world's weather model.
     pub(crate) weather_params: &'a WeatherParams,
     /// The uplift source of the stream power: S4e's signed boundary stress, **or** (RX-05) the causal belt's envelope `E`
-    /// ([`OrogenRelief::uplift_env`]) where `tect.belt_causal` is on, a belt was drawn and `stream.uplift` is not 0. The
+    /// ([`OrogenRelief::uplift_env`]) where a belt was drawn and `stream.uplift` is not 0. The
     /// kernel keeps the positive part, scales it by its own maximum and by `stream.uplift`, so the units do not matter.
     pub(crate) uplift_field: &'a [f32],
     /// S5's: `Some` where a causal belt was drawn.

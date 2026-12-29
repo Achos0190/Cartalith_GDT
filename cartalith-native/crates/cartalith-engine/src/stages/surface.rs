@@ -73,10 +73,9 @@ pub(crate) fn geology_column(
         blur_r: p.tect.blur_r,
         // LB-4 (owner Ruling KE LD5): where BR-2's belts were drawn, a collision's rock follows their zones in km.
         // CB-7: stage 6 cut as CB-8 cut it (`None` where no causal belt was drawn: LB-4 as before).
-        belt: belt_rock.map(|(zone, fold, frame)| cartalith_terrain::geology::BeltRock {
+        belt: belt_rock.map(|(zone, frame)| cartalith_terrain::geology::BeltRock {
             zone,
             frame: *frame,
-            fold,
             cb7: cb7_rock.map(|(beds, cut_m)| cartalith_terrain::geology::Cb7Rock { beds, cut_m }),
         }),
         cover: cover.as_ref().map(|cover| cartalith_terrain::geology::CoverRock {

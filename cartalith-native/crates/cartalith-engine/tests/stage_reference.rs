@@ -53,8 +53,7 @@ fn app(seed: i32, km: f64) -> WorldParams {
     p.geology_karst = true;
     p.climate.rain_bspline = true;
     let t = &mut p.tect;
-    (t.narrow_plate_base_blur, t.orogen_relief, t.orogen_gully_irregular, t.boundary_crossing_number, t.high_ceiling) = (true, true, true, true, true);
-    (t.planet_window, t.belt_zones, t.belt_folds, t.belt_causal, t.belt_sheets, t.belt_rock) = (true, true, true, true, true, true);
+    (t.narrow_plate_base_blur, t.orogen_relief, t.high_ceiling) = (true, true, true);
     let v = &mut p.volc;
     (v.exclude_transform, v.edifice_model, v.morphometry, v.cinder_grid_law, v.fill_edifice_pits) = (true, true, true, true, true);
     (v.dry_active_craters, v.lava_bench) = (true, true);

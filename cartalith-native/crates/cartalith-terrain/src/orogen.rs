@@ -381,11 +381,11 @@ pub struct OrogenInputs<'a> {
     pub sea: f64,
     /// `compute_height`'s uplift term `t`, per cell.
     pub t: &'a [f32],
-    /// Ruling IQ item 2 (`WorldParams::tect.orogen_gully_irregular`): vary each
+    /// Ruling IQ item 2: vary each
     /// gully point's spacing, turn and strength ([`GULLY_IRREGULAR`]) where
     /// [`MIN_LATTICE_CELLS`] clamps the first lattice. Inert where it does not.
     pub irregular: bool,
-    /// CB-0 of the causal belt pipeline (`WorldParams::tect.belt_causal`, owner Rulings KK and KM;
+    /// CB-0 of the causal belt pipeline (owner Rulings KK and KM;
     /// `MOUNTAIN_BELT_REALISM_STUDY.md` sections 11.1, stage 7, and 11.7): the zones the belt drew, per cell
     /// ([`crate::belt::Belt::zone`]), or `None` for the relief as it was before. With them the gully term is held off
     /// every zone [`gully_zone`] rejects and the lift off every drawn zone, each ramped in over [`ZONE_RAMP_KM`], so
@@ -419,7 +419,7 @@ pub const ZONE_RAMP_KM: f64 = 10.0;
 /// Returns the belt weight it used (all zeros when the world has no belt),
 /// so the caller's dissection pass works on exactly the same belt.
 ///
-/// With [`OrogenInputs::zone`] (CB-0, `tect.belt_causal`), the lift is held off
+/// With [`OrogenInputs::zone`] (CB-0), the lift is held off
 /// every drawn belt zone and the gullies off the zones [`gully_zone`] rejects;
 /// the belt weight returned is unchanged, so the dissection still runs over the
 /// whole belt.
@@ -1135,7 +1135,7 @@ mod tests {
         assert!(plateau / 16.0 < 0.05 * dx / 24.0, "the plateau carries gullies: {plateau} vs flanks {dx}");
     }
 
-    /// Protects: CB-0's zones (`OrogenInputs::zone`, `tect.belt_causal`, owner Rulings KK and KM), on the flank
+    /// Protects: CB-0's zones (`OrogenInputs::zone`, owner Rulings KK and KM), on the flank
     /// fixture of `gullies_run_down_the_belt_flanks` (192 km over 96 cells, 2 km cells, a horizontal uplift line):
     /// (a) a zone map that draws no zone gives the relief without zones bit for bit (the switch moves no map whose belt
     /// is not drawn in zones); (b) with the west half fold belt and the east half core, the fold belt beyond the ramp's

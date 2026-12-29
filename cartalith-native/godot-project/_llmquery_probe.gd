@@ -36,7 +36,7 @@ const QUERY_TOOLS := ["get_parameters", "get_changed_parameters", "describe_para
 ## LLM-6d: the real panel also offers the view tool. Its offering is asserted here; the W rows of the
 ## corpus (view-action rows) are run by `_llmview_probe.gd`, which knows how to grade a view card.
 const VIEW_TOOL := "propose_view_actions"
-const EXCLUDED := ["use_gpu", "geology_model", "geology_processes", "relief_model", "geology_karst", "geology_carve"]
+const EXCLUDED := ["use_gpu", "geology_processes", "relief_model", "geology_karst"]
 const GROUPS := ["world", "planet", "world_structure", "tectonics", "volcanism", "erosion", "climate", "weather", "civ"]
 
 var _fails := 0

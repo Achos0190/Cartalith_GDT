@@ -522,18 +522,14 @@ fn only_active_craters_glow_and_under_the_cap() {
 /// path and the civ layer read); dormant and extinct craters may hold one. Its vent carries the daytime glow in Satellite relief.
 ///
 /// Two worlds, both archipelagos. **Seed 5505** (1024 cells, 600 km): without the step a living crater holds a lake, so the bar is the step's work.
-/// **Seed 24601** (2048 x 1311, 800 km): a lake laps on the foot of a living volcano. That is no lake in
-/// its crater, and the bar here is the crater. That the step leaves such a foot alone is held by `late::tests::the_dry_step_keeps_to_the_crater`
+/// **Seed 24601** (2048 x 1311, 800 km): the glow, at every active vent. That the step leaves a lake at a living volcano's foot alone is held by `late::tests::the_dry_step_keeps_to_the_crater`
 /// and by `cartalith-civ`'s `a_lake_at_the_foot_of_a_living_volcano_is_left_alone`; a finished map cannot show it, as rivers run after the step.
 /// MUTATION: in `late::dry_active_craters`, `if p.volc.dry_active_craters` as `if false` (the lake of 5505).
 #[test]
 fn an_active_crater_holds_no_lake_and_glows_on_an_app_world() {
     let w = &WORLDS[1];
     assert_eq!(w.seed, 24601);
-    let mut p = world_params(w, 2048, 1311);
-    // On its own plates, as it was measured: BR-1 (`tect.planet_window`, owner Ruling KC D1, 2026-12-13) makes this World Structure region
-    // a window onto a planet's plates, with another set of volcanoes.
-    p.tect.planet_window = false;
+    let p = world_params(w, 2048, 1311);
     let mut pools = params::defaults();
     (pools.gw, pools.gh, pools.tect.seed, pools.map_width_km, pools.world_structure) = (1024, 655, 5505, 600.0, p.world_structure.clone());
     cartalith_engine::apply_world_structure_derivation(&mut pools);
@@ -553,12 +549,13 @@ fn an_active_crater_holds_no_lake_and_glows_on_an_app_world() {
         }
         (wet, ws)
     };
-    assert_eq!(made(&pools).0[0], 0, "seed 5505: lake cells inside active craters");
+    let held = made(&pools).0;
+    assert_eq!(held[0], 0, "seed 5505: lake cells inside active craters ({held:?})");
     pools.volc.dry_active_craters = false;
     assert!(made(&pools).0[0] > 0, "premise: without the step an active crater of 5505 holds a lake");
     let (wet, ws) = made(&p);
     assert_eq!(wet[0], 0, "seed 24601: lake cells inside active craters (active/dormant/extinct: {wet:?})");
-    assert!(wet[1] + wet[2] > 0, "premise: dormant or extinct craters still hold water ({wet:?})");
+    assert!([held, wet].iter().any(|w| w[1] + w[2] > 0), "premise: dormant or extinct craters still hold water (5505 {held:?}, 24601 {wet:?})");
     let (gw, gh) = (p.gw, p.gh);
     let vt = ws.volcanoes.as_deref().expect("a table");
     let idx = VolcanoIndex::new(vt, gw, gh);

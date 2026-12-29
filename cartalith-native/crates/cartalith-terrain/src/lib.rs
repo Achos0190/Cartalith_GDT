@@ -403,7 +403,7 @@ pub fn apply_world_structure_sea_level(field: &[f32], continentality: f64) -> f6
     thresh.clamp(0.05, 0.95)
 }
 
-/// **The World Structure sea level on an exact order statistic** (CB-4, `tect.belt_causal` only; owner decision of
+/// **The World Structure sea level on an exact order statistic** (CB-4, maps with a belt only; owner decision of
 /// 2026-12-15 under the realism rule; `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.8, the B13a kill row). The same job as
 /// [`apply_world_structure_sea_level`], the level that puts `1 - continentality` of the cells under the sea, without its
 /// 2 000-bin histogram. That solve returns the *lower edge of the bin* where the sea's count is reached, so every cell of
@@ -4538,10 +4538,8 @@ fn branch_count(a: &[u8], w: usize, h: usize, x: usize, y: usize, crossing: bool
 /// traces it into polylines — chains run between nodes (branch count != 2:
 /// endpoints 1, junctions 3+), pure loops (no node) traced separately.
 ///
-/// `crossing_number` picks the reference version, and is
-/// `TectonicParams::boundary_crossing_number` at the engine's call site (a
-/// §7p switch: on for new worlds, off on the parity path and for saves
-/// without the key):
+/// `crossing_number` picks the reference version. Generation passes `true` (§7p); `false` is what Carto's fault lines
+/// (`crate::vector::trace_fault_lines`) are still traced by:
 /// - `true`: v2.35 (reference v2.71 lines 3786-3836) — the crossing-number
 ///   branch count and its walk ([`branch_count`], [`walk`]) — **less one
 ///   defect**: when the loop pass meets an open chain (its walk ends on a
@@ -4933,7 +4931,7 @@ pub fn blur_once(src: &[f32], w: usize, h: usize, r: i64, wrap: bool) -> Vec<f32
 mod tests {
     use super::*;
 
-    /// Protects: CB-4's exact sea level ([`exact_world_structure_sea_level`], under `tect.belt_causal` only): exactly
+    /// Protects: CB-4's exact sea level ([`exact_world_structure_sea_level`], on maps with a belt only): exactly
     /// `floor((1 - continentality) n)` cells lie under it, whatever the field's shape, where the reference's 2 000-bin
     /// solve ([`apply_world_structure_sea_level`], which the switch-off path keeps) returns the lower edge of the coast's
     /// bin and puts the whole bin on land. The fixture is the bad case: the 700th smallest value and a hundred cells

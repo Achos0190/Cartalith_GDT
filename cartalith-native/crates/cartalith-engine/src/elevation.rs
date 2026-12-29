@@ -1002,8 +1002,7 @@ mod tests {
         p.map_width_km = 3200.0;
         p.world_structure.enabled = true;
         crate::apply_world_structure_derivation(&mut p);
-        (p.tect.planet_window, p.tect.belt_zones, p.tect.belt_folds, p.tect.orogen_relief) = (true, true, true, true);
-        (p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock) = (true, true, true);
+        p.tect.orogen_relief = true;
         crate::resolve_peak(&mut p);
         assert!(crate::belt_zone_map(&p).is_some(), "the window draws its causal belts");
         let ws = crate::generate_terrain(&p);

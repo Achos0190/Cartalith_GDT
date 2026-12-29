@@ -98,9 +98,9 @@ there is none today. A sub-driver's call is listed with what it is handed. None 
     tectonic_substrate | let (warp_x, warp_y) = match &warp { Some((wx, wy)) => (Some(wx.as_slice()), Some(wy.as_slice())), None => (None, None), };
     tectonic_substrate | let window_cf = world_structure_arg .as_ref() .map(|ws| (ws.ocean_depth, ws.continental_field)) .filter(|_| planet_window_on(p, window_km));
     tectonic_substrate | let window = window_crust.is_some();
-    tectonic_substrate | let belt_frame = window_frame .or_else(|| p.world.then(|| cartalith_terrain::planet_window::PlanetFrame::world(window_km, gw))) .filter(|_| p.world_structure.enabled && p.tect.belt_zones);
+    tectonic_substrate | let belt_frame = window_frame .or_else(|| p.world.then(|| cartalith_terrain::planet_window::PlanetFrame::world(window_km, gw))) .filter(|_| p.world_structure.enabled);
     tectonic_substrate | let height = substrate::HeightFormula { gw, gh: p.gh, base_field: &base_field, stress_field: &stress.stress_field, flexure_field: &flexure_field, heterogeneity_field: &heterogeneity_field, age_field: &age_field, warp_x, warp_y, params: substrate::height_params(p), };
-    tectonic_substrate | let belt_rock = stamps.map(|(_, zone, fold)| (zone, fold)).zip(belt_frame).map(|((zone, fold), frame)| (zone, fold, frame));
+    tectonic_substrate | let belt_rock = zones.zip(belt_frame);
     tectonic_substrate | Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock, belt_env, cover }
     light_block | let pre = st.field.clone();
     tail | carve::light_block(p, s, st);
@@ -245,9 +245,9 @@ S4l platform cover [platform_cover]
     makes    cover
 S4j orogeny [orogeny]
     reads    age_field, base_field, base_raw, flexure_field, heterogeneity_field, plate_id, plates, stress, tect_plates, tect_vel, warp, window_frame
-    makes    arc_stamps, envelope, oro, stamps
+    makes    arc_stamps, envelope, oro, zones
 S4k height [height]
-    reads    age_field, arc_stamps, base_field, base_raw, envelope*, flexure_field, heterogeneity_field, oro, stamps, stress, warp, window_frame
+    reads    age_field, arc_stamps, base_field, base_raw, envelope*, flexure_field, heterogeneity_field, oro, stress, warp, window_frame, zones
     makes    belt_env, field
     rewrites cover
 S5 arc islands [arc_islands_sea]
@@ -257,11 +257,11 @@ S7 resistance [resistance]
     reads    age_field, base_raw, plate_id, plates, window_crust
     makes    resistance_field
 S6 orogen relief [orogen_relief]
-    reads    belt_env*, oro*, stamps, stress, window_frame
+    reads    belt_env*, oro*, stress, window_frame, zones
     makes    belt_weight, cb7_rock, orogen_belt, uplift_env
     rewrites field
 S6b frame [frame_as_drawn]
-    reads    belt_weight, plate_id, plates, stamps, stress, volc_count, window_frame
+    reads    belt_weight, plate_id, plates, stress, volc_count, window_frame, zones
     makes    held_curve
     rewrites field, sea
 S8 volcanism [volcanism]
@@ -294,7 +294,7 @@ K10 ground under young [ground_under_young]
     reads    early_sea, field, land_curve*, raw_land*, sea_level, super_site, volcano_trace, world_top
     makes    young_ground
 S14 geology [geology_column]
-    reads    base_raw, cb7_rock, cover*, field, sea_level, stamps, stress, volcanic_field, volcano_trace*, window_frame
+    reads    base_raw, cb7_rock, cover*, field, sea_level, stress, volcanic_field, volcano_trace*, window_frame, zones
     makes    geology, volcanoes
 S14 rock gate [rock_context]
     reads    geology, sea_level, world_top

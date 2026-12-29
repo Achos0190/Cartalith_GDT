@@ -13,7 +13,7 @@
 //!    planet km ([`LATTICE_KM`]); each is traced along the strike and stops where it meets a neighbour;
 //! 6. each is drawn as a lens (`cos^2` across, a nose along) with dips at its chain's links;
 //!
-//!    5b. with the sheets' switch on ([`StructureInputs::sheets`], `tect.belt_sheets`), thrust sheets on the outer half of
+//!    5b. with [`StructureInputs::sheets`], thrust sheets on the outer half of
 //!    every bare flank wider than [`SHEET_W0_KM`] (section 11.10, "Thrust sheets on wide bare flanks: the build
 //!    specification", rows S1-S9; Ruling LA (e), (o) and (p)): the flanks as CB-R2's reader draws them
 //!    ([`flank::sheet_ground`], S1-S3), then a second pass of the same placing at the sheets' spacing and length
@@ -42,8 +42,8 @@
 //! **Must never:** read a river; stand a fold where `E` is at most [`E_TOE_M`], on a forearc, a trench, a foreland basin
 //! or a plateau, or under the sea; be placed again on a finer grid (the axes are lines in km, [`Structure::axes`]); lower
 //! any cell (both fills and the folds only raise, so no syncline is dug below `S3`); move a cell across the coast (the
-//! sea is never raised); change a cell outside fold ground and the basins its fills take (bar CB-C3); or run on the
-//! parity path (the engine reaches it only under `tect.belt_causal`). A thrust sheet (step 5b) must never read a river,
+//! sea is never raised); change a cell outside fold ground and the basins its fills take (bar CB-C3); or run on a
+//! map with no belt. A thrust sheet (step 5b) must never read a river,
 //! stand on fold ground ([`FOLDED`], [`SHEETS`]), on a folded flank, where `E` is at most [`E_TOE_M`] or on the sea,
 //! change a cell outside its ground and the basins step 7's fill takes, or be placed again on a finer grid (a finer tile
 //! draws [`Structure::sheet_axes`] and [`Structure::sheet_ground`], and never re-runs S1-S3).
@@ -283,13 +283,11 @@ pub struct StructureInputs<'a> {
     /// its collision and ocean-continent cells (S1; an island arc's carries no flank and no sheets). Read only with
     /// [`Self::sheets`] on.
     pub boundary_type: &'a [u8],
-    /// Steps 3-7 (`tect.belt_folds` under the causal switch). Off, stage 5 is stage 3's filled surface bit for bit.
+    /// Steps 3-7. `true` in every world; off, for the tests, stage 5 is stage 3's filled surface bit for bit.
     pub folds: bool,
-    /// Step 5b, the thrust sheets on wide bare flanks (`tect.belt_sheets`, hidden, §7p, off at the JS parity boundary,
-    /// on in the app since CB-9, 2026-12-21). Read only with [`Self::folds`] on; off, stage 5 is CB-6's bit for bit.
+    /// Step 5b, the thrust sheets on wide bare flanks (CB-9, §7p). `true` in every world. Read only with [`Self::folds`] on; off, stage 5 is CB-6's bit for bit.
     pub sheets: bool,
-    /// **CB-7** (`tect.belt_rock`, hidden, §7p, off at the JS parity boundary, on in the app since CB-9 (2026-12-21); study section 11.11, Ruling
-    /// LA (r)): the rock drives the structure. Read only with [`Self::folds`] on: the competent member 1.3 times its draw
+    /// **CB-7** (§7p; study section 11.11, Ruling LA (r)). `true` in every world: the rock drives the structure. Read only with [`Self::folds`] on: the competent member 1.3 times its draw
     /// with the spacing and the cap coupled (G-R9, `foreland::MEMBER_K`), the folds' vergence by their column's detachment
     /// (G-R1), the forearc's sheets only where its trench carries sediment (G-R6), and the exports stage 6 reads (G-R2:
     /// [`Structure::lens_share`], [`Structure::fill_m`], [`Structure::prism`]). Off, stage 5 is the sheets' bit for bit.

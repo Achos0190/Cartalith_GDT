@@ -29,7 +29,7 @@ use cartalith_engine::WorldParams;
 
 /// The boxes of the question, in the order shown: an id (the shell has the words, `regenerate_cards.gd`'s `RULES`) and
 /// the rules it stands for. Rules tuned together stay in one box: the whole ground (belts, heights, rock, volcanoes,
-/// ice) is one, [`params::BELT_PIPELINE`] in it. Every rule the app turns on today is in exactly one box
+/// ice) is one. Every rule the app turns on today is in exactly one box
 /// (`every_rule_of_today_is_in_one_box`), so a new rule cannot be left out of the question by accident.
 pub const BOXES: &[(&str, &[&str])] = &[
     ("borders", &["civ.border_friction"]),
@@ -47,9 +47,8 @@ pub const BOXES: &[(&str, &[&str])] = &[
     ("rivers", &["integrate_drainage", "rough_routing", "basin_routing", "lake_balance", "lake_inflow_fill", "climate.rain_bspline"]),
     ("land", &[
         "geology_karst", "tect.narrow_plate_base_blur", "ws_tect_editable",
-        "tect.orogen_relief", "tect.high_ceiling", "tect.orogen_gully_irregular", "tect.boundary_crossing_number",
-        "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets",
-        "tect.belt_rock", "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il",
+        "tect.orogen_relief", "tect.high_ceiling",
+        "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il",
         "hypsometry_ki", "hypsometry_kq", "passes.glacial", "passes.glacial_ela", "glacier_ela_draw",
         "volc.fill_edifice_pits", "volc.morphometry", "volc.cinder_grid_law",
         "volc.dry_active_craters", "volc.lava_bench", "volc.kind_dome", "volc.kind_maar", "volc.kind_caldera",
@@ -306,7 +305,7 @@ mod tests {
     }
 
     /// Protects: no rule is forgotten. Every rule row that is on in the app today is in exactly one box, no box holds
-    /// anything else, there are eight at most, and the belt pipeline is one box.
+    /// anything else, and there are eight at most.
     #[test]
     fn every_rule_of_today_is_in_one_box() {
         let app = params::defaults();
@@ -326,8 +325,6 @@ mod tests {
         rules.sort_unstable();
         assert_eq!(boxed, rules, "the boxes hold today's rules, all of them and nothing else");
         assert!(BOXES.len() <= 8);
-        let land = BOXES.iter().find(|&&(id, _)| id == "land").unwrap().1;
-        assert!(params::BELT_PIPELINE.iter().all(|k| land.contains(k)));
         for &(k, w) in WITNESSES {
             assert!(!params::NOT_OFFERED.contains(&k), "{k} has a control");
             assert!(w.is_none_or(|w| w == ROCK_WITNESS || boxed.contains(&w) && !WITNESSES.iter().any(|&(c, _)| c == w)), "{k}: a witness is a rule without a control");

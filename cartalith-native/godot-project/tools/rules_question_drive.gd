@@ -186,7 +186,7 @@ func run(ctx) -> void:
 	DriveCtx.click(ctx, DriveCtx.rect_of(_button(["safe", "destructive_filled"])).get_center())
 	_check(ctx, "the answer runs it", await _ran(ctx))
 	_check(ctx, "the borders follow the land", is_equal_approx(float(bridge.param_get("civ.border_friction")), 0.6) and not bridge.province_lines().is_empty(), "%d lines" % bridge.province_lines().size())
-	_check(ctx, "the land kept its rules", bridge.param_get("tect.belt_causal") == false and bridge.param_get("volc.morphometry") == before["volc.morphometry"])
+	_check(ctx, "the land kept its rules", bridge.param_get("volc.morphometry") == before["volc.morphometry"])
 
 	## 4
 	var set_now: Dictionary = bridge.param_snapshot()

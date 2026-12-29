@@ -120,7 +120,7 @@ pub(crate) fn late_belt_breach(
     // basins at x4-x16); the breach notches the sill instead and fills only
     // what it must (below-sea floors, the part of a hollow deeper than the
     // notch cap). Off (`tect.orogen_relief` false: the parity path),
-    // `orogen_belt` is `None`. Under CB-0 (`tect.belt_causal`) the mask also
+    // `orogen_belt` is `None`. Under CB-0 (a belt drawn) the mask also
     // takes every belt zone cell ([`late_breach_cells`]); and, with a causal belt drawn (CB-4), a cell more than the notch cap
     // under the sea is left out of the mask whatever put it in (an enclosed forearc sea is a sea, not a hollow to fill).
     if let (Some(belt), Some(open_sea)) = (orogen_belt, open_sea) {
@@ -128,7 +128,7 @@ pub(crate) fn late_belt_breach(
         let flank = flank_mask_from_volcanic_field(volcanic_field, gw, gh, wrap);
         let tune = cartalith_terrain::orogen::OrogenTuning::default();
         let max_depth = cartalith_terrain::geology::m_to_norm(tune.breach_max_depth_m, sea_level, p.peak_m);
-        // CB-4 (`tect.belt_causal`, a causal belt drawn): a below-sea cell deeper than the notch cap under the sea is a
+        // CB-4 (a causal belt drawn): a below-sea cell deeper than the notch cap under the sea is a
         // sea, not a hollow, even where the belt's arc and the continent enclose it (the front tier's forearc basin: an
         // 800 km window whose ocean-continent margin shut off 3.5 % of the map, which the fill raised out of the sea,
         // land share 0.30 -> 0.336, 800 km seed 2; `cartalith-native/docs/evidence/causal-belts-cb4-2026-12-15/README.md`

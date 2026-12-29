@@ -401,59 +401,6 @@ pub fn defaults() -> WorldParams {
     // being clipped flat. Off in `WorldParams::defaults`, the goldens'
     // baseline. See `TectonicParams::orogen_relief`.
     p.tect.orogen_relief = true;
-    // Owner Ruling IQ item 2 (2026-12-01): irregular gully spacing where the `MIN_LATTICE_CELLS` clamp binds
-    // (`TectonicParams::orogen_gully_irregular`). Off in `WorldParams::defaults`; off when a save lacks the key.
-    // Not a user control (`NOT_OFFERED`).
-    p.tect.orogen_gully_irregular = true;
-    // The multi-ridge port (owner 2026-12-13, "Pull in the multiridge belts"; source v2.35, `RC_ENGINE_CHANGES.md`
-    // §6b.1): the plate-boundary skeleton traced with the crossing-number junction predicate
-    // (`TectonicParams::boundary_crossing_number`). Off in `WorldParams::defaults`; off when a save lacks the key. Not
-    // a user control (`NOT_OFFERED`): a row so a save records which tracer made its world.
-    p.tect.boundary_crossing_number = true;
-    // BR-1 (owner Ruling KC D1, 2026-12-13, "Window onto a planet"): a World Structure region's plates come from a
-    // planet-scale layout it is a window onto (`TectonicParams::planet_window`). Off in `WorldParams::defaults`; off
-    // when a save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save records which plates made it.
-    p.tect.planet_window = true;
-    // BR-2 and LB-2 (owner Rulings KC D2 and KE, 2026-12-13): collision and ocean-continent margins are drawn as zones
-    // in km, generated from the margin's tectonics and its foreland column (`TectonicParams::belt_zones`). On in the
-    // app by Ruling KF (owner, 2026-12-13, with both amendments): the engine draws the belts on the planet and on
-    // windows of 3 200 km and wider, and on a narrower window only where it shows a belt-sized stretch of collision
-    // margin (`cartalith_terrain::belt::belts_on`); elsewhere the old stamps, because at 800 km a window's land is
-    // pinned at its archetype's share and belts of real width turned most of it to high ground (the BR-2 evidence
-    // README, section 4). Under `tect.belt_causal` (on here since CB-9) the shut gate draws the narrow
-    // front tier instead of the stamps (CB-4, Ruling KM O1). Evidence: `cartalith-native/docs/evidence/mountain-belt-kf-2026-12-13/`. Off in
-    // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save
-    // records which belts made it.
-    p.tect.belt_zones = true;
-    // BR-3 and LB-3 (owner Rulings KB, KC, KE and KF; `MOUNTAIN_BELT_REALISM_STUDY.md` sections 7.1 and 10.5): where a
-    // belt is drawn, trains of doubly plunging folds parallel to the margin, their wavelength 27 times the foreland
-    // column's competent member, box folds and wider spacing over salt, en echelon under oblique convergence
-    // (`TectonicParams::belt_folds`). Evidence: `cartalith-native/docs/evidence/mountain-belt-br3-2026-12-14/`. Off in
-    // `WorldParams::defaults`; off when a save lacks the key, so a world saved with BR-2's belts regenerates as saved.
-    // Not a user control (`NOT_OFFERED`): a row so a save records whether its belts were folded.
-    p.tect.belt_folds = true;
-    // The causal mountain-belt pipeline (owner Rulings KK and KM, 2026-12-14; `MOUNTAIN_BELT_REALISM_STUDY.md` section
-    // 11, milestones CB-0 to CB-9, `TectonicParams::belt_causal`). **On since CB-9** (2026-12-21: Ruling KM O4's one
-    // switch-on at the end, after the owner's eye review found "no nay", Ruling LA (am)), together with its sheets and
-    // rock below (Ruling LA (ap): the three move together, `BELT_PIPELINE`). Reaches only World Structure maps with a
-    // planet frame; Classic never reads it. Off in `WorldParams::defaults` (the JS parity boundary) and when a save
-    // lacks the key, so an older world regenerates as made. Not a user control since CB-9 (`NOT_OFFERED`, Ruling
-    // LA (ap); offered as an early version from Ruling KV to CB-9): a row so a save records which belt pipeline made it.
-    p.tect.belt_causal = true;
-    // The causal pipeline's thrust sheets on wide bare flanks (CB-6's step 5b, `TectonicParams::belt_sheets`;
-    // `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.10, "Thrust sheets on wide bare flanks: the build specification";
-    // owner Ruling LA (e), (o) and (p), 2026-12-20). **On since CB-9** (2026-12-21, Rulings LA (am) and (ap)), with
-    // `tect.belt_causal`; read only under `tect.belt_causal` and `tect.belt_folds`. Evidence:
-    // `cartalith-native/docs/evidence/causal-belts-sheets-rust-2026-12-20/`. Off in `WorldParams::defaults` and when a
-    // save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save records whether its flanks carry sheets.
-    p.tect.belt_sheets = true;
-    // The causal pipeline's rock types (CB-7, `TectonicParams::belt_rock`; `MOUNTAIN_BELT_REALISM_STUDY.md` section
-    // 11.11; owner Ruling LA (r), (v), (w), (y), (z), (aa), (ab), (af) and (ai), 2026-12-20). **On since CB-9**
-    // (2026-12-21, Rulings LA (am) and (ap)), with `tect.belt_causal`; read only under `tect.belt_causal` and
-    // `tect.belt_folds`. Evidence:
-    // `cartalith-native/docs/evidence/causal-belts-cb7-rust-2026-12-20/`. Off in `WorldParams::defaults` and when a save
-    // lacks the key. Not a user control (`NOT_OFFERED`): a row so a save records whether its belts were cut by rock.
-    p.tect.belt_rock = true;
     // Owner Ruling DB item 3 (2026-10-25): the higher world ceiling -- H2's
     // smooth top saturates toward `orogen::high_ceiling_top` (twice `peak_m`) instead
     // of 1, so a tall volcano on high ground keeps its summit instead of a
@@ -634,7 +581,7 @@ pub fn reference_grid_h(gw: usize, world: bool) -> usize {
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. Which ruling hid a key, and which way it stands in the
 /// app, is on its row in [`PARAMS`] and its line in [`defaults`]. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "civ.crater_keep_out", "gen.sea_floor_earth"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "civ.crater_keep_out", "gen.sea_floor_earth"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -1075,58 +1022,6 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "tect.high_ceiling", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Higher world ceiling (tall volcanoes keep their summits)", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.tect.high_ceiling), set_fn: |p, v| p.tect.high_ceiling = v != 0.0 },
-    // Ruling IQ item 2 (2026-12-01): irregular gully spacing where the lattice clamp binds. ON at the app boundary,
-    // OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
-    ParamSpec { key: "tect.orogen_gully_irregular", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Irregular gully spacing on coarse worlds", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.orogen_gully_irregular), set_fn: |p, v| p.tect.orogen_gully_irregular = v != 0.0 },
-    // The multi-ridge port (owner 2026-12-13; source v2.35, `RC_ENGINE_CHANGES.md` §6b.1): the crossing-number
-    // junction predicate for the plate-boundary tracer. ON at the app boundary, OFF in `WorldParams::defaults` and for
-    // a save without the key. Not offered (`NOT_OFFERED`). Reaches terrain only with World Structure on.
-    ParamSpec { key: "tect.boundary_crossing_number", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Trace plate margins through diagonal steps", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.boundary_crossing_number), set_fn: |p, v| p.tect.boundary_crossing_number = v != 0.0 },
-    // BR-1 (owner Ruling KC D1, 2026-12-13; `MOUNTAIN_BELT_REALISM_STUDY.md` section 7.1): a World Structure region is a
-    // window onto a planet's plates. ON at the app boundary, OFF in `WorldParams::defaults` and for a save without the
-    // key. Not offered (`NOT_OFFERED`). Reaches terrain only with World Structure on and on a map that does not wrap.
-    ParamSpec { key: "tect.planet_window", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Region plates from a planet's plate layout", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.planet_window), set_fn: |p, v| p.tect.planet_window = v != 0.0 },
-    // BR-2 and LB-2 (owner Rulings KC D2 and KE, 2026-12-13; `MOUNTAIN_BELT_REALISM_STUDY.md` sections 7 and 10.5):
-    // collision and ocean-continent margins drawn as zones in km from their tectonics and foreland column. ON at the
-    // app boundary (Ruling KF, `params::defaults`), OFF in `WorldParams::defaults` and for a save without the key. Not
-    // offered (`NOT_OFFERED`).
-    // Reaches terrain only with World Structure on and on a map with a planet frame (a window or a world map), and
-    // there through Ruling KF's gate (`cartalith_terrain::belt::belts_on`): the planet and windows of 3 200 km and
-    // wider always, a narrower window only with a belt-sized collision margin.
-    ParamSpec { key: "tect.belt_zones", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Mountain belts as zones in kilometres", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.belt_zones), set_fn: |p, v| p.tect.belt_zones = v != 0.0 },
-    // BR-3 and LB-3: the fold field over the belts (`TectonicParams::belt_folds`); hidden (`NOT_OFFERED`), on for new
-    // worlds, off for a save without the key.
-    ParamSpec { key: "tect.belt_folds", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Folds in the mountain belts", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.belt_folds), set_fn: |p, v| p.tect.belt_folds = v != 0.0 },
-    // The causal belt pipeline (`TectonicParams::belt_causal`, Rulings KK and KM); on for new worlds since CB-9, off
-    // for a save without the key. Offered as "New mountain ranges (early version)" from Ruling KV (2026-12-15) until
-    // CB-9 hid it (`NOT_OFFERED`, Ruling LA (ap), 2026-12-21). Its `set_fn` writes all three `BELT_PIPELINE` switches
-    // (Ruling LA (ap): the half pipeline, causal belts without their sheets and rock, is never made by a write); a save
-    // still loads each key as written (`apply_saved_state` applies this row first and restores absent keys after).
-    // Must never be given a `set_fn` that writes only itself.
-    ParamSpec { key: "tect.belt_causal", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "New mountain ranges", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.belt_causal),
-        set_fn: |p, v| (p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock) = (v != 0.0, v != 0.0, v != 0.0) },
-    // The causal pipeline's thrust sheets on wide bare flanks (`TectonicParams::belt_sheets`, Ruling LA (e)); hidden
-    // (`NOT_OFFERED`), on for new worlds since CB-9 (2026-12-21), off for a save without the key.
-    ParamSpec { key: "tect.belt_sheets", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Thrust sheets on wide mountain flanks", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.belt_sheets), set_fn: |p, v| p.tect.belt_sheets = v != 0.0 },
-    // The causal pipeline's rock types (`TectonicParams::belt_rock`, CB-7, Ruling LA (r)); hidden (`NOT_OFFERED`), off
-    // on for new worlds since CB-9 (2026-12-21), off for a save without the key.
-    ParamSpec { key: "tect.belt_rock", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Rock types in mountain belts", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.belt_rock), set_fn: |p, v| p.tect.belt_rock = v != 0.0 },
 
     // ---- volcanism & impacts --------------------------------------------
     ParamSpec { key: "volc.count", group: "volcanism", kind: Kind::Int, min: 0.0, max: 100.0, step: 1.0,
@@ -1914,22 +1809,6 @@ const JS_PATHS: &[(&str, &str)] = &[
     // Port-only (Ruling DB item 3): the reference clips at 1 and has no
     // ceiling key.
     ("tect.high_ceiling", ""),
-    // Port-only (Ruling IQ item 2); the reference has no gully term.
-    ("tect.orogen_gully_irregular", ""),
-    // v2.35 traces with the crossing number unconditionally, so the reference has no key for it.
-    ("tect.boundary_crossing_number", ""),
-    // Port-only (BR-1, Ruling KC D1); the reference lays plates out in the map's own rectangle.
-    ("tect.planet_window", ""),
-    // Port-only (BR-2, Rulings KC D2 and KE); the reference stamps its belts in grid cells.
-    ("tect.belt_zones", ""),
-    // Port-only (BR-3 and LB-3); the reference has no fold field.
-    ("tect.belt_folds", ""),
-    // Port-only (the causal belt pipeline, Rulings KK and KM); the reference stamps its belts in grid cells.
-    ("tect.belt_causal", ""),
-    // Port-only (the causal pipeline's thrust sheets, Ruling LA (e)); the reference has no flank geometry.
-    ("tect.belt_sheets", ""),
-    // Port-only (the causal pipeline's rock types, CB-7, Ruling LA (r)); the reference has no bed stack.
-    ("tect.belt_rock", ""),
 
     ("volc.count", "volc.count"),
     ("volc.age", "volc.age"),
@@ -2332,22 +2211,6 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     // The higher world ceiling (Ruling DB item 3, 2026-10-25): every save
     // without the key was generated with the top at 1.
     ("tect.high_ceiling", Value::Bool(false)),
-    // Ruling IQ item 2 (2026-12-01): a save without the key had the regular gully lattice.
-    ("tect.orogen_gully_irregular", Value::Bool(false)),
-    // The multi-ridge port (2026-12-13): a save without the key traced its margins with the raw neighbour count.
-    ("tect.boundary_crossing_number", Value::Bool(false)),
-    // BR-1 (Ruling KC D1, 2026-12-13): a save without the key laid its plates out in the map's own rectangle.
-    ("tect.planet_window", Value::Bool(false)),
-    // BR-2 (Rulings KC D2 and KE, 2026-12-13): a save without the key stamped its belts in grid cells.
-    ("tect.belt_zones", Value::Bool(false)),
-    // BR-3 and LB-3 (2026-12-14): a save without the key drew its belts without folds.
-    ("tect.belt_folds", Value::Bool(false)),
-    // The causal belt pipeline (Rulings KK and KM, 2026-12-14): a save without the key built its belts as stacked effects.
-    ("tect.belt_causal", Value::Bool(false)),
-    // The causal pipeline's thrust sheets (Ruling LA (e), 2026-12-20): a save without the key drew no sheets.
-    ("tect.belt_sheets", Value::Bool(false)),
-    // The causal pipeline's rock types (CB-7, Ruling LA (r), 2026-12-20): a save without the key cut its belts rock-blind.
-    ("tect.belt_rock", Value::Bool(false)),
     // Ruling IQ item 1 (2026-12-01): a save without the key had the snowline as a share of the peak.
     ("passes.glacial_ela", Value::Bool(false)),
     // The glacial pass (Ruling AU). Every save this port has written since
@@ -2525,8 +2388,6 @@ pub const NUMERIC_RULES: &[&str] = &["civ.border_friction"];
 /// verifier finding 2026-11-13).
 pub fn restore_new_world_rules(p: &mut WorldParams, chosen: &dyn Fn(&str) -> Option<Value>) -> Vec<&'static str> {
     let app = defaults();
-    // Compared after the loop, not per write: `tect.belt_causal`'s `set_fn` also writes `tect.belt_sheets` and
-    // `tect.belt_rock` (Ruling LA (ap)), and a key written that way is still a rule this restore changed.
     let keys = || LOADS_WHEN_ABSENT.iter().map(|&(k, _)| k).chain([DEVICE_CHOICE]);
     let before: Vec<Option<Value>> = keys().map(|k| get(p, k)).collect();
     for &(key, absent) in LOADS_WHEN_ABSENT.iter().chain(&[(DEVICE_CHOICE, Value::Bool(false))]) {
@@ -2568,27 +2429,15 @@ pub fn rules_absent_from(state: &serde_json::Value) -> Vec<&'static str> {
 /// drew straight province borders; today's default is 0.6.
 ///
 /// Reads only; must never write `p` (the offer changes nothing until clicked).
-///
-/// **Ruling LA (ap) (2026-12-21): [`BELT_PIPELINE`] is offered as one group.** When any of its three keys is listed,
-/// every member whose live value differs from [`defaults`] is listed too, so an Update never writes the causal belts
-/// without their sheets and rock (a save from between CB-4 and CB-9 carries an explicit `belt_causal: false` and no
-/// sheets or rock key).
 pub fn rules_behind(p: &WorldParams, absent: &[&str]) -> Vec<&'static str> {
     let app = defaults();
     let behind = |k: &str, v: Value| absent.contains(&k) && get(p, k) == Some(v) && get(&app, k) != Some(v);
-    let belt_listed = LOADS_WHEN_ABSENT.iter().any(|&(k, v)| BELT_PIPELINE.contains(&k) && behind(k, v));
     LOADS_WHEN_ABSENT
         .iter()
-        .filter(|&&(k, v)| behind(k, v) || (belt_listed && BELT_PIPELINE.contains(&k) && get(p, k) != get(&app, k)))
+        .filter(|&&(k, v)| behind(k, v))
         .map(|&(k, _)| k)
         .collect()
 }
-
-/// **The causal mountain-belt pipeline's three switches** (CB-9, owner Ruling LA (ap), 2026-12-21): the causal belts,
-/// their thrust sheets and their rock types. The app ships them only together; `tect.belt_causal`'s `set_fn` writes all
-/// three and [`rules_behind`] offers them as one group. Must never be used to change how a save LOADS: each key still
-/// loads exactly as saved, or its [`LOADS_WHEN_ABSENT`] value ([`apply_saved_state`]).
-pub const BELT_PIPELINE: [&str; 3] = ["tect.belt_causal", "tect.belt_sheets", "tect.belt_rock"];
 
 /// **Ruling HN: whether a save's `state` was written before parameter `key`
 /// existed**: it carries no value for it in [`NATIVE_PARAMS_KEY`] (or no such
@@ -2659,13 +2508,7 @@ fn apply_as_saved(p: &mut WorldParams, state: &serde_json::Value) -> usize {
         return 0;
     };
     let mut applied = 0;
-    // `tect.belt_causal`'s `set_fn` writes all three `BELT_PIPELINE` switches (Ruling LA (ap)), so it is applied
-    // first, whatever the map's order, and the other two then take the save's own values; a key the save lacks is put
-    // back to its absent value after the loop. So a save loads exactly as written (an early-trial world, causal on
-    // with no sheets or rock keys, loads them off, as it was generated).
-    let mut entries: Vec<(&String, &serde_json::Value)> = native.iter().collect();
-    entries.sort_by_key(|(k, _)| k.as_str() != BELT_PIPELINE[0]);
-    for (key, value) in entries {
+    for (key, value) in native {
         let parsed = match value {
             serde_json::Value::Bool(b) => Some(Value::Bool(*b)),
             serde_json::Value::Number(n) => n.as_f64().map(Value::Num),

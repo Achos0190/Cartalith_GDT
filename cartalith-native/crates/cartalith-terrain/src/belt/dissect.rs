@@ -30,7 +30,7 @@
 //! **Units.** Heights are in the field's own units throughout (the implicit step, the creep and the lift are linear in
 //! height, so the run does not depend on the unit); the floor comes in the same units from the caller.
 //!
-//! **CB-7** (`tect.belt_rock`, study section 11.11, G-R7, G-R8, G-R14, G-R15): with [`DissectInputs::rock`], each
+//! **CB-7** (study section 11.11, G-R7, G-R8, G-R14, G-R15): with [`DissectInputs::rock`], each
 //! step re-reads every ground cell's rock at its stage-6 depth plus the cut so far and scales `K` by the rock's factor,
 //! averaged in log over the network's blocks ([`RockNet`]); without it every step is CB-8's, bit for bit.
 //!
@@ -39,7 +39,7 @@
 //! drawn zone, nor a cell under the sea (an inland hollow is routed across, never written); leave a cell under
 //! `min(its input height, floor)`; place the network on a
 //! grid finer than [`NET_KM`]; read anything but its inputs, or the host's libm (`+ - * /` and `sqrt` only, so a seed
-//! erodes the same on every platform); run on the parity path (the engine reaches it only under `tect.belt_causal`).
+//! erodes the same on every platform); run on a map with no belt.
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;

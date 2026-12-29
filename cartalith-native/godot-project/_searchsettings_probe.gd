@@ -13,7 +13,7 @@ extends Node
 const WITHOUT_CONTROL := ["basin_routing", "civ.bank_sites", "civ.border_friction", "civ.city_states", "civ.founding_year",
 	"civ.harbour_box", "civ.junction_settlements", "civ.loose_garrisons", "civ.map_crossings", "civ.map_rivers", "civ.merge_ways",
 	"civ.planner_dominant_biome", "civ.port_reach", "civ.port_shore", "civ.river_front", "civ.sea_lanes", "civ.site_map_terms",
-	"geology_model", "geology_processes", "name_unnamed_kinds", "relief_model", "rough_routing", "urban_coastal_setback",
+	"geology_processes", "name_unnamed_kinds", "relief_model", "rough_routing", "urban_coastal_setback",
 	"urban_floodplain_setback", "urban_growth_water_widen", "urban_harbour_front", "urban_market_road_bank", "urban_market_scale",
 	"urban_river_kind_map", "urban_river_smooth", "urban_river_stretch", "urban_riverbank", "urban_street_village",
 	"urban_town_bridge_search", "urban_wall_hug", "ws_tect_editable"]

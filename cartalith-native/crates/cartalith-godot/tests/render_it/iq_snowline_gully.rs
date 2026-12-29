@@ -1,8 +1,7 @@
 //! Owner Ruling IQ items 1 and 2 (2026-12-01): an **ignored measurement** of the glacial snowline in metres
-//! (`passes.glacial_ela`) and the irregular gully lattice (`tect.orogen_gully_irregular`), on the owner's world
+//! (`passes.glacial_ela`) and the irregular gully lattice (`OrogenInputs::irregular`), on the owner's world
 //! (seed 810621, 2048 x 1024, 40 075 km, 36 plates as New World's Classic count writes) and an 800 km region
-//! (2048 x 1311, 14 plates). Arms: `app` (`params::defaults()`, both on), `ela_off`, `gully_off`, `both_off` (today
-//! before the ruling). Per arm it prints:
+//! (2048 x 1311, 14 plates). Arms: `app` (`params::defaults()`, both on), `ela_off` (`gully_off` and `both_off` went with the lattice's switch, RR-5). Per arm it prints:
 //! - the glacial kernel's gate (`h >= snowline` and `T < 0`, `glacial_core`) on belt cells (`orogen_belt_weight` at
 //!   0.5) by |latitude| band, with the arm's own snowline (`glacial_ela_rows` or the share), on the final field;
 //! - the gully regularity: crest spacing along rows and columns inside the belt on the field less a 6-cell box blur
@@ -45,7 +44,7 @@ fn measure_iq_snowline_and_gullies() {
     }
     let worlds: Vec<(&str, f64, usize, usize, bool, usize)> = vec![("world40k", 40_075.0, 2048, 1024, true, 36), ("region800", 800.0, 2048, 1311, false, 14)];
     let only = std::env::var("IQ_WORLDS").ok();
-    let arms: Vec<String> = std::env::var("IQ_ARMS").unwrap_or_else(|_| "app;ela_off;gully_off;both_off".into()).split(';').map(str::to_string).collect();
+    let arms: Vec<String> = std::env::var("IQ_ARMS").unwrap_or_else(|_| "app;ela_off".into()).split(';').map(str::to_string).collect();
     for &(tag, km, gw, gh, world, plates) in &worlds {
         if only.as_deref().is_some_and(|o| !o.split(',').any(|w| w == tag)) {
             continue;
@@ -63,11 +62,6 @@ fn measure_iq_snowline_and_gullies() {
             match arm.as_str() {
                 "app" => {}
                 "ela_off" => p.passes.glacial_ela = false,
-                "gully_off" => p.tect.orogen_gully_irregular = false,
-                "both_off" => {
-                    p.passes.glacial_ela = false;
-                    p.tect.orogen_gully_irregular = false;
-                }
                 other => panic!("unknown arm {other:?}"),
             }
             cartalith_engine::resolve_peak(&mut p);
