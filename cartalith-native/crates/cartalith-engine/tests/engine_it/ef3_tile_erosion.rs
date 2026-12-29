@@ -245,8 +245,9 @@ struct Network {
 /// catch that function being wrong.
 ///
 /// One substitution: `std::collections::BinaryHeap` stands in for the kernel's
-/// `cartalith_jsmath::JsMinHeap`. Both are binary heaps with an unspecified tie-break,
-/// and the fill's `+1e-5` step is what makes exact ties vanishingly rare on a
+/// `cartalith_jsmath::JsMinHeap`. Their tie-breaks differ: `JsMinHeap` hands equal
+/// priorities back in the order its sift fixes, these `(height, cell)` entries pop the
+/// lowest cell index first. The fill's `+1e-5` step is what makes exact ties vanishingly rare on a
 /// real field, so the two orders agree except where the answer does not depend
 /// on them.
 fn network(f: &[f32], w: usize, h: usize, seed: &[f32]) -> Network {

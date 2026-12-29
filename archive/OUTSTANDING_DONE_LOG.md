@@ -941,3 +941,16 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
     > - **Two old test gaps in `cartalith_civ::water`** (found by T2-a's check; the text is the parent's): `keep_maar_lakes` may take a lake outside a maar's rim, and `water_bodies_floored_balanced` may compare the playa mask with the flood before the area floor (grids of 1,006,848 cells or more); no test turns red for either.
     > - **The live exports never read delta fans** (T3-0's check): with `impl ExportRiverSource for WorldGen::fans_under` (`export_raster.rs`) returning nothing, or the network instead, the 76 files of `refactor-r2-t3-0-2026-12-28/tools/live.sh` stay equal and `cargo test` stays green. **Owed before T3-d**, which works round that function: a live export of a map with a delta. Two more changes no test sees: `view_mesh` with the texture's x offset mirrored, `river_label_visible_share` read at twice the zoom.
     > - GT-coast holds C-4, C-7, `height_limit`, `lava_course` and `sea_floor_earth` off in every arm, so a step that moves their code is not seen by it (GT-bench, GT-world and GT-base run them);
+
+## 2026-12-29 (refactor docs pass, branch `r2-docs1`)
+
+- **Closed:** three lines of "Next, in order". The last world change is merged (Ruling LC items 67 to 73); the builds of Ruling LC item 48 were made (`STATUS.md`, Build entry);
+  the `.pck` of v.26.12.23-001 was listed for FX-04 (`STATUS.md`, "Codebase refactor"). The rows read:
+    > - **No world change is left:** the last ones are in (Ruling LC items 67 to 73).
+    > - **Builds for Windows and Android** (Ruling LC item 48), from the second go-live. `STATUS.md`'s Build line says what a build holds; nothing in this file does.
+    > - FX-04's exclusion list was never seen in an export: closes with a listing of the Windows `.pck`, at the first export after builds resume (owner's call; Ruling LC item 10).
+
+## 2026-12-29 (refactor, small left-overs, branch `r2-small1`)
+
+- **Closed:** S1-a1's names left without a reader (`busy_overlay.gd::_tier`, `::_engine_kind`, `pen_link.gd::_name`, `DccWidgets.stage_category`; `markdown_editor.gd::note_link` stays, its probe tests it); the two outdated size checks of `_exportoptions_probe.gd`; and from H1's left-overs:
+    > two doc sentences are wrong (`ef3_tile_erosion.rs::network` calls the heap's tie-break unspecified; `water_bodies_floored` says every flood of the boundary crate goes through it, but `TileFields::with_maar_lakes` floods directly).

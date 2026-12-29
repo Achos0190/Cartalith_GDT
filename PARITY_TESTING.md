@@ -1,16 +1,19 @@
 # Parity testing
 
-> **This method is over (Ruling LE, owner, 2026-12-22; step RR-4 of `REFACTOR_PLAN.md`, 2026-12-28).** The tests guard **our own
+> **This method is over (Ruling LE, owner, 2026-12-22; step RR-4 of `REFACTOR_PLAN.md`, merged 2026-12-29).** **Our own records
+> are the test standard; the HTML goldens are not.** The tests guard **our own
 > results at the app's settings**. The numbers the goldens hold are a record of ours: a step that is meant to move one writes it
 > again and says so, and no new switch is made only to keep parity. What each golden became, and the records at the app's
-> settings, are in `cartalith-native/docs/evidence/refactor-rr4-2026-12-28/`. Many of them are one test over a table of cases since
+> settings, are in `cartalith-native/docs/evidence/refactor-rr4-2026-12-28/` (`sorting.tsv`). The two records at the app's settings are
+> `cartalith-native/crates/cartalith-engine/tests/fixtures/stage_reference_app.txt` and
+> `cartalith-native/crates/cartalith-godot/tests/fixtures/civ_record_app.txt`. The golden tests of class (c), which only the HTML path
+> needs, still run; they leave with RR-5 (planned, not merged). Many of the goldens are one test over a table of cases since
 > RR-4: such a test stops at the first case that fails, and the cases after it do not run. The last case it printed is the one that
 > failed; mend it and run the test again before you call the others good. RR-5 removes the HTML path and rewrites this
 > document; until then the text below says where the numbers came from, not what holds.
 
 The port must reproduce the JS engine's numbers at fixed seeds, not merely look
-similar (`DECISIONS.md` §7). This is how — **for the CPU reference pipeline**,
-which this document still governs in full.
+similar (`DECISIONS.md` §7). This is how that was done, **for the CPU reference pipeline**.
 
 **GPU/optimized paths are a documented exception, not silently unmeasured**
 (`DECISIONS.md` §7a, added 2026-08-16). Where JS-array diffing is genuinely

@@ -20,13 +20,13 @@ Under it, a Rust engine does every computation and the Godot shell does windows,
 `cartalith-godot` touches Godot. The engine was first proved number for number against the JS original (golden-value
 parity, `DECISIONS.md` §7), and deliberate improvements since then ship as switches that are on in the app and off in
 the golden baseline (`DECISIONS.md` §7p), so the parity tests do not move. Ruling LE (2026-12-22) replaces that comparison
-with our own standard: since RR-4 (2026-12-28) those numbers are our own record; RR-5 takes the HTML path out (`REFACTOR_PLAN.md`).
+with our own standard: since RR-4 (merged 2026-12-29) those numbers are our own record; RR-5, planned, takes the HTML path out (`REFACTOR_PLAN.md`).
 
 **For the whole picture, read `PROGRAM_OUTLINE.md`**: what Cartalith is and why it exists, the generation pipeline stage
 by stage, and the features by domain (WORLD, CIVIL, CARTO, Vault, assistant, export, devices), each naming its crate,
 module and main functions and the ruling or research behind it, checked at the code of named commits. It is a map,
-not a status file, and it names what is still pending (CB-9, belts on by default, and Ruling LA (ao)'s basin lakes) rather
-than describing them as built.
+not a status file, and it names what is still pending (Ruling LA (ao)'s basin lakes, for one) rather
+than describing it as built.
 
 ## Where things stand
 
@@ -67,6 +67,9 @@ testable without Godot.
 `cartalith-knowledge` · `cartalith-llm` · `cartalith-llm-loopback` · `cartalith-trace` · `cartalith-render` · `cartalith-godot`
 
 `cartalith-render` draws: the renderer with its looks, the rivers, the data maps, the icon packs, the export writers and the print sheet, without Godot.
+`cartalith-civ` holds the civilisation layer and its data, the faction roster, what a rebuild keeps, the water
+classification and the journey planner. `cartalith-engine` holds the app's parameter table (`params`). A `cartalith-app`
+crate for the session state is planned, not built (`REFACTOR_PLAN.md` T4, T5).
 
 `cartalith-trace` is the opt-in JSON-lines span and event trace (`ARCHITECTURE.md`);
 `cartalith-llm` is the assistant's protocol crate (`LLM_ASSISTANT_SCOPE.md`), with no sockets and no Godot types;
@@ -91,7 +94,7 @@ no Godot type, no model and no socket. It depends on `cartalith-vault`.
 | `OUTSTANDING_WORK.md` | what is left, by area |
 | `DECISIONS.md` | every choice, what it beat, and why, including §7d, the rule that behaviour is the contract and implementation is not |
 | `ARCHITECTURE.md` | the Rust-Godot split and the crate layout |
-| `PARITY_TESTING.md` | golden-value testing against the JS engine |
+| `PARITY_TESTING.md` | how the engine was checked against the JS engine, and the records that guard it now |
 | `JS_SEMANTICS_AUDIT.md` | every place V8 and Rust disagree about a floating-point operation; read before porting |
 | `PROVENANCE.md` | sources, algorithms and formats; what must be hand-ported |
 | `SESSION_HANDOFF.md` | how to hand the work to a fresh session |
@@ -131,7 +134,7 @@ the owner-supplied input to `LOD_DETAIL_SCOPE.md`. Everything the old reading or
 | Path | What it is |
 |---|---|
 | `cartalith-native/` | the Cargo workspace and the Godot project |
-| `reference/` | frozen snapshots (v2.10, v2.11 and the DCC line's v2.71, below): `Cartalith Gen1 v2.10.html` + `FUNCTION_INDEX.md` — since 2026-08-23 a full checklist: every user-facing control (with backing functions) and a one-line purpose for all 1094 functions — and, since 2026-09-02 (`45b368d`), `Cartalith Gen1 v2.11.html` + `FUNCTION_INDEX_v2.11.md`, a byte copy of the v2.11 still at this repository's root. Scope-document line ranges resolve against v2.10; `REFERENCE_DRIFT_v2.10_to_v2.11.md` maps between them. Since 2026-11-01 also `Cartalith v2.71 DCC test.html`, the DCC line's v2.71, copied byte for byte from `Cartalith_RC` (`ed6b3d9`); its function index and drift file are open work (`OUTSTANDING_WORK.md` §2.8) |
+| `reference/` | frozen snapshots (v2.10, v2.11 and the DCC line's v2.71, below): `Cartalith Gen1 v2.10.html` + `FUNCTION_INDEX.md` — since 2026-08-23 a full checklist: every user-facing control (with backing functions) and a one-line purpose for all 1094 functions — and, since 2026-09-02 (`45b368d`), `Cartalith Gen1 v2.11.html` + `FUNCTION_INDEX_v2.11.md`, a byte copy of the v2.11 still at this repository's root. Scope-document line ranges resolve against v2.10; `REFERENCE_DRIFT_v2.10_to_v2.11.md` maps between them. Since 2026-11-01 also `Cartalith v2.71 DCC test.html`, the DCC line's v2.71, copied byte for byte from `Cartalith_RC` (`ed6b3d9`); its function index and drift file are open work (`OUTSTANDING_WORK.md`) |
 | `archive/` | documents that no longer describe the current app (Ruling IG, 2026-11-29), moved with `git mv`: dated audits, closed scopes and research, the source project's old `docs/` tree (`archive/source-project-docs/`), the retired port CHANGELOG, the drafts and superseded design rounds, and the frozen full texts of the core files. Nothing in it is read by default; `archive/README.md` maps every move |
 | `research/` | `lod extra info.md`, the one source-project note kept as current (it targets this port's renderer) |
 | `design/` | owner-supplied UI mockups and handoff specs, imported verbatim |

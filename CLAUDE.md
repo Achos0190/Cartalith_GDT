@@ -207,7 +207,7 @@ current app**; everything else is in `archive/` (one row below), and a name that
 | `ARCHITECTURE.md` | the Rust-Godot split and crate layout |
 | `ROADMAP.md` | the phases (0-6; Phase 6 is the story and tracking layer) and the render-target section |
 | **Porting method and references** | |
-| `PARITY_TESTING.md` | golden-value testing against the JS engine |
+| `PARITY_TESTING.md` | golden-value testing against our own records; the JS engine is no longer the standard (Ruling LE) |
 | `JS_SEMANTICS_AUDIT.md` | **read before porting**: every place V8 and Rust disagree about a floating-point operation, and the `cartalith-jsmath` helper for each |
 | `PROVENANCE.md` | sources, algorithms, formats; what must be hand-ported; third-party code |
 | `SAVEFILE_COMPAT.md` | the `.zip` save format, verified against live code |
