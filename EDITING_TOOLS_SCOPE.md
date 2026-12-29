@@ -385,7 +385,7 @@ Built: importing images with profiles (`colour_import_tests.rs`; same bytes as `
 - The profile source is OQ-2.
 
 **Files.**
-- a new `crates/cartalith-godot/src/print_gamut.rs`
+- a new `crates/cartalith-render/src/print_gamut.rs`
 - `lib.rs` (one `#[func]`)
 - `godot-project/shell/dcc_widgets.gd` (`confirmable_color` only)
 - `godot-project/shell/engine_bridge.gd`

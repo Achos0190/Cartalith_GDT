@@ -127,7 +127,8 @@ has to be built (§5).
 ## 2. The four gaps, as measured
 
 All four are in
-`cartalith-native/crates/cartalith-godot/src/export_raster.rs`.
+`cartalith-native/crates/cartalith-godot/src/export_raster.rs` (their constants and estimates in `export_raster_core.rs`,
+beside it, since the refactor; the renderer and the export writers named below are in `cartalith-native/crates/cartalith-render/`).
 
 ### 2.1 The width ceiling — **closed 2026-09-06**
 
@@ -423,7 +424,7 @@ a width that *can* be run both ways.
 
 *(Everything in this subsection describes the reverted prototype. E1's own
 test file has the same name,
-`cartalith-native/crates/cartalith-godot/tests/render_it/export_bands.rs`, and these
+`cartalith-native/crates/cartalith-render/tests/render_it/export_bands.rs`, and these
 properties are its bar in §7.)*
 
 ---
@@ -934,7 +935,7 @@ Latin-1 only; a non-Latin world name prints `?` (`print_sheet::win_ansi`).
 
 ### 9.2 Step one as built
 
-- **Rust** (`crates/cartalith-godot/src/print_sheet.rs`, Godot-free): `PAGES`
+- **Rust** (`crates/cartalith-render/src/print_sheet.rs`, Godot-free): `PAGES`
   (A4, A3, A2, Letter in mm), `page_mm`, `ladder_width` (the page's map width at
   `TARGET_DPI` 300, rounded up to `BAKE_WIDTHS`), `jpeg_size` (the SOF header),
   and `build`: a 10 mm margin, a bottom band with the title block (world name,
