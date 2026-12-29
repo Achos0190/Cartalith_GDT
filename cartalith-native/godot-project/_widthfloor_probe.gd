@@ -287,7 +287,7 @@ func _census(root: Node, floor_px: float, screen_w: float, tag: String) -> Dicti
 		## **The assertion set: only controls `phone_fit()` has actually
 		## walked.** A window that has never been presented has never been
 		## fitted -- `asset_library_window.gd` and friends call `phone_fit()`
-		## from their own `_popup_full()` -- so a narrow control inside one is
+		## from their own `setup()` -- so a narrow control inside one is
 		## out of this line's reach and asserting on it would be asserting on
 		## whether this probe happened to open that window. Measured: 14 of the
 		## windows census's 689 tappable controls are unfitted, 3 of them under

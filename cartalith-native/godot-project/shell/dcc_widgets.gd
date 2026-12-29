@@ -4795,6 +4795,27 @@ static func phone_head(parent: Control, title: String, subtitle: String) -> Labe
 	parent.move_child(wrap, 0)
 	return t
 
+## Opens a full-bleed window (the Asset library, the Data manager) at the canvas's own placement: everything below the
+## app menu bar, which is what "map hidden while open" means in a shell with no separate workspace stack for windows.
+## Never smaller than the window's own `min_size`, even where that runs off the viewport.
+##
+## **The size comes from the host Control's viewport rect, not from `get_tree().root.size`.** `Window.size` is the OS
+## window in *physical* pixels; an embedded subwindow's `Rect2i` is in the parent viewport's *2D* space, and the two
+## differ by the content scale on any HiDPI display. Measured on a 200 %-scaled Windows desktop (2026-08-20):
+## `root.size.y` read 2066 against a 1031 px viewport, so the window popped 2032 px tall and its own footer and status
+## line fell off the bottom edge, where no scroll reaches. `Control.get_viewport_rect()` is already in the right space.
+static func popup_full(dlg: Window, host) -> void:
+	## PH-12: a phone fills the screen *including* the app menu bar's band -- there is no desktop menu bar there to sit
+	## under (§13 relocates it into the ⋯ overflow sheet), and the 34 px reserved for one is 125 physical px of nothing.
+	if phone_present(dlg, host):
+		return
+	var vp: Vector2 = host.get_viewport_rect().size if host != null \
+		else Vector2(dlg.get_tree().root.get_visible_rect().size)
+	var top := DccTheme.H_MENU_BAR
+	var w: int = maxi(int(vp.x), dlg.min_size.x)
+	var h: int = maxi(int(vp.y) - top, dlg.min_size.y)
+	dlg.popup(Rect2i(0, top, w, h))
+
 ## Adds an empty `MarginContainer` with the given pixel margins to `parent` and
 ## returns it so the caller can add its own child to it.
 static func pad(parent: Control, l: int, t: int, r: int, b: int) -> MarginContainer:

@@ -90,7 +90,7 @@ var _worst_foot_route := ""
 ## of the code either -- `MISTAKES.md`: "check every verification item's premise
 ## holds before you write the item". Three of this probe's premises do not hold
 ## on a phone, where `DccWidgets.phone_window()` clears `min_size` to (0, 0) and
-## `_popup_full()` returns before it sizes anything.
+## `DccWidgets.popup_full()` returns before it sizes anything.
 var _skipped := 0
 
 func _skip(why: String) -> void:
@@ -727,7 +727,7 @@ func _ab(w: Node, win: Window, route: String, foot: Container, post_min: float) 
 ## pane is too wide", and widening a declared minimum is sometimes the right
 ## answer. This runs that alternative: it puts the pre-fix footer back, sets
 ## `min_size.x` to the 1372 px the pane actually wanted, re-runs the window's
-## own `_popup_full()`, and asks whether the picker became reachable.
+## own opening (`DccWidgets.popup_full()`), and asks whether the picker became reachable.
 ##
 ## The measurement that decides it is in ROOT-viewport coordinates, not
 ## window-local ones. An embedded sub-window that is wider than the viewport it
@@ -735,12 +735,12 @@ func _ab(w: Node, win: Window, route: String, foot: Container, post_min: float) 
 ## clip that matters has moved one level out, which is the same reason
 ## `_visible_rect()` has to carry the `Window` term at all.
 func _counterfactual(w: Node, win: Window, foot: Container) -> void:
-	## Premise: `_popup_full()` is what turns `min_size` into a window size, and
+	## Premise: `DccWidgets.popup_full()` is what turns `min_size` into a window size, and
 	## on a phone its FIRST line returns before it sizes anything (§13 gives the
 	## handset the whole screen). Raising a minimum that nothing reads measures
 	## nothing.
 	if DccTheme.is_phone():
-		_skip("counterfactual: `_popup_full()` returns early on a phone, so `min_size` is never read")
+		_skip("counterfactual: `popup_full()` returns early on a phone, so `min_size` is never read")
 		return
 	_log("--- counterfactual: raise min_size.x to the 1372 px the pane wanted ---")
 	var note: Label = null
@@ -768,7 +768,7 @@ func _counterfactual(w: Node, win: Window, foot: Container) -> void:
 	foot.move_child(spacer, 1)
 	await _frames(4)
 	win.min_size = Vector2i(int(w.get_contents_minimum_size().x), keep_win_min.y)
-	w._popup_full()
+	DccWidgets.popup_full(win, w._host)
 	await _frames(8)
 	var root_vp: Vector2 = get_viewport().get_visible_rect().size
 	var edge_in_root := picker.get_global_rect().end.x + float(win.position.x)
@@ -799,7 +799,7 @@ func _counterfactual(w: Node, win: Window, foot: Container) -> void:
 	note.text_overrun_behavior = keep_overrun
 	note.custom_minimum_size.x = keep_min
 	note.clip_text = keep_clip
-	w._popup_full()
+	DccWidgets.popup_full(win, w._host)
 	await _frames(8)
 	_check(win.min_size == keep_win_min and _shown(picker) > 0.999,
 		"the counterfactual left the window as it found it (min_size=%s, picker shown=%.3f)"
@@ -1049,7 +1049,7 @@ func _ready() -> void:
 
 	## **A READING, not an assertion.** The declared minimum has two numbers and
 	## this lane fixed the width one. The height one is measured here and left
-	## alone deliberately: `_popup_full()` opens at
+	## alone deliberately: `DccWidgets.popup_full()` opens at
 	## `maxi(viewport.y - H_MENU_BAR, min_size.y)`, so at a viewport exactly as
 	## tall as `min_size.y` the window is `H_MENU_BAR` px taller than the space
 	## below the menu bar and its own bottom edge hangs off. Whether that is a

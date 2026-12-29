@@ -659,7 +659,7 @@ func setup(host: DccApp, bridge: EngineBridge) -> void:
 	get_ok_button().hide()   ## the window bar's own Close chip replaces it.
 	## The canvas draws this as a full-bleed workspace with its own 34 px window
 	## bar, not a floating dialog with an OS title bar -- so the OS chrome comes
-	## off and `_popup_full()` sizes it under the app menu bar, exactly as the
+	## off and `DccWidgets.popup_full()` sizes it under the app menu bar, exactly as the
 	## Asset library window does.
 	borderless = true
 	add_theme_stylebox_override("panel", DccTheme.panel("bg"))
@@ -692,38 +692,11 @@ func setup(host: DccApp, bridge: EngineBridge) -> void:
 	if _phone:
 		_host.phone_fit(self, 1.0)
 
-## The canvas's own placement: the window occupies everything below the app menu
-## bar, which is what "map hidden while open" means in a shell with no separate
-## workspace stack for windows.
-##
-## **The size comes from the host Control's viewport rect, not from
-## `get_tree().root.size`.** `Window.size` is the OS window in *physical*
-## pixels; an embedded subwindow's `Rect2i` is in the parent viewport's *2D*
-## coordinate space, and the two differ by the content scale on any HiDPI
-## display. Measured here on a 200 %-scaled Windows desktop: `root.size.y` read
-## 2066 against a 1031 px viewport, so this window was popped 2032 px tall
-## inside a 1031 px space and its own footer and status line fell off the bottom
-## edge -- invisible, and reachable by no scroll. `Control.get_viewport_rect()`
-## is already in the right space. The Asset library window carried the identical
-## bug (same code, copied) and is fixed the same way.
-func _popup_full() -> void:
-	## PH-12: a phone fills the whole screen -- §13 relocates the app menu bar
-	## into the ⋯ overflow sheet, so there is nothing for this window to sit
-	## under and the 34 px reserved for it is 125 physical px of nothing.
-	if DccWidgets.phone_present(self, _host):
-		return
-	var vp: Vector2 = _host.get_viewport_rect().size if _host != null \
-		else Vector2(get_tree().root.get_visible_rect().size)
-	var top := DccTheme.H_MENU_BAR
-	var w: int = maxi(int(vp.x), min_size.x)
-	var h: int = maxi(int(vp.y) - top, min_size.y)
-	popup(Rect2i(0, top, w, h))
-
 ## `group`, if given, selects that group's first route; empty selects the very
 ## first route overall. Both `menus.gd`'s four Data-menu group items and a bare
 ## "open the window" caller go through this one entry point.
 func open(group: String = "") -> void:
-	_popup_full()
+	DccWidgets.popup_full(self, _host)
 	var target := ""
 	if group != "":
 		for r in ROUTES:
@@ -745,7 +718,7 @@ func open(group: String = "") -> void:
 ## above takes a *group* and lands on that group's first route, which is what
 ## the four collapsed group rows used to do.
 func open_route(route_id: String) -> void:
-	_popup_full()
+	DccWidgets.popup_full(self, _host)
 	_select_route(route_id)
 	_refresh_foot()
 	_refresh_status()
@@ -753,7 +726,7 @@ func open_route(route_id: String) -> void:
 ## `right_dock.gd`'s Region select ▸ *Send to Data ▸ Export* (RD-09): open
 ## straight onto the tile-export route with the marquee already read.
 func open_tile_export() -> void:
-	_popup_full()
+	DccWidgets.popup_full(self, _host)
 	_select_route("export_maps")
 	_refresh_foot()
 	_refresh_status()
@@ -2052,7 +2025,7 @@ func _pattern_actions(route: Dictionary) -> void:
 ## sit in the part that fell off the edge.
 ##
 ## **Raising `min_size` instead would not have fixed it, and this was measured
-## rather than assumed** -- see `_popup_full()`, which pops at
+## rather than assumed** -- see `DccWidgets.popup_full()`, which pops at
 ## `maxi(viewport.x, min_size.x)`. A 1372 px declared minimum pops a 1372 px
 ## sub-window inside a 1152 px viewport, and the picker moves from *clipped by
 ## the window* to *outside the application*. `shown` stays 0.000 either way.

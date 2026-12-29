@@ -1144,7 +1144,7 @@ var _slice_overwrite := false
 # (2026-08-25): *"not all screens are optimised for a mobile phone, among
 # others the asset manager screen."* It had none of the shell's three-call
 # phone treatment (`DccWidgets.phone_window` / `phone_present` /
-# `DccShell.phone_fit`), so `_popup_full()` filled a 1440x3168 panel with a
+# `DccShell.phone_fit`), so `DccWidgets.popup_full()` filled a 1440x3168 panel with a
 # composition authored at 1180x760 and drew every one of it at **native device
 # resolution**. Measured before the fix, at 1440x3168 (`_ph9_probe.gd`):
 # 59 tappable controls, all 59 under §13's floor (44 dp = 161 physical px at
@@ -1347,14 +1347,14 @@ func setup(host: DccApp, bridge: EngineBridge) -> void:
 	get_ok_button().hide()   ## the window bar's own Close chip replaces it.
 	## The canvas draws this as a full-bleed workspace with its own 34 px window
 	## bar, not as a floating dialog with an OS title bar -- so the OS chrome
-	## comes off and `_popup_full()` below sizes it under the app menu bar.
+	## comes off and `DccWidgets.popup_full()` sizes it under the app menu bar.
 	borderless = true
 	add_theme_stylebox_override("panel", DccTheme.panel("bg"))
 	add_theme_constant_override("buttons_min_height", 0)
 	add_theme_constant_override("margin", 0)
 	## `AcceptDialog` enables `wrap_controls` in its constructor: the window
 	## grows to its contents' minimum size on every `child_controls_changed()`,
-	## and only ever grows. A full-bleed window sized by `_popup_full()` must
+	## and only ever grows. A full-bleed window sized by `DccWidgets.popup_full()` must
 	## not, or one oversized child min -- for one frame -- pushes its own status
 	## line past the bottom edge for good. Found on the Data manager rebuild
 	## (2026-08-20); see that file's `setup()` for the measurement.
@@ -1438,38 +1438,12 @@ static func family_slots_of(bridge, key: String) -> Array:
 			out.append(s)
 	return out
 
-## The canvas's own placement: the window occupies everything below the app
-## menu bar, which is what "map hidden while open" means in a shell that has no
-## separate workspace stack for windows.
-##
-## Sized from the host Control's viewport rect, **not** `get_tree().root.size`
-## -- see `data_manager_window.gd::_popup_full()` for the full finding. Short
-## version: `Window.size` is physical pixels, an embedded subwindow's `Rect2i`
-## is the parent viewport's 2D space, and on a HiDPI display the two differ by
-## the content scale, which pops the window at twice the height it should be and
-## drops its own status line off the bottom edge with no scroll that can reach
-## it. Found during the Data manager rebuild (2026-08-20); this file had the
-## same line and the same bug.
-func _popup_full() -> void:
-	## PH-12: a phone fills the screen *including* the app menu bar's band --
-	## there is no desktop menu bar there to sit under (§13 relocates it into
-	## the ⋯ overflow sheet), and the 34 px reserved for one is 125 physical px
-	## of nothing at this density.
-	if DccWidgets.phone_present(self, _host):
-		return
-	var vp: Vector2 = _host.get_viewport_rect().size if _host != null \
-		else Vector2(get_tree().root.get_visible_rect().size)
-	var top := DccTheme.H_MENU_BAR
-	var w: int = maxi(int(vp.x), min_size.x)
-	var h: int = maxi(int(vp.y) - top, min_size.y)
-	popup(Rect2i(0, top, w, h))
-
 ## `family_key` scopes the family rail's selection (Assets ▸ Icon families ▸
 ## / Texture sets ▸ open the window this way); `open_slicer` opens the slicer
 ## modal on top, per §2.3's "opens the library window with the slicer modal
 ## already open."
 func open(family_key: String = "", open_slicer: bool = false) -> void:
-	_popup_full()
+	DccWidgets.popup_full(self, _host)
 	_refresh_pack_status()
 	if family_key != "" and not _family_by_key(family_key).is_empty():
 		_select_family(family_key)
@@ -5225,7 +5199,7 @@ func _build_slicer_modal() -> void:
 	## dialog's viewport is content-scaled by `phone_scale()` -- so a slicer
 	## sized to fill "the screen" from inside it would be sized in units 3.66x
 	## larger than the screen's. That is the same physical-pixels-vs-parent-
-	## space confusion `_popup_full()` records above, one level further in.
+	## space confusion `DccWidgets.popup_full()` records, one level further in.
 	## Parenting it to the shell puts it in the same unscaled space every other
 	## phone window measures itself against, and costs nothing on the desktop:
 	## the two `_close_slicer` connections above plus the Close chip's own call
@@ -5558,7 +5532,7 @@ func _set_fill(overwrite: bool) -> void:
 ## Shows the slicer, first popping the library if it is not open. Refreshes which controls the current target uses. On a phone it is presented full-screen; on desktop centred at its card size.
 func _open_slicer() -> void:
 	if not visible:
-		_popup_full()
+		DccWidgets.popup_full(self, _host)
 	## Ruling FP: opened from the Pins category, a slice into custom icons lands in the Pins set (so every cell is a pin).
 	if _current_family == "pins" and _slicer_set != null and _slicer_set.text == "Default":
 		_slicer_set.text = PINS_SET
