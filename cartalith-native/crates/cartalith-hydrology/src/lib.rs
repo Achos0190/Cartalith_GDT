@@ -2541,7 +2541,7 @@ pub const CARVE_KEEP_LAKE_DEPTH: f64 = 0.004;
 /// receiver grid the runs were traced along (`-1` for none). `lake_surface` is
 /// the routing surface the runs were routed over, or `None` when routing used
 /// the raw field (there are then no filled depressions to keep). `world` wraps
-/// the x axis for the diagonal-step test. `disc_wraps` (LC-32, `WorldParams::seam_fit`; a
+/// the x axis for the diagonal-step test. `disc_wraps` (LC-32; a
 /// planet only) lets the valley's disc go on across the date line; `false` clamps it at the
 /// edge, as [`enforce_channel_descent`]'s does, which leaves a valley beside the line with a
 /// cliff for its far side where a cell is smaller than about 2 km. Returns every lowered cell

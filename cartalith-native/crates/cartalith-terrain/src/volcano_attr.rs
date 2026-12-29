@@ -389,10 +389,10 @@ pub(crate) fn beside(x: f64, cx: f64, gw: usize) -> f64 {
     if x - cx > w / 2.0 { x - w } else if cx - x > w / 2.0 { x + w } else { x }
 }
 
-/// **Whether the ground of a planet carries `e` on the far side of the date line too** (LC-32): the stamps go on there only with
-/// `WorldParams::seam_fit`, and a world does not say how it was made. Its marks do: every cell the stamp reaches holds at least the
+/// **Whether the ground of a planet carries `e` on the far side of the date line too** (LC-32): the stamps of a world made before
+/// 2026-12-23 were cut off there, and a world does not say when it was made. Its marks do: every cell the stamp reaches holds at least the
 /// stamp's own claim ([`owner_value`]) in `volcanic_field`, so the far half was stamped exactly when all its cells do. A world made
-/// without the switch, a cone that was recorded and not stamped and a disc that only touches the edge answer no.
+/// before that, a cone that was recorded and not stamped and a disc that only touches the edge answer no.
 ///
 /// A dome or a maar leaves no such mark, and is over the line only where `volcano_kinds::LateKinds::wrap` put it there whole.
 /// A flood basalt is no stamp, and a supervolcano is never sited over the line. Must be asked of a whole planet only.
@@ -431,7 +431,7 @@ impl VolcanoIndex {
     }
 
     /// [`Self::new`] on a planet (LC-32): an edifice `over` answers for owns its far half too, on the other side of the date line.
-    /// Generation answers with its switch; everyone who reads a finished world with [`stands_over_the_line`].
+    /// Generation goes round on every planet; everyone who reads a finished world with [`stands_over_the_line`].
     pub fn round(edifices: &[PlacedEdifice], gw: usize, gh: usize, over: impl Fn(&PlacedEdifice) -> bool) -> VolcanoIndex {
         let bw = ((gw as f64 / BUCKET_CELLS).ceil() as usize).max(1);
         let bh = ((gh as f64 / BUCKET_CELLS).ceil() as usize).max(1);

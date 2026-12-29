@@ -350,10 +350,9 @@ pub(crate) fn river_carve(
         Vec::new()
     } else {
         let lakes = lake_surface.as_deref();
-        // LC-32: a valley beside the date line has both its sides.
-        let wraps = world && p.seam_fit;
         let grade = RiverGrade { order: &order, flow: &flow, cell_km: p.map_width_km / gw as f64, unit_m: p.peak_m / (1.0 - sea_level) };
-        carve_graded_network(field, gw, gh, world, wraps, &polys, &half_ws, &ch.recv, lakes, sea_level, &grade)
+        // LC-32: a valley beside a planet's date line has both its sides (the second `world`).
+        carve_graded_network(field, gw, gh, world, world, &polys, &half_ws, &ch.recv, lakes, sea_level, &grade)
     };
     for i in cut {
         rmask[i] = 1;
@@ -441,15 +440,15 @@ mod tests {
         }
     }
 
-    /// Protects (LC-32): a river's valley goes over the date line on a planet with `seam_fit`, and never on a planet without it or on a
-    /// regional map with it. MUTATION: `world && p.seam_fit` in [`river_carve`] as `world`, as `p.seam_fit` or as `false`.
+    /// Protects (LC-32): a river's valley goes over the date line on a planet and never on a regional map. MUTATION: the second `world` of
+    /// [`river_carve`]'s call as `true` or as `false`.
     #[test]
-    fn a_valley_goes_over_the_line_on_a_planet_with_the_switch_only() {
+    fn a_valley_goes_over_the_line_on_a_planet_only() {
         let (gw, gh) = (32usize, 24usize);
         let n = gw * gh;
-        for (world, fit) in [(true, true), (true, false), (false, true)] {
+        for world in [true, false] {
             let mut p = WorldParams::defaults(gw, gh, 1);
-            (p.world, p.seam_fit, p.map_width_km) = (world, fit, 32.0);
+            (p.world, p.map_width_km) = (world, 32.0);
             // One wide river down the second column.
             let run: Vec<(f64, f64)> = (2..gh - 2).map(|y| (1.5, y as f64 + 0.5)).collect();
             let mut recv = vec![-1i32; n];
@@ -462,7 +461,7 @@ mod tests {
             let rock = crate::stages::surface::rock_context(&p, 0.42, 1.0, &geology);
             river_carve(&p, 0.42, &rock, traced, &mut geology, &mut f);
             assert!((0..n).any(|i| i % gw == 0 && f[i] < before[i]), "premise: the valley is cut");
-            assert_eq!((0..n).any(|i| i % gw == gw - 1 && f[i] < before[i]), world && fit, "planet {world}, switch {fit}");
+            assert_eq!((0..n).any(|i| i % gw == gw - 1 && f[i] < before[i]), world, "planet {world}");
         }
     }
 }

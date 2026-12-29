@@ -70,14 +70,9 @@ pub(crate) fn edifice_pit_fill(p: &WorldParams, volcanic_field: &[f32], field: &
     // edifices: erosion and the carve cut them again downstream). See `VolcanismParams::fill_edifice_pits`; off in
     // `WorldParams::defaults`, so the parity path skips it by control flow.
     if p.volc.fill_edifice_pits && p.volc.edifice_model {
-        cartalith_terrain::edifice_pits::fill_edifice_pits(gw, gh, p.world && p.seam_fit, field, volcanic_field);
+        cartalith_terrain::edifice_pits::fill_edifice_pits(gw, gh, p.world, field, volcanic_field);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S21 edifice pit fill", "ran" => p.volc.fill_edifice_pits && p.volc.edifice_model, "field" => field);
-}
-
-/// Whether [`open_sea`] follows OG-11c's rule on this map: on a planet with the date line's switch, on a regional map with its own.
-fn largest_is_open(p: &WorldParams) -> bool {
-    if p.world { p.seam_fit } else { p.largest_sea_open }
 }
 
 /// **The open sea** (OG-11c), once for the two stages that ask: which cells under the sea are sea, and which the floor of a hollow. DERIVES.
@@ -85,11 +80,9 @@ fn largest_is_open(p: &WorldParams) -> bool {
 /// Reads `field` before S22 fills any hollow. `None` where neither reader runs. A below-sea cell that is not in it (a carved gorge
 /// floor dropping under sea level inland: measured on 24601's archipelago, where those were most of the remaining 1-3-cell
 /// lakes) is a closed hollow too, and S22 drains it like one; the open sea never is.
-///
-/// Without either switch: the below-sea cells joined to any of the map's four sides, on a planet too, where two of them are no sides.
 pub(crate) fn open_sea(p: &WorldParams, sea_level: f64, field: &[f32]) -> Option<Vec<bool>> {
     (p.tect.orogen_relief || p.volc.dry_active_craters)
-        .then(|| cartalith_terrain::open_sea::open_sea(field, sea_level, p.gw, p.gh, p.world && p.seam_fit, largest_is_open(p)))
+        .then(|| cartalith_terrain::open_sea::open_sea(field, sea_level, p.gw, p.gh, p.world))
 }
 
 /// **S22, the late breach of the orogen belt** (Ruling CU item 1; CB-0, CB-4): drains the closed hollows the relief and the
@@ -100,8 +93,8 @@ pub(crate) fn open_sea(p: &WorldParams, sea_level: f64, field: &[f32]) -> Option
 /// - Writes: `field` (notched sills, filled hollows below the sea). Must never touch the open sea.
 ///
 /// It runs before the trace, so it finds no valley the rivers have opened, and opens those that step over a corner itself
-/// (`orogen::breach_belt_valleys`, Ruling LC item 38). With `seam_fit` its flood goes
-/// over a planet's date line; without, it reads the line as a map edge (F-05, Ruling LC item 18). `open_sea` is [`open_sea`]'s.
+/// (`orogen::breach_belt_valleys`, Ruling LC item 38). Its flood goes over a planet's
+/// date line (F-05, Ruling LC item 18). `open_sea` is [`open_sea`]'s.
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn late_belt_breach(
     p: &WorldParams,
@@ -114,7 +107,7 @@ pub(crate) fn late_belt_breach(
 ) {
     let (gw, gh) = (p.gw, p.gh);
     // OG-11c: on a planet water passes over the date line.
-    let wrap = p.world && p.seam_fit;
+    let wrap = p.world;
     // Ruling CU item 1, the late drain over the orogen belt: the dissected
     // relief and every stage after it (light pass, carve, glacial) leave
     // closed hollows there, which the water-body classifier pools into
@@ -243,7 +236,7 @@ pub(crate) fn flood_basalt_row(
 ///
 /// Reads `sea_level` and `volcanoes`; writes `field`, summit zones of active edifices only (with `volc.height_limit` their craters only, and those
 /// whose floor lies under the sea too).
-/// After every stage that can pool a crater again. Its flood knows the sea by the map's edge rows, and with OG-11c's rule by `open_sea` ([`largest_is_open`]).
+/// After every stage that can pool a crater again. Its flood knows the sea by the map's edge rows and by `open_sea` (OG-11c).
 pub(crate) fn dry_active_craters(
     p: &WorldParams,
     sea_level: f64,
@@ -261,7 +254,7 @@ pub(crate) fn dry_active_craters(
     if p.volc.dry_active_craters
         && let Some(v) = volcanoes
     {
-        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, world, world && p.seam_fit, field, sea_level, open_sea.filter(|_| largest_is_open(p)), p.volc.height_limit, v);
+        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, world, world, field, sea_level, open_sea, p.volc.height_limit, v);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S23d dry active craters", "field" => field);
 }
@@ -361,8 +354,7 @@ pub(crate) fn land_to_trace<'a>(vents: &[(usize, f32)], field: &'a [f32]) -> std
     land
 }
 
-/// What the switches hand the repairs: each stage against the function it calls, on ground where the answers differ. `seam_fit` is a
-/// planet's, `largest_sea_open` a regional map's, and with neither every stage is what it was.
+/// What the stages hand the repairs: each against the function it calls, on ground where a planet's answers and a region's differ.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -375,12 +367,10 @@ mod tests {
     /// A cell of the inland sea.
     const INLAND: usize = 24 * GW + 38;
 
-    /// Every map there is by the switches: `(planet, seam_fit, largest_sea_open)`.
-    const MAPS: [(bool, bool, bool); 8] = [(true, true, false), (true, true, true), (true, false, false), (true, false, true), (false, true, false), (false, true, true), (false, false, false), (false, false, true)];
-
-    fn params((world, fit, largest): (bool, bool, bool)) -> WorldParams {
+    /// A map of `GW` by `GH` cells with the port's volcanoes and belts: a whole planet, or a region.
+    fn params(planet: bool) -> WorldParams {
         let mut p = WorldParams::defaults(GW, GH, 1);
-        (p.world, p.seam_fit, p.largest_sea_open) = (world, fit, largest);
+        p.world = planet;
         (p.volc.edifice_model, p.volc.fill_edifice_pits, p.volc.dry_active_craters, p.tect.orogen_relief) = (true, true, true, true);
         p
     }
@@ -413,7 +403,7 @@ mod tests {
         let hollow = 29 * GW + 1;
         f[hollow] = 0.45;
         for limit in [false, true] {
-            let mut p = params((true, true, false));
+            let mut p = params(true);
             p.volc.height_limit = limit;
             let mut got = f.clone();
             dry_active_craters(&p, SEA, Some(&Arc::new(table.clone())), None, &mut got);
@@ -422,53 +412,50 @@ mod tests {
         }
     }
 
-    /// Protects: a planet's repairs go over the date line with `seam_fit` and only with it; the open sea follows OG-11c's rule on a planet with
-    /// `seam_fit` and on a regional map with `largest_sea_open`; nothing else changes any of them. MUTATIONS: `p.world && p.seam_fit` as `p.world` or
-    /// as `p.seam_fit` in any of the four stages; `largest_is_open` as either of its arms, `true` or `false`; `open_sea.filter(..)` left out.
+    /// Protects: a planet's repairs go over the date line and a region's do not; the open sea is the one that reaches an edge of the map, or a pole, and the
+    /// largest wherever it lies, on both (OG-11c). MUTATIONS: `p.world` as `true` or `false` in any of the four stages; `open_sea` not handed
+    /// to `dry_active_craters`; the largest sea left out of `open_sea::open_sea`.
     #[test]
-    fn the_repairs_follow_their_switches() {
+    fn the_repairs_go_round_a_planet_and_no_region() {
         use cartalith_terrain::{edifice_pits, open_sea::open_sea as rule, orogen};
         let (f, m, table) = ground();
         let mut seen = std::collections::BTreeSet::new();
-        for map in MAPS {
-            let p = params(map);
-            let (world, fit, largest) = map;
-            let wrap = world && fit;
-            let largest = if world { fit } else { largest };
+        for world in [true, false] {
+            let p = params(world);
 
             let (mut got, mut want) = (f.clone(), f.clone());
             edifice_pit_fill(&p, &m, &mut got);
-            edifice_pits::fill_edifice_pits(GW, GH, wrap, &mut want, &m);
-            assert!(got == want, "{map:?}: the flanks");
+            edifice_pits::fill_edifice_pits(GW, GH, world, &mut want, &m);
+            assert!(got == want, "planet {world}: the flanks");
             seen.insert(("flanks", bits(&got)));
 
             let open = open_sea(&p, SEA, &f).expect("both readers run");
-            assert!(open == rule(&f, SEA, GW, GH, wrap, largest), "{map:?}: the open sea");
-            assert_eq!((open[INLAND], open[6 * GW + GW - 1]), (largest, !wrap), "{map:?}: the inland sea and the pond at the edge");
+            assert!(open == rule(&f, SEA, GW, GH, world), "planet {world}: the open sea");
+            assert_eq!((open[INLAND], open[6 * GW + GW - 1]), (true, !world), "planet {world}: the inland sea and the pond at the edge");
 
             // The belt is every cell: only a volcano's summit and the open sea are left out.
             let (mut got, mut want) = (f.clone(), f.clone());
             late_belt_breach(&p, SEA, None, Some(vec![1; GW * GH]), &m, Some(&open), &mut got);
-            let mask: Vec<u8> = edifice_pits::flank_mask_from_volcanic_field(&m, GW, GH, wrap)
+            let mask: Vec<u8> = edifice_pits::flank_mask_from_volcanic_field(&m, GW, GH, world)
                 .iter()
                 .zip(&open)
                 .map(|(&k, &o)| if k == edifice_pits::FLANK_CALDERA { k } else if o { edifice_pits::FLANK_NONE } else { edifice_pits::FLANK_FLANK })
                 .collect();
             let depth = cartalith_terrain::geology::m_to_norm(orogen::OrogenTuning::default().breach_max_depth_m, SEA, p.peak_m);
-            orogen::breach_belt_valleys(GW, GH, wrap, &mut want, &mask, SEA, depth);
-            assert!(got == want, "{map:?}: the breach");
-            assert_eq!(f64::from(got[INLAND]) < SEA, largest, "{map:?}: a sea that is not open is filled");
+            orogen::breach_belt_valleys(GW, GH, world, &mut want, &mask, SEA, depth);
+            assert!(got == want, "planet {world}: the breach");
+            assert!(f64::from(got[INLAND]) < SEA, "planet {world}: the inland sea was filled");
             seen.insert(("valleys", bits(&got)));
 
             let (mut got, mut want) = (f.clone(), f.clone());
             dry_active_craters(&p, SEA, Some(&Arc::new(table.clone())), Some(&open), &mut got);
-            edifice_pits::dry_active_craters(GW, GH, world, wrap, &mut want, SEA, largest.then_some(&open), false, &table);
-            assert!(got == want, "{map:?}: the crater");
+            edifice_pits::dry_active_craters(GW, GH, world, world, &mut want, SEA, Some(&open), false, &table);
+            assert!(got == want, "planet {world}: the crater");
             seen.insert(("crater", bits(&got)));
         }
-        // The fixture tells the maps apart, or it would hold nothing.
-        for (what, n) in [("flanks", 2), ("valleys", 3), ("crater", 3)] {
-            assert_eq!(seen.iter().filter(|s| s.0 == what).count(), n, "{what}");
+        // The fixture tells a planet from a region, or it would hold nothing.
+        for what in ["flanks", "valleys", "crater"] {
+            assert_eq!(seen.iter().filter(|s| s.0 == what).count(), 2, "{what}");
         }
     }
 
@@ -479,7 +466,7 @@ mod tests {
 
     /// Every volcano rule K7 and K8 read, on a planet of `GW` by `GH` cells whose stamps cross the date line; the switch as given.
     fn young_params(on: bool) -> WorldParams {
-        let mut p = params((true, true, false));
+        let mut p = params(true);
         (p.volc.morphometry, p.volc.cinder_grid_law, p.volc.age_weathering, p.volc.young_after_ice) = (true, true, true, on);
         p
     }
@@ -528,8 +515,8 @@ mod tests {
             (p, f, geo, young)
         };
 
-        for map in MAPS {
-            assert_eq!(stamped(&params(map), 0.42, TOP).wrap, map.0 && map.1, "{map:?}: only a planet's stamps go round, and only with its switch");
+        for planet in [true, false] {
+            assert_eq!(stamped(&params(planet), 0.42, TOP).wrap, planet, "only a planet's stamps go round");
         }
         let (_, f, geo, young) = run(false);
         assert!(young.is_none() && f == planned && geo.column().expect("rock").rock_top == column.rock_top, "the switch is off");

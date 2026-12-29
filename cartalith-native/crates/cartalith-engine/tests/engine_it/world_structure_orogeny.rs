@@ -9,7 +9,7 @@
 //! Every expected value is a literal computed outside this build (IEEE-754
 //! doubles, the same arithmetic V8 does), never the function under test.
 
-use cartalith_engine::{generate_terrain, world_structure_orogeny_ks, WorldParams, WorldStructureParams};
+use cartalith_engine::{world_structure_orogeny_ks, WorldStructureParams};
 
 /// A World Structure fixture at a fixed continentality/fragmentation/hotspot
 /// density, varying only the two inputs `world_structure_orogeny_ks` reads.

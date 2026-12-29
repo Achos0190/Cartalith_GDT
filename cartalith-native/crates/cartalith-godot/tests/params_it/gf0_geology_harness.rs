@@ -858,8 +858,6 @@ fn app_params_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> Wo
     // R1.5's fixes stay OFF here: every GF bar was measured with the older craters and volcanoes. (Until RR-5 also on the
     // HTML's order of the surface processes; that order is gone, so the older tables cannot be measured again.)
     (p.crater.own_age, p.volc.age_weathering) = (false, false);
-    // As do the date line and the largest sea (LC-32, OG-11c; on in the app since the same day): the replay below knows neither.
-    (p.seam_fit, p.largest_sea_open) = (false, false);
     // And SW-2's: the sediments, the lifted beds and the sunken calderas (C-10, C-8, C-9).
     (p.geology_cover, p.rebound_lifts_beds, p.collapse_below_sea) = (false, false, false);
     // And C-4 (on in the app since 2026-12-26): the replay does not wear the country by its rock.
@@ -2061,6 +2059,7 @@ fn budget_m(p: &WorldParams, pre: &WorldState, shape: &[f64], d1_m: f64, tau: f6
 }
 
 /// One construction's product and its B14 bookkeeping.
+#[allow(dead_code)] // some of its bookkeeping was read by the runs that went with the older order alone
 struct Constructed {
     field: Vec<f32>,
     col: GeologyColumn,
@@ -2243,6 +2242,7 @@ fn construct(p: &WorldParams, pre: &WorldState, shape: &[f64], ocean0: &[bool], 
 }
 
 /// One uplift-driven stage's report.
+#[allow(dead_code)] // some of its bookkeeping was read by the runs that went with the older order alone
 struct StageOut {
     /// Cells below 1.0 on the stage's input that the kernel's final clamp
     /// held at 1.0 in any step (B15: must be 0).

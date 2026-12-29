@@ -493,7 +493,7 @@ pub fn reconstruct_boundary_stress(
 /// `decay` defaults to `max(3, w/80)`. `Math.exp` is `js_exp`, not Rust's —
 /// they diverge, and this value is consumed directly as a lithology weight.
 ///
-/// `wrap` (LC-32, `WorldParams::seam_fit`): on an imported planet the arc fades across the date line; `false` is the reference.
+/// `wrap` (LC-32): on an imported planet the arc fades across the date line; `false` is the reference.
 #[must_use]
 pub fn stamp_volcanic_arcs(boundary_type: &[u8], w: usize, h: usize, decay: Option<f64>, wrap: bool) -> Vec<f32> {
     let n = w * h;

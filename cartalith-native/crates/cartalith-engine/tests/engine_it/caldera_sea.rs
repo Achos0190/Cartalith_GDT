@@ -29,7 +29,7 @@ fn a_caldera_that_fell_below_the_sea_stays_there() {
     let mut worlds = 0;
     for (seed, planet) in [314159, 8].into_iter().flat_map(|s| [(s, false), (s, true)]) {
         let mut p = params(seed);
-        (p.world, p.seam_fit) = (planet, planet);
+        p.world = planet;
         let off = generate_terrain(&p);
         p.collapse_below_sea = true;
         let on = generate_terrain(&p);

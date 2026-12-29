@@ -2250,21 +2250,6 @@ pub struct WorldParams {
     /// (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Nothing without a drawn causal belt and its beds
     /// (`tect.belt_causal`, `tect.belt_rock`), so no parity world and no Classic world can reach it.
     pub relief_reads_rock: bool,
-    /// **The land fits at the date line** (`REFACTOR_PLAN.md` LC-32; owner Ruling LC item 32). Read with [`Self::world`] only: on a
-    /// planet the first and the last column are neighbours, and with this on the generation passes that stopped at the map's edge
-    /// see across it. Off, and on every regional map, each of them is what it was, bit for bit.
-    ///
-    /// **Off here**, because JS goldens run those passes on wrapped worlds (D-2; `DECISIONS.md` §7p), and **on in every world of the app
-    /// since 2026-12-23** (Ruling LC items 43 and 44), saved ones included at their next regenerate (`params::R15_FIXES`). Hidden
-    /// (`params::NOT_OFFERED`). A finished world does not ask it: its volcanoes' marks say whether they stand over the line.
-    pub seam_fit: bool,
-    /// **On a regional map the largest sea is open sea wherever it lies** (`REFACTOR_PLAN.md` OG-11c; F-05, F-14): the belt breach does not
-    /// take a sea that touches no side of the map for a hollow and fill it, and the drying of craters knows it for water. A
-    /// planet has this with [`Self::seam_fit`] and does not read it. No JS golden runs either stage.
-    ///
-    /// **Off here, on in every world of the app since 2026-12-23**, as [`Self::seam_fit`]. It moves few regions: one of 40 at 400 km in
-    /// the check, by 8 to 10 cells (seed 105887, 90 % land).
-    pub largest_sea_open: bool,
     /// **A caldera that collapses below the sea stays there** (`REFACTOR_PLAN.md` C-9). The coast hold (S24) sets land that has since sunk
     /// one metre above the sea, so that erosion does not eat the coast (Ruling IH). It read "land" before the calderas were cut (S13), so
     /// a caldera whose floor fell below the sea came back as a flat plain. On, such a floor is let go
@@ -2471,8 +2456,6 @@ impl WorldParams {
             geology_cover: false,
             // Off here (D-2), on in the app; see the field's doc comment.
             relief_reads_rock: false,
-            seam_fit: false,
-            largest_sea_open: false,
             collapse_below_sea: false,
             tect: TectonicParams {
                 seed,

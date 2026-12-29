@@ -154,7 +154,7 @@ fn crater_of(r_cells: f64, cell_km: f64) -> (f64, f64) {
 /// rim. It must be what the stamp was given, or the difference is not the
 /// stamp's. A row without its years is re-profiled age-blind.
 ///
-/// `wrap` (LC-32, `WorldParams::seam_fit`): the disc goes on across a planet's date line. Like `aged`, it must be what the
+/// `wrap` (LC-32): the disc goes on across a planet's date line. Like `aged`, it must be what the
 /// stamp was given.
 ///
 /// `room`: what the stamps joined the volcanoes in ([`crate::volcano_piles`]). The difference is then that of all the volcanoes on the cell, so a caldera
@@ -1146,7 +1146,7 @@ fn rim_push(s: &SuperSite, u: f64, v: f64, x: f64, y: f64) -> f64 {
 /// Ruling DJ item 3 (`cartalith-civ`'s
 /// `an_old_supervolcano_may_lose_its_lake_and_a_younger_one_keeps_it`).
 ///
-/// `wrap` (LC-32, `WorldParams::seam_fit`): the caldera goes on across a planet's date line; `false` cuts it off at the edge.
+/// `wrap` (LC-32): the caldera goes on across a planet's date line; `false` cuts it off at the edge.
 #[allow(clippy::too_many_arguments)]
 pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usize, gh: usize, s: &SuperSite, m_per_unit: f64, top: f32, scalloped: bool, aged: Option<f64>, wrap: bool) -> usize {
     let open = |y: f64| volcano_age::weathering(EdificeKind::Supervolcano, true, y).crater;

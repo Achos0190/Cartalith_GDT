@@ -107,8 +107,6 @@ pub const EXCLUDED: &[&str] = &[
     // R1.5: the order of the surface processes, how craters and volcanoes wear, the date line, the largest sea, the rock, the sunken calderas, the hills that follow the rock, the young volcanoes after the ice, their height, the lava, the towns at craters and the depth of the sea; on in every world of the app (`params::R15_FIXES`).
     "crater.own_age",
     "volc.age_weathering",
-    "gen.seam_fit",
-    "gen.largest_sea_open",
     "gen.geology_cover",
     "gen.rebound_lifts_beds",
     "gen.collapse_below_sea",

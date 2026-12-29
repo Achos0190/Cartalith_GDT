@@ -1,4 +1,4 @@
-//! **A planet has no first column** (LC-32, owner Ruling LC item 32; `WorldParams::seam_fit`): the passes that stopped at the map's edge
+//! **A planet has no first column** (LC-32, owner Ruling LC item 32): the passes that stopped at the map's edge
 //! see across the date line when they are asked to, and only then. Where a pass reads fields, the same planet cut at another
 //! column must give the same answer, moved along, bit for bit. Noise is laid out by the column, so it cannot be asked that;
 //! there the step from the last to the first column is held against the other steps. Each test also runs the old behaviour, which must fail
@@ -286,7 +286,7 @@ fn a_crater_is_dried_to_its_own_rim_where_the_ocean_misses_the_poles() {
         let pole = ((i / GW) as f64 - 23.5).abs() / 23.5;
         (if t < 1.0 { 0.62 - 0.2 * (t - 0.3).abs() } else { 0.3 + 0.5 * pole }) as f32
     }).collect();
-    let open = open_sea::open_sea(&f, 0.42, GW, GH, true, true);
+    let open = open_sea::open_sea(&f, 0.42, GW, GH, true);
     assert!(open.iter().any(|&o| o) && (0..GW).all(|x| !open[x] && !open[(GH - 1) * GW + x]), "premise: an ocean that misses the poles");
     let centre = |sea: Option<&[bool]>| {
         let mut g = f.clone();

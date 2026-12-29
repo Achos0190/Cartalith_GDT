@@ -1183,7 +1183,7 @@ pub fn compute_flexure(
 /// backward pass bottom-right→top-left) from every boundary cell — `1.4142`
 /// is a literal diagonal-step cost in the original, not `2f64.sqrt()`
 /// (`1.4142135...`), and must match exactly, not just approximately.
-/// `wrap` (LC-32, Ruling LC item 32; `WorldParams::seam_fit`): on a planet the distance runs across the date line, so the age
+/// `wrap` (LC-32, Ruling LC item 32): on a planet the distance runs across the date line, so the age
 /// is the same whichever column the map is cut at. The original has no such argument ("a margin distance that wraps around
 /// the seam" is a gap its own source notes); `false` is its transform bit for bit.
 pub fn build_age_field(gw: usize, gh: usize, boundary_mask: &[u8], wrap: bool) -> Vec<f32> {
@@ -1262,7 +1262,7 @@ fn on_the_circle(x: f64, gw: usize, noise: impl Fn(f64) -> f64) -> f64 {
 /// worker pool to share with, so a bespoke struct here would exist solely
 /// to satisfy this lint, not to serve a second caller.
 ///
-/// `seam` (LC-32, `WorldParams::seam_fit`; read with `world` only): the noise meets itself at the date line
+/// `seam` (LC-32; read with `world` only): the noise meets itself at the date line
 /// ([`on_the_circle`]). The reference's does not: 1.5 cycles round the map of a pattern that repeats every 2, the largest part
 /// of the land's misfit there. `false` is the reference bit for bit.
 #[allow(clippy::too_many_arguments)]
@@ -1357,7 +1357,7 @@ pub struct HeightParams {
     pub fwt: f64,
     pub hwt: f64,
     pub world: bool,
-    /// LC-32 (`WorldParams::seam_fit`; read with `world` only): the roughness meets itself at the date line where the map is not
+    /// LC-32 (read with `world` only): the roughness meets itself at the date line where the map is not
     /// a whole number of its cycles round ([`on_the_circle`]): a map marked as a whole world but only a few hundred km wide.
     pub seam: bool,
     pub ridged: bool,
@@ -2999,7 +2999,7 @@ fn stamp_one_volcano(
     bare: bool,
     // C-5 (`EdificeModel::Morphometric::age_weathering`): shape by the edifice's years.
     aged: bool,
-    // LC-32 (`WorldParams::seam_fit`): the disc goes on across a planet's date line. `false` cuts it off at the map's edge.
+    // LC-32: the disc goes on across a planet's date line. `false` cuts it off at the map's edge.
     wrap: bool,
 ) -> Option<volcano_piles::Cone> {
     // `kind` is `None` for the reference model, whose stamp has no shape; the
@@ -3400,7 +3400,7 @@ pub fn stamp_volcanoes_simple_shaped(
 /// `soft_top` (H2, owner Ruling CU item 1; the engine passes
 /// `TectonicParams::orogen_relief`): `true` leaves what a stamp adds above 1
 /// for `orogen::soft_ceiling` to saturate, `false` is the reference's clip at 1.
-/// `wrap` (LC-32, `WorldParams::seam_fit`): an edifice at a planet's date line is whole; `false` cuts it off at the edge.
+/// `wrap` (LC-32): an edifice at a planet's date line is whole; `false` cuts it off at the edge.
 #[allow(clippy::too_many_arguments)]
 pub fn stamp_volcanoes_simple_traced(
     gw: usize,
@@ -3981,7 +3981,7 @@ fn stamp_one_crater(
     basin: bool,
     form: &crater_age::CraterForm,
     soft_top: bool,
-    // LC-32 (`WorldParams::seam_fit`): the disc goes on across a planet's date line. `false` cuts it off at the map's edge.
+    // LC-32: the disc goes on across a planet's date line. `false` cuts it off at the map's edge.
     wrap: bool,
 ) {
     // `CraterForm::by_size` is the arithmetic that stood here; on the reference path every share is exactly 1.0.
@@ -4533,7 +4533,7 @@ pub fn place_craters(gw: usize, gh: usize, seed: u32, map_width_km: f64, g: f64,
 /// law's in metres, and `crater_age` sets the wear speed ([`crater_age`]). `None`, or `physical` off, is
 /// [`stamp_craters`] bit for bit. Position, size, count and the number of draws are the same either way, so the switch moves no
 /// crater.
-/// `wrap` (LC-32, `WorldParams::seam_fit`): a crater at a planet's date line is whole, its far part on the other side of the
+/// `wrap` (LC-32): a crater at a planet's date line is whole, its far part on the other side of the
 /// map; `false` cuts it off at the edge.
 #[allow(clippy::too_many_arguments)] // `stamp_craters`' own list and one more
 pub fn stamp_craters_on(

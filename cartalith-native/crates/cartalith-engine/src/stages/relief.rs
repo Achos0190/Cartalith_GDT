@@ -352,7 +352,7 @@ pub(crate) fn stamped(p: &WorldParams, sea_level: f64, world_top: f32) -> young_
     young_cones::Stamped {
         gw: p.gw,
         gh: p.gh,
-        wrap: p.world && p.seam_fit,
+        wrap: p.world,
         cell_km: p.map_width_km / p.gw as f64,
         top: f64::from(world_top),
         model: edifice_model(p, || sea_level),
@@ -435,7 +435,7 @@ pub(crate) fn volcanism(
                 edifice,
                 volcano_trace.as_mut(),
                 p.tect.orogen_relief,
-                world && p.seam_fit,
+                world,
             );
         } else {
             cartalith_terrain::stamp_volcanoes_simple_traced(
@@ -452,7 +452,7 @@ pub(crate) fn volcanism(
                 edifice,
                 volcano_trace.as_mut(),
                 p.tect.orogen_relief,
-                world && p.seam_fit,
+                world,
             );
         }
     }
@@ -549,7 +549,7 @@ pub(crate) fn craters(
         ground.as_ref(),
         field,
         impact_field,
-        p.world && p.seam_fit,
+        p.world,
     );
     let crater_relief = before.map(|b| field.iter().zip(b).map(|(&h, b)| h - b).collect());
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S9 craters", "field" => field, "impact_field" => impact_field, "crater_count" => crater_count);
@@ -745,7 +745,7 @@ pub(crate) fn remap_land(
 fn cut_calderas(p: &WorldParams, sea_level: f64, world_top: f32, edifices: &mut [cartalith_terrain::PlacedEdifice], field: &mut [f32]) {
     if p.volc.kind_caldera && p.volc.edifice_model && p.volc.morphometry {
         let room = cartalith_terrain::volcano_piles::Room::of(edifice_model(p, || sea_level));
-        cartalith_terrain::volcano_kinds::reprofile_calderas(p.gw, p.gh, field, edifices, p.map_width_km / p.gw as f64, world_top, p.volc.age_weathering, p.world && p.seam_fit, room);
+        cartalith_terrain::volcano_kinds::reprofile_calderas(p.gw, p.gh, field, edifices, p.map_width_km / p.gw as f64, world_top, p.volc.age_weathering, p.world, room);
     }
 }
 
@@ -754,7 +754,7 @@ fn cut_calderas(p: &WorldParams, sea_level: f64, world_top: f32, edifices: &mut 
 fn collapse(p: &WorldParams, sea_level: f64, world_top: f32, edifices: &[cartalith_terrain::PlacedEdifice], site: &SuperSite, field: &mut [f32], marks: &mut [f32]) {
     let aged = p.volc.age_weathering.then(|| cartalith_terrain::volcano_kinds::super_years(edifices, site));
     let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-    cartalith_terrain::volcano_kinds::stamp_supervolcano(field, marks, p.gw, p.gh, site, m_per_unit, world_top, p.volc.super_scalloped_rim, aged, p.world && p.seam_fit);
+    cartalith_terrain::volcano_kinds::stamp_supervolcano(field, marks, p.gw, p.gh, site, m_per_unit, world_top, p.volc.super_scalloped_rim, aged, p.world);
 }
 
 /// **K9, the land before the ceiling** (C-7, CO-2; `volc.young_after_ice`): the land with every volcano and crater on it, kept while its summits still stand at the
@@ -846,7 +846,7 @@ pub(crate) fn old_volcano_kinds(
 ) -> (Option<cartalith_terrain::volcano_kinds::SuperSite>, Vec<(usize, f32)>) {
     let (gw, gh) = (p.gw, p.gh);
     // LC-32: as the stamps of S8.
-    let wrap = p.world && p.seam_fit;
+    let wrap = p.world;
     // ---- VA-6 old volcano kinds (calderas, the supervolcano) ----
     // After the sea level is settled, so a World Structure world's solve
     // reads the field without them and no coast moves through it; before the
@@ -900,7 +900,7 @@ mod tests {
         const GH: usize = 48;
         let run = |switch: bool| {
             let mut p = WorldParams::defaults(GW, GH, 1);
-            (p.world, p.seam_fit, p.collapse_below_sea, p.map_width_km) = (true, true, switch, 800.0);
+            (p.world, p.collapse_below_sea, p.map_width_km) = (true, switch, 800.0);
             (p.volc.kind_caldera, p.volc.edifice_model, p.volc.morphometry) = (true, true, true);
             let mut t = VolcanoTrace::new(GW * GH);
             // An old arc cone that still has its summit crater: S13 makes a caldera of it.
@@ -1013,7 +1013,7 @@ mod tests {
         const GH: usize = 96;
         let base = |levelled: bool, by_kind: bool| {
             let mut p = WorldParams::defaults(GW, GH, 1);
-            (p.world, p.seam_fit, p.map_width_km, p.sea_level, p.peak_m) = (true, true, 380.0, 0.42, 6000.0);
+            (p.world, p.map_width_km, p.sea_level, p.peak_m) = (true, 380.0, 0.42, 6000.0);
             (p.geology_model, p.tect.orogen_relief, p.tect.high_ceiling, p.peak_earth) = (true, true, true, true);
             (p.hypsometry_earth, p.hypsometry_ii, p.hypsometry_il, p.hypsometry_ki) = (levelled, true, true, true);
             let v = &mut p.volc;

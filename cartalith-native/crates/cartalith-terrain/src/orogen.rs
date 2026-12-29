@@ -647,7 +647,7 @@ pub(crate) fn beside4(i: usize, gw: usize, gh: usize, wrap: bool) -> [Option<usi
 
 /// The one body of [`breach_belt_pits`] and [`breach_belt_valleys`] (which passes `corners`).
 ///
-/// `wrap` (OG-11c, `WorldParams::seam_fit`; a whole planet): water passes over the date line, which is then no way off the map.
+/// `wrap` (OG-11c; a whole planet): water passes over the date line, which is then no way off the map.
 #[allow(clippy::too_many_arguments)] // the map, its mask and the breach's limits
 fn breach(gw: usize, gh: usize, wrap: bool, field: &mut [f32], mask: &[u8], sea: f64, max_depth: f64, corners: bool) -> (usize, usize) {
     use crate::edifice_pits::FLANK_FLANK;

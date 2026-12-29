@@ -96,7 +96,7 @@ impl EdificeFrame {
     /// than three cells in the radius band) is dropped and its cells are
     /// owned by nothing -- no stand-in radius.
     ///
-    /// `wrap` (OG-11b, `WorldParams::seam_fit`; a planet whose stamps went on over the date line): the ascent goes on over it
+    /// `wrap` (OG-11b; a planet whose stamps went on over the date line): the ascent goes on over it
     /// too. Without it the far half of such an edifice climbs to the map's edge and is recovered as a second volcano that
     /// stands there. Must be `false` for a planet stamped without the switch, where nothing stands over the line.
     pub fn from_volcanic_field(v: &[f32], gw: usize, gh: usize, wrap: bool) -> Self {
@@ -403,7 +403,7 @@ pub struct DryCraters {
 /// whole rim on seed 71183, and lakes like it on ten of 50 small volcanic maps. A crater the sea stands in stays the sea's.
 /// Without `crater_only` a floor under the sea is left as it was made, a lake.
 ///
-/// `wrap` (LC-32, `WorldParams::seam_fit`; a planet only): the edifices were stamped across the date line, so a crater there is
+/// `wrap` (LC-32; a planet only): the edifices were stamped across the date line, so a crater there is
 /// dried on both sides.
 ///
 /// `open_sea` (OG-11b, F-14; [`crate::open_sea`]) is where water ends besides the map's edge. Without it, on a world whose ocean touches
