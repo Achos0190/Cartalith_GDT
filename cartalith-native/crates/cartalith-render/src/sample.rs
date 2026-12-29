@@ -368,6 +368,7 @@ fn slope_gradient(f: &FieldRefs, x: usize, y: usize) -> (f64, f64) {
 /// Magnitude of [`slope_gradient`]: the central-difference gradient in height units
 /// per cell (x wraps under `world`; edges use a clamped neighbour). `0.0` on flat ground is a
 /// true reading, not "no data". Does not bounds-check `x`/`y`; indexes `field` directly.
+#[inline]
 pub fn slope_at(f: &FieldRefs, x: usize, y: usize) -> f64 {
     let (dx, dy) = slope_gradient(f, x, y);
     dx.hypot(dy)
@@ -619,6 +620,7 @@ pub fn civ_lithology_at(f: &FieldRefs, i: usize) -> u8 {
 /// The one entry point `lib.rs`'s `sample_cell` `#[func]` wraps. `None` for
 /// an out-of-grid cell — the caller shows `—` rather than clamping to an
 /// edge cell and reporting a neighbour's values as this cell's.
+#[inline]
 pub fn sample_cell(f: &FieldRefs, gx: i64, gy: i64) -> Option<CellSample> {
     if f.gw == 0 || f.gh == 0 || gx < 0 || gy < 0 || gx >= f.gw as i64 || gy >= f.gh as i64 {
         return None;
@@ -981,6 +983,9 @@ fn ramp(stops: &[Rgb], t: f64) -> Rgb {
 }
 
 /// `tempColor` (reference HTML line 8296).
+// `#[inline]` here and on `rain_px`, `push`, `bil_c`, `sample_cell` and `slope_at`: `cartalith-godot`'s info tiles and its `sample_cell`
+// ask them once a pixel, and a debug build, which has no link-time optimisation, took 3 to 14 % longer without the six (T3-b's check, 2026-12-29).
+#[inline]
 pub fn temp_color(t_c: f64) -> Rgb {
     // The reference's own `tempColor` stops (line 8296), pinned by
     // `ported_palettes_match_the_reference`; `t_c` -30..35 C maps onto them via `(t_c + 30) / 65`.
@@ -1355,6 +1360,7 @@ pub(crate) const WATER_NAVY: Rgb = (18.0, 34.0, 64.0);
 
 /// The Rainfall view's colour for one sample: [`WATER_NAVY`] on water, else
 /// `rainColor` of the 0-1 rainfall.
+#[inline]
 pub fn rain_px(water: bool, rain: f64) -> Rgb {
     if water { WATER_NAVY } else { rain_color(rain) }
 }
@@ -1433,6 +1439,7 @@ pub fn aspect_px(dx: f64, dy: f64, k: f64) -> Rgb {
 /// Appends one colour to an RGBA8 buffer, clamped and truncated -- the single
 /// byte conversion the debug rasters and `info_tile.rs`'s deep-zoom tiles share,
 /// so a tile pixel and a raster pixel of the same colour are the same bytes.
+#[inline]
 pub fn push(out: &mut Vec<u8>, c: Rgb) {
     out.push(c.0.clamp(0.0, 255.0) as u8);
     out.push(c.1.clamp(0.0, 255.0) as u8);
@@ -1450,6 +1457,7 @@ fn u8c(c: (u8, u8, u8)) -> Rgb {
 /// [`cartalith_terrain::bil_c`], or 0 on an empty grid, which that one must not
 /// be given. Callers: the Wind and Ocean views, [`flow_fx_raster`], and
 /// `info_tile.rs`, whose windows and patches never wrap.
+#[inline]
 pub fn bil_c(a: &[f32], fx: f64, fy: f64, ww: usize, wh: usize, wrap_x: bool) -> f64 {
     if ww == 0 || wh == 0 { 0.0 } else { cartalith_terrain::bil_c(a, fx, fy, ww, wh, wrap_x) }
 }
