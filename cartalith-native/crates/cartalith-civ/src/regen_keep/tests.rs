@@ -793,3 +793,14 @@ fn after_a_deletion_a_province_finds_its_own_seat_or_none() {
     c.places.seat_order.clear();
     assert_eq!(names(&c)[0], None, "nor in a list that was never deleted from");
 }
+
+/// Protects: the single values a regenerate carries by hand, by both ways to take them. MUTATION: any of them left at its start
+/// value in `OldCiv::copy_of` or in `From<CivData>`.
+#[test]
+fn the_outgoing_layer_keeps_its_single_values() {
+    let mut c = placed(generated(), 77);
+    (c.year, c.territory_year, c.names_tracked) = (300, Some(200), true);
+    for old in [OldCiv::copy_of(&c), OldCiv::from(c)] {
+        assert_eq!((old.next_tid, old.year, old.territory_year, old.names_tracked), (77, 300, Some(200), true));
+    }
+}

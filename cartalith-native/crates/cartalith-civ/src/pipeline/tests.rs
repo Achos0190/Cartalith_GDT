@@ -591,6 +591,37 @@ mod axes_tests {
     }
 }
 
+/// Protects: a faction's own identity colour is what every map and list draws, and a faction without one, or past the roster, has
+/// the palette's. MUTATION: `faction_rgb` that never looks at `color_override`.
+#[test]
+fn a_factions_own_colour_goes_before_the_palettes() {
+    let mut civ = empty_civ(Vec::new(), Vec::new());
+    civ.faction_roster.0[2].color_override = Some((10, 20, 30));
+    assert_eq!((civ.faction_rgb(2), civ.faction_rgb(1), civ.faction_rgb(99)), ((10, 20, 30), FACTION_RGB[0], faction_rgb_default(99)));
+}
+
+/// Protects: a place stands in the recorded year it was founded in and is taken out of the earlier ones only. MUTATION: `f >= y`
+/// for `f > y` in `prune_unfounded`.
+#[test]
+fn a_place_stands_from_the_year_of_its_founding() {
+    let mut civ = empty_civ(vec![mk_settlement(1, 0, "Alpha")], vec![0; 4]);
+    [100, 200, 300].map(|y| civ.civ_add_year(y));
+    civ.place_extras.set_founded(1, Some(200));
+    civ.prune_unfounded();
+    assert_eq!(civ.timeline.iter().map(|s| (s.year, s.settlements.len())).collect::<Vec<_>>(), [(100, 0), (200, 1), (300, 1)]);
+}
+
+/// Protects: a town under a custom religion gets the building its base religion has. MUTATION: `town_faith` that asks for the rite
+/// of the stored `custom:` key, which has none.
+#[test]
+fn a_custom_religions_town_builds_as_its_base() {
+    let mut civ = empty_civ(vec![mk_settlement(1, 0, "Alpha")], Vec::new());
+    let id = civ.religions.create("Church of the Tide", "sea_lords", (1, 2, 3), "").unwrap();
+    let CivData { faction_roster, religions, .. } = &mut civ;
+    assert!(faction_roster.set_religion(1, &custom_religion_key(id), religions));
+    assert_eq!(civ.town_faith(&civ.settlements[0]), Some("shrine"));
+}
+
 /// Tests of `CivData::belief_regime`, R2-3's bridge from the roster to the
 /// belief step.
 #[cfg(test)]

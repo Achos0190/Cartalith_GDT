@@ -535,6 +535,7 @@ pub const FACTION_RGB: [(u8, u8, u8); 6] = [(230, 159, 0), (86, 180, 233), (0, 1
 /// so `viewport_host.gd::refresh_annotations` can push a faction-index to
 /// Color array the way it already pushes the settlement list, leaving
 /// `FACTION_COLORS` as the pre-generate fallback only.
+#[inline]
 pub fn faction_rgb_default(f: i32) -> (u8, u8, u8) {
     let i = (f - 1).max(0) as usize;
     match FACTION_RGB.get(i) {
@@ -577,6 +578,9 @@ impl CivData {
     /// `% len()` wrap while the wash used `faction_rgb`'s no-wrap rule, so
     /// on a seven-faction world the field drew faction 7 in faction 1's
     /// colour and the map did not.
+    // `#[inline]` here and on `faction_rgb_default`: the territory wash asks once a cell, and a debug build, which has no
+    // link-time optimisation, took 14.0 ms instead of 12.2 over 2048 x 1311 cells without the two (T2-c, `time.txt`).
+    #[inline]
     pub fn faction_rgb(&self, f: i32) -> (u8, u8, u8) {
         self.faction_roster
             .0
