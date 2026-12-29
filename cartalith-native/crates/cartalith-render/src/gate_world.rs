@@ -18,8 +18,7 @@
 //! runs), turn the GPU path on (its terrain digest is this PC's only, `REFACTOR_PLAN.md` GT-bench), or be used by
 //! a test that asserts a pixel value (it gates *equality with the record*, not a look).
 //!
-//! Only built under `cfg(test)` (`lib.rs` declares it so), and by the unit tests of two crates: this one's, and until T3-d
-//! `cartalith-godot`'s, whose `export_digest.rs` reads it: every `crate::` path here must hold in both.
+//! Only built under `cfg(test)` (`lib.rs` declares it so).
 
 use cartalith_engine::WorldState;
 

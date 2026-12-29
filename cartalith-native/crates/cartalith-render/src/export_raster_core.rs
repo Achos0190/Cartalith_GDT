@@ -2,8 +2,8 @@
 //! judged by, the rivers an export draws ([`export_river_inputs`], [`with_export_rivers`]), one finished crop
 //! ([`bake_crop`]), and the files themselves ([`encode_picture_png`], [`write_tiles`]).
 //!
-//! Cut out of `export_raster.rs` by R2 T3-0 (`REFACTOR_PLAN.md`) so that T3-d can move this file whole to
-//! `cartalith-render`. The `#[func]`s, what they read from the session and the refusals they answer with stay there;
+//! Cut out of `cartalith-godot`'s `export_raster.rs` by R2 T3-0 and moved here by T3-d (`REFACTOR_PLAN.md`). The
+//! `#[func]`s, what they read from the session and the refusals they answer with stay there;
 //! the band export itself is `export_stream.rs` and `render::bake_export_band`. The colour space of every file is
 //! told in `export_raster.rs`'s module doc.
 //!
@@ -288,7 +288,7 @@ pub fn jpeg_estimate_is_extrapolated(w: usize) -> bool {
 /// What a world supplies for an export's rivers, one method per input and the
 /// look as an argument, so [`export_river_inputs`] -- the decision -- can run
 /// against a fake world in a unit test: `WorldGen` is a `GodotClass` and
-/// cannot be built outside Godot. `WorldGen`'s impl below is one delegation
+/// cannot be built outside Godot. `WorldGen`'s impl (`export_raster.rs`) is one delegation
 /// per method and decides nothing.
 pub trait ExportRiverSource {
     /// The vector network an export draws (`WorldGen::export_river_geometry`).
@@ -2373,7 +2373,7 @@ mod adjust_census_tests {
     /// every pixel, the measurement the "Curves look-up table" row asked for: a
     /// LUT could save at most the Curves-alone figure minus the at-rest pass.
     /// Five runs each, median and min..max printed. Run alone, in release:
-    /// `cargo test -p cartalith-godot --release --lib bench_finish_rgb_stack_cost -- --ignored --nocapture`.
+    /// `cargo test -p cartalith-render --release --lib bench_finish_rgb_stack_cost -- --ignored --nocapture`.
     #[test]
     #[ignore]
     fn bench_finish_rgb_stack_cost() {

@@ -127,8 +127,8 @@ has to be built (§5).
 ## 2. The four gaps, as measured
 
 All four are in
-`cartalith-native/crates/cartalith-godot/src/export_raster.rs` (their constants and estimates in `export_raster_core.rs`,
-beside it, since the refactor; the renderer and the export writers named below are in `cartalith-native/crates/cartalith-render/`).
+`cartalith-native/crates/cartalith-godot/src/export_raster.rs` (their constants and estimates in `export_raster_core.rs`, which
+stands, with the export session, the renderer and the export writers named below, in `cartalith-native/crates/cartalith-render/`).
 
 ### 2.1 The width ceiling — **closed 2026-09-06**
 
@@ -385,7 +385,7 @@ called from `export_raster_core::with_export_rivers`): a painted pixel's positio
 computed from its whole-image index, and a stroke's mesh is built in
 whole-image pixels and only its finished vertices moved into the band. The
 monolithic export is unchanged byte for byte (origin 0); the 16K banded export
-now equals it. Bar: `export_raster::band_identity_tests` (byte equality through
+now equals it. Bar: `export_raster_core::band_identity_tests` (byte equality through
 `bake_and_finish` / `bake_export_band` for both river laws, and texel-for-texel
 layer equality in every window of the 16K plan). One disclosed limit, in
 `rasterize_with_at`'s doc: moving a stroke vertex by the origin is exact only
@@ -451,7 +451,7 @@ which in turn means the Rust side must either rebuild its `RenderCtx` per band
 (the honest simple option — `RenderCtx::with_appearance`'s precomputes are
 grid-resolution, so this is seconds added to an export that is minutes long) or
 hold the heavy precomputes as owned parts. This was reached but not built.
-*(2026-09-24: built since — the second option. `cartalith-godot/src/export_session.rs`'s
+*(2026-09-24: built since — the second option. `cartalith-render/src/export_session.rs`'s
 `ExportSnapshot` owns what a band reads, assembled from the LOD worker's
 `SnapshotInputs`, in E4 Batch A, `34db87f`, 2026-09-23. Progress is `STATUS.md`'s.)*
 

@@ -67,9 +67,9 @@
 //!
 //! # What stands here, and what in `export_raster_core.rs`
 //!
-//! Since R2 T3-0 (2026-12-28, `REFACTOR_PLAN.md`): here the `#[func]`s, what they read from the session, the refusals, and the
-//! channel atlas with [`AtlasFields`]; there, Godot-free, the widths and budgets, the rivers of an export, the crop, the PNG
-//! encoder and the tile writer. T3-d moves that file to `cartalith-render`; `AtlasFields` still has to follow it.
+//! Since R2 T3-0 and T3-d (2026-12-29, `REFACTOR_PLAN.md`): here the `#[func]`s, what they read from the session, and the
+//! refusals; there, in `cartalith-render`, the widths and budgets, the rivers of an export, the crop, the PNG encoder and the
+//! tile writer. Beside it stand [`AtlasFields`] (`atlas_fields.rs`) and the overlay session's core (`export_session.rs`).
 //!
 //! # Why a new module rather than another `lib.rs` block
 //!

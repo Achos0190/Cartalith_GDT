@@ -162,7 +162,7 @@ fn the_river_threshold_matches_the_reference() {
 // ===========================================================================
 
 /// Protects the pixels of a zoomed tile at the reference look, plain and with the older early steps of the drawing on. The app's own looks are recorded in
-/// `src/export_raster.rs`: `empty_stacks_render_every_consumer_byte_identical_to_head`.
+/// `src/export_raster_core.rs`: `empty_stacks_render_every_consumer_byte_identical_to_head`.
 #[test]
 fn golden_the_tile_matches_the_reference_at_both_looks() {
     // Each case prints its name first: on a failure the last one printed is the case that failed.

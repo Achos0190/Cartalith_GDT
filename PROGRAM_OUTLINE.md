@@ -571,7 +571,7 @@ open from `menus.gd::ID_PREF_ASSISTANT`. Consent, gate order, retry and profiles
   PDF). Output formats in `export_dialog.gd` were not opened: **UNVERIFIED**.
 - **Big images.** Banded streaming export: `render::{ExportBandPlan, bake_export_band}` and
   `export_stream::export_banded` (`EXPORT_SCOPE.md`); colour tagging `export_stream::{display_p3_icc, check_format_space}`
-  (ET-E1). Overlays are composited in `export_session.rs` (structs **UNVERIFIED**).
+  (ET-E1). Overlays are composited in `cartalith-render`'s `export_session.rs` (structs **UNVERIFIED**).
 - **Export symbol size (Ruling LA (al), `e3ca4ec9`/`f22f26d9`, on main).** Past 8K the symbols stop growing: a 16K or 32K
   export shows more map around names, pins, icons and marks of the size an 8 192 px export of the same grid gives them.
   `export_overlay.gd::symbol_cap_w(layout)` is the rect width of an 8 192 px export on that grid (`SYMBOL_CAP_EXPORT_W`), and
