@@ -556,14 +556,6 @@ func _refit() -> void:
 # Small builders
 # ---------------------------------------------------------------------------
 
-func _field_h() -> int:
-	if DccTheme.is_phone():
-		return DccTheme.PHONE_TAP_MIN
-	if DccTheme.is_tablet():
-		return DccTheme.role_px("btn_min_h")
-	return 26
-
-
 ## Removes and frees every child of `node`, used to rebuild a container (the picker rows, the chips) in place.
 func _clear(node: Control) -> void:
 	for c in node.get_children():
@@ -588,7 +580,7 @@ func _note_label(parent: Control, text: String, token: String = "text_ghost") ->
 ## never below the form's floor.
 func _button(parent: Control, text: String, on_press: Callable, primary: bool = false) -> Button:
 	var b := DccWidgets.action(parent, text, on_press, primary)
-	b.custom_minimum_size.y = maxi(int(b.custom_minimum_size.y), _field_h())
+	b.custom_minimum_size.y = maxi(int(b.custom_minimum_size.y), DccTheme.field_h())
 	return b
 
 
@@ -716,17 +708,17 @@ func _rebuild(keep_transcript: bool = false) -> void:
 	for t in _TASKS:
 		var id: String = t[0]
 		var b := DccWidgets.segment(chips, t[1], func(): _pick_task(id))
-		b.custom_minimum_size.y = maxi(int(b.custom_minimum_size.y), _field_h())
+		b.custom_minimum_size.y = maxi(int(b.custom_minimum_size.y), DccTheme.field_h())
 		_chips[id] = b
 		controls["task_" + id] = b
 	var cmd := DccWidgets.segment(chips, "Commands", func(): _pick_task("commands"))
-	cmd.custom_minimum_size.y = maxi(int(cmd.custom_minimum_size.y), _field_h())
+	cmd.custom_minimum_size.y = maxi(int(cmd.custom_minimum_size.y), DccTheme.field_h())
 	cmd.tooltip_text = "Ask for generation-setting changes, or a question about the settings or the world. The model proposes; nothing changes until you press Apply on its card."
 	_chips["commands"] = cmd
 	controls["task_commands"] = cmd
 	## LLM-7: the Edit task (raise, lower, smooth inside a region the user chose).
 	var edit_chip := DccWidgets.segment(chips, "Edit", func(): _pick_task("edit"))
-	edit_chip.custom_minimum_size.y = maxi(int(edit_chip.custom_minimum_size.y), _field_h())
+	edit_chip.custom_minimum_size.y = maxi(int(edit_chip.custom_minimum_size.y), DccTheme.field_h())
 	edit_chip.tooltip_text = "Ask for terrain changes inside an area you paint or box on the map. The model proposes; you see a preview and nothing changes until you press Apply."
 	_chips["edit"] = edit_chip
 	controls["task_edit"] = edit_chip
@@ -756,7 +748,7 @@ func _rebuild(keep_transcript: bool = false) -> void:
 	_body.add_child(grow)
 	controls["groups_row"] = grow
 	var gtoggle := DccWidgets.segment(grow, "Choose groups", func(): _toggle_groups())
-	gtoggle.custom_minimum_size.y = maxi(int(gtoggle.custom_minimum_size.y), _field_h())
+	gtoggle.custom_minimum_size.y = maxi(int(gtoggle.custom_minimum_size.y), DccTheme.field_h())
 	gtoggle.tooltip_text = "Optional. Tick up to %d setting groups and Send: the app opens them for the model itself, so a small model that cannot pick groups can still propose changes." % MAX_CHOSEN_GROUPS
 	controls["groups_toggle"] = gtoggle
 	_groups_flow = HFlowContainer.new()
@@ -769,7 +761,7 @@ func _rebuild(keep_transcript: bool = false) -> void:
 	for gname in _group_names():
 		var gn: String = gname
 		var gb := DccWidgets.segment(_groups_flow, String(gn).replace("_", " "), func(): _tick_group(gn))
-		gb.custom_minimum_size.y = maxi(int(gb.custom_minimum_size.y), _field_h())
+		gb.custom_minimum_size.y = maxi(int(gb.custom_minimum_size.y), DccTheme.field_h())
 		_group_chips[gn] = gb
 		controls["group_" + gn] = gb
 
@@ -820,7 +812,7 @@ func _rebuild(keep_transcript: bool = false) -> void:
 	note_row.add_child(nl)
 	var notes := OptionButton.new()
 	notes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	notes.custom_minimum_size.y = _field_h()
+	notes.custom_minimum_size.y = DccTheme.field_h()
 	_shrinkable(notes)
 	note_row.add_child(notes)
 	notes.item_selected.connect(_on_note_picked)
@@ -829,7 +821,7 @@ func _rebuild(keep_transcript: bool = false) -> void:
 	controls["note_reload"] = reload
 
 	var act := OptionButton.new()
-	act.custom_minimum_size.y = _field_h()
+	act.custom_minimum_size.y = DccTheme.field_h()
 	_shrinkable(act)
 	for a in _NOTE_ACTIONS:
 		act.add_item(a[1])
@@ -903,10 +895,10 @@ func _rebuild(keep_transcript: bool = false) -> void:
 		clab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		line1.add_child(clab)
 		var cy := DccWidgets.segment(line1, "", func(): _toggle_chip("year"))
-		cy.custom_minimum_size.y = maxi(int(cy.custom_minimum_size.y), _field_h())
+		cy.custom_minimum_size.y = maxi(int(cy.custom_minimum_size.y), DccTheme.field_h())
 		controls["chip_year"] = cy
 		var cs := DccWidgets.segment(crow, "", func(): _toggle_chip("selection"))
-		cs.custom_minimum_size.y = maxi(int(cs.custom_minimum_size.y), _field_h())
+		cs.custom_minimum_size.y = maxi(int(cs.custom_minimum_size.y), DccTheme.field_h())
 		cs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cs.clip_text = true
 		cs.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -914,7 +906,7 @@ func _rebuild(keep_transcript: bool = false) -> void:
 		## PC-6: the subject's note, the third chip (`_toggle_note_chip()`). Same shape as the selection chip: its
 		## own line, cut with an ellipsis, with no sibling to collapse beside.
 		var cn := DccWidgets.segment(crow, "", func(): _toggle_note_chip())
-		cn.custom_minimum_size.y = maxi(int(cn.custom_minimum_size.y), _field_h())
+		cn.custom_minimum_size.y = maxi(int(cn.custom_minimum_size.y), DccTheme.field_h())
 		cn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cn.clip_text = true
 		cn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -1401,7 +1393,7 @@ func _refresh_subject_tasks(busy: bool) -> void:
 		for t in _SUBJECT_TASKS.get(kind, []):
 			var spec: Array = t
 			var b := DccWidgets.segment(_tasks_row, String(spec[1]), func(): _pick_subject_task(spec))
-			b.custom_minimum_size.y = maxi(int(b.custom_minimum_size.y), _field_h())
+			b.custom_minimum_size.y = maxi(int(b.custom_minimum_size.y), DccTheme.field_h())
 			b.name = "SubjectTask_" + String(spec[0])
 			b.tooltip_text = "Sets up \"%s\" in the prompt box. Nothing is sent until you press Send." % String(spec[4])
 	_tasks_row.visible = _tasks_row.get_child_count() > 0
@@ -2024,7 +2016,7 @@ func _on_sources(info: Dictionary) -> void:
 				link.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				link.tooltip_text = ("Open the note %s, at its heading." if String(target["kind"]) == "note" else "Select %s on the map.") % String(cd.get("title", cd.get("id", "")))
 				link.set_meta("cite_target", target)
-				link.custom_minimum_size.y = maxi(int(link.custom_minimum_size.y), _field_h())
+				link.custom_minimum_size.y = maxi(int(link.custom_minimum_size.y), DccTheme.field_h())
 		elif bool(cd.get("mentioned", false)):
 			## Not retrieved itself, but a source that WAS sent names it and the app knows it exists.
 			_card_text(col, "NAMED, NOT READ  %s  (a source that was sent names it; its own text was not sent, so this is not verified)" % String(cd.get("id", "")), "text_secondary")
@@ -2489,7 +2481,7 @@ func _add_mentions() -> void:
 			b.tooltip_text = "Select %s." % String(md["text"])
 			b.set_meta("mention_target", {"kind": kind, "id": id})
 		b.add_theme_color_override("font_color", DccTheme.c("accent"))
-		b.custom_minimum_size.y = maxi(int(b.custom_minimum_size.y), _field_h())
+		b.custom_minimum_size.y = maxi(int(b.custom_minimum_size.y), DccTheme.field_h())
 	_reply_label.get_parent().add_child(row)
 	_scroll_to_end()
 
@@ -3706,7 +3698,7 @@ func _on_save() -> void:
 # task, the note action, the chosen groups and the picked note. What is made again: the controls around the transcript, for
 # the form the shell is in now. A reply in flight no longer holds a swap, because nothing here touches it.
 
-## The form the shell is in now: `"phone"`, `"tablet"` or `"desktop"`. The same three-way split `_field_h()` and the
+## The form the shell is in now: `"phone"`, `"tablet"` or `"desktop"`. The same three-way split `DccTheme.field_h()` and the
 ## docked panel read.
 func _form_now() -> String:
 	if app != null and app.has_method("is_phone") and app.is_phone():

@@ -659,7 +659,7 @@ func setup(host: DccApp, bridge: EngineBridge) -> void:
 	get_ok_button().hide()   ## the window bar's own Close chip replaces it.
 	## The canvas draws this as a full-bleed workspace with its own 34 px window
 	## bar, not a floating dialog with an OS title bar -- so the OS chrome comes
-	## off and `_popup_full()` sizes it under the app menu bar, exactly as the
+	## off and `DccWidgets.popup_full()` sizes it under the app menu bar, exactly as the
 	## Asset library window does.
 	borderless = true
 	add_theme_stylebox_override("panel", DccTheme.panel("bg"))
@@ -692,38 +692,11 @@ func setup(host: DccApp, bridge: EngineBridge) -> void:
 	if _phone:
 		_host.phone_fit(self, 1.0)
 
-## The canvas's own placement: the window occupies everything below the app menu
-## bar, which is what "map hidden while open" means in a shell with no separate
-## workspace stack for windows.
-##
-## **The size comes from the host Control's viewport rect, not from
-## `get_tree().root.size`.** `Window.size` is the OS window in *physical*
-## pixels; an embedded subwindow's `Rect2i` is in the parent viewport's *2D*
-## coordinate space, and the two differ by the content scale on any HiDPI
-## display. Measured here on a 200 %-scaled Windows desktop: `root.size.y` read
-## 2066 against a 1031 px viewport, so this window was popped 2032 px tall
-## inside a 1031 px space and its own footer and status line fell off the bottom
-## edge -- invisible, and reachable by no scroll. `Control.get_viewport_rect()`
-## is already in the right space. The Asset library window carried the identical
-## bug (same code, copied) and is fixed the same way.
-func _popup_full() -> void:
-	## PH-12: a phone fills the whole screen -- §13 relocates the app menu bar
-	## into the ⋯ overflow sheet, so there is nothing for this window to sit
-	## under and the 34 px reserved for it is 125 physical px of nothing.
-	if DccWidgets.phone_present(self, _host):
-		return
-	var vp: Vector2 = _host.get_viewport_rect().size if _host != null \
-		else Vector2(get_tree().root.get_visible_rect().size)
-	var top := DccTheme.H_MENU_BAR
-	var w: int = maxi(int(vp.x), min_size.x)
-	var h: int = maxi(int(vp.y) - top, min_size.y)
-	popup(Rect2i(0, top, w, h))
-
 ## `group`, if given, selects that group's first route; empty selects the very
 ## first route overall. Both `menus.gd`'s four Data-menu group items and a bare
 ## "open the window" caller go through this one entry point.
 func open(group: String = "") -> void:
-	_popup_full()
+	DccWidgets.popup_full(self, _host)
 	var target := ""
 	if group != "":
 		for r in ROUTES:
@@ -745,7 +718,7 @@ func open(group: String = "") -> void:
 ## above takes a *group* and lands on that group's first route, which is what
 ## the four collapsed group rows used to do.
 func open_route(route_id: String) -> void:
-	_popup_full()
+	DccWidgets.popup_full(self, _host)
 	_select_route(route_id)
 	_refresh_foot()
 	_refresh_status()
@@ -753,7 +726,7 @@ func open_route(route_id: String) -> void:
 ## `right_dock.gd`'s Region select ▸ *Send to Data ▸ Export* (RD-09): open
 ## straight onto the tile-export route with the marquee already read.
 func open_tile_export() -> void:
-	_popup_full()
+	DccWidgets.popup_full(self, _host)
 	_select_route("export_maps")
 	_refresh_foot()
 	_refresh_status()
@@ -2052,7 +2025,7 @@ func _pattern_actions(route: Dictionary) -> void:
 ## sit in the part that fell off the edge.
 ##
 ## **Raising `min_size` instead would not have fixed it, and this was measured
-## rather than assumed** -- see `_popup_full()`, which pops at
+## rather than assumed** -- see `DccWidgets.popup_full()`, which pops at
 ## `maxi(viewport.x, min_size.x)`. A 1372 px declared minimum pops a 1372 px
 ## sub-window inside a 1152 px viewport, and the picker moves from *clipped by
 ## the window* to *outside the application*. `shown` stays 0.000 either way.
@@ -2827,7 +2800,7 @@ func _rebuild_world_data() -> void:
 ## draws every other pixel itself.
 ##
 ## The one capability the swap does not inherit is the overwrite prompt, so it
-## is rebuilt here -- see `_overwrite_guard()`.
+## is rebuilt here -- see `DccBrowseDialog.overwrite_guard()`.
 ##
 ## The rest mapped across without loss: `add_filter` becomes the browser's
 ## extension list (non-matching files stay visible but dimmed rather than
@@ -2862,7 +2835,7 @@ func _pick_raster_destination() -> void:
 		## `exportZip`'s own name for this file.
 		DccBrowseDialog.choose_save_path(self, "Export the map as an image", "png", start,
 			"the colour map as one .png, %d px wide" % _wd_width, "map.png",
-			func(path: String): _overwrite_guard(path, func(): _busy("exporting map…", _run_raster_export.bind(path))))
+			func(path: String): DccBrowseDialog.overwrite_guard(_host, path, func(): _busy("exporting map…", _run_raster_export.bind(path))))
 
 ## The heightmap's own picker. A single file, always -- unlike the colour
 ## raster it has no tiled mode, because the formats that read a heightmap want
@@ -2871,7 +2844,7 @@ func _pick_heightmap_destination() -> void:
 	DccBrowseDialog.choose_save_path(self, "Export heightmap", "png",
 		DccSettings.storage_root("exports"),
 		"16-bit grayscale .png, %d px wide" % _wd_width, "heightmap.png",
-		func(path: String): _overwrite_guard(path, func(): _busy("exporting heightmap…", _run_heightmap_export.bind(path))))
+		func(path: String): DccBrowseDialog.overwrite_guard(_host, path, func(): _busy("exporting heightmap…", _run_heightmap_export.bind(path))))
 
 ## The three export picker callbacks' runner (2026-10-12): the export under the busy overlay
 ## (`DccApp.busy_run`), so pressing Export no longer freezes the window on the picker's last frame.
@@ -2888,25 +2861,6 @@ func _busy(label: String, work: Callable) -> void:
 		_host.busy_run(label, work)
 	else:
 		work.call()
-
-## Godot's stock `FileDialog` would not hand a save path back to its caller
-## while a file of that name already existed: it interposed *File "…" already
-## exists. Do you want to overwrite it?* and emitted `file_selected` only once
-## that was answered. Measured against 4.7.1 on 2026-09-05, by driving a
-## SAVE-mode dialog at an existing file and watching `file_selected` not fire.
-##
-## `DccBrowseDialog` deliberately does not do this -- `choose_save_path`'s own
-## doc gives the reason: the caller "is the only side that knows what is about
-## to be overwritten". So every save picker in this window comes through here,
-## which is the shape `app.gd::save_project_as()` already uses for File ▸ Save
-## as…. Without it the eight-picker swap would have quietly removed the only
-## thing standing between a mistyped name and a destroyed export.
-func _overwrite_guard(path: String, then: Callable) -> void:
-	if not FileAccess.file_exists(path):
-		then.call()
-		return
-	_host._confirm("Overwrite %s?" % path.get_file(),
-		"That file already exists. Exporting replaces it.", "Overwrite", then)
 
 ## Writes the committed height field as a 16-bit grayscale PNG at `_wd_width`
 ## through `EngineBridge.export_heightmap_png`, records the run and reports the
@@ -2933,7 +2887,7 @@ func _run_heightmap_export(path: String) -> void:
 	_rebuild_world_data()
 
 ## A folder, not a file: the atlas is several PNGs plus its own index, and
-## `WD_ATLAS_NOTE` above names them. No `_overwrite_guard()` -- the pick
+## `WD_ATLAS_NOTE` above names them. No `DccBrowseDialog.overwrite_guard()` -- the pick
 ## returns a directory and the names written inside it are the engine's, not
 ## the user's, so there is no name here for a typo to destroy. `_run_atlas_
 ## export()` will still replace a file of the same name it wrote last time,
@@ -3548,7 +3502,7 @@ func _pick_destination() -> void:
 		_tx_dest.get_base_dir() if _tx_dest != "" else DccSettings.storage_root("exports"),
 		"one .zip of %d tiles; nothing is written until you press Export" % _tx_tile_count(),
 		_tx_dest.get_file() if _tx_dest != "" else TX_DEFAULT_NAME,
-		func(path: String): _overwrite_guard(path, func():
+		func(path: String): DccBrowseDialog.overwrite_guard(_host, path, func():
 			_tx_dest = path
 			_rebuild_tile_export()
 			_refresh_foot()))
@@ -3576,7 +3530,7 @@ func _pick_geojson_destination() -> void:
 		_gis_dest.get_base_dir() if _gis_dest != "" else DccSettings.storage_root("exports"),
 		"one file for the whole world; nothing is written until you press Export",
 		_gis_dest.get_file() if _gis_dest != "" else GIS_DEFAULT_NAME,
-		func(path: String): _overwrite_guard(path, func():
+		func(path: String): DccBrowseDialog.overwrite_guard(_host, path, func():
 			_gis_dest = path
 			_rebuild_gis()
 			_refresh_foot()))

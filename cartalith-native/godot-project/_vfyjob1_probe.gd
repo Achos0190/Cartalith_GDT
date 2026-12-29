@@ -90,7 +90,7 @@ func _ready() -> void:
 		% [vp, win.min_size, DccTheme.is_phone(), DccTheme.is_tablet()])
 
 	## The counterfactual lever: the batch's claim is that raising the DECLARED
-	## minimum is not a fix, because `_popup_full()` pops at
+	## minimum is not a fix, because `DccWidgets.popup_full()` pops at
 	## `maxi(viewport.x, min_size.x)`. Set it before the window pops.
 	var minx := int(_a("--minx", "0"))
 	if minx > 0:

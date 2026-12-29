@@ -302,15 +302,8 @@ func _list_item(popup: PopupMenu, i: int, menu_name: String, out: Array) -> void
 ## not a single `MenuBar` node), in tree order, which is menu order.
 func _find_menu_bar(n: Node) -> Array:
 	var buttons: Array = []
-	_gather_menu_buttons(n, buttons)
+	CommandIndex._gather_menu_buttons(n, buttons)
 	return buttons
-
-## Depth-first collector behind [`_find_menu_bar`]; appends to `out`.
-func _gather_menu_buttons(n: Node, out: Array) -> void:
-	if n is MenuButton:
-		out.append(n)
-	for c in n.get_children(true):
-		_gather_menu_buttons(c, out)
 
 ## Human text for a Godot accelerator code; `"—"` for `0` (no shortcut).
 func _accel_text(accel: int) -> String:

@@ -1,0 +1,35 @@
+SAME BUT FOR NUMBERS panemin -w --vp 1152x648: exit 0 / 0, 95 check lines, FAIL-lines 2, 11 s / 11 s
+    only parent: [panemin] OK export_world: the trimmed note actually RENDERS (1259 non-background px in its drawn rect)
+    only parent: [panemin] OK the pixel measure CAN see the text go: blanking it drops 1259 -> 0
+    only step: [panemin] OK export_world: the trimmed note actually RENDERS (1261 non-background px in its drawn rect)
+    only step: [panemin] OK the pixel measure CAN see the text go: blanking it drops 1261 -> 0
+SAME BUT FOR NUMBERS panemin -w --force-touch --vp 500x1080: exit 0 / 0, 94 check lines, FAIL-lines 4, 12 s / 12 s
+SAME BUT FOR NUMBERS lanebpickers -w --resolution 1600x900 : exit 1 / 1, 109 check lines, FAIL-lines 14, 24 s / 23 s
+    only parent: LB ok heightmap: confirm ran the export -- runs=[{ "stamp": "17:19", "msec": 21300, "route": "export_world", "label": "heightmap 2K", "bytes": 3192630, "secs": 0.0579815, "ok": true }]
+    only step: LB ok heightmap: confirm ran the export -- runs=[{ "stamp": "17:20", "msec": 20286, "route": "export_world", "label": "heightmap 2K", "bytes": 3104864, "secs": 0.1035509, "ok": true }]
+SAME BUT FOR NUMBERS gsw -w --resolution 1600x900 : exit 0 / 0, 342 check lines, FAIL-lines 1, 17 s / 17 s
+SAME BUT FOR NUMBERS rightdock5 -w --resolution 1600x900 : exit 0 / 0, 21 check lines, FAIL-lines 1, 22 s / 27 s
+    only parent: RD5 ok a committed claim shows up in civ_faction_territory_stats() -- claimed_cells=126561
+    only step: RD5 ok a committed claim shows up in civ_faction_territory_stats() -- claimed_cells=276997
+SAME BUT FOR NUMBERS llmset -w --resolution 1600x1000 : exit 0 / 0, 323 check lines, FAIL-lines 0, 63 s / 62 s
+SAME BUT FOR NUMBERS llmset -w --resolution 1280x800 --force-touch: exit 0 / 0, 397 check lines, FAIL-lines 0, 33 s / 34 s
+SAME BUT FOR NUMBERS llmset -w --resolution 393x852 --force-touch: exit 0 / 0, 397 check lines, FAIL-lines 0, 34 s / 33 s
+SAME BUT FOR NUMBERS panemin -w --force-touch --vp 1600x1000: exit 0 / 0, 92 check lines, FAIL-lines 1, 11 s / 11 s
+    only parent: [panemin] OK export_world: the trimmed note actually RENDERS (1749 non-background px in its drawn rect)
+    only parent: [panemin] OK the pixel measure CAN see the text go: blanking it drops 1749 -> 0
+    only step: [panemin] OK export_world: the trimmed note actually RENDERS (1751 non-background px in its drawn rect)
+    only step: [panemin] OK the pixel measure CAN see the text go: blanking it drops 1751 -> 0
+RESULT 9 pairs, 0 differ
+--- the parent against itself
+SAME BUT FOR NUMBERS lanebpickers -w --resolution 1600x900 : exit 1 / 1, 109 check lines, FAIL-lines 14, 24 s / 24 s
+    only parent: LB ok heightmap: confirm ran the export -- runs=[{ "stamp": "17:27", "msec": 20755, "route": "export_world", "label": "heightmap 2K", "bytes": 3220614, "secs": 0.0589045, "ok": true }]
+    only step: LB ok heightmap: confirm ran the export -- runs=[{ "stamp": "17:28", "msec": 21041, "route": "export_world", "label": "heightmap 2K", "bytes": 3165827, "secs": 0.0589575, "ok": true }]
+SAME BUT FOR NUMBERS rightdock5 -w --resolution 1600x900 : exit 0 / 0, 21 check lines, FAIL-lines 1, 23 s / 23 s
+    only parent: RD5 ok a committed claim shows up in civ_faction_territory_stats() -- claimed_cells=149863
+    only step: RD5 ok a committed claim shows up in civ_faction_territory_stats() -- claimed_cells=211220
+SAME BUT FOR NUMBERS gsw -w --resolution 1600x900 : exit 0 / 0, 342 check lines, FAIL-lines 1, 18 s / 18 s
+    only parent: [gsw] OK T after: a tick advances the year (0 -> 10)
+    only step: [gsw] OK T after: a tick advances the year (10 -> 20)
+RESULT 3 pairs, 0 differ
+ALLDONE
+same  welcomepicker -w : exit 0 / 0, 97 check lines, FAIL-lines 0, 9 s / 9 s

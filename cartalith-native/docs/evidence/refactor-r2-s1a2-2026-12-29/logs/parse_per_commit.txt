@@ -1,0 +1,78 @@
+== f6908e25f
+shell/browse_dialog.gd errors=0
+shell/dcc_widgets.gd errors=0
+shell/open_project_dialog.gd errors=0
+shell/phone_project_picker.gd errors=0
+shell/app.gd errors=0
+== f5ee87949
+shell/browse_dialog.gd errors=0
+shell/dcc_widgets.gd errors=0
+shell/open_project_dialog.gd errors=0
+shell/app.gd errors=0
+== 75506780d
+_panemin_probe.gd errors=0
+_vfyjob1_probe.gd errors=0
+_widthfloor_probe.gd errors=0
+shell/asset_library_window.gd errors=0
+shell/data_manager_window.gd errors=0
+shell/dcc_widgets.gd errors=0
+shell/app.gd errors=0
+== 5d11900ba
+shell/asset_library_window.gd errors=0
+shell/browse_dialog.gd errors=0
+shell/data_manager_window.gd errors=0
+shell/app.gd errors=0
+== 7331e1789
+shell/dcc_theme.gd errors=0
+shell/llm_assistant_window.gd errors=0
+shell/llm_settings_window.gd errors=0
+shell/app.gd errors=0
+== c1cf8f25e
+_civilcensus_probe.gd errors=0
+_worldcensus_probe.gd errors=0
+shell/workspaces/cartography_workspace.gd errors=0
+shell/workspaces/civilization_workspace.gd errors=0
+shell/workspaces/infrastructure_workspace.gd errors=0
+shell/workspaces/workspace.gd errors=0
+shell/workspaces/world_workspace.gd errors=0
+shell/app.gd errors=0
+== 447a46172
+shell/command_index.gd errors=0
+shell/shortcuts_dialog.gd errors=0
+shell/app.gd errors=0
+== 0419e959e
+shell/right_dock.gd errors=0
+shell/tool_bar.gd errors=0
+shell/workspaces/workspace.gd errors=0
+shell/workspaces/world_workspace.gd errors=0
+shell/app.gd errors=0
+== fd45ab262
+shell/engine_bridge.gd errors=0
+shell/right_dock.gd errors=0
+shell/workspaces/render_workspace.gd errors=0
+shell/app.gd errors=0
+== 13a8082d5
+shell/dcc_units.gd errors=0
+shell/menus.gd errors=0
+shell/workspaces/world_workspace.gd errors=0
+shell/app.gd errors=0
+== control: the helper is gone from dcc_widgets.gd, its callers stay
+shell/browse_dialog.gd errors=3
+SCRIPT ERROR: Parse Error: Static function "ignore_mouse()" not found in base "DccWidgets".
+   at: GDScript::reload (res://shell/browse_dialog.gd:1101)
+SCRIPT ERROR: Parse Error: Static function "ignore_mouse()" not found in base "DccWidgets".
+   at: GDScript::reload (res://shell/browse_dialog.gd:1178)
+ERROR: Failed to load script "res://shell/browse_dialog.gd" with error "Parse error".
+shell/open_project_dialog.gd errors=4
+SCRIPT ERROR: Parse Error: Static function "ignore_mouse()" not found in base "DccWidgets".
+   at: GDScript::reload (res://shell/open_project_dialog.gd:1185)
+SCRIPT ERROR: Parse Error: Static function "ignore_mouse()" not found in base "DccWidgets".
+   at: GDScript::reload (res://shell/open_project_dialog.gd:1236)
+SCRIPT ERROR: Parse Error: Static function "ignore_mouse()" not found in base "DccWidgets".
+   at: GDScript::reload (res://shell/open_project_dialog.gd:1342)
+ERROR: Failed to load script "res://shell/open_project_dialog.gd" with error "Parse error".
+shell/phone_project_picker.gd errors=2
+SCRIPT ERROR: Parse Error: Static function "ignore_mouse()" not found in base "DccWidgets".
+   at: GDScript::reload (res://shell/phone_project_picker.gd:413)
+ERROR: Failed to load script "res://shell/phone_project_picker.gd" with error "Parse error".
+PCDONE

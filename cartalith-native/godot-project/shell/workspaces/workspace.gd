@@ -196,6 +196,39 @@ static func point_to_polyline_distance(p: Vector2, pts: PackedVector2Array) -> f
 		best = minf(best, Geometry2D.get_closest_point_to_segment(p, pts[i], pts[i + 1]).distance_to(p))
 	return best
 
+## **The gate for a handler a CLICK or a DRAG reaches directly** (found-bug sweep G2 and arming-panics sweep,
+## 2026-10-11), for a panel of bridge `b` in shell `a`. WORLD's sculpt and paint handlers and the right dock's stamp
+## and History rows stay clickable across a Generate (a draft survives one), and the map context card reaches the same
+## handlers from a card built while idle; while a worker holds the `WorldGen` every engine call they make is the
+## `Gd<T>::bind() failed` panic, so the handler must refuse itself.
+##
+## Returns `true` when the caller must STOP (a generation or landmark run is in flight) and says so in the status bar,
+## naming what was not done, so a refused click is never silent. A write is SKIPPED, not queued: replaying a stale click
+## after the run would apply it to a different world. Returns `false` (go ahead) otherwise, and for a null bridge. Never
+## call an engine `#[func]` before it; never use it for a read (reads use the deferred-rebuild gates).
+static func engine_busy(b: EngineBridge, a: DccApp, what: String) -> bool:
+	if b == null or not b.generating:
+		return false
+	if a != null:
+		a.set_status("hint", "Not done: %s -- the world is generating. Try again when it finishes." % what, "warn")
+	return true
+
+## A category-level expander with a section's geometry: its heading and its rows 14 px in from the body's edge
+## (`DccWidgets.section()`'s own inset) like the `§` sections beside it. A bare `DccWidgets.group()` with a *category*
+## as its parent draws flush against the dock edge, a whole inset left of every heading around it (measured by
+## `_cartocensus_probe.gd` before Ruling L: heading_x 0 against section_x 14), and a group nested in a section takes 10
+## more than this. Returns the same body `group()` returns, with the same refresh owner: presentation only. Ruling L's
+## category-level expanders in CIVIL, CARTO, WORLD and the ways panel all come through here.
+static func category_expander(parent: Control, title: String, open: bool = true) -> VBoxContainer:
+	var pad := MarginContainer.new()
+	pad.add_theme_constant_override("margin_left", 14)
+	parent.add_child(pad)
+	var col := VBoxContainer.new()
+	pad.add_child(col)
+	var body := DccWidgets.group(col, title, open)
+	(body.get_parent() as MarginContainer).add_theme_constant_override("margin_left", 0)
+	return body
+
 ## Stores the shell and bridge, calls the subclass's `_build()` and, for a domain
 ## that gates in some mode, wires every category header to the open-floor rule
 ## (see the comment in the body). Call once, after the panel is in the tree.

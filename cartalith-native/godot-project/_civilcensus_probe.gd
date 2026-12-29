@@ -402,7 +402,7 @@ func _check_placements() -> void:
 
 ## Ruling L's category-level expanders draw with a section's geometry: heading
 ## and rows at the § inset, 14 px in from the body's edge like the sections
-## beside them (`CivilizationWorkspace.category_expander()`; Sea lanes L178, By
+## beside them (`Workspace.category_expander()`; Sea lanes L178, By
 ## faction L232, Simulate collapse / recovery L241). Measured while the category
 ## is open, against a `§` heading in the same body, so the number is the
 ## section's own rather than a literal; the rows' x is read off the expander's

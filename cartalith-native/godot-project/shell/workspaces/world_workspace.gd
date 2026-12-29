@@ -718,26 +718,6 @@ var _crs_build_deferred := false
 ## Replay flag for `_refresh_finalize()` (see `_sculpt_build_deferred`).
 var _finalize_refresh_deferred := false
 
-## **The gate for a handler a CLICK or a DRAG reaches directly** (found-bug sweep 2026-10-11,
-## G2). The flag-and-replay gates above serve signal listeners that rebuild a panel; a button
-## or slider handler instead WRITES the engine (`sculpt_commit`, `sculpt_apply_preset`,
-## `sculpt_set_globals`, `paint_set_brush` ...), and while a worker holds the `WorldGen` every
-## such call is the `Gd<T>::bind() failed` panic (logged once per click). The panel's buttons
-## are still clickable then -- a draft stays enabled across a Generate -- so the handler must
-## refuse itself.
-##
-## Returns `true` when the caller must STOP (a generation or landmark run is in flight) and says
-## so in the status bar, naming what was not done, so a refused click is never silent. A write
-## is SKIPPED, not queued: replaying a stale click after the run would apply it to a different
-## world. Returns `false` (go ahead) otherwise, and for a null bridge. Never call an engine
-## `#[func]` before it; never use it for a read (reads use the deferred-flag gates above).
-func _engine_busy(what: String) -> bool:
-	if bridge == null or not bridge.generating:
-		return false
-	if app != null:
-		app.set_status("hint", "Not done: %s -- the world is generating. Try again when it finishes." % what, "warn")
-	return true
-
 ## Replays every gated call that was skipped while the worker owned the engine.
 ## Connected in `setup()` to `generation_finished`, `landmark_finished` and
 ## `landmark_refine_finished`. Does nothing while still generating (a replay must
@@ -1370,17 +1350,7 @@ func _build_crs(parent: Control) -> void:
 ## The depth row shows the tile count *before* the user commits, because depth 5
 ## is 1365 tiles and finding that out by waiting is not an acceptable way to
 ## learn it.
-## Tiles in a pyramid of `depth` levels: (4^(depth+1) - 1) / 3, thousands
-## separated. Written out rather than read from `bake_estimate()` because this
-## builds NINE labels at once and `bake_estimate` opens the atlas directory --
-## the arithmetic is exact and the estimate's other fields (bytes, seconds) are
-## world-dependent, so those stay on the status line where a world exists.
-func _pyramid_tiles(depth: int) -> String:
-	var n := 0
-	for z in range(0, depth + 1):
-		n += (1 << z) * (1 << z)
-	return DccUnits.thousands(n)
-
+##
 ## Builds the Finalize section: bake-depth choice (LOD 0-8, tile cost in the
 ## label), the Bake ALL button, Un-finalize, Clear atlas and status notes.
 ## Serves the reference's finalize flow; buttons call `_on_bake_all`,
@@ -1409,7 +1379,7 @@ func _build_finalize(parent: Control) -> void:
 	var depth_labels: Array[String] = []
 	for d in range(0, 9):
 		depth_labels.append("LOD 0–%d   %s tile%s" % [
-			d, _pyramid_tiles(d), "" if d == 0 else "s"])
+			d, DccUnits.pyramid_tiles(d), "" if d == 0 else "s"])
 	_bake_depth_choice = DccWidgets.choice(foot, "Bake depth", depth_labels,
 		clampi(_bake_depth, 0, 8),
 		func(i: int):
@@ -1727,11 +1697,11 @@ func _build_erosion_water_ice(parent: Control) -> void:
 ##
 ## `category_expander()` rather than a bare `DccWidgets.group()`: this is an
 ## expander at category level, beside two `§` sections, and a bare group draws
-## flush against the dock edge while a section sits 14 px in. That is L2 of the
-## CIVIL half's own repair round, and the helper is the one it added.
+## flush against the dock edge while a section sits 14 px in. That was L2 of
+## the CIVIL half's own repair round, which added the helper.
 func _build_erosion_hillslope(parent: Control) -> void:
 	DccWidgets.note(
-		CivilizationWorkspace.category_expander(parent, "06 Erosion · hillslope diffuse", false),
+		category_expander(parent, "06 Erosion · hillslope diffuse", false),
 		_erosion_pass_note())
 
 ## The one sentence the four note-only erosion passes share. One copy, because
@@ -3196,7 +3166,7 @@ func _build_feature_picker(parent: Control) -> void:
 ## `bridge.sculpt_set_feature`, arms the "sculpt" tool and rebuilds the Sculpt
 ## body. Never draws a stroke.
 func _on_feature_button_armed(key: String) -> void:
-	if _engine_busy("selecting the %s feature" % key):
+	if engine_busy(bridge, app, "selecting the %s feature" % key):
 		return
 	bridge.sculpt_set_feature(key)
 	app.arm_tool("sculpt")
@@ -3294,7 +3264,7 @@ func _ring_freehand_group(armed: String, current_feature: String, finalized: boo
 ## + `sculpt_set_freehand_mode`), arm the sculpt tool, rebuild the Sculpt body
 ## if it still exists.
 func _arm_ring_freehand(mode_key: String) -> void:
-	if _engine_busy("arming Freehand · %s" % mode_key):
+	if engine_busy(bridge, app, "arming Freehand · %s" % mode_key):
 		return
 	bridge.sculpt_set_feature("freehand")
 	bridge.sculpt_set_freehand_mode(mode_key)
@@ -3362,7 +3332,7 @@ func _build_presets(parent: Control) -> void:
 ## tool, rebuilds the Sculpt body. Applies parameters only -- no stroke, no
 ## commit.
 func _on_preset_pressed(index: int) -> void:
-	if _engine_busy("applying the sculpt preset"):
+	if engine_busy(bridge, app, "applying the sculpt preset"):
 		return
 	bridge.sculpt_apply_preset(index)
 	app.arm_tool("sculpt")
@@ -3402,7 +3372,7 @@ func _build_feature_params(parent: Control) -> void:
 ## `bridge.sculpt_set_feature_params({key: v})`. Affects points captured after
 ## the change, not stamps already on the draft.
 func _on_feature_param_changed(v: float, key: String) -> void:
-	if _engine_busy("changing %s" % key):
+	if engine_busy(bridge, app, "changing %s" % key):
 		return
 	bridge.sculpt_set_feature_params({key: v})
 
@@ -3427,7 +3397,7 @@ func _build_freehand_modes(parent: Control) -> void:
 ## Sub-mode dropdown handler: `bridge.sculpt_set_freehand_mode(modes[i])`; `i`
 ## indexes the same `modes` array the choice was built from.
 func _on_freehand_mode_changed(i: int, modes: PackedStringArray) -> void:
-	if _engine_busy("changing the Freehand sub-mode"):
+	if engine_busy(bridge, app, "changing the Freehand sub-mode"):
 		return
 	bridge.sculpt_set_freehand_mode(String(modes[i]))
 
@@ -3499,7 +3469,7 @@ func _build_brush_globals(parent: Control) -> void:
 ## Slider handler for a Brush & noise global: `bridge.sculpt_set_globals({key:
 ## v})`, rounded when `is_int`. Does not rebuild the panel or touch the draft.
 func _on_global_changed(v: float, key: String, is_int: bool) -> void:
-	if _engine_busy("changing %s" % key):
+	if engine_busy(bridge, app, "changing %s" % key):
 		return
 	bridge.sculpt_set_globals({key: (round(v) if is_int else v)})
 
@@ -3507,7 +3477,7 @@ func _on_global_changed(v: float, key: String, is_int: bool) -> void:
 ## this passes it straight through rather than mapping through a name: the
 ## `options` array came from the same ordinal the engine reads back.
 func _on_global_enum_changed(i: int, key: String) -> void:
-	if _engine_busy("changing %s" % key):
+	if engine_busy(bridge, app, "changing %s" % key):
 		return
 	bridge.sculpt_set_globals({key: float(i)})
 
@@ -3550,7 +3520,7 @@ func _build_grid_snap(sec: Control) -> void:
 func _on_grid_snap_changed(i: int, steps: PackedFloat64Array) -> void:
 	## Index 0 is Off, so `i - 1` indexes the ladder. A 0.0 step is what the
 	## engine reads as "off"; it is never stored as a snap value.
-	if _engine_busy("changing the grid snap"):
+	if engine_busy(bridge, app, "changing the grid snap"):
 		return
 	bridge.sculpt_set_grid_snap(0.0 if i <= 0 else float(steps[i - 1]))
 
@@ -3558,7 +3528,7 @@ func _on_grid_snap_changed(i: int, steps: PackedFloat64Array) -> void:
 ## `bridge.sculpt_set_seed(randi())` and rebuilds the Sculpt body to show it.
 ## Non-deterministic by design; this is not the world seed.
 func _on_sculpt_seed_dice() -> void:
-	if _engine_busy("rolling a new sculpt seed"):
+	if engine_busy(bridge, app, "rolling a new sculpt seed"):
 		return
 	bridge.sculpt_set_seed(randi())
 	_build_sculpt(_sculpt_body)
@@ -3723,7 +3693,7 @@ func _on_force_lake() -> void:
 func _on_sculpt_commit() -> void:
 	## G2: the Commit button stays enabled over a live draft while a Generate runs, and the
 	## commit bakes into the heightfield the worker is building -- refuse, don't panic.
-	if _engine_busy("Commit to map"):
+	if engine_busy(bridge, app, "Commit to map"):
 		return
 	bridge.sculpt_commit("sculpt")
 	## `build_color_texture()` reads the live (now-baked) field fresh on every
@@ -3746,7 +3716,7 @@ func _on_sculpt_commit() -> void:
 ## rebuilds the Sculpt body and refreshes the right dock's stack. The map is
 ## untouched.
 func _on_sculpt_discard() -> void:
-	if _engine_busy("Discard draft"):
+	if engine_busy(bridge, app, "Discard draft"):
 		return
 	bridge.sculpt_discard()
 	app.viewport.set_preview_texture(null)
@@ -4596,7 +4566,7 @@ func _build_paint(parent: Control) -> void:
 ## not "none"), then rebuilds the body, right-dock paint and the on-map
 ## "original" sync.
 func _on_paint_layer_changed(i: int, layers: PackedStringArray) -> void:
-	if _engine_busy("changing the paint target field"):
+	if engine_busy(bridge, app, "changing the paint target field"):
 		return
 	_paint_layer = String(layers[i])
 	bridge.paint_set_layer(_paint_layer)
@@ -4652,7 +4622,7 @@ func rock_status() -> Dictionary:
 ## override layers do, then mirrors the dock, the right dock and the Original overlay.
 ## Returns whether the layer is now active. Refused while generating.
 func select_paint_layer(key: String) -> bool:
-	if _engine_busy("changing the paint target field"):
+	if engine_busy(bridge, app, "changing the paint target field"):
 		return false
 	if not bridge.paint_set_layer(key):
 		if RockPaintUI.is_rock(key):
@@ -4889,7 +4859,7 @@ func _sync_paint_brush() -> void:
 ## tiles, clears the draft preview and refreshes the tool bar and right dock.
 ## Must not move the camera.
 func _on_paint_commit() -> void:
-	if _engine_busy("Commit paint"):
+	if engine_busy(bridge, app, "Commit paint"):
 		return
 	var summary: Dictionary = bridge.paint_commit()
 	## The same pair `_on_sculpt_commit` uses, for the same reason: since
@@ -4917,7 +4887,7 @@ func _on_paint_commit() -> void:
 ## surviving committed layer (marked as the dab base) and refreshes the body,
 ## tool bar and right dock. Committed paint is kept.
 func _on_paint_discard() -> void:
-	if _engine_busy("Discard paint draft"):
+	if engine_busy(bridge, app, "Discard paint draft"):
 		return
 	bridge.paint_discard()
 	## `true`: the committed layer that survives a discard is exactly the base
