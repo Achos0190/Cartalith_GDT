@@ -45,14 +45,8 @@
 //! note describes finding elsewhere in this crate. case1's 5 places
 //! produce exactly 4 edges (fully connected, all mutually reachable).
 
-// RV-1 (Ruling BD): this suite proves parity on the reference's world; see
-// `pre_rv1_world.rs` for why the carve's six arrays are pinned back to it.
-/// Shared engine-test fixture that pins the carve's six arrays back to the
-/// pre-RV1 (reference) world (RV-1, Ruling BD), so the cost samples below
-/// match the reference capture.
-/// Must never: be skipped; the `field[0..5]` and `sea_level` asserts depend
-/// on it.
-// Ruling KH (test trim): `pre_rv1_world` is compiled once, in this binary's main.rs, from `pre_rv1_world.rs`.
+// The worlds are frozen ones, opened as an old project opens (RR-4; `pre_rv1_world.rs` says what they are and where the
+// numbers come from). Compiled once, in this binary's main.rs (Ruling KH).
 use crate::pre_rv1_world;
 
 // Absolute tolerance on the continuous `f32` cost field (1e-4). Source: this
@@ -92,110 +86,105 @@ fn places_from_xy(xy: &[(usize, usize)]) -> Vec<cartalith_civ::SettlementPlaceme
         .collect()
 }
 
-/// Protects: `buildTravelCost` (reference 3257), `roadDijkstra` (3275) and `buildRoadNetwork`
-/// (3316) on a 14 x 11 region: a 10-cell sample of the cost field (water cells `Infinity`), and the
-/// real-terrain unreachable branch, where the minimum spanning tree has only one edge (0 to 2, path
-/// [34, 35]) because place 1 is on an island the search never reaches. Red means the cost formula
-/// or the early break on an infinite best distance changed. The 10-cell sample is a spot check, not
-/// the whole raster. case0_region: gw=14 gh=11 seed=24601 world=false. Places from
-/// golden_parity_settlement_naming.rs's own case0 (x,y) pairs.
+/// Protects the travel cost of land, which the app uses, and the older tree of roads with its paths, which no part of the app calls.
 #[test]
-fn road_network_case_0_region() {
-    let mut p = cartalith_engine::WorldParams::defaults(14, 11, 24601);
-    p.world = false;
-    p.climate.w_iters = 12;
-    let mut ws = cartalith_engine::generate_terrain(&p);
-    pre_rv1_world::pin(&mut ws, p.gw, p.gh, p.tect.seed, p.world);
-    assert!((ws.sea_level - 0.42f64).abs() < 1e-9, "sea_level mismatch, harness assumption broken");
+fn the_older_road_network_matches_the_record_on_both_worlds() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: `buildTravelCost` (reference 3257), `roadDijkstra` (3275) and `buildRoadNetwork`
+    // (3316) on a 14 x 11 region: a 10-cell sample of the cost field (water cells `Infinity`), and the
+    // real-terrain unreachable branch, where the minimum spanning tree has only one edge (0 to 2, path
+    // [34, 35]) because place 1 is on an island the search never reaches. Red means the cost formula
+    // or the early break on an infinite best distance changed. The 10-cell sample is a spot check, not
+    // the whole raster. case0_region: gw=14 gh=11 seed=24601 world=false. Places from
+    // golden_parity_settlement_naming.rs's own case0 (x,y) pairs.
+    println!("case region");
+    {
+        let (_, ws) = pre_rv1_world::saved(14, 11, 24601, false);
 
-    let expected_field0_5 = [0.8640562295913696f32, 0.7786418199539185, 0.6850417256355286, 0.6560115814208984, 0.6181289553642273];
-    for (i, &e) in expected_field0_5.iter().enumerate() {
-        assert_close(ws.field[i], e, &format!("field[{i}]"));
+        let expected_field0_5 = [0.8640562295913696f32, 0.7786418199539185, 0.6850417256355286, 0.6560115814208984, 0.6181289553642273];
+        for (i, &e) in expected_field0_5.iter().enumerate() {
+            assert_close(ws.field[i], e, &format!("field[{i}]"));
+        }
+
+        let cost = cartalith_civ::build_travel_cost(&ws.field, 14, 11, ws.sea_level, false);
+        // Sampled cost[0..9] from the real extraction (water cells are Infinity).
+        let expected_cost_sample: [f32; 10] = [
+            1.0934662818908691,
+            1.4491047859191895,
+            1.2081507444381714,
+            1.0584183931350708,
+            1.4013566970825195,
+            1.3861287832260132,
+            1.0052038431167603,
+            1.0065035820007324,
+            1.0748504400253296,
+            f32::INFINITY,
+        ];
+        for (i, &e) in expected_cost_sample.iter().enumerate() {
+            if e.is_infinite() {
+                assert!(cost[i].is_infinite(), "cost[{i}] expected infinite (water), got {}", cost[i]);
+            } else {
+                assert_close(cost[i], e, &format!("cost[{i}]"));
+            }
+        }
+
+        let places = places_from_xy(&[(7, 2), (9, 3), (6, 2)]);
+        let edges = cartalith_civ::build_road_network(&places, &cost, 14, 11, false);
+
+        assert_eq!(edges.len(), 1, "case0: expected exactly 1 MST edge (place 1 is unreachable)");
+        assert_eq!(edges[0].a, 0);
+        assert_eq!(edges[0].b, 2);
+        assert_eq!(edges[0].path, vec![34usize, 35usize]);
     }
+    // Protects: the same three functions on a wrapped 16 x 12 world with five places: the cost sample
+    // (two water cells infinite), and exactly four minimum-spanning-tree edges with their cell paths,
+    // in the reference's order. Red means wrap handling in the Dijkstra neighbour step, the Prim edge
+    // order or the path reconstruction changed. case1_world_wrap: gw=16 gh=12 seed=314159 world=true.
+    println!("case wrapped world");
+    {
+        let (_, ws) = pre_rv1_world::saved(16, 12, 314159, true);
 
-    let cost = cartalith_civ::build_travel_cost(&ws.field, 14, 11, ws.sea_level, false);
-    // Sampled cost[0..9] from the real extraction (water cells are Infinity).
-    let expected_cost_sample: [f32; 10] = [
-        1.0934662818908691,
-        1.4491047859191895,
-        1.2081507444381714,
-        1.0584183931350708,
-        1.4013566970825195,
-        1.3861287832260132,
-        1.0052038431167603,
-        1.0065035820007324,
-        1.0748504400253296,
-        f32::INFINITY,
-    ];
-    for (i, &e) in expected_cost_sample.iter().enumerate() {
-        if e.is_infinite() {
-            assert!(cost[i].is_infinite(), "cost[{i}] expected infinite (water), got {}", cost[i]);
-        } else {
-            assert_close(cost[i], e, &format!("cost[{i}]"));
+        let expected_field0_5 = [0.24780429899692535f32, 0.2490912228822708, 0.678697407245636, 0.7500452399253845, 0.6631426811218262];
+        for (i, &e) in expected_field0_5.iter().enumerate() {
+            assert_close(ws.field[i], e, &format!("field[{i}]"));
+        }
+
+        let cost = cartalith_civ::build_travel_cost(&ws.field, 16, 12, ws.sea_level, false);
+        let expected_cost_sample: [f32; 10] = [
+            f32::INFINITY,
+            f32::INFINITY,
+            4.142317771911621,
+            1.0330177545547485,
+            1.57987642288208,
+            1.2246530055999756,
+            1.0427093505859375,
+            1.0641155242919922,
+            1.251558780670166,
+            1.0516183376312256,
+        ];
+        for (i, &e) in expected_cost_sample.iter().enumerate() {
+            if e.is_infinite() {
+                assert!(cost[i].is_infinite(), "cost[{i}] expected infinite (water), got {}", cost[i]);
+            } else {
+                assert_close(cost[i], e, &format!("cost[{i}]"));
+            }
+        }
+
+        let places = places_from_xy(&[(9, 3), (5, 8), (8, 9), (10, 5), (4, 7)]);
+        let edges = cartalith_civ::build_road_network(&places, &cost, 16, 12, true);
+
+        assert_eq!(edges.len(), 4, "case1: expected exactly 4 MST edges (5 mutually-reachable places)");
+        let expected: Vec<(usize, usize, Vec<usize>)> = vec![
+            (0, 3, vec![90, 74, 57]),
+            (0, 4, vec![116, 100, 85, 70, 55, 56, 57]),
+            (4, 1, vec![133, 116]),
+            (1, 2, vec![152, 167, 150, 133]),
+        ];
+        for (i, (edge, (ea, eb, epath))) in edges.iter().zip(expected.iter()).enumerate() {
+            assert_eq!(edge.a, *ea, "edge {i}: a mismatch");
+            assert_eq!(edge.b, *eb, "edge {i}: b mismatch");
+            assert_eq!(&edge.path, epath, "edge {i}: path mismatch");
         }
     }
-
-    let places = places_from_xy(&[(7, 2), (9, 3), (6, 2)]);
-    let edges = cartalith_civ::build_road_network(&places, &cost, 14, 11, false);
-
-    assert_eq!(edges.len(), 1, "case0: expected exactly 1 MST edge (place 1 is unreachable)");
-    assert_eq!(edges[0].a, 0);
-    assert_eq!(edges[0].b, 2);
-    assert_eq!(edges[0].path, vec![34usize, 35usize]);
 }
 
-/// Protects: the same three functions on a wrapped 16 x 12 world with five places: the cost sample
-/// (two water cells infinite), and exactly four minimum-spanning-tree edges with their cell paths,
-/// in the reference's order. Red means wrap handling in the Dijkstra neighbour step, the Prim edge
-/// order or the path reconstruction changed. case1_world_wrap: gw=16 gh=12 seed=314159 world=true.
-#[test]
-fn road_network_case_1_world_wrap() {
-    let mut p = cartalith_engine::WorldParams::defaults(16, 12, 314159);
-    p.world = true;
-    p.climate.w_iters = 12;
-    let mut ws = cartalith_engine::generate_terrain(&p);
-    pre_rv1_world::pin(&mut ws, p.gw, p.gh, p.tect.seed, p.world);
-    assert!((ws.sea_level - 0.42f64).abs() < 1e-9, "sea_level mismatch, harness assumption broken");
-
-    let expected_field0_5 = [0.24780429899692535f32, 0.2490912228822708, 0.678697407245636, 0.7500452399253845, 0.6631426811218262];
-    for (i, &e) in expected_field0_5.iter().enumerate() {
-        assert_close(ws.field[i], e, &format!("field[{i}]"));
-    }
-
-    let cost = cartalith_civ::build_travel_cost(&ws.field, 16, 12, ws.sea_level, false);
-    let expected_cost_sample: [f32; 10] = [
-        f32::INFINITY,
-        f32::INFINITY,
-        4.142317771911621,
-        1.0330177545547485,
-        1.57987642288208,
-        1.2246530055999756,
-        1.0427093505859375,
-        1.0641155242919922,
-        1.251558780670166,
-        1.0516183376312256,
-    ];
-    for (i, &e) in expected_cost_sample.iter().enumerate() {
-        if e.is_infinite() {
-            assert!(cost[i].is_infinite(), "cost[{i}] expected infinite (water), got {}", cost[i]);
-        } else {
-            assert_close(cost[i], e, &format!("cost[{i}]"));
-        }
-    }
-
-    let places = places_from_xy(&[(9, 3), (5, 8), (8, 9), (10, 5), (4, 7)]);
-    let edges = cartalith_civ::build_road_network(&places, &cost, 16, 12, true);
-
-    assert_eq!(edges.len(), 4, "case1: expected exactly 4 MST edges (5 mutually-reachable places)");
-    let expected: Vec<(usize, usize, Vec<usize>)> = vec![
-        (0, 3, vec![90, 74, 57]),
-        (0, 4, vec![116, 100, 85, 70, 55, 56, 57]),
-        (4, 1, vec![133, 116]),
-        (1, 2, vec![152, 167, 150, 133]),
-    ];
-    for (i, (edge, (ea, eb, epath))) in edges.iter().zip(expected.iter()).enumerate() {
-        assert_eq!(edge.a, *ea, "edge {i}: a mismatch");
-        assert_eq!(edge.b, *eb, "edge {i}: b mismatch");
-        assert_eq!(&edge.path, epath, "edge {i}: path mismatch");
-    }
-}

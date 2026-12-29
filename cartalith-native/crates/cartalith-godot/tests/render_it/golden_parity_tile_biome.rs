@@ -165,69 +165,74 @@ fn the_river_threshold_matches_the_reference() {
 // Check 1 — against the reference
 // ===========================================================================
 
-/// Protects: `render_biome_tile_rgba` is byte-identical to the reference tile at the
-/// reference's own default appearance (check 1 of LOD-D1).
-///
-/// `LOD_DETAIL_SCOPE.md` LOD-D1 check 1: *"Against the reference
-/// `renderBiomeTileRGBA` on a small fixture ... under `js_reference()`."*
-///
-/// The scope says *"to 1e-4 per channel"*. **It measured byte-identical** —
-/// worst delta 0 over all 4 096 bytes — so that is what is asserted, on
-/// `bake_raster.rs`'s own precedent in this crate (*"Bit-exact on this file's
-/// fixture, not within a tolerance"*). The reference's output is already
-/// quantized (`Uint8ClampedArray`, `ToUint8Clamp`, round-half-to-even), so a
-/// `1e-4` float agreement would show at the byte as "identical except where
-/// the two sides straddle a rounding boundary"; none do.
-///
-/// **If this ever goes red by one level, do not widen it.** A single-level
-/// delta here means a libm divergence (`cartalith-rust-conventions`: *"V8's
-/// libm is not Rust's"*) landing on a rounding boundary, and the thing to do
-/// is find which call — `js_hypot`, `js_exp`, `js_log` — not to accept it.
-/// `PARITY_TESTING.md`: *"A red test means re-read the JS, not widen the
-/// tolerance."*
+/// Protects the pixels of a zoomed tile at the reference look, plain and with the older early steps of the drawing on. The app's own looks are recorded in
+/// `src/export_raster.rs`: `empty_stacks_render_every_consumer_byte_identical_to_head`.
 #[test]
-fn golden_the_tile_matches_the_reference_at_default_viz() {
-    let ctx = ctx_for(reference_appearance()).with_map_scale(fx::MAP_WIDTH_KM);
-    let tf = TileFields::new(&ctx, None);
-    let got = render::render_biome_tile_rgba(&ctx, &fx::REFERENCE_DEFAULTS_TILE, fx::TILE_W, fx::TILE_H, bounds_of(fx::REFERENCE_DEFAULTS_BOUNDS), &tf);
-    assert_eq!(got.len(), fx::TILE_W * fx::TILE_H * 4, "the tile came back the wrong size (or empty, which would pass every comparison below)");
-    let (worst, mean, over) = compare(&got, &fx::REFERENCE_DEFAULTS_EXPECTED_RGBA);
-    println!("default viz: worst {worst}, mean {mean:.6}, bytes over 1 level: {over}");
-    assert_eq!(over, 0, "{over} bytes differ by more than one quantization level");
-    assert_eq!(worst, 0, "the tile is no longer byte-identical to the reference (mean {mean:.6}) -- read the doc comment above before touching this number");
-}
-
-/// Protects: byte-identity with the reference when the crest, coast SDF, river SDF and
-/// biome-boundary stages of the per-tile prologue are all active.
-///
-/// The same check with the four stages the **per-tile prologue** builds turned
-/// on — the crest field, the coast SDF, the river SDF and the biome-boundary
-/// distance. Without this the golden would only ever exercise the material
-/// path: every one of those four is `0.0` in `js_reference()`, so the test
-/// above cannot tell whether the prologue is built at all.
-///
-/// `viz.ao` is deliberately **not** turned on here. See departure 1 in
-/// `render.rs`'s tile section: this port's screen AO is a different algorithm
-/// from the reference's, the tile samples the grid's, and a golden asserting
-/// the reference's tile-local `aoMul` would be asserting a term this port's
-/// own map does not have.
-#[test]
-fn golden_the_tile_matches_the_reference_with_the_prologue_stages_on() {
-    let a = TerrainAppearance {
-        crest_strength: 0.35,
-        sdf_coast: 0.6,
-        sdf_rivers: 0.5,
-        sdf_biomes: 0.4,
-        ..reference_appearance()
-    };
-    let ctx = ctx_for(a).with_map_scale(fx::MAP_WIDTH_KM);
-    let tf = TileFields::new(&ctx, None);
-    let got = render::render_biome_tile_rgba(&ctx, &fx::SDF_AND_CREST_ON_TILE, fx::TILE_W, fx::TILE_H, bounds_of(fx::SDF_AND_CREST_ON_BOUNDS), &tf);
-    assert_eq!(got.len(), fx::TILE_W * fx::TILE_H * 4);
-    let (worst, mean, over) = compare(&got, &fx::SDF_AND_CREST_ON_EXPECTED_RGBA);
-    println!("prologue on: worst {worst}, mean {mean:.6}, bytes over 1 level: {over}");
-    assert_eq!(over, 0, "{over} bytes differ by more than one quantization level");
-    assert_eq!(worst, 0, "the tile is no longer byte-identical to the reference with the prologue stages on (mean {mean:.6})");
+fn golden_the_tile_matches_the_reference_at_both_looks() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: `render_biome_tile_rgba` is byte-identical to the reference tile at the
+    // reference's own default appearance (check 1 of LOD-D1).
+    //
+    // `LOD_DETAIL_SCOPE.md` LOD-D1 check 1: *"Against the reference
+    // `renderBiomeTileRGBA` on a small fixture ... under `js_reference()`."*
+    //
+    // The scope says *"to 1e-4 per channel"*. **It measured byte-identical** —
+    // worst delta 0 over all 4 096 bytes — so that is what is asserted, on
+    // `bake_raster.rs`'s own precedent in this crate (*"Bit-exact on this file's
+    // fixture, not within a tolerance"*). The reference's output is already
+    // quantized (`Uint8ClampedArray`, `ToUint8Clamp`, round-half-to-even), so a
+    // `1e-4` float agreement would show at the byte as "identical except where
+    // the two sides straddle a rounding boundary"; none do.
+    //
+    // **If this ever goes red by one level, do not widen it.** A single-level
+    // delta here means a libm divergence (`cartalith-rust-conventions`: *"V8's
+    // libm is not Rust's"*) landing on a rounding boundary, and the thing to do
+    // is find which call — `js_hypot`, `js_exp`, `js_log` — not to accept it.
+    // `PARITY_TESTING.md`: *"A red test means re-read the JS, not widen the
+    // tolerance."*
+    println!("case plain");
+    {
+        let ctx = ctx_for(reference_appearance()).with_map_scale(fx::MAP_WIDTH_KM);
+        let tf = TileFields::new(&ctx, None);
+        let got = render::render_biome_tile_rgba(&ctx, &fx::REFERENCE_DEFAULTS_TILE, fx::TILE_W, fx::TILE_H, bounds_of(fx::REFERENCE_DEFAULTS_BOUNDS), &tf);
+        assert_eq!(got.len(), fx::TILE_W * fx::TILE_H * 4, "the tile came back the wrong size (or empty, which would pass every comparison below)");
+        let (worst, mean, over) = compare(&got, &fx::REFERENCE_DEFAULTS_EXPECTED_RGBA);
+        println!("default viz: worst {worst}, mean {mean:.6}, bytes over 1 level: {over}");
+        assert_eq!(over, 0, "{over} bytes differ by more than one quantization level");
+        assert_eq!(worst, 0, "the tile is no longer byte-identical to the reference (mean {mean:.6}) -- read the doc comment above before touching this number");
+    }
+    // Protects: byte-identity with the reference when the crest, coast SDF, river SDF and
+    // biome-boundary stages of the per-tile prologue are all active.
+    //
+    // The same check with the four stages the **per-tile prologue** builds turned
+    // on — the crest field, the coast SDF, the river SDF and the biome-boundary
+    // distance. Without this the golden would only ever exercise the material
+    // path: every one of those four is `0.0` in `js_reference()`, so the test
+    // above cannot tell whether the prologue is built at all.
+    //
+    // `viz.ao` is deliberately **not** turned on here. See departure 1 in
+    // `render.rs`'s tile section: this port's screen AO is a different algorithm
+    // from the reference's, the tile samples the grid's, and a golden asserting
+    // the reference's tile-local `aoMul` would be asserting a term this port's
+    // own map does not have.
+    println!("case with the prologue stages");
+    {
+        let a = TerrainAppearance {
+            crest_strength: 0.35,
+            sdf_coast: 0.6,
+            sdf_rivers: 0.5,
+            sdf_biomes: 0.4,
+            ..reference_appearance()
+        };
+        let ctx = ctx_for(a).with_map_scale(fx::MAP_WIDTH_KM);
+        let tf = TileFields::new(&ctx, None);
+        let got = render::render_biome_tile_rgba(&ctx, &fx::SDF_AND_CREST_ON_TILE, fx::TILE_W, fx::TILE_H, bounds_of(fx::SDF_AND_CREST_ON_BOUNDS), &tf);
+        assert_eq!(got.len(), fx::TILE_W * fx::TILE_H * 4);
+        let (worst, mean, over) = compare(&got, &fx::SDF_AND_CREST_ON_EXPECTED_RGBA);
+        println!("prologue on: worst {worst}, mean {mean:.6}, bytes over 1 level: {over}");
+        assert_eq!(over, 0, "{over} bytes differ by more than one quantization level");
+        assert_eq!(worst, 0, "the tile is no longer byte-identical to the reference with the prologue stages on (mean {mean:.6})");
+    }
 }
 
 /// Protects: the second golden is not vacuous, because the prologue stages change more than
@@ -620,33 +625,37 @@ fn adjacent_tiles_agree_on_their_shared_column() {
     seam_check(TerrainAppearance::ramp_off());
 }
 
-/// Protects: the LOD seam check with the crest and the coast, river and biome
-/// SDF bands on (the look this test used before Ruling LA (a)), under its own
-/// absolute bar rather than the 2x-spread one. Measured 2026-12-20 with the app's
-/// halo: seam 2.75 against an interior spread of 4.41 (the 2x bar is 8.83, three
-/// times today's seam, so it would let the coast band triple before turning red).
-/// The crest's share is 0 once the halo covers its stencil (Satellite's
-/// `crest_strength` 0.25 alone: 0.000); what remains is the coast band, whose
-/// distance transform is bounded by the tile and its 2-texel halo while the band
-/// reaches 14 cells. Turns red (15.99) when the halo goes back to 0.
+/// Protects the seam between two tiles with the crest and shore bands on, and the small rest the coast band leaves.
 #[test]
-fn adjacent_tiles_agree_with_the_crest_and_sdf_bands_on() {
-    let a = TerrainAppearance { crest_strength: 0.35, sdf_coast: 0.6, sdf_rivers: 0.5, sdf_biomes: 0.4, ..TerrainAppearance::ramp_off() };
-    let (seam, interior) = seam_measure(a, &fixture_world(&fx::FLOW));
-    assert_seam(seam, interior, COAST_SEAM_BAR);
-}
-
-/// Protects: the coast band's residual seam (the one real residual, see above)
-/// stays near today's value: the coast SDF alone, seam 3.09 against an interior
-/// spread of 4.30 (measured 2026-12-20, app halo). The bar is
-/// [`COAST_SEAM_BAR`], 3.6: today's 3.09 plus about 16 percent, a judgement
-/// margin for libm and rounding drift, not the 2x-spread bar (8.6), which would
-/// let the residual nearly triple.
-#[test]
-fn adjacent_tiles_coast_band_residual_stays_near_its_measured_value() {
-    let a = TerrainAppearance { sdf_coast: 0.6, ..TerrainAppearance::ramp_off() };
-    let (seam, interior) = seam_measure(a, &fixture_world(&fx::FLOW));
-    assert_seam(seam, interior, COAST_SEAM_BAR);
+fn adjacent_tiles_agree_with_the_coast_crest_and_sdf_bands_on() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: the LOD seam check with the crest and the coast, river and biome
+    // SDF bands on (the look this test used before Ruling LA (a)), under its own
+    // absolute bar rather than the 2x-spread one. Measured 2026-12-20 with the app's
+    // halo: seam 2.75 against an interior spread of 4.41 (the 2x bar is 8.83, three
+    // times today's seam, so it would let the coast band triple before turning red).
+    // The crest's share is 0 once the halo covers its stencil (Satellite's
+    // `crest_strength` 0.25 alone: 0.000); what remains is the coast band, whose
+    // distance transform is bounded by the tile and its 2-texel halo while the band
+    // reaches 14 cells. Turns red (15.99) when the halo goes back to 0.
+    println!("case adjacent tiles agree with the crest and sdf bands on");
+    {
+        let a = TerrainAppearance { crest_strength: 0.35, sdf_coast: 0.6, sdf_rivers: 0.5, sdf_biomes: 0.4, ..TerrainAppearance::ramp_off() };
+        let (seam, interior) = seam_measure(a, &fixture_world(&fx::FLOW));
+        assert_seam(seam, interior, COAST_SEAM_BAR);
+    }
+    // Protects: the coast band's residual seam (the one real residual, see above)
+    // stays near today's value: the coast SDF alone, seam 3.09 against an interior
+    // spread of 4.30 (measured 2026-12-20, app halo). The bar is
+    // [`COAST_SEAM_BAR`], 3.6: today's 3.09 plus about 16 percent, a judgement
+    // margin for libm and rounding drift, not the 2x-spread bar (8.6), which would
+    // let the residual nearly triple.
+    println!("case adjacent tiles coast band residual stays near its measured value");
+    {
+        let a = TerrainAppearance { sdf_coast: 0.6, ..TerrainAppearance::ramp_off() };
+        let (seam, interior) = seam_measure(a, &fixture_world(&fx::FLOW));
+        assert_seam(seam, interior, COAST_SEAM_BAR);
+    }
 }
 
 /// A world for the seam tests: grid fields, flow, side `n` (square), and the two adjacent tiles' bounds.

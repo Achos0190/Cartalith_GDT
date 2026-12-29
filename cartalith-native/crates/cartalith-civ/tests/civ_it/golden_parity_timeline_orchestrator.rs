@@ -142,275 +142,278 @@ fn assert_places(
 
 // ---------- collapse, mixed character, 3 steps -- baseline-normB threading ----------
 
-/// Protects: `_civSimulateTimeline` (reference 24875-24892) in collapse mode, mixed character,
-/// severity 0.5, three 10-year steps: per-step survivors and died, migrated, unplaced and failed
-/// counts. The `baselineNormB` capture is step 0 only and is threaded unchanged into steps 1 and 2;
-/// a loop that re-captured it each step, or never, diverges from these numbers by step 2.
+/// Protects whole runs of the timeline: collapse in three steps, by trade in two, recovery, and that no steps means one.
 #[test]
-fn simulate_timeline_collapse_mixed_three_steps_matches_the_reference() {
-    let dens = uniform(10.0);
-    let field = uniform(0.6);
-    let opts = SimulateTimelineOpts {
-        mode: SimulateMode::Collapse,
-        steps: 3,
-        step_years: 10,
-        character: CollapseCharacter::Mixed,
-        severity: 0.5,
-        k_nearest: 0,
-        max_link_km: 0.0,
-        rate: 0.0,
-        world: SimulateWorldParams {
-            dens: &dens,
-            field: &field,
-            gw: GW,
-            gh: GH,
-            sea: SEA,
-            world_wrap: false,
-            map_width_km: MAP_WIDTH_KM,
-        },
-    };
-    let snaps = civ_simulate_timeline(&base_places(), &opts);
-    assert_eq!(snaps.len(), 3);
+fn simulated_timelines_match_the_record_in_every_case() {
+    // Each case prints its name first: on a failure the last one printed is the case that failed.
+    // Protects: `_civSimulateTimeline` (reference 24875-24892) in collapse mode, mixed character,
+    // severity 0.5, three 10-year steps: per-step survivors and died, migrated, unplaced and failed
+    // counts. The `baselineNormB` capture is step 0 only and is threaded unchanged into steps 1 and 2;
+    // a loop that re-captured it each step, or never, diverges from these numbers by step 2.
+    println!("case simulate timeline collapse mixed three steps");
+    {
+        let dens = uniform(10.0);
+        let field = uniform(0.6);
+        let opts = SimulateTimelineOpts {
+            mode: SimulateMode::Collapse,
+            steps: 3,
+            step_years: 10,
+            character: CollapseCharacter::Mixed,
+            severity: 0.5,
+            k_nearest: 0,
+            max_link_km: 0.0,
+            rate: 0.0,
+            world: SimulateWorldParams {
+                dens: &dens,
+                field: &field,
+                gw: GW,
+                gh: GH,
+                sea: SEA,
+                world_wrap: false,
+                map_width_km: MAP_WIDTH_KM,
+            },
+        };
+        let snaps = civ_simulate_timeline(&base_places(), &opts);
+        assert_eq!(snaps.len(), 3);
 
-    assert_places(
-        "step0",
-        &snaps[0].places,
-        &[
-            (1, 22.0, SettlementKind::Hamlet, false),
-            (2, 339.0, SettlementKind::Hamlet, false),
-            (4, 39.0, SettlementKind::Hamlet, true),
-        ],
-    );
-    let TimelineStepStats::Collapse(s0) = snaps[0].stats else {
-        panic!("collapse mode must produce Collapse stats")
-    };
-    assert_eq!(
-        (s0.died, s0.migrated, s0.unplaced, s0.failed),
-        (365, 0, 368, 1)
-    );
+        assert_places(
+            "step0",
+            &snaps[0].places,
+            &[
+                (1, 22.0, SettlementKind::Hamlet, false),
+                (2, 339.0, SettlementKind::Hamlet, false),
+                (4, 39.0, SettlementKind::Hamlet, true),
+            ],
+        );
+        let TimelineStepStats::Collapse(s0) = snaps[0].stats else {
+            panic!("collapse mode must produce Collapse stats")
+        };
+        assert_eq!(
+            (s0.died, s0.migrated, s0.unplaced, s0.failed),
+            (365, 0, 368, 1)
+        );
 
-    assert_places(
-        "step1",
-        &snaps[1].places,
-        &[
-            (1, 27.0, SettlementKind::Hamlet, false),
-            (2, 115.0, SettlementKind::Hamlet, false),
-            (4, 30.0, SettlementKind::Hamlet, true),
-        ],
-    );
-    let TimelineStepStats::Collapse(s1) = snaps[1].stats else {
-        panic!("collapse mode must produce Collapse stats")
-    };
-    assert_eq!(
-        (s1.died, s1.migrated, s1.unplaced, s1.failed),
-        (122, 17, 107, 0)
-    );
+        assert_places(
+            "step1",
+            &snaps[1].places,
+            &[
+                (1, 27.0, SettlementKind::Hamlet, false),
+                (2, 115.0, SettlementKind::Hamlet, false),
+                (4, 30.0, SettlementKind::Hamlet, true),
+            ],
+        );
+        let TimelineStepStats::Collapse(s1) = snaps[1].stats else {
+            panic!("collapse mode must produce Collapse stats")
+        };
+        assert_eq!(
+            (s1.died, s1.migrated, s1.unplaced, s1.failed),
+            (122, 17, 107, 0)
+        );
 
-    assert_places(
-        "step2",
-        &snaps[2].places,
-        &[
-            (1, 23.0, SettlementKind::Hamlet, false),
-            (2, 39.0, SettlementKind::Hamlet, false),
-            (4, 31.0, SettlementKind::Hamlet, true),
-        ],
-    );
-    let TimelineStepStats::Collapse(s2) = snaps[2].stats else {
-        panic!("collapse mode must produce Collapse stats")
-    };
-    assert_eq!(
-        (s2.died, s2.migrated, s2.unplaced, s2.failed),
-        (49, 21, 30, 0)
-    );
+        assert_places(
+            "step2",
+            &snaps[2].places,
+            &[
+                (1, 23.0, SettlementKind::Hamlet, false),
+                (2, 39.0, SettlementKind::Hamlet, false),
+                (4, 31.0, SettlementKind::Hamlet, true),
+            ],
+        );
+        let TimelineStepStats::Collapse(s2) = snaps[2].stats else {
+            panic!("collapse mode must produce Collapse stats")
+        };
+        assert_eq!(
+            (s2.died, s2.migrated, s2.unplaced, s2.failed),
+            (49, 21, 30, 0)
+        );
+    }
+    // Protects: an independent second collapse configuration (trade character, severity 0.8, two
+    // steps): survivors and stats per step, so a bug that only the mixed fixture hides, such as a
+    // character or severity not being passed through, is caught.
+    println!("case simulate timeline collapse trade two steps");
+    {
+        let dens = uniform(10.0);
+        let field = uniform(0.6);
+        let opts = SimulateTimelineOpts {
+            mode: SimulateMode::Collapse,
+            steps: 2,
+            step_years: 10,
+            character: CollapseCharacter::Trade,
+            severity: 0.8,
+            k_nearest: 0,
+            max_link_km: 0.0,
+            rate: 0.0,
+            world: SimulateWorldParams {
+                dens: &dens,
+                field: &field,
+                gw: GW,
+                gh: GH,
+                sea: SEA,
+                world_wrap: false,
+                map_width_km: MAP_WIDTH_KM,
+            },
+        };
+        let snaps = civ_simulate_timeline(&base_places(), &opts);
+        assert_eq!(snaps.len(), 2);
+
+        assert_places(
+            "step0",
+            &snaps[0].places,
+            &[
+                (1, 22.0, SettlementKind::Hamlet, false),
+                (2, 406.0, SettlementKind::Hamlet, false),
+                (3, 20.0, SettlementKind::Hamlet, false),
+                (4, 39.0, SettlementKind::Hamlet, true),
+            ],
+        );
+        let TimelineStepStats::Collapse(s0) = snaps[0].stats else {
+            panic!("collapse mode must produce Collapse stats")
+        };
+        assert_eq!(
+            (s0.died, s0.migrated, s0.unplaced, s0.failed),
+            (317, 0, 346, 0)
+        );
+
+        assert_places(
+            "step1",
+            &snaps[1].places,
+            &[
+                (1, 27.0, SettlementKind::Hamlet, false),
+                (2, 165.0, SettlementKind::Hamlet, false),
+                (3, 27.0, SettlementKind::Hamlet, false),
+                (4, 30.0, SettlementKind::Hamlet, true),
+            ],
+        );
+        let TimelineStepStats::Collapse(s1) = snaps[1].stats else {
+            panic!("collapse mode must produce Collapse stats")
+        };
+        assert_eq!(
+            (s1.died, s1.migrated, s1.unplaced, s1.failed),
+            (131, 36, 107, 0)
+        );
+    }
+    // Protects: the recovery branch of the orchestrator over two 50-year steps from a ruined,
+    // fortified Town: step 0 is 2424 and still Town with ruins set, step 1 is 6211 and City with ruins
+    // cleared. Step 1 equals the single 100-year step in `golden_parity_timeline_collapse.rs`, which
+    // shows the growth compounds step to step. Red means chaining restarted from the original places
+    // or a promotion was lost.
+    println!("case simulate timeline recovery two steps");
+    {
+        let dens = uniform(300.0);
+        let field = uniform(0.6);
+        let start = vec![CollapsePlace {
+            tid: 9,
+            x: 50,
+            y: 50,
+            kind: SettlementKind::Town,
+            pop: 300.0,
+            fortified: true,
+            ruins: true,
+            port: false,
+        }];
+        let opts = SimulateTimelineOpts {
+            mode: SimulateMode::Recovery,
+            steps: 2,
+            step_years: 50,
+            character: CollapseCharacter::Mixed, // unread in recovery mode
+            severity: 0.0,                       // unread in recovery mode
+            k_nearest: 0,
+            max_link_km: 0.0,
+            rate: 0.05,
+            world: SimulateWorldParams {
+                dens: &dens,
+                field: &field,
+                gw: GW,
+                gh: GH,
+                sea: SEA,
+                world_wrap: false,
+                map_width_km: MAP_WIDTH_KM,
+            },
+        };
+        let snaps = civ_simulate_timeline(&start, &opts);
+        assert_eq!(snaps.len(), 2);
+
+        // Step 0 (50 years): still Town, ruins still set (Town isn't an exchange tier).
+        assert_eq!(snaps[0].places.len(), 1);
+        let p0 = &snaps[0].places[0];
+        assert_eq!(p0.pop, 2424.0);
+        assert_eq!(p0.kind, SettlementKind::Town);
+        assert!(p0.ruins, "step0: not yet promoted into an exchange tier");
+        assert!(p0.fortified);
+        let TimelineStepStats::Recovery(r0) = snaps[0].stats else {
+            panic!("recovery mode must produce Recovery stats")
+        };
+        assert_eq!(r0.grew, 1);
+
+        // Step 1 (100 years total): promoted to City (an exchange tier) -- ruins clears,
+        // fortified stays. Matches golden_parity_timeline_collapse.rs's own single-100-year-step
+        // number (6211/City) exactly, confirming the orchestrator's step-to-step chaining is
+        // equivalent to running the same total duration in one step.
+        assert_eq!(snaps[1].places.len(), 1);
+        let p1 = &snaps[1].places[0];
+        assert_eq!(p1.pop, 6211.0);
+        assert_eq!(p1.kind, SettlementKind::City);
+        assert!(
+            !p1.ruins,
+            "step1: promotion into an exchange tier clears ruins"
+        );
+        assert!(p1.fortified, "fortified is never cleared");
+        let TimelineStepStats::Recovery(r1) = snaps[1].stats else {
+            panic!("recovery mode must produce Recovery stats")
+        };
+        assert_eq!(r1.grew, 1);
+    }
+    // Protects: the `Math.max(1, opts.steps || 1)` clamp: `steps = 0` runs exactly one step, and its
+    // result equals the conflict case of `collapse_step_character_changes_which_settlements_fail` (527
+    // died, 473 unplaced, 2 failed). Red means zero steps returned nothing or ran a different count.
+    println!("case simulate timeline clamps zero steps to one and matches the single step reference number");
+    {
+        let dens = uniform(10.0);
+        let field = uniform(0.6);
+        let opts = SimulateTimelineOpts {
+            mode: SimulateMode::Collapse,
+            steps: 0, // reference: Math.max(1,opts.steps||1) -- 0 is falsy too, clamps to 1
+            step_years: 10,
+            character: CollapseCharacter::Conflict,
+            severity: 0.5,
+            k_nearest: 0,
+            max_link_km: 0.0,
+            rate: 0.0,
+            world: SimulateWorldParams {
+                dens: &dens,
+                field: &field,
+                gw: GW,
+                gh: GH,
+                sea: SEA,
+                world_wrap: false,
+                map_width_km: MAP_WIDTH_KM,
+            },
+        };
+        let snaps = civ_simulate_timeline(&base_places(), &opts);
+        // Exactly one step, matching golden_parity_timeline_collapse.rs's own
+        // `collapse_step_character_changes_which_settlements_fail`'s `conflict` case verbatim.
+        assert_eq!(snaps.len(), 1);
+        assert_places(
+            "step0",
+            &snaps[0].places,
+            &[
+                (2, 111.0, SettlementKind::Hamlet, false),
+                (4, 27.0, SettlementKind::Hamlet, true),
+            ],
+        );
+        let TimelineStepStats::Collapse(s0) = snaps[0].stats else {
+            panic!("collapse mode must produce Collapse stats")
+        };
+        assert_eq!(
+            (s0.died, s0.migrated, s0.unplaced, s0.failed),
+            (527, 0, 473, 2)
+        );
+    }
 }
 
 // ---------- collapse, trade character, 2 steps, a different severity ----------
 
-/// Protects: an independent second collapse configuration (trade character, severity 0.8, two
-/// steps): survivors and stats per step, so a bug that only the mixed fixture hides, such as a
-/// character or severity not being passed through, is caught.
-#[test]
-fn simulate_timeline_collapse_trade_two_steps_matches_the_reference() {
-    let dens = uniform(10.0);
-    let field = uniform(0.6);
-    let opts = SimulateTimelineOpts {
-        mode: SimulateMode::Collapse,
-        steps: 2,
-        step_years: 10,
-        character: CollapseCharacter::Trade,
-        severity: 0.8,
-        k_nearest: 0,
-        max_link_km: 0.0,
-        rate: 0.0,
-        world: SimulateWorldParams {
-            dens: &dens,
-            field: &field,
-            gw: GW,
-            gh: GH,
-            sea: SEA,
-            world_wrap: false,
-            map_width_km: MAP_WIDTH_KM,
-        },
-    };
-    let snaps = civ_simulate_timeline(&base_places(), &opts);
-    assert_eq!(snaps.len(), 2);
-
-    assert_places(
-        "step0",
-        &snaps[0].places,
-        &[
-            (1, 22.0, SettlementKind::Hamlet, false),
-            (2, 406.0, SettlementKind::Hamlet, false),
-            (3, 20.0, SettlementKind::Hamlet, false),
-            (4, 39.0, SettlementKind::Hamlet, true),
-        ],
-    );
-    let TimelineStepStats::Collapse(s0) = snaps[0].stats else {
-        panic!("collapse mode must produce Collapse stats")
-    };
-    assert_eq!(
-        (s0.died, s0.migrated, s0.unplaced, s0.failed),
-        (317, 0, 346, 0)
-    );
-
-    assert_places(
-        "step1",
-        &snaps[1].places,
-        &[
-            (1, 27.0, SettlementKind::Hamlet, false),
-            (2, 165.0, SettlementKind::Hamlet, false),
-            (3, 27.0, SettlementKind::Hamlet, false),
-            (4, 30.0, SettlementKind::Hamlet, true),
-        ],
-    );
-    let TimelineStepStats::Collapse(s1) = snaps[1].stats else {
-        panic!("collapse mode must produce Collapse stats")
-    };
-    assert_eq!(
-        (s1.died, s1.migrated, s1.unplaced, s1.failed),
-        (131, 36, 107, 0)
-    );
-}
-
 // ---------- recovery, 2 steps -- logistic growth compounded across the orchestrator's own chaining ----------
-
-/// Protects: the recovery branch of the orchestrator over two 50-year steps from a ruined,
-/// fortified Town: step 0 is 2424 and still Town with ruins set, step 1 is 6211 and City with ruins
-/// cleared. Step 1 equals the single 100-year step in `golden_parity_timeline_collapse.rs`, which
-/// shows the growth compounds step to step. Red means chaining restarted from the original places
-/// or a promotion was lost.
-#[test]
-fn simulate_timeline_recovery_two_steps_matches_the_reference() {
-    let dens = uniform(300.0);
-    let field = uniform(0.6);
-    let start = vec![CollapsePlace {
-        tid: 9,
-        x: 50,
-        y: 50,
-        kind: SettlementKind::Town,
-        pop: 300.0,
-        fortified: true,
-        ruins: true,
-        port: false,
-    }];
-    let opts = SimulateTimelineOpts {
-        mode: SimulateMode::Recovery,
-        steps: 2,
-        step_years: 50,
-        character: CollapseCharacter::Mixed, // unread in recovery mode
-        severity: 0.0,                       // unread in recovery mode
-        k_nearest: 0,
-        max_link_km: 0.0,
-        rate: 0.05,
-        world: SimulateWorldParams {
-            dens: &dens,
-            field: &field,
-            gw: GW,
-            gh: GH,
-            sea: SEA,
-            world_wrap: false,
-            map_width_km: MAP_WIDTH_KM,
-        },
-    };
-    let snaps = civ_simulate_timeline(&start, &opts);
-    assert_eq!(snaps.len(), 2);
-
-    // Step 0 (50 years): still Town, ruins still set (Town isn't an exchange tier).
-    assert_eq!(snaps[0].places.len(), 1);
-    let p0 = &snaps[0].places[0];
-    assert_eq!(p0.pop, 2424.0);
-    assert_eq!(p0.kind, SettlementKind::Town);
-    assert!(p0.ruins, "step0: not yet promoted into an exchange tier");
-    assert!(p0.fortified);
-    let TimelineStepStats::Recovery(r0) = snaps[0].stats else {
-        panic!("recovery mode must produce Recovery stats")
-    };
-    assert_eq!(r0.grew, 1);
-
-    // Step 1 (100 years total): promoted to City (an exchange tier) -- ruins clears,
-    // fortified stays. Matches golden_parity_timeline_collapse.rs's own single-100-year-step
-    // number (6211/City) exactly, confirming the orchestrator's step-to-step chaining is
-    // equivalent to running the same total duration in one step.
-    assert_eq!(snaps[1].places.len(), 1);
-    let p1 = &snaps[1].places[0];
-    assert_eq!(p1.pop, 6211.0);
-    assert_eq!(p1.kind, SettlementKind::City);
-    assert!(
-        !p1.ruins,
-        "step1: promotion into an exchange tier clears ruins"
-    );
-    assert!(p1.fortified, "fortified is never cleared");
-    let TimelineStepStats::Recovery(r1) = snaps[1].stats else {
-        panic!("recovery mode must produce Recovery stats")
-    };
-    assert_eq!(r1.grew, 1);
-}
 
 // ---------- opts.steps omitted (0) clamps to exactly 1 step ----------
 
-/// Protects: the `Math.max(1, opts.steps || 1)` clamp: `steps = 0` runs exactly one step, and its
-/// result equals the conflict case of `collapse_step_character_changes_which_settlements_fail` (527
-/// died, 473 unplaced, 2 failed). Red means zero steps returned nothing or ran a different count.
-#[test]
-fn simulate_timeline_clamps_zero_steps_to_one_and_matches_the_single_step_reference_number() {
-    let dens = uniform(10.0);
-    let field = uniform(0.6);
-    let opts = SimulateTimelineOpts {
-        mode: SimulateMode::Collapse,
-        steps: 0, // reference: Math.max(1,opts.steps||1) -- 0 is falsy too, clamps to 1
-        step_years: 10,
-        character: CollapseCharacter::Conflict,
-        severity: 0.5,
-        k_nearest: 0,
-        max_link_km: 0.0,
-        rate: 0.0,
-        world: SimulateWorldParams {
-            dens: &dens,
-            field: &field,
-            gw: GW,
-            gh: GH,
-            sea: SEA,
-            world_wrap: false,
-            map_width_km: MAP_WIDTH_KM,
-        },
-    };
-    let snaps = civ_simulate_timeline(&base_places(), &opts);
-    // Exactly one step, matching golden_parity_timeline_collapse.rs's own
-    // `collapse_step_character_changes_which_settlements_fail`'s `conflict` case verbatim.
-    assert_eq!(snaps.len(), 1);
-    assert_places(
-        "step0",
-        &snaps[0].places,
-        &[
-            (2, 111.0, SettlementKind::Hamlet, false),
-            (4, 27.0, SettlementKind::Hamlet, true),
-        ],
-    );
-    let TimelineStepStats::Collapse(s0) = snaps[0].stats else {
-        panic!("collapse mode must produce Collapse stats")
-    };
-    assert_eq!(
-        (s0.died, s0.migrated, s0.unplaced, s0.failed),
-        (527, 0, 473, 2)
-    );
-}

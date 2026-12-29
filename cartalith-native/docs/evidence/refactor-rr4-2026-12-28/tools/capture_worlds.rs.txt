@@ -1,0 +1,33 @@
+//! How `crates/cartalith-engine/tests/fixtures/pre_rv1_worlds_early.bin` was made (RR-4, 2026-12-28).
+//!
+//! Put this file at `crates/cartalith-engine/tests/capture_worlds.rs` of a checkout of f391e1789 and run
+//! `cargo test -p cartalith-engine --test capture_worlds`. It generates each configuration of `pre_rv1_world::CONFIGS` the
+//! way the civ tests did (`WorldParams::defaults`, `climate.w_iters = 12`), lets that commit's own `pin` prove by the hash of
+//! `stream_order` that it is the right world, and writes the arrays the river carve does not touch. After RR-5 the HTML's
+//! order of the passes is gone and no build makes these worlds again, which is why they are stored.
+#[path = "fixtures/pre_rv1_world.rs"]
+mod pre_rv1_world;
+
+#[test]
+fn capture() {
+    let mut out: Vec<u8> = Vec::new();
+    for &(gw, gh, seed, world, _) in &pre_rv1_world::CONFIGS {
+        let mut p = cartalith_engine::WorldParams::defaults(gw, gh, seed);
+        p.world = world;
+        p.climate.w_iters = 12;
+        let mut ws = cartalith_engine::generate_terrain(&p);
+        pre_rv1_world::pin(&mut ws, gw, gh, seed, world);
+        let n = gw * gh;
+        assert_eq!(ws.sea_level, 0.42);
+        assert!(!ws.integrated_drainage && !ws.basin_routing && ws.routing_roughness.is_none() && !ws.sea_floor_settled);
+        for a in [&*ws.age_field, &*ws.resistance_field, &*ws.crust_field, &ws.shear_field, &*ws.volcanic_field] {
+            assert_eq!(a.len(), n);
+            out.extend(a.iter().flat_map(|v| v.to_le_bytes()));
+        }
+        assert_eq!(ws.boundary_type.len(), n);
+        out.extend(&ws.boundary_type);
+        out.extend(ws.stream_order.as_ref().unwrap().iter().flat_map(|v| v.to_le_bytes()));
+    }
+    std::fs::write("tests/fixtures/pre_rv1_worlds_early.bin", &out).unwrap();
+    println!("{} bytes", out.len());
+}

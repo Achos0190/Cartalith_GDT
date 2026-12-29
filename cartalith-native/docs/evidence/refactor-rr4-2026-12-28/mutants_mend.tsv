@@ -1,0 +1,22 @@
+id	what it breaks	file	red	which tests
+none	nothing		0 of 66	
+save-dome-maar	`volc.kind_dome` and `volc.kind_maar` swapped	cartalith-engine/src/params.rs	1 of 47	a_save_without_a_switch_reloads_as_it_was_made
+save-relief-ceiling	`tect.orogen_relief` and `tect.high_ceiling` swapped	cartalith-engine/src/params.rs	1 of 47	a_save_without_a_switch_reloads_as_it_was_made
+save-wall-bank	`urban_wall_hug` and `urban_riverbank` swapped	cartalith-engine/src/params.rs	1 of 47	a_save_without_a_switch_reloads_as_it_was_made
+save-relief-model	`relief_model` reaches `geology_processes`	cartalith-engine/src/params.rs	1 of 47	a_save_without_a_switch_reloads_as_it_was_made
+save-rough-basin	`rough_routing` and `basin_routing` swapped (no row of the save table)	cartalith-engine/src/params.rs	1 of 167	every_absent_row_is_a_parameter_and_applies_exactly
+region-crater	a crater goes round a region	cartalith-engine/src/stages/relief.rs	1 of 2	seam_fit::nothing_on_a_region_reaches_round_it
+region-caldera	a caldera is cut round a region	cartalith-engine/src/stages/relief.rs	1 of 2	seam_fit::nothing_on_a_region_reaches_round_it
+region-super	a supervolcano goes round a region	cartalith-engine/src/stages/relief.rs	2 of 2	seam_fit::nothing_on_a_region_reaches_round_it, worlds_at_the_apps_settings_are_as_recorded
+region-volcano	a volcano in a province goes round a region	cartalith-engine/src/stages/relief.rs	2 of 2	seam_fit::nothing_on_a_region_reaches_round_it, worlds_at_the_apps_settings_are_as_recorded
+region-age	the crust's age is measured round a region	cartalith-engine/src/stages/substrate.rs	1 of 2	worlds_at_the_apps_settings_are_as_recorded
+region-valley	a valley goes round a region	cartalith-engine/src/stages/carve.rs	1 of 2	worlds_at_the_apps_settings_are_as_recorded
+migrate-beta	`CIV_MIGRATE_BETA` 1.5 to 1.6	cartalith-civ/src/timeline.rs	1 of 6	golden_parity_timeline_collapse::gravity_migration_matches_the_record_in_every_case
+migrate-round	a migrant never goes the short way round a planet	cartalith-civ/src/timeline.rs	1 of 6	golden_parity_timeline_collapse::gravity_migration_matches_the_record_in_every_case
+ore-rank	ore just under the sea ranks with the land's	cartalith-civ/src/lib.rs	1 of 4	tests::apply_resource_scarcity_keeps_only_top_fraction
+ore-share	ground just under the sea counts as land for the share	cartalith-civ/src/lib.rs	1 of 4	tests::apply_resource_scarcity_keeps_only_top_fraction
+outline-class	the least outline of a label by class, 1.0 to 1.1	cartalith-civ/src/labels.rs	1 of 4	labels::tests::the_halo_travels_with_the_rendered_size_and_floors_at_one_pixel
+outline-arc	the least outline of a curved label, 1.0 to 1.1	cartalith-civ/src/labels.rs	1 of 4	labels::tests::the_halo_stroke_never_goes_below_one_pixel
+plates-row	the most plates a user can set, 40 to 39	cartalith-engine/src/params.rs	1 of 7	the_plate_count_ceiling_still_fits_the_u16_plate_id_field
+plates-width	the most plates by the map's width, 40 to 39	cartalith-engine/src/plates.rs	1 of 7	plates::tests::equals_the_gdscript_at_every_dialog_width
+plates-import	the most plates of an imported map, 40 to 39	cartalith-terrain/src/infer.rs	1 of 7	golden_parity_infer::the_plate_count_matches_the_record_at_both_ends
