@@ -26,6 +26,13 @@ extends Node
 ## Result: `  PASS  <what>` / `  FAIL  <what>` per check, `== N: ... ==` section headings, and a
 ##         final `== PASS|FAIL: N failure(s) ==`; exit 1 when any check failed, else 0.
 
+## The plate frame's margin on each side of a written picture (Ruling LA (a)), hand-worked from
+## `render.rs::plate_margin_px` for this 2048-cell grid under the session's look: `border_width_frac` 0.014 is
+## 28.672 cells, a picture W px wide has 2047 / (W - 1) cells a pixel (`bake_steps`), and the margin is the
+## quotient rounded: 29 px at 2048, 229 px at 16384. The result's `width` / `height` stay the map's.
+const MARGIN_2K := 29
+const MARGIN_16K := 229
+
 var bridge: Node
 var fails := 0
 var dir := ""
@@ -98,7 +105,7 @@ func _ready() -> void:
 	print("\n== 1. a style override does not touch the session ==")
 	var s0 := _session()
 	var base_before := _mono("session_before", 2048)
-	_ok(base_before.size() == 2048 * 1311 * 3, "session export decodes at 2048 x 1311")
+	_ok(base_before.size() == (2048 + 2 * MARGIN_2K) * (1311 + 2 * MARGIN_2K) * 3, "session export decodes at 2048 x 1311 plus the %d px plate frame" % MARGIN_2K)
 	var styled := _img("styled", {"width": 2048, "style": {"look": "Antique Parchment",
 		"ramp": String(wg.list_ramp_presets()[2]), "tunables": {"exag": 9.5, "relief_lights": 5}}})
 	_ok(bool(styled.get("ok", false)), "a look + ramp + tunables export succeeds")
@@ -175,7 +182,7 @@ func _ready() -> void:
 	var mono16 := _mono("mono_16k", 16384)
 	print("    monolithic 16K in %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	var bpx: PackedByteArray = big.get("px", PackedByteArray())
-	_ok(bpx.size() == 16384 * 10488 * 3 and bpx == mono16, "banded 16K PNG decodes to the monolithic 16K's pixels exactly")
+	_ok(bpx.size() == (16384 + 2 * MARGIN_16K) * (10488 + 2 * MARGIN_16K) * 3 and bpx == mono16, "banded 16K PNG (plus the %d px plate frame) decodes to the monolithic 16K's pixels exactly" % MARGIN_16K)
 	big.erase("px")
 	mono16 = PackedByteArray()
 	bpx = PackedByteArray()

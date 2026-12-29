@@ -57,7 +57,6 @@ var _backend: Object = null
 var _state := "off"
 var _battery := -1
 var _firmware := ""
-var _name := ""
 var _chip_shown := false
 var _cur_tool := ""
 var _prev_tool := ""
@@ -164,23 +163,21 @@ func _on_permission_result(permission: String, granted: bool) -> void:
 		DccSettings.set_pen_link_on(false)
 		_on_pen_state("no_permission")
 
-## The backend's state changed: stores it, clears the battery, firmware and name unless connected (a stale figure from a
+## The backend's state changed: stores it, clears the battery and firmware unless connected (a stale figure from a
 ## previous pen must not show), and announces it.
 func _on_pen_state(s: String) -> void:
 	_state = s
 	if s != "connected":
 		_battery = -1
 		_firmware = ""
-		_name = ""
 	state_changed.emit(state())
 	info_changed.emit()
 
 ## The pen reported its battery, firmware and name: the battery is kept only in 0 to 100 (else -1, unknown), and the low-
-## battery chip is considered.
-func _on_pen_info(b: int, fw: String, nm: String) -> void:
+## battery chip is considered. The name is not kept (nothing shows it); the parameter stays, the signal carries three.
+func _on_pen_info(b: int, fw: String, _nm: String) -> void:
 	_battery = b if b >= 0 and b <= 100 else -1
 	_firmware = fw
-	_name = nm
 	info_changed.emit()
 	_maybe_chip()
 
