@@ -5958,7 +5958,7 @@ func get_factions() -> Array:
 	return world_gen.get_factions()
 
 
-# civ_roster_bridge.rs -- the place editor, the faction roster and the two
+# faction_roster.rs -- the place editor, the faction roster and the two
 # readouts `PARITY_AUDIT.md` §5 items 3/4/7/9/10/12 found unported.
 
 ## Refused while `generating` (the worker holds `WorldGen`; see `settlements()`): answers {}.

@@ -132,16 +132,12 @@ var drawn_extent := -1.0
 var _depth := 0
 ## True while the engine is holding exactly one `_depth` unit, so an unpaired finish cannot release another source's count.
 var _engine_held := false
-## The engine source's kind (`bridge.busy_kind`, or "generate" by default); empty when none is held.
-var _engine_kind := ""
 ## The title line, set by `show_busy` for a fresh run or while no stages are reporting.
 var _label := ""
 ## The current message category ("init" until a label or stage sets one).
 var _category := "init"
 ## The line of wit currently drawn.
 var _message := ""
-## The tier of the current message entry ("cat" until `pick_entry` returns one).
-var _tier := "cat"
 ## RNG for message picks; seeded from the clock in `_init` and carried across runs so no line repeats back to back. A probe re-seeds it.
 var _msg_rng := RandomNumberGenerator.new()
 ## RNG for the trace's mountain-range profile (`_rebuild_profile`); seeded from the clock; a probe may re-seed it.
@@ -346,7 +342,6 @@ func _acquire_engine(kind: String) -> void:
 	if _engine_held or not enabled:
 		return
 	_engine_held = true
-	_engine_kind = kind
 	_idle_frames = 0
 	show_busy(_label_for_kind(kind))
 	_stage_mode = kind == "generate"
@@ -533,7 +528,6 @@ func _set_category(category: String) -> void:
 func _new_message() -> void:
 	var e: Dictionary = LoadingMessages.pick_entry(_category, _msg_rng, _message)
 	_message = String(e["text"])
-	_tier = String(e["tier"])
 	_since_rotate = 0.0
 
 ## The HTML-style busy label for an engine kind; `category_for_label` maps it to its category.

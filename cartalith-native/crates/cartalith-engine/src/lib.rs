@@ -1939,7 +1939,7 @@ pub struct WorldParams {
 /// The terrain-streak spike's **ablation** switches
 /// (`TERRAIN_STREAK_SPIKE_2026-10-18.md`): each removes one piece of the
 /// generation carve block so the spike harness
-/// (`cartalith-godot/tests/render_it/terrain_streak_spike.rs`) can measure what that
+/// (`cartalith-render/tests/render_it/terrain_streak_spike.rs`) can measure what that
 /// piece contributes to the downslope fine structure. Neither is a variant
 /// and neither is ever meant to ship.
 ///
@@ -2841,8 +2841,7 @@ pub(crate) fn flexure_gpu(
 /// through one of these methods, which take the rock-reading form when `on`
 /// and the legacy call **verbatim** otherwise.
 ///
-/// Why one gate for every site: §6.1 ships the model behind
-/// `WorldParams::geology_model`, and GF-2's processes behind
+/// Why one gate for every site: GF-2's processes stand behind
 /// `WorldParams::geology_processes` (off at both boundaries until §5.6's bars
 /// pass). A world without the processes, the app's included, must stay bit-identical by
 /// control flow: with `on` false every method is exactly the pre-GF-2
@@ -2857,8 +2856,6 @@ pub(crate) fn flexure_gpu(
 #[derive(Clone, Copy)]
 struct RockContext {
     on: bool,
-    /// Whether a rebound lifts the bed boundary with the land: always with `on`, else by
-    /// [`WorldParams::rebound_lifts_beds`].
     /// §4.1's rock contrast `c`: `tect.resist`, repurposed (§9 Q5's default).
     contrast: f64,
     /// §2.5's `R_EXPOSE` (5 m) in normalised units for this world.

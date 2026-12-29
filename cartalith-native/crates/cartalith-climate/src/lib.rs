@@ -1779,7 +1779,7 @@ mod tests {
         top * (1.0 - ty) + bot * ty
     }
 
-    /// The map renderer's own `sample_arr` (`cartalith-godot`'s `render.rs`) until step X1; as [`old_bil_c`].
+    /// The map renderer's own `sample_arr` (`cartalith-render`'s `render.rs`) until step X1; as [`old_bil_c`].
     fn old_render_sample_arr(a: &[f32], fx: f64, fy: f64, gw: usize, gh: usize) -> f64 {
         let fx = if fx < 0.0 {
             0.0

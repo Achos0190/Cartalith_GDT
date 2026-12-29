@@ -1564,13 +1564,16 @@ mod tests {
     /// Protects: the unchanged half of Ruling AP: a `Zoom` label (grows with
     /// the map) has the same box at every camera zoom, 26.0 exactly -- the
     /// bit-identical-to-before guarantee. Fails if the unit leaks into the
-    /// `Zoom` branch.
+    /// `Zoom` branch. And, for river names, the share the shell is told being
+    /// the map's fade law at the zoom asked, not at another one.
     #[test]
     fn a_zoom_labels_box_ignores_the_camera_zoom() {
         let lb = sized(LabelSizeMode::Zoom);
         for zoom in [0.2, 1.0, 4.0, 160.0] {
             assert_eq!(shell_label_box(&lb, PX_PER_CELL, zoom).side, 26.0, "zoom {zoom}");
         }
+        // `river_label_visible_share` is a `#[func]`, which no cargo test can call: its one line is pinned as text.
+        assert!(include_str!("label_bridge/line.rs").lines().any(|l| l.trim() == "crate::river_stroke::visible_share(ppc as f32) as f64"), "the river names' share is read at another zoom");
     }
 
     /// Protects: the unit's safety rail: a NaN, infinite, zero or negative zoom

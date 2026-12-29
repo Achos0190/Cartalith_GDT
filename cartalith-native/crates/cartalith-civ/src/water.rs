@@ -40,10 +40,13 @@ pub fn apply_forced_lakes(classification: &mut [u8], forced: Option<&[u8]>) {
 /// lake is never removed (this crate's test
 /// `lake_area_floor_then_force_keeps_every_forced_cell`).
 ///
-/// Every production `build_water_bodies` call of `cartalith-godot` goes through
-/// here ([`water_bodies_at`] is this function), so the base
+/// Production classifications run [`water_bodies_floored_balanced`], the body
+/// this function and [`water_bodies_at`] both reach, so the base
 /// map, the LOD tiles, the biome band, exports, the atlas, route inputs and
-/// the civ layer cannot disagree about which ponds the floor removed. A
+/// the civ layer cannot disagree about which ponds the floor removed. One
+/// production flood is outside it: `cartalith_render`'s
+/// `TileFields::with_maar_lakes` calls `build_water_bodies` itself, for the
+/// flood before the balance and the floor, and only puts maar lakes back from it. A
 /// caller that applies its mask later (`TileFields::with_forced_lakes`)
 /// passes `None` and gets the identical floor, because the floor does not
 /// read the mask. Always on: the classification has no parameter plumbing

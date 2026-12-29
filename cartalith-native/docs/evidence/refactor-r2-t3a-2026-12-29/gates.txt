@@ -1,0 +1,30 @@
+T3-a: the gates on 753770345 (only documents were uncommitted), against the records RR-4 left.
+par and gold are RED on their count alone: 7439 passed, 0 failed, where the record has 7499. The names gate, green on the same tree, accounts for every test by name: 61 tests that ran in two programs run in one (names.list), none is lost. The record (f9494931c) is older than the merges of T2-a, H1 and T3-0 into RR-4's branch, which is where the odd one (60 against 61) must come from; the parent's own total was not run. The record is untouched.
+GATE names: OK
+GATE lint: OK
+GATE layer: OK
+GATE has: OK
+GATE android: OK
+GATE par: RED  gate_check par: FAIL  7439 tests passed, the record has 7499
+GATE gold: RED  gate_check gold: FAIL  7439 tests passed, the record has 7499
+GATE export: OK
+GATE lod: OK
+GATE info: OK
+GATE base: OK
+GATE coast: OK
+GATE switch: OK
+GATE save: OK
+GATE world: OK
+GATE bench: OK
+GATE surface: OK (parent c2d2b4446, surface.list)
+GATE save-app: OK
+GATE func: OK
+GATE has: OK
+par_test: OK  passed 7439  failed 0  ignored 259  binaries 64  wall 249s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (20 runs)
+BENCH digest-of-digests 4b3500e86d805ddb
+EXPORT digest-of-digests 0ef0dc37d036bde2 over 15 artifacts (young volcano world)
+EXPORT digest-of-digests f6dac009c2e44602 over 15 artifacts
+EXPORT digest-of-digests fb343df8d21a5e29 over 2 artifacts (planet world)
+INFO digest-of-digests 48d99273bbd7034f over 96 tiles (levels [3, 5, 7]) (young volcano world)
+INFO digest-of-digests 6a1dcb2133c099f2 over 96 tiles (levels [3, 5, 7])
+GATE_CHECK run TILE_REPS=7 TILE_DIGESTS=C:/cw/pile-run/lod.txt cargo test --release -p cartalith-godot --lib lod_tile_bench -- --ignored --nocapture --test-threads 1

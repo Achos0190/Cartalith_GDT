@@ -54,7 +54,7 @@ proposes is already built. It maps as follows:
 |---|---|
 | `-grid` | `cartalith-spatial` |
 | `-worldgen` | `cartalith-engine` plus the terrain, climate, erosion and hydrology crates |
-| `-render` / `-cartograph` | `cartalith-godot/src/render.rs`, `cartalith-terrain/src/tile_render.rs`, `shell/lod_tile.gdshader` |
+| `-render` / `-cartograph` | `cartalith-render/src/render.rs`, `cartalith-terrain/src/tile_render.rs`, `shell/lod_tile.gdshader` |
 | `-compute` | `cartalith-gpu` plus Rayon |
 | `-project` | `cartalith-io` |
 | `-logistics` | `cartalith-civ` |

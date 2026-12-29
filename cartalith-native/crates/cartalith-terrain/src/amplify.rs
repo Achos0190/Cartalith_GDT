@@ -297,7 +297,7 @@ pub const ZOOM_DETAIL_KM_OCTAVE_GAIN: f64 = 0.5;
 /// [`KmZoomDetail::relief_gain`]'s shipped value. **Measured: set so the
 /// 800 km / 2048 anchor keeps Ruling CI's shipped look** (bar B6 of
 /// `WORLD_EMBOSS_FINDINGS_2026-11-15.md`), on the Rust zoom ladder
-/// (`cartalith-godot`'s `tests/render_it/zoom_detail_ladder.rs`, `ZD_LAWS=2`, the three
+/// (`cartalith-render`'s `tests/render_it/zoom_detail_ladder.rs`, `ZD_LAWS=2`, the three
 /// 800 km worlds, 29 crops; median mean-luminance-gradient after / before).
 /// With the floor at 0.0017: gain 5 → x16 0.925, x64 0.827; 7 → 0.965 /
 /// 0.891; 9 → 0.997 / 0.953; 11 → 1.000 / 1.005. With the shipped floor

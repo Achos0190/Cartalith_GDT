@@ -1,0 +1,282 @@
+note  doc cartalith-assets/src/pack_report.rs::not_drawn_reason: - `LoadedPack` (`cartalith-godot`'s `pack.rs`) had no field for their art.
+note  doc cartalith-assets/src/pack_report.rs::not_drawn_reason: + `LoadedPack` (`cartalith-render`'s `pack.rs`) had no field for their art.
+note  doc cartalith-climate/src/lib.rs::tests::old_render_sample_arr: - The map renderer's own `sample_arr` (`cartalith-godot`'s `render.rs`) until step X1; as [`old_bil_c`].
+note  doc cartalith-climate/src/lib.rs::tests::old_render_sample_arr: + The map renderer's own `sample_arr` (`cartalith-render`'s `render.rs`) until step X1; as [`old_bil_c`].
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:923): `, ( "colour_import_tests.rs" , 704 ) , ( "colour_paint_bridge.rs"` became `, ( "colour_import_tests.rs" , 703 ) , ( "colour_paint_bridge.rs"`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:923): `, ( "lib.rs" , 8831 ) , ( "llm_bridge.rs"` became `, ( "lib.rs" , 8826 ) , ( "llm_bridge.rs"`
+note  doc cartalith-godot/src/lib.rs::colour_import_tests::moddoc: - ET-E2's tests for `pack::colour_import`, kept out of that module because
+note  doc cartalith-godot/src/lib.rs::colour_import_tests::moddoc: - they need `export_stream` and `asset_bridge`, which the `#[path]` test
+note  doc cartalith-godot/src/lib.rs::colour_import_tests::moddoc: - targets compiling `pack.rs` do not have.
+note  doc cartalith-godot/src/lib.rs::colour_import_tests::moddoc: + ET-E2's tests for `pack::colour_import`, in this crate because they need `asset_bridge`.
+note  doc cartalith-godot/src/colour_import_tests.rs::moddoc: - Tests for `pack::colour_import` (ET-E2), compiled by `lib.rs` only: they
+note  doc cartalith-godot/src/colour_import_tests.rs::moddoc: - need `export_stream::display_p3_icc` and `asset_bridge`, which the two
+note  doc cartalith-godot/src/colour_import_tests.rs::moddoc: - integration targets that `#[path]`-include `pack.rs` do not have.
+note  doc cartalith-godot/src/colour_import_tests.rs::moddoc: + Tests for `cartalith-render`'s `pack::colour_import` (ET-E2), in this crate
+note  doc cartalith-godot/src/colour_import_tests.rs::moddoc: + because they need `asset_bridge`.
+note  doc cartalith-godot/tests/render_it/main.rs::moddoc: - One test binary for every `cartalith-godot` test file that compiles `src/render.rs`, run-by-default or `#[ignore]`d
+note  doc cartalith-godot/tests/render_it/main.rs::moddoc: - Why: the crate is a `cdylib`, so a test cannot link it and each file used to re-include `render.rs` (16 000+ lines)
+note  doc cartalith-godot/tests/render_it/main.rs::moddoc: - with `#[path]`, once per binary: one edit to `render.rs` rebuilt every one of them. Declared once here, it compiles once.
+note  doc cartalith-godot/tests/render_it/main.rs::moddoc: + One test binary for every test file of the renderer (`cartalith-render`), run-by-default or `#[ignore]`d
+note  doc cartalith-godot/tests/render_it/main.rs::moddoc: + Why: each file used to compile `render.rs` (16 000+ lines) again. It is a library since R2 T3-a, named once here.
+note  doc cartalith-render/src/lib.rs::moddoc: + In these files' comments `lib.rs`, `export_raster.rs`, `river_stroke`, `lod_bridge`, `sample_bridge` and
+note  doc cartalith-render/src/lib.rs::moddoc: + `tests/render_it/` are `cartalith-godot`'s, where the pictures are asked for and where the renderer's test files stand.
+note  doc cartalith-render/src/export_options.rs::moddoc: - are in `export_raster.rs`, because they need `WorldGen`.
+note  doc cartalith-render/src/export_options.rs::moddoc: - Compiled standalone by `tests/render_it/export_options.rs` through the same `#[path]`
+note  doc cartalith-render/src/export_options.rs::moddoc: - trick `tests/render_it/export_stream.rs` uses.
+note  doc cartalith-render/src/export_options.rs::moddoc: + are in `cartalith-godot`'s `export_raster.rs`, because they need `WorldGen`.
+note  doc cartalith-render/src/export_options.rs::moddoc: + Tests: `cartalith-godot/tests/render_it/export_options.rs`.
+note  doc cartalith-render/src/export_stream.rs::moddoc: - Compiled standalone by `tests/render_it/export_stream.rs` through the same `#[path]`
+note  doc cartalith-render/src/export_stream.rs::moddoc: - trick `tests/render_it/export_bands.rs` uses; `crate::render` resolves to that test's
+note  doc cartalith-render/src/export_stream.rs::moddoc: - own `mod render` there.
+note  doc cartalith-render/src/pack.rs::colour_import::moddoc: - here, by `#[path]`, rather than in `lib.rs` because `pack.rs` is also
+note  doc cartalith-render/src/pack.rs::colour_import::moddoc: - compiled standalone by two integration-test targets
+note  doc cartalith-render/src/pack.rs::colour_import::moddoc: - (`tests/render_it/pack_compositing.rs`, `tests/render_it/pack_trait_badges.rs`) and every pack
+note  doc cartalith-render/src/pack.rs::colour_import::moddoc: - image decodes through it; `lib.rs` and `asset_bridge.rs` reach it as
+note  doc cartalith-render/src/pack.rs::colour_import::moddoc: - `crate::pack::colour_import`.
+note  doc cartalith-render/src/pack.rs::colour_import::moddoc: + here because every pack image decodes through it; `cartalith-godot`'s
+note  doc cartalith-render/src/pack.rs::colour_import::moddoc: + `lib.rs` and `asset_bridge.rs` reach it as `pack::colour_import`.
+note  doc cartalith-render/src/colour_import.rs::moddoc: - is declared inside `pack.rs` (`#[path]`) rather than in `lib.rs` because
+note  doc cartalith-render/src/colour_import.rs::moddoc: - two integration-test targets compile `pack.rs` standalone; its tests live
+note  doc cartalith-render/src/colour_import.rs::moddoc: - in `colour_import_tests.rs`, compiled by `lib.rs` only, because they need
+note  doc cartalith-render/src/colour_import.rs::moddoc: - `export_stream::display_p3_icc`.
+note  doc cartalith-render/src/colour_import.rs::moddoc: + is declared inside `pack.rs` (`#[path]`), as `pack::colour_import`; its
+note  doc cartalith-render/src/colour_import.rs::moddoc: + tests live in `cartalith-godot`'s `colour_import_tests.rs`, because they
+note  doc cartalith-render/src/colour_import.rs::moddoc: + need `asset_bridge.rs`, which stands above this crate.
+note  doc cartalith-render/src/render.rs::moddoc: - Presentation-only math for the 2D map view: no simulation logic, no new
+note  doc cartalith-render/src/render.rs::moddoc: - subsystem crate, matching `ARCHITECTURE.md`'s existing precedent of the
+note  doc cartalith-render/src/render.rs::moddoc: - old placeholder living directly in `cartalith-godot`.
+note  doc cartalith-render/src/render.rs::moddoc: + Presentation-only math for the 2D map view: no simulation logic. In this
+note  doc cartalith-render/src/render.rs::moddoc: + crate since R2 T3-a; until then a module of `cartalith-godot`.
+note  doc cartalith-render/src/render.rs::adjust::moddoc: - inside [`finish_rgb`], so this file has to name the type -- and this file
+note  doc cartalith-render/src/render.rs::adjust::moddoc: - is `#[path]`-included standalone by some thirty integration targets
+note  doc cartalith-render/src/render.rs::adjust::moddoc: - (`tests/render_it/color_space.rs`, `tests/render_it/layer_stack.rs`, every `golden_parity_*`),
+note  doc cartalith-render/src/render.rs::adjust::moddoc: - none of which declares a crate-root `adjust`. Declaring it here, by
+note  doc cartalith-render/src/render.rs::adjust::moddoc: - `#[path]` relative to this file's own directory, compiles the one source
+note  doc cartalith-render/src/render.rs::adjust::moddoc: - file in every one of those targets with no change to any of them.
+note  doc cartalith-render/src/render.rs::adjust::moddoc: - The cost is stated rather than hidden: `adjust.rs`'s own `#[cfg(test)]`
+note  doc cartalith-render/src/render.rs::adjust::moddoc: - suite now runs once per such target, as `shore_tests` and
+note  doc cartalith-render/src/render.rs::adjust::moddoc: - `valley_split_tests` below already do.
+note  doc cartalith-render/src/render.rs::adjust::moddoc: - `allow(dead_code)`: a `#[path]` target that never touches a stack would
+note  doc cartalith-render/src/render.rs::adjust::moddoc: - otherwise warn on every item of the module (the reason most `pub fn`s in
+note  doc cartalith-render/src/render.rs::adjust::moddoc: - this file carry the same attribute).
+note  doc cartalith-render/src/render.rs::adjust::moddoc: + inside [`finish_rgb`], so this file has to name the type.
+note  doc cartalith-render/src/render.rs::volcano_look::moddoc: - Ruling CW): its own file, `#[path]`-included like `adjust.rs` so every test
+note  doc cartalith-render/src/render.rs::volcano_look::moddoc: - target that includes this one standalone gets it too. `allow(dead_code)`
+note  doc cartalith-render/src/render.rs::volcano_look::moddoc: - for the same reason as `adjust`.
+note  doc cartalith-render/src/render.rs::volcano_look::moddoc: + Ruling CW): its own file, declared like `adjust.rs`.
+note  doc cartalith-render/src/render.rs::CART_BIOME_COLS: - consumer, and this module is `#[path]`-included standalone by five test
+note  doc cartalith-render/src/render.rs::CART_BIOME_COLS: - targets, so it cannot reach a sibling module's copy.
+note  doc cartalith-render/src/render.rs::CART_BIOME_COLS: + consumer, and `sample_bridge.rs` is in `cartalith-godot`, above this crate.
+note  doc cartalith-render/src/render.rs::SplatChannel: - (`ASSET_LIBRARY_SCOPE.md` milestone 7). Defined here rather than in
+note  doc cartalith-render/src/render.rs::SplatChannel: - `crate::pack` so `render.rs` keeps compiling standalone under
+note  doc cartalith-render/src/render.rs::SplatChannel: - `golden_parity_render.rs`'s own `#[path = "../src/render.rs"] mod
+note  doc cartalith-render/src/render.rs::SplatChannel: - render;` inclusion, which has no sibling `pack` module to resolve a
+note  doc cartalith-render/src/render.rs::SplatChannel: - cross-module `use` against — `crate::pack::load_pack_from_bytes` builds
+note  doc cartalith-render/src/render.rs::SplatChannel: - this type directly instead.
+note  doc cartalith-render/src/render.rs::SplatChannel: + (`ASSET_LIBRARY_SCOPE.md` milestone 7). Defined here, where it is drawn;
+note  doc cartalith-render/src/render.rs::SplatChannel: + `crate::pack::load_pack_from_bytes` builds it.
+note  doc cartalith-render/src/render.rs::GroundTile: - [`SplatChannel`] is — `render.rs` is `#[path]`-included standalone by ten
+note  doc cartalith-render/src/render.rs::GroundTile: - test targets, none of which has a sibling `pack` module to resolve a
+note  doc cartalith-render/src/render.rs::GroundTile: - cross-module `use` against.
+note  doc cartalith-render/src/render.rs::GroundTile: + [`SplatChannel`] is.
+note  edited cartalith-render/src/render.rs::QualityTier (line 3071, was cartalith-render/src/render.rs::QualityTier:3099): `# [ allow ( dead_code ) ] # [ derive ( Clone ,` became `# [ derive ( Clone ,`
+note  edited cartalith-render/src/render.rs::LOOK_PRESETS (line 3791, was cartalith-render/src/render.rs::LOOK_PRESETS:3822): `# [ allow ( dead_code ) ] const LOOK_PRESETS : &` became `const LOOK_PRESETS : &`
+note  edited cartalith-render/src/render.rs::TUNABLE_LIGHTS (line 4048, was cartalith-render/src/render.rs::TUNABLE_LIGHTS:4081): `# [ allow ( dead_code ) ] const TUNABLE_LIGHTS : (` became `const TUNABLE_LIGHTS : (`
+note  doc cartalith-render/src/render.rs::smooth_sea_h: - `pub(crate)` rather than private (`SCULPT_LIVE_SCOPE.md` milestone L0):
+note  doc cartalith-render/src/render.rs::smooth_sea_h: - reading the code. Visibility-only change: still unreachable from outside
+note  doc cartalith-render/src/render.rs::smooth_sea_h: - this crate (this crate is `cdylib`-only per `ARCHITECTURE.md`, so
+note  doc cartalith-render/src/render.rs::smooth_sea_h: - `pub(crate)` is already as narrow as `pub` would be to any real
+note  doc cartalith-render/src/render.rs::smooth_sea_h: - consumer), no behaviour differs, `golden_parity_render.rs` is untouched.
+note  doc cartalith-render/src/render.rs::smooth_sea_h: + `pub` rather than private (`SCULPT_LIVE_SCOPE.md` milestone L0):
+note  doc cartalith-render/src/render.rs::smooth_sea_h: + reading the code.
+note  doc cartalith-render/src/render.rs::build_ao: - `pub(crate)` for `SCULPT_LIVE_SCOPE.md` milestone L0 -- see
+note  doc cartalith-render/src/render.rs::build_ao: + `pub` for `SCULPT_LIVE_SCOPE.md` milestone L0 -- see
+note  doc cartalith-render/src/render.rs::fold_lighting_fields: - `pub(crate)` rather than private so `geology_micro_and_sky_fields.rs` can
+note  doc cartalith-render/src/render.rs::fold_lighting_fields: + `pub` rather than private so `geology_micro_and_sky_fields.rs` can
+note  doc cartalith-render/src/render.rs::build_hydro_wetness: - `pub(crate)` for `SCULPT_LIVE_SCOPE.md` milestone L0 -- see
+note  doc cartalith-render/src/render.rs::build_hydro_wetness: + `pub` for `SCULPT_LIVE_SCOPE.md` milestone L0 -- see
+note  edited cartalith-render/src/render.rs::RenderCtx<'a>::new (line 5303, was cartalith-render/src/render.rs::RenderCtx<'a>::new:5344): `[ allow ( clippy::too_many_arguments , dead_code ) ] fn new` became `[ allow ( clippy::too_many_arguments ) ] fn new`
+note  edited cartalith-render/src/render.rs::RenderCtx<'a>::with_splat (line 5944, was cartalith-render/src/render.rs::RenderCtx<'a>::with_splat:5988): `'a > { } # [ allow ( dead_code ) ] fn with_splat ( mut` became `'a > { } fn with_splat ( mut`
+note  edited cartalith-render/src/render.rs::RenderCtx<'a>::with_paint (line 5970, was cartalith-render/src/render.rs::RenderCtx<'a>::with_paint:6015): `'a > { } # [ allow ( dead_code ) ] fn with_paint ( mut` became `'a > { } fn with_paint ( mut`
+note  doc cartalith-render/src/render.rs::RenderCtx<'a>::with_paint: - every existing caller, including the five `#[path]`-including test
+note  doc cartalith-render/src/render.rs::RenderCtx<'a>::with_paint: - targets, keeps compiling and keeps rendering byte-identically.
+note  doc cartalith-render/src/render.rs::RenderCtx<'a>::with_paint: + every existing caller keeps compiling and keeps rendering byte-identically.
+note  edited cartalith-render/src/render.rs::LITHO_PALETTE_ORDER (line 6484, was cartalith-render/src/render.rs::LITHO_PALETTE_ORDER:6531): `# [ allow ( dead_code ) ] const LITHO_PALETTE_ORDER : [` became `const LITHO_PALETTE_ORDER : [`
+note  doc cartalith-render/src/render.rs::LITHO_PALETTE_ORDER: - Spelled out here as data rather than imported because `render.rs` is
+note  doc cartalith-render/src/render.rs::LITHO_PALETTE_ORDER: - `#[path]`-included standalone by two test targets (see `SplatChannel`'s
+note  doc cartalith-render/src/render.rs::LITHO_PALETTE_ORDER: - own note); `appearance_ab_dump.rs` — which can see both crates — asserts
+note  doc cartalith-render/src/render.rs::LITHO_PALETTE_ORDER: - the two orders match, so this is a checked duplicate, not a hopeful one.
+note  doc cartalith-render/src/render.rs::LITHO_PALETTE_ORDER: + Spelled out here as data; `appearance_ab_dump.rs` asserts the two orders
+note  doc cartalith-render/src/render.rs::LITHO_PALETTE_ORDER: + match, so this is a checked duplicate, not a hopeful one.
+note  doc cartalith-render/src/render.rs::snow_material_col: - `pub(crate)` so `tests/render_it/lod_d4_ice_and_snow.rs`'s
+note  doc cartalith-render/src/render.rs::snow_material_col: + `pub` so `tests/render_it/lod_d4_ice_and_snow.rs`'s
+note  doc cartalith-render/src/render.rs::Weights: - `pub(crate)` so `tests/render_it/lod_d4_ice_and_snow.rs` can assert that LOD-D4's
+note  doc cartalith-render/src/render.rs::Weights: + `pub` so `tests/render_it/lod_d4_ice_and_snow.rs` can assert that LOD-D4's
+note  doc cartalith-render/src/render.rs::sea_color_core: - `None` takes the reference expression by control flow. `pub(crate)` for
+note  doc cartalith-render/src/render.rs::sea_color_core: + `None` takes the reference expression by control flow. `pub` for
+note  edited cartalith-render/src/render.rs::ADJUST_LAYERS (line 10051, was cartalith-render/src/render.rs::ADJUST_LAYERS:10103): `# [ allow ( dead_code ) ] const ADJUST_LAYERS : [` became `const ADJUST_LAYERS : [`
+note  doc cartalith-render/src/render.rs::ADJUST_LAYERS: - and lives in GDScript, so it is not a name here. `allow(dead_code)`: only
+note  doc cartalith-render/src/render.rs::ADJUST_LAYERS: - `lib.rs` reads it, so every `#[path]` test target would warn.
+note  doc cartalith-render/src/render.rs::ADJUST_LAYERS: + and lives in GDScript, so it is not a name here.
+note  edited cartalith-render/src/render.rs::COLOR_SPACES (line 10757, was cartalith-render/src/render.rs::COLOR_SPACES:10811): `# [ allow ( dead_code ) ] const COLOR_SPACES : &` became `const COLOR_SPACES : &`
+note  doc cartalith-render/src/render.rs::VectorRivers: - (this file compiles standalone for its tests, so it cannot name those
+note  doc cartalith-render/src/render.rs::VectorRivers: - modules; the caller supplies the closure). The look is an argument so the export's
+note  doc cartalith-render/src/render.rs::VectorRivers: - style override, not the session's, decides the rivers' width and colour.
+note  doc cartalith-render/src/render.rs::VectorRivers: + (this crate cannot name those modules; the caller supplies the closure). The
+note  doc cartalith-render/src/render.rs::VectorRivers: + look is an argument so the export's style override, not the session's, decides
+note  doc cartalith-render/src/render.rs::VectorRivers: + the rivers' width and colour.
+note  edited cartalith-render/src/render.rs::paint_vector_rivers (line 12200, was cartalith-render/src/render.rs::paint_vector_rivers:12258): `# [ allow ( dead_code ) ] # [ allow ( clippy::too_many_arguments ) ] fn` became `# [ allow ( clippy::too_many_arguments ) ] fn`
+note  doc cartalith-render/src/render.rs::paint_vector_rivers: - Kept for the tests that call it: since ET-C2 the shipped callers take [`paint_vector_rivers_weighted`], which is why it
+note  doc cartalith-render/src/render.rs::paint_vector_rivers: - carries `allow(dead_code)`.
+note  doc cartalith-render/src/render.rs::paint_vector_rivers: + Kept for the tests that call it: since ET-C2 the shipped callers take [`paint_vector_rivers_weighted`].
+note  edited cartalith-render/src/render.rs::CryoSample (line 13517, was cartalith-render/src/render.rs::CryoSample:13577): `# [ allow ( dead_code ) ] # [ derive ( Clone ,` became `# [ derive ( Clone ,`
+note  doc cartalith-render/src/render.rs::CryoSample: - # Why this carries `#[allow(dead_code)]`
+note  doc cartalith-render/src/render.rs::CryoSample: - Its only callers are `tests/render_it/lod_d4_ice_and_snow.rs` (checked present
+note  doc cartalith-render/src/render.rs::CryoSample: - 2026-09-21) — the harness that measures the scope's four acceptance bars,
+note  doc cartalith-render/src/render.rs::CryoSample: - and `the_metrics_agree_with_the_picture`, which holds it to the same
+note  doc cartalith-render/src/render.rs::CryoSample: - answer the renderer gives. A test is not part of the lib build, so the
+note  doc cartalith-render/src/render.rs::CryoSample: - lib-only `cargo check` cannot see either use.
+note  doc cartalith-render/src/render.rs::CryoSample: + Its only callers are in `cartalith-godot/tests/render_it/lod_d4_ice_and_snow.rs`:
+note  doc cartalith-render/src/render.rs::CryoSample: + the harness that measures the scope's four acceptance bars, and
+note  doc cartalith-render/src/render.rs::CryoSample: + `the_metrics_agree_with_the_picture`, which holds it to the same answer the
+note  doc cartalith-render/src/render.rs::CryoSample: + renderer gives.
+note  edited cartalith-render/src/render.rs::tile_river_seeds (line 13681, was cartalith-render/src/render.rs::tile_river_seeds:13745): `# [ allow ( dead_code ) ] fn tile_river_seeds ( ctx` became `fn tile_river_seeds ( ctx`
+note  doc cartalith-render/src/render.rs::tile_river_seeds: - # Why this carries `#[allow(dead_code)]`
+note  doc cartalith-render/src/render.rs::tile_river_seeds: - Its only caller is `tests/render_it/lod_d5_scale_aware.rs` (checked present
+note  doc cartalith-render/src/render.rs::tile_river_seeds: - 2026-09-21), and a test is not part of the lib build — `tile_cryo_samples`
+note  doc cartalith-render/src/render.rs::tile_river_seeds: - carries the same attribute for the same reason.
+note  doc cartalith-render/src/render.rs::tile_river_seeds: + Its only caller is `cartalith-godot/tests/render_it/lod_d5_scale_aware.rs`.
+note  doc cartalith-render/src/adjust.rs::moddoc: - (by `#[path]` from `render.rs`) so `render.rs`'s standalone test targets
+note  doc cartalith-render/src/adjust.rs::moddoc: - compile it; see that declaration.
+note  doc cartalith-render/src/adjust.rs::moddoc: + (by `#[path]` from `render.rs`); see that declaration.
+note  edited cartalith-render/src/volcano_look.rs::MARGIN_AMP (line 746, was cartalith-render/src/volcano_look.rs::MARGIN_AMP:746): `const MARGIN_AMP : f64` became `# [ cfg_attr ( not ( test ) , allow ( dead_code ) ) ] const MARGIN_AMP : f64`
+note  doc cartalith-terrain/src/lib.rs::blur_tests::old_render_box_h: - The map renderer's own `box_h` (`cartalith-godot`'s `render.rs`) until step X1 of `REFACTOR_PLAN.md`, kept
+note  doc cartalith-terrain/src/lib.rs::blur_tests::old_render_box_h: + The map renderer's own `box_h` (`cartalith-render`'s `render.rs`) until step X1 of `REFACTOR_PLAN.md`, kept
+note  doc cartalith-terrain/src/analysis.rs::moddoc: - - `cartalith-godot::render.rs::build_ao` computes a **two-scale,
+note  doc cartalith-terrain/src/analysis.rs::moddoc: + - `cartalith-render`'s `render::build_ao` computes a **two-scale,
+note  comment line gone (1x) f16d1440: // Called from `lib.rs` and the A/B harness; the golden test target compiles
+note  comment line gone (1x) fe97602e: // Same reason `js_reference` and `plate_frame_rect` already carry this: the
+note  comment line gone (1x) 2dc916e8: // The adjustment stacks (ET-C1/C2) are `render::adjust`, declared inside
+note  comment line gone (2x) a2a745e2: // The golden-parity and tier targets `#[path]`-include this file standalone.
+note  comment line gone (1x) 40634370: // Used by `golden_parity_render.rs`, which compiles as its own target,
+note  comment line gone (1x) 62fc9783: // Used by `lib.rs::build_color_texture`; the `#[path]`-including test targets
+note  comment line gone (1x) 747e4a6d: // Used by `lib.rs`'s real render path; the test target (`#[path]`-includes
+note  comment line gone (1x) 7f259335: // Used by `lib.rs`'s real render path; the test target (which calls
+note  comment line gone (1x) 985a7690: // `decode_ground_family` in `cartalith-godot`, into `render.rs`'s paint
+note  comment line gone (1x) fd91bc9a: // `golden_parity_render.rs` `#[path]`-includes this file standalone, with no
+note  comment line gone (1x) a33f44c8: // `lib.rs` to construct tiers from -- the same reason `js_reference()` and
+note  comment line gone (1x) eef5eb60: // `plate_frame_rect` already carry this attribute, in reverse.
+note  comment line gone (1x) 0c340333: // `pub(crate)` only so `tests/render_it/layer_stack.rs` — which `#[path]`-includes
+note  comment line gone (1x) 8d103d3f: // `pub(crate)` since 3D-2: `lod_bridge::synthesize_tile_rgba_and_relief`
+note  comment line gone (1x) 58ed88c3: // `render.rs` so that file's standalone `#[path]` test targets compile them
+note  comment line gone (1x) d22a928d: // `super`, not `crate::render`: this file is `render::adjust`, and a test
+note  comment line gone (1x) 8794b8a1: // `with_appearance` directly) alone sees it as unreachable.
+note  comment line gone (1x) 4cfcb081: // a `crate::render`.
+note  comment line gone (1x) 7d42f217: // golden-parity targets `#[path]`-include this file with no `lib.rs` to use it.
+note  comment line gone (1x) 970404a4: // same situation as `js_reference()` in reverse.
+note  comment line gone (1x) eefe8fad: // see it as unreachable.
+note  comment line gone (1x) 0d19e786: // so the lib target alone sees it as unreachable.
+note  comment line gone (1x) ecfd4798: // target that `#[path]`-includes `render.rs` under another name would not have
+note  comment line gone (1x) bd547df9: // this file as a child module of its own crate root — can assert the five
+note  comment line gone (1x) c774a62c: // this file standalone and never calls it — same situation as `plate_frame_rect`.
+note  comment line gone (1x) 7893fa6a: // this file standalone and never calls it) alone sees it as unreachable,
+note  comment line gone (1x) ca49f330: // too; see that declaration's doc.
+note  comment lines new: 7
+note  items: 28308 before, 28308 after; 28294 with equal tokens (0 moved), 14 edited (NOT proven by this tool)
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `GUI_GAP_REGISTER.md` CA-08's "Save preset": `TerrainAppearance` (and the
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `Npr` block and `ElevationRamp` inside it) derive `Serialize`/`Deserialize`
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# so a named look can be written to and read back from a small JSON file. The
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# one Rust line §7.15 said the whole feature depends on. Same version the four
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# sibling crates that already derive serde declare, so this is new only to this
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# crate's own graph -- and it must be a *regular* dependency, not a dev one,
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# because `render.rs` is `#[path]`-included by five separate test targets that
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# each compile it as library code.
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: +# The small records this crate writes and reads as JSON (label styles, name styles, places, geology, the substrate)
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: +# derive `Serialize`/`Deserialize`. The looks' own are in `cartalith-render` since T3-a.
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: -# `EXPORT_SCOPE.md` §7 milestone E2, `export_stream.rs`: a 16K/32K raster is
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: +# `EXPORT_SCOPE.md` §7 milestone E2, `cartalith-render`'s `export_stream.rs`: a 16K/32K raster is
+note  file cartalith-native/godot-project/shell/adjust_panel.gd: -##    range (`crates/cartalith-godot/src/adjust.rs::AdjustKind::validate`, mirrored in the
+note  file cartalith-native/godot-project/shell/adjust_panel.gd: +##    range (`crates/cartalith-render/src/adjust.rs::AdjustKind::validate`, mirrored in the
+note  file cartalith-native/godot-project/shell/overlay_adjust.gd: -## semantics run HERE, on the same ink, by an independent port of `crates/cartalith-godot/
+note  file cartalith-native/godot-project/shell/overlay_adjust.gd: +## semantics run HERE, on the same ink, by an independent port of `crates/cartalith-render/
+note  file cartalith-native/godot-project/shell/overlay_adjust.gd: -## `crates/cartalith-godot/src/render.rs::SRGB_TO_P3` (derived there from the sRGB and P3
+note  file cartalith-native/godot-project/shell/overlay_adjust.gd: +## `crates/cartalith-render/src/render.rs::SRGB_TO_P3` (derived there from the sRGB and P3
+note  21 files changed, 0 of them .md (not judged)
+listed  comment-gone 0c340333
+listed  comment-gone 0d19e786
+listed  comment-gone 2dc916e8
+listed  comment-gone 40634370
+listed  comment-gone 4cfcb081
+listed  comment-gone 58ed88c3
+listed  comment-gone 62fc9783
+listed  comment-gone 747e4a6d
+listed  comment-gone 7893fa6a
+listed  comment-gone 7d42f217
+listed  comment-gone 7f259335
+listed  comment-gone 8794b8a1
+listed  comment-gone 8d103d3f
+listed  comment-gone 970404a4
+listed  comment-gone 985a7690
+listed  comment-gone a2a745e2 x2
+listed  comment-gone a33f44c8
+listed  comment-gone bd547df9
+listed  comment-gone c774a62c
+listed  comment-gone ca49f330
+listed  comment-gone d22a928d
+listed  comment-gone ecfd4798
+listed  comment-gone eef5eb60
+listed  comment-gone eefe8fad
+listed  comment-gone f16d1440
+listed  comment-gone fd91bc9a
+listed  comment-gone fe97602e
+listed  doc cartalith-assets/src/pack_report.rs::not_drawn_reason
+listed  doc cartalith-climate/src/lib.rs::tests::old_render_sample_arr
+listed  doc cartalith-godot/src/colour_import_tests.rs::moddoc
+listed  doc cartalith-godot/src/lib.rs::colour_import_tests::moddoc
+listed  doc cartalith-godot/tests/render_it/main.rs::moddoc
+listed  doc cartalith-render/src/adjust.rs::moddoc
+listed  doc cartalith-render/src/colour_import.rs::moddoc
+listed  doc cartalith-render/src/export_options.rs::moddoc
+listed  doc cartalith-render/src/export_stream.rs::moddoc
+listed  doc cartalith-render/src/lib.rs::moddoc
+listed  doc cartalith-render/src/pack.rs::colour_import::moddoc
+listed  doc cartalith-render/src/render.rs::ADJUST_LAYERS
+listed  doc cartalith-render/src/render.rs::CART_BIOME_COLS
+listed  doc cartalith-render/src/render.rs::CryoSample
+listed  doc cartalith-render/src/render.rs::GroundTile
+listed  doc cartalith-render/src/render.rs::LITHO_PALETTE_ORDER
+listed  doc cartalith-render/src/render.rs::RenderCtx<'a>::with_paint
+listed  doc cartalith-render/src/render.rs::SplatChannel
+listed  doc cartalith-render/src/render.rs::VectorRivers
+listed  doc cartalith-render/src/render.rs::Weights
+listed  doc cartalith-render/src/render.rs::adjust::moddoc
+listed  doc cartalith-render/src/render.rs::build_ao
+listed  doc cartalith-render/src/render.rs::build_hydro_wetness
+listed  doc cartalith-render/src/render.rs::fold_lighting_fields
+listed  doc cartalith-render/src/render.rs::moddoc
+listed  doc cartalith-render/src/render.rs::paint_vector_rivers
+listed  doc cartalith-render/src/render.rs::sea_color_core
+listed  doc cartalith-render/src/render.rs::smooth_sea_h
+listed  doc cartalith-render/src/render.rs::snow_material_col
+listed  doc cartalith-render/src/render.rs::tile_river_seeds
+listed  doc cartalith-render/src/render.rs::volcano_look::moddoc
+listed  doc cartalith-terrain/src/analysis.rs::moddoc
+listed  doc cartalith-terrain/src/lib.rs::blur_tests::old_render_box_h
+listed  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 2 differences 99d55288
+listed  edited cartalith-render/src/render.rs::ADJUST_LAYERS 1 difference 5fe46e89
+listed  edited cartalith-render/src/render.rs::COLOR_SPACES 1 difference b7277a8f
+listed  edited cartalith-render/src/render.rs::CryoSample 1 difference 411fd697
+listed  edited cartalith-render/src/render.rs::LITHO_PALETTE_ORDER 1 difference 6b5d3d23
+listed  edited cartalith-render/src/render.rs::LOOK_PRESETS 1 difference 2743a10b
+listed  edited cartalith-render/src/render.rs::QualityTier 1 difference 411fd697
+listed  edited cartalith-render/src/render.rs::RenderCtx<'a>::new 1 difference 429e5350
+listed  edited cartalith-render/src/render.rs::RenderCtx<'a>::with_paint 1 difference b47cc825
+listed  edited cartalith-render/src/render.rs::RenderCtx<'a>::with_splat 1 difference f47fd335
+listed  edited cartalith-render/src/render.rs::TUNABLE_LIGHTS 1 difference 8c801997
+listed  edited cartalith-render/src/render.rs::paint_vector_rivers 1 difference 59a9b0eb
+listed  edited cartalith-render/src/render.rs::tile_river_seeds 1 difference da69d90b
+listed  edited cartalith-render/src/volcano_look.rs::MARGIN_AMP 1 difference f7a66fa8
+listed  file cartalith-native/crates/cartalith-godot/Cargo.toml
+listed  file cartalith-native/godot-project/shell/adjust_panel.gd
+listed  file cartalith-native/godot-project/shell/overlay_adjust.gd
+GREEN

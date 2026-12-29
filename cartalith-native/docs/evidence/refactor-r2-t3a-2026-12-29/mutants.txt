@@ -1,0 +1,21 @@
+T3-a: 14 mutants, and four more after two filters had named no test. Each is one replacement, taken back; RED is the wanted answer. Fields: answer, mutant, cargo test arguments, (passed, failed), failing tests.
+The two 'export' lines with (0, 0) ran no test: their filter was wrong; they stand again, right, below.
+RED	render: SRGB_TO_P3, one digit	-p cartalith-render --test render_it color_space::	[('7', '5')]	color_space::display_p3_actually_re_encodes_chroma, color_space::display_p3_costs_a_measured_share_of_the_24_bit_cube, color_space::fusing_the_finishing_passes_is_a_bounded_rounding_change, color_space::the_graded_wide_gamut_render_is_the_re_baselined_image
+RED	render: the sea is smoothed once, not twice	-p cartalith-render --test render_it golden_parity_render::	[('0', '2')]	golden_parity_render::cell_color_matches_js_surface_and_sea, golden_parity_render::cell_color_matches_js_world_wrap
+RED	volcano look: DAY_GLOW 0.55 to 0.95	-p cartalith-render --lib volcano_look::	[('5', '1')]	render::volcano_look::tests::the_glow_is_capped_in_daylight
+RED	volcano look: the margin reaches further than the flow is looked up	-p cartalith-render --lib volcano_look::	[('5', '1')]	render::volcano_look::tests::the_lookup_reach_covers_the_widest_margin
+GREEN	pack: the slope reads one side only	-p cartalith-render --test render_it pack_	[('25', '0')]	
+RED	pack, imported colours: the sRGB tolerance is wide open	-p cartalith-godot --lib colour_import_tests::	[('13', '10')]	colour_import_tests::a_cicp_p3_image_converts_like_the_iccp_one, colour_import_tests::a_display_p3_iccp_image_converts_to_the_reference_srgb_and_clips, colour_import_tests::a_loaded_pack_converts_tagged_images_and_lists_them, colour_import_tests::a_p3_tagged_heightmap_imports_to_the_same_field_as_its_untagged_twin
+RED	print gamut: the ink limit 3.0 to 4.0	-p cartalith-render --lib print_gamut::	[('9', '1')]	print_gamut::tests::total_ink_limit_holds_and_binds
+RED	print sheet: the margin 10 to 11 mm	-p cartalith-render --lib print_sheet::	[('8', '3')]	print_sheet::tests::scale_matches_the_drawn_width, print_sheet::tests::symbol_gain_keeps_screen_size_on_paper, print_sheet::tests::the_scale_is_measured_across_the_map_not_the_frame
+GREEN	export stream: the TIFF names another predictor than it wrote	-p cartalith-render --test render_it export_stream::	[('0', '0')]	
+GREEN	export options: a tier leaves out its own kind	-p cartalith-render --test render_it export_options::	[('0', '0')]	
+RED	guard: a civilisation rock chosen in render.rs	-p cartalith-godot --lib nothing_else_chooses	[('0', '1')]	rock_column_tests::nothing_else_chooses_a_civilisations_rock
+RED	guard: a platform sine in pack.rs	-p cartalith-jsmath --test std_maths_ban	[('3', '1')]	world_shaping_code_calls_no_platform_maths
+RED	guard: the render crate names a crate it may not	-p cartalith-rng --test rng_it layering	[('1', '1')]	crate_layering::workspace_crate_graph_matches_the_allow_list
+--- second run
+GREEN	pack: a sprite is sampled half a texel off	-p cartalith-render --test render_it pack_	[('25', '0')]	
+RED	export stream: the TIFF names another predictor than it wrote	-p cartalith-render --test render_it export_stream_tests::	[('14', '4')]	export_stream_tests::bigtiff_round_trips_through_an_independent_decoder_at_every_band_geometry, export_stream_tests::the_bigtiff_is_deflated_predicted_and_multi_strip, export_stream_tests::the_independent_decoders_are_not_vacuous, export_stream_tests::the_streamed_2k_export_is_the_shipped_export_pixel_for_pixel
+RED	export options: a tier leaves out its own kind	-p cartalith-render --test render_it export_options_tests::	[('13', '1')]	export_options_tests::a_settlement_tier_includes_everything_above_it
+RED	pack: a feature icon twice its size	-p cartalith-render --test render_it icon	[('10', '1')]	feature_icon_overlay::placements_are_y_sorted_and_carry_the_baked_box
+RED	guard: a test compiles render.rs again	-p cartalith-engine --test layering	[('12', '1')]	path_includes_are_the_known_ones

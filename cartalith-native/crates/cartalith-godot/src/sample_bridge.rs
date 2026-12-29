@@ -1122,9 +1122,8 @@ pub const RESOURCE_NAMES: [&str; 6] =
 ///
 /// They lived here first, for the `bclass`/`cterrain` debug views. They now
 /// have a second, primary consumer — `landColorCore`'s own paint blend
-/// (`render::land_color`) — and `render.rs` is `#[path]`-included standalone
-/// by five test targets, so it cannot reach this module. One definition,
-/// there; this path stays valid for every existing caller.
+/// (`render::land_color`) — in `cartalith-render`, which cannot reach this
+/// module. One definition, there; this path stays valid for every existing caller.
 pub use crate::render::{CART_BIOME_COLS, CART_TERRAIN_COLS};
 
 /// Legend rows for one view: `(r, g, b, label)`, drawn as swatches under the
@@ -2961,7 +2960,7 @@ mod tests {
             // identity colours set, which is every roster at rest.
             faction_colors: if civ {
                 let mut v = vec![(60u8, 60u8, 60u8)];
-                v.extend_from_slice(&crate::FACTION_RGB);
+                v.extend_from_slice(&cartalith_civ::pipeline::FACTION_RGB);
                 v
             } else {
                 Vec::new()

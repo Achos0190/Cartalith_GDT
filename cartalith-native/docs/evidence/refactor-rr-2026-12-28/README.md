@@ -63,7 +63,7 @@ Times: this PC, build done. The first release build of the tests takes about 10 
 | `save-app` | 10 s and a window | saves of other worlds than the three fixtures | `cartalith-godot/tests/fixtures/resave_gate/` |
 | `func` | 7 s and a window | a class its probe does not name (`PopoutClose.hold`); values, and most functions are listed, not called | `func_shape.tsv` |
 | `has` | 5 s | a call by name that is not behind `_has("x")` | `has.txt` |
-| `export` | 15 s | a moved seam in the live export: the harness copies `export_render_with`'s composition | `export.txt` |
+| `export` | 15 s | a moved seam in the live export: the harness copies `export_render_with`'s composition. What `fans_under` answers reaches no file at all (`../refactor-r2-gaps-2026-12-29/`) | `export.txt` |
 | `info`, `lod` | 3 s, 3.5 min | anything but those tiles | `info.txt`, `lod*.txt` |
 | `lint` | 1.5 min | a finding that goes while another with the same text comes | `tools/clippy_list.tsv` |
 | `layer` | 5 s | run it on the merged tree: it counts test lines too | `layer.txt` |

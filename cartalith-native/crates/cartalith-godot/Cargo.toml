@@ -21,6 +21,8 @@ cartalith-noise = { path = "../cartalith-noise" }
 cartalith-civ = { path = "../cartalith-civ" }
 cartalith-hydrology = { path = "../cartalith-hydrology" }
 cartalith-assets = { path = "../cartalith-assets" }
+# T3-a (`REFACTOR_PLAN.md`): the renderer and the export writers, Godot-free, in a crate of their own.
+cartalith-render = { path = "../cartalith-render" }
 # `sample_bridge.rs`'s Wind/Ocean-currents debug views (layer-visualization
 # pass, `CHANGELOG.md`): `current_wind_field`/`ocean_sst_anomaly` are real
 # functions this crate now calls at debug-view-select time, not just under
@@ -60,14 +62,8 @@ rayon = "1"
 # since the reader was written; this only makes it a direct one, the same
 # precedent `cartalith-terrain`/`cartalith-spatial` set above.
 serde_json = "1.0.151"
-# `GUI_GAP_REGISTER.md` CA-08's "Save preset": `TerrainAppearance` (and the
-# `Npr` block and `ElevationRamp` inside it) derive `Serialize`/`Deserialize`
-# so a named look can be written to and read back from a small JSON file. The
-# one Rust line §7.15 said the whole feature depends on. Same version the four
-# sibling crates that already derive serde declare, so this is new only to this
-# crate's own graph -- and it must be a *regular* dependency, not a dev one,
-# because `render.rs` is `#[path]`-included by five separate test targets that
-# each compile it as library code.
+# The small records this crate writes and reads as JSON (label styles, name styles, places, geology, the substrate)
+# derive `Serialize`/`Deserialize`. The looks' own are in `cartalith-render` since T3-a.
 serde = { version = "1.0.229", features = ["derive"] }
 
 # Multi-GPU (`GUI_GAP_REGISTER.md` PR-01/PR-02/PR-04/PR-05): this was a
@@ -99,7 +95,7 @@ log = "0.4"
 cartalith-trace = { path = "../cartalith-trace" }
 tracing = { version = "0.1", default-features = false, features = ["std", "max_level_debug", "release_max_level_info"] }
 
-# `EXPORT_SCOPE.md` §7 milestone E2, `export_stream.rs`: a 16K/32K raster is
+# `EXPORT_SCOPE.md` §7 milestone E2, `cartalith-render`'s `export_stream.rs`: a 16K/32K raster is
 # written band by band and never held whole, so the encoder must take rows
 # incrementally. `image`'s `PngEncoder` takes a whole buffer; `png`'s
 # `StreamWriter` does not. Not a new package: 0.18.1 was already resolved in
@@ -134,16 +130,6 @@ moxcms = "0.8.1"
 # CPU the export runs on.
 jpeg-encoder = "0.7.1"
 
-# `EXPORT_SCOPE.md` / Ruling JV (2026-12-08, "build on an existing Rust PDF
-# crate"): the print sheet's PDF writer (`print_sheet.rs`). Chosen over krilla,
-# printpdf, lopdf and genpdf in the survey recorded in `EXPORT_SCOPE.md` (Print
-# sheet section): a low-level, typed object writer from the Typst project, MIT OR
-# Apache-2.0, pure Rust, four dependencies (`bitflags`, `itoa`, `memchr` already
-# in `Cargo.lock`; `ryu` new), so the Android cross-build is unaffected. It takes
-# the export's own JPEG bytes as a `DCTDecode` image stream unchanged (no
-# decode, no re-encode) and writes base-14 fonts by name, so nothing is embedded.
-pdf-writer = "0.15.0"
-
 # `LLM_ASSISTANT_SCOPE.md` milestone LLM-2: the settings gate, address
 # classification and the GPU rule are pure functions in the protocol crate; this
 # crate only exposes them to the shell (`llm_bridge.rs`). The crate has no
@@ -166,34 +152,13 @@ cartalith-knowledge = { path = "../cartalith-knowledge" }
 windows-sys = { version = "0.61.2", default-features = false, features = ["Win32_Security_Credentials", "Win32_Foundation", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging"] }
 
 [dev-dependencies]
-# `tests/render_it/export_stream.rs`' own PNG and BigTIFF decoders inflate with it;
+# The export tests' ICC profile check (`cartalith-render/tests/support/png_chunks.rs`) and the imported-colour tests inflate with it;
 # already in the lockfile through `png`/`zip`.
 flate2 = "1"
-# `tests/render_it/export_stream.rs`' JPEG checks (E5) decode with the image-rs
-# project's decoder, not the encoder's own author's code -- E2's "decode with a
-# different decoder than the encoder" bar -- and read the embedded ICC profile
-# back through its `icc_profile()`. Test-only and new to the tree; MIT OR
-# Apache-2.0. `default-features = false` drops its `rayon` feature, which a
-# decode of a test fixture does not need.
-jpeg-decoder = { version = "0.3.2", default-features = false }
-# `print_sheet.rs`' tests re-read every sheet with a second, independent PDF
-# implementation (the writer's own bytes are not evidence that they parse):
-# page MediaBox, the image's /Width and /Height, and the text in the content
-# stream. Test-only; MIT.
-lopdf = { version = "0.48.0", default-features = false }
 # `tests/params_it/`'s geology measurements (`gf0_geology_harness.rs`,
 # `gf4_glacial_coastal.rs`) run single erosion kernels. Test-only: the
 # shipping crate still reaches erosion through `cartalith-engine` alone.
 cartalith-erosion = { path = "../cartalith-erosion" }
-# `SCULPT_LIVE_SCOPE.md` milestone L0's timing harness
-# (`tests/render_it/sculpt_live_l0_bench.rs`) needs `compute_temperature`/
-# `simulate_weather`/`apply_climate_moisture_correctors` directly to measure
-# a standalone "climate refresh" the same way `generate_terrain` chains
-# them (`cartalith-climate` itself moved to `[dependencies]` above once
-# `sample_bridge.rs` started calling it outside tests too), and
-# `cartalith-gpu`'s `_with` GPU flow/weather entry points to measure the
-# CPU-vs-GPU comparison the scope asks for -- now a regular dependency
-# above (see its comment there), so it is no longer listed here.
 # `tests/params_it/project_round_trip.rs` asserts the project archive's own entry
 # names, order and per-entry byte sizes -- the contract a second
 # implementation of `SAVEFILE_COMPAT.md` is written against, so it is

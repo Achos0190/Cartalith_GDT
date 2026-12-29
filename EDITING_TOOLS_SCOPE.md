@@ -275,7 +275,7 @@ Built: the adjustment model and its maths in Rust (`adjust.rs`: levels, curves, 
   incremented by assumption.
 
 **Files.**
-- `crates/cartalith-godot/src/render.rs` (`finish_rgb`, `finish_px`,
+- `crates/cartalith-render/src/render.rs` (`finish_rgb`, `finish_px`,
   `finish_raster`, the four call sites' weight plumbing)
 - `crates/cartalith-godot/src/lib.rs` (`build_color_texture`, the river colour
   texture, `#[func] get/set_adjust_stack(layer)`)
@@ -385,7 +385,7 @@ Built: importing images with profiles (`colour_import_tests.rs`; same bytes as `
 - The profile source is OQ-2.
 
 **Files.**
-- a new `crates/cartalith-godot/src/print_gamut.rs`
+- a new `crates/cartalith-render/src/print_gamut.rs`
 - `lib.rs` (one `#[func]`)
 - `godot-project/shell/dcc_widgets.gd` (`confirmable_color` only)
 - `godot-project/shell/engine_bridge.gd`

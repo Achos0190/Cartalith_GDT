@@ -278,6 +278,7 @@ dependencies = [
  "cartalith-knowledge",
  "cartalith-llm",
  "cartalith-noise",
+ "cartalith-render",
  "cartalith-rng",
  "cartalith-spatial",
  "cartalith-terrain",
@@ -286,12 +287,9 @@ dependencies = [
  "flate2",
  "godot",
  "jni-sys 0.4.1",
- "jpeg-decoder",
  "jpeg-encoder",
  "log",
- "lopdf",
  "moxcms",
- "pdf-writer",
  "png",
  "rayon",
  "serde",
@@ -368,6 +366,35 @@ dependencies = [
 [[package]]
 name = "cartalith-noise"
 version = "0.1.0"
+
+[[package]]
+name = "cartalith-render"
+version = "0.1.0"
+dependencies = [
+ "cartalith-assets",
+ "cartalith-civ",
+ "cartalith-climate",
+ "cartalith-engine",
+ "cartalith-erosion",
+ "cartalith-gpu",
+ "cartalith-hydrology",
+ "cartalith-io",
+ "cartalith-jsmath",
+ "cartalith-noise",
+ "cartalith-spatial",
+ "cartalith-terrain",
+ "flate2",
+ "jpeg-decoder",
+ "jpeg-encoder",
+ "lopdf",
+ "moxcms",
+ "pdf-writer",
+ "png",
+ "rayon",
+ "serde",
+ "serde_json",
+ "tiff",
+]
 
 [[package]]
 name = "cartalith-rng"

@@ -1,6 +1,5 @@
-//! Tests for `pack::colour_import` (ET-E2), compiled by `lib.rs` only: they
-//! need `export_stream::display_p3_icc` and `asset_bridge`, which the two
-//! integration targets that `#[path]`-include `pack.rs` do not have.
+//! Tests for `cartalith-render`'s `pack::colour_import` (ET-E2), in this crate
+//! because they need `asset_bridge`.
 //!
 //! **Where the expected numbers come from.** Every converted pixel pinned
 //! below was computed by an independent Python reference (not the code under

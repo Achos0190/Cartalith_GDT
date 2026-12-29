@@ -216,7 +216,7 @@ const CITADEL_GATE_GAP_M := 9.0
 ##
 ## The trait reaches the engine: the Place Editor's chips call
 ## `civ_settlement_toggle_trait`, which flips it in
-## `civ_roster_bridge::PlaceExtrasTable`; `urban_bridge.rs::urban_layouts`
+## `faction_roster::PlaceExtrasTable`; `urban_bridge.rs::urban_layouts`
 ## reads it back as `fortified_trait` on every call and threads it through
 ## `PlaceOverrides` into `GenOpts.fortified`; `generate.rs` grants the fort
 ## once population clears `FORT_MIN` (2500), walls are on, and the culture's

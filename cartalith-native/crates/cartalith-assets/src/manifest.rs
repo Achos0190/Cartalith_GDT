@@ -696,7 +696,7 @@ pub fn parse_pack_manifest(m: &RawManifest, files: &BTreeSet<String>) -> PackMan
     // `trait, biomes, terrains`. Owner ruling 2026-09-03 ("the pack-import
     // warning", the first authorised golden re-baseline) dropped `biomes` and
     // `terrains`, because this port draws them (`crate::pack`'s
-    // `decode_ground_family` in `cartalith-godot`, into `render.rs`'s paint
+    // `decode_ground_family` in `cartalith-render`, into `render.rs`'s paint
     // branch). Ruling W (2026-09-21) widened the port's list to name what it
     // genuinely left undrawn: `trait`, `structures.settlement`,
     // `structures.poi`, `custom` and `seamarks`. The 2026-09-22 owner ruling

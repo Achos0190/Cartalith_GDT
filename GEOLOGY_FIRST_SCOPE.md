@@ -2065,7 +2065,7 @@ GF-6's carve half built behind `geology_carve` (off in the app): the river carve
 
 ### GF-6 measured: rock-styled LOD detail, §4.10 (2026-10-18)
 
-GF-6 §4.10 built in `cartalith-godot/src/render.rs` (the "GF-6 section 4.10" block): the deep-zoom tile path reads the rock column for tone and detail; the lithology corner blend (`RenderCtx::litho_at_f`) acts under magnification only. Archived original: `archive/GEOLOGY_FIRST_SCOPE_2026-11-29.md`, same heading.
+GF-6 §4.10 built in `cartalith-render/src/render.rs` (the "GF-6 section 4.10" block): the deep-zoom tile path reads the rock column for tone and detail; the lithology corner blend (`RenderCtx::litho_at_f`) acts under magnification only. Archived original: `archive/GEOLOGY_FIRST_SCOPE_2026-11-29.md`, same heading.
 
 ### GF-8 measured: the engine half (2026-10-18)
 

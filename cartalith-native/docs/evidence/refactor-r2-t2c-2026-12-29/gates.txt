@@ -1,0 +1,69 @@
+On 5cf2d43f4:
+build 0
+copy 0
+layer exit 0 rr_gates: 1 of 1 passed
+names exit 0 rr_gates: 1 of 1 passed
+lint exit 0 rr_gates: 1 of 1 passed
+has exit 0 rr_gates: 1 of 1 passed
+switch exit 0 rr_gates: 1 of 1 passed
+save exit 0 rr_gates: 1 of 1 passed
+world exit 0 rr_gates: 1 of 1 passed
+bench exit 0 rr_gates: 1 of 1 passed
+bench-planet exit 0 rr_gates: 1 of 1 passed
+base exit 0 rr_gates: 1 of 1 passed
+coast exit 0 rr_gates: 1 of 1 passed
+info exit 0 rr_gates: 1 of 1 passed
+android exit 0 rr_gates: 1 of 1 passed
+par exit 0 rr_gates: 1 of 1 passed
+gold exit 0 rr_gates: 1 of 1 passed
+save-app exit 0 rr_gates: 1 of 1 passed
+func exit 0 rr_gates: 1 of 1 passed
+shots done
+surface exit 0 rr_gates: 1 of 1 passed
+GT-frame civilcensus_desktop: 1 cells, 1 frames and saves compared, 65 reference check lines, 0 cell(s) failed -> PASS
+GT-frame civilcensus_phone: 1 cells, 1 frames and saves compared, 68 reference check lines, 0 cell(s) failed -> PASS
+GT-frame declutter_desktop: 1 cells, 4 frames and saves compared, 70 reference check lines, 0 cell(s) failed -> PASS
+GT-frame declutter_phone: 1 cells, 4 frames and saves compared, 70 reference check lines, 0 cell(s) failed -> PASS
+GT-frame declutter_tablet: 1 cells, 4 frames and saves compared, 70 reference check lines, 0 cell(s) failed -> PASS
+GT-frame factionhub_desktop: 1 cells, 28 frames and saves compared, 574 reference check lines, 0 cell(s) failed -> PASS
+GT-frame factionhub_phone: 1 cells, 29 frames and saves compared, 619 reference check lines, 2 frame(s) ROUNDING, 0 cell(s) failed -> PASS
+GT-frame factionhub_tablet: 1 cells, 28 frames and saves compared, 575 reference check lines, 0 cell(s) failed -> PASS
+GT-frame regenflow_desktop: 1 cells, 23 frames and saves compared, 583 reference check lines, 0 cell(s) failed -> PASS
+GT-frame regenflow_phone: 1 cells, 22 frames and saves compared, 656 reference check lines, 0 cell(s) failed -> PASS
+GT-frame regenflow_shots_phone: 1 cells, 17 frames and saves compared, 181 reference check lines, 0 cell(s) failed -> PASS
+GT-frame savereopen_headless: 1 cells, 0 frames and saves compared, 1 reference check lines, 0 cell(s) failed -> PASS
+GT-frame townpins_desktop: 1 cells, 4 frames and saves compared, 106 reference check lines, 0 cell(s) failed -> PASS
+GT-frame townpins_phone: 1 cells, 0 frames and saves compared, 106 reference check lines, 0 cell(s) failed -> PASS
+GT-frame viewerframe_desktop: 1 cells, 5 frames and saves compared, 11 reference check lines, 0 cell(s) failed -> PASS
+GT-frame viewkeep_desktop: 1 cells, 0 frames and saves compared, 69 reference check lines, 0 cell(s) failed -> PASS
+
+On 18887857e:
+build 0
+copy 0
+layer exit 0 rr_gates: 1 of 1 passed
+save-app exit 0 rr_gates: 1 of 1 passed
+names exit 0 rr_gates: 1 of 1 passed
+lint exit 1 rr_gates: 0 of 1 passed; red: lint
+has exit 0 rr_gates: 1 of 1 passed
+android exit 0 rr_gates: 1 of 1 passed
+func exit 0 rr_gates: 1 of 1 passed
+par exit 0 rr_gates: 1 of 1 passed
+shots done
+gold exit 0 rr_gates: 1 of 1 passed
+world exit 0 rr_gates: 1 of 1 passed
+bench exit 0 rr_gates: 1 of 1 passed
+save exit 0 rr_gates: 1 of 1 passed
+switch exit 0 rr_gates: 1 of 1 passed
+surface exit 0
+alldone
+GT-frame declutter_desktop: 1 cells, 4 frames and saves compared, 70 reference check lines, 0 cell(s) failed -> PASS
+GT-frame factionhub_desktop: 1 cells, 28 frames and saves compared, 574 reference check lines, 0 cell(s) failed -> PASS
+GT-frame viewerframe_desktop: 1 cells, 5 frames and saves compared, 11 reference check lines, 0 cell(s) failed -> PASS
+
+On 918ae7576:
+lint exit 0 rr_gates: 1 of 1 passed
+names exit 0 rr_gates: 1 of 1 passed
+layer exit 0 rr_gates: 1 of 1 passed
+par exit 0 rr_gates: 1 of 1 passed
+alldone
+par_test: OK  passed 7504  failed 0  ignored 259  binaries 62  wall 232s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)

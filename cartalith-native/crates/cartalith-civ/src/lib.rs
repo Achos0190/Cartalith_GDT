@@ -97,6 +97,13 @@ pub mod journey_progress;
 /// The faction roster's and place editor's vocabulary tables, plus
 /// `_civFactionColor` (`PARITY_AUDIT.md` §5 items 3, 9, 10).
 pub mod roster;
+/// The faction roster with the user's edits, and the place editor's rows beside the settlements: the state whose vocabulary
+/// [`roster`] holds.
+pub mod faction_roster;
+/// The civilisation layer as the app holds it: `CivData` and what a rebuild of it takes and gives.
+pub mod pipeline;
+/// What a same-seed regenerate keeps of the user's places, regions, roads and lanes.
+pub mod regen_keep;
 /// Custom religions as named variants of the eight built-ins
 /// (`FACTION_HUB_DESIGN.md` §6 R1): the record, the library, and the
 /// boundary resolver every engine consumer reads a faction's religion through.
@@ -3287,7 +3294,7 @@ pub fn civ_place_resource_context(
 // 2026-09-03.** `_umInferWalls` is [`crate::military::um_infer_walls`] -- in
 // this crate, a hundred lines of Rust away, golden-verified -- and
 // `p.specialisation` is a real per-settlement field in `cartalith-godot`'s
-// `civ_roster_bridge::PlaceExtrasTable`, written by the ED-03 place editor and
+// `faction_roster::PlaceExtrasTable`, written by the ED-03 place editor and
 // persisted across a save. `civ_military_bridge::defences` composes both into
 // its `FactionPlace` rows today, which is exactly what the reference's own
 // aggregate pass does (`if(_umInferWalls(p)) b.fortifiedCount++`).
@@ -3418,7 +3425,7 @@ pub const CIV_TERRAIN_MIX_KEYS: [&str; 5] = ["river", "coast", "arid", "forest",
 /// `trade_volume`/`economic_importance` have no producer in this port;
 /// `specialisation` and `fortified` **do** -- `cartalith-godot`'s
 /// `civ_military_bridge::defences` fills both off
-/// `civ_roster_bridge::PlaceExtrasTable` plus
+/// `faction_roster::PlaceExtrasTable` plus
 /// [`crate::military::um_infer_walls`]. See this section's own header comment.
 /// The zero/`None`/`false` defaults reproduce the reference's behaviour for a
 /// place that lacks the fields, which is what `from_settlement` builds -- a

@@ -18,12 +18,11 @@
 //!
 //! ## What is deliberately *not* here
 //!
-//! - **The roster itself.** `cartalith-civ` is stateless (`ARCHITECTURE.md`),
+//! - **The roster itself.** The functions of this crate keep no state (`ARCHITECTURE.md`),
 //!   so the mutable per-faction name/culture/religion/government/ag-tech
 //!   arrays (the reference's `civFactionNames`/`civFactionCulture`/
-//!   `civFactionReligion`/`civFactionGovernment`/`civFactionAgTech`) live at
-//!   the `cartalith-godot` boundary next to `next_tid` and
-//!   `territory_base`, exactly as `timeline`'s own module doc argues for
+//!   `civFactionReligion`/`civFactionGovernment`/`civFactionAgTech`) are [`crate::faction_roster`]'s, a value the caller holds next to
+//!   `next_tid` and `territory_base`, exactly as `timeline`'s own module doc argues for
 //!   `tid`. This module supplies the *defaults* those arrays are seeded
 //!   with and the vocabularies they are constrained to.
 //!
@@ -79,7 +78,7 @@
 /// So this is the **base** table a fresh roster starts from, not a bound.
 ///
 /// The colours are the reference's, kept with the names they belong to.
-/// `cartalith-godot`'s own `FACTION_RGB` (an Okabe-Ito colourblind-safe
+/// [`crate::pipeline::FACTION_RGB`] (this port's own, an Okabe-Ito colourblind-safe
 /// swatch) is what territory actually renders in and is *not* replaced by
 /// this -- that divergence predates this module and stays disclosed where
 /// it already is.

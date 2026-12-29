@@ -44,7 +44,7 @@ use cartalith_terrain::volcano_attr;
 // The Archipelago archetype's five sliders `[continentality, fragmentation, tectonic energy, ocean depth, hotspot density]`, the same values as `mountain_relief_civ.rs`.
 const ARCHIPELAGO: [f64; 5] = [0.15, 0.90, 0.80, 0.30, 0.50];
 
-/// The VA-0 census worlds (`cartalith-godot/tests/render_it/volcano_appearance.rs`'
+/// The VA-0 census worlds (`cartalith-render/tests/render_it/volcano_appearance.rs`'
 /// `WORLDS`): (tag, seed, archetype).
 const WORLDS: [(&str, i32, Option<[f64; 5]>); 6] = [
     ("s71077345_classic", 71077345, None),
@@ -56,7 +56,7 @@ const WORLDS: [(&str, i32, Option<[f64; 5]>); 6] = [
     ("s8_hawaii", 8, Some(HAWAII_LIKE)),
 ];
 
-/// `cartalith-godot/tests/render_it/lava_flows.rs`' `HAWAII_LIKE`, quoted: the World
+/// `cartalith-render/tests/render_it/lava_flows.rs`' `HAWAII_LIKE`, quoted: the World
 /// Structure model with little continent, much fragmentation, low tectonic
 /// energy, a deep ocean and the hotspot density at its top.
 const HAWAII_LIKE: [f64; 5] = [0.05, 0.85, 0.25, 0.85, 1.0];

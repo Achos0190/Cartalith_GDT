@@ -362,7 +362,7 @@ bars in section 7.2 stand. How far BR has got is `cartalith-native/docs/STATUS.m
 ## 9. Reproduce
 
 Commands, file by file, are in the evidence README. In short: `MRB_FIELDS=<dir>` on the ignored harness
-(`cargo test --release -p cartalith-godot --test render_it mrb_belts:: -- --ignored --nocapture`, arms
+(`cargo test --release -p cartalith-render --test render_it mrb_belts:: -- --ignored --nocapture`, arms
 `b1;b2;b2+nr;b2+nr+ns;b1+nr`) dumps the port's fields; `tools/fetch.py` and `tools/make_windows.py` fetch and
 resample the real relief; `tools/run_real.py`, `run_port.py`, `run_synth.py`, `oro_only.py`, `planet.py`,
 `x16_real.py` measure; `sheets.py` and `profiles.py` draw.

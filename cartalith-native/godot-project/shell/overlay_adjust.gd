@@ -9,7 +9,7 @@ extends RefCounted
 ## draw time by `map_overlay.gd` (roads, sea lanes, labels, icons, journey markers, faction
 ## pins) or by `viewport_host.gd` (the province-border shader), and `map_overlay.gd` is by
 ## its own header "handed finished data" and never calls the bridge. So the same stack
-## semantics run HERE, on the same ink, by an independent port of `crates/cartalith-godot/
+## semantics run HERE, on the same ink, by an independent port of `crates/cartalith-render/
 ## src/adjust.rs`: Levels, Curves (monotone cubic Hermite, Fritsch-Carlson), Hue/Saturation/
 ## Lightness in OkLCh and Gradient map. This is the `river_field.rs` / `map_shore.gdshader`
 ## precedent: two implementations of one formula, pinned to each other by a probe
@@ -109,7 +109,7 @@ const LMS_TO_LINEAR_SRGB := [
 ]
 
 ## ET-E4 (wide gamut): linear sRGB -> linear Display P3, the same matrix as
-## `crates/cartalith-godot/src/render.rs::SRGB_TO_P3` (derived there from the sRGB and P3
+## `crates/cartalith-render/src/render.rs::SRGB_TO_P3` (derived there from the sRGB and P3
 ## chromaticities on D65; the rows sum to 1, so a neutral is preserved and nothing clips).
 ## Applied LAST in `color()`, after the stack, as `render.rs::finish_px` does for the raster.
 const SRGB_TO_P3 := [

@@ -1,0 +1,111 @@
+# T2-c, commit 1 of the branch (see README.md).
+wider cartalith-godot/src/civ_religion_bridge.rs::CivData::religion_delete: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/civ_religion_bridge.rs::CivData::religion_edit: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/civ_religion_bridge.rs::CivData::religion_users: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/civ_religion_bridge.rs::CivData::ruler_custom_religion_name: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/civ_religion_bridge.rs::custom_religion_name: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CIV_FACTION_COUNT: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field belief: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field belief_seed_key: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field continents: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field dens: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field explanations: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field faction_roster: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field names_tracked: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field next_tid: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field place_extras: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field places: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field province_list: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field provinces: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field provinces_follow_terrain: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field religions: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field road_edges: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field rock_column: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field sea_routes: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field settlements: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field territory: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field territory_year: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field timeline: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field trade_balances: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field village_tids: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field water_bodies: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field ways: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData field year: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::belief_current: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::belief_key: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::belief_regime: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::civ_add_year: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::civ_belief_run: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::civ_goto_year: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::civ_remove_year: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::civ_settlement_ownership_periods: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::civ_settlement_population_trajectory: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::civ_year_diff: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::faction_rgb: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::lithology: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::live_year_record: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::prune_unfounded: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::record_live_context: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivData::show_claims: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivRebuild: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivRebuilt field provinces: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivRebuilt field recomputed: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivRebuilt field settlements: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivRebuilt field still_stale: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivRebuilt field ways: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CivRebuilt: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::FACTION_RGB: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::KeptCiv field next_tid: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::KeptCiv field rock_column: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::KeptCiv field seed_villages: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::KeptCiv field settlements: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::KeptCiv field village_tids: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::KeptCiv field way_tids: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::KeptCiv: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::SettlementExplanation field biome: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::SettlementExplanation field coast_dist_cells: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::SettlementExplanation field coast_reach: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::SettlementExplanation field elevation: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::SettlementExplanation field flow: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::SettlementExplanation field river_order: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::SettlementExplanation field river_reach: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::SettlementExplanation field suit: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::SettlementExplanation field travel_cost: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::SettlementExplanation: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::faction_rgb_default: Private to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::AwayRegions: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::Flag: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::GivenNames: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::JourneyEnd: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::Network: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::OldCiv: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::OldProvince: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::ParkReason: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::ParkedPlace: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::PlaceRecord: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::PlaceSet: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::Seek: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::faction_edits: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::hold_ids: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::hold_regions: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::keep_landmass_ids: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::keep_province_ids: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::match_places: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::merge_roster: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::place_edits: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::place_sets: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::put_on_map: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::reattach: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::removals: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::remove_ways_again: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::road_ids: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::seat_now: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::seated_provinces: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::seats: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::shift_ids: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::turn_landmasses: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::unclaim: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::waiting_rows: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/regen_keep.rs::years_row: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ
+wider cartalith-godot/src/urban_bridge.rs::crate::CivData::town_faith: Crate to Pub  # cartalith-godot reads it once it stands in cartalith-civ

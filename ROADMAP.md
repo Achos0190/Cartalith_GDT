@@ -196,7 +196,7 @@ golden-verified mountain-pass corridor detector (`DECISIONS.md` §7i) and a
 population-weighted cost-distance influence field (`DECISIONS.md` §7b)
 already existed and mapped closely onto two of the research's own suitability
 terms; a TPI-equivalent computation already existed, buried inside the 2D
-renderer's ambient-occlusion pass (`cartalith-godot/src/render.rs`) rather
+renderer's ambient-occlusion pass (`cartalith-render/src/render.rs`) rather
 than exposed as reusable data; and 15 mineral resources, soils and lithology
 were all real. What that pass found **completely absent** was
 viewshed/visibility and any general-purpose Poisson-disc sampler — the two the

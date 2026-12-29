@@ -935,6 +935,26 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - **Closed:** the quiet record is taken, and Ruling LC item 77 covers the 18 % (the moves go on, R3 wins it back). Row in `STATUS.md`. The line read:
     > - **R2-0:** G0-k: a GT-time record on a PC proven quiet, and how much of RR-1's 2.3 s over 2026-12-21's is the machine: **answered 2026-12-28 on a quiet PC** (`refactor-r2-t2f-2026-12-28/README.md`): the planet takes 7.77 s today and G0-k's own commit 6.59 s, so 1.2 s is the program (Tectonics +0.6 s, the other terrain stages +0.2, civilisation +0.4); that commit is 0.2 s slower than on 2026-12-21, all in the civilisation, cause not looked for; the other 0.8 to 1.1 s of RR-1's 8.5 to 8.9 s was most likely the lanes beside it (a subtraction). Left: the coordinator closes the step, or names what it still wants.
 
+## 2026-12-29 (refactor, four gaps in the tests and gates, branch `r2-gaps`)
+
+- **Closed:** `keep_maar_lakes`' rim, `view_mesh`'s UVs under a pan, `river_label_visible_share` (as text), and GT-coast's sight of the five (arm `app`, 17 more lines). **Not closed:** the playa mask against the floored flood, and a live export that reads `fans_under` (none can); both have new lines. Evidence `cartalith-native/docs/evidence/refactor-r2-gaps-2026-12-29/`. The lines read:
+    > - **Two old test gaps in `cartalith_civ::water`** (found by T2-a's check; the text is the parent's): `keep_maar_lakes` may take a lake outside a maar's rim, and `water_bodies_floored_balanced` may compare the playa mask with the flood before the area floor (grids of 1,006,848 cells or more); no test turns red for either.
+    > - **The live exports never read delta fans** (T3-0's check): with `impl ExportRiverSource for WorldGen::fans_under` (`export_raster.rs`) returning nothing, or the network instead, the 76 files of `refactor-r2-t3-0-2026-12-28/tools/live.sh` stay equal and `cargo test` stays green. **Owed before T3-d**, which works round that function: a live export of a map with a delta. Two more changes no test sees: `view_mesh` with the texture's x offset mirrored, `river_label_visible_share` read at twice the zoom.
+    > - GT-coast holds C-4, C-7, `height_limit`, `lava_course` and `sea_floor_earth` off in every arm, so a step that moves their code is not seen by it (GT-bench, GT-world and GT-base run them);
+
+## 2026-12-29 (refactor docs pass, branch `r2-docs1`)
+
+- **Closed:** three lines of "Next, in order". The last world change is merged (Ruling LC items 67 to 73); the builds of Ruling LC item 48 were made (`STATUS.md`, Build entry);
+  the `.pck` of v.26.12.23-001 was listed for FX-04 (`STATUS.md`, "Codebase refactor"). The rows read:
+    > - **No world change is left:** the last ones are in (Ruling LC items 67 to 73).
+    > - **Builds for Windows and Android** (Ruling LC item 48), from the second go-live. `STATUS.md`'s Build line says what a build holds; nothing in this file does.
+    > - FX-04's exclusion list was never seen in an export: closes with a listing of the Windows `.pck`, at the first export after builds resume (owner's call; Ruling LC item 10).
+
+## 2026-12-29 (refactor, small left-overs, branch `r2-small1`)
+
+- **Closed:** S1-a1's names left without a reader (`busy_overlay.gd::_tier`, `::_engine_kind`, `pen_link.gd::_name`, `DccWidgets.stage_category`; `markdown_editor.gd::note_link` stays, its probe tests it); the two outdated size checks of `_exportoptions_probe.gd`; and from H1's left-overs:
+    > two doc sentences are wrong (`ef3_tile_erosion.rs::network` calls the heap's tie-break unspecified; `water_bodies_floored` says every flood of the boundary crate goes through it, but `TileFields::with_maar_lakes` floods directly).
+
 ## 2026-12-29 (refactor RR-5, branch `r2-rr5`)
 
 - **RR-5:** the HTML path is out of the generator: 34 switches, the HTML's order of the last stages, their tests and records

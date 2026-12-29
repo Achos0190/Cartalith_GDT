@@ -139,8 +139,8 @@ The JS engine carries 200+ versions of measured, owner-verified correctness —
 scale-invariant terrain detail, river formation, climate coupling, settlement
 placement. Re-deriving that by feel would discard it silently.
 
-Parity makes the existing engine ground truth the port is checked against
-mechanically. `PARITY_TESTING.md` covers how, and why exact bit-identity — the
+Parity made the existing engine ground truth the port was checked against
+mechanically (ended by Ruling LE, §7p). `PARITY_TESTING.md` covers how, and why exact bit-identity — the
 standard the HTML project holds itself to JS-to-JS — is not achievable across
 languages.
 

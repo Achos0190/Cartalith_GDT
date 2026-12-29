@@ -1583,7 +1583,7 @@ pub fn civ_salt_access(w: &PlaceWorld, x: usize, y: usize, nav: NavKind) -> Salt
 //    no port** — grep across every crate, 2026-09-03. Its two inputs do:
 //    `_umSiteProfile` is [`crate::urban_adapter::um_site_profile`], in this
 //    crate, and `p.traits` is a real field in `cartalith-godot`'s
-//    `civ_roster_bridge::PlaceExtrasTable`. So what is missing is the
+//    `faction_roster::PlaceExtrasTable`. So what is missing is the
 //    classifier, not its inputs — this comment said the inputs were missing
 //    until 2026-09-03, and a reader would have gone looking for the wrong
 //    thing. `_civPlaceTrade` and `_civPlaceArchetype` only ever *read*

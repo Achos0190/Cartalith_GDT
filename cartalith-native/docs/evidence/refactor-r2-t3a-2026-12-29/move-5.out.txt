@@ -1,0 +1,282 @@
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: - `#[path]`-includes `render.rs` and `paint_bridge.rs` for the reason
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: - every other test in this directory does: `cartalith-godot` is
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: - `cdylib`-only (`ARCHITECTURE.md`) with no `rlib` to link against.
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: - `paint_bridge::swatch_color` reads `crate::render`'s colour tables, so
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: - both modules are needed even though only the paint one is under test.
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: - One consequence worth stating so the workspace total is not a mystery:
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: - `paint_bridge.rs` carries its own `#[cfg(test)]` suite, and `#[path]`
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: - compiles it into this binary too, so this file also re-runs every
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: - `paint_bridge::tests::*` case (30 `#[test]` functions when this note was
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: - last checked, 2026-10-11 -- recount rather than trust it) in
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: - `cargo test --workspace`, on top of its own eight. `render.rs` used to
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: - have no `#[cfg(test)]` module; it now has two (`shore_tests` and
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: - `valley_split_tests`), so every test file that `#[path]`-includes it
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: - re-runs those as well.
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: + `#[path]`-includes `paint_bridge.rs` (once, in this program's `main.rs`), because
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: + `cartalith-godot` is `cdylib`-only (`ARCHITECTURE.md`) with no `rlib` to link against.
+note  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc: + One consequence: this program also runs every `paint_bridge::tests::*` case again.
+note  doc cartalith-render/src/lib.rs::moddoc: - In these files' comments `lib.rs`, `export_raster.rs`, `river_stroke`, `lod_bridge`, `sample_bridge` and
+note  doc cartalith-render/src/lib.rs::moddoc: - `tests/render_it/` are `cartalith-godot`'s, where the pictures are asked for and where the renderer's test files stand.
+note  doc cartalith-render/src/lib.rs::moddoc: + In these files' comments `lib.rs`, `export_raster.rs`, `river_stroke`, `lod_bridge` and `sample_bridge` are
+note  doc cartalith-render/src/lib.rs::moddoc: + `cartalith-godot`'s, where the pictures are asked for.
+note  doc cartalith-render/src/export_options.rs::moddoc: - Tests: `cartalith-godot/tests/render_it/export_options.rs`.
+note  doc cartalith-render/src/export_options.rs::moddoc: + Tests: `tests/render_it/export_options.rs`.
+note  doc cartalith-render/src/render.rs::CryoSample: - Its only callers are in `cartalith-godot/tests/render_it/lod_d4_ice_and_snow.rs`:
+note  doc cartalith-render/src/render.rs::CryoSample: + Its only callers are in `tests/render_it/lod_d4_ice_and_snow.rs`:
+note  doc cartalith-render/src/render.rs::tile_river_seeds: - Its only caller is `cartalith-godot/tests/render_it/lod_d5_scale_aware.rs`.
+note  doc cartalith-render/src/render.rs::tile_river_seeds: + Its only caller is `tests/render_it/lod_d5_scale_aware.rs`.
+note  doc cartalith-render/tests/render_it/main.rs::moddoc: - What stays out, on purpose: `params_mapping.rs` (a guard of the HTML path: `REFACTOR_PLAN.md` RR-4 decides it),
+note  doc cartalith-render/tests/render_it/main.rs::moddoc: - the gates that are called by their own name (`coast_detail`, `resave_gate`, `switch_dump`, `regen_keep_gate`),
+note  doc cartalith-render/tests/render_it/main.rs::moddoc: - `planner_audit_*`, and the files that include nothing (`godot_it`) or no render (`params_it`).
+note  doc cartalith-render/tests/render_it/main.rs::moddoc: + What stands elsewhere, on purpose, in `cartalith-godot`: the gates that are called by their own name (`coast_detail`,
+note  doc cartalith-render/tests/render_it/main.rs::moddoc: + `resave_gate`, `switch_dump`, `regen_keep_gate`), `params_mapping`, `planner_audit_*`, `godot_it` and `params_it`.
+note  doc cartalith-render/tests/render_it/main.rs::moddoc: + In these files `lib.rs`, `lod_bridge` and `river_stroke` are `cartalith-godot`'s. That crate keeps a `render_it` of its
+note  doc cartalith-render/tests/render_it/main.rs::moddoc: + own for one file, `paint_preview_cost`, until T5-c.
+note  doc cartalith-render/tests/render_it/appearance_ab_dump.rs::moddoc: - cargo test -p cartalith-godot --test render_it appearance_ab_dump:: -- --ignored --nocapture
+note  doc cartalith-render/tests/render_it/appearance_ab_dump.rs::moddoc: + cargo test -p cartalith-render --test render_it appearance_ab_dump:: -- --ignored --nocapture
+note  doc cartalith-render/tests/render_it/appearance_ab_dump.rs::litho_palette_order_matches_civ_vocabulary: - The one cross-crate check `render.rs` itself cannot make: it is
+note  doc cartalith-render/tests/render_it/appearance_ab_dump.rs::litho_palette_order_matches_civ_vocabulary: - `#[path]`-included standalone by `golden_parity_render.rs`, so it spells
+note  doc cartalith-render/tests/render_it/appearance_ab_dump.rs::litho_palette_order_matches_civ_vocabulary: - the rock-type order out as its own const rather than importing
+note  doc cartalith-render/tests/render_it/appearance_ab_dump.rs::litho_palette_order_matches_civ_vocabulary: - `cartalith_civ::LITH_KEYS`. This test target *can* see both, so the
+note  doc cartalith-render/tests/render_it/appearance_ab_dump.rs::litho_palette_order_matches_civ_vocabulary: + `render.rs` spells the rock-type order out as its own const rather than
+note  doc cartalith-render/tests/render_it/appearance_ab_dump.rs::litho_palette_order_matches_civ_vocabulary: + importing `cartalith_civ::LITH_KEYS`. This test sees both, so the
+note  doc cartalith-render/tests/render_it/appearance_tiers.rs::moddoc: - (CA-02), look serialisation (CA-08) and the hillshade layer. Everything is
+note  doc cartalith-render/tests/render_it/appearance_tiers.rs::moddoc: - driven through `render.rs` `#[path]`-included, because `cartalith-godot` is
+note  doc cartalith-render/tests/render_it/appearance_tiers.rs::moddoc: - `cdylib`-only (`ARCHITECTURE.md`) and so cannot be linked as a library.
+note  doc cartalith-render/tests/render_it/appearance_tiers.rs::moddoc: + (CA-02), look serialisation (CA-08) and the hillshade layer.
+note  doc cartalith-render/tests/render_it/balanced_lake_shore.rs::moddoc: - `#[path]`-includes `render.rs` for the reason `base_lake_stamp.rs` gives: `cartalith-godot` is `cdylib`-only.
+note  doc cartalith-render/tests/render_it/base_lake_stamp.rs::moddoc: - `#[path]`-includes `render.rs` for the reason `nonsquare.rs` gives:
+note  doc cartalith-render/tests/render_it/base_lake_stamp.rs::moddoc: - `cartalith-godot` is `cdylib`-only.
+note  doc cartalith-render/tests/render_it/co2_volcano_gullies.rs::moddoc: - Run: `CO2_OUT=<dir> cargo test --release -p cartalith-godot --test render_it co2_volcano_gullies:: -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/co2_volcano_gullies.rs::moddoc: + Run: `CO2_OUT=<dir> cargo test --release -p cartalith-render --test render_it co2_volcano_gullies:: -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/colour_paint.rs::moddoc: - Compiled standalone through the `#[path]` trick `tests/render_it/export_bands.rs`
+note  doc cartalith-render/tests/render_it/colour_paint.rs::moddoc: - uses, so it runs under plain `cargo test` with no Godot present.
+note  doc cartalith-render/tests/render_it/colour_paint.rs::moddoc: + Runs under plain `cargo test` with no Godot present.
+note  doc cartalith-render/tests/render_it/colour_paint_frames.rs::moddoc: - CP_OUT=<dir> cargo test --release -p cartalith-godot --test render_it colour_paint_frames:: -- --ignored --nocapture --test-threads 1
+note  doc cartalith-render/tests/render_it/colour_paint_frames.rs::moddoc: + CP_OUT=<dir> cargo test --release -p cartalith-render --test render_it colour_paint_frames:: -- --ignored --nocapture --test-threads 1
+note  doc cartalith-render/tests/render_it/export_bands.rs::moddoc: - Compiled standalone through the same `#[path]` trick `tests/render_it/bake_raster.rs`
+note  doc cartalith-render/tests/render_it/export_bands.rs::moddoc: - uses, so this runs under plain `cargo test` with no Godot present.
+note  doc cartalith-render/tests/render_it/export_bands.rs::moddoc: + Runs under plain `cargo test` with no Godot present.
+note  doc cartalith-render/tests/render_it/export_bands.rs::stroke: - A stand-in for `river_stroke::rasterize` (which this standalone build
+note  doc cartalith-render/tests/render_it/export_bands.rs::stroke: + A stand-in for `river_stroke::rasterize` (which this crate
+note  doc cartalith-render/tests/render_it/feature_icon_overlay.rs::moddoc: - Same `#[path]`-include technique as `pack_compositing.rs` (this crate is a
+note  doc cartalith-render/tests/render_it/feature_icon_overlay.rs::moddoc: - cdylib).
+note  doc cartalith-render/tests/render_it/fx15_overlay_adjust.rs::moddoc: - FX15_DIR=DIR cargo test -p cartalith-godot --test render_it fx15_overlay_adjust:: -- --ignored --nocapture
+note  doc cartalith-render/tests/render_it/fx15_overlay_adjust.rs::moddoc: + FX15_DIR=DIR cargo test -p cartalith-render --test render_it fx15_overlay_adjust:: -- --ignored --nocapture
+note  doc cartalith-render/tests/render_it/gf6_rock_ladder.rs::moddoc: - GF6L_OUT=<dir> cargo test -p cartalith-godot --test render_it gf6_rock_ladder:: -- --ignored --nocapture
+note  doc cartalith-render/tests/render_it/gf6_rock_ladder.rs::moddoc: + GF6L_OUT=<dir> cargo test -p cartalith-render --test render_it gf6_rock_ladder:: -- --ignored --nocapture
+note  doc cartalith-render/tests/render_it/gf6_rock_ladder.rs::TILE_PX: - gives (`lod_bridge.rs` cannot be `#[path]`-included).
+note  doc cartalith-render/tests/render_it/gf6_rock_ladder.rs::TILE_PX: + gives (`lod_bridge.rs` is above this crate).
+note  doc cartalith-render/tests/render_it/gf9_karst_carve.rs::moddoc: - Run: `GF9_OUT=<dir> cargo test --release -p cartalith-godot --test render_it gf9_karst_carve:: -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/gf9_karst_carve.rs::moddoc: + Run: `GF9_OUT=<dir> cargo test --release -p cartalith-render --test render_it gf9_karst_carve:: -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/golden_parity_tile_biome.rs::screen_rgb: - `build_color_texture`'s pipeline (`lib.rs`), reproduced here because that
+note  doc cartalith-render/tests/render_it/golden_parity_tile_biome.rs::screen_rgb: - function lives in the crate root and this target `#[path]`-includes
+note  doc cartalith-render/tests/render_it/golden_parity_tile_biome.rs::screen_rgb: - `render.rs` standalone. Everything except the river-ink tint, which the
+note  doc cartalith-render/tests/render_it/golden_parity_tile_biome.rs::screen_rgb: + `build_color_texture`'s pipeline (`cartalith-godot`'s `lib.rs`), reproduced here because
+note  doc cartalith-render/tests/render_it/golden_parity_tile_biome.rs::screen_rgb: + that crate is above this one. Everything except the river-ink tint, which the
+note  doc cartalith-render/tests/render_it/golden_parity_tile_biome.rs::tile_synthesis_cost_at_256_squared_is_over_the_scope_budget: - cargo test -p cartalith-godot --test render_it golden_parity_tile_biome:: -- --ignored --nocapture --test-threads=1
+note  doc cartalith-render/tests/render_it/golden_parity_tile_biome.rs::tile_synthesis_cost_at_256_squared_is_over_the_scope_budget: + cargo test -p cartalith-render --test render_it golden_parity_tile_biome:: -- --ignored --nocapture --test-threads=1
+note  doc cartalith-render/tests/render_it/hatch_shade_diag.rs::moddoc: - Run: `cargo test --release -p cartalith-godot --test render_it hatch_shade_diag:: -- --ignored --nocapture`
+note  doc cartalith-render/tests/render_it/hatch_shade_diag.rs::moddoc: + Run: `cargo test --release -p cartalith-render --test render_it hatch_shade_diag:: -- --ignored --nocapture`
+note  doc cartalith-render/tests/render_it/iq_snowline_gully.rs::moddoc: - Run: `IQ_OUT=<dir> cargo test --release -p cartalith-godot --test render_it iq_snowline_gully:: -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/iq_snowline_gully.rs::moddoc: + Run: `IQ_OUT=<dir> cargo test --release -p cartalith-render --test render_it iq_snowline_gully:: -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/iu4_cinder_cull.rs::moddoc: - Run: `IU4_OUT=<dir> cargo test --release -p cartalith-godot --test render_it iu4_cinder_cull:: -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/iu4_cinder_cull.rs::moddoc: + Run: `IU4_OUT=<dir> cargo test --release -p cartalith-render --test render_it iu4_cinder_cull:: -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/jq_glacier_frames.rs::moddoc: - Run: `JQ_OUT=<dir> cargo test --release -p cartalith-godot --test render_it jq_glacier_frames:: -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/jq_glacier_frames.rs::moddoc: + Run: `JQ_OUT=<dir> cargo test --release -p cartalith-render --test render_it jq_glacier_frames:: -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/lake_balance_generation.rs::lake_balance_remeasure: - LAKEBAL_DIR=<dir> cargo test --release -p cartalith-godot --test render_it lake_balance_generation:: -- --ignored --nocapture --test-threads=1
+note  doc cartalith-render/tests/render_it/lake_balance_generation.rs::lake_balance_remeasure: + LAKEBAL_DIR=<dir> cargo test --release -p cartalith-render --test render_it lake_balance_generation:: -- --ignored --nocapture --test-threads=1
+note  doc cartalith-render/tests/render_it/lava_flows.rs::moddoc: - LV_OUT=<dir> [LV_ONLY=<tag part>] [LV_FRAMES=0] cargo test --release -p cartalith-godot --test render_it lava_flows:: -- --ignored --nocapture --test-threads 1
+note  doc cartalith-render/tests/render_it/lava_flows.rs::moddoc: + LV_OUT=<dir> [LV_ONLY=<tag part>] [LV_FRAMES=0] cargo test --release -p cartalith-render --test render_it lava_flows:: -- --ignored --nocapture --test-threads 1
+note  doc cartalith-render/tests/render_it/layer_stack.rs::print_digests: - guessed. `cargo test -p cartalith-godot --test render_it -- --ignored --nocapture layer_stack::print_digests`
+note  doc cartalith-render/tests/render_it/layer_stack.rs::print_digests: + guessed. `cargo test -p cartalith-render --test render_it -- --ignored --nocapture layer_stack::print_digests`
+note  doc cartalith-render/tests/render_it/layer_stack.rs::cost_of_the_per_pixel_stack_test: - `cargo test --release -p cartalith-godot --test render_it -- --ignored --nocapture --test-threads=1 layer_stack::cost_of_the_per_pixel_stack_test`
+note  doc cartalith-render/tests/render_it/layer_stack.rs::cost_of_the_per_pixel_stack_test: + `cargo test --release -p cartalith-render --test render_it -- --ignored --nocapture --test-threads=1 layer_stack::cost_of_the_per_pixel_stack_test`
+note  doc cartalith-render/tests/render_it/layer_stack.rs::the_default_stack_renders_the_pre_change_image: - `cargo test -p cartalith-godot --test render_it -- --ignored --nocapture layer_stack::print_digests`
+note  doc cartalith-render/tests/render_it/layer_stack.rs::the_default_stack_renders_the_pre_change_image: + `cargo test -p cartalith-render --test render_it -- --ignored --nocapture layer_stack::print_digests`
+note  doc cartalith-render/tests/render_it/lod_d4_ice_and_snow.rs::measure_the_aletsch_sheet: - cargo test -p cartalith-godot --release --test render_it -- --ignored --nocapture lod_d4_ice_and_snow::measure_the_aletsch_sheet
+note  doc cartalith-render/tests/render_it/lod_d4_ice_and_snow.rs::measure_the_aletsch_sheet: + cargo test -p cartalith-render --release --test render_it -- --ignored --nocapture lod_d4_ice_and_snow::measure_the_aletsch_sheet
+note  doc cartalith-render/tests/render_it/lod_d4_ice_and_snow.rs::measure_the_cost: - cargo test -p cartalith-godot --release --test render_it -- --ignored --nocapture --test-threads=1 lod_d4_ice_and_snow::measure_the_cost
+note  doc cartalith-render/tests/render_it/lod_d4_ice_and_snow.rs::measure_the_cost: + cargo test -p cartalith-render --release --test render_it -- --ignored --nocapture --test-threads=1 lod_d4_ice_and_snow::measure_the_cost
+note  doc cartalith-render/tests/render_it/lod_d4_ice_and_snow.rs::measure_the_glacial_default: - cargo test -p cartalith-godot --release --test render_it -- --ignored --nocapture --test-threads=1 lod_d4_ice_and_snow::measure_the_glacial_default
+note  doc cartalith-render/tests/render_it/lod_d4_ice_and_snow.rs::measure_the_glacial_default: + cargo test -p cartalith-render --release --test render_it -- --ignored --nocapture --test-threads=1 lod_d4_ice_and_snow::measure_the_glacial_default
+note  doc cartalith-render/tests/render_it/nonsquare.rs::moddoc: - `#[path]`-includes `render.rs`/`pack.rs` for the same reason
+note  doc cartalith-render/tests/render_it/nonsquare.rs::moddoc: - `pack_compositing.rs` does: `cartalith-godot` is `cdylib`-only
+note  doc cartalith-render/tests/render_it/nonsquare.rs::moddoc: - (`ARCHITECTURE.md`), so there is no `rlib` an integration test could link.
+note  doc cartalith-render/tests/render_it/nonsquare.rs::dump_non_square_pngs: - cargo test -p cartalith-godot --test render_it nonsquare:: -- --ignored --nocapture
+note  doc cartalith-render/tests/render_it/nonsquare.rs::dump_non_square_pngs: + cargo test -p cartalith-render --test render_it nonsquare:: -- --ignored --nocapture
+note  doc cartalith-render/tests/render_it/pack_compositing.rs::moddoc: - `#[path]`-includes `render.rs` and `pack.rs` directly, the same technique
+note  doc cartalith-render/tests/render_it/pack_compositing.rs::moddoc: - `golden_parity_render.rs` already uses, since `cartalith-godot` is
+note  doc cartalith-render/tests/render_it/pack_compositing.rs::moddoc: - `cdylib`-only (`ARCHITECTURE.md`) and has no `rlib` target a normal
+note  doc cartalith-render/tests/render_it/pack_compositing.rs::moddoc: - integration test could link against. This test only exercises the
+note  doc cartalith-render/tests/render_it/pack_compositing.rs::moddoc: - (`golden_parity_render.rs` already covers that) -- `render.rs` is pulled
+note  doc cartalith-render/tests/render_it/pack_compositing.rs::moddoc: - in only for the `SplatChannel`/`SplatTextures` types `pack.rs` needs,
+note  doc cartalith-render/tests/render_it/pack_compositing.rs::moddoc: - hence the blanket `dead_code` allow below for everything else in it.
+note  doc cartalith-render/tests/render_it/pack_compositing.rs::moddoc: + This test only exercises the
+note  doc cartalith-render/tests/render_it/pack_compositing.rs::moddoc: + (`golden_parity_render.rs` already covers that).
+note  doc cartalith-render/tests/render_it/pack_marker_art.rs::moddoc: - Same `#[path]`-include technique as `pack_trait_badges.rs` (this crate is
+note  doc cartalith-render/tests/render_it/pack_marker_art.rs::moddoc: - `cdylib`-only, so an integration test cannot link against it). The Godot
+note  doc cartalith-render/tests/render_it/pack_marker_art.rs::moddoc: + The Godot
+note  doc cartalith-render/tests/render_it/pack_trait_badges.rs::moddoc: - Same `#[path]`-include technique as `pack_compositing.rs` (this crate is
+note  doc cartalith-render/tests/render_it/pack_trait_badges.rs::moddoc: - `cdylib`-only, so an integration test cannot link against it).
+note  doc cartalith-render/tests/render_it/paint_blend.rs::moddoc: - `#[path]`-includes `render.rs` for the same reason every other renderer
+note  doc cartalith-render/tests/render_it/paint_blend.rs::moddoc: - test does: `cartalith-godot` is `cdylib`-only (`ARCHITECTURE.md`), and
+note  doc cartalith-render/tests/render_it/paint_blend.rs::moddoc: - `pack.rs` alongside it so the last test can load the real fixture pack.
+note  doc cartalith-render/tests/render_it/playa_and_lake_depth.rs::moddoc: - `#[path]`-includes `render.rs` for the reason `base_lake_stamp.rs` gives:
+note  doc cartalith-render/tests/render_it/playa_and_lake_depth.rs::moddoc: - `cartalith-godot` is `cdylib`-only.
+note  doc cartalith-render/tests/render_it/river_lake_followup_measurement.rs::moddoc: - FU_DIR=<dir> cargo test --release -p cartalith-godot --test render_it river_lake_followup_measurement:: -- --ignored --nocapture --test-threads=1
+note  doc cartalith-render/tests/render_it/river_lake_followup_measurement.rs::moddoc: + FU_DIR=<dir> cargo test --release -p cartalith-render --test render_it river_lake_followup_measurement:: -- --ignored --nocapture --test-threads=1
+note  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc: - ## Why this lives here, and how it reaches private `render.rs` code
+note  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc: - `cartalith-godot` is `cdylib`-only (`ARCHITECTURE.md`) — no `rlib` target
+note  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc: - exists to link an external bench binary against, the same constraint
+note  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc: - `CPU_MULTITHREADING_SCOPE.md`'s own civ timing bench ran into. This
+note  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc: - crate's existing tests solve it with `#[path]`, compiling `render.rs`
+note  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc: - fresh into the test binary itself (`golden_parity_render.rs`,
+note  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc: - `appearance_ab_dump.rs`, `pack_compositing.rs`, `nonsquare.rs`,
+note  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc: - `appearance_tiers.rs` all already do this) — followed here rather than
+note  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc: - invented. `smooth_sea_h`/`build_ao`/`build_hydro_wetness` were bumped
+note  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc: - from private to `pub(crate)` in `render.rs` to be reachable from this
+note  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc: - cargo test --release -p cartalith-godot --test render_it sculpt_live_l0_bench:: -- --ignored --nocapture
+note  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc: + ## How it reaches `render.rs`'s precomputes
+note  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc: + `smooth_sea_h`/`build_ao`/`build_hydro_wetness` were made
+note  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc: + public in `render.rs` to be reachable from this
+note  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc: + cargo test --release -p cartalith-render --test render_it sculpt_live_l0_bench:: -- --ignored --nocapture
+note  doc cartalith-render/tests/render_it/sprite_filter.rs::moddoc: - Same `#[path]`-include technique as `pack_compositing.rs` (this crate is a
+note  doc cartalith-render/tests/render_it/sprite_filter.rs::moddoc: - cdylib).
+note  doc cartalith-render/tests/render_it/tanaka_contours.rs::moddoc: - `render.rs` is compiled into this file (`#[path]`), as `color_space.rs`
+note  doc cartalith-render/tests/render_it/tanaka_contours.rs::moddoc: - does, so the law's pure functions, `apply_npr` and the whole `cell_color`
+note  doc cartalith-render/tests/render_it/tanaka_contours.rs::moddoc: - loop are all reachable without the cdylib.
+note  doc cartalith-render/tests/render_it/terrain_streak_spike.rs::moddoc: - cargo test -j 2 -p cartalith-godot --test render_it terrain_streak_spike:: -- --ignored --nocapture --test-threads 1
+note  doc cartalith-render/tests/render_it/terrain_streak_spike.rs::moddoc: + cargo test -j 2 -p cartalith-render --test render_it terrain_streak_spike:: -- --ignored --nocapture --test-threads 1
+note  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::moddoc: - ZD_OUT=<dir> cargo test -p cartalith-godot --test render_it zoom_detail_ladder:: -- --ignored --nocapture
+note  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::moddoc: + ZD_OUT=<dir> cargo test -p cartalith-render --test render_it zoom_detail_ladder:: -- --ignored --nocapture
+note  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::TILE_PX: - because `lod_bridge.rs` cannot be `#[path]`-included (it reaches
+note  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::TILE_PX: - `crate::river_stroke`); `the_harness_constants_are_the_bridges` is not
+note  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::TILE_PX: + because `lod_bridge.rs` is in `cartalith-godot`, above this crate; `the_harness_constants_are_the_bridges` is not
+note  doc cartalith-render/tests/render_it/zr0_refine.rs::moddoc: - ZR_OUT=<dir> cargo test --release -p cartalith-godot --test render_it -- --ignored --nocapture zr0_refine::zr0_bars
+note  doc cartalith-render/tests/render_it/zr0_refine.rs::moddoc: - cargo test --release -p cartalith-godot --test render_it -- --ignored --nocapture zr0_refine::zr0_timing      (alone)
+note  doc cartalith-render/tests/render_it/zr0_refine.rs::moddoc: - cargo test --release -p cartalith-godot --test render_it -- --ignored --nocapture zr0_refine::zr0_determinism
+note  doc cartalith-render/tests/render_it/zr0_refine.rs::moddoc: + ZR_OUT=<dir> cargo test --release -p cartalith-render --test render_it -- --ignored --nocapture zr0_refine::zr0_bars
+note  doc cartalith-render/tests/render_it/zr0_refine.rs::moddoc: + cargo test --release -p cartalith-render --test render_it -- --ignored --nocapture zr0_refine::zr0_timing      (alone)
+note  doc cartalith-render/tests/render_it/zr0_refine.rs::moddoc: + cargo test --release -p cartalith-render --test render_it -- --ignored --nocapture zr0_refine::zr0_determinism
+note  doc cartalith-render/tests/render_it/zr0_refine.rs::TILE: - (the bridge cannot be `#[path]`-included; `zoom_detail_ladder.rs` restates
+note  doc cartalith-render/tests/render_it/zr0_refine.rs::TILE: + (the bridge is above this crate; `zoom_detail_ladder.rs` restates
+note  doc cartalith-render/tests/render_it/ki_frames.rs::moddoc: - Run: `KI_FRAME_OUT=<dir> cargo test --release -p cartalith-godot --test render_it ki_frames:: -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/ki_frames.rs::moddoc: + Run: `KI_FRAME_OUT=<dir> cargo test --release -p cartalith-render --test render_it ki_frames:: -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/mrb_belts.rs::moddoc: - Run: `MRB_OUT=<dir> cargo test --release -p cartalith-godot --test render_it mrb_belts:: -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/mrb_belts.rs::moddoc: + Run: `MRB_OUT=<dir> cargo test --release -p cartalith-render --test render_it mrb_belts:: -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/mrb_belts.rs::time_planet_window: - Run: `cargo test --release -p cartalith-godot --test render_it time_planet_window -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/mrb_belts.rs::time_planet_window: + Run: `cargo test --release -p cartalith-render --test render_it time_planet_window -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/mrb_belts.rs::measure_foreland_column: - Run: `cargo test --release -p cartalith-godot --test render_it measure_foreland_column -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/mrb_belts.rs::measure_foreland_column: + Run: `cargo test --release -p cartalith-render --test render_it measure_foreland_column -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/volcano_appearance.rs::moddoc: - VA_OUT=<dir> [VA_MORPH=0] [VA_BEFORE=<arm>] [VA_ONLY=<tag part>] [VA_FRAMES=0] cargo test --release -p cartalith-godot --test render_it volcano_appearance:: -- --ignored --nocapture --test-threads 1
+note  doc cartalith-render/tests/render_it/volcano_appearance.rs::moddoc: + VA_OUT=<dir> [VA_MORPH=0] [VA_BEFORE=<arm>] [VA_ONLY=<tag part>] [VA_FRAMES=0] cargo test --release -p cartalith-render --test render_it volcano_appearance:: -- --ignored --nocapture --test-threads 1
+note  doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_age_census: - `docs/evidence/refactor-r1.5-c5-2026-12-22/`. Run: `cargo test --release -p cartalith-godot --test render_it
+note  doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_age_census: + `docs/evidence/refactor-r1.5-c5-2026-12-22/`. Run: `cargo test --release -p cartalith-render --test render_it
+note  doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_time: - Protects: nothing by itself (a measurement). Run: `C5_WORLDS=<tags> cargo test --release -p cartalith-godot --test
+note  doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_time: + Protects: nothing by itself (a measurement). Run: `C5_WORLDS=<tags> cargo test --release -p cartalith-render --test
+note  doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_seam_scan: - Protects: nothing by itself (a measurement). Run: `cargo test --release -p cartalith-godot --test render_it
+note  doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_seam_scan: + Protects: nothing by itself (a measurement). Run: `cargo test --release -p cartalith-render --test render_it
+note  doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_age_frames: - --release -p cartalith-godot --test render_it volcano_appearance::c5_age_frames -- --ignored --nocapture`.
+note  doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_age_frames: + --release -p cartalith-render --test render_it volcano_appearance::c5_age_frames -- --ignored --nocapture`.
+note  doc cartalith-render/tests/support/crater_age_frames.rs::c6b_crater_census: - `cargo test --release -p cartalith-godot --test render_it volcano_appearance::c6b_crater_census -- --ignored --nocapture`.
+note  doc cartalith-render/tests/support/crater_age_frames.rs::c6b_crater_census: + `cargo test --release -p cartalith-render --test render_it volcano_appearance::c6b_crater_census -- --ignored --nocapture`.
+note  doc cartalith-render/tests/support/crater_age_frames.rs::c6b_crater_frames: - Run: `C6_OUT=<dir> C6_WORLDS=<tags> cargo test --release -p cartalith-godot --test render_it volcano_appearance::c6b_crater_frames --
+note  doc cartalith-render/tests/support/crater_age_frames.rs::c6b_crater_frames: + Run: `C6_OUT=<dir> C6_WORLDS=<tags> cargo test --release -p cartalith-render --test render_it volcano_appearance::c6b_crater_frames --
+note  comment line gone (1x) 5e8dff75: // Blanket allow: this test target `#[path]`-includes whole modules and uses
+note  comment line gone (1x) 0d8c4aa9: // Ruling KH (test trim): `export_stream` is compiled once, in this binary's main.rs, from `export_stream.rs`.
+note  comment line gone (1x) 7819724e: // Ruling KH (test trim): `fx` is compiled once, in this binary's main.rs, from `tile_biome_fixture.rs`.
+note  comment line gone (1x) 6fcc56d7: // Ruling KH (test trim): `pack` is compiled once, in this binary's main.rs, from `pack.rs`.
+note  comment line gone (1x) 138acbc3: // Ruling KH (test trim): `paint_bridge` is compiled once, in this binary's main.rs, from `paint_bridge.rs`.
+note  comment line gone (24x) b291ef13: // Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+note  comment line gone (1x) c374fd97: // Ruling KH: `export_options` is compiled once, in this binary's main.rs, from src/export_options.rs.
+note  comment line gone (1x) 44e5f183: // Ruling KH: `export_stream` is compiled once, in this binary's main.rs, from src/export_stream.rs.
+note  comment line gone (6x) eaadf09b: // Ruling KH: `pack` is compiled once, in this binary's main.rs, from src/pack.rs.
+note  comment line gone (31x) cd866389: // Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
+note  comment line gone (1x) 663a0a62: // `pub` only so `cartalith-godot/tests/render_it/layer_stack.rs` can assert the five
+note  comment line gone (1x) 6d23ab48: // only a few of their items, so the rest would warn as dead code.
+note  comment line gone (1x) 358321ea: // rather than shared because integration-test targets are separate crates and
+note  comment line gone (1x) 395763af: // this one must be able to `#[path]`-include `render.rs` on its own.
+note  comment lines new: 2
+note  items: 28091 before, 28091 after; 28091 with equal tokens (0 moved), 0 edited (NOT proven by this tool)
+note  file cartalith-native/godot-project/_fx15_probe.gd: -## `cartalith-godot` `render_it fx15_overlay_adjust::` (`#[ignore]`d, reads leg B's files).
+note  file cartalith-native/godot-project/_fx15_probe.gd: +## `cartalith-render` `render_it fx15_overlay_adjust::` (`#[ignore]`d, reads leg B's files).
+note  65 files changed, 0 of them .md (not judged)
+listed  comment-gone 0d8c4aa9
+listed  comment-gone 138acbc3
+listed  comment-gone 358321ea
+listed  comment-gone 395763af
+listed  comment-gone 44e5f183
+listed  comment-gone 5e8dff75
+listed  comment-gone 663a0a62
+listed  comment-gone 6d23ab48
+listed  comment-gone 6fcc56d7
+listed  comment-gone 7819724e
+listed  comment-gone b291ef13 x24
+listed  comment-gone c374fd97
+listed  comment-gone cd866389 x31
+listed  comment-gone eaadf09b x6
+listed  doc cartalith-godot/tests/render_it/paint_preview_cost.rs::moddoc
+listed  doc cartalith-render/src/export_options.rs::moddoc
+listed  doc cartalith-render/src/lib.rs::moddoc
+listed  doc cartalith-render/src/render.rs::CryoSample
+listed  doc cartalith-render/src/render.rs::tile_river_seeds
+listed  doc cartalith-render/tests/render_it/appearance_ab_dump.rs::litho_palette_order_matches_civ_vocabulary
+listed  doc cartalith-render/tests/render_it/appearance_ab_dump.rs::moddoc
+listed  doc cartalith-render/tests/render_it/appearance_tiers.rs::moddoc
+listed  doc cartalith-render/tests/render_it/balanced_lake_shore.rs::moddoc
+listed  doc cartalith-render/tests/render_it/base_lake_stamp.rs::moddoc
+listed  doc cartalith-render/tests/render_it/co2_volcano_gullies.rs::moddoc
+listed  doc cartalith-render/tests/render_it/colour_paint.rs::moddoc
+listed  doc cartalith-render/tests/render_it/colour_paint_frames.rs::moddoc
+listed  doc cartalith-render/tests/render_it/export_bands.rs::moddoc
+listed  doc cartalith-render/tests/render_it/export_bands.rs::stroke
+listed  doc cartalith-render/tests/render_it/feature_icon_overlay.rs::moddoc
+listed  doc cartalith-render/tests/render_it/fx15_overlay_adjust.rs::moddoc
+listed  doc cartalith-render/tests/render_it/gf6_rock_ladder.rs::TILE_PX
+listed  doc cartalith-render/tests/render_it/gf6_rock_ladder.rs::moddoc
+listed  doc cartalith-render/tests/render_it/gf9_karst_carve.rs::moddoc
+listed  doc cartalith-render/tests/render_it/golden_parity_tile_biome.rs::screen_rgb
+listed  doc cartalith-render/tests/render_it/golden_parity_tile_biome.rs::tile_synthesis_cost_at_256_squared_is_over_the_scope_budget
+listed  doc cartalith-render/tests/render_it/hatch_shade_diag.rs::moddoc
+listed  doc cartalith-render/tests/render_it/iq_snowline_gully.rs::moddoc
+listed  doc cartalith-render/tests/render_it/iu4_cinder_cull.rs::moddoc
+listed  doc cartalith-render/tests/render_it/jq_glacier_frames.rs::moddoc
+listed  doc cartalith-render/tests/render_it/ki_frames.rs::moddoc
+listed  doc cartalith-render/tests/render_it/lake_balance_generation.rs::lake_balance_remeasure
+listed  doc cartalith-render/tests/render_it/lava_flows.rs::moddoc
+listed  doc cartalith-render/tests/render_it/layer_stack.rs::cost_of_the_per_pixel_stack_test
+listed  doc cartalith-render/tests/render_it/layer_stack.rs::print_digests
+listed  doc cartalith-render/tests/render_it/layer_stack.rs::the_default_stack_renders_the_pre_change_image
+listed  doc cartalith-render/tests/render_it/lod_d4_ice_and_snow.rs::measure_the_aletsch_sheet
+listed  doc cartalith-render/tests/render_it/lod_d4_ice_and_snow.rs::measure_the_cost
+listed  doc cartalith-render/tests/render_it/lod_d4_ice_and_snow.rs::measure_the_glacial_default
+listed  doc cartalith-render/tests/render_it/main.rs::moddoc
+listed  doc cartalith-render/tests/render_it/mrb_belts.rs::measure_foreland_column
+listed  doc cartalith-render/tests/render_it/mrb_belts.rs::moddoc
+listed  doc cartalith-render/tests/render_it/mrb_belts.rs::time_planet_window
+listed  doc cartalith-render/tests/render_it/nonsquare.rs::dump_non_square_pngs
+listed  doc cartalith-render/tests/render_it/nonsquare.rs::moddoc
+listed  doc cartalith-render/tests/render_it/pack_compositing.rs::moddoc
+listed  doc cartalith-render/tests/render_it/pack_marker_art.rs::moddoc
+listed  doc cartalith-render/tests/render_it/pack_trait_badges.rs::moddoc
+listed  doc cartalith-render/tests/render_it/paint_blend.rs::moddoc
+listed  doc cartalith-render/tests/render_it/playa_and_lake_depth.rs::moddoc
+listed  doc cartalith-render/tests/render_it/river_lake_followup_measurement.rs::moddoc
+listed  doc cartalith-render/tests/render_it/sculpt_live_l0_bench.rs::moddoc
+listed  doc cartalith-render/tests/render_it/sprite_filter.rs::moddoc
+listed  doc cartalith-render/tests/render_it/tanaka_contours.rs::moddoc
+listed  doc cartalith-render/tests/render_it/terrain_streak_spike.rs::moddoc
+listed  doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_age_census
+listed  doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_age_frames
+listed  doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_seam_scan
+listed  doc cartalith-render/tests/render_it/volcano_appearance.rs::c5_time
+listed  doc cartalith-render/tests/render_it/volcano_appearance.rs::moddoc
+listed  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::TILE_PX
+listed  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::moddoc
+listed  doc cartalith-render/tests/render_it/zr0_refine.rs::TILE
+listed  doc cartalith-render/tests/render_it/zr0_refine.rs::moddoc
+listed  doc cartalith-render/tests/support/crater_age_frames.rs::c6b_crater_census
+listed  doc cartalith-render/tests/support/crater_age_frames.rs::c6b_crater_frames
+listed  file cartalith-native/godot-project/_fx15_probe.gd
+GREEN
