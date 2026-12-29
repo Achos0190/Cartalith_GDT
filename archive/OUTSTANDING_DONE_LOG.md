@@ -949,3 +949,8 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
     > - **No world change is left:** the last ones are in (Ruling LC items 67 to 73).
     > - **Builds for Windows and Android** (Ruling LC item 48), from the second go-live. `STATUS.md`'s Build line says what a build holds; nothing in this file does.
     > - FX-04's exclusion list was never seen in an export: closes with a listing of the Windows `.pck`, at the first export after builds resume (owner's call; Ruling LC item 10).
+
+## 2026-12-29 (refactor, small left-overs, branch `r2-small1`)
+
+- **Closed:** S1-a1's names left without a reader (`busy_overlay.gd::_tier`, `::_engine_kind`, `pen_link.gd::_name`, `DccWidgets.stage_category`; `markdown_editor.gd::note_link` stays, its probe tests it); the two outdated size checks of `_exportoptions_probe.gd`; and from H1's left-overs:
+    > two doc sentences are wrong (`ef3_tile_erosion.rs::network` calls the heap's tie-break unspecified; `water_bodies_floored` says every flood of the boundary crate goes through it, but `TileFields::with_maar_lakes` floods directly).

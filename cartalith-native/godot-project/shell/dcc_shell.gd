@@ -4572,7 +4572,7 @@ func _touch_scroll_walk(node: Node, unit: float) -> void:
 #
 # **Most of the fix is not this function.** `DccWidgets`' own factories
 # (`_row()`, `slider()`, `action()`, `segment()`, `category()`,
-# `stage_category()`, `group()`, `tool_button()`, `toggle()`, `choice()`,
+# `group()`, `tool_button()`, `toggle()`, `choice()`,
 # `number()`) and `right_dock.gd`'s/`layers_popover.gd`'s own row builders now
 # resolve their `ROLE` figure at the point of construction -- the answer §57's
 # refutation #2 itself gives: a walk dispatched by Godot class cannot tell a

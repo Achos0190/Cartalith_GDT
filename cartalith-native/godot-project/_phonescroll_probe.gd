@@ -463,7 +463,7 @@ func _repeat_check(label: String, s: Scroller) -> void:
 
 
 ## The body a section header toggles, or null: the header (or the `HBoxContainer` that holds it on the phone) is
-## followed by a `VBoxContainer` (`category()`, `stage_category()`) or a `MarginContainer` around one (`group()`).
+## followed by a `VBoxContainer` (`category()`) or a `MarginContainer` around one (`group()`).
 func _section_body(btn: Button) -> Control:
 	var head: Control = btn
 	if btn.get_parent() is HBoxContainer and btn.get_index() == 0:
