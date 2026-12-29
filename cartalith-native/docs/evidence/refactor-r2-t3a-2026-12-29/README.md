@@ -62,3 +62,37 @@ feature icons), and `sample_bilinear` half a texel off. No test in `render_it` s
 - `tiff` and `jpeg-encoder` have no use left in `cartalith-godot`'s own code but stay in its `Cargo.toml`: T3-d gives the codecs to the render crate alone.
 - Many `allow(dead_code)` in `render.rs` do nothing on public items. They were left; taking them out is not a move.
 - `lib.rs`'s ceiling in `layering.rs` came down with the files; a step merged beside this one has to add the two changes up.
+
+## Independent check (2026-12-29, on `f854e477b`): PASS
+
+Parent for tests and mutants: `c2d2b4446`. Nothing in the code was changed.
+
+- **Moves.** `move_check` green again on the five commits; no `moved a => b` line stands in any list. By hand: no `use` widened, no `#[macro_use]`,
+  the moved files are exact renames, the two prose commits change only comments, attributes and the two line ceilings. All 77 widened items are
+  asked for by the compiler: each taken back to `pub(crate)`, `cargo check --tests` of both crates demanded every one.
+- **Crate.** No `godot` in its tree; normal dependencies inside the target list; no profile or per-crate opt-level anywhere changed; the features
+  `cargo tree` resolves for the library and the workspace differ by the new line alone; no `cfg`, `env!` or log call changed meaning.
+- **Merge `3c44192c5`.** No added line of either parent is missing; only `names.list` was resolved, with both sides.
+- **Tests.** `c2d2b4446` run here: 7,500 passed, 0 failed, 259 ignored; the step 7,439, 0, 259. The difference is 61 names, each run in
+  `cartalith_godot` and in its `render_it` before and once in `cartalith_render` now; none lost or new, the ignored set equal, the test functions
+  token-equal. `par` and `gold` records taken again (`71f6bd0ea`).
+- **Gates.** names, trace, deny, bench, bench-gpu, bench-planet green. GT-frame: the other 19 cells, all PASS (`func_shape` too).
+- **Mutants**, one replacement each, taken back. Red (12): levels gamma not inverted; `area_downscale` colour not weighted by alpha; marker raster
+  over the native art; scale bar 1/2.5/5; half-cover point at 1500 mm; P3 BigTIFF not refused; format name case-sensitive; playa edge 0.3 to 0.2;
+  a short export accepted; the render crate takes `godot`; a platform sine in an unlisted function; and the builder's half-texel sprite sample (below).
+  Green, on the step and on the parent alike, so older gaps: `pack::slope_at` reading one side (the builder's); `coast_edge_fall`'s depth fade from
+  50 to 80 m (`render.rs`); `SRGB_CHRM`'s white x off by 0.001 (`colour_import.rs`).
+
+**Findings, none of which stops the merge**
+
+1. The "Mutants" paragraph above is wrong about `sample_bilinear`: its filter `pack_` ran 25 tests. With both `- 0.5` gone, the whole `render_it` is
+   red on the step and on the parent (`feature_icon_overlay::the_baked_path_is_byte_identical_to_the_pre_split_compositor`). The builder's exact
+   replacement is not recorded. The `slope_at` gap is real.
+2. Stale prose: `render.rs`, the doc above `pub use cartalith_civ::water` (says `tests/render_it` compiles the file; its `allow(unused_imports)` has
+   no use now). Paths under `cartalith-godot/tests/render_it` in `cartalith-civ/tests/civ_it/volcano_cx_bars.rs`, `cartalith-engine/src/lib.rs`,
+   `cartalith-spatial/src/colour_paint/fill.rs`, `cartalith-terrain/src/amplify.rs`. `cartalith-render/src/lib.rs`: `cartalith-godot` also runs its
+   own unit tests without Godot. `cartalith-render/Cargo.toml`: `cartalith-godot` no longer uses `tiff` or `jpeg-encoder` itself.
+3. `frames.txt` holds a FAIL row for `ctxphone`, a cell that had not run, and `civilcensus` twice.
+
+**Not run:** GT-time, a device, and the gates not named here (lint, layer, has, android, export, lod, info, base, coast, switch, save, world,
+save-app, func, surface: the builder's results stand). The 21 cells the builder ran were not run again.
