@@ -91,7 +91,7 @@ const ALLOWED: &[(&str, &[&str], &str)] = &[
     ("cartalith-godot/src/rock_detail_bridge.rs", &["steepest"], "draw only: which spot a rock picture is taken of"),
     ("cartalith-render/src/valley_shade.rs", &["recut_run"], "draw only: the ground the light is worked out on; the land keeps its own heights"),
     ("cartalith-render/src/volcano_look.rs", &["from_hit", "trap_riser", "flow_px", "style_lava"], "draw only: the colours of volcanoes and lava"),
-    ("cartalith-godot/src/sample_bridge.rs", &["slope_at", "aspect_of_gradient", "boundary_dist_cells", "sample_cell", "flow_log_max", "flow_px", "slope_px", "aspect_px", "debug_raster_with"], "talk and draw only: the readout under the pointer and the information layers"),
+    ("cartalith-render/src/sample.rs", &["slope_at", "aspect_of_gradient", "boundary_dist_cells", "sample_cell", "flow_log_max", "flow_px", "slope_px", "aspect_px", "debug_raster_with"], "talk and draw only: the readout under the pointer and the information layers"),
     ("cartalith-godot/src/measure_bridge.rs", &["section_profile", "sample_along", "vertical_measure", "chain_relief"], "talk only: the measuring tool's slopes and lengths over the ground"),
     ("cartalith-godot/src/infra_tools_bridge.rs", &["compass_bearing"], "talk only: the direction the measuring tool shows"),
     ("cartalith-godot/src/town_layout_bridge.rs", &["changed_share"], "talk only: the share of houses a new plan would change, shown before the user decides"),

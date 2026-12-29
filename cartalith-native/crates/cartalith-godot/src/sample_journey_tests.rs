@@ -4,7 +4,7 @@
 use crate::sample_bridge::{FieldRefs, WildlifeCache};
 
 /// The sampling tests' own fixture world.
-#[path = "sample_bridge/tests/world.rs"]
+#[path = "../../cartalith-render/src/sample/tests/world.rs"]
 mod world;
 use world::{owned, view};
 

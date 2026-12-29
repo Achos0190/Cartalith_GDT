@@ -1070,8 +1070,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 8831 - 5: the same step, comments that named the renderer's second compilation.
     // 8826 - 1584: R2 T2-c, `CivData` and what belongs to it to `cartalith_civ::pipeline`, `civ_roster_bridge.rs` whole to `cartalith_civ::faction_roster`.
     // 7242 - 302: R2 T3-b, in place: the two render curves with their tests to `way_render.rs`, and three `mod` lines.
-    // 6940 - 7: R2 T3-b, the river family's `mod` lines; - 2: those of `way_render.rs` and `town_water_core.rs`.
-    ("lib.rs", 6931),
+    // 6940 - 7: R2 T3-b, the river family's `mod` lines; - 2: those of `way_render.rs` and `town_water_core.rs`; - 1: that of `sample_bridge.rs`.
+    ("lib.rs", 6930),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1170,13 +1170,7 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // R1.5, the tick boxes of the newer rules before Generate (owner, 2026-12-24). Here because it holds a `#[godot_api]` block; T1 left it.
     // 324 + 3: the rules in doubt, for the card (its check, 2026-12-24).
     ("rules_question.rs", 327),
-    // + 72: R1.5 C-8 (as `lib.rs`): the panel and the layers read the civilisation's rock, the wildlife cache hashes it, and their tests.
-    // 4351 + 16: R1.5 C-13: the height view over a settled sea floor.
-    // +3: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): the height view, the currents and the tides read it.
-    // 4370 - 371: R2 T3-b, in place: the fixture world, and the two tests that name `journey_bridge`.
-    ("sample_bridge.rs", 3999),
-    // R2 T3-b, in place: both cut from `sample_bridge.rs`.
-    ("sample_bridge/tests/world.rs", 189),
+    // R2 T3-b, in place: cut from `sample_bridge.rs`.
     ("sample_journey_tests.rs", 169),
     // 1539 + 1: R1.5 FX-08a (as `regen_keep.rs`).
     ("sculpt_bridge.rs", 1540),
