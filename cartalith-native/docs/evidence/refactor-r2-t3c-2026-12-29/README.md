@@ -106,3 +106,44 @@ time, one of its windows did (its runner does not read `.quiet_wanted`), so the 
 - `date_line_cone.rs` is one file for the unit tests of two crates; `seam_wiring_tests.rs` is the reader left in `cartalith-godot`.
 
 **Not run:** the 25 other screen cells, GT-time, the card and planet arms of GT-bench, a device.
+
+## Independent check
+
+2026-12-29, another agent, with its own scripts and tests. Step `5cf75ffe9..a4cd344a5` against its parent; gates and screens on the tip `19cc72c1a`. **PASS: no change of behaviour found.** Nothing was mended.
+
+**Findings, by weight**
+
+1. **The floor of `layering.rs`'s scan is too loose (this step's).** With 70, a walk that no longer enters subfolders (104 of the 119 files) stays green, and so does one that stops at 70 files; the parent's
+   floor of 120 was red for the first (111 files there). 69 files, or none, is red. The tightest honest floor is **119**, today's count: one missed file is red, the whole tree green (both run). It must then fall with
+   each step, as the ceilings do. Better: red when a file with a row in `GODOT_FREE_CEILING` was not scanned; those rows are edited by each step anyway. The floor's reason, "§4.1 leaves 70 in `godot`": counted here, 73.
+2. **A 3D tile of the look before can be shown (old, `0ece9a3af`, 2026-11-13).** `LodWorker::prepare` empties the queues of the map and information tiles, not `relief_ready`, though the field's comment says it
+   is cleared wherever those are. After a change of look a finished relief tile of the old look is handed out, and `view3d_quadtree.gd::_drain` keeps it without asking whose it is. A new world is safe: `lib.rs` calls
+   `invalidate`, which clears it. Shown on the worker, on parent and step alike; not provoked in the app. Clearing the two relief fields in `prepare` ends it (tried in a scratch copy).
+3. **`_d6async` is red for a real, small fault of the app (old).** `viewport_host.gd::_apply_lod_tiles` parks the 32 tiles of the view it leaves before it takes back the 18 it wants; the cache holds 35, so the wanted
+   ones, the oldest, are thrown out and drawn anew. The picture is right, the work is wasted. With the two in the other order the probe is green, 28 of 28.
+4. **A panic in a tile's job keeps its slot (old).** The tile is dropped and the app goes on, but its id stays in `in_flight` until the next `prepare` of another key or `invalidate`: one place fewer under the cap, and the tile
+   is not asked for again. After a panic in the snapshot's build that key stays "building"; another key works.
+
+**The other two red probes are stale.** `_glaciallodkey` moves `passes.glacial_snowline`, which the drawn glacier no longer reads since `glacier_ela_draw` (`d27a8a7be`, Ruling JQ); with that switch off it is green, 16 of 16.
+`_infotiles` moves the camera before it zooms, where the view cannot move, so it looks at cell (95, 96) and not at the (62, 23) it chose; and its thresholds want a place where rain and rock vary. At (180, 130), moved after the zoom, it is green.
+
+**The five old gaps are as old as said** (`c74a1503f` twice, `14a7a7a3e`, `91afe5f77`, `6384e6873`): each survives on the parent and on the step. A sixth of the same kind: the information tiles' own check of the generation.
+Two tests would close the two that could show a wrong tile; both were tried and turn the mutant red:
+- wrong world: ask for tiles of world A, `prepare` world B while they run, wait, and assert that every tile taken equals B's `render_tile` (the same for an information tile, which was not tried);
+- order: let six tiles land one at a time and assert that `take_ready` gives them in that order.
+
+**What was run**
+
+| what | result |
+|---|---|
+| Code, token by token, comments at their items | equal but for the listed paths, `pub`, and four `target:`; no crate attribute, lint, feature, `cfg` or profile that differs; the two statics (`POOL`, `LIVE_JOBS`) stand once |
+| Dependencies | one `tracing`, one `zip` in the lock file; the tree of `cartalith-godot` with features is equal for Windows (197 lines) and Android (189); no Godot in `cartalith-render` |
+| `lib.rs` without Godot | 3844, by a count of its own |
+| Tiles: 4 worlds of its own (2 regions, 2 planets at the seam; satellite, antique in Display P3, vibrant, tier) | 160 tiles (96 map, 32 relief, 32 information) and 84 masks, equal |
+| Threads: 25 regenerates with tiles in flight, cancel, cap, order, panics, 10 exits with jobs running | the same on both sides; no tile of the world before, no job left after an exit |
+| Mutants | 6 in the worker and the information tiles on each side, 5 in the scan |
+| Gates on the tip | 18 of 18: `names layer lint par world trace coast switch save export lod info deny has android surface`, windowed `save-app func`; 7,386 passed, 0 failed, 226 ignored |
+| GT-frame, ten cells | `view3d_quadtree`, `viewerframe`, `exportdialog`, `lmglyph`, `newworld_sync`, `vault` desktop; `exportdialog`, `ctxphone`, `civilcensus` phone; `factionhub` tablet: 10 pass, no pixel outside a mask but one moving frame, which never counts |
+| Parent against tip in the window | `_infotiles` 18 frames equal; `_view3d_terrain` 17 frames equal but for the printed times, 51 checks each |
+
+**Not run:** the times, a device, the 30 other screen cells (the builder ran 14 of them), `move_check` again.
