@@ -142,8 +142,9 @@ planet_window belt_zones belt_folds belt_causal belt_sheets belt_rock cinder_flo
 maar_water_sites""".split()
 # Read one by one: nothing is left of these when the switch is gone, because all they say is that it changes nothing somewhere.
 ONLY_OFF = """the_switch_is_off_and_inert_without_the_physical_model geology_stage_leaves_every_other_array_bit_identical
-with_the_switch_off_rock_reads_change_nothing a_world_without_a_rock_column_does_not_change
-a_regional_map_does_not_change""".split()
+with_the_switch_off_rock_reads_change_nothing a_world_without_a_rock_column_does_not_change""".split()
+# This stood in the list above until the independent check (`check.md`): it also held that a region never reaches round itself.
+REGION = "a_regional_map_does_not_change"
 # These hold a recorded number of a world at the HTML's settings.
 PINNED = "a_world_structure_world_uses_the_derived_knobs a_world_without_world_structure_is_untouched".split()
 
@@ -155,6 +156,9 @@ def OTHER(t):
     name = t["name"].split("::")[-1]
     if name in ONLY_OFF:
         return ["c", first, "never with the switch off", "goes with RR-5: it only says that the switch changes nothing somewhere", ""]
+    if name == REGION:
+        return ["a", "a regional map never reaches round itself, whatever is stamped on it", "every regional map, with `seam_fit` on",
+                "stays, in a form that needs no switch: `seam_fit.rs::nothing_on_a_region_reaches_round_it`", ""]
     if name in PINNED:
         return ["b", first, "the app's settings", "the number goes with RR-5; " + STAGE, ""]
     sets = [s for s in RR5 if re.search(rf"\b{s}\b", t["body"])]

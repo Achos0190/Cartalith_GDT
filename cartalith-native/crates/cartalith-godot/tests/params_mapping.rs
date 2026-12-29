@@ -82,6 +82,8 @@ fn garrison_exposure_scale_default_matches_civ_constant() {
 fn the_plate_count_ceiling_still_fits_the_u16_plate_id_field() {
     let s = params::PARAMS.iter().find(|s| s.key == "tect.plates").expect("tect.plates spec");
     assert!(s.max <= f64::from(u16::MAX), "tect.plates max {} would truncate in WorldState::plate_id: Vec<u16>", s.max);
+    // The slider's own range, which `plates::plates_for_km` and the World Structure derivation clamp to as well.
+    assert_eq!((s.min, s.max), (4.0, 40.0));
     // And the clamp is real: a request above the ceiling is written as the
     // ceiling, not stored raw.
     let mut p = params::defaults();
@@ -628,45 +630,55 @@ fn the_unshimmed_erosion_block_is_not_written_partially() {
 ///
 /// The old save is `save_state` of the app's settings with the rule at its old value and the key taken out, not an empty
 /// object (`MISTAKES.md`, "Write a backward-compatibility test"), and the session holds another value first, so the load
-/// itself must put it right. Literals, so a flipped default is caught. That each key reaches its own field is
-/// [`a_state_this_port_does_not_recognise_is_survivable`]'s, which names the fields. One table since RR-4 (2026-12-28), from
-/// 24 tests of one shape.
+/// itself must put it right. Literals, so a flipped default is caught. One table since RR-4 (2026-12-28), from 24 tests of
+/// one shape.
+///
+/// Each row names its field, and the test writes the field itself: `set` must move that field and no other, and `get` must read
+/// it. Without the field two swapped keys agree with each other, and the switch on screen turns the other thing. No other test
+/// holds this. MUTATIONS: swap the fields of two rows in `params.rs`, or point `relief_model` at `geology_processes`.
 #[test]
 fn a_save_without_a_switch_reloads_as_it_was_made() {
     use Value::{Bool, Num};
-    // The key, a new world's value, the value of a save without the key, and the ruling that says so.
-    let rows: &[(&str, Value, Value)] = &[
+    type Field = fn(&mut WorldParams, Value);
+    fn on(v: Value) -> bool {
+        if let Bool(b) = v { b } else { panic!("the row of a switch holds a Bool") }
+    }
+    fn num(v: Value) -> f64 {
+        if let Num(x) = v { x } else { panic!("the row of a number holds a Num") }
+    }
+    // The key, its field, a new world's value, the value of a save without the key, and the ruling that says so.
+    let rows: &[(&str, Field, Value, Value)] = &[
         // The one that loads ON: an old world's rivers may change when it is opened (Ruling BW item 4).
-        ("integrate_drainage", Bool(true), Bool(true)),
-        ("tect.narrow_plate_base_blur", Bool(true), Bool(false)), // the v2.57 blur, `RC_ENGINE_CHANGES.md` §6i
-        ("climate.rain_bspline", Bool(true), Bool(false)),        // Ruling CM
-        ("tect.orogen_relief", Bool(true), Bool(false)),          // Ruling CU item 1
-        ("tect.high_ceiling", Bool(true), Bool(false)),           // Ruling DB item 3
-        ("volc.lava_bench", Bool(true), Bool(false)),             // Ruling DB item 2
-        ("volc.kind_dome", Bool(true), Bool(false)),              // VA-6, Ruling DG
-        ("volc.kind_maar", Bool(true), Bool(false)),
-        ("volc.kind_caldera", Bool(true), Bool(false)), // Ruling DJ
-        ("volc.kind_supervolcano", Bool(true), Bool(false)),
-        ("volc.kind_flood_basalt", Bool(true), Bool(false)),
-        ("volc.dry_active_craters", Bool(true), Bool(false)), // Ruling CX item 6
-        ("volc.cinder_grid_law", Bool(true), Bool(false)),    // Ruling CX item 4
-        ("volc.morphometry", Bool(true), Bool(false)),        // VA-5, Ruling CX item 1
-        ("volc.fill_edifice_pits", Bool(true), Bool(false)),  // Ruling CO
-        ("passes.glacial", Bool(true), Bool(false)),          // Ruling AU
-        ("lake_balance", Bool(true), Bool(false)),            // Ruling ET
-        ("civ.merge_ways", Bool(true), Bool(false)),          // Ruling EU item 1
-        ("civ.river_front", Bool(true), Bool(false)),         // Ruling EX
-        ("urban_wall_hug", Bool(true), Bool(false)),          // Ruling EW item 1
-        ("urban_river_kind_map", Bool(true), Bool(false)),    // Ruling EX follow-up (c)
-        ("urban_river_smooth", Bool(true), Bool(false)),      // RR-T1
-        ("urban_riverbank", Bool(true), Bool(false)),         // 2026-11-15, under Ruling EX
-        ("geology_karst", Bool(true), Bool(false)),           // GF-5, on since Ruling IU item 1
-        ("geology_carve", Bool(true), Bool(false)),           // GF-6, the same ruling
+        ("integrate_drainage", |p, v| p.integrate_drainage = on(v), Bool(true), Bool(true)),
+        ("tect.narrow_plate_base_blur", |p, v| p.tect.narrow_plate_base_blur = on(v), Bool(true), Bool(false)), // the v2.57 blur, `RC_ENGINE_CHANGES.md` §6i
+        ("climate.rain_bspline", |p, v| p.climate.rain_bspline = on(v), Bool(true), Bool(false)), // Ruling CM
+        ("tect.orogen_relief", |p, v| p.tect.orogen_relief = on(v), Bool(true), Bool(false)), // Ruling CU item 1
+        ("tect.high_ceiling", |p, v| p.tect.high_ceiling = on(v), Bool(true), Bool(false)), // Ruling DB item 3
+        ("volc.lava_bench", |p, v| p.volc.lava_bench = on(v), Bool(true), Bool(false)), // Ruling DB item 2
+        ("volc.kind_dome", |p, v| p.volc.kind_dome = on(v), Bool(true), Bool(false)), // VA-6, Ruling DG
+        ("volc.kind_maar", |p, v| p.volc.kind_maar = on(v), Bool(true), Bool(false)),
+        ("volc.kind_caldera", |p, v| p.volc.kind_caldera = on(v), Bool(true), Bool(false)), // Ruling DJ
+        ("volc.kind_supervolcano", |p, v| p.volc.kind_supervolcano = on(v), Bool(true), Bool(false)),
+        ("volc.kind_flood_basalt", |p, v| p.volc.kind_flood_basalt = on(v), Bool(true), Bool(false)),
+        ("volc.dry_active_craters", |p, v| p.volc.dry_active_craters = on(v), Bool(true), Bool(false)), // Ruling CX item 6
+        ("volc.cinder_grid_law", |p, v| p.volc.cinder_grid_law = on(v), Bool(true), Bool(false)), // Ruling CX item 4
+        ("volc.morphometry", |p, v| p.volc.morphometry = on(v), Bool(true), Bool(false)), // VA-5, Ruling CX item 1
+        ("volc.fill_edifice_pits", |p, v| p.volc.fill_edifice_pits = on(v), Bool(true), Bool(false)), // Ruling CO
+        ("passes.glacial", |p, v| p.passes.glacial = on(v), Bool(true), Bool(false)), // Ruling AU
+        ("lake_balance", |p, v| p.lake_balance = on(v), Bool(true), Bool(false)), // Ruling ET
+        ("civ.merge_ways", |p, v| p.civ.merge_ways = on(v), Bool(true), Bool(false)), // Ruling EU item 1
+        ("civ.river_front", |p, v| p.civ.river_front = on(v), Bool(true), Bool(false)), // Ruling EX
+        ("urban_wall_hug", |p, v| p.urban_wall_hug = on(v), Bool(true), Bool(false)), // Ruling EW item 1
+        ("urban_river_kind_map", |p, v| p.urban_river_kind_map = on(v), Bool(true), Bool(false)), // Ruling EX follow-up (c)
+        ("urban_river_smooth", |p, v| p.urban_river_smooth = on(v), Bool(true), Bool(false)), // RR-T1
+        ("urban_riverbank", |p, v| p.urban_riverbank = on(v), Bool(true), Bool(false)), // 2026-11-15, under Ruling EX
+        ("geology_karst", |p, v| p.geology_karst = on(v), Bool(true), Bool(false)), // GF-5, on since Ruling IU item 1
+        ("geology_carve", |p, v| p.geology_carve = on(v), Bool(true), Bool(false)), // GF-6, the same ruling
         // Off for a new world as well: the user turns them on (GF-2, GF-11).
-        ("geology_processes", Bool(false), Bool(false)),
-        ("relief_model", Bool(false), Bool(false)),
+        ("geology_processes", |p, v| p.geology_processes = on(v), Bool(false), Bool(false)),
+        ("relief_model", |p, v| p.relief_model = on(v), Bool(false), Bool(false)),
         // GF-7's clock: age one is a world made before it.
-        ("geo.age", Num(1.0), Num(1.0)),
+        ("geo.age", |p, v| p.geo_age = num(v), Num(1.0), Num(1.0)),
     ];
     // Another value than `v`: the other state of a switch, another age of the clock (a broken one, so a save that rounds shows).
     let other = |v: Value| match v {
@@ -677,30 +689,37 @@ fn a_save_without_a_switch_reloads_as_it_was_made() {
         Bool(b) => serde_json::json!(b),
         Num(x) => serde_json::json!(x),
     };
-    let with = |key: &str, v: Value| {
+    // The app's settings with the field itself written, past the key.
+    let with = |field: Field, v: Value| {
         let mut p = params::defaults();
-        assert_eq!(params::set(&mut p, key, v), Outcome::Applied, "{key}");
+        field(&mut p, v);
         p
     };
-    for &(key, new_world, absent) in rows {
-        assert_eq!(params::get(&params::defaults(), key), Some(new_world), "{key}: a new world");
+    for &(key, field, new_world, absent) in rows {
+        assert_eq!(params::defaults(), with(field, new_world), "{key}: a new world");
+        for v in [new_world, other(new_world)] {
+            let mut p = params::defaults();
+            assert_eq!(params::set(&mut p, key, v), Outcome::Applied, "{key}");
+            assert_eq!(p, with(field, v), "{key}: set moves its own field and no other");
+            assert_eq!(params::get(&p, key), Some(v), "{key}: get reads the same field");
+        }
         let html = if let Num(_) = new_world { new_world } else { Bool(false) };
         assert_eq!(params::get(&cartalith_engine::WorldParams::defaults(0, 0, 0), key), Some(html), "{key}: the HTML's settings");
 
-        let old = with(key, absent);
+        let old = with(field, absent);
         let mut state = params::save_state(&old);
         let native = state[params::NATIVE_PARAMS_KEY].as_object_mut().expect("native block");
         assert!(native.remove(key).is_some(), "save_state writes {key}");
         let left = native.len();
-        let mut p = with(key, other(absent));
+        let mut p = with(field, other(absent));
         assert_eq!(params::apply_saved_state(&mut p, &state), left, "{key}: every other row of an old save still applies");
         assert_eq!(p, old, "{key}: an old save is the world it was saved as");
 
         for v in [new_world, other(new_world)] {
-            let src = with(key, v);
+            let src = with(field, v);
             let state = params::save_state(&src);
             assert_eq!(state[params::NATIVE_PARAMS_KEY][key], json(v), "{key}");
-            let mut back = with(key, other(v));
+            let mut back = with(field, other(v));
             params::apply_saved_state(&mut back, &state);
             assert_eq!(back, src, "{key}: a saved value comes back");
         }

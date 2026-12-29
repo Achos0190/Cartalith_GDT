@@ -348,6 +348,19 @@ fn gravity_migration_matches_the_record_in_every_case() {
             "everything neither could absorb is unplaced",
         );
     }
+    // Protects: how fast distance keeps people away (`CIV_MIGRATE_BETA`), and that on a planet the short way round counts. No other
+    // case sees either: there every place is as far as the other, or full. Worked out by hand: 20 and 80 cells away with equal
+    // room, the far place draws 1/4^1.5 = 1/8 of the near one, so 90 people go 80 and 10. The far place stands 20 cells away the
+    // other way round, so on a planet they go 45 and 45.
+    println!("case gravity migrate four times as far draws an eighth, and a planet counts the short way");
+    {
+        let places = [10, 30, 90].map(|x| place(x as u64, x, 50, SettlementKind::Town, 0.0, false, false));
+        for (world, near, far) in [(false, 80.0, 10.0), (true, 45.0, 45.0)] {
+            let r = civ_gravity_migrate(&places, |i| [90.0, 0.0, 0.0][i], &[0.0, 500.0, 500.0], 10.0, GW as f64, world);
+            assert_close(r.received[1], near, "20 cells away");
+            assert_close(r.received[2], far, "80 cells away, 20 round a planet");
+        }
+    }
 }
 
 // ---------- _civCollapseStep: abandonment floor ----------

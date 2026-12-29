@@ -340,7 +340,7 @@ fn stage_reference_worlds_causal() {
 }
 
 /// Protects every field of a finished world at the app's own settings: the heights, plates, climate, water, ice, rock and
-/// volcanoes of eight small worlds, bit for bit. In the ordinary suite (see the module doc). A step that is meant to move a
+/// volcanoes of nine small worlds, bit for bit. In the ordinary suite (see the module doc). A step that is meant to move a
 /// generated value writes the record again and says so; any other finds its mistake here. MUTATION: drop
 /// `passes::tidal_flats` from `tail_causal`; red.
 #[test]

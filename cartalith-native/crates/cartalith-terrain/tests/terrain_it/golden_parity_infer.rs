@@ -191,6 +191,8 @@ fn the_plate_count_matches_the_record_at_both_ends() {
         let big = vec![0f32; 2048 * 1024];
         assert_eq!(pick_plate_seeds(&big, 2048, 1024, None).len(), 40,
             "2K import must clamp to exactly the 40-plate cap");
+        // A cap of 39 gives the same grid at nearly every shape. Not here: 40 plates are 3 rows of 13, 39 would be 2 rows of 20.
+        assert_eq!(pick_plate_seeds(&vec![0f32; 945 * 150], 945, 150, None).len(), 39, "the cap is 40, not 39");
         // 8*6/3000 rounds to 0, clamped up to 6 -> rows 2, cols 3.
         let tiny = vec![0f32; 8 * 6];
         assert_eq!(pick_plate_seeds(&tiny, 8, 6, None).len(), 6,

@@ -401,6 +401,8 @@ test a_save_without_the_geo_age_key_reloads_at_age_one => a_save_without_a_switc
 testcopies a_save_without_a_switch_reloads_as_it_was_made 24 => 1
 test golden_parity_settlement_population::tier_for_population_matches_the_full_reference_table_including_metropolis => golden_parity_metropolis_recovery::tier_for_population_matches_the_full_six_tier_reference_table
 testcopies golden_parity_metropolis_recovery::tier_for_population_matches_the_full_six_tier_reference_table 2 => 1
+# After RR-4's check: the same protection in a form that needs no switch.
+test seam_fit::a_regional_map_does_not_change => seam_fit::nothing_on_a_region_reaches_round_it
 # New with RR-4: worlds_at_the_apps_settings_are_as_recorded, traced::stage_reference_traces_app and
 #   traced::every_switch_reaches_a_world_at_the_apps_settings (cartalith-engine, stage_reference),
 #   the_civ_layer_at_the_apps_settings_is_as_recorded (cartalith-godot, lib), a_place_becomes_a_metropolis_at_150_000_people (cartalith-civ, lib).

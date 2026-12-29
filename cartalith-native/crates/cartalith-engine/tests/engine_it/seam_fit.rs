@@ -3,7 +3,7 @@
 //! live, `cartalith_terrain::seam_tests`. The worlds are the reference's (`WorldParams::defaults`) with the port's stages the switch reaches
 //! switched on, small enough for a debug build.
 
-use cartalith_engine::{generate_terrain, WorldParams, WorldState};
+use cartalith_engine::{generate_terrain, WorldParams};
 
 const GW: usize = 256;
 const GH: usize = 128;
@@ -27,27 +27,49 @@ fn steeper(f: &[f32]) -> usize {
     s[..GW - 1].iter().filter(|&&q| q > s[GW - 1]).count()
 }
 
-/// Protects: the switch ships off here (D-2: JS goldens run these passes on wrapped worlds), and a regional map never reads it: with
-/// volcanoes, craters and the old kinds on, every field is the same bit for bit.
-/// MUTATION: `world && p.seam_fit` as `p.seam_fit` in `volcanism`, `craters`, `old_volcano_kinds`, `age` or `river_carve`.
+/// Protects: a regional map never reaches round itself. Every cell that a crater, a volcano or a caldera changed on a region lies in
+/// the disc of one of them, measured without going round, and a supervolcano, one to a map, never stands at both the west and the east
+/// edge. The control: on planets with the same seeds all four do go round. It needs no switch, and so outlives RR-5; until RR-4 the test compared a region with
+/// `seam_fit` on and off. A region's crust age, volcanoes and river valleys are held by `stage_reference_app.txt` too.
+/// MUTATIONS: `world && p.seam_fit` as `p.seam_fit` in `volcanism`, `craters`, `cut_calderas` or `collapse` (`stages/relief.rs`).
 #[test]
-fn a_regional_map_does_not_change() {
-    assert!(!WorldParams::defaults(64, 64, 1).seam_fit);
-    let made = |seed, fit| {
-        let mut p = world(seed, 300.0, false, fit);
-        // Rivers, the belts' and volcanoes' repairs too: every stage that reads the switch runs.
-        (p.carve_rivers, p.causal_tail) = (true, seed % 2 == 0);
-        (p.volc.dry_active_craters, p.volc.fill_edifice_pits, p.tect.orogen_relief, p.volc.age) = (true, true, true, 0.0);
-        (p.volc.count, p.crater.count, p.geology_model) = (40, 200, true);
-        (p.volc.edifice_model, p.volc.morphometry, p.volc.kind_caldera, p.volc.kind_supervolcano, p.volc.kinds_force_rare) = (true, true, true, true, true);
-        generate_terrain(&p)
+fn nothing_on_a_region_reaches_round_it() {
+    // Over the seeds, the cells of craters, volcanoes and calderas that no disc `(cx, cy, r)` holds, and the supervolcanoes at both edges.
+    let gone_round = |planet: bool| {
+        let mut n = [0; 4];
+        for seed in 0..12 {
+            let base = world(seed, 300.0, planet, true);
+            let made = |caldera: bool, rare: bool| {
+                let mut p = base.clone();
+                (p.crater.count, p.volc.count, p.geology_model) = (200, 40, true);
+                (p.volc.edifice_model, p.volc.morphometry, p.volc.kind_caldera) = (true, true, caldera);
+                (p.volc.kind_supervolcano, p.volc.kinds_force_rare) = (rare, rare);
+                generate_terrain(&p)
+            };
+            let (plain, cut, rare) = (made(false, false), made(true, false), made(false, true));
+            // A crater's marks end at 1.25 of its radius, which is at least 1.5 cells (`stamp_one_crater`).
+            let craters: Vec<_> = cartalith_terrain::place_craters(GW, GH, seed as u32, base.map_width_km, base.planet.g, 200, false, 0.0)
+                .iter()
+                .map(|c| (c.cx, c.cy, 1.25 * c.rad_cells.max(1.5)))
+                .collect();
+            let volcanoes: Vec<_> = plain.volcanoes.as_ref().expect("forty volcanoes").iter().map(|v| (v.cx, v.cy, v.r)).collect();
+            let hits: [(&dyn Fn(usize) -> bool, &[(f64, f64, f64)]); 3] = [
+                (&|i| plain.impact_field[i] > 0.0, &craters),
+                (&|i| plain.volcanic_field[i] > 0.0, &volcanoes),
+                (&|i| cut.field[i] != plain.field[i], &volcanoes),
+            ];
+            for (n, (hit, discs)) in n.iter_mut().zip(hits) {
+                let inside = |i: usize| discs.iter().any(|&(cx, cy, r)| ((i % GW) as f64 - cx).hypot((i / GW) as f64 - cy) <= r);
+                *n += (0..GW * GH).filter(|&i| hit(i) && !inside(i)).count();
+            }
+            let at = |x: usize| (0..GH).map(|y| y * GW + x).any(|i| rare.volcanic_field[i] > plain.volcanic_field[i]);
+            n[3] += usize::from(at(0) && at(GW - 1));
+        }
+        n
     };
-    for seed in 1..5 {
-        let (a, b): (WorldState, WorldState) = (made(seed, false), made(seed, true));
-        assert!(a.field == b.field && a.age_field == b.age_field && a.resistance_field == b.resistance_field);
-        assert!(a.volcanic_field == b.volcanic_field && a.impact_field == b.impact_field);
-        assert!(a.volcanic_field.iter().any(|&v| v > 0.0) && a.impact_field.iter().any(|&v| v > 0.0), "premise: something was stamped");
-    }
+    let (region, planet) = (gone_round(false), gone_round(true));
+    assert_eq!(region, [0; 4], "a region: crater, volcano and caldera cells outside every disc, supervolcanoes at both edges");
+    assert!(planet.iter().all(|&n| n > 0), "the control, a planet: {planet:?}");
 }
 
 /// Protects: on six planets the land and the crust's age step no more at the date line than elsewhere: at least 30 of the 255 other

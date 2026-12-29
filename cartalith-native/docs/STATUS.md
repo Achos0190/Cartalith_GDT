@@ -1503,7 +1503,9 @@ worlds). The civ goldens no longer generate any part of their world, so none rea
 tables; the suite is 7,490 passed, 0 failed, 259 ignored (was 7,716). 33 mutants against the old tests and the
 new ones: 24 caught by both, 5 only by the new, none only by the old, 4 by neither (`mutants.tsv`; the README says why). With RR-5's switches on in the
 HTML's own settings, none of the 113 civ, render and record tests that stay goes red. Found on the way: two rules of the village seeding (a road's reach, the step onto the map's river)
-move no village on 64 small worlds; the row is in `OUTSTANDING_WORK.md`.
+move no village on 72 worlds; the row is in `OUTSTANDING_WORK.md`. The independent check (`check.md`, 2026-12-29) found two protections lost: the
+save table could not see two switches that are swapped, and the test that a region never reaches round itself was marked to go with RR-5. Both are
+mended, with five rows for faults no test caught; 20 mutants are red (`mutants_mend.tsv`).
 
 **RR-1, the engine records of the clean-up: taken (2026-12-28, branch `rr1-records`; evidence `evidence/refactor-rr-2026-12-28/RR-1.md`; the builder's page is `README.md` beside it).** Every engine gate of `REFACTOR_PLAN.md` §2 ran twice with equal values (GT-base's two differences were a seconds figure and print order), and from here R2 is compared with `records/` there, by `tools/rr_gates.py <run folder> <gate>...` (new; it compares the values, which `gate_check.py` does not). Suite: 7,712 passed, 0 failed, 259 ignored, 61 binaries. `tools/clippy_list.tsv` written again (1,055 findings to 1,050, none new). No product code changed. **Found:** GT-coast's 90 digests did not move since 2026-12-23 because its harness holds C-4, C-7, the height limit, the lava's course and the sea depth off, so it does not see them; the planet's generation took 8.5 to 8.9 s against 6.36 s on 2026-12-21, on a PC where another lane ran windows at times, so it is not a proven-quiet record. **Not taken here:** GT-frame (RR-2).
 

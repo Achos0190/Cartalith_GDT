@@ -13,6 +13,8 @@ changed: only tests, their fixtures and documents.
 | `tools/sort.py` | writes `sorting.tsv`. The classes were read test by test at the place where the app calls the code; the script fails on a golden no rule names |
 | `tools/experiments.py` | the check of the classes: which tests of the parent go red when the HTML's settings get RR-5's switches (E1) |
 | `tools/mutants.py`, `tools/both.py` | the mutants, and the scratch tree they run in: one product, the old and the new tests side by side |
+| `check.md` | the independent check, which found two protections lost |
+| `mutants_mend.tsv`, `tools/mend_mutants.py` | what the mends catch |
 | `tools/e1new.py` | the proof that no record that stays leans on an off side of RR-5's switches |
 | `tools/capture_worlds.rs.txt` | how `pre_rv1_worlds_early.bin` was made |
 
@@ -27,7 +29,7 @@ changed: only tests, their fixtures and documents.
 | | (a) stays | (b) runs otherwise in the app | (c) goes with RR-5 | All |
 |---|---|---|---|---|
 | golden tests | 571 | 45 | 5 | 621 |
-| unnamed guards (76 rows, some of several tests) | 65 | 2 | 9 | 76 |
+| unnamed guards (76 rows, some of several tests) | 66 | 2 | 8 | 76 |
 
 - (c) among the goldens: the two cases of `golden_parity_carve`, the two of `golden_parity_pipeline`, and `the_raw_count_tracer_is_still_v210s`.
 - 23 more civ goldens went red when the HTML's settings got RR-5's switches (E1), because a part of their world was
@@ -54,6 +56,25 @@ changed: only tests, their fixtures and documents.
 - **`stage_graph.rs` follows the app's record too.** In every world of the app S6b runs S8 to S11 once more on a copy of the land, and the young
   volcanoes (K7, K8) print no row. The older records never showed either, because the HTML's settings hold them off, so the test had to learn both.
 
+## After the independent check
+
+`check.md` said FAIL on 2026-12-29: two protections were lost, and six of its mutants were caught by no test. Mended, in tests only
+(`mutants_mend.tsv`: 20 mutants, all red, the control green):
+
+- **The save table** (`params_mapping.rs::a_save_without_a_switch_reloads_as_it_was_made`) set and read each switch through its key only, so two
+  swapped keys agreed with each other. Each row names its struct field now: `set` must move that field and no other, and `get` must read it.
+  All 81 tables were searched for the same fault by script: no other one checks a set and a get against each other.
+- **A region never reaches round itself.** `seam_fit::a_regional_map_does_not_change` was wrongly in (c). It is
+  `nothing_on_a_region_reaches_round_it` now and needs no switch: every cell that a crater, a volcano or a caldera changed must lie in the disc of one
+  of them, and a supervolcano never stands at both edges; planets are the control. It also catches a caldera cut round a region, which no record held.
+- **The mutants nobody caught:** a row more for the pull of distance and the short way round a planet (`gravity_migration_matches_the_record_in_every_case`),
+  for ore just under the sea (`apply_resource_scarcity_keeps_only_top_fraction`), for the plate slider's range, and for the cap of an imported map. The
+  outline of a small label had two unit tests already, which the check did not run. The cap of 40 plates under World Structure
+  (`world_structure_derived`) cannot be reached: its dial ends at 28.
+- A table stops at its first failing case; the cases after it do not run. `PARITY_TESTING.md` says so.
+- `glacial_kernel` and the hillslope and coast passes stand in (a), but the app calls them through their `_to` forms with a higher ceiling, as
+  `erode_thermal`. All of them stay.
+
 ## Fewer tests
 
 310 tests became 81 tables, each a list of cases that prints the case it is at, so a red run names it (`ledger.tsv`;
@@ -79,9 +100,10 @@ so the unit tests beside the code do not hide a gap. The tests of class (c) coun
 | caught by the old only | 0 | |
 | caught by neither | 4 | `engine-channel`: only the HTML's order cuts there, it goes with RR-5. `hydro-slope`: acts only at a river density other than 1 without integrated drainage; the app's path does not read it. `civ-village`, `civ-village-river`: see below |
 
-- **Two rules of the villages move nothing on small maps.** On 64 worlds at the app's settings (256 cells wide, 250 to 650 km, 215 villages), a road's
+- **Two rules of the villages move nothing on any map tried.** On 64 worlds at the app's settings (256 cells wide, 250 to 650 km, 215 villages), a road's
   reach twice as long and no step onto the map's river gave the same villages; on 32 of them, so did accepting every candidate. Their formulas have
-  unit tests (`cartalith-civ/src/tests.rs`); that they do anything in the app is shown by no test, old or new. Not looked at on larger maps.
+  unit tests (`cartalith-civ/src/tests.rs`); that they do anything in the app is shown by no test, old or new. The check found the same on eight
+  larger worlds (800 and 2,000 km, two planets).
 - The control (no mutant) is green on both sides. `hydro-slope`, `engine-channel` and `civ-village` were run a second time; the two village rules also
   on the 64 worlds.
 - A first run of the script was thrown away: it named one program twice, cargo refused, and the script took "no red test" for green. It now
