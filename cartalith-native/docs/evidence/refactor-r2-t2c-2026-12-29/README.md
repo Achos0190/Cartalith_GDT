@@ -102,3 +102,54 @@ fourth test. No new test was run on the parent, so whether the gaps are older th
 - `civ_merge` takes three tests with it from `civ_timeline_tests` and `regen_keep_tests.rs`, `religion_shares` the rest of `civ_timeline_tests`; their fixtures are already public in civ.
 - `compute_civilisation_with` calls `barred_sites` and other helpers that name `render` and `sea_live_bridge` only through what T2-a passed on; reopen each at its symbol.
 - `faction_rgb_default` is moved: it stood in the plan's list for T2-d as well.
+
+## Independent check (2026-12-29): PASS
+
+By an agent that built none of it, on `fd09e7f2f`, with its own comparer, worlds and mutants (scratch, not committed). No value, saved byte or
+behaviour was found to differ. Nothing was changed in the code. Findings are at the end.
+
+| Check | Result |
+|---|---|
+| The move | `move_check` run again on the first four commits: green, every list line read. A second way: the lines of both crates, before and after, differ only in paths, `use` lines, module docs and the two reworded comments; no `//` comment changed its item. The four "edited" items differ from the parent by a path only |
+| Purity | no Godot type, no new dependency (`Cargo.toml` and `Cargo.lock` untouched, `cargo tree`). The fixtures are compiled into cartalith-civ's library, where they were test-only before; the app's debug library does not hold them |
+| Folding | none: `civ_merge` and both passes are not in the diff |
+| Worlds, parent against step | 24 worlds (region, islands, continent, planet; 0, 3, 6 and 12 factions; places, religions, factions, years and a belief run edited), each generated, edited, recomputed, regenerated, regenerated elsewhere, saved, opened and regenerated back: **180 archives equal in every member's stored bytes** (only the zip clock is not compared), 26 077 lines of the shell's readers equal |
+| Opening each other's saves | 34 saves each way, and 18 archives without a civilisation, claims, roster, places or religions, or of an older format: re-saved equal, 8 881 reader lines equal |
+| Tests | 4 028 test functions before, 4 032 after: none gone, the four named ones new. par 7 504 passed, 0 failed |
+| Gates on the tip | layer, names, lint, par, gold, **bench-planet, base, coast, info**, bench, world, save, switch, has: green |
+| GT-frame, the 23 cells left over | all pass, 0 failing check lines, no unmasked pixel in the cells that judge pixels. Information only by RR's list: llmpanel, view3d_quadtree, regenflow tablet (its 10 saves are equal) |
+| Layering ceiling 168 to 170 | two code lines inside one test; the test reads `cartalith-civ/src/pipeline.rs`, and no other file of that crate |
+
+The two planet worlds ran with `civ.bank_sites` off, the two continents without town maps: a town there takes minutes, on the parent as well.
+
+**The wash's loop, release, after `#[inline]`** (nine rounds in turning order, quiet machine): parent 3.24 ms (3.19 to 3.44), the parent's copy 3.26 (3.17 to 3.41), step **3.45 (3.40 to 3.73)**: 0.2 ms or 6 % a wash.
+Under load (six rounds) 5.12, 5.14 and 5.33.
+
+**Mutants, 22 of my own.** Caught, 14:
+
+| Mutant | Seen by |
+|---|---|
+| `belief_key` without the factions | `project_bridge::tests::a_stale_or_mismatched_belief_layer_is_neither_written_nor_restored` |
+| `belief_regime` ignores the policy | `regime_tests::a_policy_maps_its_faction_and_plural_maps_nothing` |
+| `civ_remove_year` leaves `territory_year` | `civ_merge_tests::go_to_an_unrecorded_year_leaves_territory_base_and_paint_untouched` |
+| `civ_add_year` carries no record; `live_year_record` without place overrides | `recording_a_year_keeps_its_institutions_and_later_edits_do_not_rewrite_them` |
+| `reattach` drops an edited population; `hold_regions` drops a typed name | `regen_keep::tests` |
+| `remove_last` keeps tariffs on the faction | `faction_roster::tests` |
+| the open forgets `territory_year`; the open forgets the villages | `project_bridge` tests |
+| the next id, the colour of the faction before, no pruning, the faith of the faction before | the four new tests, one each |
+
+Not caught by any test of the two crates, 8 (applied together: 3 915 tests pass). **All eight pass on the parent too (2 393 tests of cartalith-godot), so the gaps are older than the move**:
+`show_claims` leaves `claims_cleared`; `religion_users` lists the others; `religion_delete` ignores who holds it; the keep drops the belief layer (`OldCiv::copy_of`, and `From`); a put-back village is no village; `put_on_map` forgets the village;
+`remove_places` leaves the trade row. The worlds above see the two religion ones and the belief ones; for the other four nothing was shown to see them.
+
+**Findings, all low**
+
+1. `move-1.list` gives "cartalith-godot reads it" as the reason for items it does not read. With `faction_rgb_default`, `belief_regime`, `live_year_record`, `record_live_context`, `match_places` and `hold_ids` at `pub(crate)`,
+   cartalith-godot and its tests still compile. The fixture `mk_settlement` has no reader there by name either.
+2. The wash is 0.2 ms slower (above), within the plan's 10 %.
+3. Prose. `faction_roster.rs`: the module doc says `lib.rs` "calls this module `faction_roster`, its name until T2-c", but it calls it `civ_roster_bridge`; the doc of `mod tests` still says `cargo test -p cartalith-godot`;
+   the doc that names "this crate's `cartalith-civ` side" is now in that crate. `pipeline.rs`, `town_faith`: "this module keeps no layout cache, its header says why" speaks of `urban_bridge.rs`'s header.
+4. `cargo doc` with private items: 410 unresolved links, the parent 401. The new ones are in the module docs of `pipeline`, `regen_keep` and `faction_roster`, and `ReligionDef` in `civ_religion_bridge.rs`.
+5. The eight old test gaps.
+
+Not run: a device; a release build of the shell in a window; the save-app, func, android and surface gates (the builder ran them on `18887857e`; after it one test line changed); the windowed gates on the mutants.
