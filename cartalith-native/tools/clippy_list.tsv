@@ -133,16 +133,12 @@
 1	dead_code	function `fdbg` is never used
 1	dead_code	function `fnv` is never used
 1	dead_code	function `lake_color` is never used
-1	dead_code	function `level_for_zoom` is never used
 1	dead_code	function `run_collapse_simulation` is never used
 1	dead_code	function `stall_reports` is never used
-1	dead_code	function `synthesize_pyramid_masks` is never used
-1	dead_code	function `synthesize_tile_rgba_rivers` is never used
 1	dead_code	method `dir` is never used
 1	dead_code	method `drawn_box` is never used
 1	dead_code	method `is_empty` is never used
 1	dead_code	method `preview_patch` is never used
-1	dead_code	method `render_pyramid_masks` is never used
 1	dead_code	method `restore` is never used
 1	dead_code	methods `preview_full` and `preview_patch` are never used
 1	dead_code	methods `rows` and `steps_to_revert_to` are never used
