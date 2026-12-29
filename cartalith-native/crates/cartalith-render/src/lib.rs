@@ -10,8 +10,14 @@
 //! Must never: depend on `godot` (`cartalith-engine/tests/layering.rs` holds that), or decide anything about the world.
 //! Heights, waters and towns come from the crates below; what is worked out here is drawn and then forgotten.
 
+/// The fields of a channel atlas, worked out again from an open world for the export.
+pub mod atlas_fields;
 /// What an export may be asked for: format, colour space, look, content; named looks in files; the band budget.
 pub mod export_options;
+/// An export without its session: the widths, the memory and file-size figures, its rivers, a crop, the PNG encoder, the tile writer.
+pub mod export_raster_core;
+/// The export with overlays: the world's snapshot, the thread that renders it, and the tiles laid over it band by band.
+pub mod export_session;
 /// The band-by-band PNG, BigTIFF and JPEG writers, and the Display P3 profile.
 pub mod export_stream;
 /// The information layers' tiles, close up: one layer's colours at a tile's own resolution.
@@ -51,10 +57,11 @@ pub mod valley_shade;
 /// The drawn curve of a road and of a river, sampled finely enough that no chord shows.
 pub mod way_render;
 
-/// The generated worlds the gates read, and what they are drawn with. `cartalith-godot`'s `export_digest.rs` compiles the same file until T3-d.
-/// `planet_world` is read there only, hence the `allow`.
+/// GT-export: the digests of the files the export paths write; an ignored record.
 #[cfg(test)]
-#[allow(dead_code)]
+mod export_digest;
+/// The generated worlds the gates read, and what they are drawn with.
+#[cfg(test)]
 mod gate_world;
 /// GT-info: the digests of the information layers' tiles; an ignored record.
 #[cfg(test)]
@@ -66,3 +73,7 @@ mod lod_tile_bench;
 #[cfg(test)]
 #[path = "../tests/support/date_line_cone.rs"]
 mod date_line_cone;
+/// The PNG chunk walker and the Display P3 profile check of the export tests; `tests/render_it` compiles the same file.
+#[cfg(test)]
+#[path = "../tests/support/png_chunks.rs"]
+mod png_chunks;

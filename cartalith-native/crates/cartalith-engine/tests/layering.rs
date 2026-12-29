@@ -965,10 +965,6 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("ef9_bridge.rs", 236),
     // 410 + 13: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `erode_with_recompute_for_tests`.
     ("erode_bridge.rs", 423),
-    // 332 + 74: P-2 (2026-12-28), test-only: the live export's water and volcanoes, and the second (young-volcano) world.
-    // 406 + 6: P-2 after its independent check (2026-12-28), test-only: the gate draws as the app exports.
-    // 412 + 24: P-2, the recheck's gaps (2026-12-28), test-only: delta fans and the planet world.
-    ("export_digest.rs", 436),
     // 2571 + 24: OG-11a's L-05 test, and `AtlasFields::build` taking its inputs one by one so that a test can call it.
     // + 2: R1.5 C-8 (as `lib.rs`).
     // + 5: the look census prints every row before it stops (Ruling LC item 47).
@@ -979,13 +975,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 2613 - 2313: R2 T3-0 (REFACTOR_PLAN.md), what needs no Godot stands in a file of its own, in place. Left: `AtlasFields` (its water call was T2-a's to
     // change) with its test, and the test that reads this file's source.
     // + 6: R2 T3-0's third commit, the module doc says what stands where.
-    ("export_raster.rs", 306),
-    // R2 T3-0: 423 more than fell there and in `bake_bridge.rs` (28): the tests of an export's own look, which the old count took for Godot's because one of
-    // them names `godot_api` in a string (that one stayed), and a module doc. One line of doc with the callers' commit.
-    ("export_raster_core.rs", 2765),
-    // + 16: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the export session.
-    // 2128 + 1: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): its tests.
-    ("export_session.rs", 2129),
+    // 306 - 180: R2 T3-d, `AtlasFields` with its test to `cartalith_render::atlas_fields`, less the `use` of it.
+    ("export_raster.rs", 126),
     // +4 and +6: the re-record notes of the dome cap (Ruling LC item 35), comments only. +4 and +6 again: those of the seam
     // fixes and the maths calls (RX-07, RX-08, FX-10b/c; Ruling LC items 32 and 37).
     // +5 and +10: the re-record notes of R1.5 SW-1, comments only.
@@ -1070,7 +1061,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 3831 + 23: the test that holds what the wrapper hands on (T2-d's check, 2026-12-29); it reads `compute_civilisation`, which stays here.
     // 3854 - 4: R2 T3-c, in place: `session_npr` to the renderer, less the declaration of that cone.
     // 3850 - 6: the same step, the `mod` lines of the six files that went to `cartalith-render`, less the include of `gate_world.rs`.
-    ("lib.rs", 3844),
+    // 3844 - 15: R2 T3-d, the `mod` lines of `export_raster_core.rs` and `export_session.rs`, `export_digest.rs` with the include of `gate_world.rs`, and `png_chunks`.
+    ("lib.rs", 3829),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1155,7 +1147,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 168 + 3: R2 T3-a, test-only: the guard reads the renderer's crate too, which left this one.
     // 171 + 2: R2 T2-c, the count of the rock's readers follows `CivData` into cartalith-civ.
     // 173 - 3: RR-5 (2026-12-29), the switches and what read them.
-    ("rock_column_tests.rs", 170),
+    // 170 + 1: R2 T3-d, test-only: the exported data maps stand in a file of their own (`atlas_fields.rs`), so in a row of their own.
+    ("rock_column_tests.rs", 171),
     // R1.5, the tick boxes of the newer rules before Generate (owner, 2026-12-24). Here because it holds a `#[godot_api]` block; T1 left it.
     // 324 + 3: the rules in doubt, for the card (its check, 2026-12-24).
     // 327 + 41: RR-5 (2026-12-29), the age witness of a project whose old rock rules are gone (`ROCK_WITNESS`), and its test.
