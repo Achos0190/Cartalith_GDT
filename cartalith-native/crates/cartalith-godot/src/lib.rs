@@ -2204,7 +2204,7 @@ mod polity_reassign_tests {
 /// cannot be built here; the windowed `_mapdata_probe.gd` drives the `#[func]`s).
 #[cfg(test)]
 mod forced_lake_tests {
-    use super::{apply_forced_lakes, coarse_ocean_wind_fields, compute_civilisation, sample_biome_word, sample_water_word};
+    use super::{apply_forced_lakes, coarse_ocean_wind_fields, compute_civilisation_with, sample_biome_word, sample_water_word};
 
     /// Protects: `apply_forced_lakes`' three answers: `None` changes nothing
     /// (so a world with no forced lake is byte-identical), a whole-grid mask
@@ -2249,7 +2249,7 @@ mod forced_lake_tests {
         let ws = cartalith_engine::generate_terrain(&p);
         let run = |forced: Option<&[u8]>| {
             let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
-            compute_civilisation(&ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), forced, p.lake_balance, p.lake_inflow_fill)
+            compute_civilisation_with(&|_| {}, &ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), forced, p.lake_balance, p.lake_inflow_fill)
         };
         let plain = run(None);
         let s = plain.settlements.first().expect("premise: the fixture world places settlements");
@@ -2304,7 +2304,7 @@ mod forced_lake_tests {
 mod civ_pipeline_tests {
     use super::{
         CivData, civ_commit_territory_paint, civ_rebase_territory_paint, civ_roster_bridge, civ_tools_bridge,
-        civ_river_network, coarse_ocean_wind_fields, compute_civilisation, harbour_badge, map_river_network,
+        civ_river_network, coarse_ocean_wind_fields, compute_civilisation, compute_civilisation_with, harbour_badge, map_river_network,
         recovery_index_map, remap_after_recovery,
     };
     use cartalith_civ::timeline::CollapsePlace;
@@ -2338,8 +2338,8 @@ mod civ_pipeline_tests {
     /// [`civ`] over a world of the test's own.
     fn civ_on(ws: &cartalith_engine::WorldState, p: &cartalith_engine::WorldParams, cultures: &[&str]) -> CivData {
         let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
-        compute_civilisation(
-            ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, cultures, None, (&o, &w),
+        compute_civilisation_with(
+            &|_| {}, ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, cultures, None, (&o, &w),
             None, p.lake_balance, p.lake_inflow_fill,
         )
     }
@@ -2572,8 +2572,8 @@ mod civ_pipeline_tests {
             village_tids: from.village_tids.clone(),
             way_tids: cartalith_civ::timeline::civ_way_tid_index(&from.ways, &from.settlements),
         };
-        compute_civilisation(
-            ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], Some(keep), (&o, &w),
+        compute_civilisation_with(
+            &|_| {}, ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], Some(keep), (&o, &w),
             None, p.lake_balance, p.lake_inflow_fill,
         )
     }

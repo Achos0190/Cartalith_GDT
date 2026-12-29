@@ -49,7 +49,7 @@ fn a_village_track_on_a_planet_counts_the_step_at_the_date_line() {
         way_tids: Default::default(),
     };
     let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, true, ws.sea_level, ws.sea_floor_settled, &p);
-    let civ = compute_civilisation(&ws, p.gw, p.gh, true, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], Some(keep), (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
+    let civ = compute_civilisation_with(&|_| {}, &ws, p.gw, p.gh, true, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], Some(keep), (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
     let tracks: Vec<u64> = civ.ways.iter().filter(|w| w.way_type == WayType::Ancient).map(|w| civ.settlements[w.b_idx].tid).collect();
     assert_eq!(tracks, [3], "one track, to the town on the flat");
 }
@@ -65,7 +65,7 @@ fn a_town_by_the_date_line_reaches_a_river_bank_because_the_ocean_is_near() {
     let (mut ws, p) = drawn_planet(|x, _| if x >= GW - 3 { 0.3 } else { 0.55 + 0.002 * x as f32 });
     ws.flow_discharge = std::sync::Arc::new((0..ws.field.len()).map(|i| if i % GW == 4 { 1.0e4 } else { 0.0 }).collect());
     let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, true, ws.sea_level, ws.sea_floor_settled, &p);
-    let civ = compute_civilisation(&ws, p.gw, p.gh, true, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
+    let civ = compute_civilisation_with(&|_| {}, &ws, p.gw, p.gh, true, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
     let by_the_line: Vec<usize> = civ.settlements.iter().map(|s| s.placement.x).filter(|&x| x < 8).collect();
     assert!(!by_the_line.is_empty(), "premise: towns between the date line and the river");
     assert!(by_the_line.iter().all(|&x| x == 3 || x == 5), "each beside the river: columns {by_the_line:?}");
