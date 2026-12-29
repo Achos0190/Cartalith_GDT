@@ -1,0 +1,9 @@
+# T2-c, commit 3 of the branch (see README.md).
+map cartalith_civ => crate  # the file stands in that crate now
+added moddoc cartalith-civ/src/lib.rs::faction_roster::moddoc  # the new file's or module's own lines
+glob cartalith-civ::faction_roster::tests super  # names of the module it stands in or beside; cartalith-godot::regen_keep passes the moved names on
+mod + cartalith-civ::faction_roster Pub  # came, with its file; Pub where cartalith-godot reads it
+mod + cartalith-civ::faction_roster::tests Private  # came, with its file; Pub where cartalith-godot reads it
+mod - cartalith-godot::civ_roster_bridge Private  # went, with its file
+mod - cartalith-godot::civ_roster_bridge::tests Private  # went, with its file
+name Item -> unknown  # read: an iterator's own `Item`, no name of ours

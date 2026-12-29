@@ -1,0 +1,39 @@
+GT-time: parent = c2d2b4446, step = 5cf2d43f4, control = the parent's file, copied. Machine shared with two compiling lanes.
+planet parent  1: median    9868 ms [9133..10290], processor  185.5 s
+planet step    1: median    9836 ms [9333..10038], processor  188.9 s
+planet control 1: median    9199 ms [9094..9669], processor  186.8 s
+planet step    2: median    9493 ms [9282..10397], processor  186.0 s
+planet control 2: median    9924 ms [9612..11368], processor  185.0 s
+planet parent  2: median    9434 ms [9304..9669], processor  183.2 s
+planet control 3: median    9340 ms [9257..9582], processor  185.5 s
+planet parent  3: median    9127 ms [9036..9322], processor  184.4 s
+planet step    3: median    9300 ms [8961..9456], processor  185.3 s
+wall, median of 15, ms: parent 9369.2 (+0.0 %), step 9416.6 (+0.5 %), control 9534.3 (+1.8 %)
+wall, fastest of 15, ms: parent 9035.9 (+0.0 %), step 8960.6 (-0.8 %), control 9094.0 (+0.6 %)
+processor, median of 3 programs, s: parent 184.4 (+0.0 %), step 186.0 (+0.8 %), control 185.5 (+0.6 %)
+digests: {'terrain=94f1d385f5e84499 civ=d2e3de4f7ce48f94'}
+wash loop, 2048 x 1311, release, median of 5 programs of 9 rounds, ms: parent 4.96 [3.16..5.10], step 4.64 [3.23..5.08], control 4.06 [3.58..5.11]
+wash loop, 2048 x 1311, dev, median of 5 programs of 9 rounds, ms: parent 14.84 [12.22..15.71], step 18.79 [15.95..19.17], control 14.77 [13.36..15.48]
+
+The wash loop in a debug build again: step = 5cf2d43f4, inline = 18887857e (the two #[inline]); tools/wash.rs.txt
+control WASH median 11.81 ms fastest 11.78 ms
+control WASH median 11.82 ms fastest 11.81 ms
+control WASH median 12.24 ms fastest 12.19 ms
+control WASH median 12.34 ms fastest 12.20 ms
+control WASH median 13.27 ms fastest 12.39 ms
+inline WASH median 12.21 ms fastest 12.16 ms
+inline WASH median 12.21 ms fastest 12.18 ms
+inline WASH median 12.22 ms fastest 12.17 ms
+inline WASH median 12.26 ms fastest 12.20 ms
+inline WASH median 13.79 ms fastest 12.29 ms
+parent WASH median 11.87 ms fastest 11.76 ms
+parent WASH median 12.23 ms fastest 12.20 ms
+parent WASH median 12.52 ms fastest 12.19 ms
+parent WASH median 13.40 ms fastest 12.79 ms
+parent WASH median 13.89 ms fastest 12.84 ms
+step WASH median 14.04 ms fastest 13.98 ms
+step WASH median 14.05 ms fastest 13.99 ms
+step WASH median 14.05 ms fastest 14.02 ms
+step WASH median 14.17 ms fastest 14.07 ms
+step WASH median 17.78 ms fastest 13.59 ms
+done

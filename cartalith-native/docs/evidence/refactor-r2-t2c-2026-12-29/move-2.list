@@ -1,0 +1,3 @@
+# T2-c, commit 2 of the branch (see README.md).
+doc cartalith-godot/src/lib.rs::CivData::civ_belief_run  # the wording without the Godot type
+doc cartalith-godot/src/lib.rs::implCivData  # the wording without the Godot type

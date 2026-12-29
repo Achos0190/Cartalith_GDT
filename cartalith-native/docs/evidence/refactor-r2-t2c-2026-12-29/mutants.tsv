@@ -1,0 +1,19 @@
+First run and, for the four that no test saw, the run after the tests were added.
+keep-drops-extras	crates/cartalith-civ/src/regen_keep.rs	RED	-p cartalith-civ --lib --: regen_keep::tests::a_hand_placed_settlement_is_put_back_or_waits, regen_keep::tests::a_waiting_edit_is_put_on_the_map_once, regen_keep::tests::an_edit_without_a_place_is_parked_and_never_lands_on_another, regen_keep::tests::every_edited_field_is_carried_and_unedited_ones_follow_the_new_world
+keep-drops-names-tracked	crates/cartalith-civ/src/regen_keep.rs	SURVIVED	['cargo test -p cartalith-civ --lib -- pipeline regen_keep faction_roster', 'cargo test -p cartalith-godot --lib -- regen']
+save-swaps-territory-and-provinces	crates/cartalith-godot/src/project_bridge.rs	RED	-p cartalith-godot --lib --: project_bridge::substrate_tests::an_archive_without_its_claim_grid_reopens_with_no_territory_and_says_so, project_bridge::substrate_tests::an_archive_without_its_province_raster_reopens_with_none_and_says_so, project_bridge::tests::a_recorded_year_comes_back_holding_what_was_true_then_not_what_is_live_now, project_bridge::tests::an_empty_civ_layer_is_distinguishable_from_an_absent_one
+block1-rock-switch	crates/cartalith-civ/src/pipeline.rs	RED	-p cartalith-godot --lib --: rock_column_tests::a_new_civilisation_is_placed_on_the_rock_that_lies_open
+block1-own-colour-ignored	crates/cartalith-civ/src/pipeline.rs	SURVIVED	['cargo test -p cartalith-civ --lib -- pipeline regen_keep faction_roster', 'cargo test -p cartalith-godot --lib -- faction color colour sample_bridge']
+block1-prune	crates/cartalith-civ/src/pipeline.rs	SURVIVED	['cargo test -p cartalith-civ --lib -- pipeline regen_keep faction_roster', 'cargo test -p cartalith-godot --lib -- timeline founded unfounded']
+block2-edit-not-kept	crates/cartalith-civ/src/pipeline.rs	RED	-p cartalith-civ --lib --: pipeline::tests::axes_tests::an_edit_with_axes_is_all_or_nothing
+block3-row-off-by-one	crates/cartalith-civ/src/pipeline.rs	RED	-p cartalith-civ --lib --: pipeline::tests::the_ruler_of_a_settlement_reports_a_custom_religions_own_name
+block4-rite-of-the-stored-key	crates/cartalith-civ/src/pipeline.rs	SURVIVED	['cargo test -p cartalith-civ --lib -- pipeline regen_keep faction_roster', 'cargo test -p cartalith-godot --lib -- faith rite urban_bridge town_layout bank_site', 'python -I tools/rr_gates.py C:/cw/fx08c_s/t2c/mrun base']
+block4-faith-of-the-next-row	crates/cartalith-civ/src/pipeline.rs	RED	base:  rr_gates: 0 of 1 passed; red: base
+source-reader-second-rock	crates/cartalith-civ/src/pipeline.rs	RED	-p cartalith-godot --lib --: rock_column_tests::nothing_else_chooses_a_civilisations_rock
+roster-default-culture	crates/cartalith-civ/src/faction_roster.rs	RED	-p cartalith-civ --lib --: faction_roster::tests::a_freshly_added_faction_gets_a_real_non_uniform_religion_and_government, faction_roster::tests::add_faction_appends_with_a_generated_name_and_colour, faction_roster::tests::find_or_create_by_name_makes_a_new_faction_for_an_unknown_import_name, faction_roster::tests::seeded_roster_matches_the_reference_base_table
+--- after 18887857e's tests
+copy-drops-territory-year	crates/cartalith-civ/src/regen_keep.rs	RED	-p cartalith-civ --lib --: regen_keep::tests::the_outgoing_layer_keeps_its_single_values
+keep-drops-names-tracked	crates/cartalith-civ/src/regen_keep.rs	RED	-p cartalith-civ --lib --: regen_keep::tests::the_outgoing_layer_keeps_its_single_values
+block1-own-colour-ignored	crates/cartalith-civ/src/pipeline.rs	RED	-p cartalith-civ --lib --: pipeline::tests::a_factions_own_colour_goes_before_the_palettes
+block1-prune	crates/cartalith-civ/src/pipeline.rs	RED	-p cartalith-civ --lib --: pipeline::tests::a_place_stands_from_the_year_of_its_founding
+block4-rite-of-the-stored-key	crates/cartalith-civ/src/pipeline.rs	RED	-p cartalith-civ --lib --: pipeline::tests::a_custom_religions_town_builds_as_its_base
