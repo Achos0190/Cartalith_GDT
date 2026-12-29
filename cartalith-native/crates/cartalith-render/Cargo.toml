@@ -25,6 +25,8 @@ rayon = "1"
 # A named look is saved to and read from a small JSON file (`TerrainAppearance`, `export_options.rs`).
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
+# The tile worker opens one span per job for the opt-in trace (`lod_worker.rs`): macros only, as in `cartalith-engine`.
+tracing = { version = "0.1", default-features = false, features = ["std"] }
 # The export codecs. Why these four were chosen, with their licences, stands in `cartalith-godot/Cargo.toml`, which
 # still lists them until T3-d (`tiff` and `jpeg-encoder` have no use left there); versions and features must be the same there.
 png = "0.18.1"
@@ -50,6 +52,9 @@ lopdf = { version = "0.48.0", default-features = false }
 # `tests/render_it/export_stream.rs`' own PNG and BigTIFF decoders inflate with it;
 # already in the lockfile through `png`/`zip`.
 flate2 = "1"
+# The tests of a stored tile pyramid (`lod_bridge.rs`, `lod_worker.rs`) write and read a real project archive with it; the
+# version and features `cartalith-io` has.
+zip = { version = "9.9.0", features = ["deflate", "zstd"] }
 # `tests/render_it/export_stream.rs`' JPEG checks (E5) decode with the image-rs
 # project's decoder, not the encoder's own author's code -- E2's "decode with a
 # different decoder than the encoder" bar -- and read the embedded ICC profile

@@ -395,6 +395,8 @@ dependencies = [
  "serde",
  "serde_json",
  "tiff",
+ "tracing",
+ "zip",
 ]
 
 [[package]]
