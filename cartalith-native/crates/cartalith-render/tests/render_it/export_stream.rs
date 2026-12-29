@@ -33,11 +33,8 @@
 //! *third* encoder (the shipped `image` PNG path, the `tiff` crate's own
 //! whole-image writer), and must reject a corrupted one.
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 
-/// The streaming writer under test, compiled straight from `src/export_stream.rs` (via `#[path]`) because `cartalith-godot` is `cdylib`-only.
-// Ruling KH (test trim): `export_stream` is compiled once, in this binary's main.rs, from `export_stream.rs`.
 use crate::export_stream;
 
 use std::io::Read;

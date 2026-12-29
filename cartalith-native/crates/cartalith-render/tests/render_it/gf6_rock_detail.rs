@@ -14,7 +14,6 @@
 //!   bar: a terrace may never move the coastline), and is off by control flow
 //!   with no `RockDetail`, under `js_reference()`, and without a map width.
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use cartalith_terrain::geology::{Construction, GeologyColumn, Rock, NO_LAYER};

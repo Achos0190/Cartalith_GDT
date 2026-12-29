@@ -22,7 +22,6 @@
 //! never reach `quantize_flat_palette` at all, so a change that leaked the
 //! band count into the non-village path would fail here.
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 use render::{Npr, TerrainAppearance};
 

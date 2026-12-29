@@ -20,14 +20,10 @@
 //! The rest of the file, added after milestone 6, applies the same two ideas
 //! (every control must move a pixel; every identity must be byte-exact) to the
 //! by-name tunable table, the named looks, the colour grade, the elevation ramp
-//! (CA-02), look serialisation (CA-08) and the hillshade layer. Everything is
-//! driven through `render.rs` `#[path]`-included, because `cartalith-godot` is
-//! `cdylib`-only (`ARCHITECTURE.md`) and so cannot be linked as a library.
+//! (CA-02), look serialisation (CA-08) and the hillshade layer.
 
 use rayon::prelude::*;
 
-/// The renderer under test, `#[path]`-included (see the file header).
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 
 use render::{ElevationRamp, QualityTier, RampMode, RampStop, RenderCtx, TerrainAppearance};

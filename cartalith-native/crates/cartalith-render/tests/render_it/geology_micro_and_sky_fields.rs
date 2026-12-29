@@ -23,7 +23,6 @@
 //! implementation's own expression re-typed, which is `MISTAKES.md`'s rule
 //! against a test that compares a constant against itself.
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use render::{RenderCtx, TerrainAppearance};

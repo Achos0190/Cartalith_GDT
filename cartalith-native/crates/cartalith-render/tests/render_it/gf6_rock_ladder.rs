@@ -25,13 +25,12 @@
 //! `GF6L_SEEDS` overrides the seeds (comma list).
 //!
 //! ```text
-//! GF6L_OUT=<dir> cargo test -p cartalith-godot --test render_it gf6_rock_ladder:: -- --ignored --nocapture
+//! GF6L_OUT=<dir> cargo test -p cartalith-render --test render_it gf6_rock_ladder:: -- --ignored --nocapture
 //! ```
 //!
 //! Protects: nothing by itself (a measurement harness, `#[ignore]`d); it
 //! asserts only that each world has a rock detail and each frame is non-empty.
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 /// The product's parameter table, so the harness generates the app's own default worlds.
 use crate::params;
@@ -45,7 +44,7 @@ use cartalith_terrain::geology::{Jointing, Rock};
 use render::{GridPrecompute, QualityTier, RenderCtx, RockDetail, TerrainAppearance, TileBounds, TileFields, ROCK_CAP_EDGE_BIT};
 
 /// `lod_bridge::TILE_PX`, restated for the reason `zoom_detail_ladder.rs`
-/// gives (`lod_bridge.rs` cannot be `#[path]`-included).
+/// gives (`lod_bridge.rs` is above this crate).
 const TILE_PX: usize = 256;
 /// `lod_bridge::MAX_LEVEL`, same reason.
 const MAX_LEVEL: i32 = 10;

@@ -8,13 +8,10 @@
 //! code, so a change to the budget, the apron or the plan arithmetic turns
 //! these red rather than moving with them.
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
-// Ruling KH: `export_stream` is compiled once, in this binary's main.rs, from src/export_stream.rs.
 use crate::export_stream;
 
-// Ruling KH: `export_options` is compiled once, in this binary's main.rs, from src/export_options.rs.
 use crate::export_options;
 
 use export_options::{ExportContent, ExportStyle, SettlementTier, band_budget_px, band_peak_px};

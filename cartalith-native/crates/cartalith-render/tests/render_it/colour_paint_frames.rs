@@ -13,10 +13,9 @@
 //! paint is attached exactly as `WorldGen` will attach it (CP-2).
 //!
 //! ```text
-//! CP_OUT=<dir> cargo test --release -p cartalith-godot --test render_it colour_paint_frames:: -- --ignored --nocapture --test-threads 1
+//! CP_OUT=<dir> cargo test --release -p cartalith-render --test render_it colour_paint_frames:: -- --ignored --nocapture --test-threads 1
 //! ```
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 /// The product's parameter table, so the harness generates the app's own default worlds.
 use crate::params;

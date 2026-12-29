@@ -7,7 +7,7 @@
 //! two `#[func]`s that consume it (`export_image`, `export_image_estimate`)
 //! are in `cartalith-godot`'s `export_raster.rs`, because they need `WorldGen`.
 //!
-//! Tests: `cartalith-godot/tests/render_it/export_options.rs`.
+//! Tests: `tests/render_it/export_options.rs`.
 //!
 //! # What E3 can draw, and what it only records
 //!

@@ -23,7 +23,6 @@
 
 use rayon::prelude::*;
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use render::{ColorSpace, RenderCtx, TerrainAppearance};

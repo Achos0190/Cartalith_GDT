@@ -19,13 +19,12 @@
 //!   on the longest flow, a flow that reached the sea and an active flow.
 //!
 //! ```text
-//! LV_OUT=<dir> [LV_ONLY=<tag part>] [LV_FRAMES=0] cargo test --release -p cartalith-godot --test render_it lava_flows:: -- --ignored --nocapture --test-threads 1
+//! LV_OUT=<dir> [LV_ONLY=<tag part>] [LV_FRAMES=0] cargo test --release -p cartalith-render --test render_it lava_flows:: -- --ignored --nocapture --test-threads 1
 //! ```
 //!
 //! "Before" is the same world under Satellite relief with `lava_flows` 0
 //! (the look before Ruling DA); "after" is the shipped look.
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 /// The product's parameter table, so the harness generates the app's own default worlds.
 use crate::params;

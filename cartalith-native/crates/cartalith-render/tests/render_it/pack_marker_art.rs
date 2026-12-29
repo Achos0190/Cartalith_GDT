@@ -4,8 +4,7 @@
 //! variant (`resolve_marker_sprite`), and pre-filtering it to the size it is
 //! drawn at (`marker_raster_for`, `area_downscale`).
 //!
-//! Same `#[path]`-include technique as `pack_trait_badges.rs` (this crate is
-//! `cdylib`-only, so an integration test cannot link against it). The Godot
+//! The Godot
 //! half — `WorldGen::icon_marker_art` and `map_overlay.gd`'s draw — needs a
 //! running engine and is `_markerart_probe.tscn`'s job.
 //!
@@ -14,9 +13,7 @@
 //! fixture cannot: sea marks, a broken PNG, a non-square sprite.
 #![allow(dead_code)]
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
-// Ruling KH: `pack` is compiled once, in this binary's main.rs, from src/pack.rs.
 use crate::pack;
 
 use cartalith_assets::{DecodedImage, encode_png, pick_icon_variant, zip_store_bytes};

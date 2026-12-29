@@ -8,17 +8,10 @@
 //! to skip a proxy LOD, and whether deferring L3 (erosion/climate/civ) is
 //! still the right call once climate refresh has a real number next to it.
 //!
-//! ## Why this lives here, and how it reaches private `render.rs` code
+//! ## How it reaches `render.rs`'s precomputes
 //!
-//! `cartalith-godot` is `cdylib`-only (`ARCHITECTURE.md`) — no `rlib` target
-//! exists to link an external bench binary against, the same constraint
-//! `CPU_MULTITHREADING_SCOPE.md`'s own civ timing bench ran into. This
-//! crate's existing tests solve it with `#[path]`, compiling `render.rs`
-//! fresh into the test binary itself (`golden_parity_render.rs`,
-//! `appearance_ab_dump.rs`, `pack_compositing.rs`, `nonsquare.rs`,
-//! `appearance_tiers.rs` all already do this) — followed here rather than
-//! invented. `smooth_sea_h`/`build_ao`/`build_hydro_wetness` were bumped
-//! from private to `pub(crate)` in `render.rs` to be reachable from this
+//! `smooth_sea_h`/`build_ao`/`build_hydro_wetness` were made
+//! public in `render.rs` to be reachable from this
 //! module at all (see their own doc comments) — a visibility-only change,
 //! zero behaviour difference, verified by the full existing test suite
 //! passing unmodified.
@@ -59,15 +52,13 @@
 //! `#[ignore]` by default (real `generate_terrain` calls at up to 2048²,
 //! seconds each) — run explicitly:
 //! ```text
-//! cargo test --release -p cartalith-godot --test render_it sculpt_live_l0_bench:: -- --ignored --nocapture
+//! cargo test --release -p cartalith-render --test render_it sculpt_live_l0_bench:: -- --ignored --nocapture
 //! ```
 
 use std::time::Instant;
 
 use rayon::prelude::*;
 
-/// `render.rs` compiled into this test binary (the crate is `cdylib`-only; see the module doc).
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 
 use cartalith_climate::{apply_climate_moisture_correctors_with, compute_temperature, simulate_weather_with, ClimateParams, WeatherParams};

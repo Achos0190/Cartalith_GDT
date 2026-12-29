@@ -17,16 +17,10 @@
 //! this file drives both at 2:1, 1:2 and a non-power-of-two 5:3, on real
 //! generated worlds, and checks the output is a correctly *shaped* image
 //! rather than a stretched, transposed or truncated one.
-//!
-//! `#[path]`-includes `render.rs`/`pack.rs` for the same reason
-//! `pack_compositing.rs` does: `cartalith-godot` is `cdylib`-only
-//! (`ARCHITECTURE.md`), so there is no `rlib` an integration test could link.
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
-/// The sprite-pack loader and compositor (`pack.rs`), included by path because this crate is a cdylib; exercised only by the non-square compositing test.
-// Ruling KH (test trim): `pack` is compiled once, in this binary's main.rs, from `pack.rs`.
+/// The sprite-pack loader and compositor (`pack.rs`); exercised only by the non-square compositing test.
 use crate::pack;
 
 use cartalith_engine::{WorldParams, generate_terrain};
@@ -269,7 +263,7 @@ fn sprite_compositing_runs_on_a_non_square_buffer() {
 /// full-size worlds and has no business slowing `cargo test --workspace`:
 ///
 /// ```text
-/// cargo test -p cartalith-godot --test render_it nonsquare:: -- --ignored --nocapture
+/// cargo test -p cartalith-render --test render_it nonsquare:: -- --ignored --nocapture
 /// ```
 ///
 /// Output: `target/nonsquare/<w>x<h>.png`.

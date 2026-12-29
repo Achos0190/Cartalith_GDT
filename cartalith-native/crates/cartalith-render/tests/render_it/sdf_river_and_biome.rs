@@ -29,7 +29,6 @@
 //!    `color_space.rs`'s `FINISHED_RENDER_FNV1A` covers the never-attached
 //!    path; this covers the attached one, which is what the app actually runs.
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use render::{RenderCtx, TerrainAppearance};

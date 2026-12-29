@@ -2,9 +2,6 @@
 //! **trait** art (`structures.trait`), the family `pack.rs` parsed and never
 //! drew.
 //!
-//! Same `#[path]`-include technique as `pack_compositing.rs` (this crate is
-//! `cdylib`-only, so an integration test cannot link against it).
-//!
 //! **Two packs, for two different jobs, and the split is deliberate.** The
 //! real fixture — `cartalith-assets/tests/fixtures/reference_pack.zip`, the
 //! one milestone 2 verified against the reference's own exporter — proves the
@@ -19,9 +16,7 @@
 //! Conventions shared by every test below: the raster is a white 64x64 RGB8 grid (judgement: big enough to hold a badge box with a clear margin on every side, small enough to inspect), the variant seed handed to the compositor is an arbitrary `7` (every pack here has one variant per slot, so the seed cannot matter), and the pin geometry is the `PIN` constant's.
 #![allow(dead_code)]
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
-// Ruling KH: `pack` is compiled once, in this binary's main.rs, from src/pack.rs.
 use crate::pack;
 
 use cartalith_assets::{DecodedImage, encode_png, trait_badge_layout, trait_badge_radius, zip_store_bytes};

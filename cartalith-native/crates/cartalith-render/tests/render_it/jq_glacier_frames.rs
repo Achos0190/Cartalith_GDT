@@ -8,10 +8,9 @@
 //! and with `JQ_OUT` set writes `<world>_<arm>_<view>.png` at a desktop 1600 x 900 viewport, at 1x, 4x and 16x of fit
 //! about the highest glacier-potential cell of either arm. The shell's composite (overlays, labels) is not drawn.
 //!
-//! Run: `JQ_OUT=<dir> cargo test --release -p cartalith-godot --test render_it jq_glacier_frames:: -- --ignored --nocapture`.
+//! Run: `JQ_OUT=<dir> cargo test --release -p cartalith-render --test render_it jq_glacier_frames:: -- --ignored --nocapture`.
 //! Must never assert a number.
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 /// The product's parameter table, so the harness generates the app's own default worlds.
 use crate::params;

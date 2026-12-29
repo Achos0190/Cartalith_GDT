@@ -8,10 +8,9 @@
 //! `IU4_OUT` set it writes frames at fit and x4 of fit about the largest scoria cone of the table
 //! as `<world>_<arm>_<view>.png` through the shipped tile path (the shell's overlays and rivers are not drawn).
 //!
-//! Run: `IU4_OUT=<dir> cargo test --release -p cartalith-godot --test render_it iu4_cinder_cull:: -- --ignored --nocapture`.
+//! Run: `IU4_OUT=<dir> cargo test --release -p cartalith-render --test render_it iu4_cinder_cull:: -- --ignored --nocapture`.
 //! The input of `docs/evidence/cinder-cull-iu4-2026-12-05/`. Must never assert a number.
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 /// The product's parameter table, so the harness generates the app's own default worlds.
 use crate::params;

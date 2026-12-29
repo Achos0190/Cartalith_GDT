@@ -6,13 +6,8 @@
 //!
 //! What the screen does with these is measured by the windowed probe
 //! `godot-project/_ap5_probe.gd`; this file pins the engine half.
-//!
-//! Same `#[path]`-include technique as `pack_compositing.rs` (this crate is a
-//! cdylib).
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
-// Ruling KH: `pack` is compiled once, in this binary's main.rs, from src/pack.rs.
 use crate::pack;
 
 use cartalith_assets::{DecodedImage, sprite_draw_rect};

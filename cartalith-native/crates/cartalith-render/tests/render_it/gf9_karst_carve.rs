@@ -13,10 +13,9 @@
 //! (`karst` against `off`), and the block with the most river cells the carve alone lowered (`carve` against `off`);
 //! a switch that moved no cell gets no frame. The shell's composite (overlays, labels) is not drawn.
 //!
-//! Run: `GF9_OUT=<dir> cargo test --release -p cartalith-godot --test render_it gf9_karst_carve:: -- --ignored --nocapture`.
+//! Run: `GF9_OUT=<dir> cargo test --release -p cartalith-render --test render_it gf9_karst_carve:: -- --ignored --nocapture`.
 //! The input of `docs/evidence/gf9-karst-carve-on-2026-12-05/`. Must never assert a number.
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 /// The product's parameter table, so the harness generates the app's own default worlds.
 use crate::params;

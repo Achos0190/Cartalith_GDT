@@ -4,13 +4,11 @@
 //! `hatch_shade_measure` prints numbers and asserts nothing; the two tests at
 //! the end protect `TerrainAppearance::relief_lowpass` on a synthetic fixture.
 //!
-//! Run: `cargo test --release -p cartalith-godot --test render_it hatch_shade_diag:: -- --ignored --nocapture`
+//! Run: `cargo test --release -p cartalith-render --test render_it hatch_shade_diag:: -- --ignored --nocapture`
 //! `HATCH_OUT=<dir>` also writes the ROI as raw RGB (`roi_<tag>.rgb`, 160x120).
 #![allow(dead_code)]
 
 use crate::params;
-/// The renderer under test, compiled into this file by `#[path]` because `cartalith-godot` is a cdylib.
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};

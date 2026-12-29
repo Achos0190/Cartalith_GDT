@@ -18,10 +18,8 @@
 //!   light (bar 6) -- the owner's "paint the inside of a volcano red".
 //! - **Water**: `land_only` per mark (the crater-lake case).
 //!
-//! Compiled standalone through the `#[path]` trick `tests/render_it/export_bands.rs`
-//! uses, so it runs under plain `cargo test` with no Godot present.
+//! Runs under plain `cargo test` with no Godot present.
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use cartalith_spatial::colour_paint::{ColourBlend, ColourMark, ColourPaint, ColourPaintDoc, EmissiveMaterial, GlowRamp, MarkShape, PaintLayer, PaintLayers, DOC_VERSION};

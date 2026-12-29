@@ -38,13 +38,12 @@
 //! tunables over the look by name.
 //!
 //! ```text
-//! ZD_OUT=<dir> cargo test -p cartalith-godot --test render_it zoom_detail_ladder:: -- --ignored --nocapture
+//! ZD_OUT=<dir> cargo test -p cartalith-render --test render_it zoom_detail_ladder:: -- --ignored --nocapture
 //! ```
 //!
 //! Protects: nothing by itself (a measurement harness, `#[ignore]`d); it
 //! asserts only that each world is not flat and each frame is non-empty.
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 /// The product's parameter table, so the harness generates the app's own default worlds.
 use crate::params;
@@ -57,8 +56,7 @@ use cartalith_spatial::{tile_dims, Region};
 use render::{GridPrecompute, QualityTier, RenderCtx, TerrainAppearance, TileBounds, TileFields};
 
 /// `lod_bridge::TILE_PX` -- the interactive tile's pixel size. Restated
-/// because `lod_bridge.rs` cannot be `#[path]`-included (it reaches
-/// `crate::river_stroke`); `the_harness_constants_are_the_bridges` is not
+/// because `lod_bridge.rs` is in `cartalith-godot`, above this crate; `the_harness_constants_are_the_bridges` is not
 /// possible from here, so the value is quoted with its source.
 const TILE_PX: usize = 256;
 /// `lod_bridge::BASE_MAX_LEVEL`, same reason: the anchor maps this harness

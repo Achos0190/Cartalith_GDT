@@ -25,7 +25,6 @@
 //! selected by the value under test; the footprint is fixed before rendering
 //! and the world is all land by construction, which is asserted.
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use render::{RenderCtx, TerrainAppearance, TileBounds, TileFields};

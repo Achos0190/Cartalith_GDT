@@ -19,10 +19,8 @@
 //! exactly its radius, and a band carrying that many apron rows each side sees
 //! the window the whole-raster pass sees.
 //!
-//! Compiled standalone through the same `#[path]` trick `tests/render_it/bake_raster.rs`
-//! uses, so this runs under plain `cargo test` with no Godot present.
+//! Runs under plain `cargo test` with no Godot present.
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use render::{BakeFields, ExportBandPlan, ExportRivers, RasterRect, RenderCtx, RiverLayer, TerrainAppearance};
@@ -77,7 +75,7 @@ fn monolithic(ctx: &RenderCtx, a: &TerrainAppearance, ink: ExportRivers<'_>, w: 
     render::bake_and_finish(ctx, &bf, ink, w, h, &inf, render::ColorSpace::Srgb)
 }
 
-/// A stand-in for `river_stroke::rasterize` (which this standalone build
+/// A stand-in for `river_stroke::rasterize` (which this crate
 /// cannot reach): one straight opaque stroke from grid `(5, 10)` to `(55,
 /// 35)`, 1.6 cells wide, filled into whatever [`RasterRect`] it is asked
 /// for -- so a band and the whole raster draw it at the same grid position,

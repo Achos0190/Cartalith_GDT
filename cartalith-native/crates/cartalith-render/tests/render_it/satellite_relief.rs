@@ -25,7 +25,6 @@
 //! (four looks, eight consumers, plus the fingerprint), `color_space.rs`'s
 //! `FINISHED_RENDER_FNV1A` and `golden_parity_render.rs`.
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use render::{BakeFields, RenderCtx, TerrainAppearance, TileBounds, TileFields, LOOK_SATELLITE};

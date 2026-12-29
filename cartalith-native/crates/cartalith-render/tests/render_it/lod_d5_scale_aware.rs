@@ -31,7 +31,6 @@
 //! — the LOD-D0 harness's own statistic — is reachable. Bar 3 (*"pops stay at
 //! zero"*) is a framebuffer measurement and belongs to `_lodsweep_probe.gd`.
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use render::{RenderCtx, TerrainAppearance, TileBounds, TileFields};

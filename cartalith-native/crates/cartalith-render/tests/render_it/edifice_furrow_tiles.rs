@@ -12,7 +12,6 @@
 //!   with all three it moves land texels on the cone and nothing off it.
 //! - **The frame guard**: a frame for another grid is not attached.
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use render::{RenderCtx, TerrainAppearance, TileBounds};

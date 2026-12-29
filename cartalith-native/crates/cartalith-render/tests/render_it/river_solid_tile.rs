@@ -13,7 +13,6 @@
 //! without it, 20 columns clear of the river (the fix moves no land).
 #![allow(dead_code)]
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use render::{RenderCtx, RiverLayer, TerrainAppearance, TileBounds, TileFields};

@@ -62,7 +62,7 @@
 //!   `rain_bilinear`, alternated, five runs each; run alone.
 //!
 //! ```text
-//! cargo test -j 2 -p cartalith-godot --test render_it terrain_streak_spike:: -- --ignored --nocapture --test-threads 1
+//! cargo test -j 2 -p cartalith-render --test render_it terrain_streak_spike:: -- --ignored --nocapture --test-threads 1
 //! ```
 //!
 //! Protects (the two non-ignored tests): that the metric reads 1 on isotropic
@@ -71,7 +71,6 @@
 //! the B-spline in the app and bilinear in the parity baseline.
 #![allow(dead_code)]
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 /// The product's parameter table, so the spike generates the app's own default world.
 use crate::params;

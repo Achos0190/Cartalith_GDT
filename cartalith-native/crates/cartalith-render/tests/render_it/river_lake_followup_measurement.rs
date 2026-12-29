@@ -20,13 +20,12 @@
 //! a trunk exist). Never un-ignore it: it generates two large worlds.
 //!
 //! ```text
-//! FU_DIR=<dir> cargo test --release -p cartalith-godot --test render_it river_lake_followup_measurement:: -- --ignored --nocapture --test-threads=1
+//! FU_DIR=<dir> cargo test --release -p cartalith-render --test render_it river_lake_followup_measurement:: -- --ignored --nocapture --test-threads=1
 //! ```
 #![allow(dead_code)]
 
 use crate::params;
 /// The renderer, included by path so the harness builds the lake classification the map draws.
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 
 use cartalith_civ::LAKE_DEPTH;

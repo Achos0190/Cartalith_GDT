@@ -55,7 +55,7 @@
 //!   the sidecar carries the collision and ocean-continent margins' points and LB-1's column code under each
 //!   collision point (`collision_col`). The dumped `oro` is the harness's rebuild of the stamps, not BR-2's belt.
 //!
-//! Run: `MRB_OUT=<dir> cargo test --release -p cartalith-godot --test render_it mrb_belts:: -- --ignored --nocapture`.
+//! Run: `MRB_OUT=<dir> cargo test --release -p cartalith-render --test render_it mrb_belts:: -- --ignored --nocapture`.
 //! Must never assert a number.
 
 use crate::render;
@@ -256,7 +256,7 @@ fn belt_stations(polys: &[cartalith_terrain::BoundaryPolyline], f: &[f32], gw: u
 /// 39 000 km on 2048 x 1311 and 8192 x 5244, with the Earth-like archetype's 16 plates. The widest window is the
 /// worst case, since its warp lattice is sized in km (`MISTAKES.md`: time a loop whose size is in km at the planet's
 /// width). Then the whole `generate_terrain` at 800 km with the window off (`b1`) and on (`w1`), five each, interleaved.
-/// Run: `cargo test --release -p cartalith-godot --test render_it time_planet_window -- --ignored --nocapture`.
+/// Run: `cargo test --release -p cartalith-render --test render_it time_planet_window -- --ignored --nocapture`.
 #[test]
 #[ignore]
 fn time_planet_window() {
@@ -1068,7 +1068,7 @@ fn frame_of(p: &WorldParams) -> cartalith_terrain::planet_window::PlanetFrame {
 ///   share whose column (read at each window's own cell) is the same segment. Both windows are cut from one planet,
 ///   so a margin they share must read one column.
 ///
-/// Run: `cargo test --release -p cartalith-godot --test render_it measure_foreland_column -- --ignored --nocapture`.
+/// Run: `cargo test --release -p cartalith-render --test render_it measure_foreland_column -- --ignored --nocapture`.
 #[test]
 #[ignore]
 fn measure_foreland_column() {

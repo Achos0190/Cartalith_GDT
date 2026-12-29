@@ -29,17 +29,9 @@
 //! pin is the sampler (wrap, texel offset, positional index) and the
 //! true-colour/inverse-mean asymmetry, not any constant already pinned
 //! above.
-//!
-//! `#[path]`-includes `render.rs` for the same reason every other renderer
-//! test does: `cartalith-godot` is `cdylib`-only (`ARCHITECTURE.md`), and
-//! `pack.rs` alongside it so the last test can load the real fixture pack.
-// Blanket allow: this test target `#[path]`-includes whole modules and uses
-// only a few of their items, so the rest would warn as dead code.
 #![allow(dead_code)]
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
-// Ruling KH: `pack` is compiled once, in this binary's main.rs, from src/pack.rs.
 use crate::pack;
 
 use render::{GroundTile, GroundTiles, PaintOverride, RenderCtx, TerrainAppearance, CART_BIOME_COLS, CART_TERRAIN_COLS};

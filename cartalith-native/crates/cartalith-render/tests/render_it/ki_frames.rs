@@ -20,7 +20,7 @@
 //! cell of the `before` arm's largest lake. Files `<km>_s<seed>_<arm>_<view>.png` under `KI_FRAME_OUT`. A `KIF` line
 //! per arm prints the land share, frozen land share, lake cells and river polylines.
 //!
-//! Run: `KI_FRAME_OUT=<dir> cargo test --release -p cartalith-godot --test render_it ki_frames:: -- --ignored --nocapture`.
+//! Run: `KI_FRAME_OUT=<dir> cargo test --release -p cartalith-render --test render_it ki_frames:: -- --ignored --nocapture`.
 //! Must never assert a number.
 
 use crate::render;

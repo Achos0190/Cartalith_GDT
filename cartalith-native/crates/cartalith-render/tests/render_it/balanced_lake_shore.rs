@@ -15,11 +15,8 @@
 //! 16 cells at 2.0 each) and lowers the surface to the first dry column's 0.52; the depth margin at the edge lake cell
 //! is 0.52 - `LAKE_DEPTH` - 0.51 = 0.006 and at the first dry cell -0.004, so the drawn shore crosses 0.6 of the way
 //! between them -- exactly where the ground (0.50 + 0.01 a column) meets the water surface 0.516.
-//!
-//! `#[path]`-includes `render.rs` for the reason `base_lake_stamp.rs` gives: `cartalith-godot` is `cdylib`-only.
 #![allow(dead_code)]
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use render::LakeBalanceInputs;

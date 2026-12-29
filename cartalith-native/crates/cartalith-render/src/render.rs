@@ -1172,7 +1172,7 @@ impl BlendMode {
         })
     }
 
-    // `pub` only so `cartalith-godot/tests/render_it/layer_stack.rs` can assert the five
+    // `pub` only so `tests/render_it/layer_stack.rs` can assert the five
     // formulas against literal expected values rather than against themselves.
     /// `dst` blended with `src` at `a`, per channel, in 0-255 space.
     ///
@@ -13525,7 +13525,7 @@ const LAKE_FLAT_EPS: f64 = 0.004;
 /// D0 probe; it is the measurement moving with the thing measured, and this
 /// struct is where it moves to.
 ///
-/// Its only callers are in `cartalith-godot/tests/render_it/lod_d4_ice_and_snow.rs`:
+/// Its only callers are in `tests/render_it/lod_d4_ice_and_snow.rs`:
 /// the harness that measures the scope's four acceptance bars, and
 /// `the_metrics_agree_with_the_picture`, which holds it to the same answer the
 /// renderer gives.
@@ -13698,7 +13698,7 @@ pub fn tile_cryo_samples(ctx: &RenderCtx, tile: &[f32], w: usize, h: usize, boun
 /// which the renderer itself builds no river SDF, so the two agree about
 /// "there are no seeds" rather than this one inventing some.
 ///
-/// Its only caller is `cartalith-godot/tests/render_it/lod_d5_scale_aware.rs`.
+/// Its only caller is `tests/render_it/lod_d5_scale_aware.rs`.
 pub fn tile_river_seeds(ctx: &RenderCtx, w: usize, h: usize, bounds: TileBounds) -> (Vec<u8>, f64) {
     let (gw, gh) = (ctx.gw, ctx.gh);
     let flow = match ctx.flow {

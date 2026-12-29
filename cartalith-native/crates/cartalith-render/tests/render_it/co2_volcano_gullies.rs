@@ -16,10 +16,9 @@
 //! shipped tile path (`pyramid_tile_padded` then `render_biome_tile_rgba_water`, Quality under Natural Vibrant,
 //! the world's `peak_m`) as `<world>_<arm>_<view>.png`; the shell's overlays and rivers are not drawn.
 //!
-//! Run: `CO2_OUT=<dir> cargo test --release -p cartalith-godot --test render_it co2_volcano_gullies:: -- --ignored --nocapture`.
+//! Run: `CO2_OUT=<dir> cargo test --release -p cartalith-render --test render_it co2_volcano_gullies:: -- --ignored --nocapture`.
 //! The input of `docs/evidence/volcano-gullies-co2-2026-12-01/` and `docs/evidence/volcano-gullies-co2-2026-12-06/`. Must never assert a number.
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 /// The product's parameter table, so the harness generates the app's own default worlds.
 use crate::params;

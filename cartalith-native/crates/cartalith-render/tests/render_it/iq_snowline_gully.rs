@@ -11,10 +11,9 @@
 //!   (`pyramid_tile_padded` then `render_biome_tile_rgba_water`, Quality under Satellite, the world's `peak_m`), as
 //!   `<world>_<arm>_<view>.png`. The shell's composite (overlays, labels) is not drawn.
 //!
-//! Run: `IQ_OUT=<dir> cargo test --release -p cartalith-godot --test render_it iq_snowline_gully:: -- --ignored --nocapture`.
+//! Run: `IQ_OUT=<dir> cargo test --release -p cartalith-render --test render_it iq_snowline_gully:: -- --ignored --nocapture`.
 //! The input of `docs/evidence/gully-snowline-iq-2026-12-01/`. Must never assert a number.
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 /// The product's parameter table, so the harness generates the app's own default worlds.
 use crate::params;

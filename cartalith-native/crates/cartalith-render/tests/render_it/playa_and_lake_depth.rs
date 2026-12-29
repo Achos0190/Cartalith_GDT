@@ -7,12 +7,8 @@
 //! through `render_biome_tile_rgba`) -- one funnel, three consumers; that
 //! every new term is inert under the `js_reference` look and without the
 //! attachment; and the depth law's literal anchors.
-//!
-//! `#[path]`-includes `render.rs` for the reason `base_lake_stamp.rs` gives:
-//! `cartalith-godot` is `cdylib`-only.
 #![allow(dead_code)]
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use render::{BakeFields, LakeBalanceInputs, RenderCtx, TerrainAppearance};

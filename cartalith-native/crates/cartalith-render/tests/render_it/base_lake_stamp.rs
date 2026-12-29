@@ -2,12 +2,8 @@
 //! (8460/8580): an above-sea lake cell is drawn as flat freshwater by
 //! `cell_color`, land is untouched, and a context without the attachment
 //! draws exactly what it drew before.
-//!
-//! `#[path]`-includes `render.rs` for the reason `nonsquare.rs` gives:
-//! `cartalith-godot` is `cdylib`-only.
 #![allow(dead_code)]
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 // Fixture grid width: a judgement -- big enough for an 8x8 bowl with a plateau rim, small and fast.

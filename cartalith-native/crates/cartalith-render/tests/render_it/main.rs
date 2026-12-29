@@ -7,9 +7,11 @@
 //! that was run as `--test <file> -- --ignored` is now `--test render_it <file>:: -- --ignored` (without the module filter
 //! `--ignored` would run every harness in this binary).
 //!
-//! What stays out, on purpose: `params_mapping.rs` (a guard of the HTML path: `REFACTOR_PLAN.md` RR-4 decides it),
-//! the gates that are called by their own name (`coast_detail`, `resave_gate`, `switch_dump`, `regen_keep_gate`),
-//! `planner_audit_*`, and the files that include nothing (`godot_it`) or no render (`params_it`).
+//! What stands elsewhere, on purpose, in `cartalith-godot`: the gates that are called by their own name (`coast_detail`,
+//! `resave_gate`, `switch_dump`, `regen_keep_gate`), `params_mapping`, `planner_audit_*`, `godot_it` and `params_it`.
+//!
+//! In these files `lib.rs`, `lod_bridge` and `river_stroke` are `cartalith-godot`'s. That crate keeps a `render_it` of its
+//! own for one file, `paint_preview_cost`, until T5-c.
 //!
 //! Must never: set a process-wide value (environment variable, working directory) in one module; the modules share
 //! this process and run on parallel threads. None does today (checked with grep for `set_var` and `set_current_dir`).

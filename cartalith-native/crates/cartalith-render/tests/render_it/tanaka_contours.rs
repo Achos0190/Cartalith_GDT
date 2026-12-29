@@ -1,9 +1,5 @@
 //! Tanaka illuminated contours (Ruling BI, `MAP_STYLE_RESEARCH.md` section 2.2).
 //!
-//! `render.rs` is compiled into this file (`#[path]`), as `color_space.rs`
-//! does, so the law's pure functions, `apply_npr` and the whole `cell_color`
-//! loop are all reachable without the cdylib.
-//!
 //! Three layers, because each catches what the one above cannot:
 //!
 //! 1. the law's pure functions, against **literals** worked out by hand;
@@ -20,7 +16,6 @@
 
 use rayon::prelude::*;
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use render::{Npr, RenderCtx, TerrainAppearance};

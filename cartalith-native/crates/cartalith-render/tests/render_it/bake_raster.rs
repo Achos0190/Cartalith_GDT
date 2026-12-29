@@ -40,7 +40,6 @@
 //! that showed up live as ~15 bytes of 8 060 928 off by one level. Widening
 //! the prologue would remove a divergence the reference itself has.
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use render::{BakeFields, RenderCtx, TerrainAppearance};

@@ -6,7 +6,7 @@
 //!
 //! ```text
 //! godot --headless --path <project copy> -s res://_fx15_probe.gd -- --out DIR --legs B
-//! FX15_DIR=DIR cargo test -p cartalith-godot --test render_it fx15_overlay_adjust:: -- --ignored --nocapture
+//! FX15_DIR=DIR cargo test -p cartalith-render --test render_it fx15_overlay_adjust:: -- --ignored --nocapture
 //! ```
 //!
 //! **What "drawn" means here.** An overlay ink is a Godot `Color`: four 32-bit floats, clamped to 0..1, which the

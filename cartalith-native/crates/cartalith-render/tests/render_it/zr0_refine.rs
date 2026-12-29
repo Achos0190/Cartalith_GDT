@@ -46,16 +46,15 @@
 //! a named symbol is a labelled judgement of this prototype.
 //!
 //! ```text
-//! ZR_OUT=<dir> cargo test --release -p cartalith-godot --test render_it -- --ignored --nocapture zr0_refine::zr0_bars
-//! cargo test --release -p cartalith-godot --test render_it -- --ignored --nocapture zr0_refine::zr0_timing      (alone)
-//! cargo test --release -p cartalith-godot --test render_it -- --ignored --nocapture zr0_refine::zr0_determinism
+//! ZR_OUT=<dir> cargo test --release -p cartalith-render --test render_it -- --ignored --nocapture zr0_refine::zr0_bars
+//! cargo test --release -p cartalith-render --test render_it -- --ignored --nocapture zr0_refine::zr0_timing      (alone)
+//! cargo test --release -p cartalith-render --test render_it -- --ignored --nocapture zr0_refine::zr0_determinism
 //! ```
 //!
 //! Protects: nothing by itself (a measurement harness, `#[ignore]`d). It
 //! asserts only that the worlds are not flat, that every mosaic and frame is
 //! non-empty, and that every refined tile keeps its edge on the base.
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 /// The product's parameter table, so the harness generates the app's own default world.
 use crate::params;
@@ -76,7 +75,7 @@ use rayon::prelude::*;
 use render::{GridPrecompute, QualityTier, RenderCtx, TerrainAppearance, TileBounds, TileFields};
 
 /// Interior texels per refined tile side: `lod_bridge::TILE_PX`, restated
-/// (the bridge cannot be `#[path]`-included; `zoom_detail_ladder.rs` restates
+/// (the bridge is above this crate; `zoom_detail_ladder.rs` restates
 /// it for the same reason).
 const TILE: usize = 256;
 /// The drainage halo, texels (§4.1 step 4's default `H`).

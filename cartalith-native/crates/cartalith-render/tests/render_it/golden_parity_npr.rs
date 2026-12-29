@@ -29,7 +29,6 @@
 //! of their narrow windows. The three greys are neutral, so `dark` is exactly
 //! `1 - channel/255` rather than approximately it.
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use render::{Npr, TerrainAppearance};

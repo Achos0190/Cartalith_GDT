@@ -16,7 +16,6 @@
 //! The grid is under the lake-area floor's 1 006 848 cells, so Ruling CC's floor
 //! is a no-op and the comparison is exact.
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 /// The product's parameter table, so the test generates the app's own default world.
 use crate::params;
@@ -86,7 +85,7 @@ fn production_funnel_equals_the_shared_balance() {
 /// (lake before, land after), green new lake, grey land by height).
 ///
 /// ```text
-/// LAKEBAL_DIR=<dir> cargo test --release -p cartalith-godot --test render_it lake_balance_generation:: -- --ignored --nocapture --test-threads=1
+/// LAKEBAL_DIR=<dir> cargo test --release -p cartalith-render --test render_it lake_balance_generation:: -- --ignored --nocapture --test-threads=1
 /// ```
 #[test]
 #[ignore]

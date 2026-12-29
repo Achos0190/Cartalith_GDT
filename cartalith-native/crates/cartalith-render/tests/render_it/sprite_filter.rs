@@ -17,14 +17,9 @@
 //! the dark fringe as well as light paper). The table prints with
 //! `--nocapture`. The asserted bars are on the app's arm and are labelled
 //! where they are judgements.
-//!
-//! Same `#[path]`-include technique as `pack_compositing.rs` (this crate is a
-//! cdylib).
 #![allow(dead_code)]
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
-// Ruling KH: `pack` is compiled once, in this binary's main.rs, from src/pack.rs.
 use crate::pack;
 
 use cartalith_assets::{BakeFilter, DecodedImage, IconCategory, ItemTransform, PlacedIcon, SpriteRect, render_item_with};

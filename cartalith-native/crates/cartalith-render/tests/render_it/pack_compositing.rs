@@ -9,19 +9,12 @@
 //! pixels, both the sprite-blit branch and the procedural-glyph-fallback
 //! branch.
 //!
-//! `#[path]`-includes `render.rs` and `pack.rs` directly, the same technique
-//! `golden_parity_render.rs` already uses, since `cartalith-godot` is
-//! `cdylib`-only (`ARCHITECTURE.md`) and has no `rlib` target a normal
-//! integration test could link against. This test only exercises the
+//! This test only exercises the
 //! compositing surface (`pack.rs`), not the colour renderer itself
-//! (`golden_parity_render.rs` already covers that) -- `render.rs` is pulled
-//! in only for the `SplatChannel`/`SplatTextures` types `pack.rs` needs,
-//! hence the blanket `dead_code` allow below for everything else in it.
+//! (`golden_parity_render.rs` already covers that).
 #![allow(dead_code)]
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
-// Ruling KH: `pack` is compiled once, in this binary's main.rs, from src/pack.rs.
 use crate::pack;
 
 use std::fs;

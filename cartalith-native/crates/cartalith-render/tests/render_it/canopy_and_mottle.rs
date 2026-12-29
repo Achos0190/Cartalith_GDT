@@ -25,7 +25,6 @@
 //! Pixel pins of the shipped looks live where they always have
 //! (`export_raster_core.rs`' census, `color_space.rs`); this file pins behaviour.
 
-// Ruling KH: `render` is compiled once, in this binary's main.rs, from src/render.rs.
 use crate::render;
 
 use cartalith_noise::vnoise;

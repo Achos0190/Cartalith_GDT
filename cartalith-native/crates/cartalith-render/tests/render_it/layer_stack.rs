@@ -9,14 +9,12 @@
 //! have since been re-baselined for later look rulings; each re-baseline is
 //! recorded beside the digest in `the_default_stack_renders_the_pre_change_image`.)
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 
 use render::{BlendMode, LayerEntry, LayerStack, RasterLayer, RenderCtx, TerrainAppearance};
 
 // The same synthetic world `appearance_tiers.rs` renders against, reproduced
-// rather than shared because integration-test targets are separate crates and
-// this one must be able to `#[path]`-include `render.rs` on its own.
+// rather than shared because the two were test programs of their own.
 const GW: usize = 128;
 // GH is the grid height of the same fixture as `GW`; 79 is deliberately not a round number so a stride or transposition bug shows up.
 const GH: usize = 79;
@@ -139,7 +137,7 @@ fn moved(a: &[u8], b: &[u8], tol: i32) -> f64 {
 ///
 /// Prints the digest of every appearance this file pins, so the literals below
 /// can be re-derived by hand after a deliberate look change rather than
-/// guessed. `cargo test -p cartalith-godot --test render_it -- --ignored --nocapture layer_stack::print_digests`
+/// guessed. `cargo test -p cartalith-render --test render_it -- --ignored --nocapture layer_stack::print_digests`
 #[test]
 #[ignore]
 fn print_digests() {
@@ -164,7 +162,7 @@ fn print_digests() {
 /// sample, and it must be run alone — `MISTAKES.md` records three figures that
 /// did not reproduce because they were one sample taken under a parallel
 /// `cargo test`. Run:
-/// `cargo test --release -p cartalith-godot --test render_it -- --ignored --nocapture --test-threads=1 layer_stack::cost_of_the_per_pixel_stack_test`
+/// `cargo test --release -p cartalith-render --test render_it -- --ignored --nocapture --test-threads=1 layer_stack::cost_of_the_per_pixel_stack_test`
 ///
 /// **Read the minimum, not the median, and expect no answer.** Measured
 /// 2026-09-03 by A/B — this build against one with `is_default()` replaced by a
@@ -250,7 +248,7 @@ fn cost_of_the_per_pixel_stack_test() {
 /// golden-parity path.
 ///
 /// If a deliberate look change moves these, re-derive them with
-/// `cargo test -p cartalith-godot --test render_it -- --ignored --nocapture layer_stack::print_digests`
+/// `cargo test -p cartalith-render --test render_it -- --ignored --nocapture layer_stack::print_digests`
 /// **and say which look moved and why** — a silently updated digest is the same
 /// as no digest.
 ///

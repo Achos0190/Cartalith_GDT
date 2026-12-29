@@ -13,7 +13,7 @@
 //! has no business slowing `cargo test --workspace`. Run explicitly:
 //!
 //! ```text
-//! cargo test -p cartalith-godot --test render_it appearance_ab_dump:: -- --ignored --nocapture
+//! cargo test -p cartalith-render --test render_it appearance_ab_dump:: -- --ignored --nocapture
 //! ```
 //!
 //! Output: `target/ab/<world>_<before|after>.raw`, each `u32` width + `u32`
@@ -23,8 +23,7 @@ use rayon::prelude::*;
 use std::fs;
 use std::io::Write;
 
-/// The standalone renderer under test, included by path because this crate is a cdylib; the dumps below drive its public pixel and post-process functions.
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
+/// The renderer under test; the dumps below drive its public pixel and post-process functions.
 use crate::render;
 
 use cartalith_engine::{generate_terrain, WorldParams};
@@ -86,10 +85,8 @@ fn dump(name: &str, ws: &cartalith_engine::WorldState, gw: usize, gh: usize, wor
     println!("wrote {path} ({gw}x{gh}) render {render_ms:.0} ms");
 }
 
-/// The one cross-crate check `render.rs` itself cannot make: it is
-/// `#[path]`-included standalone by `golden_parity_render.rs`, so it spells
-/// the rock-type order out as its own const rather than importing
-/// `cartalith_civ::LITH_KEYS`. This test target *can* see both, so the
+/// `render.rs` spells the rock-type order out as its own const rather than
+/// importing `cartalith_civ::LITH_KEYS`. This test sees both, so the
 /// duplicate is verified rather than assumed — if `build_lithology`'s
 /// vocabulary is ever reordered or extended, this fails instead of the map
 /// silently painting basalt where limestone is.

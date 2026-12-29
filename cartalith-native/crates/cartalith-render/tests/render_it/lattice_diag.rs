@@ -3,7 +3,6 @@
 
 use crate::params;
 /// The renderer, included by path so the diagnostic draws with the app's own colouriser.
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};

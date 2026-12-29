@@ -49,7 +49,6 @@
 //! **intersection**, and states its bar as a catchment in km² — the quantity
 //! the discharge weight is actually keyed on.
 
-// Ruling KH (test trim): `render` is compiled once, in this binary's main.rs, from `render.rs`.
 use crate::render;
 
 /// For `measure_the_glacial_default` only: the shipped app's own defaults, not
@@ -798,7 +797,7 @@ fn elev_at_snow(pairs: &mut [(f64, f64)], f: f64) -> Option<f64> {
 /// **LOD-D4's four acceptance bars, measured.**
 ///
 /// ```text
-/// cargo test -p cartalith-godot --release --test render_it -- --ignored --nocapture lod_d4_ice_and_snow::measure_the_aletsch_sheet
+/// cargo test -p cartalith-render --release --test render_it -- --ignored --nocapture lod_d4_ice_and_snow::measure_the_aletsch_sheet
 /// ```
 ///
 /// The bars, from `LOD_DETAIL_SCOPE.md` verbatim:
@@ -1201,7 +1200,7 @@ seed {seed}: sea {sea:.3}, snow_el {snow_el:.3}; {gated} of {} cells pass the gl
 /// not a measurement: *"run the harness alone, never under a parallel suite"*.
 ///
 /// ```text
-/// cargo test -p cartalith-godot --release --test render_it -- --ignored --nocapture --test-threads=1 lod_d4_ice_and_snow::measure_the_cost
+/// cargo test -p cartalith-render --release --test render_it -- --ignored --nocapture --test-threads=1 lod_d4_ice_and_snow::measure_the_cost
 /// ```
 #[test]
 #[ignore = "a timing; run alone"]
@@ -1286,7 +1285,7 @@ fn measure_the_cost() {
 /// the pass moved, the deepest cut, and the cells at glacier potential >= 0.5.
 ///
 /// ```text
-/// cargo test -p cartalith-godot --release --test render_it -- --ignored --nocapture --test-threads=1 lod_d4_ice_and_snow::measure_the_glacial_default
+/// cargo test -p cartalith-render --release --test render_it -- --ignored --nocapture --test-threads=1 lod_d4_ice_and_snow::measure_the_glacial_default
 /// ```
 #[test]
 #[ignore = "a timing at 2048x1311; run alone"]
