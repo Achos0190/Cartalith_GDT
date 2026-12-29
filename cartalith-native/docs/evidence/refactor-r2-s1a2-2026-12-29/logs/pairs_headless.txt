@@ -1,0 +1,9 @@
+same  cmdindex --resolution 1600x900 : exit 1 / 1, 35 check lines, FAIL-lines 1, 9 s / 10 s
+same  shortcuts --resolution 1600x900 : exit 0 / 0, 42 check lines, FAIL-lines 0, 9 s / 10 s
+same  lodlevels --resolution 1600x900 : exit 0 / 0, 15 check lines, FAIL-lines 0, 9 s / 9 s
+same  cartocensus --resolution 1600x900 : exit 0 / 0, 97 check lines, FAIL-lines 0, 13 s / 13 s
+same  worldcensus --resolution 1600x900 : exit 1 / 1, 82 check lines, FAIL-lines 4, 13 s / 13 s
+same  projpicker  --force-touch --vp 1080x2340 --tag phone: exit 1 / 1, 8 check lines, FAIL-lines 2, 13 s / 12 s
+same  projpicker  --vp 1600x900 --tag desktop: exit 0 / 0, 3 check lines, FAIL-lines 0, 9 s / 9 s
+same  s1a2dump --resolution 1600x900 : exit 0 / 0, 66 check lines, FAIL-lines 0, 23 s / 22 s
+RESULT 8 pairs, 0 differ

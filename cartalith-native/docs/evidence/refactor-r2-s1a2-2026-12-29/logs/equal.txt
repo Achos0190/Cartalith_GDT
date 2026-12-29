@@ -1,0 +1,12 @@
+popup_full distinct answers=50
+ignore_mouse cases=150 bad=0
+padded cases=100 bad=0
+popup_full cases=100 bad=0
+overwrite_guard cases=100 bad=0
+field_h cases=32 bad=0
+category_expander cases=102 bad=0
+gather_menu_buttons cases=200 bad=0
+engine_busy cases=96 bad=0
+ramp_metres cases=100 bad=0
+pyramid_tiles cases=100 bad=0
+RESULT bad=0

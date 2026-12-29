@@ -1,0 +1,117 @@
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+civilcensus desktop           1      0    0          0        0       65          0  PASS
+civilcensus phone             1      0    0          0        0       68          0  PASS
+ctxphone phone                0     22    0         60        0      131          0  PASS
+declutter desktop             2      2    1        496        0       70          0  PASS
+declutter phone               2      2    1        872        0       70          0  PASS
+declutter tablet              2      2    1        560        0       70          0  PASS
+exportdialog desktop          0      5    0          0        0       60          0  PASS
+exportdialog phone            0      5    0          0        0       60          0  PASS
+exportdialog tablet           0      5    0          0        0       60          0  PASS
+factionhub desktop            0     28    0          0        0      574          0  PASS
+factionhub phone              0     29    0          0        0      619          0  PASS
+      ~ ROUNDING factionhub_phone_relations.png: 11 px by 1 of 255 at x930 y1234..1236, x930 y1516, x930 y1518, x930 y1520, x930 y1799, x930 y1801..1802, x930 y1804..1805
+      ~ ROUNDING factionhub_phone_relations_faith.png: 11 px by 1 of 255 at x930 y1234..1236, x930 y1516, x930 y1518, x930 y1520, x930 y1799, x930 y1801..1802, x930 y1804..1805
+factionhub tablet             0     28    0          0        0      575          0  PASS
+fgui2_walk desktop            0      0    0          0        0        3          0  PASS
+fgui2_walk phone              0      0    0          0        0        3          0  PASS
+fgui2_walk tablet             0      0    0          0        0        3          0  PASS
+func_shape desktop            1      0    0          0        0        1          0  FAIL
+      - func_shape.tsv: BYTE MISMATCH, table fields differ (sha256 1f4a1ecca919 vs 15fd19baecb2)
+llmpanel desktop              0     12    0          0     1927      106          0  PASS
+      i INFO cell, pixels never fail: a frame taken in motion (MOVING_FRAMES)
+      i info: llm3_desktop_3_streaming.png: 1927 px outside the mask, bbox x628..1006 y67..79 (frame 1600x900)
+llmpanel phone                0     12    0          0      767      112          0  PASS
+      i INFO cell, pixels never fail: a frame taken in motion (MOVING_FRAMES)
+      i info: llm3_phone_3_streaming.png: 535 px outside the mask, bbox x102..156 y95..322 (frame 393x852)
+      i info: llm3_phone_7_stopped.png: 232 px outside the mask, bbox x227..278 y509..517 (frame 393x852)
+llmpanel tablet               0     12    0          0     2599      115          0  PASS
+      i INFO cell, pixels never fail: a frame taken in motion (MOVING_FRAMES)
+      i info: llm3_tablet_3_streaming.png: 2599 px outside the mask, bbox x493..884 y56..300 (frame 1280x800)
+lmglyph desktop               0      4    0          0        0       21          0  PASS
+newproj desktop               0      0    2          0        0        1          0  PASS
+newworld_sync desktop         0      0    0          0        0      134          0  PASS
+newworld_sync phone           0      0    0          0        0      134          0  PASS
+newworld_sync tablet          0      0    0          0        0      134          0  PASS
+packclip desktop              0     13    4          0        0       34          0  PASS
+pc1roster desktop             0      0    0          0        0        8          0  PASS
+pc1roster tablet              0      0    0          0        0        8          0  PASS
+plateframe desktop            0     13    2          0        0       65          0  PASS
+plateframe phone              0     13    2          0        0       64          0  PASS
+regenflow desktop             1     12    0      29184    10015      583          0  FAIL
+      = 10 save(s) compared member by member (GT-save's rule; the archive's clock is not read)
+      i INFO cell, pixels never fail: 2 runs of this picture, 4 held-out runs are needed to prove its pixels
+      i info: desktop_1_before_a_regenerate.png: 2225 px outside the mask, bbox x86..1268 y580..899 (frame 1600x900)
+      i info: desktop_2_waiting_list.png: 1251 px outside the mask, bbox x86..1147 y608..892 (frame 1600x900)
+      i info: desktop_2_waiting_list_refused.png: 1249 px outside the mask, bbox x86..1027 y608..892 (frame 1600x900)
+      i info: desktop_4_center_landmasses.png: 31 px outside the mask, bbox x1015..1268 y883..892 (frame 1600x900)
+      i info: desktop_4_centered.png: 14 px outside the mask, bbox x835..1076 y883..892 (frame 1600x900)
+      i info: desktop_5_another_seed.png: 31 px outside the mask, bbox x1015..1268 y883..892 (frame 1600x900)
+      i info: desktop_7_a_place_shown.png: 1251 px outside the mask, bbox x86..1147 y608..892 (frame 1600x900)
+      i info: desktop_8_a_town_placed.png: 1691 px outside the mask, bbox x86..1560 y608..899 (frame 1600x900)
+      i info: desktop_9_in_3d.png: 2272 px outside the mask, bbox x86..1147 y166..892 (frame 1600x900)
+      - begun_other.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - fail_after.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - fail_before.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - odd.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - same_after.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - same_before.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - shape.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - shape_after.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - told.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - waiting.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+regenflow phone               1     11    0       7316    13008      656          0  FAIL
+      = 10 save(s) compared member by member (GT-save's rule; the archive's clock is not read)
+      i INFO cell, pixels never fail: leaked in 1 of 4 held-out runs: ref 15 px in 1 frame(s)
+      i info: phone_2_waiting_list.png: 13008 px outside the mask, bbox x73..320 y609..661 (frame 393x852)
+      - begun_other.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - fail_after.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - fail_before.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - odd.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - same_after.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - same_before.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - shape.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - shape_after.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - told.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - waiting.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+regenflow tablet              1     12    0      36927    28345      675          0  FAIL
+      = 10 save(s) compared member by member (GT-save's rule; the archive's clock is not read)
+      i INFO cell, pixels never fail: 2 runs of this picture, 4 held-out runs are needed to prove its pixels
+      i info: tablet_1_before_a_regenerate.png: 973 px outside the mask, bbox x109..1198 y391..799 (frame 1280x800)
+      i info: tablet_2_waiting_list.png: 437 px outside the mask, bbox x109..1234 y388..783 (frame 1280x800)
+      i info: tablet_2_waiting_list_refused.png: 24922 px outside the mask, bbox x109..1227 y265..783 (frame 1280x800)
+      i info: tablet_4_center_landmasses.png: 68 px outside the mask, bbox x616..878 y773..783 (frame 1280x800)
+      i info: tablet_4_centered.png: 134 px outside the mask, bbox x382..684 y773..783 (frame 1280x800)
+      i info: tablet_5_another_seed.png: 68 px outside the mask, bbox x616..878 y773..783 (frame 1280x800)
+      i info: tablet_7_a_place_shown.png: 437 px outside the mask, bbox x109..1234 y388..783 (frame 1280x800)
+      i info: tablet_8_a_town_placed.png: 873 px outside the mask, bbox x109..1211 y388..799 (frame 1280x800)
+      i info: tablet_9_in_3d.png: 433 px outside the mask, bbox x109..1234 y382..783 (frame 1280x800)
+      - begun_other.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - fail_after.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - fail_before.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - odd.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - same_after.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - same_before.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - shape.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - shape_after.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - told.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - waiting.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+regenflow_shots phone         1     12    0          0        3      181          0  FAIL
+      = 4 save(s) compared member by member (GT-save's rule; the archive's clock is not read)
+      i INFO cell, pixels never fail: leaked in 1 of 5 held-out runs: B 94 px in 1 frame(s)
+      i info: phone_3_after_a_failed_run.png: 3 px outside the mask, bbox x538..538 y80..87 (frame 1080x2340)
+      - fail_after.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - fail_before.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - odd.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+      - waiting.ctl: SAVE MISMATCH, 1 member(s) differ: params.json
+savereopen headless           0      0    0          0        0        1          0  PASS
+townpins desktop              0      4    4       1028        0      106          0  PASS
+townpins phone                0      0    8          0        0      106          0  PASS
+vault desktop                 0      0    0          0        0       57          0  PASS
+view3d_quadtree desktop       0     57   21          0    89177       75          0  PASS
+      i INFO cell, pixels never fail: a frame taken in motion (MOVING_FRAMES)
+      i info: c_path_24.png: 22548 px outside the mask, bbox x0..501 y674..732 (frame 950x733)
+      i info: c_path_36.png: 66629 px outside the mask, bbox x579..949 y211..485 (frame 950x733)
+viewerframe desktop           5      0    0          0        0       11          0  PASS
+viewkeep desktop              0      0    0          0        0       69          0  PASS
+40 cells, 367 frames and saves compared, 5888 reference check lines, 2 frame(s) ROUNDING, 5 cell(s) failed -> FAIL
