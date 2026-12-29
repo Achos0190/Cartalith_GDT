@@ -1,0 +1,65 @@
+# T2-d, commit 1 of the branch (see README.md).
+wider cartalith-godot/src/civ_military_bridge.rs::CivView field record: Private to Pub  # cartalith-godot fills it for a recorded year (`WorldGen::with_view`) once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::CivView field settlements: Private to Pub  # cartalith-godot fills it for a recorded year (`WorldGen::with_view`) once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::CivView field territory: Private to Pub  # cartalith-godot fills it for a recorded year (`WorldGen::with_view`) once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::CivView field ways: Private to Pub  # cartalith-godot fills it for a recorded year (`WorldGen::with_view`) once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::CivView: Crate to Pub  # cartalith-godot's readings call it once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::CivView<'a>::institutions: Private to Pub  # cartalith-godot's readings call it once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::CivView<'a>::live: Crate to Pub  # cartalith-godot's readings call it once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::CivView<'a>::overrides: Private to Pub  # cartalith-godot's readings call it once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::Defence field defensibility: Private to Pub  # `WorldGen::military_summary_of` of cartalith-godot reads a defence row once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::Defence field faction: Private to Pub  # `WorldGen::military_summary_of` of cartalith-godot reads a defence row once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::Defence field kind: Private to Pub  # `WorldGen::military_summary_of` of cartalith-godot reads a defence row once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::Defence field name: Private to Pub  # `WorldGen::military_summary_of` of cartalith-godot reads a defence row once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::Defence field pop: Private to Pub  # `WorldGen::military_summary_of` of cartalith-godot reads a defence row once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::Defence field spec: Private to Pub  # `WorldGen::military_summary_of` of cartalith-godot reads a defence row once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::Defence field tid: Private to Pub  # `WorldGen::military_summary_of` of cartalith-godot reads a defence row once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::Defence field walled: Private to Pub  # `WorldGen::military_summary_of` of cartalith-godot reads a defence row once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::Defence: Crate to Pub  # `WorldGen::military_summary_of` of cartalith-godot reads a defence row once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::GARRISON_EXPOSURE_SCALE_MAX: Crate to Pub  # the setter and the project reader of cartalith-godot clamp to it once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::GARRISON_EXPOSURE_SCALE_MIN: Crate to Pub  # the setter and the project reader of cartalith-godot clamp to it once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::ManpowerRow field land_capacity: Private to Pub  # `manpower_dict` and `manpower_by_faction` of cartalith-godot read the row once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::ManpowerRow field land_reference: Private to Pub  # `manpower_dict` and `manpower_by_faction` of cartalith-godot read the row once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::ManpowerRow field manpower: Crate to Pub  # `manpower_dict` and `manpower_by_faction` of cartalith-godot read the row once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::ManpowerRow: Crate to Pub  # `manpower_dict` and `manpower_by_faction` of cartalith-godot read the row once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::MilWorld field civ: Crate to Pub  # cartalith-godot fills it (`WorldGen::mil_world`, the knowledge base, the harness) once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::MilWorld field gh: Crate to Pub  # cartalith-godot fills it (`WorldGen::mil_world`, the knowledge base, the harness) once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::MilWorld field gw: Crate to Pub  # cartalith-godot fills it (`WorldGen::mil_world`, the knowledge base, the harness) once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::MilWorld field improved_agrarian_levy: Crate to Pub  # cartalith-godot fills it (`WorldGen::mil_world`, the knowledge base, the harness) once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::MilWorld field map_width_km: Crate to Pub  # cartalith-godot fills it (`WorldGen::mil_world`, the knowledge base, the harness) once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::MilWorld field peak_m: Crate to Pub  # cartalith-godot fills it (`WorldGen::mil_world`, the knowledge base, the harness) once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::MilWorld field river_kind_map: Crate to Pub  # cartalith-godot fills it (`WorldGen::mil_world`, the knowledge base, the harness) once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::MilWorld field sea: Crate to Pub  # cartalith-godot fills it (`WorldGen::mil_world`, the knowledge base, the harness) once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::MilWorld field seed: Crate to Pub  # cartalith-godot fills it (`WorldGen::mil_world`, the knowledge base, the harness) once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::MilWorld field world: Crate to Pub  # cartalith-godot fills it (`WorldGen::mil_world`, the knowledge base, the harness) once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::MilWorld field ws: Crate to Pub  # cartalith-godot fills it (`WorldGen::mil_world`, the knowledge base, the harness) once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::MilWorld: Crate to Pub  # cartalith-godot builds it and calls it once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::MilWorld<'_>::aggregates_of: Crate to Pub  # cartalith-godot builds it and calls it once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::MilWorld<'_>::defences_of: Crate to Pub  # cartalith-godot builds it and calls it once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::MilWorld<'_>::manpower_rows_of: Crate to Pub  # cartalith-godot builds it and calls it once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::garrisons_for: Crate to Pub  # `WorldGen::garrisons_of` calls it once it stands in cartalith-civ
+wider cartalith-godot/src/civ_military_bridge.rs::resolve_institutions: Crate to Pub  # a test of `project_bridge.rs` and `WorldGen`'s summary call it once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::CONTINENT_MIN_CELLS: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::adopt_junction_hamlets: Crate to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::civ_merge: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::civ_reprovince: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::civ_river_network: Crate to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::civ_unclaim_all: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::claim_grid_known: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::coarse_ocean_wind_fields: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::compute_civilisation_with: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::controlling_faction: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::faction_claimed_cells: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::faction_economy: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::hamlet_ground: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::harbour_badge: Crate to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::jp_merge_stage_override: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::junction_founding_on: Crate to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::junction_step_hook: Crate to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::landmark_geology_inputs: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::landmark_resource_pairs: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::landmark_room_estimate: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::map_river_net: Crate to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::map_river_network: Crate to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::province_cell_counts: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ
+wider cartalith-godot/src/lib.rs::religion_shares: Private to Pub  # cartalith-godot reads or calls it by its old name once it stands in cartalith-civ

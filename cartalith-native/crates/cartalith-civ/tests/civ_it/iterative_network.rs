@@ -10,9 +10,9 @@
 //! existed; and that the loop runs `passes - 1` re-tiering rounds, not more or
 //! fewer.
 //!
-//! `world_placements` mirrors `cartalith-godot`'s `compute_civilisation`
-//! auto-populate path up to the network call (that function is private to a
-//! cdylib and cannot be called from here), with the app's own four
+//! `world_placements` mirrors `cartalith_civ::pipeline::compute_civilisation_with`'s
+//! auto-populate path up to the network call (that function hands out only the finished
+//! layer, and was private to a cdylib until R2 T2-d), with the app's own four
 //! `params::defaults()` divergence flags switched on.
 
 use cartalith_civ as civ;
@@ -43,8 +43,8 @@ pub struct CivWorld {
 }
 
 /// Generates a world at `size` x `size * 3 / 4` with `seed` and runs the
-/// auto-populate path up to the network call, mirroring `cartalith-godot`'s
-/// `compute_civilisation` (the module doc says why it cannot be called
+/// auto-populate path up to the network call, mirroring
+/// `compute_civilisation_with` (the module doc says why it is not called
 /// directly). The four divergence flags (`crater.physical_model`,
 /// `volc.exclude_transform`, `volc.edifice_model`, `integrate_drainage`) are
 /// switched on to match the app's `params::defaults()`.

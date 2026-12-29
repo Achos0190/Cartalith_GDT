@@ -31,7 +31,7 @@
 //!   object's `tid` is only ever assigned the first time something touches
 //!   it (empirically, `civSnapshotSave`, milestone 4's territory). This
 //!   port assigns eagerly instead, right at settlement-placement/road-
-//!   generation time (`compute_civilisation`, `cartalith-godot/src/lib.rs`)
+//!   generation time (`compute_civilisation_with`, `pipeline.rs`)
 //!   and at every later manual-insertion point
 //!   (`civ_tools_bridge::drop_settlement`) -- new design, not a reference
 //!   algorithm to golden-match (`DECISIONS.md` §7a "principled
@@ -45,7 +45,7 @@
 //!   reassigned), so calling it again later -- e.g. if milestone 4 wants its
 //!   own touch-point -- is safe. `0` is the "unassigned" sentinel, matching
 //!   JS's `tid==null`; real ids start at `1`. The counter itself
-//!   (`next_tid`) lives on `CivData` (`cartalith-godot/src/lib.rs`) -- the
+//!   (`next_tid`) lives on `CivData` (`pipeline.rs`) -- the
 //!   one place this port's civ state is actually mutable (`cartalith-civ`
 //!   itself owns no state, `TIMELINE_SCOPE.md` §3) -- with
 //!   [`civ_resync_next_tid`] as the pure scan `CivData` calls to reseed that
@@ -1917,7 +1917,7 @@ pub struct TimelineSnapshot {
 }
 
 /// One faction's two institution keys as they stood when a year was recorded -- exactly the
-/// two roster fields the military reading consumes (`civ_military_bridge`'s manpower model:
+/// two roster fields the military reading consumes (`pipeline::mil_world`'s manpower model:
 /// `ag_tech` through `civ_ag_tech_by_key`, `government` straight into the fiscal term).
 ///
 /// The strings are the roster's own keys, stored verbatim and **not validated here**: an unknown
@@ -1933,7 +1933,7 @@ pub struct YearFactionInstitutions {
 }
 
 /// One settlement's place-editor overrides as they stood when a year was recorded -- the four
-/// `PlaceExtras` fields the military reading consumes (`civ_military_bridge::defences_of`:
+/// `PlaceExtras` fields the military reading consumes (`pipeline::mil_world`'s `defences_of`:
 /// `walls`, `age`, the `"fortified"` trait, `specialisation`). The editor's other fields
 /// (history, culture, rules preset, variant) feed the drawn town, not the military reading, and
 /// are deliberately not recorded here.

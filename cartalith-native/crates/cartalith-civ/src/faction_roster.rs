@@ -44,7 +44,7 @@
 //! only consumers are urban-morphology functions (`_umWallSpec`,
 //! `_umInferAge`) that milestones 8-17 have not ported" -- stopped being
 //! true when those milestones landed. Both are read today by
-//! `civ_military_bridge::defences` (`um_wall_spec`/`um_infer_walls` per
+//! `pipeline::mil_world`'s `defences_of` (`um_wall_spec`/`um_infer_walls` per
 //! settlement) and by `urban_bridge::urban_layouts` and
 //! `::settlement_diagnostics`, the last of which hands them to
 //! `cartalith_civ::urban_adapter::settlement_layout_with` as
@@ -315,7 +315,7 @@ impl FactionRoster {
     /// (owner, 2026-11-21) removed the reference's floor of Unclaimed plus
     /// one faction (`CIV_FACTIONS.length <= 2`): every faction may be
     /// deleted, and a world with none is all loose settlements, each with
-    /// its own garrison (`civ_military_bridge::garrisons_for`).
+    /// its own garrison (`pipeline::mil_world::garrisons_for`).
     ///
     /// The reference also splices the removed index out of its
     /// `mapFilter.factionsOff` visibility set; this port's per-faction map

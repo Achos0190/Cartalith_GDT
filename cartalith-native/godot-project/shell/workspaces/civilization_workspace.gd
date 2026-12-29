@@ -7301,7 +7301,7 @@ func _fill_garrisons(parent: Control, factions: Array, places: Array) -> void:
 				" Pin it in the right dock." if idx >= 0 else " Not in today's settlement list."]
 
 ## Ruling GI (owner 2026-11-21): a world with no faction has no faction army to quarter. Each
-## settlement keeps its own garrison (`garrisons_for` in `civ_military_bridge.rs`: the manpower
+## settlement keeps its own garrison (`garrisons_for` in `cartalith-civ`'s `mil_world.rs`: the manpower
 ## model's standing army for a polity of one), and the engine sends it on the settlement rows with
 ## no faction. Lists those, largest first; a reading with none says so. Rows pin the settlement.
 func _fill_loose_garrisons(sec: Control, places: Array) -> void:

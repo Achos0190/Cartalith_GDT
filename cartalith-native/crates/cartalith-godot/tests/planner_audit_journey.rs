@@ -561,7 +561,7 @@ fn q3_river_condition_reads_elevation_not_flow() {
 }
 
 /// The coarse current and wind fields exactly as `coarse_ocean_wind_fields`
-/// (`cartalith-godot/src/lib.rs`) builds them for the planner, from `p`.
+/// (`cartalith_civ::pipeline`) builds them for the planner, from `p`.
 fn coarse_fields(fx: &Fx, p: &WorldParams) -> (JpCoarseField, JpCoarseField) {
     let ww = GW.min(240);
     let wh = (js_round(ww as f64 * GH as f64 / GW as f64) as usize).max(2);

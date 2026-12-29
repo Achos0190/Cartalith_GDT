@@ -21,8 +21,8 @@
 //! **What it covers:** `generate_terrain` with the app's `params::defaults()` (terrain, tectonics, climate, hydrology,
 //! erosion, noise, geology, the CPU paths of the engine) and the first stages of the civilisation layer that are plain
 //! public functions (slope, rock, soil, water access). **What it does not:** the rest of the civilisation layer (settlement
-//! sites, roads, sea lanes, town plans) is assembled inside `cartalith-godot`, a library that only builds as a `cdylib` and
-//! cannot be linked into a test file; the world digests there are guarded by the text scan alone. Shaders are not covered.
+//! sites, roads, sea lanes: `cartalith_civ::pipeline::compute_civilisation_with`, in this crate since R2 T2-d; and the town
+//! plans) is not run here; the world digests of `cartalith-godot` that hold it are guarded by the text scan alone. Shaders are not covered.
 //!
 //! **Must never:** pass because nothing was counted. [`the_counter_sees_the_platform_maths`] runs first inside the test and
 //! fails when the definitions are not the ones the program uses.

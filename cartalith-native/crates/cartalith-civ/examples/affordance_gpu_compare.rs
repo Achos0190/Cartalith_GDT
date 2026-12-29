@@ -8,7 +8,7 @@
 //! test run measure the machine, not the code (`MISTAKES.md`).
 //!
 //! Every CPU call here is the real `cartalith-civ` function, and the upstream
-//! chain is `compute_civilisation`'s (`cartalith-godot/src/lib.rs`), so a
+//! chain is `compute_civilisation_with`'s (`src/pipeline.rs`), so a
 //! constant restated in a shader that drifted from civ shows up as a
 //! disagreement.
 use std::time::{Duration, Instant};

@@ -11,7 +11,7 @@
 //! MEMLANE_RELIEF=1 ...      # geology_processes AND relief_model on (GF-11 construction)
 //! ```
 //!
-//! Reproduces `cartalith-godot::compute_civilisation`'s default auto-populate
+//! Reproduces `cartalith_civ::pipeline::compute_civilisation_with`'s default auto-populate
 //! path (keep None, fixed counts off, villages/metropolis/biome_k off,
 //! recovery Stable, CPU) call for call. Terrain parameters are the shipped
 //! app's own `params::defaults()`, read from its file (until 2026-12-28 a list

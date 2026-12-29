@@ -60,7 +60,7 @@
 //! ## `civ_food_shed` recomputes `lithology`/`soil` rather than reading a
 //! stored field
 //!
-//! `compute_civilisation` (`lib.rs:818`) computes both as locals feeding
+//! `cartalith_civ::pipeline::compute_civilisation_with` computes both as locals feeding
 //! `build_carrying_capacity`/`build_settlement_suitability`, then drops
 //! them at the end of the function — `CivData` has no field for either,
 //! unlike `dens` (`civ_current_agrarian_density`, a different pass that
@@ -119,7 +119,7 @@ impl WorldGen {
     ///
     /// See this file's own module doc for the full statement. In short:
     /// `CivData` carries no field for either, so this runs the same two
-    /// calls `compute_civilisation` (`lib.rs:818`) makes, on this
+    /// calls `compute_civilisation_with` makes, on this
     /// on-demand call and nothing that runs per-frame — the same tradeoff
     /// `civ_military_bridge.rs::aggregates_with_walls` already makes for
     /// `lithology`/`resources` (see that method's own doc comment: "rebuilt
@@ -167,7 +167,7 @@ impl WorldGen {
 
         // Per-settlement `farmers_per_urbanite` — the settlement's OWN
         // faction's ag-tech level, via `civ_ag_tech_by_key`: the exact
-        // route `civ_military_bridge.rs:396` already uses for the
+        // route `cartalith_civ::pipeline::mil_world` already uses for the
         // manpower model's agricultural-labour-ratio term. Out-of-range
         // falls back to `FARMERS_PER_URBANITE`, matching
         // `FoodShedInput::farmers_per_urbanite`'s own documented contract.
@@ -211,7 +211,7 @@ impl WorldGen {
         };
         // Built once and reused across every settlement — `civ_food_shed`'s
         // own doc comment on its `rc` parameter asks exactly this of a real
-        // caller, the same reuse `civ_military_bridge.rs`'s manpower pass
+        // caller, the same reuse `cartalith_civ::pipeline::mil_world`'s manpower pass
         // already gives its own `RoadComponents`.
         let mut rc = RoadComponents::build(civ.settlements.len(), &civ.ways);
         let rows: Vec<FoodShed> = (0..civ.settlements.len())
@@ -243,8 +243,8 @@ impl WorldGen {
         let lithology = civ.lithology(ws, sea_level, self.world_peak_m());
         let biome =
             cartalith_civ::build_biome_raster(&civ.water_bodies, &ws.temperature, &ws.rainfall);
-        // Same composition `landmark_geology_inputs` (`lib.rs`) and
-        // `compute_civilisation` both use — see either's own doc comment for
+        // Same composition `landmark_geology_inputs` and
+        // `compute_civilisation_with` (`cartalith_civ::pipeline`) both use — see either's own doc comment for
         // the calls this mirrors.
         let resources = cartalith_civ::build_resource_potentials(
             &lithology,

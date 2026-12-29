@@ -30,7 +30,7 @@ const WAY_RENDER_STEP_CELLS: f64 = 0.25;
 /// anyway).
 ///
 /// This is the pure core, so the index arithmetic is testable without a
-/// Godot runtime (the same reason `civ_timeline_tests` keeps `CivData` free
+/// Godot runtime (the same reason `CivData` is kept free
 /// of `godot` types); `lib.rs`'s `way_render_geometry` is the thin `Packed*` wrapper
 /// over it.
 pub fn way_render_polyline(pts: &[(f64, f64)], brks: &[usize]) -> (Vec<(f64, f64)>, Vec<usize>) {

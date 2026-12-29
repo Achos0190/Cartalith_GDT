@@ -1,0 +1,7 @@
+# T2-d, commit 2 of the branch (see README.md).
+edited cartalith-godot/src/crater_keep_out_tests.rs::civ 1 difference f5b621c6  # read: the test calls `compute_civilisation_with` with an empty mark in place of the wrapper that adds the log marks
+edited cartalith-godot/src/lib.rs::civ_pipeline_tests::civ_on 1 difference f5b621c6  # read: the test calls `compute_civilisation_with` with an empty mark in place of the wrapper that adds the log marks
+edited cartalith-godot/src/lib.rs::civ_pipeline_tests::recompute_seeding 1 difference d7a7af90  # read: the test calls `compute_civilisation_with` with an empty mark in place of the wrapper that adds the log marks
+edited cartalith-godot/src/lib.rs::forced_lake_tests::a_recompute_keeps_the_forced_lakes_and_builds_nothing_on_them 1 difference 4e14f122  # read: the test calls `compute_civilisation_with` with an empty mark in place of the wrapper that adds the log marks
+edited cartalith-godot/src/seam_wiring_civ_tests.rs::a_town_by_the_date_line_reaches_a_river_bank_because_the_ocean_is_near 1 difference a62b73c0  # read: the test calls `compute_civilisation_with` with an empty mark in place of the wrapper that adds the log marks
+edited cartalith-godot/src/seam_wiring_civ_tests.rs::a_village_track_on_a_planet_counts_the_step_at_the_date_line 1 difference a62b73c0  # read: the test calls `compute_civilisation_with` with an empty mark in place of the wrapper that adds the log marks
