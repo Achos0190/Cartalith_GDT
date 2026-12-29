@@ -171,7 +171,7 @@ pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mu
         if e.kind != Some(EdificeKind::Strato) {
             // A scoria cone lies on the others in full, whatever they do under it.
             if room.is_some() && e.kind == Some(EdificeKind::Shield) {
-                stay.extend(Cone::of(e, aged, None));
+                stay.extend(Cone::of(e, aged));
             }
             continue;
         }
@@ -191,7 +191,7 @@ pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mu
             (false, false) => {
                 rep.unchanged += 1;
                 if room.is_some() {
-                    stay.extend(Cone::of(e, aged, None));
+                    stay.extend(Cone::of(e, aged));
                 }
                 continue;
             }
@@ -402,7 +402,7 @@ pub const MAAR_SITE_BEARINGS: usize = 16;
 pub struct LateKinds {
     pub dome: bool,
     pub maar: bool,
-    /// `VolcanismParams::maar_water_sites`: a maar's site chosen by water
+    /// The app's rule: a maar's site chosen by water
     /// (see [`late_kinds`]); `false` is the eight-bearing rule bit for bit.
     pub maar_water: bool,
     /// `VolcanismParams::age_weathering` (C-5, CO-5): each dome and maar is
@@ -537,7 +537,7 @@ fn lerp(r: (f64, f64), u: f64) -> f64 {
 /// bigger edifice's summit zone is refused, and each next bearing tried (8 in
 /// all) before the cone is skipped.
 ///
-/// **`which.maar_water`** (switch `VolcanismParams::maar_water_sites`, the
+/// **`which.maar_water`** (the
 /// "Volcano leftovers" row, 2026-12-13): measured on the six census worlds,
 /// the eight-bearing rule placed one maar in six worlds because most of its
 /// few sites fell on a river, the sea or a steep slope, so maar density came
@@ -1125,7 +1125,7 @@ fn rim_push(s: &SuperSite, u: f64, v: f64, x: f64, y: f64) -> f64 {
 /// Inside, the floor blends into the offset profile across the ring-fault
 /// wall, so the stamp is continuous at the rim.
 ///
-/// `scalloped` (switch `VolcanismParams::super_scalloped_rim`, the
+/// `scalloped` (the app's; the
 /// "Volcano leftovers" row, 2026-12-13): the ring fault no longer follows
 /// the exact ellipse. Every cell's normalised radius is divided by
 /// `1 + rim_push(..) * fade(q)` ([`rim_push`]: landslide scallops plus a
@@ -1440,7 +1440,7 @@ mod tests {
     /// unchanged cone; the domes left out; each cone's own difference added; red.
     #[test]
     fn calderas_cut_a_pile_as_if_stamped_with_it() {
-        let room = Room::of(crate::EdificeModel::Morphometric { m_per_unit: 10_000.0, cinder_grid_law: true, gully_by_kind: false, cinder_floor_cull: false, age_weathering: true, height_limit: true });
+        let room = Room::of(crate::EdificeModel::Morphometric { m_per_unit: 10_000.0, cinder_grid_law: true, age_weathering: true, height_limit: true });
         let row = |kind, x: f64, y: f64, r: f64, h: f64, years: f64| {
             let mut e = PlacedEdifice { h, ..ed(kind, VolcanicSetting::Arc, years, x, y, r) };
             e.crater = (kind == EdificeKind::Strato).then(|| crater_of(r, KPC));
@@ -1456,7 +1456,7 @@ mod tests {
         ];
         let stamp = |rows: &[PlacedEdifice]| {
             let mut f = vec![0.3f32; GW * GH];
-            let cones: Vec<_> = rows.iter().map(|e| Cone::of(e, true, None).unwrap()).collect();
+            let cones: Vec<_> = rows.iter().map(|e| Cone::of(e, true).unwrap()).collect();
             change(GW, GH, false, room.unwrap(), &[], &[], &cones, |i, rise, _| f[i] = (f64::from(f[i]) + rise) as f32);
             f
         };

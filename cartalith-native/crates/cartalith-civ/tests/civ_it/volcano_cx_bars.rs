@@ -134,15 +134,6 @@ fn arm(p: &mut WorldParams, name: &str) {
             p.volc.kind_supervolcano = true;
             p.volc.kinds_force_rare = true;
         }
-        // The "Volcano leftovers" row (2026-12-13): the app with both of
-        // its switches off (the elliptical caldera, the eight-bearing maar
-        // sites -- the app before the row), or with one of them off.
-        "pre_left" => {
-            p.volc.super_scalloped_rim = false;
-            p.volc.maar_water_sites = false;
-        }
-        "no_rim" => p.volc.super_scalloped_rim = false,
-        "no_maar_water" => p.volc.maar_water_sites = false,
         // The app before R1.5 C-5 (volcanoes weathered by their own years).
         "unaged" => p.volc.age_weathering = false,
         other => panic!("unknown arm {other:?}"),
@@ -922,7 +913,7 @@ fn va6_late_kind_refusals() {
         let mut f = ws.field.as_ref().clone();
         let chan = ws.channels.as_ref().map(|c| c.chan.as_slice());
         let rep = cartalith_terrain::volcano_kinds::late_kinds(
-            cartalith_terrain::volcano_kinds::LateKinds { dome: true, maar: true, maar_water: p.volc.maar_water_sites, aged: false, wrap: false },
+            cartalith_terrain::volcano_kinds::LateKinds { dome: true, maar: true, maar_water: true, aged: false, wrap: false },
             &mut rows,
             &mut f,
             p.gw,
@@ -1044,7 +1035,7 @@ fn volcano_leftovers_census() {
             let cinders = rows.iter().filter(|e| e.kind == Some(EdificeKind::Cinder)).count();
             let mut f = ws.field.as_ref().clone();
             let rep = late_kinds(
-                LateKinds { dome: false, maar: true, maar_water: p.volc.maar_water_sites, aged: false, wrap: false },
+                LateKinds { dome: false, maar: true, maar_water: true, aged: false, wrap: false },
                 &mut rows,
                 &mut f,
                 p.gw,

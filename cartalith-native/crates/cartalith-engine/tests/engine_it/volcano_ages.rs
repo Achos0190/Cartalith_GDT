@@ -11,7 +11,7 @@ fn params(seed: i32, aged: bool) -> WorldParams {
     (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers, p.geology_model) = (400.0, 0.42, 6000.0, false, true);
     (p.crater.physical_model, p.crater.count) = (true, 0);
     let v = &mut p.volc;
-    (v.exclude_transform, v.edifice_model, v.morphometry, v.cinder_grid_law, v.maar_water_sites) = (true, true, true, true, true);
+    (v.exclude_transform, v.edifice_model, v.morphometry, v.cinder_grid_law) = (true, true, true, true);
     (v.count, v.age_weathering) = (60, aged);
     p
 }

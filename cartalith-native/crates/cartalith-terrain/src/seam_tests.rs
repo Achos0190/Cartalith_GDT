@@ -111,7 +111,7 @@ fn a_disc_at_the_date_line_is_whole() {
     let site = |cx| SuperSite { cx, cy: 24.0, a: 8.0, b: 5.0, angle: 0.4, by_rule: true, parent: None };
     let stamps: Vec<(&str, Stamp)> = vec![
         ("crater", Box::new(move |cx, w, f, m| stamp_one_crater(GW, GH, f, m, cx, 24.0, 9.0, true, true, &form, true, w))),
-        ("volcano", Box::new(|cx, w, f, m| _ = stamp_one_volcano(GW, GH, Some(f), m, 4000.0, cx, 24.0, 9.0, 3000.0, 0.1, None, None, VolcanicSetting::Arc, None, true, None, false, false, w))),
+        ("volcano", Box::new(|cx, w, f, m| _ = stamp_one_volcano(GW, GH, Some(f), m, 4000.0, cx, 24.0, 9.0, 3000.0, 0.1, None, None, VolcanicSetting::Arc, None, true, false, false, w))),
         ("supervolcano", Box::new(move |cx, w, f, m| { stamp_supervolcano(f, m, GW, GH, &site(cx), 9000.0, 2.0, false, None, w); })),
     ];
     // Rising ground, the same round both places: the supervolcano's floor is set by the ground at its rim, on both sides of the line.
@@ -150,7 +150,7 @@ fn a_disc_keeps_its_own_pattern_over_the_date_line() {
     type Stamp = Box<dyn Fn(usize, &mut [f32], &mut [f32], bool)>;
     const CX: f64 = 94.0;
     let stamps: Vec<(&str, Stamp)> = vec![
-        ("volcano", Box::new(|gw, f, m, w| _ = stamp_one_volcano(gw, GH, Some(f), m, 4000.0, CX, 24.0, 11.0, 3000.0, 0.1, Some(EdificeKind::Strato), None, VolcanicSetting::Arc, None, true, None, false, false, w))),
+        ("volcano", Box::new(|gw, f, m, w| _ = stamp_one_volcano(gw, GH, Some(f), m, 4000.0, CX, 24.0, 11.0, 3000.0, 0.1, Some(EdificeKind::Strato), None, VolcanicSetting::Arc, None, true, false, false, w))),
         ("caldera", Box::new(|gw, f, _, w| {
             let mut row = [PlacedEdifice { crater: Some((0.05, 0.1)), years: Some(5e6), age: 0.5, ..cone(CX, 11.0) }];
             assert_eq!(reprofile_calderas(gw, GH, f, &mut row, 20.0, 2.0, false, w, None).calderas, 1);
@@ -193,7 +193,7 @@ fn a_volcano_over_the_date_line_owns_both_halves() {
         let e = [cone(cx, 11.0)];
         let marks = |w| {
             let (mut f, mut m) = (vec![0f32; GW * GH], vec![0f32; GW * GH]);
-            stamp_one_volcano(GW, GH, Some(&mut f), &mut m, 4000.0, cx, 24.0, 11.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, true, None, false, false, w);
+            stamp_one_volcano(GW, GH, Some(&mut f), &mut m, 4000.0, cx, 24.0, 11.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, true, false, false, w);
             m
         };
         let (whole, old) = (marks(true), marks(false));
@@ -308,7 +308,7 @@ fn a_volcano_over_the_date_line_is_recovered_as_one() {
     use edifice_pits::{flank_mask_from_volcanic_field, EdificeFrame};
     let marks = |cx: f64| {
         let (mut f, mut m) = (vec![0f32; GW * GH], vec![0f32; GW * GH]);
-        stamp_one_volcano(GW, GH, Some(&mut f), &mut m, 4000.0, cx, 24.0, 15.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, true, None, false, false, true);
+        stamp_one_volcano(GW, GH, Some(&mut f), &mut m, 4000.0, cx, 24.0, 15.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, true, false, false, true);
         m
     };
     let frame = |cx: f64, wrap| EdificeFrame::from_volcanic_field(&marks(cx), GW, GH, wrap);
@@ -337,7 +337,7 @@ fn a_volcano_over_the_date_line_is_recovered_as_one() {
 fn flank_pits_over_the_date_line_are_filled() {
     use edifice_pits::{fill_edifice_flank_pits, flank_mask_from_volcanic_field};
     let mut m = vec![0f32; GW * GH];
-    stamp_one_volcano(GW, GH, Some(&mut vec![0f32; GW * GH]), &mut m, 4000.0, 50.0, 24.0, 15.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, true, None, false, false, true);
+    stamp_one_volcano(GW, GH, Some(&mut vec![0f32; GW * GH]), &mut m, 4000.0, 50.0, 24.0, 15.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, true, false, false, true);
     let mask = flank_mask_from_volcanic_field(&m, GW, GH, true);
     for seed in 0..24 {
         let mut rng = Mulberry32::new(seed);

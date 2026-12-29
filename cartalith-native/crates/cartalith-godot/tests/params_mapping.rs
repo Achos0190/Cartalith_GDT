@@ -962,17 +962,9 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.tect.belt_sheets = false;
     // And the causal pipeline's rock types (CB-7, Ruling LA (r), 2026-12-20): a save without the key cut rock-blind.
     expect.tect.belt_rock = false;
-    // And Ruling CO item 2: a save without the key had the 4-cell gully law.
-    expect.volc.gully_by_kind = false;
     // And Ruling IU item 1: a save without the keys had no karst and rock-blind valley widths.
     expect.geology_karst = false;
     expect.geology_carve = false;
-    // And Ruling IU item 4: a save without the key stamped every scoria cone.
-    expect.volc.cinder_floor_cull = false;
-    // And the "Volcano leftovers" row (2026-12-13): a save without the keys had the elliptical caldera and the
-    // eight-bearing maar sites.
-    expect.volc.super_scalloped_rim = false;
-    expect.volc.maar_water_sites = false;
     assert_eq!(p, expect, "a reference export must leave the table at its defaults");
 
     // Unknown keys, wrong types, and out-of-range values side by side.
@@ -1315,10 +1307,6 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.tect.belt_causal = false; // CB-9 (2026-12-21)
     neutral.tect.belt_sheets = false; // CB-9 (2026-12-21)
     neutral.tect.belt_rock = false; // CB-9 (2026-12-21)
-    neutral.volc.gully_by_kind = false; // Ruling CO item 2 (2026-12-01)
-    neutral.volc.cinder_floor_cull = false; // Ruling IU item 4 (2026-12-05)
-    neutral.volc.super_scalloped_rim = false; // the Volcano leftovers row (2026-12-13)
-    neutral.volc.maar_water_sites = false; // the Volcano leftovers row (2026-12-13)
     neutral.volc.age_weathering = false; // R1.5 C-5, Ruling LC item 35 (SW-1)
     neutral.geology_cover = false; // R1.5 C-10, Ruling LC items 43, 53 and 54 (SW-2, 2026-12-23)
     neutral.rebound_lifts_beds = false; // R1.5 C-8 (SW-2)

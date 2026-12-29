@@ -469,14 +469,6 @@ pub fn defaults() -> WorldParams {
     // `cartalith-native/docs/evidence/causal-belts-cb7-rust-2026-12-20/`. Off in `WorldParams::defaults` and when a save
     // lacks the key. Not a user control (`NOT_OFFERED`): a row so a save records whether its belts were cut by rock.
     p.tect.belt_rock = true;
-    // Owner Ruling IU item 4, option E (2026-12-05): scoria cones whose grid floor (2.5 cells) is over 5 km on the
-    // ground are not stamped, so only world-extent maps change (`cartalith_terrain::cinder_floor_culled`). Off in
-    // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`).
-    p.volc.cinder_floor_cull = true;
-    // Owner Ruling CO item 2 (built 2026-12-01): `volc.gully_by_kind` (flank gullies spaced in km by kind, depth
-    // capped by the cone) is built but deliberately NOT switched on here: measured on four 800 km seeds it doubled
-    // the closed hollows on 71077345's edifices (90 -> 236) and drew straighter spokes at x16, so switching it on
-    // is the owner's call (`OUTSTANDING_WORK.md`). Off at both boundaries and for a save without the key.
     // Owner Ruling DB item 3 (2026-10-25): the higher world ceiling -- H2's
     // smooth top saturates toward `orogen::high_ceiling_top` (twice `peak_m`) instead
     // of 1, so a tall volcano on high ground keeps its summit instead of a
@@ -526,13 +518,6 @@ pub fn defaults() -> WorldParams {
     p.volc.kind_maar = true;
     p.volc.kind_supervolcano = true;
     p.volc.kind_flood_basalt = true;
-    // The "Volcano leftovers" row (2026-12-13; before the refactor, Ruling KG): the supervolcano's caldera follows a
-    // scalloped, noisy rim instead of an exact ellipse, and a maar's site is chosen by its water setting instead of by
-    // the first of eight bearings to survive the refusals (`VolcanismParams::super_scalloped_rim`,
-    // `maar_water_sites`). Off in `WorldParams::defaults`; off when a save lacks the key. Not user controls
-    // (`NOT_OFFERED`).
-    p.volc.super_scalloped_rim = true;
-    p.volc.maar_water_sites = true;
     // R1.5 C-5 with NQ-6 (owner Ruling LC items 11, 19 and 35): every volcano is weathered by its own years, and a dome or a maar may
     // cross a planet's seam (`VolcanismParams::age_weathering`). Off in `WorldParams::defaults`; a fix, so on for saved worlds too
     // (`R15_FIXES`). Not a user control (`NOT_OFFERED`).
@@ -673,7 +658,7 @@ pub fn reference_grid_h(gw: usize, world: bool) -> usize {
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. Which ruling hid a key, and which way it stands in the
 /// app, is on its row in [`PARAMS`] and its line in [`defaults`]. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.super_scalloped_rim", "volc.maar_water_sites", "volc.age_weathering", "gen.geology_cover", "gen.rebound_lifts_beds", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.age_weathering", "gen.geology_cover", "gen.rebound_lifts_beds", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -1239,18 +1224,6 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "volc.cinder_grid_law", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Scoria cones sized for the grid", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.cinder_grid_law), set_fn: |p, v| p.volc.cinder_grid_law = v != 0.0 },
-    // Ruling IU item 4 (2026-12-05): no scoria cone where its 2.5-cell floor is over 5 km on the ground. ON at the
-    // app boundary, OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
-    // Inert unless `volc.cinder_grid_law` (and the morphometry) is on.
-    ParamSpec { key: "volc.cinder_floor_cull", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "No scoria cone where its floor exceeds 5 km", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.cinder_floor_cull), set_fn: |p, v| p.volc.cinder_floor_cull = v != 0.0 },
-    // Ruling CO item 2 (2026-12-01): flank gullies by kind, capped by the cone. Built and OFF at both boundaries
-    // until the owner switches it on (see `defaults`); OFF for a save without the key. Not offered (`NOT_OFFERED`).
-    // Inert unless `volc.morphometry` is on.
-    ParamSpec { key: "volc.gully_by_kind", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Volcano gullies spaced by kind", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.gully_by_kind), set_fn: |p, v| p.volc.gully_by_kind = v != 0.0 },
     // Owner Ruling CX item 6 (2026-10-24): active craters stay dry. ON at the
     // app boundary, OFF in `WorldParams::defaults`; a row so a save records
     // it; a save without the key reloads OFF (`apply_saved_state`). No GUI row.
@@ -1283,14 +1256,6 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "volc.kind_flood_basalt", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "A flood-basalt plateau, drawn only", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.kind_flood_basalt), set_fn: |p, v| p.volc.kind_flood_basalt = v != 0.0 },
-    // The "Volcano leftovers" row (2026-12-13): ON at the app boundary, OFF in `WorldParams::defaults` and for a save
-    // without the key. Not offered (`NOT_OFFERED`): rows so a save records which rule made its caldera and maars.
-    ParamSpec { key: "volc.super_scalloped_rim", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Supervolcano caldera with a scalloped rim", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.super_scalloped_rim), set_fn: |p, v| p.volc.super_scalloped_rim = v != 0.0 },
-    ParamSpec { key: "volc.maar_water_sites", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Maars sited by groundwater (rivers, lakes, the sea)", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.volc.maar_water_sites), set_fn: |p, v| p.volc.maar_water_sites = v != 0.0 },
     // R1.5 C-5's switch, as `gen.geology_cover`. How the stored volcanoes were stamped is the world's own record
     // (`WorldState::volcanoes_aged`).
     ParamSpec { key: "volc.age_weathering", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
@@ -2067,10 +2032,7 @@ const JS_PATHS: &[(&str, &str)] = &[
     // split; there is no `state.volc` key to write it to.
     ("volc.morphometry", ""),
     ("volc.cinder_grid_law", ""),
-    // Port-only (Ruling CO item 2): the reference's cone has no gullies.
-    ("volc.gully_by_kind", ""),
     // Port-only (Ruling IU item 4): the reference has no grid floor to cull.
-    ("volc.cinder_floor_cull", ""),
     ("volc.dry_active_craters", ""),
     // Port-only (Ruling DB item 2): the reference builds no new land.
     ("volc.lava_bench", ""),
@@ -2081,9 +2043,6 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("volc.kind_caldera", ""),
     ("volc.kind_supervolcano", ""),
     ("volc.kind_flood_basalt", ""),
-    // Port-only (the "Volcano leftovers" row): the reference has no supervolcano or maar.
-    ("volc.super_scalloped_rim", ""),
-    ("volc.maar_water_sites", ""),
     // Port-only (R1.5 C-5); the reference damps a cone by its age draw alone.
     ("volc.age_weathering", ""),
     // Port-only (R1.5 C-7); the reference stamps every cone before its rivers.
@@ -2538,10 +2497,6 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("volc.morphometry", Value::Bool(false)),
     // Ruling CX item 4's cinder law (2026-10-24).
     ("volc.cinder_grid_law", Value::Bool(false)),
-    // Ruling CO item 2's gullies by kind (2026-12-01).
-    ("volc.gully_by_kind", Value::Bool(false)),
-    // Ruling IU item 4's scoria-cone cull (2026-12-05).
-    ("volc.cinder_floor_cull", Value::Bool(false)),
     // Ruling CX item 6's dry active craters (2026-10-24).
     ("volc.dry_active_craters", Value::Bool(false)),
     // Ruling DB item 2's lava benches (2026-10-25).
@@ -2553,9 +2508,6 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("volc.kind_caldera", Value::Bool(false)),
     ("volc.kind_supervolcano", Value::Bool(false)),
     ("volc.kind_flood_basalt", Value::Bool(false)),
-    // The "Volcano leftovers" row (2026-12-13): the elliptical caldera and the eight-bearing maar sites.
-    ("volc.super_scalloped_rim", Value::Bool(false)),
-    ("volc.maar_water_sites", Value::Bool(false)),
     // The garrison border-exposure scale (Ruling AZ), a setting: a save
     // without `civ.garrison_exposure_scale` at all is either a genuine
     // reference-app export or one written between 382945a and the `CivParams`

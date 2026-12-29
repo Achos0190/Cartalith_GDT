@@ -63,24 +63,22 @@ pub struct Stamped {
 }
 
 impl Stamped {
-    /// The morphometric model's `(cinder_grid_law, gully_by_kind, cinder_floor_cull, age_weathering)`; no other model has any of them.
-    fn laws(&self) -> (bool, bool, bool, bool) {
+    /// The morphometric model's `(cinder_grid_law, age_weathering)`; no other model has either.
+    fn laws(&self) -> (bool, bool) {
         match self.model {
-            EdificeModel::Morphometric { cinder_grid_law, gully_by_kind, cinder_floor_cull, age_weathering, .. } => (cinder_grid_law, gully_by_kind, cinder_floor_cull, age_weathering),
-            _ => (false, false, false, false),
+            EdificeModel::Morphometric { cinder_grid_law, age_weathering, .. } => (cinder_grid_law, age_weathering),
+            _ => (false, false),
         }
     }
 
     /// Whether S8 stamped the row `e`: every one but a scoria cone on a grid too coarse for it, which is recorded and stands nowhere (Ruling IU item 4).
     fn stamps(&self, e: &PlacedEdifice) -> bool {
-        let (law, _, cull, _) = self.laws();
-        e.kind != Some(EdificeKind::Cinder) || !(law && cull && cinder_floor_culled(self.cell_km))
+        e.kind != Some(EdificeKind::Cinder) || !(self.laws().0 && cinder_floor_culled(self.cell_km))
     }
 
     /// The volcano of the row `e` as S8 stamped it; `None` for a row without a kind (the reference's cone).
     fn cone(&self, e: &PlacedEdifice) -> Option<Cone> {
-        let (_, by_kind, _, aged) = self.laws();
-        Cone::of(e, aged, by_kind.then_some(self.cell_km))
+        Cone::of(e, self.laws().1)
     }
 
     /// Calls `f` with every cell of `e`'s disc on the map, its distance from the centre as a share of the radius, and what S8 added there: a little
@@ -213,9 +211,9 @@ mod tests {
     /// A world's top well over 1, as the high ceiling of a map with giants has it; the same number as an `f32`, as the engine's is, so a summit can stand exactly at it.
     const TOP: f64 = 1.25;
 
-    /// The app's model; `gully_by_kind` and `age_weathering` as given.
-    fn model(gully_by_kind: bool, age_weathering: bool) -> EdificeModel {
-        EdificeModel::Morphometric { m_per_unit: 10_000.0, cinder_grid_law: true, gully_by_kind, cinder_floor_cull: true, age_weathering, height_limit: false }
+    /// The app's model without the height limit; `age_weathering` as given.
+    fn model(age_weathering: bool) -> EdificeModel {
+        EdificeModel::Morphometric { m_per_unit: 10_000.0, cinder_grid_law: true, age_weathering, height_limit: false }
     }
 
     fn map(wrap: bool, model: EdificeModel) -> Stamped {
@@ -246,16 +244,16 @@ mod tests {
         v
     }
 
-    /// Protects: lifting off undoes the real stamp, for every kind, with and without the ageing and the gullies by kind, two cones deep, over a planet's date line and over the map's
+    /// Protects: lifting off undoes the real stamp, for every kind, with and without the ageing, two cones deep, over a planet's date line and over the map's
     /// north and south edges, on a massif as high as the ceiling squeezes: the ground and the old cones beside them come back to a millionth, and the marks are those of the old cones alone, to the bit, where those overlap too.
-    /// MUTATIONS: `age_weathering`, `gully_by_kind`, `crater` or `wrap` read as their opposite in `disc`; a row of the disc left out in the south or the north; the claim's age left out; the last claim kept, not the greatest; `which` not left out of the marks; the marks
+    /// MUTATIONS: `age_weathering`, `crater` or `wrap` read as their opposite in `disc`; a row of the disc left out in the south or the north; the claim's age left out; the last claim kept, not the greatest; `which` not left out of the marks; the marks
     /// stopped at the date line (`marks_without` with `wrap: false`); red.
     #[test]
     fn what_is_lifted_off_is_what_was_stamped() {
         // Up to 2.6, twice the world's top: S10 has not squeezed it yet.
         let ground: Vec<f32> = hills().iter().enumerate().map(|(i, h)| h + 2.0 * (1.0 - ((i % GW) as f32 - 10.0).hypot((i / GW) as f32 - 45.0) / 40.0).max(0.0)).collect();
-        for (aged, by_kind, wrap) in [(true, false, true), (true, false, false), (false, true, true), (false, false, false)] {
-            let s = map(wrap, model(by_kind, aged));
+        for (aged, wrap) in [(true, true), (true, false), (false, true), (false, false)] {
+            let s = map(wrap, model(aged));
             // The second lies on the first's flank and is older, so it claims less there. The third stands over the right edge, so on a planet its marks go on at the left one.
             let old = [(85.0, 60.0, 28.0, 3000.0, 0.7, EdificeKind::Strato, None), (100.0, 55.0, 20.0, 1500.0, 0.9, EdificeKind::Shield, None), (155.0, 85.0, 14.0, 1500.0, 0.6, EdificeKind::Shield, None)];
             // All under 10 000 years at these draws; the first two lie on one another, over the left edge.
@@ -271,7 +269,7 @@ mod tests {
             let stamped = |cones: &[(f64, f64, f64, f64, f64, EdificeKind, Option<(f64, f64, f64)>)]| {
                 let (mut f, mut marks, mut t) = (ground.clone(), vec![0f32; GW * GH], VolcanoTrace::new(GW * GH));
                 for &(cx, cy, r, h, age, kind, crater) in cones {
-                    stamp_one_volcano(GW, GH, Some(&mut f), &mut marks, 10_000.0, cx, cy, r, h, age, Some(kind), crater, VolcanicSetting::Arc, Some(&mut t), true, by_kind.then_some(1.0), false, aged, wrap);
+                    stamp_one_volcano(GW, GH, Some(&mut f), &mut marks, 10_000.0, cx, cy, r, h, age, Some(kind), crater, VolcanicSetting::Arc, Some(&mut t), true, false, aged, wrap);
                 }
                 (f, marks, t.edifices)
             };
@@ -282,11 +280,11 @@ mod tests {
             assert_eq!(old_marks[85 * GW + 4] > 0.0, wrap, "premise: an old cone over the date line");
             take_off(&mut f, &rows, &all, &s);
             let worst = (0..f.len()).map(|i| (f[i] - without[i]).abs()).fold(0.0, f32::max);
-            assert!(worst < 1e-6, "aged {aged}, by kind {by_kind}, wrap {wrap}: {worst} left");
-            assert!(marks_without(&rows, &all, &s) == old_marks, "aged {aged}, by kind {by_kind}, wrap {wrap}: the marks");
+            assert!(worst < 1e-6, "aged {aged}, wrap {wrap}: {worst} left");
+            assert!(marks_without(&rows, &all, &s) == old_marks, "aged {aged}, wrap {wrap}: the marks");
         }
         // On a grid too coarse for a scoria cone its row marks nothing.
-        let coarse = Stamped { cell_km: 3.0, ..map(false, model(false, true)) };
+        let coarse = Stamped { cell_km: 3.0, ..map(false, model(true)) };
         assert!(marks_without(&[row(EdificeKind::Cinder, 60.0, 60.0, 4.0, 0.1, 5e5)], &[], &coarse).iter().all(|m| *m == 0.0));
     }
 
@@ -297,9 +295,9 @@ mod tests {
     #[test]
     #[allow(clippy::type_complexity)] // a row a cone, as in the test above
     fn joined_cones_come_off_and_go_on_whole() {
-        let joined = EdificeModel::Morphometric { m_per_unit: 10_000.0, cinder_grid_law: true, gully_by_kind: false, cinder_floor_cull: true, age_weathering: true, height_limit: true };
+        let joined = EdificeModel::Morphometric { m_per_unit: 10_000.0, cinder_grid_law: true, age_weathering: true, height_limit: true };
         let (s, room) = (map(true, joined), Room::of(joined));
-        let plan = |(cx, cy, rad_cells, height_m, age, kind, crater): (f64, f64, f64, f64, f64, EdificeKind, Option<(f64, f64, f64)>)| PlannedVolcano { cx, cy, rad_cells, height_m, age, kind: Some(kind), crater, setting: VolcanicSetting::Arc, gully_cell_km: None, bare: false, aged: true };
+        let plan = |(cx, cy, rad_cells, height_m, age, kind, crater): (f64, f64, f64, f64, f64, EdificeKind, Option<(f64, f64, f64)>)| PlannedVolcano { cx, cy, rad_cells, height_m, age, kind: Some(kind), crater, setting: VolcanicSetting::Arc, bare: false, aged: true };
         // The last young one is a scoria cone in the crater of an older one: its own crater cuts into that.
         let old = [(85.0, 60.0, 28.0, 5000.0, 0.7, EdificeKind::Strato, None), (88.0, 58.0, 22.0, 4000.0, 0.65, EdificeKind::Strato, None), (100.0, 55.0, 20.0, 4000.0, 0.9, EdificeKind::Shield, None), (3.0, 40.0, 24.0, 5000.0, 0.6, EdificeKind::Strato, None), (130.0, 30.0, 9.0, 800.0, 0.2, EdificeKind::Cinder, None)];
         let young = [(80.0, 55.0, 24.5, 5400.0, 0.01, EdificeKind::Strato, Some((0.03, 0.07, crate::STRATO_CRATER_DEPTH))), (155.0, 47.5, 15.0, 2500.0, 0.05, EdificeKind::Strato, None), (131.0, 31.0, 8.0, 800.0, 0.03, EdificeKind::Cinder, None)];
@@ -334,7 +332,7 @@ mod tests {
     /// The height a summit at the very top was squeezed from is a number too. MUTATIONS: the `min` left out of `soft_ceiling_undone`; `field[i].max(..)` as the bare value; red.
     #[test]
     fn the_ends_of_the_scale_stay_on_it() {
-        let s = map(false, model(false, true));
+        let s = map(false, model(true));
         let e = row(EdificeKind::Shield, 80.0, 60.0, 20.0, 0.4, 100.0);
         assert!(laid(&vec![TOP as f32; GW * GH], e, &s).iter().all(|v| *v == TOP as f32));
         assert!(soft_ceiling_undone(TOP, TOP).is_finite());
@@ -349,7 +347,7 @@ mod tests {
     /// MUTATIONS: the ground smoothed by a mean first; `+ add` left out, or a tenth more; red.
     #[test]
     fn a_cone_lies_as_thick_as_it_was_planned_on_any_ground() {
-        let s = map(false, model(false, true));
+        let s = map(false, model(true));
         let e = row(EdificeKind::Strato, 80.0, 60.0, 40.0, 0.3, 800.0);
         for (what, around, middle) in [("an older peak", 0.5f32, 0.8f32), ("an island", 0.1, 0.45), ("a massif at the top", 0.9, 1.24), ("a gorge", 0.7, 0.2)] {
             let ground: Vec<f32> = (0..GW * GH).map(|i| around + (middle - around) * (1.0 - ((i % GW) as f32 - 85.0).hypot((i / GW) as f32 - 60.0) / 14.0).max(0.0)).collect();
@@ -367,7 +365,7 @@ mod tests {
     /// narrow end and not the wide one, and the lava ended in a wall across the valley (7 006 m beside 4 855, seed 7106). MUTATIONS: that fill put back; the thickness laid twice; red.
     #[test]
     fn a_cone_makes_no_cliff() {
-        let s = map(false, model(false, true));
+        let s = map(false, model(true));
         let rows = [row(EdificeKind::Shield, 70.0, 60.0, 45.0, 0.3, 900.0), row(EdificeKind::Strato, 95.0, 55.0, 30.0, 0.5, 100.0)];
         let mut thick = vec![0f64; GW * GH];
         rows.iter().for_each(|e| thickness(e, &s).iter().for_each(|&(i, _, add)| thick[i] += add.max(0.0)));
@@ -392,7 +390,7 @@ mod tests {
     /// Protects: a cone lies on what the cone before it left. MUTATION: every cone laid on the ground before the first; red.
     #[test]
     fn a_cone_lies_on_the_cone_before_it() {
-        let s = map(false, model(false, true));
+        let s = map(false, model(true));
         let rows = [row(EdificeKind::Strato, 70.0, 60.0, 30.0, 0.5, 900.0), row(EdificeKind::Shield, 95.0, 60.0, 35.0, 0.4, 100.0)];
         let mut both = hills();
         lay_down(&mut both, &rows, &[0, 1], &s);
@@ -403,7 +401,7 @@ mod tests {
     /// lies over the top. MUTATIONS: `soft_ceiling_to` left out of `lay_down`, or its undoing; red.
     #[test]
     fn a_cone_on_level_ground_is_the_cone_that_was_planned() {
-        let s = map(false, model(false, true));
+        let s = map(false, model(true));
         for (level, h) in [(0.5f32, 0.3), (0.85, 0.6), (1.1, 0.3)] {
             let e = row(EdificeKind::Strato, 80.0, 60.0, 30.0, h, 500.0);
             let mut planned = vec![soft_ceiling_undone(f64::from(level), TOP); GW * GH];
@@ -422,7 +420,7 @@ mod tests {
     /// MUTATIONS: `<` as `<=`; `total_cmp` turned round; the cull or the collapse left out; `s.wrap.then_some` as `None`; red.
     #[test]
     fn the_young_wait_oldest_first_and_what_collapsed_does_not() {
-        let s = map(true, model(false, true));
+        let s = map(true, model(true));
         let c = EdificeKind::Cinder;
         let mut rows = vec![
             row(EdificeKind::Strato, 60.0, 20.0, 8.0, 0.3, 400.0),
@@ -463,11 +461,11 @@ mod tests {
     /// cones claim it alike. MUTATIONS: the equality as `<=`; the threshold left out; `volcanic` or `NO_LAYER` left out; `dedup` left out; red.
     #[test]
     fn the_caps_are_the_cones_own_cells() {
-        let s = map(false, model(false, true));
+        let s = map(false, model(true));
         let (mut f, mut marks, mut t) = (vec![0.5f32; GW * GH], vec![0f32; GW * GH], VolcanoTrace::new(GW * GH));
         // The first two are twins, so every cell is claimed by both; the third is another cone's, laid over their flank, and is not asked about.
         for (cx, age) in [(60.0, 0.05), (60.0, 0.05), (80.0, 0.02)] {
-            stamp_one_volcano(GW, GH, Some(&mut f), &mut marks, 10_000.0, cx, 60.0, 20.0, 2000.0, age, Some(EdificeKind::Shield), None, VolcanicSetting::Hotspot, Some(&mut t), true, None, false, true, false);
+            stamp_one_volcano(GW, GH, Some(&mut f), &mut marks, 10_000.0, cx, 60.0, 20.0, 2000.0, age, Some(EdificeKind::Shield), None, VolcanicSetting::Hotspot, Some(&mut t), true, false, true, false);
         }
         let (mut top, mut sub) = (vec![Rock::PlateauBasalt as u8; GW * GH], vec![Rock::Granite as u8; GW * GH]);
         let (crust, foreign) = (60 * GW + 60, 60 * GW + 58);

@@ -336,8 +336,6 @@ pub(crate) fn edifice_model(p: &WorldParams, sea: impl FnOnce() -> f64) -> carta
         (true, true) => EdificeModel::Morphometric {
             m_per_unit: p.peak_m / (1.0 - sea()).max(1e-6),
             cinder_grid_law: v.cinder_grid_law,
-            gully_by_kind: v.gully_by_kind,
-            cinder_floor_cull: v.cinder_floor_cull,
             age_weathering: v.age_weathering,
             height_limit: v.height_limit,
         },
@@ -751,7 +749,7 @@ fn cut_calderas(p: &WorldParams, sea_level: f64, world_top: f32, edifices: &mut 
 fn collapse(p: &WorldParams, sea_level: f64, world_top: f32, edifices: &[cartalith_terrain::PlacedEdifice], site: &SuperSite, field: &mut [f32], marks: &mut [f32]) {
     let aged = p.volc.age_weathering.then(|| cartalith_terrain::volcano_kinds::super_years(edifices, site));
     let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-    cartalith_terrain::volcano_kinds::stamp_supervolcano(field, marks, p.gw, p.gh, site, m_per_unit, world_top, p.volc.super_scalloped_rim, aged, p.world);
+    cartalith_terrain::volcano_kinds::stamp_supervolcano(field, marks, p.gw, p.gh, site, m_per_unit, world_top, true, aged, p.world);
 }
 
 /// **K9, the land before the ceiling** (C-7, CO-2; `volc.young_after_ice`): the land with every volcano and crater on it, kept while its summits still stand at the
@@ -949,7 +947,7 @@ mod tests {
         let sea = 0.7;
         for limit in [false, true] {
             p.volc.height_limit = limit;
-            let model = EdificeModel::Morphometric { m_per_unit: 6000.0 / (1.0 - sea), cinder_grid_law: false, gully_by_kind: false, cinder_floor_cull: false, age_weathering: true, height_limit: limit };
+            let model = EdificeModel::Morphometric { m_per_unit: 6000.0 / (1.0 - sea), cinder_grid_law: false, age_weathering: true, height_limit: limit };
             let cut = |by: &dyn Fn(&mut [PlacedEdifice], &mut [f32])| {
                 let (mut rows, mut f) = ([row(48.0), row(50.0)], vec![0.9f32; GW * GH]);
                 by(&mut rows, &mut f);
@@ -994,7 +992,7 @@ mod tests {
     }
 
     /// Protects K7's promise, stage by stage as the head runs them: the ground it bares is the ground, everywhere, as if the young volcanoes had never been stamped. Under summits the world's top squeezed
-    /// flat, on a massif over the top, in a valley a cone dams, over the date line, between old cones that S13 gives calderas; levelled and not, with the gullies by kind and without; within a tenth of a metre, and to the bit where
+    /// flat, on a massif over the top, in a valley a cone dams, over the date line, between old cones that S13 gives calderas; levelled and not; within a tenth of a metre, and to the bit where
     /// no young cone reached and no hollow was dammed. The first build was off by up to 16 km here. And the switch off, a hard top or old volcanoes alone keep no land at all.
     /// MUTATIONS: the cones taken off after the ceiling; `others` as `stood` or not re-cut; the marks of the planned land, or the curve fitted anew; the old cones' `volcanic_field` left out of `marks`;
     /// `cell_km` over `p.gh`, or `age_weathering` turned round, in `stamped`/`edifice_model` (the check's survivors); each of the three gates of `land_before_ceiling`; red.
@@ -1002,15 +1000,14 @@ mod tests {
     fn the_ground_under_the_young_volcanoes_is_the_ground() {
         const GW: usize = 192;
         const GH: usize = 96;
-        let base = |levelled: bool, by_kind: bool| {
+        // 1.98 km a cell: just fine enough for scoria cones, so a cell told wrongly loses them.
+        let base = |levelled: bool| {
             let mut p = WorldParams::defaults(GW, GH, 1);
             (p.world, p.map_width_km, p.sea_level, p.peak_m) = (true, 380.0, 0.42, 6000.0);
             (p.geology_model, p.tect.orogen_relief, p.tect.high_ceiling, p.peak_earth) = (true, true, true, true);
             (p.hypsometry_earth, p.hypsometry_ii, p.hypsometry_il, p.hypsometry_ki) = (levelled, true, true, true);
             let v = &mut p.volc;
-            (v.provinces, v.edifice_model, v.morphometry, v.cinder_grid_law, v.age_weathering, v.kind_caldera, v.gully_by_kind, v.young_after_ice) = (false, true, true, true, true, true, by_kind, true);
-            // 1.98 km a cell: just fine enough for scoria cones, so a cell told wrongly loses them.
-            v.cinder_floor_cull = true;
+            (v.provinces, v.edifice_model, v.morphometry, v.cinder_grid_law, v.age_weathering, v.kind_caldera, v.young_after_ice) = (false, true, true, true, true, true, true);
             p
         };
         // Hills over a plain with a sea in it, a massif over the world's top, and a valley across the map.
@@ -1021,8 +1018,8 @@ mod tests {
             0.52 + 0.06 * (x * 0.21).sin() * (y * 0.17).cos() + massif - valley - 0.3 * (1.0 - (x - 60.0).hypot(y - 80.0) / 18.0).max(0.0)
         }).collect();
         let is_young = |e: &PlacedEdifice| e.years.is_some_and(|y| y < cartalith_terrain::volcano_age::FRESH_YEARS);
-        for (levelled, by_kind) in [(true, false), (false, true)] {
-            let p = base(levelled, by_kind);
+        for levelled in [true, false] {
+            let p = base(levelled);
             // Six volcanoes that are all old, then 25 that are all young: a draw under 0.16 is under 10 000 years.
             let old = (1..60).map(|s| (s, 6, 1.0)).find(|&d| { let t = settled(&p, &raw, &[d], None).1; !t.iter().any(is_young) && t.iter().any(cartalith_terrain::volcano_kinds::is_caldera_cone) }).expect("a draw of old volcanoes only, one with a caldera");
             let (planned, table, curve, ground) = settled(&p, &raw, &[old, (17, 25, 0.12)], None);
@@ -1047,7 +1044,7 @@ mod tests {
         }
         let without: [fn(&mut WorldParams); 2] = [|p| p.volc.young_after_ice = false, |p| p.tect.orogen_relief = false];
         for off in without {
-            let mut p = base(true, false);
+            let mut p = base(true);
             off(&mut p);
             assert!(settled(&p, &raw, &[(5, 25, 0.12)], None).3.is_none());
         }

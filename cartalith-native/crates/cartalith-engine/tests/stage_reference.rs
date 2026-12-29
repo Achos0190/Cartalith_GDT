@@ -56,8 +56,8 @@ fn app(seed: i32, km: f64) -> WorldParams {
     (t.narrow_plate_base_blur, t.orogen_relief, t.orogen_gully_irregular, t.boundary_crossing_number, t.high_ceiling) = (true, true, true, true, true);
     (t.planet_window, t.belt_zones, t.belt_folds, t.belt_causal, t.belt_sheets, t.belt_rock) = (true, true, true, true, true, true);
     let v = &mut p.volc;
-    (v.exclude_transform, v.edifice_model, v.morphometry, v.cinder_grid_law, v.cinder_floor_cull, v.fill_edifice_pits) = (true, true, true, true, true, true);
-    (v.dry_active_craters, v.lava_bench, v.super_scalloped_rim, v.maar_water_sites) = (true, true, true, true);
+    (v.exclude_transform, v.edifice_model, v.morphometry, v.cinder_grid_law, v.fill_edifice_pits) = (true, true, true, true, true);
+    (v.dry_active_craters, v.lava_bench) = (true, true);
     (v.kind_dome, v.kind_caldera, v.kind_maar, v.kind_supervolcano, v.kind_flood_basalt) = (true, true, true, true, true);
     p
 }
