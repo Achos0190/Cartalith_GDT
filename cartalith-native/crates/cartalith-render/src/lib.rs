@@ -4,6 +4,9 @@
 //! Why a crate of its own: `cartalith-godot` can only be tested through a running Godot or by compiling its files again
 //! into each test program. This crate links like any other, and a change to a `#[func]` does not compile it again.
 //!
+//! In these files' comments `lib.rs`, `export_raster.rs`, `river_stroke`, `lod_bridge`, `sample_bridge` and
+//! `tests/render_it/` are `cartalith-godot`'s, where the pictures are asked for and where the renderer's test files stand.
+//!
 //! Must never: depend on `godot` (`cartalith-engine/tests/layering.rs` holds that), or decide anything about the world.
 //! Heights, waters and towns come from the crates below; what is worked out here is drawn and then forgotten.
 

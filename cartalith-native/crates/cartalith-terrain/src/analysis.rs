@@ -12,7 +12,7 @@
 //!   resolution-scaled Laplacian inline, private to the classifier.
 //! - `cartalith-civ::wildlife.rs` computes a 4-neighbour Weiss-2001 TPI inline,
 //!   private to the ecoregion flood-fill.
-//! - `cartalith-godot::render.rs::build_ao` computes a **two-scale,
+//! - `cartalith-render`'s `render::build_ao` computes a **two-scale,
 //!   RMS-normalised cavity map** — a better TPI than §4 asks for — but it is
 //!   `pub(crate)` in the renderer.
 //!

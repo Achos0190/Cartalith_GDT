@@ -749,6 +749,7 @@ const AA_CLINKER: Rgb = (64.0, 57.0, 52.0);
 /// lobes and embayments a little longer than the flow is wide, octaves down
 /// to 4 m under the zoom law. Kept inside
 /// `cartalith_terrain::lava_flows::REACH_HW` by a test.
+#[cfg_attr(not(test), allow(dead_code))] // only the test of the reach reads it
 const MARGIN_AMP: f64 = 0.52;
 /// The material the margin is drawn from (only its edge is read; the heat
 /// and glow fields are unused).

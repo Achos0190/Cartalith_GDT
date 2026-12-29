@@ -62,14 +62,8 @@ rayon = "1"
 # since the reader was written; this only makes it a direct one, the same
 # precedent `cartalith-terrain`/`cartalith-spatial` set above.
 serde_json = "1.0.151"
-# `GUI_GAP_REGISTER.md` CA-08's "Save preset": `TerrainAppearance` (and the
-# `Npr` block and `ElevationRamp` inside it) derive `Serialize`/`Deserialize`
-# so a named look can be written to and read back from a small JSON file. The
-# one Rust line §7.15 said the whole feature depends on. Same version the four
-# sibling crates that already derive serde declare, so this is new only to this
-# crate's own graph -- and it must be a *regular* dependency, not a dev one,
-# because `render.rs` is `#[path]`-included by five separate test targets that
-# each compile it as library code.
+# The small records this crate writes and reads as JSON (label styles, name styles, places, geology, the substrate)
+# derive `Serialize`/`Deserialize`. The looks' own are in `cartalith-render` since T3-a.
 serde = { version = "1.0.229", features = ["derive"] }
 
 # Multi-GPU (`GUI_GAP_REGISTER.md` PR-01/PR-02/PR-04/PR-05): this was a
@@ -101,7 +95,7 @@ log = "0.4"
 cartalith-trace = { path = "../cartalith-trace" }
 tracing = { version = "0.1", default-features = false, features = ["std", "max_level_debug", "release_max_level_info"] }
 
-# `EXPORT_SCOPE.md` §7 milestone E2, `export_stream.rs`: a 16K/32K raster is
+# `EXPORT_SCOPE.md` §7 milestone E2, `cartalith-render`'s `export_stream.rs`: a 16K/32K raster is
 # written band by band and never held whole, so the encoder must take rows
 # incrementally. `image`'s `PngEncoder` takes a whole buffer; `png`'s
 # `StreamWriter` does not. Not a new package: 0.18.1 was already resolved in

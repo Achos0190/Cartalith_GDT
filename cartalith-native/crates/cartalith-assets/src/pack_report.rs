@@ -178,7 +178,7 @@ pub fn seam_score(img: &DecodedImage) -> SeamScore {
 ///
 /// **Narrowed by AP-3 (Ruling CQ Q2, 2026-10-18).** Until AP-3 this also
 /// named the settlement, POI, sea-mark and custom families, because
-/// `LoadedPack` (`cartalith-godot`'s `pack.rs`) had no field for their art.
+/// `LoadedPack` (`cartalith-render`'s `pack.rs`) had no field for their art.
 /// It now does (`LoadedPack::markers`), and the app's overlay draws a placed
 /// icon of those families with its pack sprite (`map_overlay.gd`
 /// `marker_art_enabled`, on in the app), so naming them would be false.

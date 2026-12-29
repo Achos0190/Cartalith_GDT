@@ -4,9 +4,8 @@
 //! placeholder hypsometric tint (`color_for_height`/`hillshade` in
 //! `lib.rs`, removed).
 //!
-//! Presentation-only math for the 2D map view: no simulation logic, no new
-//! subsystem crate, matching `ARCHITECTURE.md`'s existing precedent of the
-//! old placeholder living directly in `cartalith-godot`.
+//! Presentation-only math for the 2D map view: no simulation logic. In this
+//! crate since R2 T3-a; until then a module of `cartalith-godot`.
 //!
 //! Deliberately excludes every `state.viz.*`-gated stretch feature the
 //! reference renderer supports, all `0`/`false` at JS's own defaults so
@@ -232,29 +231,13 @@ use rayon::prelude::*;
 /// of this module rather than a sibling at the crate root (ET-C2, 2026-10-11).
 ///
 /// **Why here.** ET-C2 puts two stacks on [`TerrainAppearance`] and runs them
-/// inside [`finish_rgb`], so this file has to name the type -- and this file
-/// is `#[path]`-included standalone by some thirty integration targets
-/// (`tests/render_it/color_space.rs`, `tests/render_it/layer_stack.rs`, every `golden_parity_*`),
-/// none of which declares a crate-root `adjust`. Declaring it here, by
-/// `#[path]` relative to this file's own directory, compiles the one source
-/// file in every one of those targets with no change to any of them.
-/// The cost is stated rather than hidden: `adjust.rs`'s own `#[cfg(test)]`
-/// suite now runs once per such target, as `shore_tests` and
-/// `valley_split_tests` below already do.
-///
-/// `allow(dead_code)`: a `#[path]` target that never touches a stack would
-/// otherwise warn on every item of the module (the reason most `pub fn`s in
-/// this file carry the same attribute).
-#[allow(dead_code)]
+/// inside [`finish_rgb`], so this file has to name the type.
 #[path = "adjust.rs"]
 pub mod adjust;
 use self::adjust::AdjustStack;
 
 /// VA-2..VA-4's volcano colours (`VOLCANO_APPEARANCE_RESEARCH.md`, owner
-/// Ruling CW): its own file, `#[path]`-included like `adjust.rs` so every test
-/// target that includes this one standalone gets it too. `allow(dead_code)`
-/// for the same reason as `adjust`.
-#[allow(dead_code)]
+/// Ruling CW): its own file, declared like `adjust.rs`.
 #[path = "volcano_look.rs"]
 pub mod volcano_look;
 
@@ -293,8 +276,7 @@ type Rgba = (f64, f64, f64, f64);
 /// **Canonical here, not in `sample_bridge.rs`**, which re-exports these two
 /// rather than keeping a second copy: `landColorCore`'s paint blend
 /// ([`land_color`]'s own `paint` parameter) is the reference's *primary*
-/// consumer, and this module is `#[path]`-included standalone by five test
-/// targets, so it cannot reach a sibling module's copy.
+/// consumer, and `sample_bridge.rs` is in `cartalith-godot`, above this crate.
 ///
 /// **CA-19 (Ruling P, 2026-09-21): this is now the *default*, not the only,
 /// biome colour table.** `land_color`'s paint blend reads
@@ -372,12 +354,8 @@ impl PaintOverride {
 
 /// One decoded ground-material channel plus its baked inverse-mean
 /// (`finalizePackTexture`) — real pixel data from a loaded pack
-/// (`ASSET_LIBRARY_SCOPE.md` milestone 7). Defined here rather than in
-/// `crate::pack` so `render.rs` keeps compiling standalone under
-/// `golden_parity_render.rs`'s own `#[path = "../src/render.rs"] mod
-/// render;` inclusion, which has no sibling `pack` module to resolve a
-/// cross-module `use` against — `crate::pack::load_pack_from_bytes` builds
-/// this type directly instead.
+/// (`ASSET_LIBRARY_SCOPE.md` milestone 7). Defined here, where it is drawn;
+/// `crate::pack::load_pack_from_bytes` builds it.
 #[derive(Clone)]
 pub struct SplatChannel {
     pub w: u32,
@@ -437,9 +415,7 @@ fn splat_sample(tex: &SplatChannel, ramp: Rgb, wt: f64, x: f64, y: f64, acc: &mu
 /// document warns about, so it does not have one.
 ///
 /// Defined here rather than in `crate::pack` for the same reason
-/// [`SplatChannel`] is — `render.rs` is `#[path]`-included standalone by ten
-/// test targets, none of which has a sibling `pack` module to resolve a
-/// cross-module `use` against.
+/// [`SplatChannel`] is.
 #[derive(Clone)]
 pub struct GroundTile {
     pub w: u32,
@@ -1196,8 +1172,7 @@ impl BlendMode {
         })
     }
 
-    // `pub(crate)` only so `tests/render_it/layer_stack.rs` — which `#[path]`-includes
-    // this file as a child module of its own crate root — can assert the five
+    // `pub` only so `cartalith-godot/tests/render_it/layer_stack.rs` can assert the five
     // formulas against literal expected values rather than against themselves.
     /// `dst` blended with `src` at `a`, per channel, in 0-255 space.
     ///
@@ -3093,9 +3068,6 @@ impl Default for TerrainAppearance {
     }
 }
 
-// `golden_parity_render.rs` `#[path]`-includes this file standalone, with no
-// `lib.rs` to construct tiers from -- the same reason `js_reference()` and
-// `plate_frame_rect` already carry this attribute, in reverse.
 /// `TERRAIN_APPEARANCE_RESEARCH.md` §29's four quality presets, as a real
 /// mechanism rather than a policy. **Which tier a given device should get is
 /// the owner's decision**, so this type only *provides* the ladder and a
@@ -3116,7 +3088,6 @@ impl Default for TerrainAppearance {
 /// and the whole-raster local-contrast pass -- i.e. exactly the stages whose
 /// cost scales with `gw*gh` and whose absence degrades the image gracefully
 /// instead of breaking it.
-#[allow(dead_code)]
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum QualityTier {
     /// §29's "basic colour relief... minimal microvariation", **re-derived
@@ -3274,8 +3245,6 @@ impl TerrainAppearance {
         TerrainAppearance { ramp_strength: 0.0, land_grain_km: 0.0, snow_cell_spread: 0.0, land_data_tint: 0.0, ramp_relief_only: 0.0, ..Self::default() }
     }
 
-    // Used by `golden_parity_render.rs`, which compiles as its own target,
-    // so the lib target alone sees it as unreachable.
     /// The reference HTML's exact default-settings shading: one sun, no
     /// ambient occlusion, the original light curve. Produces **bit-identical
     /// output to this renderer before milestone 2** — `relief_lights: 1`
@@ -3823,8 +3792,6 @@ fn satellite_relief(base: TerrainAppearance) -> TerrainAppearance {
 /// is not the default** — `WorldGen` opens on [`LOOK_VIBRANT`]; this list is
 /// ordered plainest first so the identity sits at the top where a reader looks
 /// for "off".
-// The golden-parity and tier targets `#[path]`-include this file standalone.
-#[allow(dead_code)]
 pub const LOOK_PRESETS: &[&str] = &[LOOK_TIER, LOOK_VIBRANT, LOOK_ANTIQUE, LOOK_SATELLITE];
 
 /// Declares the scalar fields a UI may read and write **by name**, together
@@ -4084,9 +4051,6 @@ tunables! {
 /// `shade`'s dedicated single-light early return, which is what keeps
 /// [`TerrainAppearance::js_reference`] bit-identical to JS. A caller sets it
 /// through the same dictionary under the key below; `WorldGen` rounds.
-// Same reason `js_reference` and `plate_frame_rect` already carry this: the
-// golden-parity targets `#[path]`-include this file with no `lib.rs` to use it.
-#[allow(dead_code)]
 // Range 1..=12 lights: a judgement (the slider's ceiling); the retired CHANGELOG records 6 -> 12
 // moving nothing, as the weighted sum has converged. Raise or lower the 12 to move the top end.
 pub const TUNABLE_LIGHTS: (&str, f64, f64, &str) = ("relief_lights", 1.0, 12.0, "Light directions");
@@ -4157,15 +4121,12 @@ fn ramp3(p: &[Rgb; 3], t: f64) -> Rgb {
 /// Must never be given a field of another length than the grid: a longer one
 /// would be blurred in part, so it panics.
 ///
-/// `pub(crate)` rather than private (`SCULPT_LIVE_SCOPE.md` milestone L0):
+/// `pub` rather than private (`SCULPT_LIVE_SCOPE.md` milestone L0):
 /// the L0 timing harness (`tests/render_it/sculpt_live_l0_bench.rs`) needs to call
 /// this, `build_ao` and `build_hydro_wetness` in isolation to break down
 /// `with_appearance`'s cost -- the whole point of L0 is measuring whether
 /// these three precomputes really dominate rather than inferring it from
-/// reading the code. Visibility-only change: still unreachable from outside
-/// this crate (this crate is `cdylib`-only per `ARCHITECTURE.md`, so
-/// `pub(crate)` is already as narrow as `pub` would be to any real
-/// consumer), no behaviour differs, `golden_parity_render.rs` is untouched.
+/// reading the code.
 pub fn smooth_sea_h(src: &[f32], gw: usize, gh: usize, world: bool) -> Vec<f32> {
     assert_eq!(src.len(), gw * gh, "smooth_sea_h: the field is not the {gw} x {gh} grid");
     let rad = ((gw as f64 / 200.0).round() as i64).max(1);
@@ -4229,7 +4190,7 @@ pub fn relief_lowpass(field: &[f32], gw: usize, gh: usize, world: bool) -> Vec<f
 /// against the world's own relief statistics gives a flat world the same
 /// *relative* depth cue as a mountainous one. Deterministic: a pure
 /// function of the field, per §27.
-/// `pub(crate)` for `SCULPT_LIVE_SCOPE.md` milestone L0 -- see
+/// `pub` for `SCULPT_LIVE_SCOPE.md` milestone L0 -- see
 /// [`smooth_sea_h`]'s doc comment for why.
 pub fn build_ao(field: &[f32], gw: usize, gh: usize, sea_level: f64, world: bool, a: &TerrainAppearance) -> Vec<f32> {
     if a.ao_strength <= 0.0 {
@@ -4434,7 +4395,7 @@ pub fn build_sun_shadow(field: &[f32], gw: usize, gh: usize, az_deg: f64, alt_de
 /// built and `ao` is not written at all, so there is no `× 1.0` to reason
 /// about.
 ///
-/// `pub(crate)` rather than private so `geology_micro_and_sky_fields.rs` can
+/// `pub` rather than private so `geology_micro_and_sky_fields.rs` can
 /// assert what [`SHADOW_SUN_ALT_DEG`] claims: that this call passes the
 /// reference’s literal `20` and **not** [`TerrainAppearance::sun_alt_deg`].
 /// Through a rendered image that claim is untestable — moving the map’s sun
@@ -4501,7 +4462,7 @@ pub fn fold_lighting_fields(ao: &mut [f32], field: &[f32], gw: usize, gh: usize,
 /// This deliberately **moves the shipped default look** (owner-authorised) —
 /// `hydro_wet_strength` stays at its own `0.38`; what changed is that 0.38
 /// now renders.
-/// `pub(crate)` for `SCULPT_LIVE_SCOPE.md` milestone L0 -- see
+/// `pub` for `SCULPT_LIVE_SCOPE.md` milestone L0 -- see
 /// [`smooth_sea_h`]'s doc comment for why.
 pub fn build_hydro_wetness(flow: Option<&[f32]>, gw: usize, gh: usize, world: bool, a: &TerrainAppearance) -> Vec<f32> {
     let n = gw * gh;
@@ -5339,11 +5300,9 @@ impl GridPrecompute {
 }
 
 impl<'a> RenderCtx<'a> {
-    // Used by `lib.rs`'s real render path; the test target (which calls
-    // `with_appearance` directly) alone sees it as unreachable.
     /// A context with the default [`TerrainAppearance`]; [`Self::with_appearance`] takes a
     /// caller's. `lat_n`/`lat_s` are the map's top and bottom latitudes in degrees.
-    #[allow(clippy::too_many_arguments, dead_code)]
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         field: &'a [f32],
         temperature: &'a [f32],
@@ -5982,15 +5941,11 @@ impl<'a> RenderCtx<'a> {
         self
     }
 
-    // Used by `lib.rs`'s real render path; the test target (`#[path]`-includes
-    // this file standalone and never calls it) alone sees it as unreachable,
-    // same situation as `js_reference()` in reverse.
     /// Attach real ground-texture channels (milestone 7). A builder method
     /// rather than a `new`/`with_appearance` parameter so every existing
     /// caller — including `golden_parity_render.rs`, which constructs a
     /// `RenderCtx` positionally — keeps compiling unchanged; splat stays
     /// `None` (inert) unless a caller opts in explicitly.
-    #[allow(dead_code)]
     pub fn with_splat(mut self, splat: SplatTextures<'a>) -> Self {
         self.splat = Some(splat);
         self
@@ -6020,9 +5975,7 @@ impl<'a> RenderCtx<'a> {
     /// that a panic must not cross the gdext boundary.
     ///
     /// A builder method for the same reason [`Self::with_splat`] is one:
-    /// every existing caller, including the five `#[path]`-including test
-    /// targets, keeps compiling and keeps rendering byte-identically.
-    #[allow(dead_code)]
+    /// every existing caller keeps compiling and keeps rendering byte-identically.
     pub fn with_paint(mut self, biome: Option<&'a [u8]>, terrain: Option<&'a [u8]>, splat: Option<&'a [u8]>) -> Self {
         let n = self.gw * self.gh;
         let fit = |g: Option<&'a [u8]>| g.filter(|c| c.len() >= n);
@@ -6532,11 +6485,8 @@ fn rock_col(a: &TerrainAppearance, t: f64, m: f64, r: f64, tt: f64) -> Rgb {
 /// **must stay identical to `cartalith_civ::LITH_KEYS`**, which is the
 /// vocabulary `build_lithology` actually emits.
 ///
-/// Spelled out here as data rather than imported because `render.rs` is
-/// `#[path]`-included standalone by two test targets (see `SplatChannel`'s
-/// own note); `appearance_ab_dump.rs` — which can see both crates — asserts
-/// the two orders match, so this is a checked duplicate, not a hopeful one.
-#[allow(dead_code)]
+/// Spelled out here as data; `appearance_ab_dump.rs` asserts the two orders
+/// match, so this is a checked duplicate, not a hopeful one.
 pub const LITHO_PALETTE_ORDER: [&str; 7] = ["granite", "basalt", "andesite", "limestone", "sandstone", "shale", "metamorphic"];
 
 /// The palette for one `LITHO_PALETTE_ORDER` index. Out-of-range falls back
@@ -6797,7 +6747,7 @@ pub fn apply_ice_cover(mut w: Weights, glacier: f64, slope: f64) -> (Weights, f6
 /// `js_reference()` (where `ice_strength` is `0.0`, so `ice` is always `0.0`)
 /// bit-identical to the renderer before this milestone.
 ///
-/// `pub(crate)` so `tests/render_it/lod_d4_ice_and_snow.rs`'s
+/// `pub` so `tests/render_it/lod_d4_ice_and_snow.rs`'s
 /// `the_ice_sheen_constant_is_pinned` can pin [`ICE_SHEEN`] against an
 /// independently-computed ratio. Mutation-tested 2026-09-21: without that
 /// test, setting `ICE_SHEEN` to `0.0` SURVIVED the whole suite.
@@ -6840,7 +6790,7 @@ fn wetland_col(a: &TerrainAppearance, t: f64, mangrove: bool, tt: f64) -> Rgb {
 
 /// `materialWeights` (7655-7707) — the six material fractions, Σ=1.
 ///
-/// `pub(crate)` so `tests/render_it/lod_d4_ice_and_snow.rs` can assert that LOD-D4's
+/// `pub` so `tests/render_it/lod_d4_ice_and_snow.rs` can assert that LOD-D4's
 /// ice cover preserves that Σ rather than taking the two lines that do it on
 /// trust — the same visibility, for the same reason, as [`geo_exposure`].
 pub struct Weights {
@@ -9536,7 +9486,7 @@ pub fn coast_edge_fall(d: f64, depth_m: f64, km_per_cell: f64, cells_per_px: f64
 /// `shelf_km` is the distance to the nearest land in km
 /// ([`RenderCtx::shelf_km_at`]), `None` whenever
 /// [`TerrainAppearance::sea_shelf`] is off or the scale is unknown -- and
-/// `None` takes the reference expression by control flow. `pub(crate)` for
+/// `None` takes the reference expression by control flow. `pub` for
 /// `tests/render_it/satellite_relief.rs`, which checks the shelf's order against the
 /// surf and tint stages directly.
 ///
@@ -9923,8 +9873,6 @@ impl PlateFrame {
     }
 }
 
-// Called from `lib.rs` and the A/B harness; the golden test target compiles
-// this file standalone and never calls it — same situation as `plate_frame_rect`.
 /// Local contrast (`TERRAIN_APPEARANCE_RESEARCH.md` §18), applied in place
 /// to a finished tightly-packed `RGB8` raster.
 ///
@@ -10104,9 +10052,7 @@ pub fn finish_raster(a: &TerrainAppearance, rgb: &mut [u8], gw: usize, gh: usize
 /// `list_adjust_layers`), in the order the scope lists them: `terrain` is
 /// [`TerrainAppearance::terrain_adjust`], `water` is
 /// [`TerrainAppearance::water_adjust`]. The labels/overlays stack is ET-C3's
-/// and lives in GDScript, so it is not a name here. `allow(dead_code)`: only
-/// `lib.rs` reads it, so every `#[path]` test target would warn.
-#[allow(dead_code)]
+/// and lives in GDScript, so it is not a name here.
 pub const ADJUST_LAYERS: [&str; 2] = ["terrain", "water"];
 
 /// [`finish_rgb`]'s `layers` argument: the terrain stack, the water stack, and
@@ -10812,8 +10758,6 @@ pub enum ColorSpace {
 /// the engine's list rather than a second copy of it in GDScript, the same rule
 /// [`RAMP_MODES`] and `LOOK_PRESETS` follow. The **first entry is the
 /// default**, unlike `LOOK_PRESETS`.
-// The golden-parity and tier targets `#[path]`-include this file standalone.
-#[allow(dead_code)]
 pub const COLOR_SPACES: &[&str] = &["sRGB", "Display P3"];
 
 #[allow(dead_code)]
@@ -10885,8 +10829,6 @@ fn srgb_oetf(v: f64) -> f64 {
     }
 }
 
-// Used by `lib.rs::build_color_texture`; the `#[path]`-including test targets
-// see it as unreachable.
 /// Re-encode the finished RGB8 raster for one display device, in place.
 ///
 /// **[`ColorSpace::Srgb`] returns immediately.** That is the whole of the
@@ -11699,9 +11641,9 @@ pub struct RasterRect {
 /// -- in the app, `river_stroke::rasterize_with` over `WorldGen::river_geometry`
 /// for a look that strokes its rivers, and `river_field::PaintSource::raster`
 /// (RIM-7, a layer with a post plane, [`RiverLayer`]) for one that paints them
-/// (this file compiles standalone for its tests, so it cannot name those
-/// modules; the caller supplies the closure). The look is an argument so the export's
-/// style override, not the session's, decides the rivers' width and colour.
+/// (this crate cannot name those modules; the caller supplies the closure). The
+/// look is an argument so the export's style override, not the session's, decides
+/// the rivers' width and colour.
 pub type VectorRivers<'a> = &'a (dyn Fn(&TerrainAppearance, RasterRect) -> RiverLayer + Sync);
 
 /// **What rivers an export draws** (RV-5). At most one of the two is set by
@@ -12282,9 +12224,7 @@ fn bake_steps(gw: usize, gh: usize, out_w: usize, out_h: usize) -> (f64, f64) {
 /// floodplain tint and bank line the caller applies with [`RiverPost::apply`]
 /// AFTER its finishing pass, where the screen's shader draws them. A stroked
 /// layer has no plane; it is dropped here as before and `apply` does nothing.
-/// Kept for the tests that call it: since ET-C2 the shipped callers take [`paint_vector_rivers_weighted`], which is why it
-/// carries `allow(dead_code)`.
-#[allow(dead_code)]
+/// Kept for the tests that call it: since ET-C2 the shipped callers take [`paint_vector_rivers_weighted`].
 #[allow(clippy::too_many_arguments)]
 pub fn paint_vector_rivers(ctx: &RenderCtx, bf: &BakeFields, vector: VectorRivers<'_>, px: &mut [u8], out_w: usize, out_h: usize, x0: usize, y0: usize, w: usize, h: usize) -> RiverPost {
     paint_vector_rivers_weighted(ctx, bf, vector, px, out_w, out_h, x0, y0, w, h, &mut [])
@@ -13585,14 +13525,10 @@ const LAKE_FLAT_EPS: f64 = 0.004;
 /// D0 probe; it is the measurement moving with the thing measured, and this
 /// struct is where it moves to.
 ///
-/// # Why this carries `#[allow(dead_code)]`
-///
-/// Its only callers are `tests/render_it/lod_d4_ice_and_snow.rs` (checked present
-/// 2026-09-21) — the harness that measures the scope's four acceptance bars,
-/// and `the_metrics_agree_with_the_picture`, which holds it to the same
-/// answer the renderer gives. A test is not part of the lib build, so the
-/// lib-only `cargo check` cannot see either use.
-#[allow(dead_code)]
+/// Its only callers are in `cartalith-godot/tests/render_it/lod_d4_ice_and_snow.rs`:
+/// the harness that measures the scope's four acceptance bars, and
+/// `the_metrics_agree_with_the_picture`, which holds it to the same answer the
+/// renderer gives.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct CryoSample {
     /// The tile's own amplified height at this pixel, normalised as the rest
@@ -13762,12 +13698,7 @@ pub fn tile_cryo_samples(ctx: &RenderCtx, tile: &[f32], w: usize, h: usize, boun
 /// which the renderer itself builds no river SDF, so the two agree about
 /// "there are no seeds" rather than this one inventing some.
 ///
-/// # Why this carries `#[allow(dead_code)]`
-///
-/// Its only caller is `tests/render_it/lod_d5_scale_aware.rs` (checked present
-/// 2026-09-21), and a test is not part of the lib build — `tile_cryo_samples`
-/// carries the same attribute for the same reason.
-#[allow(dead_code)]
+/// Its only caller is `cartalith-godot/tests/render_it/lod_d5_scale_aware.rs`.
 pub fn tile_river_seeds(ctx: &RenderCtx, w: usize, h: usize, bounds: TileBounds) -> (Vec<u8>, f64) {
     let (gw, gh) = (ctx.gw, ctx.gh);
     let flow = match ctx.flow {
@@ -14530,7 +14461,7 @@ pub fn tile_halo_px(ctx: &RenderCtx, w: usize, h: usize, bounds: TileBounds) -> 
 /// [`tile_water_class`]'s answers.
 const TILE_LAND: u8 = 0;
 // Value 1 matches `build_water_bodies`'s classification (1 = sea, 2 = lake).
-// `pub(crate)` since 3D-2: `lod_bridge::synthesize_tile_rgba_and_relief`
+// `pub` since 3D-2: `lod_bridge::synthesize_tile_rgba_and_relief`
 // flattens the pixels [`tile_water_mask`] calls sea, so it must read this very
 // constant rather than restate the `1`.
 pub const TILE_SEA: u8 = 1;

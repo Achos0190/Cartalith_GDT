@@ -69,10 +69,9 @@
 //! `asset_bridge.rs` (`AssetLibrarySession::import_item_managed` and
 //! `load_sheet_managed`, behind `WorldGen::as_import_item` / `as_load_sheet`)
 //! and `pack.rs::load_pack_from_bytes` (every decoded pack image). This file
-//! is declared inside `pack.rs` (`#[path]`) rather than in `lib.rs` because
-//! two integration-test targets compile `pack.rs` standalone; its tests live
-//! in `colour_import_tests.rs`, compiled by `lib.rs` only, because they need
-//! `export_stream::display_p3_icc`.
+//! is declared inside `pack.rs` (`#[path]`), as `pack::colour_import`; its
+//! tests live in `cartalith-godot`'s `colour_import_tests.rs`, because they
+//! need `asset_bridge.rs`, which stands above this crate.
 
 use cartalith_assets::{DecodedImage, ImageError, decode_png};
 use moxcms::{

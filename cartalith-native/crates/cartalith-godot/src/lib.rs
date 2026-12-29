@@ -21,9 +21,7 @@ use godot::prelude::*;
 // The renderer (T3-a). Named here so that `crate::render::...` still leads there from every file of this crate.
 pub(crate) use cartalith_render::{export_options, export_stream, pack, print_gamut, print_sheet, render};
 
-// The adjustment stacks (ET-C1/C2) are `render::adjust`, declared inside
-// `render.rs` so that file's standalone `#[path]` test targets compile them
-// too; see that declaration's doc.
+// The adjustment stacks (ET-C1/C2) are `render::adjust`; see that declaration's doc.
 mod annotation_bridge;
 mod poi_bridge;
 mod annotation_undo;
@@ -195,9 +193,7 @@ mod vault_bridge;
 mod chronos_bridge;
 mod vault_saf;
 mod world_summary;
-/// ET-E2's tests for `pack::colour_import`, kept out of that module because
-/// they need `export_stream` and `asset_bridge`, which the `#[path]` test
-/// targets compiling `pack.rs` do not have.
+/// ET-E2's tests for `pack::colour_import`, in this crate because they need `asset_bridge`.
 #[cfg(test)]
 mod colour_import_tests;
 /// The PNG chunk walker and the Display P3 profile check of the export tests; `tests/render_it` compiles the same file.
@@ -8889,8 +8885,7 @@ fn sample_biome_word(class: u8, temperature_c: f64, precipitation: f64) -> &'sta
 }
 
 /// Ruling BO's forced-lake post-pass, `cartalith_civ::water`'s, through
-/// `render.rs`, which the integration tests compile on its own;
-/// re-exported here for the drawn map, the sculpt preview, the PNG export and
+/// `render`; re-exported here for the drawn map, the sculpt preview, the PNG export and
 /// `compute_civilisation`.
 pub(crate) use render::apply_forced_lakes;
 

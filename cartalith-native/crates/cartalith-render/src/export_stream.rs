@@ -37,11 +37,6 @@
 //! need not be a multiple of 8 rows. So one export yields the same file bytes at
 //! every band plan — `tests/render_it/export_stream.rs` asserts that, not only that the
 //! pixels decode back.
-//!
-//! Compiled standalone by `tests/render_it/export_stream.rs` through the same `#[path]`
-//! trick `tests/render_it/export_bands.rs` uses; `crate::render` resolves to that test's
-//! own `mod render` there.
-#![allow(dead_code)]
 
 use std::fs::File;
 use std::io::{BufWriter, Seek, Write};

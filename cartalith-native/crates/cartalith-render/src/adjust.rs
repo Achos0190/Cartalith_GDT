@@ -18,8 +18,7 @@
 //!   grade and before the display matrix, mixed per pixel by each consumer's
 //!   own water decision; the stacks live on `render::TerrainAppearance`
 //!   (`terrain_adjust`, `water_adjust`). It is declared as `render::adjust`
-//!   (by `#[path]` from `render.rs`) so `render.rs`'s standalone test targets
-//!   compile it; see that declaration.
+//!   (by `#[path]` from `render.rs`); see that declaration.
 //! * **Quantise or clamp to bytes.** Levels clips its *input* range (that is
 //!   the operator) and Curves is flat beyond its end points, but no stage rounds
 //!   and the HSL stage leaves out-of-gamut results unclipped for the final
@@ -53,9 +52,7 @@
 //! * **Gradient map:** `render::ElevationRamp::sample`, reused (scope: "reusing
 //!   `ElevationRamp::sample`").
 
-// `super`, not `crate::render`: this file is `render::adjust`, and a test
-// target that `#[path]`-includes `render.rs` under another name would not have
-// a `crate::render`.
+// This file is `render::adjust`, so `super` is `render`.
 use super::ElevationRamp;
 use serde::{Deserialize, Serialize};
 

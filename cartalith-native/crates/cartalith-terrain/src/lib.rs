@@ -6356,7 +6356,7 @@ mod blur_tests {
         }
     }
 
-    /// The map renderer's own `box_h` (`cartalith-godot`'s `render.rs`) until step X1 of `REFACTOR_PLAN.md`, kept
+    /// The map renderer's own `box_h` (`cartalith-render`'s `render.rs`) until step X1 of `REFACTOR_PLAN.md`, kept
     /// test-only as the oracle, its rows in turn instead of in parallel. It must never be changed to follow the
     /// shared one.
     fn old_render_box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {

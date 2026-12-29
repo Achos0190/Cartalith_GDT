@@ -5,10 +5,9 @@
 //! vocabularies they are parsed from, the style override's own edits, and the
 //! band-plan arithmetic the estimate reports. The `Dictionary` walk and the
 //! two `#[func]`s that consume it (`export_image`, `export_image_estimate`)
-//! are in `export_raster.rs`, because they need `WorldGen`.
+//! are in `cartalith-godot`'s `export_raster.rs`, because they need `WorldGen`.
 //!
-//! Compiled standalone by `tests/render_it/export_options.rs` through the same `#[path]`
-//! trick `tests/render_it/export_stream.rs` uses.
+//! Tests: `cartalith-godot/tests/render_it/export_options.rs`.
 //!
 //! # What E3 can draw, and what it only records
 //!
@@ -22,7 +21,6 @@
 //! is parsed and reported by name ([`ExportContent::overlays`]) and
 //! `export_image` **refuses** it rather than writing a terrain-only file that
 //! looks like it honoured the request.
-#![allow(dead_code)]
 
 use std::path::Path;
 

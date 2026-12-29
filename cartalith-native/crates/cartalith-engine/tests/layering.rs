@@ -951,7 +951,7 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("civ_roster_bridge.rs", 1488),
     ("civ_tools_bridge.rs", 997),
     ("civ_trade_bridge.rs", 74),
-    ("colour_import_tests.rs", 704),
+    ("colour_import_tests.rs", 703),
     ("colour_paint_bridge.rs", 59),
     // 269 + 1: R1.5 FX-08a (as `regen_keep.rs`).
     // + 1: R1.5 C-8 (as `lib.rs`).
@@ -1068,7 +1068,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 8830 + 2: R2 T3-0, the `mod` lines of `river_stroke_core.rs` and `export_raster_core.rs`.
     // 8832 + 4: R2 T3-a, the declaration of the export tests' `png_chunks`, which `export_stream.rs` (805, was 931) no longer holds.
     // 8836 - 5: R2 T3-a, the `mod` lines of the six modules that went to `cartalith-render` (one `pub(crate) use` in their place).
-    ("lib.rs", 8831),
+    // 8831 - 5: the same step, comments that named the renderer's second compilation.
+    ("lib.rs", 8826),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),

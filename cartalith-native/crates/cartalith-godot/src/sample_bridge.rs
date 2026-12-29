@@ -1122,9 +1122,8 @@ pub const RESOURCE_NAMES: [&str; 6] =
 ///
 /// They lived here first, for the `bclass`/`cterrain` debug views. They now
 /// have a second, primary consumer — `landColorCore`'s own paint blend
-/// (`render::land_color`) — and `render.rs` is `#[path]`-included standalone
-/// by five test targets, so it cannot reach this module. One definition,
-/// there; this path stays valid for every existing caller.
+/// (`render::land_color`) — in `cartalith-render`, which cannot reach this
+/// module. One definition, there; this path stays valid for every existing caller.
 pub use crate::render::{CART_BIOME_COLS, CART_TERRAIN_COLS};
 
 /// Legend rows for one view: `(r, g, b, label)`, drawn as swatches under the

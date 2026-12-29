@@ -118,11 +118,8 @@ use cartalith_assets::{
 use crate::render::{GroundTile, SplatChannel};
 
 /// ET-E2's colour-managed PNG decode (`EDITING_TOOLS_SCOPE.md` §6). Declared
-/// here, by `#[path]`, rather than in `lib.rs` because `pack.rs` is also
-/// compiled standalone by two integration-test targets
-/// (`tests/render_it/pack_compositing.rs`, `tests/render_it/pack_trait_badges.rs`) and every pack
-/// image decodes through it; `lib.rs` and `asset_bridge.rs` reach it as
-/// `crate::pack::colour_import`.
+/// here because every pack image decodes through it; `cartalith-godot`'s
+/// `lib.rs` and `asset_bridge.rs` reach it as `pack::colour_import`.
 #[path = "colour_import.rs"]
 pub mod colour_import;
 

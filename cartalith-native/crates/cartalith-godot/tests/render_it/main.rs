@@ -1,8 +1,7 @@
-//! One test binary for every `cartalith-godot` test file that compiles `src/render.rs`, run-by-default or `#[ignore]`d
+//! One test binary for every test file of the renderer (`cartalith-render`), run-by-default or `#[ignore]`d
 //! measurement harness (Ruling KH item 4; extended by the owner 2026-12-14: "follow the same trimming regime").
 //!
-//! Why: the crate is a `cdylib`, so a test cannot link it and each file used to re-include `render.rs` (16 000+ lines)
-//! with `#[path]`, once per binary: one edit to `render.rs` rebuilt every one of them. Declared once here, it compiles once.
+//! Why: each file used to compile `render.rs` (16 000+ lines) again. It is a library since R2 T3-a, named once here.
 //! Each test file is now a module (`tests/render_it/<file>.rs`) that starts with `use crate::render;` where it used
 //! to declare the module; the test code is unchanged, and a test is addressed as `render_it <file>::<test>`. A harness
 //! that was run as `--test <file> -- --ignored` is now `--test render_it <file>:: -- --ignored` (without the module filter
