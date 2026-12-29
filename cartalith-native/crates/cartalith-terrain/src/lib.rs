@@ -3926,7 +3926,7 @@ const CRATER_FEATURE_SHOCK: f64 = 2.0;
 /// right at the clamp boundary, the same trap `stamp_one_volcano` has.
 ///
 /// `form` says how deep, how high and how worn ([`crater_age::CraterForm`]): by size, below, or by the crater's own age and
-/// setting (`CraterParams::own_age`).
+/// setting ([`stamp_craters_on`]).
 ///
 /// # `tau` in `CraterForm::by_size`: geological degradation, and how it composes with `age`
 ///
@@ -4529,10 +4529,9 @@ pub fn place_craters(gw: usize, gh: usize, seed: u32, map_width_km: f64, g: f64,
 }
 
 /// [`stamp_craters`] with each crater worn by its own age and by the ground it struck, when `ground` is given
-/// (`CraterParams::own_age`, R1.5 C-6b): its age is its existing draw times `surface_age_myr`, its depth the measured size
+/// (R1.5 C-6b): its age is its existing draw times `surface_age_myr`, its depth the measured size
 /// law's in metres, and `crater_age` sets the wear speed ([`crater_age`]). `None`, or `physical` off, is
-/// [`stamp_craters`] bit for bit. Position, size, count and the number of draws are the same either way, so the switch moves no
-/// crater.
+/// [`stamp_craters`] bit for bit. Position, size, count and the number of draws are the same either way.
 /// `wrap` (LC-32): a crater at a planet's date line is whole, its far part on the other side of the
 /// map; `false` cuts it off at the edge.
 #[allow(clippy::too_many_arguments)] // `stamp_craters`' own list and one more

@@ -1,4 +1,4 @@
-//! C-6b (`crater.own_age`, CO-4 and CO-10) through whole worlds: that the engine hands the craters the ground they strike, the
+//! C-6b (CO-4 and CO-10) through whole worlds: that the engine hands the craters the ground they strike, the
 //! metres they are deep in and the levelling they must survive. The rule itself is tested where it lives,
 //! `cartalith_terrain::crater_age`.
 
@@ -8,12 +8,12 @@ use cartalith_terrain::PlacedCrater;
 
 /// A 800 km Classic world of the app's land rules, small, with nothing after the levelling that moves land (no carve, no ice,
 /// no volcano), so the finished map is the levelled one. No causal belt: the levelling runs at S12, after the craters.
-fn settled(own_age: bool) -> WorldParams {
+fn settled() -> WorldParams {
     let mut p = WorldParams::defaults(512, 328, 483920);
     (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers) = (800.0, 0.42, 6000.0, false);
     (p.hypsometry_earth, p.hypsometry_ii, p.hypsometry_il, p.hypsometry_ki) = (true, true, true, true);
     (p.tect.orogen_relief, p.tect.high_ceiling, p.volc.count) = (true, true, 0);
-    (p.crater.physical_model, p.crater.own_age) = (true, own_age);
+    p.crater.physical_model = true;
     p
 }
 
@@ -32,19 +32,6 @@ fn craters(p: &WorldParams) -> Vec<PlacedCrater> {
     cartalith_terrain::place_craters(p.gw, p.gh, seed, p.map_width_km, p.planet.g, n, true, d_min)
 }
 
-/// Protects: the switch ships off (OG-10), and D-2's test for it: with the physical crater model off, the parity path's
-/// setting, it changes nothing at all.
-#[test]
-fn the_switch_is_off_and_inert_without_the_physical_model() {
-    assert!(!WorldParams::defaults(64, 64, 1).crater.own_age);
-    let mut p = settled(false);
-    p.crater.physical_model = false;
-    let off = generate_terrain(&p);
-    p.crater.own_age = true;
-    let on = generate_terrain(&p);
-    assert!(off.field == on.field && off.impact_field == on.impact_field);
-}
-
 /// Protects, on a finished world: bar 5 (no crater is deeper than a brand-new one of its size), CO-10 (each crater standing
 /// alone on land keeps the depth its age and setting leave it, within a tenth, although the ground under it was levelled), and that
 /// a crater reads the belt it struck: where the belt weighs over a half its bowl is all but gone. The depths expected are computed
@@ -53,13 +40,13 @@ fn the_switch_is_off_and_inert_without_the_physical_model() {
 /// only with `hypsometry_earth` (not levelled); red.
 #[test]
 fn craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map() {
-    let levelled = settled(true);
+    let levelled = settled();
     // No land levelling: the belt must still reach the craters.
-    let mut plain = settled(true);
+    let mut plain = settled();
     (plain.hypsometry_earth, plain.hypsometry_ii, plain.hypsometry_il, plain.hypsometry_ki) = (false, false, false, false);
     // World Structure solves its own sea level, so the parameter's says nothing about how many metres the land is high: 0.05 here,
     // where the solve gives over 0.3.
-    let mut structured = settled(true);
+    let mut structured = settled();
     // The Earth-like archetype of `stage_reference.rs`.
     structured.world_structure = WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
     structured.sea_level = 0.05;

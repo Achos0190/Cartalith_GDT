@@ -1319,11 +1319,9 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.volc.cinder_floor_cull = false; // Ruling IU item 4 (2026-12-05)
     neutral.volc.super_scalloped_rim = false; // the Volcano leftovers row (2026-12-13)
     neutral.volc.maar_water_sites = false; // the Volcano leftovers row (2026-12-13)
-    neutral.crater.own_age = false; // R1.5 C-6b, Ruling LC item 34 (SW-1)
     neutral.volc.age_weathering = false; // R1.5 C-5, Ruling LC item 35 (SW-1)
     neutral.geology_cover = false; // R1.5 C-10, Ruling LC items 43, 53 and 54 (SW-2, 2026-12-23)
     neutral.rebound_lifts_beds = false; // R1.5 C-8 (SW-2)
-    neutral.collapse_below_sea = false; // R1.5 C-9, Ruling LC item 51 (SW-2)
     neutral.civ.rock_column = false; // R1.5 C-8, Ruling LC item 7 (SW-2)
     neutral.relief_reads_rock = false; // R1.5 C-4, Ruling LC items 7, 57 and 58 (2026-12-26)
     neutral.volc.young_after_ice = false; // R1.5 C-7, Ruling LC items 11, 35 and 60 (2026-12-27)
@@ -1764,17 +1762,8 @@ fn every_fix_switch_is_on_whatever_a_save_says() {
 #[test]
 fn an_old_save_regenerates_with_the_fixes() {
     // Named here, not read from `R15_FIXES`: the test must notice a key that falls out of that list.
-    const FIXES: [&str; 12] = ["crater.own_age", "volc.age_weathering", "gen.geology_cover", "gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
+    const FIXES: [&str; 10] = ["volc.age_weathering", "gen.geology_cover", "gen.rebound_lifts_beds", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
     let settled = |p: &cartalith_engine::WorldParams| small_world(p.clone(), true);
-    // An archipelago whose calderas collapse below the sea (C-9's first world, at a quarter of its size).
-    let sunken_caldera = |p: &cartalith_engine::WorldParams| {
-        let mut p = p.clone();
-        (p.gw, p.gh, p.tect.seed, p.map_width_km, p.use_gpu) = (512, 328, 24601, 800.0, false);
-        p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: 0.15, fragmentation: 0.90, tectonic_energy: 0.80, ocean_depth: 0.30, hotspot_density: 0.50 };
-        cartalith_engine::apply_world_structure_derivation(&mut p);
-        cartalith_engine::resolve_peak(&mut p);
-        p
-    };
     // The lava's course shapes land only where a flow ends in a bench at the sea, on cells under 1.2 km: seed 4 of ten tried.
     let lava_coast = |p: &cartalith_engine::WorldParams| {
         let mut p = p.clone();
@@ -1806,7 +1795,6 @@ fn an_old_save_regenerates_with_the_fixes() {
     // Each fix moves its world by itself, so the equalities above are worth something.
     for k in FIXES {
         let made: &dyn Fn(&cartalith_engine::WorldParams) -> cartalith_engine::WorldParams = match k {
-            "gen.collapse_below_sea" => &sunken_caldera,
             "volc.lava_course" => &lava_coast,
             // They move towns and no land: `rock_column_tests::a_new_civilisation_is_placed_on_the_rock_that_lies_open` holds the one,
             // `crater_keep_out_tests` the other.

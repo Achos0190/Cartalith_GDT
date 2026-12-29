@@ -260,7 +260,7 @@ pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mu
     rep
 }
 
-/// **The caldera floors under the sea** (C-9, `WorldParams::collapse_below_sea`): each cell inside a caldera's rim that
+/// **The caldera floors under the sea** (C-9): each cell inside a caldera's rim that
 /// [`reprofile_calderas`] or [`stamp_supervolcano`] lowered to the sea or under it, with its height before. In cell order, each once.
 ///
 /// `before` is the field those two were handed. A flank outside the rim that sank a few metres with the same collapse is not in it:

@@ -1,5 +1,4 @@
-//! C-9 (`WorldParams::collapse_below_sea`) through whole worlds: a caldera that fell below the sea stays there, and nothing else is let
-//! go. The two functions it is made of are tested where they live, `cartalith_terrain::volcano_kinds`.
+//! C-9 through whole worlds: a caldera that fell below the sea stays there, and nothing else is let go. The two functions it is made of are tested where they live, `cartalith_terrain::volcano_kinds`.
 
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};
 
@@ -19,39 +18,34 @@ fn metres(p: &WorldParams, w: &WorldState) -> Vec<f64> {
     w.field.iter().map(|&h| (f64::from(h) - w.sea_level) * p.peak_m / (1.0 - w.sea_level)).collect()
 }
 
-/// Protects: the whole chain S13 to S24, on a region and on a planet whose calderas may lie over the date line. Where the hold used to lift
-/// a caldera floor to one metre, the floor is now under the sea, at no more than 300 m; no cell but such a floor sank below the sea and none rose out of it;
-/// the sea level, the volcanoes and the rivers' rule (no channel's bed under the sea on land) hold; without calderas the switch does nothing.
-/// MUTATIONS: the floors not taken out of `held` in `old_volcano_kinds` (they come back at 1 m); `settle_calderas` left out of `coast_hold` (kilometres deep);
-/// an empty list handed to the tail; `p.collapse_below_sea` read as `true`; red.
+/// Protects: the whole chain S13 to S24, on a region and on a planet whose calderas may lie over the date line. Against the same world without calderas,
+/// the ground inside a caldera sank below the sea, to no more than 300 m, outside one at most two shore cells did, and no channel's bed lies under the sea there.
+/// MUTATIONS: the floors not taken out of `held` in `old_volcano_kinds` (they come back at 1 m, and too few worlds have one); `settle_calderas` left out of
+/// `coast_hold` (kilometres deep); an empty list handed to the tail; red.
 #[test]
 fn a_caldera_that_fell_below_the_sea_stays_there() {
     let mut worlds = 0;
     for (seed, planet) in [314159, 8].into_iter().flat_map(|s| [(s, false), (s, true)]) {
         let mut p = params(seed);
         p.world = planet;
-        let off = generate_terrain(&p);
-        p.collapse_below_sea = true;
-        let on = generate_terrain(&p);
-        assert_eq!((off.sea_level, &off.volcanoes), (on.sea_level, &on.volcanoes));
-        let (a, b) = (metres(&p, &off), metres(&p, &on));
-        let sank: Vec<usize> = (0..a.len()).filter(|&i| a[i] > 0.0 && b[i] <= 0.0).collect();
+        let cut = generate_terrain(&p);
+        p.volc.kind_caldera = false;
+        let whole = generate_terrain(&p);
+        assert_eq!(cut.sea_level, whole.sea_level);
+        let (a, b) = (metres(&p, &whole), metres(&p, &cut));
         // Sideways round a planet, as the caldera lies.
-        let in_a_rim = |i: usize| on.volcanoes.as_ref().expect("a table").iter().any(|e| {
+        let in_a_rim = |i: usize| cut.volcanoes.as_ref().expect("a table").iter().any(|e| {
             let dx = ((i % p.gw) as f64 - e.cx).abs();
             (if planet { dx.min(p.gw as f64 - dx) } else { dx }).hypot((i / p.gw) as f64 - e.cy) < 0.24 * e.r
         });
-        assert!(sank.iter().all(|&i| in_a_rim(i) && b[i] > -300.1), "seed {seed}: a cell outside a caldera sank, or one lies too deep");
-        assert!((0..a.len()).all(|i| a[i] > 0.0 || b[i] <= 0.0), "seed {seed}: sea became land");
-        // The floors the hold had set at one metre: the river carve follows it and may cut one a little.
-        assert!(sank.iter().filter(|&&i| a[i] < 1.01).count() * 10 >= sank.len() * 9, "seed {seed}: more than the hold's own cells sank");
-        let chan = &on.channels.as_ref().expect("rivers").chan;
-        assert!(sank.iter().all(|&i| chan[i] == 0), "seed {seed}: a river in the sunk floor");
-        worlds += usize::from(sank.len() >= 5);
-        p.volc.kind_caldera = false;
-        let mut q = p.clone();
-        q.collapse_below_sea = false;
-        assert!(generate_terrain(&p).field == generate_terrain(&q).field, "seed {seed}: without calderas");
+        let sank: Vec<usize> = (0..a.len()).filter(|&i| a[i] > 0.0 && b[i] <= 0.0).collect();
+        let (inside, shore): (Vec<usize>, Vec<usize>) = sank.into_iter().partition(|&i| in_a_rim(i));
+        assert!(inside.iter().all(|&i| b[i] > -300.1), "seed {seed}: a floor lies too deep");
+        // A caldera also sends the rivers beside it another way, which moves a cell or two of low shore; nothing high sinks outside a rim.
+        assert!(shore.len() <= 2 && shore.iter().all(|&i| a[i] < 20.0 && b[i] > -25.0), "seed {seed}: ground outside a caldera sank");
+        let chan = &cut.channels.as_ref().expect("rivers").chan;
+        assert!(inside.iter().all(|&i| chan[i] == 0), "seed {seed}: a river in the sunk floor");
+        worlds += usize::from(inside.len() >= 5);
     }
     assert!(worlds >= 3, "only {worlds} worlds have a caldera below the sea");
 }

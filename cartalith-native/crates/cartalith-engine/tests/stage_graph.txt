@@ -59,13 +59,13 @@ ALLOWED STALE VALUES: product <- input | step that ends it | reason
     orogen_belt <- field | stays | as belt_weight
     uplift_env <- field | stays | as belt_weight: where the belt stands, the stream power's uplift pattern (RX-05); it is the substrate's envelope and is read, when `stream.uplift` is not 0, by erosion that moves the land under it
     cb7_rock <- field | stays | the belt's own beds and the cut made in them, taken by depth, cell by cell, before anything else moved the land
-    land_at_remap <- field | stays | its purpose: it remembers which land the coast hold must keep (Ruling IH). What a caldera's collapse took below the sea is taken out of it by S13 (C-9, `collapse_below_sea`). Land the ice cuts below the sea is still lifted back, at most 8 cells of a world and 1 m deep: that is not what keeps fjords from opening (Ruling LC item 22)
+    land_at_remap <- field | stays | its purpose: it remembers which land the coast hold must keep (Ruling IH). What a caldera's collapse took below the sea is taken out of it by S13 (C-9). Land the ice cuts below the sea is still lifted back, at most 8 cells of a world and 1 m deep: that is not what keeps fjords from opening (Ruling LC item 22)
     land_at_remap <- volcanic_field | stays | the same mask; the remap reads the volcanoes only to protect them
     open_sea <- field | stays | the sea as S22 finds it: S22 fills hollows and leaves the open sea alone, and a dome or a maar after it moves a few cells; S23d takes only the cells still under the sea level
     super_site <- field | stays | where the supervolcano was placed
     caldera_floors <- field | stays | its purpose: which cells a caldera took below the sea, and how high they stood; S24 looks at each cell's height again
     impact_field <- field | stays | where a crater was placed
-    crater_relief <- field | stays | what each crater added to the ground, taken as it struck so that S12 can put it back on the levelled ground (CO-10); only under `crater.own_age`
+    crater_relief <- field | stays | what each crater added to the ground, taken as it struck so that S12 can put it back on the levelled ground (CO-10); only with `physical_model`
     volcanic_field <- field | stays | where an edifice was placed; lithology, the pit fill and the table read it as that (section 4.5)
     volcano_trace <- field | stays | the edifice table: placement
     volcanoes <- field | stays | the edifice table the world keeps: placement, never re-read off the land. A row's height `h` is the height as stamped, not the summit's today

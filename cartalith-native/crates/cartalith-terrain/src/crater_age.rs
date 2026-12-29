@@ -1,5 +1,4 @@
-//! **Craters worn by their own age and setting** (R1.5 step C-6b, CO-4 and CO-10; owner Ruling LC items 8, 11, 13 and 20),
-//! behind `CraterParams::own_age`.
+//! **Craters worn by their own age and setting** (R1.5 step C-6b, CO-4 and CO-10; owner Ruling LC items 8, 11, 13 and 20).
 //!
 //! The wear numbers are the owner's choice (Ruling LC item 34, 2026-12-22: "variant A", the most visible set the sources allow), taken
 //! after seeing five side by side (`docs/evidence/refactor-r1.5-c6b-2026-12-22/README.md`; the sets not chosen are only there). Their

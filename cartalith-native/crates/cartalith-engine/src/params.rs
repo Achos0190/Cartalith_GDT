@@ -147,10 +147,6 @@ pub fn defaults() -> WorldParams {
     // `DECISIONS.md` §7l (owner ruling, 2026-09-02): craters generate from an
     // area density and a size-frequency law, not a fixed count.
     p.crater.physical_model = true;
-    // R1.5 C-6b (owner Ruling LC items 11, 20 and 34): each crater starts at the measured depth for its size and wears by its own age
-    // and by the ground it struck (`CraterParams::own_age`). Off in `WorldParams::defaults`; a fix, so on for saved worlds too
-    // (`R15_FIXES`). Not a user control (`NOT_OFFERED`).
-    p.crater.own_age = true;
     // `DECISIONS.md` §7l-ii, owner ruling 1 (2026-09-02): both volcano
     // divergences ship. Transform margins make earthquakes and fault scarps,
     // not stratocones, and the reference's arc selector -- the sign of the
@@ -365,7 +361,6 @@ pub fn defaults() -> WorldParams {
     // towns read the world's own rock (C-8), a caldera that collapses below the sea stays there (C-9). Fixes, as above.
     p.geology_cover = true;
     p.rebound_lifts_beds = true;
-    p.collapse_below_sea = true;
     p.civ.rock_column = true;
     // R1.5 C-4 (owner Ruling LC items 7, 57 and 58): the country outside the mountain belts wears by its rock (`WorldParams::relief_reads_rock`). A fix, as above.
     p.relief_reads_rock = true;
@@ -678,7 +673,7 @@ pub fn reference_grid_h(gw: usize, world: bool) -> usize {
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. Which ruling hid a key, and which way it stands in the
 /// app, is on its row in [`PARAMS`] and its line in [`defaults`]. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.super_scalloped_rim", "volc.maar_water_sites", "crater.own_age", "volc.age_weathering", "gen.geology_cover", "gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.super_scalloped_rim", "volc.maar_water_sites", "volc.age_weathering", "gen.geology_cover", "gen.rebound_lifts_beds", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -1043,9 +1038,6 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "gen.rebound_lifts_beds", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "A rebound lifts the beds with the land", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.rebound_lifts_beds), set_fn: |p, v| p.rebound_lifts_beds = v != 0.0 },
-    ParamSpec { key: "gen.collapse_below_sea", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "A caldera below the sea stays there", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.collapse_below_sea), set_fn: |p, v| p.collapse_below_sea = v != 0.0 },
     // R1.5 C-4's switch, as `gen.geology_cover`.
     ParamSpec { key: "gen.relief_reads_rock", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Hills outside the mountain belts follow the rock", unit: "", reference_control: "",
@@ -1320,7 +1312,7 @@ pub const PARAMS: &[ParamSpec] = &[
         get_fn: |p| Value::Num(p.crater.count as f64), set_fn: |p, v| p.crater.count = v as i32 },
     // How fast craters wear, 0-1 and unitless (`crater_age::slider_speed`, owner Ruling LC items 20 and 29): 0.5 the chosen speeds,
     // 0 a quarter of them, 1 four times; never none. NOT an elapsed time, and not `surface_age_myr` below, which is a geological
-    // age in Myr. Without `crater.own_age` it shallows every crater alike instead (`DECISIONS.md` §7l-i).
+    // age in Myr. Without `crater.physical_model` it shallows every crater alike instead (`DECISIONS.md` §7l-i).
     ParamSpec { key: "crater.age", group: "volcanism", kind: Kind::Float, min: 0.0, max: 1.0, step: 0.01,
         label: "Crater age", unit: "", reference_control: "crata",
         get_fn: |p| Value::Num(p.crater.age), set_fn: |p, v| p.crater.age = v },
@@ -1343,10 +1335,6 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "crater.surface_age_myr", group: "volcanism", kind: Kind::Float, min: 0.0, max: 4000.0, step: 10.0,
         label: "Surface age", unit: "Myr", reference_control: "",
         get_fn: |p| Value::Num(p.crater.surface_age_myr), set_fn: |p, v| p.crater.surface_age_myr = v },
-    // R1.5 C-6b's switch, as `gen.geology_cover`.
-    ParamSpec { key: "crater.own_age", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Craters wear by their own age and ground", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.crater.own_age), set_fn: |p, v| p.crater.own_age = v != 0.0 },
 
     // ---- erosion (the stream-power pass carveRiverValleys runs) ----------
     // GF-7's geological clock (`GEOLOGY_FIRST_SCOPE.md` §4.12, Ruling BJ):
@@ -2003,7 +1991,6 @@ const JS_PATHS: &[(&str, &str)] = &[
     // Port-only (R1.5 C-10, C-8 and C-9); the reference has no rock column and no caldera below the sea.
     ("gen.geology_cover", ""),
     ("gen.rebound_lifts_beds", ""),
-    ("gen.collapse_below_sea", ""),
     ("civ.rock_column", ""),
     // Port-only (R1.5 C-12); the reference asks no volcano where a town may stand.
     ("civ.crater_keep_out", ""),
@@ -2110,8 +2097,6 @@ const JS_PATHS: &[(&str, &str)] = &[
     // surface age. Both are this port's own, `DECISIONS.md` §7l.
     ("crater.physical_model", ""),
     ("crater.surface_age_myr", ""),
-    // Port-only (R1.5 C-6b); the reference wears no crater.
-    ("crater.own_age", ""),
 
     ("stream.uplift", "stream.uplift"),
     ("stream.k", "stream.k"),
@@ -2792,7 +2777,7 @@ pub fn apply_saved_state(p: &mut WorldParams, state: &serde_json::Value) -> usiz
 /// Why absence alone does not do it: a key that is missing keeps the live table's value, and nothing resets that table when a
 /// project is opened. One save with an explicit `false` (made while the switch had a row and was off) would leave the fix off for
 /// every project opened after it and for every new world, until a restart, and each of those would save `false` again.
-pub const R15_FIXES: &[&str] = &["crater.own_age", "volc.age_weathering", "gen.geology_cover", "gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
+pub const R15_FIXES: &[&str] = &["volc.age_weathering", "gen.geology_cover", "gen.rebound_lifts_beds", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice", "volc.height_limit", "volc.lava_course", "civ.crater_keep_out", "gen.sea_floor_earth"];
 
 /// Puts each of `keys` at [`defaults`]' value. The end of [`apply_saved_state`]; a function of its own so that its rule can be tested
 /// on any switch.

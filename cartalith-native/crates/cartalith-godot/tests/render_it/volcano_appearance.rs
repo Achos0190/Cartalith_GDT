@@ -33,9 +33,6 @@
 
 use crate::params;
 use crate::render;
-/// C-6b's crater measurements and frames: a child, so it draws through this file's own frame compositor.
-#[path = "../support/crater_age_frames.rs"]
-mod crater_age_frames;
 
 use std::collections::HashMap;
 

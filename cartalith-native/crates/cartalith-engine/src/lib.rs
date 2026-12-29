@@ -800,14 +800,6 @@ pub struct CraterParams {
     /// quantities. See `cartalith_terrain::CRATER_SURFACE_AGE_MYR`.
     pub surface_age_myr: f64,
 
-    /// R1.5 C-6b (CO-4, CO-10; owner Ruling LC items 20 and 34): each crater starts at the measured depth for its size and wears by its
-    /// own age and by the ground it struck, fast in a mountain belt, slowly elsewhere (`cartalith_terrain::crater_age`);
-    /// [`Self::age`] then sets the wear speed (0.5 the owner's choice, 0 slowest, never none); and on a world with no causal belt the
-    /// land levelling leaves the craters' relief alone. Inert without [`Self::physical_model`].
-    ///
-    /// **`false` here** (the goldens' baseline), **`true` in every world of the app since SW-1** (2026-12-23, Ruling LC item 34), saved
-    /// ones included at their next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
-    pub own_age: bool,
 }
 
 /// `state.planet` (reference HTML lines 2277-2279), minus `radiusRel`
@@ -2250,16 +2242,6 @@ pub struct WorldParams {
     /// (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Nothing without a drawn causal belt and its beds
     /// (`tect.belt_causal`, `tect.belt_rock`), so no parity world and no Classic world can reach it.
     pub relief_reads_rock: bool,
-    /// **A caldera that collapses below the sea stays there** (`REFACTOR_PLAN.md` C-9). The coast hold (S24) sets land that has since sunk
-    /// one metre above the sea, so that erosion does not eat the coast (Ruling IH). It read "land" before the calderas were cut (S13), so
-    /// a caldera whose floor fell below the sea came back as a flat plain. On, such a floor is let go
-    /// and lies as deep as a flooded caldera does (at most 300 m, Ruling LC item 51, `volcano_kinds::settle_calderas`): a bay where its rim is breached,
-    /// and a lake with its floor below the sea where the rim stands.
-    ///
-    /// **Off here** (D-2), **on in every world of the app since SW-2** (2026-12-23), saved ones included at their next regenerate
-    /// (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Without
-    /// `hypsometry_earth` there is no hold and without `volc.kind_caldera` or a supervolcano no collapse, so the parity path is the same.
-    pub collapse_below_sea: bool,
     pub tect: TectonicParams,
     pub volc: VolcanismParams,
     pub crater: CraterParams,
@@ -2456,7 +2438,6 @@ impl WorldParams {
             geology_cover: false,
             // Off here (D-2), on in the app; see the field's doc comment.
             relief_reads_rock: false,
-            collapse_below_sea: false,
             tect: TectonicParams {
                 seed,
                 plates: 14,
@@ -2564,7 +2545,6 @@ impl WorldParams {
                 age: 0.50,
                 physical_model: false,
                 surface_age_myr: cartalith_terrain::CRATER_SURFACE_AGE_MYR,
-                own_age: false,
             },
             planet: PlanetParams { g: 1.0, rotation_hours: 24.0, axial_tilt_deg: 23.4 },
             climate: ClimateInputParams {

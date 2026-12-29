@@ -99,7 +99,7 @@ pub(crate) struct OrogenRelief {
     /// The cells S22's late breach may drain ([`crate::late_breach_cells`]).
     pub(crate) orogen_belt: Option<Vec<u8>>,
     /// The belt weight itself, kept for Ruling IH's plateau protection (`hypsometry_earth`) and for the craters' setting
-    /// (`crater.own_age`): `None` with both off, or where the relief stage did not run. It never means "quiet ground".
+    /// (C-6b): `None` where the relief stage did not run. It never means "quiet ground".
     pub(crate) belt_weight: Option<Vec<f32>>,
     /// CB-7 (`tect.belt_rock`): stage 6 and CB-8's cut in metres, carried to the geology stage; `None` with it off.
     pub(crate) cb7_rock: Option<Cb7Record>,
@@ -227,7 +227,7 @@ pub(crate) struct Settled<'a> {
     pub(crate) volcanic_field: &'a [f32],
     /// S13's supervolcano, `None` where none was stamped.
     pub(crate) super_site: Option<&'a cartalith_terrain::volcano_kinds::SuperSite>,
-    /// S13's caldera floors under the sea, each with its height before; empty without `collapse_below_sea`.
+    /// S13's caldera floors under the sea, each with its height before; empty where none fell so far.
     pub(crate) caldera_floors: &'a [(usize, f32)],
     /// K10's: the ground under the volcanoes younger than the ice; `None` without `volc.young_after_ice`, and without such a volcano.
     pub(crate) young_ground: Option<&'a YoungGround>,

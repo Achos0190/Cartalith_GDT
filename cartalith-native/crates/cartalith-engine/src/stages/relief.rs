@@ -213,9 +213,7 @@ pub(crate) fn orogen_relief(
         // CB-7: stage 6 and CB-8's cut, for the finished geology (G-R8).
         cb7_rock = belt_env.as_mut().and_then(|b| b.beds.take()).map(|b| (b, cut_m));
         orogen_belt = Some(late_breach_cells(&belt, tune.dissect_pin_below, causal_zone));
-        if p.hypsometry_earth || p.crater.own_age {
-            belt_weight = Some(belt);
-        }
+        belt_weight = Some(belt);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S6 orogen relief", "ran" => p.tect.orogen_relief, "field" => field, "orogen_belt" => orogen_belt, "belt_weight" => belt_weight, "cb7_cut_m" => cb7_rock.as_ref().map(|c| &c.1));
     drop(oro);
@@ -476,10 +474,10 @@ pub(crate) fn volcanism(
 /// `seed ^ 0x27d4eb2f`). Writes `field` and `impact_field`. After the volcanoes, the reference's order (HTML lines
 /// 3365-3369).
 ///
-/// With `crater.own_age` (C-6b; with `physical_model` only) each crater wears by its own age and by `belt_weight` (S6's) where
+/// With `physical_model` (C-6b) each crater wears by its own age and by `belt_weight` (S6's) where
 /// it struck, from a depth in metres. The metres need the level S11 settles, so it is estimated here on the field before the
 /// craters (a named estimate, like S6's `sea0`). Returns what the craters added to each cell, where S12 will level the ground
-/// under them; `None` with the switch off or where the substrate levelled it already. Off, one exposure age serves every crater.
+/// under them; `None` without it or where the substrate levelled it already.
 pub(crate) fn craters(
     p: &WorldParams,
     sea: &SeaSolver,
@@ -488,13 +486,12 @@ pub(crate) fn craters(
     impact_field: &mut [f32],
 ) -> Option<Vec<f32>> {
     let (gw, gh) = (p.gw, p.gh);
-    let own_age = p.crater.own_age && p.crater.physical_model;
-    let ground = own_age.then(|| {
+    let ground = p.crater.physical_model.then(|| {
         // S10's first step: a World Structure world's level is solved on the field as the old top leaves it.
         let sea_for_scale = if p.world_structure.enabled { sea.solve(p, &under_old_top(field)) } else { p.sea_level };
         cartalith_terrain::crater_age::CraterGround { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), belt: belt_weight }
     });
-    let before = (own_age && levels_land(p, sea.causal_sea)).then(|| field.to_vec());
+    let before = (p.crater.physical_model && levels_land(p, sea.causal_sea)).then(|| field.to_vec());
     // Craters as a density over the map's real area, not an absolute count
     // (`DECISIONS.md` §7l). `physical_model: false` restores the reference's
     // own path exactly.
@@ -699,8 +696,8 @@ fn level_with_belts(p: &WorldParams, sea_level: f64, belt_weight: Option<&[f32]>
 ///   must not level it again.
 /// - Writes: `field`. With `hypsometry_earth` off, nothing, and `None`.
 ///
-/// After the sea level, the split it must keep, and before every stage that reads relief. With `crater_relief` (S9's, under
-/// `crater.own_age`; CO-10) the craters are lifted off, the ground levelled, and each put back at its own depth
+/// After the sea level, the split it must keep, and before every stage that reads relief. With `crater_relief` (S9's;
+/// CO-10) the craters are lifted off, the ground levelled, and each put back at its own depth
 /// (`crater_age::level_under_craters`, which says why a protection weight would be wrong); `None` levels them with the ground.
 /// With `held` (S6b's, C-11) the land is laid on that curve and none is fitted.
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
@@ -826,8 +823,8 @@ pub(crate) fn ground_under_young(
 /// - Writes: `field`, `volcanic_field`, the table's caldera rows, and the returned supervolcano site, whose own row S23a
 ///   writes.
 ///
-/// - With `collapse_below_sea` it also returns the caldera floors that fell under the sea, each cell with its height before (C-9), for S24,
-///   and takes them out of `held`, S12's land that S24 holds above the sea. Without, the list is empty and `held` is not touched.
+/// - Returns too the caldera floors that fell under the sea, each cell with its height before (C-9), for S24, and takes them out of
+///   `held`, S12's land that S24 holds above the sea.
 ///
 /// After the sea level and the remap, so no coast moves through the solve; before the geology column and erosion, which
 /// act on them as on every edifice. R1.5's C-5 ages both.
@@ -859,7 +856,7 @@ pub(crate) fn old_volcano_kinds(
     // reads exactly the rows it read before the ruling).
     let mut super_site: Option<cartalith_terrain::volcano_kinds::SuperSite> = None;
     // C-9: the ground before any collapse, for the floors that fall under the sea.
-    let before = (p.collapse_below_sea && volcano_trace.is_some()).then(|| field.to_vec());
+    let before = volcano_trace.is_some().then(|| field.to_vec());
     if let Some(t) = volcano_trace.as_mut() {
         let cell_km = p.map_width_km / gw as f64;
         cut_calderas(p, sea_level, world_top, &mut t.edifices, field);
@@ -892,28 +889,22 @@ mod tests {
     use super::*;
     use cartalith_terrain::{EdificeKind, PlacedEdifice, VolcanicSetting, VolcanoTrace};
 
-    /// Protects (C-9): a caldera over a planet's date line gives its floor on both sides, and those cells alone leave the hold; without the switch
-    /// there is no floor and the hold stays whole. MUTATIONS: `wrap` as `false` in `calderas_below_the_sea`'s call; `held[f.0] = false` left out; red.
+    /// Protects (C-9): a caldera over a planet's date line gives its floor on both sides, and those cells alone leave the hold. MUTATIONS: `wrap` as `false` in `calderas_below_the_sea`'s call; `held[f.0] = false` left out; red.
     #[test]
     fn a_caldera_over_the_date_line_leaves_the_hold_on_both_sides() {
         const GW: usize = 96;
         const GH: usize = 48;
-        let run = |switch: bool| {
-            let mut p = WorldParams::defaults(GW, GH, 1);
-            (p.world, p.collapse_below_sea, p.map_width_km) = (true, switch, 800.0);
-            (p.volc.kind_caldera, p.volc.edifice_model, p.volc.morphometry) = (true, true, true);
-            let mut t = VolcanoTrace::new(GW * GH);
-            // An old arc cone that still has its summit crater: S13 makes a caldera of it.
-            t.edifices.push(PlacedEdifice { setting: VolcanicSetting::Arc, cx: 1.0, cy: 24.0, r: 30.0, h: 0.5, kind: Some(EdificeKind::Strato), age: 0.1, years: Some(5e4), crater: Some((0.02, 0.05)), rift_bearing: None });
-            let (mut field, mut marks, mut held) = (vec![0.45f32; GW * GH], vec![0f32; GW * GH], vec![true; GW * GH]);
-            let (_, floors) = old_volcano_kinds(&p, 0.42, 1.0, &[], &[], &[], Some(&mut t), Some(&mut held), &mut field, &mut marks);
-            (floors, held)
-        };
-        let (floors, held) = run(true);
+        let mut p = WorldParams::defaults(GW, GH, 1);
+        (p.world, p.map_width_km) = (true, 800.0);
+        (p.volc.kind_caldera, p.volc.edifice_model, p.volc.morphometry) = (true, true, true);
+        let mut t = VolcanoTrace::new(GW * GH);
+        // An old arc cone that still has its summit crater: S13 makes a caldera of it.
+        t.edifices.push(PlacedEdifice { setting: VolcanicSetting::Arc, cx: 1.0, cy: 24.0, r: 30.0, h: 0.5, kind: Some(EdificeKind::Strato), age: 0.1, years: Some(5e4), crater: Some((0.02, 0.05)), rift_bearing: None });
+        let (mut field, mut marks, mut held) = (vec![0.45f32; GW * GH], vec![0f32; GW * GH], vec![true; GW * GH]);
+        let (_, floors) = old_volcano_kinds(&p, 0.42, 1.0, &[], &[], &[], Some(&mut t), Some(&mut held), &mut field, &mut marks);
         let side = |west: bool| floors.iter().filter(|f| (f.0 % GW < 48) == west).count();
         assert!(side(true) > 40 && side(false) > 40, "{} and {}", side(true), side(false));
         assert!(floors.iter().all(|f| f.1 == 0.45) && (0..GW * GH).all(|i| held[i] != floors.iter().any(|f| f.0 == i)));
-        assert_eq!(run(false), (vec![], vec![true; GW * GH]));
     }
 
     /// Protects (C-9; the gap its check found): a supervolcano's floor under the sea leaves the hold too, by its own site and not by a cone's rim: here there is
@@ -923,7 +914,7 @@ mod tests {
         const GW: usize = 96;
         const GH: usize = 64;
         let mut p = WorldParams::defaults(GW, GH, 1);
-        (p.collapse_below_sea, p.map_width_km, p.volc.kind_supervolcano) = (true, 300.0, true);
+        (p.map_width_km, p.volc.kind_supervolcano) = (300.0, true);
         let mut t = VolcanoTrace::new(GW * GH);
         t.edifices.push(PlacedEdifice { setting: VolcanicSetting::Hotspot, cx: 48.0, cy: 32.0, r: 12.0, h: 0.1, kind: Some(EdificeKind::Shield), age: 0.1, years: Some(5e4), crater: None, rift_bearing: None });
         let plate = Plate { x: 48.0, y: 32.0, vx: 1.0, vy: 0.0, base: 0.1 };

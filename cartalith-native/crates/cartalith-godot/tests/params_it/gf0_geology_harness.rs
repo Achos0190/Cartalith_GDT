@@ -855,11 +855,11 @@ fn app_params_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> Wo
     p.gh = gh;
     p.tect.seed = seed;
     p.map_width_km = km;
-    // R1.5's fixes stay OFF here: every GF bar was measured with the older craters and volcanoes. (Until RR-5 also on the
+    // R1.5's fixes stay OFF here: every GF bar was measured with the older volcanoes (and craters, whose switch is gone). (Until RR-5 also on the
     // HTML's order of the surface processes; that order is gone, so the older tables cannot be measured again.)
-    (p.crater.own_age, p.volc.age_weathering) = (false, false);
-    // And SW-2's: the sediments, the lifted beds and the sunken calderas (C-10, C-8, C-9).
-    (p.geology_cover, p.rebound_lifts_beds, p.collapse_below_sea) = (false, false, false);
+    p.volc.age_weathering = false;
+    // And SW-2's: the sediments and the lifted beds (C-10, C-8).
+    (p.geology_cover, p.rebound_lifts_beds) = (false, false);
     // And C-4 (on in the app since 2026-12-26): the replay does not wear the country by its rock.
     p.relief_reads_rock = false;
     // And C-7 (on in the app since 2026-12-27): off as the others are.
