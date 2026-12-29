@@ -6,7 +6,7 @@
 // What it does:
 // - Displaces each vertex by the relief texture (normalised [0, 1] heights from
 //   `WorldGen.view3d_tile()`, the very heights the 2D tile was coloured from)
-//   turned into metres by `sample_bridge::FieldRefs::elevation_m`'s law,
+//   turned into metres by `cartalith_render::sample::FieldRefs::elevation_m`'s law,
 //   `(h - sea) / (1 - sea) * peak_m`, times the view's exaggeration.
 // - Samples the relief at `h_lod`, the mip level whose texel matches one
 //   vertex step: a box low-pass, so geometry carries the silhouette and the

@@ -1,0 +1,59 @@
+# T3-b, 5: prose. Parent: the commit before it.
+comment-gone 0ca29a11  # it named the file by its old place, or the old crate; the new text stands in its line
+comment-gone 23ea2bb3  # it named the file by its old place, or the old crate; the new text stands in its line
+comment-gone 34c2c7af  # it named the file by its old place, or the old crate; the new text stands in its line
+comment-gone 3d03e455  # it named the file by its old place, or the old crate; the new text stands in its line
+comment-gone 459902d9  # it named the file by its old place, or the old crate; the new text stands in its line
+comment-gone a3dfd6d1  # it named the file by its old place, or the old crate; the new text stands in its line
+comment-gone abc6b035  # it named the file by its old place, or the old crate; the new text stands in its line
+comment-gone b3ad02e5  # it named the file by its old place, or the old crate; the new text stands in its line
+comment-gone cc62f56f  # it named the file by its old place, or the old crate; the new text stands in its line
+comment-gone d228b0c0  # it named the file by its old place, or the old crate; the new text stands in its line
+comment-gone f5121358  # it named the file by its old place, or the old crate; the new text stands in its line
+comment-gone f601025a  # it named the file by its old place, or the old crate; the new text stands in its line
+doc cartalith-civ/src/journey.rs::JpDerivedStage  # it named the file by its old place, or the old crate
+doc cartalith-civ/src/journey.rs::jp_plan  # it named the file by its old place, or the old crate
+doc cartalith-civ/src/journey.rs::jp_wildlife_forage_mod  # it named the file by its old place, or the old crate
+doc cartalith-civ/src/lib.rs::civ_sea_routes  # it named the file by its old place, or the old crate
+doc cartalith-climate/src/lib.rs::WindFieldResult  # it named the file by its old place, or the old crate
+doc cartalith-climate/src/lib.rs::tests::current_wind_field_is_real_non_uniform_and_deterministic  # it named the file by its old place, or the old crate
+doc cartalith-climate/src/windthrow.rs::moddoc  # it named the file by its old place, or the old crate
+doc cartalith-engine/src/lib.rs::ErosionPassParams  # it named the file by its old place, or the old crate
+doc cartalith-engine/tests/thread_pool_setter_honesty.rs::moddoc  # it named the file by its old place, or the old crate
+doc cartalith-godot/src/info_tile_digest.rs::moddoc  # it named the file by its old place, or the old crate
+doc cartalith-godot/src/lib.rs::WorldGen::refresh_wildlife_cache  # it named the file by its old place, or the old crate
+doc cartalith-godot/src/lib.rs::implWorldGen  # it named the file by its old place, or the old crate
+doc cartalith-godot/src/river_stroke.rs::moddoc  # it named the file by its old place, or the old crate
+doc cartalith-godot/src/town_water.rs::moddoc  # it named the file by its old place, or the old crate
+doc cartalith-godot/src/world_summary.rs::moddoc  # it named the file by its old place, or the old crate
+doc cartalith-godot/tests/params_it/river_gate_measurement.rs::moddoc  # it named the file by its old place, or the old crate
+doc cartalith-hydrology/src/lib.rs::COMB_DISCHARGE_FRAC  # it named the file by its old place, or the old crate
+doc cartalith-render/src/lib.rs::moddoc  # it named the file by its old place, or the old crate
+doc cartalith-render/src/render.rs::CART_BIOME_COLS  # it named the file by its old place, or the old crate
+doc cartalith-render/src/render.rs::CryoSample  # it named the file by its old place, or the old crate
+doc cartalith-render/src/render.rs::RenderCtx<'a>::slope_rise_k  # it named the file by its old place, or the old crate
+doc cartalith-render/src/render.rs::hillshade_raster  # it named the file by its old place, or the old crate
+doc cartalith-render/src/river_realism.rs::NetworkInputs<'a>::new  # it named the file by its old place, or the old crate
+doc cartalith-render/src/river_realism.rs::TURBID_CLEAR_PCTL  # it named the file by its old place, or the old crate
+doc cartalith-render/src/river_realism.rs::moddoc  # it named the file by its old place, or the old crate
+doc cartalith-render/src/river_stroke_core.rs::tests::moddoc  # it named the file by its old place, or the old crate
+doc cartalith-render/src/sample.rs::flow_fx_raster  # it named the file by its old place, or the old crate
+doc cartalith-render/src/sample.rs::moddoc  # it named the file by its old place, or the old crate
+doc cartalith-render/src/sample.rs::tests::valley  # it named the file by its old place, or the old crate
+doc cartalith-terrain/src/lib.rs::bil_c  # it named the file by its old place, or the old crate
+doc cartalith-terrain/src/lib.rs::slope_at  # it named the file by its old place, or the old crate
+doc cartalith-terrain/src/region_edit.rs::to_metres  # it named the file by its old place, or the old crate
+file cartalith-native/crates/cartalith-godot/Cargo.toml  # comments only: why the glue crate still needs `cartalith-climate`
+file cartalith-native/godot-project/_dashreason_probe.gd  # comments only: the file is named where it stands
+file cartalith-native/godot-project/shell/engine_bridge.gd  # comments only: the file is named where it stands
+file cartalith-native/godot-project/shell/journey_planner_view.gd  # comments only: the file is named where it stands
+file cartalith-native/godot-project/shell/layers_popover.gd  # comments only: the file is named where it stands
+file cartalith-native/godot-project/shell/paint_original.gd  # comments only: the file is named where it stands
+file cartalith-native/godot-project/shell/right_dock.gd  # comments only: the file is named where it stands
+file cartalith-native/godot-project/shell/section_strip.gd  # comments only: the file is named where it stands
+file cartalith-native/godot-project/shell/view3d_terrain.gd  # comments only: the file is named where it stands
+file cartalith-native/godot-project/shell/view3d_terrain.gdshader  # comments only: the file is named where it stands
+file cartalith-native/godot-project/shell/viewport_host.gd  # comments only: the file is named where it stands
+file cartalith-native/godot-project/shell/wind_fx_layer.gd  # comments only: the file is named where it stands
+file cartalith-native/godot-project/shell/workspaces/cartography_workspace.gd  # comments only: the file is named where it stands
+file cartalith-native/godot-project/tools/dock_value_wrap_drive.gd  # comments only: the file is named where it stands

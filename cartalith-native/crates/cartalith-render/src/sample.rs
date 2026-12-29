@@ -5,11 +5,11 @@
 //!
 //! Deliberately **free of any `godot` dependency**, the same isolation
 //! `sculpt_bridge.rs`/`civ_tools_bridge.rs`/`journey_bridge.rs` already
-//! establish: `lib.rs` owns the thin `Variant` conversion, the `#[func]`
+//! establish: `cartalith-godot`'s `lib.rs` owns the thin `Variant` conversion, the `#[func]`
 //! surface and the `ImageTexture` construction; this module owns the
 //! sampling itself, the reference's debug palettes and the RGBA rasters —
 //! with its own `#[cfg(test)]` suite below, exercised by
-//! `cargo test -p cartalith-godot` with no Godot runtime involved.
+//! `cargo test -p cartalith-render` with no Godot runtime involved.
 //!
 //! ## The memory rule this module was written under
 //!
@@ -306,7 +306,7 @@ pub struct FieldRefs<'a> {
 }
 
 impl FieldRefs<'_> {
-    // `pub(crate)` since the cross-section/area tools (`measure_bridge.rs`,
+    // `pub` since the cross-section/area tools (`measure_bridge.rs`,
     // `design/Cartalith Measurement Toolbar.dc.html`) read the same rasters
     // this file already borrows, through the same three helpers. Making them
     // visible one crate wide was the alternative to a fourth hand-copy of
@@ -316,7 +316,7 @@ impl FieldRefs<'_> {
     // sample except how many cells it reads.
     /// Row-major flat index `y * gw + x` into any `gw`-wide raster of this world.
     /// Does not bounds-check: the caller must already know `x < gw` and `y < gh`.
-    pub(crate) fn idx(&self, x: usize, y: usize) -> usize {
+    pub fn idx(&self, x: usize, y: usize) -> usize {
         y * self.gw + x
     }
 
@@ -325,7 +325,7 @@ impl FieldRefs<'_> {
     /// `peakM`. Negative below sea level, which is the honest reading for
     /// an ocean cell — the reference's own `hM` clamps at zero only because
     /// a journey stage never travels below the waterline.
-    pub(crate) fn elevation_m(&self, i: usize) -> f64 {
+    pub fn elevation_m(&self, i: usize) -> f64 {
         let denom = if (1.0 - self.sea_level) == 0.0 { 1e-6 } else { 1.0 - self.sea_level };
         (self.field[i] as f64 - self.sea_level) / denom * self.peak_m
     }
@@ -333,7 +333,7 @@ impl FieldRefs<'_> {
     /// Real map metres per grid cell. `map_width_km / gw` is the *only*
     /// km↔cell quotient in this workspace (`WorldGen::call_params`' own doc
     /// comment), applied isotropically, so one number covers both axes.
-    pub(crate) fn cell_m(&self) -> f64 {
+    pub fn cell_m(&self) -> f64 {
         if self.gw == 0 || self.map_width_km <= 0.0 {
             0.0
         } else {
@@ -368,7 +368,7 @@ fn slope_gradient(f: &FieldRefs, x: usize, y: usize) -> (f64, f64) {
 /// Magnitude of [`slope_gradient`]: the central-difference gradient in height units
 /// per cell (x wraps under `world`; edges use a clamped neighbour). `0.0` on flat ground is a
 /// true reading, not "no data". Does not bounds-check `x`/`y`; indexes `field` directly.
-pub(crate) fn slope_at(f: &FieldRefs, x: usize, y: usize) -> f64 {
+pub fn slope_at(f: &FieldRefs, x: usize, y: usize) -> f64 {
     let (dx, dy) = slope_gradient(f, x, y);
     dx.hypot(dy)
 }
@@ -598,7 +598,7 @@ fn civ_lithology(f: &FieldRefs) -> Vec<u8> {
 
 /// [`civ_lithology`] at cell `i`, without building the grid. `i` must be inside every field but `resistance_field`, whose absence
 /// reads as 0 here (`sample_cell` says why). A column that does not name the cell's rock reads as no column.
-pub(crate) fn civ_lithology_at(f: &FieldRefs, i: usize) -> u8 {
+pub fn civ_lithology_at(f: &FieldRefs, i: usize) -> u8 {
     use cartalith_terrain::geology::{m_to_norm, R_EXPOSE_M};
     if let (true, Ok(col)) = (f.civ_rock_column, f.geology)
         && let Some(rock) = col.exposed(i, f.field[i], m_to_norm(R_EXPOSE_M, f.sea_level, f.peak_m) as f32)
@@ -933,7 +933,7 @@ pub const LAYER_GROUPS: [LayerGroup; 6] = [
 /// missing estimator; the hint that said `popdensity` was one is corrected
 /// (2026-09-03) and `layers_popover.gd`'s `GAP_LAYERS` entry states the same
 /// narrow gap, so the two lines of that tooltip agree.
-pub(crate) const GAP_LAYERS: &[&str] = &["velo", "popdensity", "siteprofile"];
+pub const GAP_LAYERS: &[&str] = &["velo", "popdensity", "siteprofile"];
 
 /// Whether `id` can be drawn for this world, **without building it**.
 ///
@@ -964,7 +964,7 @@ pub fn layer_available(f: &FieldRefs, id: &str) -> bool {
     }
 }
 
-pub(crate) type Rgb = (f64, f64, f64);
+pub type Rgb = (f64, f64, f64);
 
 /// Linear interpolation: `a` at `t = 0`, `b` at `t = 1`. Does not clamp `t`; callers do.
 fn lerp(a: f64, b: f64, t: f64) -> f64 {
@@ -1303,7 +1303,7 @@ fn koppen_group_name(key: &str) -> &'static str {
 /// factions' effective cost-distances, so `0.88` reads literally as "the
 /// runner-up is within 12 % of the winner here" — a frontier zone rather
 /// than a line, and the same shape a real border dispute has.
-pub(crate) const CONTEST_HATCH_T: f64 = 0.88;
+pub const CONTEST_HATCH_T: f64 = 0.88;
 
 /// The Contested-borders ramp (`GUI_GAP_REGISTER.md` **CV-23**).
 ///
@@ -1355,13 +1355,13 @@ pub(crate) const WATER_NAVY: Rgb = (18.0, 34.0, 64.0);
 
 /// The Rainfall view's colour for one sample: [`WATER_NAVY`] on water, else
 /// `rainColor` of the 0-1 rainfall.
-pub(crate) fn rain_px(water: bool, rain: f64) -> Rgb {
+pub fn rain_px(water: bool, rain: f64) -> Rgb {
     if water { WATER_NAVY } else { rain_color(rain) }
 }
 
 /// The Crust-age view's colour for one 0-1 age: dark young, light old, a
 /// faint cool cast. The arm's own arithmetic, unchanged.
-pub(crate) fn age_px(age: f64) -> Rgb {
+pub fn age_px(age: f64) -> Rgb {
     let c = 30.0 + age * 205.0;
     (c * 0.92, c * 0.97, c)
 }
@@ -1369,7 +1369,7 @@ pub(crate) fn age_px(age: f64) -> Rgb {
 /// The Rock-resistance view's colour for one resistance value (clamped to
 /// 0-1): the Crust-age convention, warmed so the two are not mistaken for
 /// each other. The arm's own arithmetic, unchanged.
-pub(crate) fn resistance_px(resistance: f64) -> Rgb {
+pub fn resistance_px(resistance: f64) -> Rgb {
     let u = resistance.clamp(0.0, 1.0);
     (60.0 + u * 176.0, 62.0 + u * 164.0, 74.0 + u * 122.0)
 }
@@ -1379,13 +1379,13 @@ pub(crate) fn resistance_px(resistance: f64) -> Rgb {
 /// map**, which is why a deep-zoom tile must receive it rather than recompute
 /// it from the tile alone: a per-tile maximum would give every tile its own
 /// scale and a seam on every edge.
-pub(crate) fn flow_log_max(flow: &[f32]) -> f64 {
+pub fn flow_log_max(flow: &[f32]) -> f64 {
     (1.0 + flow.iter().fold(0.0f32, |a, &b| a.max(b)) as f64).ln().max(1e-6)
 }
 
 /// The River-flow view's colour for one sample: `h` is the height that
 /// decides water (below `sea`) and tints land, `q` the discharge there.
-pub(crate) fn flow_px(h: f64, q: f64, log_max: f64, sea: f64, sea_floor: bool) -> Rgb {
+pub fn flow_px(h: f64, q: f64, log_max: f64, sea: f64, sea_floor: bool) -> Rgb {
     if h < sea {
         let c = hypso(h, sea, sea_floor);
         (c.0 * 0.7, c.1 * 0.75, c.2)
@@ -1400,7 +1400,7 @@ pub(crate) fn flow_px(h: f64, q: f64, log_max: f64, sea: f64, sea_floor: bool) -
 /// Height units per cell -> rise over run: `metersPerUnit / cellMeters`, the
 /// factor the Slope and Aspect views turn a central-difference gradient into
 /// a ground angle with. `0.0` for a world with no cell size.
-pub(crate) fn slope_k(peak_m: f64, sea: f64, cell_m: f64) -> f64 {
+pub fn slope_k(peak_m: f64, sea: f64, cell_m: f64) -> f64 {
     let denom = if (1.0 - sea) == 0.0 { 1e-6 } else { 1.0 - sea };
     if cell_m > 0.0 { (peak_m / denom) / cell_m } else { 0.0 }
 }
@@ -1408,7 +1408,7 @@ pub(crate) fn slope_k(peak_m: f64, sea: f64, cell_m: f64) -> f64 {
 /// The Slope view's colour for a gradient magnitude `slope` in height units
 /// per CELL (the caller divides a per-pixel difference by its pixel pitch in
 /// cells), through `k` from [`slope_k`].
-pub(crate) fn slope_px(slope: f64, k: f64) -> Rgb {
+pub fn slope_px(slope: f64, k: f64) -> Rgb {
     // This port's own Slope ramp (labelled judgement; the reference never drew slope). `deg / 45`
     // puts the last stop at 45 degrees, matching the legend's "45 deg+" swatch.
     const STOPS: [Rgb; 4] = [(52.0, 74.0, 60.0), (140.0, 158.0, 78.0), (222.0, 196.0, 96.0), (214.0, 78.0, 62.0)];
@@ -1420,7 +1420,7 @@ pub(crate) fn slope_px(slope: f64, k: f64) -> Rgb {
 /// CELL: hue = downslope bearing, lightness = steepness; the flat colour
 /// where no bearing exists. Hue-by-direction is the reference's own Wind and
 /// Velocity idiom (line 8514/8528), reusing its `hsl`.
-pub(crate) fn aspect_px(dx: f64, dy: f64, k: f64) -> Rgb {
+pub fn aspect_px(dx: f64, dy: f64, k: f64) -> Rgb {
     match aspect_of_gradient(dx, dy) {
         Some(d) => {
             let steep = ((dx.hypot(dy) * k).atan().to_degrees() / 35.0).min(1.0);
@@ -1433,7 +1433,7 @@ pub(crate) fn aspect_px(dx: f64, dy: f64, k: f64) -> Rgb {
 /// Appends one colour to an RGBA8 buffer, clamped and truncated -- the single
 /// byte conversion the debug rasters and `info_tile.rs`'s deep-zoom tiles share,
 /// so a tile pixel and a raster pixel of the same colour are the same bytes.
-pub(crate) fn push(out: &mut Vec<u8>, c: Rgb) {
+pub fn push(out: &mut Vec<u8>, c: Rgb) {
     out.push(c.0.clamp(0.0, 255.0) as u8);
     out.push(c.1.clamp(0.0, 255.0) as u8);
     out.push(c.2.clamp(0.0, 255.0) as u8);
@@ -1450,7 +1450,7 @@ fn u8c(c: (u8, u8, u8)) -> Rgb {
 /// [`cartalith_terrain::bil_c`], or 0 on an empty grid, which that one must not
 /// be given. Callers: the Wind and Ocean views, [`flow_fx_raster`], and
 /// `info_tile.rs`, whose windows and patches never wrap.
-pub(crate) fn bil_c(a: &[f32], fx: f64, fy: f64, ww: usize, wh: usize, wrap_x: bool) -> f64 {
+pub fn bil_c(a: &[f32], fx: f64, fy: f64, ww: usize, wh: usize, wrap_x: bool) -> f64 {
     if ww == 0 || wh == 0 { 0.0 } else { cartalith_terrain::bil_c(a, fx, fy, ww, wh, wrap_x) }
 }
 
@@ -1478,7 +1478,7 @@ pub const FLOWFX_SCALE: f64 = 8.0;
 ///
 /// ## Why a packed raster rather than a `#[func]` returning the field
 ///
-/// `lib.rs` is this crate's sole `godot` boundary (this module's own header
+/// `cartalith-godot` is the sole `godot` boundary (this module's own header
 /// says so, and holds to it: nothing here imports `godot`). A dedicated
 /// `#[func] fn flow_field(...) -> Dictionary` returning `PackedFloat32Array`s
 /// is the shape this wants and belongs there; it was not added because
@@ -1638,7 +1638,7 @@ fn mix(h: u64, w: u64) -> u64 {
 /// [`wildlife_inputs_fingerprint`]'s parallel byte hash, folded from `seed`.
 /// Also `story_bridge`'s journey-timeline key, for the one grid
 /// (`territory`) that key reads which this fingerprint does not.
-pub(crate) fn hash_bytes(seed: u64, b: &[u8]) -> u64 {
+pub fn hash_bytes(seed: u64, b: &[u8]) -> u64 {
     use rayon::prelude::*;
     // One MiB per chunk: big enough that the per-chunk overhead vanishes,
     // small enough that a 2048² field still splits across every core.
@@ -1950,7 +1950,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
         return None;
     }
     // Not a view: the animated-streak overlay's flow-vector data channel.
-    // Answered here because `build_debug_texture` is this crate's only
+    // Answered here because `build_debug_texture` is `cartalith-godot`'s only
     // grid-sized `gw * gh` byte channel out to GDScript, and it forwards any
     // id straight through -- see [`flow_fx_raster`] for why that is the shape
     // this took. Handled before the match so no `LAYER_GROUPS` row, no
@@ -2789,74 +2789,9 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
 mod tests {
     use super::*;
 
-    /// `state.climate` for the fixture worlds below — the Köppen view is
-    /// the only consumer, and it needs a whole `WeatherParams`. Values are
-    /// this port's own defaults (`cartalith_engine`'s), including
-    /// `terrain_wind_deflection`/`currents` at `false`, whose reasons are
-    /// documented on the fields themselves.
-    static TEST_CLIMATE: cartalith_engine::ClimateInputParams =
-        cartalith_engine::ClimateInputParams {
-            lat_n: 40.0,
-            lat_s: -10.0,
-            equator_temp: 28.0,
-            pole_temp: -20.0,
-            lapse_rate: 6.5,
-            albedo_k: 0.0,
-            zonal_k: 1.0,
-            wind_manual: false,
-            wind_dir_deg: 0.0,
-            press_k: 1.0,
-            ocean_hum: 1.0,
-            evap: 0.12,
-            ocean: 1.0,
-            rain_k: 1.0,
-            rain_dep: 0.35,
-            bulk_evap: true,
-            // Two iterations, not the app's 70: these fixtures are 10x8, and
-            // the Köppen view runs the weather model twice.
-            w_iters: 2,
-            terrain_wind_deflection: false,
-            currents: false,
-            current_k: 1.0,
-            rain_bspline: false,
-        };
-
-    /// A tiny, deterministic world: a diagonal ramp with a low corner, so
-    /// slope and aspect are non-degenerate and both land and water exist.
-    /// **Every substrate raster varies independently** -- an earlier version
-    /// shared one flat `0.5` buffer between stress/age/crust/resistance and
-    /// the Stress debug view came out a single flat colour, which is exactly
-    /// the "silently-empty golden output" failure this project's own working
-    /// rules warn about. The fixture is shaped to reach the code, not merely
-    /// to be non-empty.
-    struct Owned {
-        field: Vec<f32>,
-        temp: Vec<f32>,
-        rain: Vec<f32>,
-        flow: Vec<f32>,
-        stress: Vec<f32>,
-        age: Vec<f32>,
-        crust: Vec<f32>,
-        resist: Vec<f32>,
-        volc: Vec<f32>,
-        shear: Vec<f32>,
-        plate: Vec<u16>,
-        mask: Vec<u8>,
-        btype: Vec<u8>,
-        wb: Vec<u8>,
-        terr: Vec<i32>,
-        order: Vec<i16>,
-        /// Two capitals of two different factions, for the Contested-borders
-        /// view — the only row that reads settlements rather than a raster.
-        /// Placed at the first and last land cell in scan order (see
-        /// `owned`), which on this fixture's diagonal ramp are the two ends
-        /// of the one connected landmass, so the cost-distance sweep really
-        /// does meet somewhere in the middle rather than leaving one of them
-        /// unreachable.
-        caps: Vec<cartalith_civ::NamedSettlement>,
-        gw: usize,
-        gh: usize,
-    }
+    /// The fixture world these tests draw. `sample_journey_tests.rs` of `cartalith-godot` compiles the same file.
+    mod world;
+    use world::{Owned, TEST_CLIMATE, owned, view};
 
     /// Protects: FU-01 (X-08), a tiny negative `fx` on the last row stays in its row. Column -1e-20 is column 0; the old
     /// `rem_euclid` gave column `ww`, past the end of the slice here and the next row's first cell above it.
@@ -2868,120 +2803,6 @@ mod tests {
         assert_eq!(bil_c(&a, -1e-20, 0.0, 3, 2, true), 1.0);
         assert_eq!(bil_c(&a, -0.5, 1.0, 3, 2, true), 5.0, "half way between the last column and the first");
         assert_eq!(bil_c(&[], -1e-20, 0.0, 0, 0, true), 0.0, "an empty grid is 0, not a panic");
-    }
-
-    /// Builds the `owned(gw, gh)` fixture world described on [`Owned`]: a diagonal ramp with water
-    /// below `0.42`, every substrate raster varying independently, and two capitals of different
-    /// factions (needs a land cell, so `gw`/`gh` must be large enough to have at least one).
-    fn owned(gw: usize, gh: usize) -> Owned {
-        let n = gw * gh;
-        let field: Vec<f32> = (0..n).map(|i| (((i % gw) + (i / gw)) as f32) / ((gw + gh) as f32)).collect();
-        let wb: Vec<u8> = (0..n).map(|i| u8::from(field[i] < 0.42)).collect();
-        let land: Vec<usize> = (0..n).filter(|&i| field[i] >= 0.42).collect();
-        let cap = |i: usize, faction: i32, pop: u32| cartalith_civ::NamedSettlement {
-            tid: 0,
-            placement: cartalith_civ::SettlementPlacement {
-                x: i % gw,
-                y: i / gw,
-                suit: 0.5,
-                faction,
-                capital: true,
-                kind: cartalith_civ::SettlementKind::Capital,
-                coastal: false,
-            },
-            name: format!("Cap{faction}"),
-            pop,
-        };
-        // Unequal populations, so the frontier is not the symmetric
-        // midpoint a bug in the weighting would also produce.
-        let caps = vec![cap(land[0], 1, 15_000), cap(land[land.len() - 1], 2, 30_000)];
-        Owned {
-            caps,
-            temp: (0..n).map(|i| 30.0 - (i / gw) as f32 * 2.0).collect(),
-            rain: (0..n).map(|i| ((i % gw) as f32 / gw as f32).clamp(0.0, 1.0)).collect(),
-            flow: (0..n).map(|i| (i % 13) as f32 * 4.0).collect(),
-            // Signed, so `divColor`'s two arms both get drawn.
-            stress: (0..n).map(|i| (i % 9) as f32 / 4.0 - 1.0).collect(),
-            age: (0..n).map(|i| (i % 17) as f32 / 16.0).collect(),
-            // Signed, so `build_lithology`'s oceanic-crust branch is reached.
-            crust: (0..n).map(|i| (i % 5) as f32 / 2.0 - 1.0).collect(),
-            // Straddles `res_hard` (0.55), so the hard-basement branch is
-            // reached as well as the elevation/rain ones below it.
-            resist: (0..n).map(|i| (i % 7) as f32 / 6.0).collect(),
-            // Straddles `volc_th` (0.35).
-            volc: (0..n).map(|i| (i % 11) as f32 / 10.0).collect(),
-            // Shear, for `build_resource_potentials`' gold/silver veins --
-            // straddles the same order of magnitude the reference's own
-            // shear thresholds sit at.
-            shear: (0..n).map(|i| (i % 8) as f32 / 7.0).collect(),
-            plate: (0..n).map(|i| (i % 3) as u16).collect(),
-            mask: (0..n).map(|i| u8::from(i % 11 == 0)).collect(),
-            btype: (0..n).map(|i| (i % 6) as u8).collect(),
-            terr: (0..n).map(|i| ((i % 7) as i32).min(6)).collect(),
-            order: (0..n).map(|i| (i % 5) as i16).collect(),
-            field,
-            wb,
-            gw,
-            gh,
-        }
-    }
-
-    /// Borrows an [`Owned`] fixture as the [`FieldRefs`] the code under test takes. `civ = false`
-    /// drops water bodies, territory and settlements, so civ-gated views report unavailable.
-    fn view(o: &Owned, civ: bool) -> FieldRefs<'_> {
-        FieldRefs {
-            gw: o.gw,
-            gh: o.gh,
-            world: false,
-            sea_level: 0.42,
-            sea_floor: false,
-            peak_m: 4000.0,
-            map_width_km: 800.0,
-            field: &o.field,
-            temperature: &o.temp,
-            rainfall: &o.rain,
-            flow_discharge: &o.flow,
-            stream_order: Some(&o.order),
-            channel_recv: None,
-            plate_id: &o.plate,
-            boundary_mask: &o.mask,
-            boundary_type: &o.btype,
-            stress_field: &o.stress,
-            age_field: &o.age,
-            crust_field: &o.crust,
-            resistance_field: &o.resist,
-            volcanic_field: &o.volc,
-            shear_field: &o.shear,
-            water_bodies: if civ { Some(&o.wb) } else { None },
-            territory: if civ { Some(&o.terr) } else { None },
-            settlements: if civ { Some(&o.caps) } else { None },
-            // Index 0 = Unclaimed, then the six `FACTION_RGB` defaults --
-            // what `CivData::faction_rgb` produces for a roster with no
-            // identity colours set, which is every roster at rest.
-            faction_colors: if civ {
-                let mut v = vec![(60u8, 60u8, 60u8)];
-                v.extend_from_slice(&cartalith_civ::pipeline::FACTION_RGB);
-                v
-            } else {
-                Vec::new()
-            },
-            lat_n: 40.0,
-            lat_s: -10.0,
-            equator_temp: 28.0,
-            pole_temp: -20.0,
-            tilt_deg: 23.4,
-            rotation_hours: 24.0,
-            lapse_rate: 6.5,
-            wind_manual: false,
-            wind_dir_deg: 0.0,
-            press_k: 1.0,
-            current_k: 1.0,
-            climate: &TEST_CLIMATE,
-            g: 1.0,
-            seed: 24601,
-            geology: Err("test fixture: no rock column"),
-            civ_rock_column: false,
-        }
     }
 
     /// Protects: the one-element-slice lithology and soil calls staying bit-identical to the full-grid
@@ -3718,7 +3539,7 @@ mod tests {
     /// `pass_relief_measure.rs` makes the identical argument for testing
     /// `build_route_corridors` on real generated terrain rather than a
     /// synthetic ridge; this fixture is smaller and simpler because it only
-    /// has to prove `sample_bridge.rs`'s own wiring, not the algorithm
+    /// has to prove `sample.rs`'s own wiring, not the algorithm
     /// (`build_route_corridors`/`build_travel_cost` are both already
     /// golden-verified elsewhere).
     ///
@@ -4079,129 +3900,6 @@ mod tests {
         assert_eq!(wildlife_inputs_fingerprint(&view(&base, true)), key0, "an unchanged world re-fingerprints identically");
     }
 
-    /// Protects: the forage modifier reaching `jp_plan_full`: a richer-than-mean region reduces supplies
-    /// carried and a poorer one increases them (F12's second condition).
-    ///
-    /// `PARITY_AUDIT.md` §23 F12's second condition: **a journey over a rich
-    /// region and one over a poor region must get different forage answers**,
-    /// end to end through `jp_plan_full`, or the wiring could be inert.
-    ///
-    /// Both routes are checked against their *own* `|_, _| 1.0` baseline
-    /// rather than against each other, so the assertion isolates the wildlife
-    /// modifier from the biome and terrain the two routes also differ in.
-    /// The directions are asserted too: a region richer than its world's mean
-    /// must feed the party (less food carried), a poorer one must cost it.
-    ///
-    /// `foraging: "Active"` is not incidental. `JpPlan::default()`'s own
-    /// `foraging` is `"None"`, and `jp_foraging` returns before it reads the
-    /// wildlife modifier at all in that mode -- so a party that is not
-    /// foraging is correctly unaffected by this whole feature.
-    #[test]
-    fn a_rich_region_and_a_poor_region_forage_differently() {
-        let o = owned(96, 96);
-        let f = view(&o, true);
-        let cache = WildlifeCache::build(&f).expect("civ layer present");
-
-        // Two routes, each lying wholly inside one ecoregion of this fixture
-        // (asserted below rather than assumed -- the regions are an output of
-        // the segmentation, not something this test gets to declare).
-        let rich: Vec<(f64, f64)> = (70..=80).map(|x| (f64::from(x), 16.0)).collect();
-        let poor: Vec<(f64, f64)> = (39..=49).map(|x| (f64::from(x), 59.0)).collect();
-        let m_rich = cache.forage_mod(75.0, 16.0);
-        let m_poor = cache.forage_mod(44.0, 59.0);
-        assert!(m_rich > 1.0, "the rich route's region does not forage above the world mean: {m_rich}");
-        assert!(m_poor < 1.0, "the poor route's region does not forage below the world mean: {m_poor}");
-        assert_ne!(m_rich, m_poor);
-
-        let jw = crate::journey_bridge::JourneyWorld::build(
-            &o.field, &o.wb, &o.temp, &o.rain, o.gw, o.gh, false, 0.42, &[], &[],
-        );
-        let world = cartalith_civ::JpWorld {
-            gw: o.gw,
-            gh: o.gh,
-            world: false,
-            map_width_km: 1200.0,
-            sea_level: 0.42,
-            peak_m: 4000.0,
-            field: &o.field,
-            cart_biome: &jw.cart_biome,
-            cart_terrain: &jw.cart_terrain,
-            temp: &o.temp,
-            rain: &o.rain,
-            flow_field: Some(&o.flow),
-            flow_thresh: 1e9,
-            water_bodies: Some(&o.wb),
-            territory: Some(&o.terr),
-            places: &jw.places,
-            road_cells: &jw.road_cells,
-            ocean_field: None,
-            wind_field: None,
-            river_net: None,
-            measure_slope: false, dominant_stage_biome: false, // Ruling CD item 2: no slope data, so these plans keep the reference's (slope-free) land time
-            drawn_rivers: None,
-            carve_mask: None,
-            drawn_net: None,
-        };
-        let plan = cartalith_civ::JpPlan {
-            foraging: "Active".to_string(),
-            ..cartalith_civ::JpPlan::default()
-        };
-        let lay = cartalith_civ::JpLayovers::new();
-        let run = |pts: &[(f64, f64)], forage: &dyn Fn(f64, f64) -> f64| {
-            cartalith_civ::jp_plan_full(&world, pts, &plan, &lay, forage, None, None)
-                .expect("a derivable land route")
-        };
-
-        let flat = &|_: f64, _: f64| 1.0;
-        let live = &|mx: f64, my: f64| cache.forage_mod(mx, my);
-
-        let (r_flat, r_live) = (run(&rich, flat), run(&rich, live));
-        let (p_flat, p_live) = (run(&poor, flat), run(&poor, live));
-
-        // Both routes really did derive one land stage each, with its
-        // midpoint in the region this test named. Asserted, not assumed: an
-        // earlier draft of this fixture put the "poor" route over water,
-        // where `jp_calc_water` never consults foraging at all and the test
-        // would have passed its equality checks while proving nothing.
-        for (name, j) in [("rich", &r_live), ("poor", &p_live)] {
-            assert_eq!(j.stages.len(), 1, "{name} route should derive exactly one stage");
-            assert_eq!(j.stages[0].cat, "land", "{name} route must be a land stage to reach jp_foraging");
-        }
-        assert_eq!(cache.forage_mod(r_live.stages[0].mx, r_live.stages[0].my), m_rich);
-        assert_eq!(cache.forage_mod(p_live.stages[0].mx, p_live.stages[0].my), m_poor);
-
-        // `load_ratio` is the observable, not `days` or `food_kg`, and that
-        // is a fact about the model rather than a weakness of the test:
-        // `forage.reduction` reduces the *mass of food carried* (reference
-        // line 18596's `human_food_net`), and that mass reaches speed only
-        // through `jp_load_penalty`, whose five bands are flat. On this
-        // fixture both parties stay inside "Well loaded", so the supply
-        // saving is real and the speed is rightly unchanged. Asserting
-        // `days` here would be asserting a band edge.
-        let ratio = |j: &cartalith_civ::JpJourneyPlan| match &j.results[0].calc {
-            Ok(cartalith_civ::JpLegCalc::Land(l)) => l.load_ratio,
-            _ => panic!("expected a land leg"),
-        };
-        assert!(
-            ratio(&r_live) < ratio(&r_flat),
-            "a region richer than the world mean must reduce supplies carried: {} vs flat {}",
-            ratio(&r_live),
-            ratio(&r_flat)
-        );
-        assert!(
-            ratio(&p_live) > ratio(&p_flat),
-            "a region poorer than the world mean must increase supplies carried: {} vs flat {}",
-            ratio(&p_live),
-            ratio(&p_flat)
-        );
-        // And the two moved by different amounts, not by one shared constant.
-        assert_ne!(
-            ratio(&r_live) - ratio(&r_flat),
-            ratio(&p_live) - ratio(&p_flat),
-            "both routes moved by the same delta, which is not a per-region signal"
-        );
-    }
-
     // ---------- the vessel matrix's derived shape (F13) ----------
 
     /// Protects: the vessel-matrix binding's invariants: nine water types, each `best` hull being the fastest
@@ -4281,43 +3979,6 @@ mod tests {
             for _ in 0..5 { k ^= wildlife_inputs_fingerprint(&f); }
             let ms = t.elapsed().as_secs_f64() * 1000.0 / 5.0;
             println!("fingerprint {n}x{n}: {ms:.2} ms (k={k:x})");
-        }
-    }
-
-    /// Protects: nothing: an `#[ignore]`d manual timing probe for `JourneyWorld::build` plus `jp_plan_full`
-    /// that asserts no behaviour and only prints timings.
-    #[test]
-    #[ignore = "timing probe, not an assertion"]
-    fn timing_probe_jp_compute_core() {
-        for &n in &[1024usize, 2048] {
-            let o = owned(n, n);
-            let t = std::time::Instant::now();
-            let jw = crate::journey_bridge::JourneyWorld::build(
-                &o.field, &o.wb, &o.temp, &o.rain, o.gw, o.gh, false, 0.42, &[], &[],
-            );
-            let build_ms = t.elapsed().as_secs_f64() * 1000.0;
-            let world = cartalith_civ::JpWorld {
-                gw: o.gw, gh: o.gh, world: false, map_width_km: 1200.0, sea_level: 0.42,
-                peak_m: 4000.0, field: &o.field, cart_biome: &jw.cart_biome,
-                cart_terrain: &jw.cart_terrain, temp: &o.temp, rain: &o.rain,
-                flow_field: Some(&o.flow), flow_thresh: 300.0, water_bodies: Some(&o.wb),
-                territory: Some(&o.terr), places: &jw.places, road_cells: &jw.road_cells,
-                ocean_field: None, wind_field: None, river_net: None, measure_slope: false, dominant_stage_biome: false,
-                drawn_rivers: None,
-                carve_mask: None,
-                drawn_net: None,
-            };
-            let pts: Vec<(f64, f64)> = (0..40).map(|i| {
-                let f = i as f64 / 39.0;
-                (n as f64 * (0.55 + 0.4 * f), n as f64 * (0.55 + 0.4 * f))
-            }).collect();
-            let plan = cartalith_civ::JpPlan::default();
-            let lay = cartalith_civ::JpLayovers::new();
-            let t2 = std::time::Instant::now();
-            let j = cartalith_civ::jp_plan_full(&world, &pts, &plan, &lay, &|_, _| 1.0, None, None);
-            let plan_ms = t2.elapsed().as_secs_f64() * 1000.0;
-            println!("jp_compute core {n}x{n}: JourneyWorld::build {build_ms:.1} ms + jp_plan_full {plan_ms:.2} ms ({} stages)",
-                j.as_ref().map_or(0, |x| x.stages.len()));
         }
     }
 

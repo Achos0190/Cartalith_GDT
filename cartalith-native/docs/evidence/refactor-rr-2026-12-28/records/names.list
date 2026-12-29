@@ -520,7 +520,8 @@ testcopies render::volcano_look::tests::half_cover_passes_through_the_four_point
 testcopies render::volcano_look::tests::the_glow_is_capped_in_daylight 2 => 1
 testcopies render::volcano_look::tests::the_lookup_reach_covers_the_widest_margin 2 => 1
 testcopies render::volcano_look::tests::zoom_fbm_keeps_its_mean_and_draws_nothing_below_the_pixel 2 => 1
-testprogram cartalith_godot => cartalith_render 21
+# 21 of T3-a, 170 of T3-b.
+testprogram cartalith_godot => cartalith_render 191
 testprogram cartalith_godot+render_it => cartalith_render 61
 # RR-5 (refactor-rr5-2026-12-29): tests that go on under another name, most of them less their switch.
 test causal_i10_the_coast_is_held_before_the_rivers => i10_the_coast_is_held_before_the_rivers
@@ -643,3 +644,64 @@ testgone world_structure_orogeny::a_world_structure_world_uses_the_derived_knobs
 testgone world_structure_orogeny::a_world_without_world_structure_is_untouched 1 # two hashes of a world in the HTML's order
 testgone young_cones::elsewhere_the_switch_does_nothing 1 # G4b: the ageing switch on against off
 # New with RR-5: only_the_removed_keys_are_let_go, rules_question::tests::a_project_from_before_the_rock_column_stays_that_old, stages::relief::tests::the_frame_is_the_one_the_volcanoes_give_as_drawn, tests::only_world_structure_maps_are_windows_and_draw_belts.
+# T3-b (refactor-r2-t3b-2026-12-29): the tests of the river family, the valley shading, the sampling, the point test and the two curves run in
+# the renderer's program. params_it, which compiled river_straight.rs and river_realism.rs again, had 15 of them twice.
+# By name, not with a star: two of them went elsewhere, and a star is read before a name.
+test sample_bridge::tests::a_rich_region_and_a_poor_region_forage_differently => sample_journey_tests::a_rich_region_and_a_poor_region_forage_differently
+test sample_bridge::tests::a_short_substrate_field_reads_as_absent_and_touches_no_other => sample::tests::a_short_substrate_field_reads_as_absent_and_touches_no_other
+test sample_bridge::tests::a_wrapped_sample_never_leaves_its_row => sample::tests::a_wrapped_sample_never_leaves_its_row
+test sample_bridge::tests::aspect_points_downhill => sample::tests::aspect_points_downhill
+test sample_bridge::tests::available_matches_debug_raster => sample::tests::available_matches_debug_raster
+test sample_bridge::tests::biome_legend_and_raster_follow_an_edited_table => sample::tests::biome_legend_and_raster_follow_an_edited_table
+test sample_bridge::tests::biome_naming_matches_biome_keys_indexing => sample::tests::biome_naming_matches_biome_keys_indexing
+test sample_bridge::tests::boundary_distance_gives_up_rather_than_scanning_the_grid => sample::tests::boundary_distance_gives_up_rather_than_scanning_the_grid
+test sample_bridge::tests::boundary_distance_is_the_euclidean_nearest => sample::tests::boundary_distance_is_the_euclidean_nearest
+test sample_bridge::tests::civ_sourced_fields_are_absent_without_a_civ_layer => sample::tests::civ_sourced_fields_are_absent_without_a_civ_layer
+test sample_bridge::tests::compass_covers_the_circle => sample::tests::compass_covers_the_circle
+test sample_bridge::tests::corridor_view_reaches_a_real_pass_and_marks_water_distinctly => sample::tests::corridor_view_reaches_a_real_pass_and_marks_water_distinctly
+test sample_bridge::tests::elevation_metres_follow_meters_per_unit => sample::tests::elevation_metres_follow_meters_per_unit
+test sample_bridge::tests::every_advertised_layer_draws_and_only_advertised_ones_do => sample::tests::every_advertised_layer_draws_and_only_advertised_ones_do
+test sample_bridge::tests::flat_ground_has_no_aspect => sample::tests::flat_ground_has_no_aspect
+test sample_bridge::tests::flowfx_channel_round_trips_the_flow_vectors => sample::tests::flowfx_channel_round_trips_the_flow_vectors
+test sample_bridge::tests::full_length_substrate_fields_read_as_present => sample::tests::full_length_substrate_fields_read_as_present
+test sample_bridge::tests::gap_layers_are_always_unavailable_and_never_draw => sample::tests::gap_layers_are_always_unavailable_and_never_draw
+test sample_bridge::tests::legends_only_name_colours_that_are_really_used => sample::tests::legends_only_name_colours_that_are_really_used
+test sample_bridge::tests::lifted_raster_arms_are_byte_identical_to_before_the_refactor => sample::tests::lifted_raster_arms_are_byte_identical_to_before_the_refactor
+test sample_bridge::tests::new_hydrology_and_civ_affordance_views_work_without_a_civ_layer => sample::tests::new_hydrology_and_civ_affordance_views_work_without_a_civ_layer
+test sample_bridge::tests::ocean_view_only_colours_water_cells => sample::tests::ocean_view_only_colours_water_cells
+test sample_bridge::tests::one_cell_lithology_and_soil_match_the_full_grid => sample::tests::one_cell_lithology_and_soil_match_the_full_grid
+test sample_bridge::tests::ported_palettes_match_the_reference => sample::tests::ported_palettes_match_the_reference
+test sample_bridge::tests::rock_reading_reports_values_or_reasons_never_placeholders => sample::tests::rock_reading_reports_values_or_reasons_never_placeholders
+test sample_bridge::tests::sample_rejects_out_of_grid_rather_than_clamping => sample::tests::sample_rejects_out_of_grid_rather_than_clamping
+test sample_bridge::tests::slope_at_matches_build_slope_field => sample::tests::slope_at_matches_build_slope_field
+test sample_bridge::tests::the_orogeny_row_is_not_offered => sample::tests::the_orogeny_row_is_not_offered
+test sample_bridge::tests::the_panel_and_the_layers_read_the_rock_the_civilisation_reads => sample::tests::the_panel_and_the_layers_read_the_rock_the_civilisation_reads
+test sample_bridge::tests::timing_probe_fingerprint => sample::tests::timing_probe_fingerprint
+test sample_bridge::tests::timing_probe_jp_compute_core => sample_journey_tests::timing_probe_jp_compute_core
+test sample_bridge::tests::timing_probe_wildlife_regions => sample::tests::timing_probe_wildlife_regions
+test sample_bridge::tests::travel_cost_view_spans_its_ramp_and_marks_water_impassable => sample::tests::travel_cost_view_spans_its_ramp_and_marks_water_impassable
+test sample_bridge::tests::vessel_matrix_cells_agree_with_the_matrix_own_best_column => sample::tests::vessel_matrix_cells_agree_with_the_matrix_own_best_column
+test sample_bridge::tests::views_without_their_input_return_none => sample::tests::views_without_their_input_return_none
+test sample_bridge::tests::wildlife_cache_clamps_an_out_of_grid_midpoint => sample::tests::wildlife_cache_clamps_an_out_of_grid_midpoint
+test sample_bridge::tests::wildlife_cache_is_absent_without_a_civilisation_layer => sample::tests::wildlife_cache_is_absent_without_a_civilisation_layer
+test sample_bridge::tests::wildlife_cache_matches_the_uncached_path_at_every_cell => sample::tests::wildlife_cache_matches_the_uncached_path_at_every_cell
+test sample_bridge::tests::wildlife_fingerprint_moves_for_every_input_it_reads => sample::tests::wildlife_fingerprint_moves_for_every_input_it_reads
+test sample_bridge::tests::wind_view_is_deterministic_across_repeated_derivation => sample::tests::wind_view_is_deterministic_across_repeated_derivation
+test town_water::tests::each_setback_parameter_reaches_its_own_switch => town_water_core::tests::each_setback_parameter_reaches_its_own_switch
+test way_render_tests::* => way_render::way_render_tests::*
+testcopies river_realism::tests::a_branch_reports_its_rapids_and_falls 2 => 1
+testcopies river_realism::tests::a_hanging_valley_is_a_last_step_three_times_the_median 2 => 1
+testcopies river_realism::tests::count_runs_counts_separate_reaches 2 => 1
+testcopies river_realism::tests::small_water_is_always_solid 2 => 1
+testcopies river_realism::tests::the_gates_open_at_the_ruled_zooms 2 => 1
+testcopies river_realism::tests::the_profile_is_monotone_and_never_invents_a_width 2 => 1
+testcopies river_realism::tests::the_shader_mirrors_the_realism_law 2 => 1
+testcopies river_realism::tests::the_tone_runs_from_the_trunk_to_the_head 2 => 1
+testcopies river_realism::tests::the_width_constants_are_pinned_by_literals 2 => 1
+testcopies river_realism::tests::the_width_is_the_square_root_of_the_discharge_share 2 => 1
+testcopies river_realism::tests::turbidity_reads_slope_and_aridity 2 => 1
+testcopies river_realism::tests::white_water_needs_a_steep_reach_on_land 2 => 1
+testcopies river_straight::tests::combs_are_found_and_ordinary_networks_are_not 2 => 1
+testcopies river_straight::tests::straight_stretches_are_found_and_classed 2 => 1
+testcopies river_straight::tests::the_comb_measure_does_not_depend_on_point_spacing 2 => 1
+testprogram cartalith_godot+params_it => cartalith_render 15

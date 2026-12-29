@@ -194,8 +194,8 @@ pub fn d8_table() -> [f64; 9] {
 /// Bilinear sample on a coarse `ww`×`wh` grid, with optional x-wrap —
 /// `bilC()` (reference HTML line 5537). The one corner sampler of the
 /// workspace: terrain's coarse fields, the climate grid
-/// (`cartalith-climate`), the map sampler in `cartalith-godot`
-/// (`sample_bridge::bil_c`; FU-01, X-08, Ruling LC item 18) and, without
+/// (`cartalith-climate`), the map sampler
+/// (`cartalith_render::sample::bil_c`; FU-01, X-08, Ruling LC item 18) and, without
 /// the wrap, every reader of [`sample_arr`].
 ///
 /// The wrap is the reference's `((x%n)+n)%n`: its outer `%` keeps the result
@@ -716,7 +716,7 @@ pub fn assign_plates(
 ///
 /// The one copy for what a world or a journey is computed from: soil, towns, routes and the planner (`cartalith-civ`),
 /// wind-throw (`cartalith-climate`) and the tidal marsh (`cartalith-erosion`). The drawing side keeps its own
-/// (`RenderCtx::slope_at`, `sample_bridge::slope_at` and `pack::slope_at` in `cartalith-godot`): they end in
+/// (`RenderCtx::slope_at`, `sample::slope_at` and `pack::slope_at` in `cartalith-render`): they end in
 /// `f64::hypot`, another last bit than this one, and no world reads them.
 ///
 /// The final `Math.hypot` is [`js_hypot`], **not** `f64::hypot`. This is a

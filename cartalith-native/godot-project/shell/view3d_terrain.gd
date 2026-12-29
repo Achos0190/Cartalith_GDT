@@ -534,7 +534,7 @@ func surface_bound(x_m: float, z_m: float) -> float:
 	return metres(best)
 
 ## Normalised height -> drawn metres: the shader's `metres()`, the law
-## `sample_bridge::FieldRefs::elevation_m` reports with, flattened at sea level
+## `cartalith_render::sample::FieldRefs::elevation_m` reports with, flattened at sea level
 ## (§3.6), times the exaggeration.
 func metres(h: float) -> float:
 	return maxf((h - _sea) / maxf(1.0 - _sea, 1e-6) * _peak, 0.0) * _exag

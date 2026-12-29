@@ -1,0 +1,96 @@
+# T3-b, 2: the river family and the valley shading to cartalith-render. Parent: the commit before it.
+added moddoc cartalith-render/src/lib.rs::river_delta::moddoc  # the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::river_field::moddoc  # the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::river_meander::moddoc  # the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::river_realism::moddoc  # the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::river_straight::moddoc  # the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::river_stroke_core::moddoc  # the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::valley_shade::moddoc  # the module lines and their docs in the new crate
+comment-gone 06f8fc02  # a note on the pin of `render.rs`, left behind when T3-a took that row; it stood above the row of `river_delta.rs`
+comment-gone 1b07b0f0  # a note on the pin of `render.rs`, left behind when T3-a took that row; it stood above the row of `river_delta.rs`
+comment-gone 277c26ee  # a note on the pin of `render.rs`, left behind when T3-a took that row; it stood above the row of `river_delta.rs`
+comment-gone 317cf801  # a note on the pin of `render.rs`, left behind when T3-a took that row; it stood above the row of `river_delta.rs`
+comment-gone 3c175652  # a note on the pin of `render.rs`, left behind when T3-a took that row; it stood above the row of `river_delta.rs`
+comment-gone 49cee7df  # a note on the pin of `render.rs`, left behind when T3-a took that row; it stood above the row of `river_delta.rs`
+comment-gone 4c650614  # a note on the pin of `render.rs`, left behind when T3-a took that row; it stood above the row of `river_delta.rs`
+comment-gone 577494bf  # a note on the pin of `render.rs`, left behind when T3-a took that row; it stood above the row of `river_delta.rs`
+comment-gone 8e4bb293  # a note on a pin of a file that left the crate; its row went
+comment-gone bb4cf319  # a note on the pin of `render.rs`, left behind when T3-a took that row; it stood above the row of `river_delta.rs`
+comment-gone cb65402c  # a note on the pin of `render.rs`, left behind when T3-a took that row; it stood above the row of `river_delta.rs`
+comment-gone d5336016  # a note on the pin of `render.rs`, left behind when T3-a took that row; it stood above the row of `river_delta.rs`
+comment-gone d829c3fa  # reworded: it names the two river modules too
+comment-gone d995b875  # it counted the includes: 9 became 7
+comment-gone decad0fd  # a note on the pin of `render.rs`, left behind when T3-a took that row; it stood above the row of `river_delta.rs`
+deleted moddoc cartalith-godot/tests/params_it/main.rs::river_realism::moddoc  # the module line went: the test program uses the library
+deleted moddoc cartalith-godot/tests/params_it/main.rs::river_straight::moddoc  # the module line went: the test program uses the library
+doc cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES  # the count of includes is 7
+doc cartalith-engine/tests/layering.rs::a_same_line_path_include_is_seen_and_a_comment_is_not  # the count of includes is 7
+doc cartalith-engine/tests/layering.rs::moddoc  # the count of includes is 7
+doc cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones  # the count of includes is 7
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 5 differences 4d1cf5c1  # read: the seven files' rows went, `lib.rs` fell by their seven `mod` lines
+edited cartalith-engine/tests/layering.rs::KNOWN_PATH_INCLUDES 1 difference aa023055  # read: the rows of `river_straight.rs` and `river_realism.rs` went
+edited cartalith-engine/tests/layering.rs::path_includes_are_the_known_ones 1 difference 50e990a0  # read: 9 became 7, twice
+edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED 5 differences b4f447dd  # read: five paths, the functions and reasons as they were
+edited cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED 1 difference d50d1351  # read: `cartalith-engine` in the row of `cartalith-render`; the target graph (`CRATE_GRAPH_TARGET.md`) has the edge
+file cartalith-native/crates/cartalith-render/Cargo.toml  # read: `cartalith-engine` from the test dependencies to the real ones
+glob cartalith-godot::river_stroke cartalith_render::river_stroke_core  # the glue file passes the same names on, from the new crate
+glob cartalith-render::river_delta::tests super  # written in the file itself, moved with it
+glob cartalith-render::river_field rayon::prelude  # written in the file itself, moved with it
+glob cartalith-render::river_field::tests super  # written in the file itself, moved with it
+glob cartalith-render::river_meander::tests super  # written in the file itself, moved with it
+glob cartalith-render::river_realism::tests super  # written in the file itself, moved with it
+glob cartalith-render::river_straight::tests super  # written in the file itself, moved with it
+glob cartalith-render::river_stroke_core::tests super  # written in the file itself, moved with it
+glob cartalith-render::valley_shade::tests super  # written in the file itself, moved with it
+home cartalith-native/crates/cartalith-render/src/river_realism.rs - cartalith-native/crates/cartalith-godot/tests/params_it/main.rs  # the test program compiled the file itself; it reads the library now
+home cartalith-native/crates/cartalith-render/src/river_straight.rs - cartalith-native/crates/cartalith-godot/tests/params_it/main.rs  # the test program compiled the file itself; it reads the library now
+mod + cartalith-render::river_delta Pub  # the module moved, or is no longer compiled a second time by the test program
+mod + cartalith-render::river_delta::tests Private  # the module moved, or is no longer compiled a second time by the test program
+mod + cartalith-render::river_field Pub  # the module moved, or is no longer compiled a second time by the test program
+mod + cartalith-render::river_field::tests Private  # the module moved, or is no longer compiled a second time by the test program
+mod + cartalith-render::river_meander Pub  # the module moved, or is no longer compiled a second time by the test program
+mod + cartalith-render::river_meander::tests Private  # the module moved, or is no longer compiled a second time by the test program
+mod + cartalith-render::river_realism Pub  # the module moved, or is no longer compiled a second time by the test program
+mod + cartalith-render::river_realism::tests Private  # the module moved, or is no longer compiled a second time by the test program
+mod + cartalith-render::river_straight Pub  # the module moved, or is no longer compiled a second time by the test program
+mod + cartalith-render::river_straight::tests Private  # the module moved, or is no longer compiled a second time by the test program
+mod + cartalith-render::river_stroke_core Pub  # the module moved, or is no longer compiled a second time by the test program
+mod + cartalith-render::river_stroke_core::tests Private  # the module moved, or is no longer compiled a second time by the test program
+mod + cartalith-render::valley_shade Pub  # the module moved, or is no longer compiled a second time by the test program
+mod + cartalith-render::valley_shade::tests Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot/tests/params_it/main.rs::river_realism Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot/tests/params_it/main.rs::river_realism::tests Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot/tests/params_it/main.rs::river_straight Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot/tests/params_it/main.rs::river_straight::tests Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot::river_delta Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot::river_delta::tests Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot::river_field Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot::river_field::tests Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot::river_meander Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot::river_meander::tests Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot::river_realism Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot::river_realism::tests Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot::river_straight Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot::river_straight::tests Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot::river_stroke_core Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot::river_stroke_core::tests Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot::valley_shade Private  # the module moved, or is no longer compiled a second time by the test program
+mod - cartalith-godot::valley_shade::tests Private  # the module moved, or is no longer compiled a second time by the test program
+name Item -> unknown  # an associated type of a trait: not looked up in the crate
+name build -> cartalith-render/src/river_field.rs::build  # the file's own item, or named by `crate::<module>::`; the module moved too
+name coverage -> cartalith-render/src/river_field.rs::coverage  # the file's own item, or named by `crate::<module>::`; the module moved too
+name exposure -> cartalith-civ/src/setback.rs::exposure  # `river_delta.rs` calls it by its full path, `cartalith_civ::setback::exposure`, as before
+name gate -> cartalith-render/src/river_realism.rs::gate  # the file's own item, or named by `crate::<module>::`; the module moved too
+name painted -> cartalith-render/src/river_field.rs::painted  # the file's own item, or named by `crate::<module>::`; the module moved too
+name scale -> cartalith-render/src/river_stroke_core.rs::scale  # the file's own item, or named by `crate::<module>::`; the module moved too
+place cartalith-render/src/river_field.rs::PaintSource::texels cfg(test)  # test-only, and used only by the tests of the river family, which moved with it
+place cartalith-render/src/river_field.rs::f16_to_f32 cfg(test)  # test-only, and used only by the tests of the river family, which moved with it
+place cartalith-render/src/river_field.rs::implRiverField cfg(test)  # test-only, and used only by the tests of the river family, which moved with it
+place cartalith-render/src/river_field.rs::tests::the_shader_mirrors_the_bank_outline_constants include_str!(../../../godot-project/shell/map_shore.gdshader)  # the file is as deep in the new crate as in the old one, so the path means the same shader; a mutant of the shader turns it red
+place cartalith-render/src/river_field.rs::tests::the_shader_mirrors_the_floodplain_tint include_str!(../../../godot-project/shell/map_shore.gdshader)  # the file is as deep in the new crate as in the old one, so the path means the same shader; a mutant of the shader turns it red
+place cartalith-render/src/river_field.rs::tests::the_shader_mirrors_the_visibility_law include_str!(../../../godot-project/shell/map_shore.gdshader)  # the file is as deep in the new crate as in the old one, so the path means the same shader; a mutant of the shader turns it red
+place cartalith-render/src/river_field.rs::tests::the_shader_mirrors_the_wet_bank include_str!(../../../godot-project/shell/map_shore.gdshader)  # the file is as deep in the new crate as in the old one, so the path means the same shader; a mutant of the shader turns it red
+place cartalith-render/src/river_realism.rs::tests::the_shader_mirrors_the_realism_law include_str!(../../../godot-project/shell/map_shore.gdshader)  # the file is as deep in the new crate as in the old one, so the path means the same shader; a mutant of the shader turns it red
+static cartalith-render/src/river_stroke_core.rs::FIT_PPC_BITS  # one per program before and after
+static cartalith-render/src/river_stroke_core.rs::START_BITS  # one per program before and after
+static cartalith-render/src/river_stroke_core.rs::thread_local!  # one per program before and after

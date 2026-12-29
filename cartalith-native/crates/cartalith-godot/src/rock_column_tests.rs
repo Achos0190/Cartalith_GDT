@@ -135,7 +135,7 @@ fn nothing_else_chooses_a_civilisations_rock() {
         ("lod_worker.rs", [1, 0, 0]),     // the drawn map's tiles
         ("pipeline.rs", [0, 1, 0]),       // `CivData::lithology`, in `cartalith-civ`
         ("rock_column_tests.rs", [1, 1, 1]), // the chooser only as text, in the test below
-        ("sample_bridge.rs", [5, 9, 1]),  // the fallback, for the grid and for one cell; the fjord view; two tests. Its own chooser, six views, two tests
+        ("sample.rs", [5, 9, 1]),         // the fallback, for the grid and for one cell; the fjord view; two tests. Its own chooser, six views, two tests
     ];
     // This crate, the renderer's, which left it (T3-a) and has no such call, and the one file of cartalith-civ that holds `CivData` (T2-c).
     let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));

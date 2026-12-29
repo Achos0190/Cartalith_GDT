@@ -65,7 +65,7 @@ testable without Godot.
 `cartalith-assets` · `cartalith-urban` · `cartalith-vault` ·
 `cartalith-knowledge` · `cartalith-llm` · `cartalith-llm-loopback` · `cartalith-trace` · `cartalith-render` · `cartalith-godot`
 
-`cartalith-render` draws: the renderer with its looks, the icon packs, the export writers and the print sheet, without Godot.
+`cartalith-render` draws: the renderer with its looks, the rivers, the data maps, the icon packs, the export writers and the print sheet, without Godot.
 `cartalith-civ` holds the civilisation layer and its data, the faction roster, what a rebuild keeps, the water
 classification and the journey planner. `cartalith-engine` holds the app's parameter table (`params`). A `cartalith-app`
 crate for the session state is planned, not built (`REFACTOR_PLAN.md` T4, T5).

@@ -846,7 +846,7 @@ same way the renderer computes it.
 | **Contour crossing** | one tick per line crossed | interval `iv` = `contour_m ÷ peak_m` (peak 4 000 m when `peak_m` is 0), held between 0.001 and 0.2, or 0.05 when `contour_m < 5`; relief `r = (h − sea) ÷ (1 − sea)`, as `render.rs::apply_npr`'s contour block and the `r_frac` passed to `land_color` compute them. A crossing is a change of `floor(r ÷ iv)` | paint, sculpt, hover |
 | **Index contour** (every 5th) | the next strength step up (0.7 → 1.0) | `apply_npr`'s own rule: index line when `round(r ÷ iv) % 5 == 0`, drawn 1.4× stronger. That is the same 1.4 ratio Android recommends [verified: both] | same |
 | **Up or down** | rising crossings: `TICK`; falling: `LOW_TICK` (lower frequency: AOSP targets TICK at twice the resonant frequency and LOW_TICK at two-thirds of it [verified: A23]) | sign of `Δr` along the stroke | same [judgement] |
-| **Slope** | the strength of each tick: below 5° → 0.5, 5–15° → 0.7, above 15° → 1.0 | `sample_bridge::slope_at` (the gradient) or `cartalith_terrain::analysis::slope`, turned to degrees as `sample_cell`'s `slope_deg` does | same; thresholds [judgement] |
+| **Slope** | the strength of each tick: below 5° → 0.5, 5–15° → 0.7, above 15° → 1.0 | `cartalith_render::sample::slope_at` (the gradient) or `cartalith_terrain::analysis::slope`, turned to degrees as `sample_cell`'s `slope_deg` does | same; thresholds [judgement] |
 | **Ruggedness** | a texture: an envelope's intensity ∝ TRI, its pulse rate = pen speed ÷ feature spacing on screen (F = v ÷ P, R3) | `cartalith_terrain::analysis::ruggedness`'s formula (mean absolute height difference to 8 neighbours, resolution-scaled). That function builds a whole grid; the bridge would apply the same formula at the sample point from 9 cells, so no new grid is kept [judgement] | paint, sculpt; not hover |
 | **Ridge crest** | one `CLICK` at 1.0 (`THUD` 0.5 where supported, for a crest above an index interval) | the stroke's own height profile: `dr/ds` changes from positive to negative after rising at least ½ `iv` | paint, sculpt, hover [judgement] |
 | **Valley floor** | one `LOW_TICK` at 0.7 | `dr/ds` changes from negative to positive after falling at least ½ `iv` | same |
@@ -1457,7 +1457,7 @@ and not stock OxygenOS)
 - `crates/cartalith-godot/src/lib.rs` (`paint_stroke_begin`, `paint_stroke_sample`, `sculpt_add_point_p`,
   `sample_cell`, `drawn_water_classification`); `render.rs` (`apply_npr`, `Npr::contour_m`, `land_color`'s `r_frac`,
   `sample_arr`, `RenderCtx::h_f`, `RenderCtx::grad_at_f`);
-  `sample_bridge.rs` (`slope_at`, `aspect_of_gradient`); `llm_keystore_android.rs`; `vault_saf.rs`.
+  `cartalith-render/src/sample.rs` (`slope_at`, `aspect_of_gradient`); `llm_keystore_android.rs`; `vault_saf.rs`.
 - `crates/cartalith-spatial/src/stroke.rs` (`Sample`, `Sensor::TiltElevation`).
 - `crates/cartalith-terrain/src/analysis.rs` (`ruggedness`, `tpi`, `curvature`); `vector.rs` (`trace_ridgelines`).
 - `crates/cartalith-engine/src/lib.rs` (`WorldState::field`, `sea_level`, `river_mask`, `stream_order`).

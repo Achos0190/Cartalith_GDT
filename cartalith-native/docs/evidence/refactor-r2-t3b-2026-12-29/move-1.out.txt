@@ -1,0 +1,186 @@
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:923): `, ( "lib.rs" , 8826 ) , ( "llm_bridge.rs"` became `, ( "lib.rs" , 8524 ) , ( "llm_bridge.rs"`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:923): `, ( "sample_bridge.rs" , 4370 ) , ( "sculpt_bridge.rs" , 1540 )` became `, ( "sample_bridge.rs" , 3999 ) , ( "sample_bridge/tests/world.rs" , 189 ) , ( "sample_journey_tests.rs" , 169 ) , ( "sculpt_bridge.rs" , 1540 )`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:923): `, ( "town_water.rs" , 214 ) , ( "trace_bridge.rs" , 7 )` became `, ( "town_water.rs" , 72 ) , ( "town_water_core.rs" , 155 ) , ( "trace_bridge.rs" , 7 )`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 923, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:923): `531 ) , ( "world_art.rs" , 315 )` became `531 ) , ( "way_render.rs" , 313 ) , ( "world_art.rs" , 315 )`
+note  doc cartalith-godot/src/way_render.rs::way_render_polyline: - of `godot` types); [`way_render_geometry`] is the thin `Packed*` wrapper
+note  doc cartalith-godot/src/way_render.rs::way_render_polyline: + of `godot` types); `lib.rs`'s `way_render_geometry` is the thin `Packed*` wrapper
+note  doc cartalith-godot/src/lib.rs::WorldGen::get_roads: - points at [`WAY_RENDER_STEP_CELLS`] -- `cartalith_civ::
+note  doc cartalith-godot/src/lib.rs::WorldGen::get_roads: + points at `WAY_RENDER_STEP_CELLS` -- `cartalith_civ::
+note  doc cartalith-godot/src/lib.rs::WorldGen::get_sea_routes: - [`WAY_RENDER_STEP_CELLS`], and `SeaRoute::pts`/`ManualWay::pts` (and
+note  doc cartalith-godot/src/lib.rs::WorldGen::get_sea_routes: + `WAY_RENDER_STEP_CELLS`, and `SeaRoute::pts`/`ManualWay::pts` (and
+note  doc cartalith-godot/src/lib.rs::WorldGen::route_get: - through the same control points at [`WAY_RENDER_STEP_CELLS`], with
+note  doc cartalith-godot/src/lib.rs::WorldGen::route_get: + through the same control points at `WAY_RENDER_STEP_CELLS`, with
+note  doc cartalith-godot/src/town_water.rs::moddoc: - **Ruling HN (owner, 2026-11-23): where the map draws lake and sea**, as a
+note  doc cartalith-godot/src/town_water.rs::moddoc: - point test, so a town's lake and sea edges are the map's and a census can
+note  doc cartalith-godot/src/town_water.rs::moddoc: - measure a town's footprint against them.
+note  doc cartalith-godot/src/town_water.rs::moddoc: - The map decides water per pixel in `render::tile_water_class`: sea where
+note  doc cartalith-godot/src/town_water.rs::moddoc: - the height is under sea level, else lake by `render::is_lake_pixel`, whose
+note  doc cartalith-godot/src/town_water.rs::moddoc: - smooth band (the default look's `smooth_shores`) is water where the
+note  doc cartalith-godot/src/town_water.rs::moddoc: - bilinear of the four corner cells' shore depth is positive (all four
+note  doc cartalith-godot/src/town_water.rs::moddoc: - corners lake is water outright, none is land). The deep-zoom amplifier
+note  doc cartalith-godot/src/town_water.rs::moddoc: - never moves a pixel across sea level (`render::tile_water_differs`' doc),
+note  doc cartalith-godot/src/town_water.rs::moddoc: - so a pixel's sea side is its bilinear base's. [`DrawnWater::class_at`] is
+note  doc cartalith-godot/src/town_water.rs::moddoc: - that rule from the same inputs (`WorldGen::drawn_water_bodies`, forced
+note  doc cartalith-godot/src/town_water.rs::moddoc: - lakes included; `render::shore_field_forced_with`, the field
+note  doc cartalith-godot/src/town_water.rs::moddoc: - `map_shore.gdshader` contours), and
+note  doc cartalith-godot/src/town_water.rs::moddoc: - `tests::the_point_test_is_the_tiles_own_water_mask` holds it to
+note  doc cartalith-godot/src/town_water.rs::moddoc: - `lod_bridge::synthesize_tile_water_mask`.
+note  doc cartalith-godot/src/town_water.rs::moddoc: - **The default look's rule, whatever look is on**: a town layout is cached,
+note  doc cartalith-godot/src/town_water.rs::moddoc: - hashed and frozen in a save, so it must read nothing a view can change
+note  doc cartalith-godot/src/town_water.rs::moddoc: - (the same reason `bank_site::town_origin` reads the river's ground width).
+note  doc cartalith-godot/src/town_water.rs::moddoc: - A look with `smooth_shores` off draws cell-shaped lakes the town does not
+note  doc cartalith-godot/src/town_water.rs::moddoc: - follow.
+note  doc cartalith-godot/src/town_water.rs::moddoc: - Coordinates are the tiles' sample frame (cell `c`'s value at `c`), which is
+note  doc cartalith-godot/src/town_water.rs::moddoc: - the urban adapter's frame and the traced frame less a half
+note  doc cartalith-godot/src/town_water.rs::moddoc: - (`viewport_host.gd::_lod_tile_rect`).
+note  doc cartalith-godot/src/town_water.rs::moddoc: + The session's side of the map's drawn water: what [`WorldGen`] caches of it, and the inputs it is built from.
+note  doc cartalith-godot/src/town_water.rs::moddoc: + The point test, its build and the setback's switches name no Godot type and stand in `town_water_core.rs` since R2 T3-b
+note  doc cartalith-godot/src/town_water.rs::moddoc: + (`REFACTOR_PLAN.md`); this module passes their names on.
+note  doc cartalith-godot/src/town_water.rs::moddoc: + **Must never** decide where water is: a rule here would be a second one beside the tiles' own.
+note  doc cartalith-godot/src/town_water_core.rs::WaterIn: - Everything [`build_town_water`] reads, borrowed. One definition for the in-place build ([`WorldGen::town_water`])
+note  doc cartalith-godot/src/town_water_core.rs::WaterIn: + Everything [`build_town_water`] reads, borrowed. One definition for the in-place build (`WorldGen::town_water`)
+note  edited cartalith-godot/src/town_water_core.rs::build_town_water (line 106, was cartalith-godot/src/town_water.rs::build_town_water:106): `; let b = crate::sea_live_bridge::water_bodies_at ( i . field` became `; let b = cartalith_civ::water::water_bodies_at ( i . field`
+note  doc cartalith-godot/src/town_water_core.rs::build_town_water: - flood and floor (`sea_live_bridge::water_bodies_at`), then `render::shore_field_forced_with` over it. A pure
+note  doc cartalith-godot/src/town_water_core.rs::build_town_water: + flood and floor (`cartalith_civ::water::water_bodies_at`), then `render::shore_field_forced_with` over it. A pure
+note  doc cartalith-godot/src/town_water_core.rs::setback_switches: - a `WorldParams` field becomes a setback switch, read by [`WorldGen::setback_fields`], its cache key and the
+note  doc cartalith-godot/src/town_water_core.rs::setback_switches: + a `WorldParams` field becomes a setback switch, read by `WorldGen::setback_fields`, its cache key and the
+note  comment line gone (1x) 0558c8f7: // `pub(crate)` since the cross-section/area tools (`measure_bridge.rs`,
+note  comment lines new: 6
+note  moved 4: cartalith-native/crates/cartalith-godot/src/lib.rs  -> cartalith-native/crates/cartalith-godot/src/way_render.rs 
+note  moved 8: cartalith-native/crates/cartalith-godot/src/lib.rs way_render_tests -> cartalith-native/crates/cartalith-godot/src/way_render.rs way_render_tests
+note  moved 4: cartalith-native/crates/cartalith-godot/src/sample_bridge.rs tests -> cartalith-native/crates/cartalith-godot/src/sample_bridge/tests/world.rs 
+note  moved 2: cartalith-native/crates/cartalith-godot/src/sample_bridge.rs tests -> cartalith-native/crates/cartalith-godot/src/sample_journey_tests.rs 
+note  moved 9: cartalith-native/crates/cartalith-godot/src/town_water.rs  -> cartalith-native/crates/cartalith-godot/src/town_water_core.rs 
+note  moved 1: cartalith-native/crates/cartalith-godot/src/town_water.rs tests -> cartalith-native/crates/cartalith-godot/src/town_water_core.rs tests
+note  items: 28091 before, 28098 after; 28089 with equal tokens (28 moved), 2 edited (NOT proven by this tool)
+note  10 files changed, 0 of them .md (not judged)
+note  named as text: HEAD:cartalith-native/crates/cartalith-civ/examples/affordance_gpu_compare.rs:11://! chain is `compute_civilisation`'s (`cartalith-godot/src/lib.rs`), so a
+note  named as text: HEAD:cartalith-native/crates/cartalith-civ/src/landmark.rs:7249:    /// `compute_civilisation` (`cartalith-godot/src/lib.rs`) is a private
+note  named as text: HEAD:cartalith-native/crates/cartalith-civ/src/lib.rs:6289:/// 2026-09-01.** The bridge switched: `cartalith-godot/src/lib.rs`'s
+note  named as text: HEAD:cartalith-native/crates/cartalith-civ/src/lib.rs:7949:/// (`crates/cartalith-godot/src/lib.rs`, `civ_seed_villages` call site)
+note  named as text: HEAD:cartalith-native/crates/cartalith-civ/src/timeline.rs:34://!   generation time (`compute_civilisation`, `cartalith-godot/src/lib.rs`)
+note  named as text: HEAD:cartalith-native/crates/cartalith-civ/src/timeline.rs:48://!   (`next_tid`) lives on `CivData` (`cartalith-godot/src/lib.rs`) -- the
+note  named as text: HEAD:cartalith-native/crates/cartalith-civ/src/timeline.rs:1854:// `cartalith-godot/src/lib.rs` -- `cartalith-civ` stays stateless (`ARCHITECTURE.md`). Every
+note  named as text: HEAD:cartalith-native/crates/cartalith-civ/tests/civ_it/landmark_timing.rs:94:/// `cartalith-godot/src/lib.rs` repeats on every `landmark_run()`, so it is
+note  named as text: HEAD:cartalith-native/crates/cartalith-civ/tests/civ_it/landmark_timing.rs:106:    // This half is what `landmark_geology_inputs()` in cartalith-godot/src/lib.rs
+note  named as text: HEAD:cartalith-native/crates/cartalith-civ/tests/civ_it/landmark_timing.rs:255:/// Protects: `landmark_geology_inputs()` (cartalith-godot/src/lib.rs) redoes the whole
+note  named as text: HEAD:cartalith-native/crates/cartalith-engine/src/region_export.rs:969:    /// `grid_w.max(4)` (`cartalith-godot/src/lib.rs`, the `generate()`
+note  named as text: HEAD:cartalith-native/crates/cartalith-engine/tests/layering.rs:832:    assert_eq!((added, stale.len()), (vec![("cartalith-godot/tests/params_mapping.rs".to_string(), "cartalith-godot/src/lib.rs".to_s
+note  named as text: HEAD:cartalith-native/crates/cartalith-godot/tests/params_it/nwprev_cost.rs:92:/// `ARCHETYPES` in `cartalith-godot/src/lib.rs` (the reference's five presets), as
+note  named as text: HEAD:cartalith-native/crates/cartalith-godot/tests/params_it/nwprev_cost.rs:340:    }; // `ARCHETYPES["earth"]`, `cartalith-godot/src/lib.rs`
+note  named as text: HEAD:cartalith-native/crates/cartalith-godot/tests/planner_audit_journey.rs:564:/// (`cartalith-godot/src/lib.rs`) builds them for the planner, from `p`.
+note  named as text: HEAD:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:94:    ("cartalith-godot/src/sample_bridge.rs", &["slope_at", "aspect_of_gradient", "boundary_dist_cells", "sample_cell", "flow_log
+note  named as text: HEAD:cartalith-native/crates/cartalith-render/tests/render_it/ki_frames.rs:55:        // `ARCHETYPES`' `earth` row (cartalith-godot/src/lib.rs), derived as the New World dialog does.
+note  named as text: HEAD:cartalith-native/crates/cartalith-render/tests/render_it/mrb_belts.rs:98:    // `ARCHETYPES`' `earth` row (cartalith-godot/src/lib.rs), the reference's own preset.
+note  named as text: HEAD:cartalith-native/crates/cartalith-vault/src/links.rs:126:    /// `grep -n "landmark_store.invalidate" crates/cartalith-godot/src/lib.rs`
+note  named as text: HEAD:cartalith-native/godot-project/_glaciallodkey_probe.gd:2:## Mutation-testing gap in `WorldGen::lod_cache_key` (`cartalith-godot/src/lib.rs`,
+note  named as text: HEAD:cartalith-native/godot-project/_lodshowcase_probe.gd:100:	# sample_cell's own wrapper (cartalith-godot/src/lib.rs, the
+note  named as text: HEAD:cartalith-native/godot-project/_newworld_sync_probe.gd:15:## Expected values are LITERALS written here (the archetype table is `ARCHETYPES` in `cartalith-godot/src/lib.rs`), never read back
+note  named as text: HEAD:cartalith-native/godot-project/_newworld_sync_probe.gd:27:## `cartalith-godot/src/lib.rs`). Typed here on purpose.
+note  named as text: HEAD:cartalith-native/godot-project/shell/dcc_shell.gd:7043:# (`cartalith-godot/src/lib.rs:400 CivData::civ_goto_year` -- note there are
+note  named as text: HEAD:cartalith-native/godot-project/shell/dcc_shell.gd:7128:## (`cartalith-godot/src/lib.rs:11062 WorldGen::civ_goto_year` -- the
+note  named as text: HEAD:cartalith-native/godot-project/shell/engine_bridge.gd:1023:	## `set_params` (`cartalith-godot/src/lib.rs`) returns `{"rejected": [...],
+note  named as text: HEAD:cartalith-native/godot-project/shell/gen_info_dialog.gd:14:## show it" -- `WorldGen.get_params()` (`cartalith-godot/src/lib.rs`) is
+note  named as text: HEAD:cartalith-native/godot-project/shell/right_dock.gd:4506:## `get_factions()` enumerates `1..roster.len` (`cartalith-godot/src/lib.rs`,
+note  named as text: HEAD:cartalith-native/godot-project/shell/right_dock.gd:5778:	## (`cartalith-godot/src/lib.rs:6559 fn get_factions`) carries the real
+note  named as text: HEAD:cartalith-native/godot-project/shell/right_dock.gd:5799:	## `dict!` (`cartalith-godot/src/lib.rs:6578-6579`, the `"government"` and
+note  named as text: HEAD:cartalith-native/godot-project/shell/right_dock.gd:5873:	## `get_factions`'s `dict!` (`cartalith-godot/src/lib.rs:6578`, the
+note  named as text: HEAD:cartalith-native/godot-project/shell/right_dock.gd:7144:	## (`cartalith-godot/src/lib.rs`, `fn region_get`) has carried `x`/`y` all
+note  named as text: HEAD:cartalith-native/godot-project/shell/workspaces/civilization_workspace.gd:6175:## `explain_settlement`'s (`cartalith-godot/src/lib.rs:4920`), whose own doc
+note  named as text: HEAD:cartalith-native/godot-project/shell/workspaces/civilization_workspace.gd:6746:## side, `cartalith-godot/src/lib.rs::stale_stages`) for
+note  named as text: HEAD:cartalith-native/tools/run_probe.py:209:                 f"in no build, such as a #[cfg(test)] module, touch crates/cartalith-godot/src/lib.rs first).")
+listed  added moddoc cartalith-godot/src/sample_bridge.rs::tests::world::moddoc
+listed  added moddoc cartalith-godot/src/sample_bridge/tests/world.rs::moddoc
+listed  added moddoc cartalith-godot/src/sample_journey_tests.rs::moddoc
+listed  added moddoc cartalith-godot/src/sample_journey_tests.rs::world::moddoc
+listed  added moddoc cartalith-godot/src/town_water_core.rs::moddoc
+listed  added moddoc cartalith-godot/src/town_water_core.rs::tests::moddoc
+listed  added moddoc cartalith-godot/src/way_render.rs::moddoc
+listed  comment-gone 0558c8f7
+listed  doc cartalith-godot/src/lib.rs::WorldGen::get_roads
+listed  doc cartalith-godot/src/lib.rs::WorldGen::get_sea_routes
+listed  doc cartalith-godot/src/lib.rs::WorldGen::route_get
+listed  doc cartalith-godot/src/town_water.rs::moddoc
+listed  doc cartalith-godot/src/town_water_core.rs::WaterIn
+listed  doc cartalith-godot/src/town_water_core.rs::build_town_water
+listed  doc cartalith-godot/src/town_water_core.rs::setback_switches
+listed  doc cartalith-godot/src/way_render.rs::way_render_polyline
+listed  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 4 differences f54cd950
+listed  edited cartalith-godot/src/town_water_core.rs::build_town_water 1 difference 09ddf285
+listed  glob cartalith-godot::town_water crate::town_water_core
+listed  glob cartalith-godot::way_render - godot::prelude
+listed  glob cartalith-godot::way_render - rayon::prelude
+listed  mod + cartalith-godot::sample_bridge::tests::world Private
+listed  mod + cartalith-godot::sample_journey_tests Private
+listed  mod + cartalith-godot::sample_journey_tests::world Private
+listed  mod + cartalith-godot::town_water_core Private
+listed  mod + cartalith-godot::town_water_core::tests Private
+listed  mod + cartalith-godot::way_render Private
+listed  mod + cartalith-godot::way_render::way_render_tests Private
+listed  mod - cartalith-godot::way_render_tests Private
+listed  name owned -> cartalith-godot/src/sample_bridge/tests/world.rs::owned
+listed  name view -> cartalith-godot/src/sample_bridge/tests/world.rs::view
+listed  static cartalith-godot/src/sample_bridge/tests/world.rs::TEST_CLIMATE
+listed  static-twice cartalith-godot/src/sample_bridge/tests/world.rs::TEST_CLIMATE
+listed  wider cartalith-godot/src/river_realism.rs::NetworkInputs: Crate to Pub
+listed  wider cartalith-godot/src/river_realism.rs::NetworkInputs<'a>::branch_reaches: Crate to Pub
+listed  wider cartalith-godot/src/river_realism.rs::NetworkInputs<'a>::grad_at: Crate to Pub
+listed  wider cartalith-godot/src/river_realism.rs::NetworkInputs<'a>::has_rock: Crate to Pub
+listed  wider cartalith-godot/src/river_realism.rs::NetworkInputs<'a>::new: Crate to Pub
+listed  wider cartalith-godot/src/river_realism.rs::NetworkInputs<'a>::run: Crate to Pub
+listed  wider cartalith-godot/src/river_realism.rs::RunRealism: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::CONTEST_HATCH_T: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::FieldRefs<'_>::cell_m: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::FieldRefs<'_>::elevation_m: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::FieldRefs<'_>::idx: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::GAP_LAYERS: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::Rgb: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::age_px: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::aspect_px: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::bil_c: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::civ_lithology_at: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::flow_log_max: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::flow_px: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::hash_bytes: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::push: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::rain_px: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::resistance_px: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::slope_at: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::slope_k: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge.rs::slope_px: Crate to Pub
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field age: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field btype: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field caps: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field crust: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field field: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field flow: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field gh: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field gw: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field mask: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field order: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field plate: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field rain: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field resist: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field shear: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field stress: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field temp: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field terr: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field volc: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned field wb: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::Owned: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::TEST_CLIMATE: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::owned: Private to Super
+listed  wider cartalith-godot/src/sample_bridge/tests/world.rs::view: Private to Super
+listed  wider cartalith-godot/src/town_water_core.rs::DrawnWater: Crate to Pub
+listed  wider cartalith-godot/src/town_water_core.rs::DrawnWater::class_at: Crate to Pub
+listed  wider cartalith-godot/src/town_water_core.rs::DrawnWater::new: Crate to Pub
+listed  wider cartalith-godot/src/town_water_core.rs::LAKE: Crate to Pub
+listed  wider cartalith-godot/src/town_water_core.rs::LAND: Crate to Pub
+listed  wider cartalith-godot/src/town_water_core.rs::SEA: Crate to Pub
+listed  wider cartalith-godot/src/town_water_core.rs::WaterIn: Crate to Pub
+listed  wider cartalith-godot/src/town_water_core.rs::build_town_water: Crate to Pub
+listed  wider cartalith-godot/src/town_water_core.rs::setback_switches: Crate to Pub
+listed  wider cartalith-godot/src/valley_shade.rs::mark_sculpt_locks: Crate to Pub
+listed  wider cartalith-godot/src/way_render.rs::river_render_polyline: Private to Pub
+listed  wider cartalith-godot/src/way_render.rs::way_render_polyline: Private to Pub
+GREEN

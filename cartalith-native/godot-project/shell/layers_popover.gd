@@ -18,7 +18,7 @@ class_name LayersPopover
 ## two lists.
 ##
 ## **The grouping is the reference's, verbatim.** `LAYER_GROUPS` in
-## `sample_bridge.rs` keeps the original's Base / Climate / Tectonics /
+## `cartalith-render/src/sample.rs` keeps the original's Base / Climate / Tectonics /
 ## Hydrology / Surface / Civilization headings and their order, restricted to
 ## the views this port can actually draw from state generation already
 ## retains, plus four it adds for Sample fields the reference never had a
@@ -67,7 +67,7 @@ var _rows: Dictionary = {}
 ## badges: SURFACE (Relief 1, Biome 2, Political 3), TERRAIN FIELDS
 ## (Elevation 4, Slope 5, Flow accumulation 6), CLIMATE (Temperature 7,
 ## Rainfall 8)"). That grouping does not exist in this popover's own data:
-## `LAYER_GROUPS` (`sample_bridge.rs`) is the *reference's* verbatim
+## `LAYER_GROUPS` (`cartalith-render/src/sample.rs`) is the *reference's* verbatim
 ## Base/Climate/Tectonics/Hydrology/Surface/Civilization order (this file's
 ## own header comment above explains why it stays that way), which has no
 ## "Relief" row at all (the closest is `off`, "No overlay (base map)") and
@@ -80,7 +80,7 @@ var _rows: Dictionary = {}
 ##
 ## **Only *available* rows are badged**, which is why `rebuild()` counts them
 ## itself rather than badging `LAYER_GROUPS`' first eight entries outright.
-## Seven rows can come back unavailable (`sample_bridge.rs::layer_available`; the views no world can
+## Seven rows can come back unavailable (`cartalith_render::sample::layer_available`; the views no world can
 ## draw, `GAP_LAYERS` there, are not listed at all): (`strahler`,
 ## `bclass`, `cterrain`, `windthrow`, `wildlife`, `control`, `contested`) are
 ## refused only while *this* world lacks their one input, and become available
@@ -174,7 +174,7 @@ const _POLITICAL: Array = CartographyWorkspace.POLITICAL_LAYERS
 ## Matched over the **label and the id**. The id is not printed on a row today
 ## -- both lists draw `label` only -- so this is an alias, not a second visible
 ## column: it is what makes `velo`, `sea_routes` or `bclass` find their row
-## for anyone reading `sample_bridge.rs`, a tooltip that names one, or this
+## for anyone reading `cartalith-render/src/sample.rs`, a tooltip that names one, or this
 ## project's own docs. Stated rather than implied, because a brief described
 ## the ids as shown and they are not.
 static func _matches(needle: String, label: String, id: String) -> bool:

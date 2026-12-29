@@ -1,0 +1,15 @@
+# T3-b, 3: town_water_core and way_render to cartalith-render. Parent: the commit before it.
+added moddoc cartalith-render/src/lib.rs::town_water_core::moddoc  # the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::way_render::moddoc  # the module lines and their docs in the new crate
+comment-gone 39a8d6b7  # a note on a pin of a file that left the crate; its row went
+comment-gone b87ca57e  # a note on a pin of a file that left the crate; its row went
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 3 differences 68c22d88  # read: the two files' rows went, `lib.rs` fell by their two `mod` lines
+glob cartalith-godot::town_water cartalith_render::town_water_core  # the session part passes the same names on, from the new crate
+mod + cartalith-render::town_water_core Pub  # the module moved
+mod + cartalith-render::town_water_core::tests Private  # the module moved
+mod + cartalith-render::way_render Pub  # the module moved
+mod + cartalith-render::way_render::way_render_tests Private  # the module moved
+mod - cartalith-godot::town_water_core Private  # the module moved
+mod - cartalith-godot::town_water_core::tests Private  # the module moved
+mod - cartalith-godot::way_render Private  # the module moved
+mod - cartalith-godot::way_render::way_render_tests Private  # the module moved

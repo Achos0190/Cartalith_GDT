@@ -2,7 +2,7 @@
 //! the numbers its shader draws by.
 //!
 //! The drawing itself (the stroke's geometry, the visibility law, the rasterizers) names no Godot type and stands in
-//! `river_stroke_core.rs` since R2 T3-0 (`REFACTOR_PLAN.md`), so that T3-b can move that file whole to `cartalith-render`.
+//! `cartalith-render`'s `river_stroke_core.rs` (`REFACTOR_PLAN.md`, T3-0 and T3-b).
 //! This module passes its names on: `crate::river_stroke::RiverGeometry` is the core's from everywhere.
 //!
 //! **Must never** draw: a line here that decides a width, a colour or a place belongs in the core.
@@ -10,7 +10,7 @@
 use godot::prelude::*;
 
 use crate::WorldGen;
-pub(crate) use crate::river_stroke_core::*;
+pub(crate) use cartalith_render::river_stroke_core::*;
 
 #[godot_api(secondary)]
 impl WorldGen {

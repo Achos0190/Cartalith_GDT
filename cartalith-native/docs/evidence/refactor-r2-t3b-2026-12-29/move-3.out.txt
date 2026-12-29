@@ -1,0 +1,30 @@
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 922, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:922): `, ( "lib.rs" , 8517 ) , ( "llm_bridge.rs"` became `, ( "lib.rs" , 8515 ) , ( "llm_bridge.rs"`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 922, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:922): `72 ) , ( "town_water_core.rs" , 155 ) , ( "trace_bridge.rs" , 7 )` became `72 ) , ( "trace_bridge.rs" , 7 )`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 922, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:922): `531 ) , ( "way_render.rs" , 313 ) , ( "world_art.rs" , 315 )` became `531 ) , ( "world_art.rs" , 315 )`
+note  comment line gone (1x) b87ca57e: // 8524 - 7: R2 T3-b, the river family's `mod` lines.
+note  comment line gone (1x) 39a8d6b7: // R2 T3-b, in place: the two render curves of `lib.rs`.
+note  comment lines new: 1
+note  moved 10: cartalith-native/crates/cartalith-godot/src/town_water_core.rs  -> cartalith-native/crates/cartalith-render/src/town_water_core.rs 
+note  moved 2: cartalith-native/crates/cartalith-godot/src/town_water_core.rs tests -> cartalith-native/crates/cartalith-render/src/town_water_core.rs tests
+note  moved 5: cartalith-native/crates/cartalith-godot/src/way_render.rs  -> cartalith-native/crates/cartalith-render/src/way_render.rs 
+note  moved 8: cartalith-native/crates/cartalith-godot/src/way_render.rs way_render_tests -> cartalith-native/crates/cartalith-render/src/way_render.rs way_render_tests
+note  items: 28103 before, 28105 after; 28102 with equal tokens (25 moved), 1 edited (NOT proven by this tool)
+note  8 files changed, 0 of them .md (not judged)
+note  named as text: eb97940430232687d9a39d11f9d95dd26fb0f291:cartalith-native/crates/cartalith-engine/tests/layering.rs:1071:    // 8826 - 302: R2 T3-b, in place: the two render curves with their tests to `way_render.rs`
+note  named as text: eb97940430232687d9a39d11f9d95dd26fb0f291:cartalith-native/crates/cartalith-engine/tests/layering.rs:1072:    // 8524 - 7: R2 T3-b, the river family's `mod` lines; - 2: those of `way_render.rs` and `to
+note  named as text: eb97940430232687d9a39d11f9d95dd26fb0f291:cartalith-native/crates/cartalith-godot/src/town_water.rs:3://! The point test, its build and the setback's switches name no Godot type and stand in `town_wate
+listed  added moddoc cartalith-render/src/lib.rs::town_water_core::moddoc
+listed  added moddoc cartalith-render/src/lib.rs::way_render::moddoc
+listed  comment-gone 39a8d6b7
+listed  comment-gone b87ca57e
+listed  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 3 differences 68c22d88
+listed  glob cartalith-godot::town_water cartalith_render::town_water_core
+listed  mod + cartalith-render::town_water_core Pub
+listed  mod + cartalith-render::town_water_core::tests Private
+listed  mod + cartalith-render::way_render Pub
+listed  mod + cartalith-render::way_render::way_render_tests Private
+listed  mod - cartalith-godot::town_water_core Private
+listed  mod - cartalith-godot::town_water_core::tests Private
+listed  mod - cartalith-godot::way_render Private
+listed  mod - cartalith-godot::way_render::way_render_tests Private
+GREEN

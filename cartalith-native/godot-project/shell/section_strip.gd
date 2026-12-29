@@ -378,7 +378,7 @@ func _band_key(s: Variant) -> String:
 ## the band's job is to show *where a class changes*, and the legend for what
 ## each class is lives in the right dock's SAMPLED FIELDS list beside it. A
 ## hand-written palette here would be a fourth copy of a colour table
-## (`sample_bridge.rs` already owns three) that nothing pins against.
+## (`cartalith-render/src/sample.rs` already owns three) that nothing pins against.
 ## Band colour for `key`, derived from its hash. 0.35 saturation, 0.55 value and
 ## 0.9 alpha are labelled judgements chosen to sit quietly on the panel. The
 ## same key gives the same colour; `String.hash` is not promised stable across

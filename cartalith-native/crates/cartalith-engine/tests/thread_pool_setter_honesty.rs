@@ -7,7 +7,7 @@
 //! and `rayon::current_num_threads()` both stayed at 16. The old return value
 //! inferred "still unbuilt" from `ACTIVE_THREADS == 0`, and only
 //! `ensure_thread_pool` writes that counter; the implicit builds in
-//! `render.rs`, `sample_bridge.rs` and `bake.rs` do not.
+//! `render.rs`, `cartalith-render/src/sample.rs` and `bake.rs` do not.
 //!
 //! **This is its own integration-test file on purpose.** Rayon's global pool
 //! builds exactly once per *process*, so the state under test -- "the pool is

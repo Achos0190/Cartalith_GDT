@@ -27,7 +27,7 @@ class_name RightDock
 ## project gets instead of a decomposition) is stated under them.
 ##
 ## **The per-cell field sampler this file used to say did not exist now
-## does** (`sample_bridge.rs`, `bridge.sample_cell()`), so §6's Sample
+## does** (`cartalith-render/src/sample.rs`, `bridge.sample_cell()`), so §6's Sample
 ## context is fully live -- see `SAMPLE_FIELDS` below for what each row
 ## reads and, in one case, for a correction to what the old comment claimed
 ## the ceiling was.
@@ -284,7 +284,7 @@ const SUIT_TERM_LABELS := {
 ##
 ## **All twelve fields that used to read `—` here are live.** The block this
 ## replaces (`MISSING_SAMPLE_FIELDS`) listed each one with "no per-cell query"
-## against a `WorldGen` that exported no field sampler; `sample_bridge.rs` is
+## against a `WorldGen` that exported no field sampler; `cartalith-render/src/sample.rs` is
 ## that sampler, and it needed no new retention anywhere to build -- every
 ## reading is either a raster generation already keeps (`WorldState::field`/
 ## `temperature`/`rainfall`/`flow_discharge`/`plate_id`/`boundary_mask`/
@@ -354,7 +354,7 @@ const SAMPLE_FIELDS := [
 
 ## `05-right-dock-and-bars.md` §1.4's footnote, verbatim: *"fields owned by
 ## stale stages read —"*. Which pipeline stage owns which row, derived from what
-## `sample_cell()` actually reads (`sample_bridge::sample_cell()`, named
+## `sample_cell()` actually reads (`cartalith_render::sample::sample_cell()`, named
 ## rather than cited by line -- that file moves) rather than from where the
 ## row sits in the panel:
 ##
@@ -8399,7 +8399,7 @@ func _build_rock_paint(body: Control, layer: String) -> void:
 
 ## Real per-value colour for the Biome and Terrain palettes, pulled from
 ## `bridge.debug_layers()`'s own "Biomes"/"Terrain" legend rows (`"bclass"`/
-## `"cterrain"`, `sample_bridge::legend()`) rather than invented -- there is
+## `"cterrain"`, `cartalith_render::sample::legend()`) rather than invented -- there is
 ## no `get_paint_palette` colour, so this is the one real source. Verified
 ## directly against `paint_bridge.rs`: `PaintTarget::palette()` slices
 ## `CART_BIOMES[..13]` / the whole of `CART_TERRAINS`, and `legend()` builds

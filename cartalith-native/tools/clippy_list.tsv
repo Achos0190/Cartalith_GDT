@@ -94,7 +94,7 @@
 1	clippy::needless_range_loop	the loop variable `r` is used to index `mix`
 1	clippy::needless_range_loop	the loop variable `r` is used to index `ret`
 1	clippy::needless_range_loop	the loop variable `y` is used to index `rows`
-88	clippy::neg_cmp_op_on_partial_ord	the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+86	clippy::neg_cmp_op_on_partial_ord	the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
 1	clippy::permissions_set_readonly_false	call to `set_readonly` with argument `false`
 4	clippy::ptr_arg	writing `&mut Vec` instead of `&mut [_]` involves a new object where a slice will do
 1	clippy::question_mark	this `let...else` may be rewritten with the `?` operator
@@ -119,10 +119,7 @@
 1	clippy::while_let_loop	this loop could be written as a `while let` loop
 2	clippy::write_with_newline	using `write!()` with a format string that ends in a single newline
 1	clippy::zero_divided_by_zero	constant division of `0.0` with `0.0` will always result in NaN
-1	dead_code	constant `HEAD_GATE_HI_Z` is never used
-1	dead_code	constant `HEAD_GATE_LO_Z` is never used
 1	dead_code	constant `SALT_BIOMES_FOR_TEST` is never used
-1	dead_code	constant `VOLUME_ALPHA_HEAD` is never used
 1	dead_code	field `cell_km` is never read
 1	dead_code	field `point` is never read
 1	dead_code	field `r` is never read
@@ -136,9 +133,7 @@
 1	dead_code	function `fdbg` is never used
 1	dead_code	function `fnv` is never used
 1	dead_code	function `lake_color` is never used
-1	dead_code	function `legend` is never used
 1	dead_code	function `level_for_zoom` is never used
-1	dead_code	function `ref_fit_ppc` is never used
 1	dead_code	function `run_collapse_simulation` is never used
 1	dead_code	function `stall_reports` is never used
 1	dead_code	function `synthesize_pyramid_masks` is never used

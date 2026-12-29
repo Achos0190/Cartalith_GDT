@@ -91,7 +91,7 @@ pub(crate) const LOCK_SCULPT: u8 = 2;
 /// With no previous mask (`None`, or the wrong length) every lock is treated
 /// as new, so all of it reads as the user's: a world with no generation carve
 /// has no carve to fill.
-pub(crate) fn mark_sculpt_locks(prev_mask: Option<&[u8]>, prev_floor: Option<&[f32]>, mask: &[u8], floor: &[f32]) -> Vec<u8> {
+pub fn mark_sculpt_locks(prev_mask: Option<&[u8]>, prev_floor: Option<&[f32]>, mask: &[u8], floor: &[f32]) -> Vec<u8> {
     let n = mask.len();
     let prev_mask = prev_mask.filter(|p| p.len() == n);
     let prev_floor = prev_floor.filter(|p| p.len() == n && floor.len() == n);
