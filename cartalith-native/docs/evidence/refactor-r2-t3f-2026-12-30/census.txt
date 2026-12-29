@@ -1,0 +1,7 @@
+listed now 7609; in two programs: 124 then, 48 now; doubled then, running once now: 76; lost: 0
+    5  knowledge_service  cartalith-godot__lib cartalith-godot__params_it
+   42  paint_bridge       cartalith-godot__lib cartalith-godot__render_it
+   61  render             cartalith-render__lib
+   12  river_realism      cartalith-render__lib
+    3  river_straight     cartalith-render__lib
+    1  substrate          cartalith-godot__lib cartalith-godot__params_it
