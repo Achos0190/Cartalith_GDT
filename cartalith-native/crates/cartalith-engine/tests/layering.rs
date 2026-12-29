@@ -946,7 +946,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("chronos_bridge.rs", 123),
     ("city_state_bridge.rs", 418),
     ("city_state_bridge/tests.rs", 222),
-    ("civ_military_bridge.rs", 706),
+    // 706 - 668: R2 T2-d, `MilWorld`, `CivView`, the garrison and institution rules and their tests to `cartalith_civ::pipeline::mil_world`.
+    ("civ_military_bridge.rs", 38),
     // 279 - 224: R2 T2-c, `CivData`'s two blocks, `custom_religion_name` and their tests to `cartalith_civ::pipeline`.
     ("civ_religion_bridge.rs", 55),
     ("civ_tools_bridge.rs", 997),
@@ -958,8 +959,6 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 27: R1.5 test holes (2026-12-27), a province's seat through `regen_keep::seat_now`, and its test.
     ("conflict_bridge.rs", 298),
     ("context_pick_bridge.rs", 1811),
-    // Test-only: C-12's wiring through `compute_civilisation`, private to `lib.rs` (Ruling LC item 62).
-    ("crater_keep_out_tests.rs", 114),
     ("device_stage_bench.rs", 351),
     ("ef9_bridge.rs", 236),
     // 410 + 13: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `erode_with_recompute_for_tests`.
@@ -1027,7 +1026,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("journey_bridge.rs", 1290),
     ("junction_census.rs", 96),
     // 148 + 35: Test-only: a recovery run beside a living crater (C-12).
-    ("junction_timeline_tests.rs", 183),
+    // 183 - 11: R2 T2-d, the test of the switch alone, to `cartalith_civ::pipeline`.
+    ("junction_timeline_tests.rs", 172),
     // + 20: R1.5 test holes (2026-12-27), the same.
     ("knowledge_bridge.rs", 991),
     ("knowledge_service.rs", 404),
@@ -1064,13 +1064,14 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // function a test can call (`WorldSource`, 14), its two test modules (4), and the currents and tides over a settled sea floor (`WorldState::sea_floor_settled`, 3).
     // + 2: R1.5 test holes (2026-12-27), the `mod seam_wiring_civ_tests` lines.
     // 8851 - 51: R2 T1 and T1-b, `mod params`, `with_call_args` and `reference_grid_h` to the engine.
-    // 8800 + 30: R2 T2-b, `compute_civilisation` as the wrapper that hands the pass its log hook. The pass goes to civ at T2-d; the wrapper stays (D-7).
+    // 8800 + 30: R2 T2-b, `compute_civilisation` as the wrapper that hands the pass its log hook. The pass went to civ at T2-d; the wrapper stays (D-7).
     // 8830 + 2: R2 T3-0, the `mod` lines of `river_stroke_core.rs` and `export_raster_core.rs`.
     // 8832 + 4: R2 T3-a, the declaration of the export tests' `png_chunks`, which `export_stream.rs` (805, was 931) no longer holds.
     // 8836 - 5: R2 T3-a, the `mod` lines of the six modules that went to `cartalith-render` (one `pub(crate) use` in their place).
     // 8831 - 5: the same step, comments that named the renderer's second compilation.
     // 8826 - 1584: R2 T2-c, `CivData` and what belongs to it to `cartalith_civ::pipeline`, `civ_roster_bridge.rs` whole to `cartalith_civ::faction_roster`.
-    ("lib.rs", 7242),
+    // 7242 - 3099: R2 T2-d, the civilisation pass, its helpers, `CivData`'s Godot-free operations and their tests to `cartalith_civ::pipeline`.
+    ("lib.rs", 4143),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1152,7 +1153,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 850 + 129: R1.5 one seed, the tests of that.
     // + 30: R1.5 test holes (2026-12-27), their test.
     // 1009 - 831: R2 T2-c, the tests of those rules.
-    ("regen_keep_tests.rs", 178),
+    // 178 - 29: R2 T2-d, the test through `civ_merge`, to `cartalith_civ::regen_keep`.
+    ("regen_keep_tests.rs", 149),
     // 0 + 329: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
     // +20: R1.5 OG-11d (as `label_bridge/lake.rs`).
     ("regen_turn.rs", 349),
@@ -1197,8 +1199,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 306 - 28: T2-a, `water_bodies_at` with it.
     ("sea_live_bridge.rs", 278),
     ("sea_site_census.rs", 677),
-    // Test-only, R1.5 test holes (2026-12-27): the seam wraps `seam_wiring_tests.rs` could not hold (it drives `compute_civilisation`, still this crate's).
-    ("seam_wiring_civ_tests.rs", 102),
+    // Test-only, R1.5 test holes (2026-12-27): the seam wraps `seam_wiring_tests.rs` could not hold.
+    // 102 - 63: R2 T2-d, the village track and the ocean distance, with the pass, to `cartalith_civ::pipeline`.
+    ("seam_wiring_civ_tests.rs", 39),
     // Test-only: the app passes the seam fixes their `wrap` (RX-07, RX-08).
     // + 25: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line under the Sample panel, and the cone the other two share.
     ("seam_wiring_tests.rs", 137),
@@ -1242,11 +1245,12 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 3: R1.5 C-8 (as `lib.rs`).
     // +6: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): its line.
     // 828 + 59: RR-4 (REFACTOR_PLAN.md, Ruling LE): the record of the civilisation layer at the app's settings, a test. It calls
-    // `compute_civilisation`, which only this crate sees; it moves with it (T5).
+    // `compute_civilisation`, the shell's wrapper; it moves with it (T5).
     ("world_digest.rs", 887),
     ("world_summary.rs", 129),
     // + 1: R1.5 C-8 (as `lib.rs`).
-    ("zero_factions_tests.rs", 370),
+    // 370 + 3: R2 T2-d, its own imports, which the military bridge handed it before.
+    ("zero_factions_tests.rs", 373),
 ];
 
 /// The files whose Godot-free count is above their ceiling (a file with no ceiling has zero), as messages naming

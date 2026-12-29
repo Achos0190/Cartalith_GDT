@@ -219,7 +219,7 @@ pub fn civ(p: &cartalith_engine::WorldParams, cultures: &[&str]) -> CivData {
 }
 
 /// [`civ`] over a world of the test's own.
-pub fn civ_on(ws: &cartalith_engine::WorldState, p: &cartalith_engine::WorldParams, cultures: &[&str]) -> CivData {
+pub(crate) fn civ_on(ws: &cartalith_engine::WorldState, p: &cartalith_engine::WorldParams, cultures: &[&str]) -> CivData {
     let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
     compute_civilisation_with(
         &|_| {}, ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, cultures, None, (&o, &w),
