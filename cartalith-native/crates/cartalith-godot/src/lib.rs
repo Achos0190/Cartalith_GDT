@@ -18,7 +18,7 @@ use godot::classes::{IRefCounted, INode, Image, ImageTexture, Node, RefCounted};
 use godot::init::{ExtensionLibrary, InitStage, gdextension};
 use godot::prelude::*;
 // The renderer (T3-a). Named here so that `crate::render::...` still leads there from every file of this crate.
-pub(crate) use cartalith_render::{atlas_fields, export_options, export_raster_core, export_session, export_stream, info_tile, lod_bridge, lod_worker, pack, print_gamut, print_sheet, render, river_delta, river_field, river_meander, river_realism, river_straight, river_stroke_core, sample as sample_bridge, tile_detail, valley_shade, way_render};
+pub(crate) use cartalith_render::{atlas_fields, export_options, export_raster_core, export_session, export_stream, info_tile, lod_bridge, lod_worker, pack, print_gamut, print_sheet, render, river_delta, river_field, river_meander, river_realism, river_straight, sample as sample_bridge, tile_detail, valley_shade, way_render};
 
 // The adjustment stacks (ET-C1/C2) are `render::adjust`; see that declaration's doc.
 mod annotation_bridge;
