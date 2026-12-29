@@ -3112,6 +3112,7 @@ pub fn landmark_room_estimate(
 pub mod fixtures;
 #[cfg(test)]
 mod tests;
+pub mod mil_world;
 #[cfg(test)]
 mod crater_keep_out_tests;
 #[cfg(test)]
