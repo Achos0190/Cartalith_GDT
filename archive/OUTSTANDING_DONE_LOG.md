@@ -934,3 +934,12 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 
 - **Closed:** the quiet record is taken, and Ruling LC item 77 covers the 18 % (the moves go on, R3 wins it back). Row in `STATUS.md`. The line read:
     > - **R2-0:** G0-k: a GT-time record on a PC proven quiet, and how much of RR-1's 2.3 s over 2026-12-21's is the machine: **answered 2026-12-28 on a quiet PC** (`refactor-r2-t2f-2026-12-28/README.md`): the planet takes 7.77 s today and G0-k's own commit 6.59 s, so 1.2 s is the program (Tectonics +0.6 s, the other terrain stages +0.2, civilisation +0.4); that commit is 0.2 s slower than on 2026-12-21, all in the civilisation, cause not looked for; the other 0.8 to 1.1 s of RR-1's 8.5 to 8.9 s was most likely the lanes beside it (a subtraction). Left: the coordinator closes the step, or names what it still wants.
+
+## 2026-12-29 (refactor RR-5, branch `r2-rr5`)
+
+- **RR-5:** the HTML path is out of the generator: 34 switches, the HTML's order of the last stages, their tests and records
+  (`cartalith-native/docs/evidence/refactor-rr5-2026-12-29/README.md`). Built; the independent check is open.
+- **A project saved before the rock model** gets sediments, its own rock, sunken calderas, C-4's hills and C-7's young volcanoes whenever it is
+  generated again: the model is no switch any more, so nothing asks (`rules_question.rs`, `ROCK_WITNESS`).
+- **GT-coast held C-4, C-7, `height_limit`, `lava_course` and `sea_floor_earth` off in every arm:** its 17 lines are at the app's settings now.
+- **`mrb_belts.rs`'s arm suffix `+cv`** went with the switch of the sediment cover: every arm has the cover.

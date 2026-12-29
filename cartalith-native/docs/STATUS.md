@@ -1349,7 +1349,7 @@ On branch `claude/codebase-refactor`, from main `926d06b9`; not on `main`. The l
 
 **Built, merged and OFF: nothing.** SW-2, SW-3, the own commits of C-4 and C-7, and the switch-on of 2026-12-27 (C-11, C-12, C-13, the lava) switched on the last of them. **Dormant:** the stream power's uplift follows the belt's envelope (`stages::relief::uplift_envelope`, RX-05), only with `stream.uplift` above 0, which is 0 in both defaults.
 
-Since `REFACTOR_PLAN.md` RR-4 (2026-12-29) our own records are the standard (Ruling LE); a golden that only the HTML path needs goes with RR-5. Evidence folders are under `cartalith-native/docs/evidence/`. "Verified" names who
+Since `REFACTOR_PLAN.md` RR-4 (2026-12-29) our own records are the standard (Ruling LE); a golden that only the HTML path needed went with RR-5. Evidence folders are under `cartalith-native/docs/evidence/`. "Verified" names who
 checked: an independent verifier, or a merged-tree check: `refactor-merge-verify-2026-12-21/` (on `cbbc4b51`, merged as `4ef9b46b`),
 `refactor-merge-verify-2026-12-22/` (on `ca00bbc5`), `refactor-r1.5-merge7-verify-2026-12-23/` (on `59212d4c5`, the first go-live), `refactor-r1.5-merge8-2026-12-23/` (the joining lane's own gates), `refactor-r1.5-merge10-2026-12-23/` (the same, SW-3) and `refactor-r1.5-merge11-2026-12-23/`.
 
@@ -1512,6 +1512,13 @@ move no village on 72 worlds; the row is in `OUTSTANDING_WORK.md`. The independe
 save table could not see two switches that are swapped, and the test that a region never reaches round itself was marked to go with RR-5. Both are
 mended, with five rows for faults no test caught; 20 mutants are red (`mutants_mend.tsv`). With X1 and T2-f merged in, the
 suite is 7,499 passed, 0 failed, 259 ignored.
+
+**RR-5, the HTML path is out (2026-12-29; built on `r2-rr5`, its independent check open; evidence `evidence/refactor-rr5-2026-12-29/`).**
+The generator has one path, the app's: 34 hidden switches, the HTML's order of the last stages and what only they reached are gone, 3,482 lines of product code
+and 10,674 in all, with the tests that needed them. No world at the app's settings moved: nine worlds of every stage, GT-coast's 17 lines and the other
+engine records are equal but for lines that named a removed switch. Old saves open as before (eight compared with the parent, a save that carries a removed
+key tested); generated again they take today's land. The tick-box question for an old project names fewer rules, and is not asked where only removed
+ones were old. Gates, mutants and what a bar now reads are in the README.
 
 **RR-1, the engine records of the clean-up: taken (2026-12-28, branch `rr1-records`; evidence `evidence/refactor-rr-2026-12-28/RR-1.md`; the builder's page is `README.md` beside it).** Every engine gate of `REFACTOR_PLAN.md` §2 ran twice with equal values (GT-base's two differences were a seconds figure and print order), and from here R2 is compared with `records/` there, by `tools/rr_gates.py <run folder> <gate>...` (new; it compares the values, which `gate_check.py` does not). Suite: 7,712 passed, 0 failed, 259 ignored, 61 binaries. `tools/clippy_list.tsv` written again (1,055 findings to 1,050, none new). No product code changed. **Found:** GT-coast's 90 digests did not move since 2026-12-23 because its harness holds C-4, C-7, the height limit, the lava's course and the sea depth off, so it does not see them; the planet's generation took 8.5 to 8.9 s against 6.36 s on 2026-12-21, on a PC where another lane ran windows at times, so it is not a proven-quiet record. **Not taken here:** GT-frame (RR-2).
 

@@ -965,21 +965,28 @@ fix that bug while keeping the new pipeline's improvement intact — do not
 treat "it didn't look like this in the old HTML" as evidence the new
 approach itself is the problem.
 
-**The re-baseline log.** Each deliberate change under this rule names its switch, which is **on in
+**Since RR-5 (2026-12-29) this is how it stands.** Our own results at the app's settings are the baseline; no value is compared with the HTML
+(`PARITY_TESTING.md`). 34 switches that acted only while a world is made are gone with their old branch (Rulings LE and LC item 50): a save that
+carries one opens, the key is ignored, and generating it again gives today's land. They are listed in
+`cartalith-native/docs/evidence/refactor-rr5-2026-12-29/README.md`; the entries below that name one of them are history. A new switch is made only
+when a user may choose or when an opened project must keep behaving as it did, never to keep an old result.
+
+**The re-baseline log.** Until RR-5 each deliberate change under this rule named its switch, which was **on in
 `params::defaults` (new worlds in the app), off in `WorldParams::defaults` (the golden baseline) and off when
 absent from a save**, unless the line says otherwise. One line per entry, in the order recorded; the full
 entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §7p.
 
 **Ruling LE (owner, 2026-12-22): the comparison with the HTML ends.** Once the owner has approved the refactor's
 world-movers, our own results at the app's settings become the baseline and the switches that exist only for parity go
-(`REFACTOR_PLAN.md` RR-4, RR-5). Until then the rule above holds.
+(`REFACTOR_PLAN.md` RR-4 on 2026-12-28, RR-5 on 2026-12-29: both done).
 
 **Amendment, 2026-12-21 (owner, Ruling LC item 12; `REFACTOR_PLAN.md` D-2).** A switch introduced for a refactor
 R1.5 fix is **on when absent from a save**: it is hidden, on in `params::defaults`, off in `WorldParams::defaults`, and
 not in `LOADS_WHEN_ABSENT`, so `params::apply_saved_state` keeps the live value and an old save regenerates with the
 fix (fixes are default behaviour, Ruling LA (ar)). Every other switch keeps the rule above.
 *Corrected 2026-12-22:* keeping the live value is not enough, because opening a project never resets the table; the keys in
-`R15_FIXES` are set to their app default after every load (`REFACTOR_PLAN.md` D-2).
+`R15_FIXES` are set to their app default after every load (`REFACTOR_PLAN.md` D-2). *Since RR-5 (2026-12-29)* those switches and the list are
+gone: the fixes are the only behaviour there is.
 
 - 2026-10-25 - abundant land feeds a field army, not a treasury (owner Ruling DE).
 - 2026-10-26 - conscription and railways on the industrial rows (owner Ruling DL).

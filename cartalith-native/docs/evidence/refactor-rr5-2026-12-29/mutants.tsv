@@ -1,0 +1,22 @@
+G5-1 the country wear writes to a copy of the cut	KILLED	worlds_at_the_apps_settings_are_as_recorded	worlds moved:
+G5-2 the country does not wear	KILLED	worlds_at_the_apps_settings_are_as_recorded	worlds moved:
+G6-1 islands counted in the sea solve	KILLED	tests::the_island_cells_stand_over_the_land_share_in_the_generated_world	202308 cells over the level, the share 201523, islands 6180
+G6-2 no zones held off (cb8 None)	KILLED	tests::belt_causal_moves_only_belts_drawn_in_zones	the lift is off the drawn zones: 0.0587 raised
+G6-3 front tier keeps its arc stamps	KILLED	tests::the_island_arc_stamp_is_taken_off_in_the_front_tier_world_only	assertion `left == right` failed: seed 3 at 800 km: 1 island-arc stamps; the front tier draws the arc itself, the full tier keeps its stamp
+G6-4 bare surface with the folds	KILLED	tests::belt_causal_dissects_its_ground_by_cb8	folds in the rise: 3691 of 3691 cells
+G6-5 the ground under the zones is S0 itself	KILLED	tests::belt_causal_ground_loses_the_stamps_under_its_zones	the ground under the zones has lost the stamps they replace
+G6-6 craters read the parameter's sea	KILLED	crater_own_age::craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map	World Structure: 5.0 km: 312 m, deeper than new
+OPEN-1 loading stops at a key no row has	KILLED	a_state_this_port_does_not_recognise_is_survivable a_save_that_carries_a_removed_switch_opens_and_the_switch_does_nothing	assertion `left == right` failed
+OPEN-2 every opened world counts as aged	KILLED	project_bridge::geology_save_tests::a_reopened_world_remembers_whether_its_volcanoes_were_stamped_by_age	assertion `left == right` failed: reopened
+G1 the pits and young cones before the last passes, as the older order had them	KILLED	the_graph_file_matches_the_source the_recorded_worlds_follow_the_graph the_order_rules_hold	stage_graph.txt no longer describes the code.
+G2 no water over the date line in the late breach	KILLED	stages::late::tests::the_repairs_go_round_a_planet_and_no_region	planet true: the breach
+G3 craters wear without the belt	KILLED	crater_own_age::craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map	levelled: 4.7 km, belt 1.00: 121 m deep, the rule leaves 27
+G4a maars without the years	KILLED	worlds_at_the_apps_settings_are_as_recorded	worlds moved:
+G4b no height limit	KILLED	worlds_at_the_apps_settings_are_as_recorded	worlds moved:
+G5-4 valleys as wide in every rock	KILLED	stages::carve::tests::valleys_widen_in_weak_rock_and_narrow_in_strong	processes false: weak [5439, 5439], strong [14292, 14292]
+G7 the finished world does not say its sea floor is settled	KILLED	sea_floor_depth::a_worlds_sea_is_as_deep_as_earths	a generated world records its floor
+G8 no crater keeps a town off	KILLED	crater_keep_out_tests::no_pass_founds_a_settlement_beside_a_living_crater junction_timeline_tests::a_recovery_run_founds_no_hamlet_beside_a_living_crater	assertion `left == right` failed: the first placement, volcanoes 0,0 from its places (0): founded beside a living crater
+G5-3 the continents wear no sediments	KILLED	worlds_at_the_apps_settings_are_as_recorded	worlds moved:
+ASK a project from before the rock is not asked	KILLED	rules_question::tests::a_project_from_before_the_rock_column_stays_that_old	assertion `left == right` failed: after 1 saves
+SEA-1 an old project opens with its sea floor called settled	KILLED	project_bridge::geology_save_tests::a_reopened_world_remembers_whether_its_sea_floor_was_settled	assertion `left == right` failed: reopened
+SEA-2 a region cut from it says settled	KILLED	import::tests::an_imported_sea_floor_is_not_a_settled_one region_export::tests::region_as_new_world_keeps_the_record_of_the_sea_floor	assertion `left == right` failed

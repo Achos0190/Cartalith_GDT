@@ -1097,15 +1097,13 @@ were routed over the depression-filled surface — and belongs here because it i
 a property of *these* grids, not of the parameters (which may since have
 moved).
 
-**`gen.causal_tail`, `crater.own_age`, `volc.age_weathering`, `gen.seam_fit`, `gen.largest_sea_open`, `gen.geology_cover`,
-`gen.rebound_lifts_beds`, `gen.collapse_below_sea`, `civ.rock_column`, `gen.relief_reads_rock`, `volc.young_after_ice`,
-`volc.height_limit`, `volc.lava_course`, `civ.crater_keep_out`, `gen.sea_floor_earth`** (booleans in `params.json` → `cartalith`,
-refactor R1.5, 2026-12-23 and, the last six, 2026-12-26 and 2026-12-27). Generation fixes: the order of the last stages, how craters and volcanoes wear, a planet's land at its date line, which
-sea is open sea on a regional map, the sediments of the continents, the beds under a rebound, calderas below the sea, the rock a civilisation
-is placed on (its own record is `rock_column`, §9), the hills outside the mountain belts, which follow the rock, the young volcanoes, which stand on what the ice left, how high a volcano is, which way lava runs, no new town at a living crater, and how deep the sea is. **The exception to "an absent key means off":** they are on after
-opening any project, also one that lacks them or says `false`, and the next save writes `true`. They apply at the next regenerate; opening a project
-never changes its stored land (its lava is drawn, and so follows `volc.lava_course` at once). A stored `true` therefore does not say how that land was made (`geology.volcanoes_aged`, §8.4, does, for the volcanoes; `substrate.sea_floor_settled`, §8.3, for the sea floor; whether a volcano stands over a
-planet's date line is read from its marks in `volcanic_field`).
+**Keys a reader must ignore: the 34 switches RR-5 took out** (2026-12-29, Rulings LE and LC item 50). Archives written before it may carry these
+in `params.json` → `cartalith`, with any value: `civ.crater_keep_out`, `civ.rock_column`, `crater.own_age`, `gen.causal_tail`, `gen.collapse_below_sea`, `gen.geology_cover`, `gen.largest_sea_open`, `gen.rebound_lifts_beds`, `gen.relief_reads_rock`, `gen.sea_floor_earth`, `gen.seam_fit`, `geology_carve`, `geology_model`, `hypsometry_ii`, `hypsometry_il`, `hypsometry_ki`, `hypsometry_kq`, `peak_earth`, `tect.belt_causal`, `tect.belt_folds`, `tect.belt_rock`, `tect.belt_sheets`, `tect.belt_zones`, `tect.boundary_crossing_number`, `tect.orogen_gully_irregular`, `tect.planet_window`, `volc.age_weathering`, `volc.cinder_floor_cull`, `volc.gully_by_kind`, `volc.height_limit`, `volc.lava_course`, `volc.maar_water_sites`, `volc.super_scalloped_rim`, `volc.young_after_ice`. Each chose between
+an older land rule and today's, and there is one rule now. A reader MUST open the archive, MUST NOT act on them and need not keep them; this
+build's next save leaves them out. Opening such a project never changes its stored land; generating it again gives today's land, whatever the key
+said. How a stored land was made is not in `params.json`: `geology.volcanoes_aged` (§8.4) says it for the volcanoes,
+`substrate.sea_floor_settled` (§8.3) for the sea floor, `rock_column` (§9) for the rock a civilisation was placed on, and the marks of a volcano in
+`volcanic_field` whether it stands over a planet's date line. An older build that opens an archive without the keys applies its own rule for an absent key.
 
 **`lake_balance`** (a boolean in `params.json` → `cartalith`, owner Ruling ET,
 2026-11-12). Whether the world's lakes are classified by the per-basin water
@@ -1165,8 +1163,7 @@ byte-identical to before. A writer MUST omit it rather than write `false`.
 sea floor was laid at Earth's depths when it was made (`WorldState::sea_floor_settled`).
 What draws and reads the sea needs it: the shades by depth, the height view, the currents
 and the tides take a depth for a share of the deepest sea there can be, and that is another
-depth over a settled floor. It says how the stored ground is, not how the next one is made
-(`WorldParams::sea_floor_earth` says that). **Absent means the floor of the reference**: every
+depth over a settled floor. It says how the stored ground is; every world generated since RR-5 has it. **Absent means the floor of the reference**: every
 archive written before it, and every world made without it, whose manifest is byte-identical
 to before. A writer MUST omit it rather than write `false`, and MUST keep it as read until
 the ground is generated again.
@@ -1351,8 +1348,7 @@ Every `f32` is byte-plane shuffled under the `.shuffled.f32` name exactly as
   without `deny_unknown_fields`) and re-saves without it.
 - `volcanoes_aged` (optional, boolean; added 2026-12-23, R1.5 SW-1; `version` stays 1): `true` when the volcanoes of the table were
   weathered by their own years when they were stamped. Written only when `true`. **Absent means stamped without their age**, which holds for
-  every archive written before; a reader MUST then draw their furrows without it. It records the stored ground: `volc.age_weathering` in
-  `params.json` says only what the next regenerate does. A value that is not a boolean makes the member unreadable, as any known field of
+  every archive written before; a reader MUST then draw their furrows without it. It records the stored ground. A value that is not a boolean makes the member unreadable, as any known field of
   the wrong type does. An older build ignores the key.
 
 **Writer obligations.** Write the member and every raster it promises in one

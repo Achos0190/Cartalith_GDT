@@ -18,9 +18,8 @@ about the world. One Godot shell serves desktop, tablet and phone, switching for
 
 Under it, a Rust engine does every computation and the Godot shell does windows, input and drawing; only
 `cartalith-godot` touches Godot. The engine was first proved number for number against the JS original (golden-value
-parity, `DECISIONS.md` §7), and deliberate improvements since then ship as switches that are on in the app and off in
-the golden baseline (`DECISIONS.md` §7p), so the parity tests do not move. Ruling LE (2026-12-22) replaces that comparison
-with our own standard: since RR-4 (2026-12-28) those numbers are our own record; RR-5 takes the HTML path out (`REFACTOR_PLAN.md`).
+parity, `DECISIONS.md` §7). Since Ruling LE (2026-12-22) our own results are the standard: the tests hold what the app makes at its own
+settings, and the generator has one path, without the HTML's (`PARITY_TESTING.md`).
 
 **For the whole picture, read `PROGRAM_OUTLINE.md`**: what Cartalith is and why it exists, the generation pipeline stage
 by stage, and the features by domain (WORLD, CIVIL, CARTO, Vault, assistant, export, devices), each naming its crate,

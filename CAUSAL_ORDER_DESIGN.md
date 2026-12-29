@@ -24,7 +24,7 @@ memory and must be checked before it is pinned in code.
 **The rule that never moves.** JS goldens do not move. Every change here is a hidden `DECISIONS.md` §7p switch:
 off in `WorldParams::defaults`, on in `cartalith_engine::params::defaults`, off when absent on load. The old
 order stays alive behind the switches, so a saved world's parameters still reproduce that world.
-*(2026-12-22: Ruling LE keeps the goldens fixed only until `REFACTOR_PLAN.md` RR-4; RR-5 removes the old order. And an R1.5 fix
+*(2026-12-22: Ruling LE keeps the goldens fixed only until `REFACTOR_PLAN.md` RR-4; RR-5 took the old order and all these switches out, 2026-12-29: read every "under a switch" below as history. And an R1.5 fix
 switch is on, not off, when absent from a save: Ruling LC item 12.)*
 
 ---

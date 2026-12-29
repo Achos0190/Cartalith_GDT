@@ -1,5 +1,9 @@
 # GEOLOGY_FIRST_SCOPE.md — lithology, layering and age drive every landform process
 
+> **RR-5, 2026-12-29:** the model is always on: `geology_model` and `geology_carve` are gone, and so are `golden_parity_pipeline.rs`, `geology_gf6.rs` and the
+> replay arms of `gf0_geology_harness.rs` that ran on the HTML's order of the surface processes. What they measured stands below as dated numbers.
+> `geology_processes`, `relief_model` and `geology_karst` are still switches.
+
 > **Lean since 2026-11-29 (Ruling IG).** The full original (the measured findings of GF-0 to GF-8, the GF-10 NO-GO,
 > the stream-power refresh and every as-built "measured" section, 5 610 lines) is frozen verbatim as
 > `archive/GEOLOGY_FIRST_SCOPE_2026-11-29.md`. Every section number and heading below is kept, so a citation

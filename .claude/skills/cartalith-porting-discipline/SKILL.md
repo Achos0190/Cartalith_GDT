@@ -16,6 +16,11 @@ license: Original — authored for this project, no external source.
 
 # Cartalith porting discipline
 
+> **The HTML is no longer the standard (Ruling LE; RR-4 and RR-5 of `REFACTOR_PLAN.md`, 2026-12-29).** The tests hold our own results at the
+> app's settings (`params::defaults`), the generator has one path, and no switch is made to keep an old result; `PARITY_TESTING.md` says how a
+> number may move. What follows is for the rare port of something from the reference that the app does not have yet: read the source, check the
+> port against it once, then record our own value.
+
 This project is porting `Cartalith Gen1 v*.html` (a ~200-version-deep, single-file
 JS/Canvas/WebGL procedural world generator) to a Rust engine core inside Godot. The full
 plan lives in the repository root
