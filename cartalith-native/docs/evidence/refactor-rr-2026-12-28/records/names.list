@@ -434,3 +434,124 @@ test seam_fit::a_regional_map_does_not_change => seam_fit::nothing_on_a_region_r
 # New with RR-4: worlds_at_the_apps_settings_are_as_recorded, traced::stage_reference_traces_app and
 #   traced::every_switch_reaches_a_world_at_the_apps_settings (cartalith-engine, stage_reference),
 #   the_civ_layer_at_the_apps_settings_is_as_recorded (cartalith-godot, lib), a_place_becomes_a_metropolis_at_150_000_people (cartalith-civ, lib).
+# RR-5 (refactor-rr5-2026-12-29): tests that go on under another name, most of them less their switch.
+test causal_i10_the_coast_is_held_before_the_rivers => i10_the_coast_is_held_before_the_rivers
+test causal_i1_the_carve_is_the_last_field_writer => i1_the_carve_is_the_last_field_writer
+test causal_i3_every_world_ends_in_a_climate_refresh => i3_every_world_ends_in_a_climate_refresh
+test causal_i4_the_ice_reads_the_climate_of_the_land_it_meets => i4_the_ice_reads_the_climate_of_the_land_it_meets
+test every_fix_switch_is_on_whatever_a_save_says => a_save_that_carries_a_removed_switch_opens_and_the_switch_does_nothing
+test geology_gf1::simple_volcanism_path_is_identity_and_marks_unclassified => geology_gf1::simple_volcanism_path_marks_unclassified
+test geology_gf2::the_light_pass_and_the_carve_replay_exactly => stages::carve::tests::the_light_pass_and_the_carve_replay_exactly
+test geology_gf5::with_the_processes_off_the_karst_switch_still_acts_and_without_a_column_changes_nothing => geology_gf5::with_the_processes_off_the_karst_switch_still_acts
+test geology_gf6::with_the_processes_on_valleys_widen_in_weak_rock_and_narrow_in_strong => stages::carve::tests::valleys_widen_in_weak_rock_and_narrow_in_strong
+test hypsometry_ki::bounded_lift_lowers_the_uplands_between_ii_and_il => hypsometry_ki::bounded_lift_lowers_the_uplands
+test invariants::causal_a_recompute_after_an_undone_edit_gives_the_generated_climate => invariants::a_recompute_after_an_undone_edit_gives_the_generated_climate
+test invariants::causal_i2_the_river_floor_is_the_land => invariants::i2_the_river_floor_is_the_land
+test invariants::causal_i3_the_stored_climate_is_the_lands_own => invariants::i3_the_stored_climate_is_the_lands_own
+test invariants::causal_no_river_bed_is_a_closed_hollow => invariants::no_river_bed_is_a_closed_hollow
+test invariants::causal_no_river_runs_through_a_maar => invariants::no_river_runs_through_a_maar
+test lava_flows::the_flows_drawn_take_the_course_the_world_says => lava_flows::the_flows_drawn_take_the_course_the_look_says
+test no_stage_is_lost_between_the_orders => generate_terrain_only_hands_over_the_tail
+test peak_f29::earth_fit_anchors_are_literal_and_the_switch_selects_it => peak_f29::the_derived_peak_is_the_law_at_the_maps_own_energy
+test sea_floor_depth::a_worlds_sea_is_as_deep_as_earths_and_its_coast_stands => sea_floor_depth::a_worlds_sea_is_as_deep_as_earths
+test seam_fit::an_imported_planet_fits_and_a_region_does_not_change => seam_fit::an_imported_planet_fits_and_a_region_does_not
+test seam_fit::every_way_of_making_a_volcano_reaches_over_the_line => seam_fit::a_caldera_over_the_line_is_cut_on_both_sides
+test stages::carve::tests::a_valley_goes_over_the_line_on_a_planet_with_the_switch_only => stages::carve::tests::a_valley_goes_over_the_line_on_a_planet_only
+test stages::late::tests::the_height_limit_keeps_the_dry_step_to_the_crater => stages::late::tests::the_dry_step_keeps_to_the_crater
+test stages::late::tests::the_repairs_follow_their_switches => stages::late::tests::the_repairs_go_round_a_planet_and_no_region
+test tests::a_rebound_lifts_the_beds_with_the_land_when_asked => tests::a_rebound_lifts_the_beds_with_the_land
+test tests::cinder_floor_cull_reaches_generation_only_where_the_floor_binds => tests::a_scoria_cone_the_grid_cannot_hold_is_recorded_and_not_stamped
+test tests::rebound_lifts_beds_reaches_the_generated_column => tests::a_generated_worlds_beds_rise_with_its_rebounds
+test the_invariants_of_both_orders_hold => the_sea_level_is_written_once_and_each_stream_is_drawn_in_one_stage
+test volcano_limits::the_young_come_off_a_pile_and_go_on_again => young_worlds_tests::the_young_come_off_a_pile_and_go_on_again
+test young_cones::a_young_volcano_ends_as_high_as_it_was_planned => young_worlds_tests::a_young_volcano_ends_as_high_as_it_was_planned
+test young_cones::every_young_volcano_stands_once => young_worlds_tests::every_young_volcano_stands_once
+test young_cones::ice_cuts_the_old_volcanoes_and_not_the_young => young_worlds_tests::ice_cuts_the_old_volcanoes_and_not_the_young
+test young_cones::no_young_cone_stands_in_the_supervolcanos_caldera => young_worlds_tests::no_young_cone_stands_in_the_supervolcanos_caldera
+test young_cones::the_lava_lies_on_the_ground_that_was_there => young_worlds_tests::the_lava_lies_on_the_ground_that_was_there
+# RR-5: six on the young volcanoes and two on the river cut run in the crate now, on tails of their own.
+testprogram engine_it => cartalith_engine 8
+# RR-5: tests gone with the switch they compared, or with the order of the HTML. `(i)`: an ignored harness.
+testgone an_old_save_regenerates_with_the_fixes 1 # every world has them; a_save_that_carries_a_removed_switch_opens_and_the_switch_does_nothing compares the worlds
+testgone an_old_save_without_the_causal_belts_regenerates_as_made_and_is_offered_all_three 1 # Ruling LE: it is generated with today's belts now, and no offer names them
+testgone belt::tests::a_head_on_belt_draws_parallel_plunging_folds_at_the_columns_wavelength 1 # G6: the folds from before the causal belts, or a belt switch on against off
+testgone belt::tests::a_margin_piece_is_measured_by_its_own_cells 1 # G6: the folds from before the causal belts, or a belt switch on against off
+testgone belt::tests::a_shale_fold_verges_and_a_salt_fold_is_a_box 1 # G6: the folds from before the causal belts, or a belt switch on against off
+testgone belt::tests::an_island_arc_does_not_read_the_fold_field 1 # G6: the folds from before the causal belts, or a belt switch on against off
+testgone belt::tests::oblique_convergence_turns_the_fold_axes_en_echelon 1 # G6: the folds from before the causal belts, or a belt switch on against off
+testgone belt::tests::the_belt_does_not_move_the_coast 1 # G6: the folds from before the causal belts, or a belt switch on against off
+testgone belt::tests::the_fold_field_has_no_mean_and_fades_below_the_grid 1 # G6: the folds from before the causal belts, or a belt switch on against off
+testgone co2_volcano_gullies::measure_co2_volcano_gullies 1 # (i) G4a: the by-kind gully law, never on in the app, or the switch on against off
+testgone crater_own_age::the_switch_is_off_and_inert_without_the_physical_model 1 # G3: craters by age on against off
+testgone edifice_tests::capped_gullies_begin_below_the_fill_summit_zone 1 # G4a: the by-kind gully law, never on in the app, or the switch on against off
+testgone edifice_tests::capped_gullies_leave_no_closed_hollow 1 # G4a: the by-kind gully law, never on in the app, or the switch on against off
+testgone edifice_tests::capped_gullies_meander 1 # G4a: the by-kind gully law, never on in the app, or the switch on against off
+testgone edifice_tests::converging_gullies_fade_near_the_summit 1 # G4a: the by-kind gully law, never on in the app, or the switch on against off
+testgone edifice_tests::gullies_by_kind_are_spaced_in_kilometres 1 # G4a: the by-kind gully law, never on in the app, or the switch on against off
+testgone edifice_tests::gullies_finer_than_the_grid_fade_out 1 # G4a: the by-kind gully law, never on in the app, or the switch on against off
+testgone edifice_tests::the_cone_caps_the_gully_depth 1 # G4a: the by-kind gully law, never on in the app, or the switch on against off
+testgone geology::tests::folds_put_the_member_on_the_crests_and_shale_in_the_valleys 1 # G6: the folds from before the causal belts, or a belt switch on against off
+testgone geology_gf1::geology_stage_leaves_every_other_array_bit_identical 1 # G5: the rock on against off
+testgone geology_gf2::with_the_switch_off_rock_reads_change_nothing 1 # G5: the rock on against off
+testgone geology_gf6::with_the_processes_off_the_carve_switch_still_acts_and_without_a_column_changes_nothing 1 # G5: the rock on against off
+testgone gf0_geology_harness::gf10_b9_cost 1 # (i) G1: a harness of the HTML's order
+testgone gf0_geology_harness::gf10_bm_prototype 1 # (i) G1: a harness of the HTML's order
+testgone gf0_geology_harness::gf10_small_lake_diag 1 # (i) G1: a harness of the HTML's order
+testgone gf0_geology_harness::gf11_b9_cost 1 # (i) G1: a harness of the HTML's order
+testgone gf0_geology_harness::gf11_built_stage_full_size 1 # (i) G1: a harness of the HTML's order
+testgone gf0_geology_harness::gf11_built_stage_reproduces_the_measured_arm 1 # G1: a harness of the HTML's order
+testgone gf0_geology_harness::gf11_built_stage_reproduces_the_measured_arm_today 1 # G1: a harness of the HTML's order
+testgone gf0_geology_harness::gf11_construction_alone 1 # (i) G1: a harness of the HTML's order
+testgone gf0_geology_harness::gf11_g3_lake_diag 1 # (i) G1: a harness of the HTML's order
+testgone gf0_geology_harness::gf11_staircase_diag 1 # (i) G1: a harness of the HTML's order
+testgone gf0_geology_harness::gf11_stranded_diag 1 # (i) G1: a harness of the HTML's order
+testgone gf0_geology_harness::gf4_b6_moved 1 # (i) G1: a harness of the HTML's order
+testgone gf0_geology_harness::replica_reproduces_generate_terrain 1 # G1: a harness of the HTML's order
+testgone gf0_geology_harness::replica_reproduces_generate_terrain_today 1 # G1: a harness of the HTML's order
+testgone gf0_geology_harness::rr_routing_refresh 1 # (i) G1: a harness of the HTML's order
+testgone gf0_geology_harness::rr_routing_refresh_cost 1 # (i) G1: a harness of the HTML's order
+testgone gf6_carve::gf6_carve_bars 1 # (i) G5: the rock on against off
+testgone gf6_carve::gf6_carve_identity_hashes 1 # (i) G5: the rock on against off
+testgone golden_parity_carve::generate_terrain_carve_case_0_region 1 # the HTML's order against the HTML
+testgone golden_parity_carve::generate_terrain_carve_case_1_world_wrap 1 # the HTML's order against the HTML
+testgone golden_parity_pipeline::generate_terrain_case_0_region 1 # the HTML's order against the HTML
+testgone golden_parity_pipeline::generate_terrain_case_1_world_wrap 1 # the HTML's order against the HTML
+testgone hypsometry::tests::a_mostly_protected_world_is_fitted_on_its_free_land 1 # the refit of KQ went, which no app world reached
+testgone hypsometry_kq::a_mostly_protected_belt_world_keeps_its_deep_hollows 1 # G6: the folds from before the causal belts, or a belt switch on against off
+testgone hypsometry_kq::reachable_medians_shut_belts_and_classic_worlds_do_not_move 1 # G6: the folds from before the causal belts, or a belt switch on against off
+testgone iu4_cinder_cull::measure_iu4_cinder_cull 1 # (i) G4a: the by-kind gully law, never on in the app, or the switch on against off
+testgone ki_frames::ki_frames 1 # (i) G7: a measurement of a height switch on against off
+testgone peak_refit_harness::measure_cb9_belt_effects 1 # (i) G7: a measurement of a height switch on against off
+testgone peak_refit_harness::measure_frozen_ki 1 # (i) G7: a measurement of a height switch on against off
+testgone peak_refit_harness::measure_lowland_climate 1 # (i) G7: a measurement of a height switch on against off
+testgone peak_refit_harness::measure_lowland_lakes 1 # (i) G7: a measurement of a height switch on against off
+testgone peak_refit_harness::measure_lowland_remap_il 1 # (i) G7: a measurement of a height switch on against off
+testgone peak_refit_harness::measure_peak_refit 1 # (i) G7: a measurement of a height switch on against off
+testgone platform_cover::a_world_without_a_rock_column_does_not_change 1 # every generated world has a column
+testgone platform_cover::the_country_outside_a_belt_wears_and_the_belt_stands 1 # on against off; the wear is held by the app record (mutants G5-1, G5-2)
+testgone sea_floor_depth::an_ordinary_map_keeps_its_sea 1 # off against on
+testgone seam_fit::volcanoes_and_craters_at_the_date_line_are_whole 1 # it compared fit on with off; that all four kinds go round on a planet is the control of nothing_on_a_region_reaches_round_it, which places half its volcanoes in provinces and half without
+testgone stage_reference_worlds 1 # (i) the reference worlds of the HTML's order; the app's nine stand in worlds_at_the_apps_settings_are_as_recorded
+testgone stage_reference_worlds_causal 1 # (i) the same worlds in the causal order; the app's nine stand in worlds_at_the_apps_settings_are_as_recorded
+testgone tests::belt_causal_reads_the_ground_at_the_stamped_scale 1 # G6: the folds from before the causal belts, or a belt switch on against off
+testgone tests::belt_folds_move_only_drawn_belts_on_a_fine_grid 1 # G6: the folds from before the causal belts, or a belt switch on against off
+testgone tests::belt_zones_move_only_maps_with_a_planet_frame 1 # G6: the folds from before the causal belts, or a belt switch on against off
+testgone tests::gully_by_kind_reaches_generation_only_on_edifices 1 # G4a: the by-kind gully law, never on in the app, or the switch on against off
+testgone tests::the_planet_window_moves_only_world_structure_regions 1 # G6: the folds from before the causal belts, or a belt switch on against off
+testgone tests::volcano_leftovers_switches_reach_generation 1 # G4a: the by-kind gully law, never on in the app, or the switch on against off
+testgone the_tail_switch_is_read_once 1 # no switch
+testgone the_three_belt_switches_move_together_but_load_as_saved 1 # no switch
+testgone volcano_appearance::c5_age_census 1 # (i) G4b: the ageing switch on against off
+testgone volcano_appearance::c5_age_frames 1 # (i) G4b: the ageing switch on against off
+testgone volcano_appearance::c5_seam_scan 1 # (i) G4b: the ageing switch on against off
+testgone volcano_appearance::c5_time 1 # (i) G4b: the ageing switch on against off
+testgone volcano_appearance::crater_age_frames::c6b_crater_census 1 # (i) G3: craters by age on against off
+testgone volcano_appearance::crater_age_frames::c6b_crater_frames 1 # (i) G3: craters by age on against off
+testgone volcano_appearance::crater_age_frames::c6b_probe 1 # (i) G3: craters by age on against off
+testgone volcano_cx_bars::town_trace 1 # (i) G4b: the ageing switch on against off
+testgone volcano_limits::a_lower_volcano_moves_its_own_ground_only 1 # limit on against off; replaced by the_frame_is_the_one_the_volcanoes_give_as_drawn
+testgone volcano_record::recording_the_table_moves_no_generated_byte 1 # G5: the rock on against off
+testgone world_structure_orogeny::a_world_structure_world_uses_the_derived_knobs 1 # two hashes of a world in the HTML's order; the app's record holds World Structure worlds
+testgone world_structure_orogeny::a_world_without_world_structure_is_untouched 1 # two hashes of a world in the HTML's order
+testgone young_cones::elsewhere_the_switch_does_nothing 1 # G4b: the ageing switch on against off
+# New with RR-5: only_the_removed_keys_are_let_go, rules_question::tests::a_project_from_before_the_rock_column_stays_that_old, stages::relief::tests::the_frame_is_the_one_the_volcanoes_give_as_drawn, tests::only_world_structure_maps_are_windows_and_draw_belts.
