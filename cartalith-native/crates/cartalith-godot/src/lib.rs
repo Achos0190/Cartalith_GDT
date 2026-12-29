@@ -500,13 +500,13 @@ impl WorldSource {
 /// successful `generate()`, after loading a save that carries no settlement
 /// and no territory, or if generation produced zero settlement candidates (a
 /// legitimate empty-map outcome, not an error).
-struct CivData {
+pub struct CivData {
     /// C-8: whether this civilisation was placed on the world's rock column ([`cartalith_engine::CivParams::rock_column`]).
     /// Every later reading of its soil and resources goes through [`CivData::lithology`], which follows this and not the
     /// live switch: a civilisation from an older project keeps the rock it was made on until it is populated again (Ruling
     /// LC item 7, Q-3). Saved in `entities/settlements.json`; absent there reads `false`.
-    rock_column: bool,
-    settlements: Vec<cartalith_civ::NamedSettlement>,
+    pub rock_column: bool,
+    pub settlements: Vec<cartalith_civ::NamedSettlement>,
     /// Consolidated, classified, Catmull-Rom-smoothed, named road
     /// polylines (`cartalith_civ::civ_consolidate_and_smooth_ways`, Phase
     /// 2 milestone 14) -- the real auto-populate road network
@@ -514,7 +514,7 @@ struct CivData {
     /// own reference consolidation tail, not the earlier placeholder
     /// (`build_road_network`, the *manual*-tool algorithm this pipeline
     /// used as a stand-in before milestone 12/14 existed to replace it).
-    ways: Vec<cartalith_civ::Way>,
+    pub ways: Vec<cartalith_civ::Way>,
     /// Sea-lane routes between port (coastal) settlements, plus, under
     /// `civ.river_ports` (Ruling JZ), river towns joined at their river's mouth
     /// (`cartalith_civ::civ_sea_routes`, Phase 2 milestone 13,
@@ -526,7 +526,7 @@ struct CivData {
     /// whenever fewer than 2 ports exist (`civ_sea_routes`'s
     /// own `n < 2` early return) -- a legitimate empty-map outcome, not an
     /// error.
-    sea_routes: Vec<cartalith_civ::SeaRoute>,
+    pub sea_routes: Vec<cartalith_civ::SeaRoute>,
     /// The **raw** auto-populate road topology's own edges
     /// (`civ_hierarchical_network_topology`'s `RoadEdge` list), retained
     /// past `compute_civilisation` rather than dropped with `topology`.
@@ -556,7 +556,7 @@ struct CivData {
     /// *manual*-placement-tool MST and no tool in this port calls it; this
     /// field is the auto-populate pass's own output, which is what
     /// `UNWIRED_FUNCTIONS.md`'s row asked to retain first.
-    road_edges: Vec<cartalith_civ::RoadEdge>,
+    pub road_edges: Vec<cartalith_civ::RoadEdge>,
     /// `cartalith_civ::assign_territory`'s per-cell output (Phase 2
     /// milestone 10, `DECISIONS.md` §7b -- cost-distance Voronoi from
     /// capitals, population-weighted, no JS reference to match since the
@@ -572,7 +572,7 @@ struct CivData {
     /// (`project_bridge.rs::civ_from_project`, which warns). A reader that
     /// indexes it tests `len() == gw * gh` first; the first committed
     /// Territory stroke makes it whole again.
-    territory: Vec<i32>,
+    pub territory: Vec<i32>,
     /// `cartalith_civ::civ_generate_provinces`'s per-cell output (reference
     /// `_civGenerateProvinces`, ported once `territory` above gave it a
     /// real programmatic input to subdivide -- `PHASE2_SCOPE.md`'s earlier
@@ -591,17 +591,17 @@ struct CivData {
     /// `rasters/provinces.i32` (`project_bridge.rs::civ_from_project`, which
     /// warns). A reader that indexes it tests `len() == gw * gh` first;
     /// `civ_reprovince` makes it whole again at the next territory commit.
-    provinces: Vec<i32>,
+    pub provinces: Vec<i32>,
     /// Province metadata (id/faction/name/seed settlement index) parallel
     /// to `provinces` above's cell ids.
-    province_list: Vec<cartalith_civ::Province>,
+    pub province_list: Vec<cartalith_civ::Province>,
     /// Owner Ruling HR: `provinces` were grown over the border friction and
     /// snapped (`civ.border_friction` above 0 when the world was generated or
     /// opened), so [`civ_reprovince`] carries their shape over an edited claim
     /// grid (`cartalith_civ::border_terrain::carry_provinces`) instead of
     /// re-cutting them by nearest seat, and a polity move takes the province
     /// as drawn. `false`: the Voronoi path, exactly as before the ruling.
-    provinces_follow_terrain: bool,
+    pub provinces_follow_terrain: bool,
     /// Addressable landmasses (`cartalith_civ::civ_continents`,
     /// `MARKDOWN_VAULT_SCOPE.md` milestone 0) — the connected-component
     /// labelling `build_landmass_quality` has always produced and this
@@ -609,7 +609,7 @@ struct CivData {
     /// integration needs a third linkable entity beside settlements and
     /// provinces. Metadata only: no per-cell raster, for the memory reason
     /// `civ_continents`' own doc comment gives.
-    continents: Vec<cartalith_civ::Continent>,
+    pub continents: Vec<cartalith_civ::Continent>,
     /// Per-settlement resource trade balance (`cartalith_civ::
     /// civ_resource_trade_balance`, reference `_civPlaceTrade`'s hinterland
     /// term -- `ECONOMY_SCOPE.md`), same order/index as `settlements`
@@ -624,20 +624,20 @@ struct CivData {
     /// territory-based per-faction aggregation (population, tax, the
     /// five-axis "power" heuristic, sector output) -- that remains real,
     /// unstarted future scope, not silently folded in here.
-    trade_balances: Vec<cartalith_civ::TradeBalance>,
+    pub trade_balances: Vec<cartalith_civ::TradeBalance>,
     /// Why each settlement is where it is (`VISION.md`'s causal chain),
     /// same order/index as `settlements`. Captured inside
     /// `compute_civilisation` while the suitability rasters are still
     /// alive -- see that function's own comment for why this is
     /// per-settlement rather than a general per-cell query.
-    explanations: Vec<SettlementExplanation>,
+    pub explanations: Vec<SettlementExplanation>,
     /// `build_water_bodies`'s classification (0 = land, 1 = ocean, 2 =
     /// lake), kept past `compute_civilisation`'s own return so `civ_tools_
     /// bridge`'s Settlement tool (`WorldGen::civ_drop_settlement`) can call
     /// `civ_drop_place`/the snap-to-water search without recomputing a full
     /// `build_water_bodies` flood fill on every click -- it was already
     /// real, already-computed data this function held anyway.
-    water_bodies: Vec<u8>,
+    pub water_bodies: Vec<u8>,
     /// `TIMELINE_SCOPE.md` milestone 1's stable-id counter -- the reference's
     /// `_civNextTid`, moved here because `cartalith-civ` is stateless
     /// (`ARCHITECTURE.md`) and this is the one place civ state is actually
@@ -650,7 +650,7 @@ struct CivData {
     /// `cartalith_civ::timeline`'s own module doc for the full design
     /// decision (why eager assignment, not the reference's lazy
     /// first-touch).
-    next_tid: u64,
+    pub next_tid: u64,
     /// `TIMELINE_SCOPE.md` milestone 4's own recorded-year history -- the
     /// reference's `civTimeline` (reference line 14756: `let civTimeline=[]`).
     /// Empty until the first `civ_add_year`/`civ_run_collapse_simulation`
@@ -678,7 +678,7 @@ struct CivData {
     /// this comment should imply is already settled -- `TIMELINE_SCOPE.md`
     /// §9's "Snapshot cap" decision and `MEMORY_OPTIMIZATION_SCOPE.md`'s
     /// budget discipline are what it would be settled against.
-    timeline: Vec<cartalith_civ::timeline::TimelineSnapshot>,
+    pub timeline: Vec<cartalith_civ::timeline::TimelineSnapshot>,
     /// `TIMELINE_SCOPE.md` milestone 4's active-year cursor -- the
     /// reference's `civYear` (reference line 14757: `let civYear=0`). `0`
     /// before any year has ever been added, matching the reference's own
@@ -690,7 +690,7 @@ struct CivData {
     /// restore point by `civ_run_collapse_simulation` (`let active_year =
     /// civ.year`), and carried across a civ-only recompute by
     /// `recompute_civilisation` (`fresh.year = old.year`).
-    year: i64,
+    pub year: i64,
     /// The recorded year whose snapshot `territory` last came from, or `None`
     /// when it did not come from one -- a fresh world, a recompute or
     /// populate that re-derived the borders, a cleared map. A reopened project
@@ -709,12 +709,12 @@ struct CivData {
     /// cursor (the grid then *is* that year's). Paint strokes after a load
     /// are edits to the held year and leave it as it is, the way the
     /// readout's "recorded" word already treats an edited recorded year.
-    territory_year: Option<i64>,
+    pub territory_year: Option<i64>,
     /// Ruling FZ item 4: whether this build recorded which settlement names were given by hand
     /// (`PlaceExtras::name_given`). `true` for every world this build generated or re-populated; `false` for a
     /// save written before the record existed, where nothing is assumed generated ("Rename all" then leaves every
     /// name alone unless the user says to treat them all as generated). Saved in `entities/name_styles.json`.
-    names_tracked: bool,
+    pub names_tracked: bool,
     /// `TIMELINE_SCOPE.md` milestone 5's own addition -- `currentAgrarianDensity()`'s
     /// per-cell output (`cartalith_civ::timeline::civ_current_agrarian_density`),
     /// computed once here from `carrying_cap`/`water_access`/`biome` (already-live
@@ -725,7 +725,7 @@ struct CivData {
     /// call. Feeds `cartalith_civ::timeline::civ_settlement_population`'s `dens`
     /// parameter -- the collapse stepper's migration-headroom ceiling and the
     /// recovery stepper's logistic regrowth ceiling both key off it.
-    dens: Vec<f32>,
+    pub dens: Vec<f32>,
     /// `GUI_GAP_REGISTER.md` CV-07/MS-13, `PARITY_AUDIT.md` §5 items 9/10:
     /// the reference's own mutable `CIV_FACTIONS` plus its five parallel
     /// per-faction arrays, collapsed into one row per index (see
@@ -743,7 +743,7 @@ struct CivData {
     /// nothing already placed. Raising the *parameter* and re-running
     /// `civ_populate` is the other route, and that one does seed into the
     /// new ids.
-    faction_roster: civ_roster_bridge::FactionRoster,
+    pub faction_roster: civ_roster_bridge::FactionRoster,
     /// `FACTION_HUB_DESIGN.md` §6 **R1**: the project's custom religions, each
     /// a named variant of one of the eight built-ins. A roster row's
     /// `religion` may hold `custom:<id>`; every engine reader resolves it
@@ -754,12 +754,12 @@ struct CivData {
     /// keeps the roster, and is reset with it by a fresh generation. Saved
     /// as `entities/religions.json` (`project_bridge.rs`), written only once
     /// a religion has ever been created.
-    religions: cartalith_civ::religion_library::ReligionLibrary,
+    pub religions: cartalith_civ::religion_library::ReligionLibrary,
     /// `PARITY_AUDIT.md` §5 item 3 / `GUI_GAP_REGISTER.md` ED-03: the five
     /// place-editor fields `NamedSettlement` has no room for, keyed by
     /// `tid`. See `civ_roster_bridge`'s module doc for why they sit beside
     /// the settlement rather than on it, and what that costs.
-    place_extras: civ_roster_bridge::PlaceExtrasTable,
+    pub place_extras: civ_roster_bridge::PlaceExtrasTable,
     /// The `tid`s of the settlements `civ_seed_villages` added, when
     /// `civ.villages` is on (empty otherwise, which is the default).
     ///
@@ -778,7 +778,7 @@ struct CivData {
     /// neither an index nor a range survives a session of editing. Stale
     /// entries (a deleted village's `tid`) are harmless: `tid`s are unique
     /// and monotonic, so a removed one never matches anything again.
-    village_tids: std::collections::HashSet<u64>,
+    pub village_tids: std::collections::HashSet<u64>,
     /// `RELIGION_DIFFUSION_SCOPE.md` §3 milestone 1's per-settlement
     /// adherence (`cartalith_civ::belief::SettlementReligionState`), same
     /// order/index as `settlements` above.
@@ -817,7 +817,7 @@ struct CivData {
     /// `belief.len()` against `settlements.len()` and treats a mismatch as
     /// "no layer" — [`CivData::belief_current`] is the one place that check
     /// lives.
-    belief: Vec<cartalith_civ::belief::SettlementReligionState>,
+    pub belief: Vec<cartalith_civ::belief::SettlementReligionState>,
     /// The roster's religion column as it stood when `belief` was seeded.
     ///
     /// **Found by `_belief_probe.gd`, not by a unit test**, and it is the
@@ -832,13 +832,13 @@ struct CivData {
     /// is deliberate: `project_bridge`'s restore, `civ_add_faction` and
     /// `civ_remove_faction` all rewrite this roster too, and a hook on one
     /// setter is exactly the single-consumer-path fix that mistake is about.
-    belief_seed_key: Vec<String>,
+    pub belief_seed_key: Vec<String>,
     /// FX-08a (Ruling LC item 12): the settlements as the last placement made them, beside the live, editable list, and
     /// the edits a regenerate found no place for. A regenerate reads the user's own changes as the difference
     /// ([`regen_keep::reattach`]). Written by a placement (`compute_civilisation` without `keep`), by a regenerate and
     /// by `project_open`; carried by every rebuild that keeps the settlements (`civ_merge`). No edit may write it: an
     /// edit is seen precisely because this still holds the old value.
-    places: regen_keep::PlaceRecord,
+    pub places: regen_keep::PlaceRecord,
 }
 
 /// Which civ stage [`WorldGen::civ_rebuild`] is running — the two axes that
@@ -851,7 +851,7 @@ struct CivData {
 /// three is either `generate()` or a no-op, which is why this is an enum of
 /// three and not two booleans.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum CivRebuild {
+pub enum CivRebuild {
     /// Settlements in, everything downstream out —
     /// [`WorldGen::recompute_civilisation`], `GUI_GAP_REGISTER.md` SG-02.
     Downstream,
@@ -867,15 +867,15 @@ enum CivRebuild {
 }
 
 /// What [`WorldGen::civ_rebuild_core`] did, for [`WorldGen::civ_rebuild`]'s dictionary.
-struct CivRebuilt {
+pub struct CivRebuilt {
     /// Settlements, ways and provinces in the result.
-    settlements: usize,
-    ways: usize,
-    provinces: usize,
+    pub settlements: usize,
+    pub ways: usize,
+    pub provinces: usize,
     /// The pipeline stages that ran, by name.
-    recomputed: Vec<&'static str>,
+    pub recomputed: Vec<&'static str>,
     /// The stages still stale afterwards, by name.
-    still_stale: Vec<&'static str>,
+    pub still_stale: Vec<&'static str>,
 }
 
 /// The dictionary every rebuilding civ button returns ([`WorldGen::recompute_civilisation`] lists its keys), for a
@@ -903,14 +903,14 @@ fn civ_rebuild_dict(done: Result<CivRebuilt, String>, t0: std::time::Instant) ->
 
 /// What [`WorldGen::civ_rebuild`] hands [`compute_civilisation`] to hold
 /// fixed. See that function's `keep` parameter.
-struct KeptCiv {
+pub struct KeptCiv {
     /// [`CivData::rock_column`] of the layer being kept: its rebuild reads the same rock.
-    rock_column: bool,
+    pub rock_column: bool,
     /// F24: run the village-seeding pass over `settlements` (the keep path otherwise never does).
-    seed_villages: bool,
-    settlements: Vec<cartalith_civ::NamedSettlement>,
-    next_tid: u64,
-    village_tids: std::collections::HashSet<u64>,
+    pub seed_villages: bool,
+    pub settlements: Vec<cartalith_civ::NamedSettlement>,
+    pub next_tid: u64,
+    pub village_tids: std::collections::HashSet<u64>,
     /// The route network being replaced, as `timeline::civ_way_tid_index`
     /// keys it: each way's endpoint-settlement tids and pair ordinal to its
     /// tid. `compute_civilisation` hands these back to the rebuilt ways that
@@ -918,7 +918,7 @@ struct KeptCiv {
     /// place too, and the timeline does not read it as removed and re-added
     /// (`OUTSTANDING_WORK.md` §2.3, 2026-09-28). Empty is a real answer: a
     /// world with no ways has nothing to hand on.
-    way_tids: std::collections::HashMap<cartalith_civ::timeline::WayIdentity, u64>,
+    pub way_tids: std::collections::HashMap<cartalith_civ::timeline::WayIdentity, u64>,
 }
 
 /// [`WorldGen::civ_rebuild`]'s per-mode tail: merge a fresh
@@ -3800,7 +3800,7 @@ const FOUNDED_YEAR_LIMIT: u64 = 1_000_000;
 impl CivData {
     /// The rock classes under this civilisation, for every reading of its soil, stone and ore after it was placed. Goes by
     /// [`Self::rock_column`], never by the live switch, so what the panels and the trade say is what the towns were placed by.
-    fn lithology(&self, ws: &cartalith_engine::WorldState, sea: f64, peak_m: f64) -> Vec<u8> {
+    pub fn lithology(&self, ws: &cartalith_engine::WorldState, sea: f64, peak_m: f64) -> Vec<u8> {
         cartalith_civ::civ_lithology(ws, sea, peak_m, self.rock_column)
     }
 
@@ -3817,7 +3817,7 @@ impl CivData {
     /// `% len()` wrap while the wash used `faction_rgb`'s no-wrap rule, so
     /// on a seven-faction world the field drew faction 7 in faction 1's
     /// colour and the map did not.
-    fn faction_rgb(&self, f: i32) -> (u8, u8, u8) {
+    pub fn faction_rgb(&self, f: i32) -> (u8, u8, u8) {
         self.faction_roster
             .0
             .get(f.max(0) as usize)
@@ -3843,7 +3843,7 @@ impl CivData {
     /// religion column, surviving the fix for it — which is why the key is now
     /// derived from `belief_seed`'s signature rather than from the input
     /// someone happened to think of.
-    fn belief_key(&self) -> Vec<String> {
+    pub fn belief_key(&self) -> Vec<String> {
         // `faction_religion` — the roster column **as `belief_seed` reads
         // it** (R1: custom religions resolved to their base key). Keying the
         // resolved column, not the stored one, is what makes an edit to a
@@ -3881,7 +3881,7 @@ impl CivData {
     /// the key to cover it would re-seed — discarding diffused adherence — on
     /// an edit that should arguably only change the next run. That is a
     /// behaviour question, recorded rather than answered.
-    fn belief_current(&self) -> Option<&[cartalith_civ::belief::SettlementReligionState]> {
+    pub fn belief_current(&self) -> Option<&[cartalith_civ::belief::SettlementReligionState]> {
         (!self.belief.is_empty()
             && self.belief.len() == self.settlements.len()
             && self.belief_seed_key == self.belief_key())
@@ -3927,7 +3927,7 @@ impl CivData {
     /// honest reading of "no trade", not a default. Like culture, it is read on
     /// every step and is not part of [`Self::belief_key`]: it does not change
     /// the seed.
-    fn civ_belief_run(&mut self, years: u32, flows: &[cartalith_civ::trade::TradeFlow]) -> (usize, bool, bool) {
+    pub fn civ_belief_run(&mut self, years: u32, flows: &[cartalith_civ::trade::TradeFlow]) -> (usize, bool, bool) {
         use cartalith_civ::belief;
         let seeded = self.belief_current().is_none();
         if seeded {
@@ -3979,7 +3979,7 @@ impl CivData {
     /// [`Self::belief_key`]: an axis edit after a run keeps the diffused layer
     /// and applies from the next run, the same behaviour a culture edit has
     /// (that key's own doc records why).
-    fn belief_regime(&self) -> cartalith_civ::belief::BeliefRegime {
+    pub fn belief_regime(&self) -> cartalith_civ::belief::BeliefRegime {
         use cartalith_civ::belief::{religion_index, BeliefRegime, BeliefTerms};
         let mut terms = Vec::new();
         let per_faction: Vec<Option<usize>> = self
@@ -4024,7 +4024,7 @@ impl CivData {
     /// and drop the paint and any pending stroke ([`civ_year_loaded`]), or
     /// the next commit, subtract or recompute rebuilds the pre-jump map over
     /// the loaded year.
-    fn civ_goto_year(&mut self, year: i64) -> bool {
+    pub fn civ_goto_year(&mut self, year: i64) -> bool {
         self.year = year;
         let Some(snap) = cartalith_civ::timeline::civ_territory_at(&self.timeline, year) else {
             return false;
@@ -4035,7 +4035,7 @@ impl CivData {
 
     /// Puts the claims `snap`, recorded for `year`, on the live grid. The caller owes the Territory tool
     /// [`civ_year_loaded`], as after [`CivData::civ_goto_year`].
-    fn show_claims(&mut self, snap: &[i32], year: i64) {
+    pub fn show_claims(&mut self, snap: &[i32], year: i64) {
         // A live grid that was never restored (an archive without
         // `rasters/territory.i32`) takes the recorded year's size: that
         // year's claims are known even though the live ones were not.
@@ -4056,7 +4056,7 @@ impl CivData {
     /// military-relevant place-editor overrides of the live settlements. Both members are
     /// `Some` -- a recorder that read the live state knows both, even when no override exists
     /// (`Some(empty)` is a recorded "none", distinct from `None`'s "not recorded").
-    fn live_year_record(&self) -> cartalith_civ::timeline::YearRecord {
+    pub fn live_year_record(&self) -> cartalith_civ::timeline::YearRecord {
         cartalith_civ::timeline::YearRecord {
             institutions: Some(self.faction_roster.institutions_record()),
             place_overrides: Some(self.place_extras.override_record(self.settlements.iter().map(|s| s.tid))),
@@ -4066,7 +4066,7 @@ impl CivData {
     /// Attaches [`Self::live_year_record`] to the recorded year `year`, which the caller has
     /// just written from the live settlements. Must never be called for a year whose settlements
     /// came from anywhere else (the record would describe another list).
-    fn record_live_context(&mut self, year: i64) {
+    pub fn record_live_context(&mut self, year: i64) {
         let rec = self.live_year_record();
         cartalith_civ::timeline::civ_snapshot_set_record(&mut self.timeline, year, rec);
     }
@@ -4076,7 +4076,7 @@ impl CivData {
     /// reached that frame (a re-snapshot after moving the cursor back, or a second run anchoring year 0).
     /// Only post-generation foundings count (`founded > 0`: generation stamps are `-1000..=-60`, year 0 being
     /// the generated world), so a world's own places are never pruned from an early frame. No stamp, no change.
-    fn prune_unfounded(&mut self) {
+    pub fn prune_unfounded(&mut self) {
         let extras = &self.place_extras;
         for snap in &mut self.timeline {
             let y = snap.year;
@@ -4104,7 +4104,7 @@ impl CivData {
     /// Returns `true` when it moved the cursor onto a recorded year and loaded
     /// it -- the same answer [`CivData::civ_goto_year`] gives, for the same
     /// caller duty ([`civ_year_loaded`]). The early returns move nothing.
-    fn civ_add_year(&mut self, year: i64) -> bool {
+    pub fn civ_add_year(&mut self, year: i64) -> bool {
         if self.timeline.is_empty() {
             cartalith_civ::timeline::civ_snapshot_save(
                 &mut self.timeline,
@@ -4181,7 +4181,7 @@ impl CivData {
     /// Returns `true` when the fallback loaded a recorded year
     /// ([`civ_year_loaded`]). With none left, the fallback year `0` is
     /// unrecorded and, under Ruling AT, leaves `territory` as it is.
-    fn civ_remove_year(&mut self, year: i64) -> bool {
+    pub fn civ_remove_year(&mut self, year: i64) -> bool {
         // `civ_timeline_remove`, not `Vec::remove`, since owner ruling 27: the entry after this
         // one may be a delta *against* it, and dropping the base would leave that entry (and
         // every entry chained behind it) unable to reconstruct at all.
@@ -4204,7 +4204,7 @@ impl CivData {
     /// timeline -- thin passthrough to `cartalith_civ::timeline::civ_year_diff`,
     /// kept as a method for callers that only have a `CivData`, not the raw
     /// timeline vec.
-    fn civ_year_diff(&self, year: i64) -> cartalith_civ::timeline::YearDiff {
+    pub fn civ_year_diff(&self, year: i64) -> cartalith_civ::timeline::YearDiff {
         cartalith_civ::timeline::civ_year_diff(&self.timeline, year)
     }
 
@@ -4212,7 +4212,7 @@ impl CivData {
     /// Batch C) over this instance's own timeline -- thin passthrough to
     /// `cartalith_civ::timeline::civ_settlement_ownership_periods`, kept as a
     /// method for the same reason [`CivData::civ_year_diff`] above is.
-    fn civ_settlement_ownership_periods(
+    pub fn civ_settlement_ownership_periods(
         &self,
         tid: u64,
     ) -> Vec<cartalith_civ::timeline::OwnershipSpan> {
@@ -4224,7 +4224,7 @@ impl CivData {
     /// small/additive/shovel-ready piece) -- thin passthrough to
     /// `cartalith_civ::timeline::civ_settlement_population_trajectory`, kept
     /// as a method for the same reason [`CivData::civ_year_diff`] above is.
-    fn civ_settlement_population_trajectory(
+    pub fn civ_settlement_population_trajectory(
         &self,
         tid: u64,
     ) -> Vec<cartalith_civ::timeline::PopulationPoint> {
@@ -5064,9 +5064,9 @@ mod civ_timeline_tests {
 /// chain in `VISION.md` actually names (river, coast, terrain, route
 /// cost). Every value is read straight from a computed raster -- nothing
 /// here is inferred or estimated.
-struct SettlementExplanation {
-    suit: cartalith_civ::SuitExplanation,
-    elevation: f32,
+pub struct SettlementExplanation {
+    pub suit: cartalith_civ::SuitExplanation,
+    pub elevation: f32,
     /// Distance to the nearest water cell in cells (negative = offshore),
     /// from `build_coast_sdf`, in that function's own sign convention.
     ///
@@ -5078,11 +5078,11 @@ struct SettlementExplanation {
     /// [`SettlementExplanation::coast_reach`] is that term's own value, and
     /// the two are reported side by side for the same reason
     /// `river_order`/`river_reach` are.
-    coast_dist_cells: f32,
+    pub coast_dist_cells: f32,
     /// `build_coast_reach` at this cell -- the suitability `coast` term's own
     /// input, `0..1`: `0` where no traced ocean coastline runs within
     /// `SUIT_COAST_REACH_CELLS`, `1` standing on the shore.
-    coast_reach: f32,
+    pub coast_reach: f32,
     /// Strahler order at this cell, `0` where no river was extracted.
     ///
     /// **Context, not the river term's input** -- it stopped being that under
@@ -5092,17 +5092,17 @@ struct SettlementExplanation {
     /// through this one cell. [`SettlementExplanation::river_reach`] is that
     /// term's own value, and the two are reported side by side so the panel
     /// cannot imply the wrong one is the cause.
-    river_order: i16,
+    pub river_order: i16,
     /// `build_river_reach` at this cell -- the suitability `river` term's own
     /// input, `0..1`: `0` where no traced river of order 2+ runs within
     /// `SUIT_RIVER_REACH_CELLS`, `1` standing on a main stem.
-    river_reach: f32,
-    flow: f32,
+    pub river_reach: f32,
+    pub flow: f32,
     /// `build_travel_cost` at this cell -- the same movement-cost surface
     /// the road network and territory Dijkstras both run over.
-    travel_cost: f32,
+    pub travel_cost: f32,
     /// `build_biome_raster`'s class id at this cell.
-    biome: u8,
+    pub biome: u8,
 }
 
 /// The reference's real `CIV_FACTIONS.length-1` — 7 entries including
@@ -5117,7 +5117,7 @@ struct SettlementExplanation {
 /// Its one remaining live use is `project_bridge`'s fallback for a project
 /// archive that carries no `factions.json` at all — a free function with no
 /// `WorldParams` in reach, restoring a roster rather than generating one.
-const CIV_FACTION_COUNT: i32 = 6;
+pub const CIV_FACTION_COUNT: i32 = 6;
 
 /// Smallest landmass `get_continents()` will list
 /// (`cartalith_civ::civ_continents`' `min_cells`).
@@ -5138,7 +5138,7 @@ const CONTINENT_MIN_CELLS: usize = 64;
 /// "faction swatch" -- can report the same colours a painted territory
 /// overlay actually renders in, rather than inventing a second palette that
 /// could silently drift from this one.
-const FACTION_RGB: [(u8, u8, u8); 6] = [(230, 159, 0), (86, 180, 233), (0, 158, 115), (240, 228, 66), (0, 114, 178), (213, 94, 0)];
+pub const FACTION_RGB: [(u8, u8, u8); 6] = [(230, 159, 0), (86, 180, 233), (0, 158, 115), (240, 228, 66), (0, 114, 178), (213, 94, 0)];
 
 /// The territory wash's default alpha — `82/255`, ~0.32, low enough for
 /// terrain and biome colour to read through. This port's own value and not
@@ -18340,7 +18340,7 @@ impl WorldGen {
 /// so `viewport_host.gd::refresh_annotations` can push a faction-index to
 /// Color array the way it already pushes the settlement list, leaving
 /// `FACTION_COLORS` as the pre-generate fallback only.
-fn faction_rgb_default(f: i32) -> (u8, u8, u8) {
+pub fn faction_rgb_default(f: i32) -> (u8, u8, u8) {
     let i = (f - 1).max(0) as usize;
     match FACTION_RGB.get(i) {
         Some(&c) => c,

@@ -156,7 +156,7 @@ impl CivData {
     /// together with new overrides, or overrides on a `none` base, write
     /// nothing at all.
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn religion_edit(
+    pub fn religion_edit(
         &mut self,
         id: u32,
         name: Option<&str>,
@@ -181,13 +181,13 @@ impl CivData {
 
     /// Deletes custom religion `id`, refusing while any roster row holds it.
     /// Pure, so the refusal is unit-testable.
-    pub(crate) fn religion_delete(&mut self, id: u32) -> Result<ReligionDef, ReligionError> {
+    pub fn religion_delete(&mut self, id: u32) -> Result<ReligionDef, ReligionError> {
         let CivData { religions, faction_roster, .. } = self;
         religions.delete(id, faction_roster.0.iter().map(|e| e.religion.as_str()))
     }
 
     /// Roster indices whose stored religion is `custom:<id>`.
-    pub(crate) fn religion_users(&self, id: u32) -> Vec<usize> {
+    pub fn religion_users(&self, id: u32) -> Vec<usize> {
         let key = custom_religion_key(id);
         self.faction_roster
             .0
@@ -388,7 +388,7 @@ impl WorldGen {
 /// string or `"Missing religion"` as though it were a custom name. Display
 /// only; it must never feed a simulation input (engine readers resolve
 /// through `ReligionLibrary::engine_key`).
-pub(crate) fn custom_religion_name<'a>(
+pub fn custom_religion_name<'a>(
     religions: &'a cartalith_civ::religion_library::ReligionLibrary,
     stored: &'a str,
 ) -> Option<&'a str> {
@@ -404,7 +404,7 @@ impl CivData {
     /// reference, faction `0` with no custom choice, or an out-of-range index.
     /// What `get_settlements` reports as `ruler_religion_name` so the hover
     /// card can name the ruler's faith as the user named it.
-    pub(crate) fn ruler_custom_religion_name(&self, faction: i32) -> Option<&str> {
+    pub fn ruler_custom_religion_name(&self, faction: i32) -> Option<&str> {
         let e = usize::try_from(faction).ok().and_then(|i| self.faction_roster.0.get(i))?;
         custom_religion_name(&self.religions, e.religion.as_str())
     }

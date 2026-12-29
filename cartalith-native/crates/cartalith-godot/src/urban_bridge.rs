@@ -1861,7 +1861,7 @@ impl crate::CivData {
     /// Called by `urban_layouts` for every town since 2026-10-25 (Ruling CY
     /// item 1), and by the M3 harness. Never invents a rite: a religion the
     /// table has no form for answers `None`, never a borrowed form.
-    pub(crate) fn town_faith(&self, s: &cartalith_civ::NamedSettlement) -> Option<&'static str> {
+    pub fn town_faith(&self, s: &cartalith_civ::NamedSettlement) -> Option<&'static str> {
         let e = usize::try_from(s.placement.faction).ok().and_then(|f| self.faction_roster.0.get(f))?;
         cartalith_civ::religion_profile::religion_rite(self.religions.engine_key(&e.religion))
     }
