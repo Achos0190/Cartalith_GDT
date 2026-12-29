@@ -97,3 +97,43 @@ A device. The GT-frame cells exportdialog, llmpanel, pc1roster, newproj, lmglyph
   (`landmark.rs`'s `real_world`, `iterative_network.rs`, `_memlane_peak.rs`, `civ_timing_bench.rs`) could call it instead.
 - Two doc comments were on the wrong item before the move and still are: `faction_economy` and `map_river_network` each begin with a sentence about the whole pass.
 - `render::apply_forced_lakes`, re-exported in `lib.rs`, has no reader outside tests now or before.
+
+## Independent check (2026-12-29): PASS
+
+By an agent that built none of it, on `a092c4350`, with its own comparer, worlds and mutants (scratch, not committed). No value, saved byte or reading differs from the parent, and nothing was changed in the code.
+**The move did lose three test guards** (findings 1 and 2), so "the move opened no gap" above holds for the four mutants named there, not in general.
+
+| Check | Result |
+|---|---|
+| The move | `move_check` again on the four move commits: green, every list line read. A second way: the lines of civ, godot, engine and rng before and after differ only in paths, `use` and `mod` lines and module docs, and the moved text stands in long unbroken runs in its old order, so no `//` comment changed its item. The items edited by hand differ by a path, by `&\|_\| {}` or by `_with` only |
+| Nothing folded (D-9) | both passes and the three `consolidate` calls (the first network, the drawn network, the recovery's) have the parent's text and place |
+| The log (D-7) | no `log!` call in cartalith-civ; the 14 marks in the parent's order; `the_civilisation_pass_logs_its_fourteen_steps_from_this_module` passes through the wrapper |
+| New edge civ to climate | one reader, `coarse_ocean_wind_fields`. With the reverse edge written into a copy, cargo refuses the cycle, `layering.rs` refuses it (rule 2: rank 3 on rank 6) and so does `crate_layering` (not in ALLOWED) |
+| Ceiling 370 to 373 | three `use` lines of `zero_factions_tests.rs`, nothing else |
+| Worlds, parent against step | 20 worlds (region, islands, continent, planet; 0, 3, 6, 12 factions): generated, garrison dial at three values, places, years and territory edited, recomputed, routes, populate keep and replace, a forced lake, regenerated, unclaimed, reopened, a collapse run. 170 archives and 14 092 reader lines equal; only `results.seconds` in `landmarks.json`, a stopwatch, differs. Five more worlds with T2-c's probe: 39 archives and 8 912 lines equal |
+| Gates | layer, names, lint, par (7 443 passed, 0 failed), world, save, bench, base, has, export, lod, bench-gpu, surface: green |
+| GT-frame, the 23 cells left over | all pass, 0 failing check lines. Pixels are information only, by RR's list, for llmpanel, view3d_quadtree and regenflow tablet, and they differ there |
+| Speed | the paired method is sound (one program a turn, turning order, a copy of the parent as control, the rule set before). Not repeated: the machine was at 90 to 100 % load throughout |
+
+**Mutants, 23 of my own**, each against cartalith-civ's `pipeline`, `regen_keep` and `faction_roster` tests and then the whole library of cartalith-godot; survivors again on the parent.
+
+| Mutant | Step | Parent |
+|---|---|---|
+| the wrapper drops the forced lakes | **not seen** | `forced_lake_tests::a_recompute_keeps_the_forced_lakes_and_builds_nothing_on_them` |
+| the wrapper drops the faction cultures | **not seen** | `civ_pipeline_tests::auto_populate_names_from_the_roster_culture` |
+| `coarse_ocean_wind_fields` reads `p.sea_floor_earth` | **not seen** | `volcano_wire_tests::the_shell_reads_the_worlds_own_record_of_its_sea_floor` |
+| ocean and wind swapped; replace without new ids; a sea lane's end; seeded villages unmarked; an adopted hamlet unmarked; no loose garrisons; walled but not fortified (7) | seen | the first is seen there too; the others were not run |
+| the two lake switches swapped; `claims_cleared` kept; unclaim keeps the province grid; reprovince keeps the seat order; the drawn ways without the villages; recovery without the populations; the landmark room; a leg's hours; the current over land; the sea share; a year's own overrides; the road to the capital; a year's institutions (13) | not seen | not seen: older gaps |
+
+The builder's four survivors survive on the parent and on the step: confirmed. To learn what the worlds comparison can see, 23 of the 27 were run through three of the worlds. It saw 12, among them the forced lakes and the builder's four, and did not see 11, among them
+the cultures, the lake switches and the sea-floor switch: for those the evidence is that the text is the parent's.
+
+**Findings**
+
+1. Medium, tests only. `forced_lakes` and `faction_cultures` can be lost in `compute_civilisation` (`lib.rs`) without a red test. The two tests that held them now call `compute_civilisation_with`. One test in cartalith-godot that calls both functions with a forced lake and a culture
+   would close it.
+2. Medium, tests only. `the_shell_reads_the_worlds_own_record_of_its_sea_floor` (`volcano_wire_tests.rs`) scans `lib.rs` for `sea_floor_earth`. The code it kept from reading the live switch now stands in `pipeline.rs`, which it does not read.
+3. Low, prose that names the old place: `urban_bridge.rs` at `civ_military_bridge::defences` and at "Same `WallPlace` construction as `civ_military_bridge.rs`'s `defences()`"; the wrapper's doc says "and the tests call".
+4. Low: the 13 older gaps in the table.
+
+Not run: a device; a timing of my own; a release build in a window; the save-app, func, android, gold, bench-planet, coast and info gates.
