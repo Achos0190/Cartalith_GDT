@@ -161,3 +161,85 @@ the land: 4 lines", 3 on the parent, because the land that is made again takes t
 
 `cartalith-godot/src/lib.rs` changes in about ten small places (the switch list, the forced fixes, `crater_keep_out`, the comments); the renderer in one
 line and `pack.rs` in none. `CivData`'s doc comment is in `cartalith-civ/src/pipeline.rs` now.
+
+## Independent check
+
+2026-12-29, on `300b59b11` against its parent `36c7a3084`, by an agent that built none of it. No product code was changed. Scripts and logs were scratch
+(`C:/cw/t8_v`). **Verdict: PASS.** No world, no saved project and no picture moved. What follows is for the owner, or prose and tests to mend.
+
+### What was compared
+
+| Check | Result |
+|---|---|
+| 24 worlds by the app's own route (`WorldGen.generate_sized` at its settings): Classic and the archetypes, 90 km to a planet, low and high sea, passes, processes, no carve; a region cut out, cut again, edited, regenerated, an imported height and a region of it | every printed answer equal, every member of the 24 archives equal byte for byte, `params.json` short of exactly the 34 keys |
+| 50 random worlds and 3 large ones in Rust, every kept generation switch and slider turned at random, every third also imported, cut and generated again | every field equal |
+| 64 old projects: six kinds of save, each as it was, with all 34 keys `true`, `false`, absent and of a wrong type, and one per key `false`; and the 384-cap save | the same stored world on both sides and in every variant; saved again, only the 34 keys go; unknown keys go as on the parent |
+| `rules_question` over 21 saves (opened, saved twice, answered, changed by hand, undone) | equal but for the removed keys. One harmless difference: a `geology_model` that is no boolean counts as absent |
+| Gates par, gold, names, coast, switch, world, save, trace, base, bench, layer, func, save-app, has | green (7,397 passed) |
+| GT-frame: the 31 cells not taken, and `regenflow` desktop and tablet again | 28 pass; `func_shape` differs from the older reference in `fix:bool,` alone and equals the record. The four `regenflow` cells are red for their saves alone: 34 saves, only the 34 keys in `params.json`. The phone's 11 `regenflow` pictures equal the parent's to the pixel |
+| The merge `b5dc531e0` | line by line: nothing of T3-a or T2-c lost, back or doubled |
+| `stage_graph.txt` | the causal part: the same 125 stages in the same order; S4j hands on `zones` for `stamps`, S6b and S12 no longer read it. (Not "a stage no longer reads a switch": the file never listed switches) |
+| The other record edits, by script | only the approved kinds. `resave_gate/*.app.tsv`: only the row of `params.json`; acceptable |
+| Speed, processor time, 9 runs in turn on a busy PC | parent 62.2 s (59.3..65.5), a copy of the parent 63.8 (59.9..66.0), step 62.8 (60.1..66.1): as fast as before |
+
+### For the owner
+
+1. **The land box of the question no longer keeps old land.** A project with the 17 older land rules off, generated again with "land" unticked: the
+   parent gives its land back exactly; this step moves 99.7 % of the cells by more than 1 m, 342 m on average, and the top from 10,187 to 7,723 m. A
+   project whose only old rules were among the 34 is not asked. Ruling LC item 50 accepts the other land and `OUTSTANDING_WORK.md` lists the silence, but the box's
+   text (`regenerate_cards.gd`, `RULES`) still reads as if leaving it unticked kept the land. "4 lines" instead of 3 follows from the same.
+2. **At the app's settings two terrain bars do not hold on every seed** (the worlds are the parent's, so this is not new). 800 km, Earth-like, 1,024 cells, 13
+   seeds: the coast roughness bar of 1.08 is missed by 7 (1.014 to 1.075); the land share is 0.3005 to 0.3102 for 0.30, and 3 miss the study's 0.005.
+
+### Tests
+
+- **Bars that moved and are not in the list above:** `hypsometry_ih` (within 25 % of 420.5 m, now anything from there to half the older median), `hypsometry_ii`
+  (basins 5 times the older remap's, now 0.7 of no remap), `hypsometry_ki` (an order between rulings, now two literals), `the_island_cells_stand_over_the_land_share_in_the_generated_world`
+  (a third of the island cells, now a fifth), `belt_causal_moves_only_belts_drawn_in_zones` (0.7 of the older, now 0.045), `the_ground_under_the_young_volcanoes_is_the_ground`
+  (up to 20 cells where two draws overlap), `caldera_sea` (five worlds, now three). The mutants below still turn `_ii`, `_ki`, the young ground and the enclosed sea red.
+- **`hypsometry_ih` is too wide now.** Its comment says moving `EARTH_MEDIAN_LAND_M` turns it red; with 600 m it stays green (eight other tests catch it).
+- **The land-share bar of 0.0075** was set on the one world it reads (seed 2, 0.0059 off), and no mutant turns it red, as its comment says. On ten seeds of that
+  test's own world (`app_flag_window`) four miss it and seven miss 0.005. That world is **not** the app's, as the comment and the list above say: with
+  `params::defaults` seed 2 reads 0.3030 and is inside 0.005. The enclosed-sea read beside it does the work.
+- `crater_own_age` on 12 seeds, Classic and World Structure: 16 of 24 worlds hold, 8 do not. `caldera_sea` on 28 worlds: the 300 m floor and the dry
+  river beds hold on all; the shore bound fails on 4 (up to 6 cells, down to -105 m). Neither test's comment says so; this file did.
+- **Not held by any test, on the parent either:** `npr.lava_course = true` in the shell (`lib.rs`). `gate_world.rs` has its own copy of the line.
+- No lost test guarded code that lives. The region maps of `the_repairs_go_round_a_planet_and_no_region` and `nothing_on_a_region_reaches_round_it` are there.
+
+### Prose to mend
+
+- `SAVEFILE_COMPAT.md`, "Keys a reader must ignore": this build does read `geology_model` (`rules_question.rs`, `ROCK_WITNESS`) and may write it as `false`; 14 of the 65 saves came back with it.
+- Not said anywhere: the key of baked atlas tiles (`params::world_key_state`) changes for every project, so tiles baked before are not found again. Baking is hidden.
+- "The branch kept is always the on one" (above) is wrong for `volc.gully_by_kind`: it was off in the app, and the off branch was rightly kept.
+- "Arguments of the kernels" (above) misses `irregular`, `sheets`, `age_weathering`, and `course` of the lava trace.
+- `landmark.rs`, `volcanic_sub_kind` tells the user "geology model off", which cannot be any more; the same in comments of `relief.rs`, `render.rs`, `cartalith-godot/src/lib.rs`
+  and in `_memlane_peak.rs`' `MEMLANE_NO_GEOLOGY`. `geo_clock.rs`, `EffectiveCounts::active`: "(`geology_processes` both on)".
+
+### Mutants
+
+One build, the mutant chosen by an environment variable; the suites of the engine and the terrain crate (the shell's for 13 and 14); control green (1,043). `terrain_it` ran without them.
+
+| Mutant | Caught by |
+|---|---|
+| V1 maar without water | `no_river_runs_through_a_maar`, the record of the nine worlds |
+| V2 late kinds without years | the record of the nine worlds |
+| V3 straight gully lattice | the record of the nine worlds |
+| V4 smooth supervolcano rim | the record of the nine worlds |
+| V5 raw-count tracer for belts | `belt_causal_levels_the_ground_before_the_envelope`, `craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map`, the record of the nine worlds |
+| V6 cinder cull ignored | `a_scoria_cone_the_grid_cannot_hold_is_recorded_and_not_stamped`, the record of the nine worlds |
+| V7 headroom 0.4 | `the_ground_under_the_young_volcanoes_is_the_ground`, `the_higher_ceiling_keeps_the_sea_level_and_lifts_only_summits`, the record of the nine worlds, `the_higher_ceiling_keeps_summits_apart_and_leaves_the_knee` |
+| V8 no kept share | `belt_causal_levels_the_ground_before_the_envelope`, `craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map`, `lowlands_keep_their_warmth_and_height_still_cools`, `gentler_remap_keeps_more_height_and_the_coast`, the record of the nine worlds |
+| V9 lift without its cap | `lowlands_keep_their_warmth_and_height_still_cools`, `bounded_lift_lowers_the_uplands`, the record of the nine worlds |
+| V10 no belt skirt | `basins_kept_skirt_softened_plateaus_held`, the record of the nine worlds |
+| V11 enclosed deep sea filled | `belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach`, the record of the nine worlds |
+| V12 no coast relief | `a_window_coast_is_rough_at_every_scale`, the record of the nine worlds, `the_coast_relief_lives_at_the_coast` |
+| V13 shell lava without a course | **nothing** (as on the parent; the value is the app's look, see above) |
+| V14 re-save forgets the rock witness | `a_project_from_before_the_rock_column_stays_that_old` |
+| V15 supervolcano wraps on a region | `no_young_cone_stands_in_the_supervolcanos_caldera`, `nothing_on_a_region_reaches_round_it`, the record of the nine worlds |
+| V16 bared ground on its own curve | `the_ground_under_the_young_volcanoes_is_the_ground`, the record of the nine worlds |
+| V17 median target 600 m | `the_frame_is_the_one_the_volcanoes_give_as_drawn`, `the_head_alone_hands_down_what_the_world_was_made_from`, `belt_causal_levels_the_ground_before_the_envelope`, `the_substrate_levelling_keeps_the_basins_the_envelope_rims`, `a_caldera_that_fell_below_the_sea_stays_there`, `lowlands_keep_their_warmth_and_height_still_cools`, `bounded_lift_lowers_the_uplands`, the record of the nine worlds |
+| V18 old calderas not re-cut on the bared ground | `the_ground_under_the_young_volcanoes_is_the_ground`, the record of the nine worlds |
+
+### Not run
+
+No device. `newworld_sync` desktop and tablet, `savereopen`, `newproj`, `viewerframe`, `townpins` and `viewkeep` desktop were not taken again. The two drives of the question were not run again. No own saves of the owner were opened.
