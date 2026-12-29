@@ -23,6 +23,7 @@ mod geology_gf5;
 mod geology_gf7;
 mod gf8_rock_paint;
 mod golden_parity_bake;
+mod golden_parity_carve;
 mod golden_parity_geojson;
 mod golden_parity_region_export;
 mod golden_parity_sculpt_water;
