@@ -88,7 +88,7 @@ fn ice_cuts_the_old_volcanoes_and_not_the_young() {
 /// stand still raise no mountain belt, whose valleys the late breach would open.
 fn unworn(p: &WorldParams) -> WorldParams {
     let mut p = p.clone();
-    (p.volc.age, p.tect.high_ceiling, p.peak_earth) = (0.12, true, true);
+    (p.volc.age, p.tect.high_ceiling) = (0.12, true);
     (p.volc.provinces, p.tect.vel) = (false, 0.0);
     p
 }

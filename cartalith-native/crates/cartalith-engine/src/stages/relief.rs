@@ -269,8 +269,8 @@ pub(crate) fn resistance(
     resistance_field
 }
 
-/// **S6b, the frame**: the world's sea level and its land curve, settled on the volcanoes as they were drawn (C-11), and, with
-/// `sea_floor_earth` (C-13), the sea floor brought to Earth's depths. REWRITES the sea, with the switch.
+/// **S6b, the frame**: the world's sea level and its land curve, settled on the volcanoes as they were drawn (C-11), and the
+/// sea floor brought to Earth's depths (C-13). REWRITES the sea.
 ///
 /// **Why.** Both answers come from the whole map, volcanoes included: S11 solves an archetype's level for its share of land, S12 draws its curve up to the highest land. So a
 /// volcano that is lower than before, or one that reaches the surface again, moved every coast and every hill of the map by a little, and with them towns hundreds of
@@ -291,7 +291,6 @@ pub(crate) fn frame_as_drawn(
     plate_id: &[u16],
     plates: &[Plate],
     belt_weight: Option<&[f32]>,
-    belt_drawn: bool,
     sea: &mut SeaSolver,
     field: &mut [f32],
 ) -> LandFit {
@@ -301,13 +300,10 @@ pub(crate) fn frame_as_drawn(
     let (_, early_sea) = ceiling(p, sea, &mut drawn);
     let level = settle_sea_level(p, sea, early_sea, &drawn);
     let curve = levels_land(p, sea.causal_sea)
-        .then(|| level_with_belts(p, level, belt_weight, &marks, crater_relief.as_deref(), own_fit(p, belt_drawn), &mut drawn))
+        .then(|| level_with_belts(p, level, belt_weight, &marks, crater_relief.as_deref(), LandFit::Own, &mut drawn))
         .flatten();
     sea.settled = Some(level);
-    if p.sea_floor_earth {
-        let earths = ocean_depths(p);
-        cartalith_terrain::sea_floor::settle_sea_floor(field, level, p.peak_m / (1.0 - level).max(1e-6), earths);
-    }
+    cartalith_terrain::sea_floor::settle_sea_floor(field, level, p.peak_m / (1.0 - level).max(1e-6), ocean_depths(p));
     LandFit::As(curve)
 }
 
@@ -558,9 +554,8 @@ fn under_old_top(field: &[f32]) -> Vec<f32> {
 /// `field` under the world's own top, which it returns: S10's squeeze and clamp, once for the planned land and the ground under the young volcanoes
 /// ([`ground_under_young`]). `early_sea` as [`ceiling`] settled it. Must never be run twice on one field: the squeeze is not its own fixed point.
 fn under_top(p: &WorldParams, early_sea: Option<f64>, field: &mut [f32]) -> f32 {
-    // Ruling IE (`WorldParams::peak_earth`): the cones are capped near 1.3x `peak_m`, not twice it.
-    let headroom = if p.peak_earth { cartalith_terrain::orogen::EARTH_CONE_HEADROOM } else { cartalith_terrain::orogen::HIGH_CEILING_HEADROOM };
-    let top = early_sea.map_or(1.0, |s| cartalith_terrain::orogen::high_ceiling_top_with(s, headroom));
+    // Ruling IE: the cones are capped near 1.3x `peak_m`.
+    let top = early_sea.map_or(1.0, cartalith_terrain::orogen::high_ceiling_top);
     if p.tect.orogen_relief {
         for v in field.iter_mut() {
             *v = cartalith_terrain::orogen::soft_ceiling_to(*v as f64, top) as f32;
@@ -649,26 +644,14 @@ fn levels_land(p: &WorldParams, causal_sea: Option<f64>) -> bool {
     p.hypsometry_earth && causal_sea.is_none()
 }
 
-/// The fit of a world that settles its own land curve. Ruling KQ (d) (`WorldParams::hypsometry_kq`): the refit only where belts were drawn in km. Classic worlds and shut gates
-/// also reach `GAMMA_MAX` now and then, and their heights are the ones Rulings KI and KJ accepted.
-fn own_fit(p: &WorldParams, belt_drawn: bool) -> LandFit {
-    LandFit::Own { refit_free: p.hypsometry_kq && belt_drawn }
-}
-
 /// The levelling of the land between its belts and volcanoes ([`level_land`]), once for S12's planned land and for the ground under the young volcanoes
 /// ([`ground_under_young`]). `belt_weight` and `marks` are what it spares, `crater_relief` as [`remap_land`] says, `fit` the curve. Returns the curve.
 fn level_with_belts(p: &WorldParams, sea_level: f64, belt_weight: Option<&[f32]>, marks: &[f32], crater_relief: Option<&[f32]>, fit: LandFit, field: &mut [f32]) -> Option<LandCurve> {
     let (gw, gh, world) = (p.gw, p.gh, p.world);
-    // Ruling II (`WorldParams::hypsometry_ii`): the belt's protection spread outward so the
-    // plateau's drop to the plain is not a wall, and each basin's depth kept below its sill.
-    // Off, the belt's own weight and no basin rule: exactly Ruling IH's remap.
+    // Ruling II: the belt's protection spread outward so the plateau's drop to the plain is not a wall.
     let skirt = belt_weight.map(|b| {
-        if p.hypsometry_ii {
-            let r = (cartalith_terrain::hypsometry::SKIRT_KM / (p.map_width_km / gw as f64)).round().max(0.0) as i64;
-            cartalith_terrain::hypsometry::soften_belt_skirt(b, gw, gh, r, world)
-        } else {
-            b.to_vec()
-        }
+        let r = (cartalith_terrain::hypsometry::SKIRT_KM / (p.map_width_km / gw as f64)).round().max(0.0) as i64;
+        cartalith_terrain::hypsometry::soften_belt_skirt(b, gw, gh, r, world)
     });
     let protect: Vec<f32> = match skirt.as_deref() {
         Some(b) => b.iter().zip(marks).map(|(&b, &v)| b.max(v)).collect(),
@@ -963,7 +946,7 @@ mod tests {
         let n = GW * GH;
         let mut p = WorldParams::defaults(GW, GH, 5);
         (p.map_width_km, p.sea_level, p.peak_m, p.crater.count) = (400.0, 0.42, 6000.0, 0);
-        (p.hypsometry_earth, p.hypsometry_il, p.hypsometry_ki, p.tect.orogen_relief, p.tect.high_ceiling, p.peak_earth) = (true, true, true, true, true, true);
+        (p.hypsometry_earth, p.tect.orogen_relief, p.tect.high_ceiling) = (true, true, true);
         (p.volc.edifice_model, p.volc.morphometry, p.volc.cinder_grid_law, p.volc.provinces) = (true, true, true, false);
         let raw: Vec<f32> = (0..n).map(|i| 0.55 + 0.2 * ((i % GW) as f32 * 0.13).sin() * ((i / GW) as f32 * 0.17).cos()).collect();
         let stress = StressResult { boundary_mask: vec![0; n], boundary_type: vec![0; n], stress_field: vec![0.0; n], shear_field: vec![0.0; n] };
@@ -979,15 +962,15 @@ mod tests {
                 volcanism(&p, limited, &sea, 12, &stress, &ids, &plates, &mut f, &mut marks);
                 let (_, early) = ceiling(&p, &sea, &mut f);
                 let level = settle_sea_level(&p, &sea, early, &f);
-                (level, level_with_belts(&p, level, None, &marks, None, own_fit(&p, false), &mut f))
+                (level, level_with_belts(&p, level, None, &marks, None, LandFit::Own, &mut f))
             };
             let (mut sea, mut f) = (fresh(), raw.clone());
-            let curve = frame_as_drawn(&p, 12, &stress, &ids, &plates, None, false, &mut sea, &mut f);
+            let curve = frame_as_drawn(&p, 12, &stress, &ids, &plates, None, &mut sea, &mut f);
             let (level, drawn) = by_hand(false);
             assert_eq!(sea.settled.map(f64::to_bits), Some(level.to_bits()), "solved {solved}: the level");
             assert_eq!(format!("{curve:?}"), format!("{:?}", LandFit::As(drawn)), "solved {solved}: the curve");
             assert!(drawn.is_some() && format!("{:?}", by_hand(true)) != format!("{:?}", (level, drawn)), "premise, solved {solved}: the limit would move the frame");
-            assert!(f == raw, "the floor is another switch's");
+            assert!(f.iter().zip(&raw).all(|(a, b)| a == b || f64::from(*b) < level), "S6b changes the sea floor and no land");
         }
     }
 
@@ -1014,7 +997,7 @@ mod tests {
         let (top, early) = ceiling(p, &sea, &mut f);
         let curve = match curve {
             Some(c) => level_with_belts(p, p.sea_level, Some(&belt), &marks, Some(&craters), LandFit::As(Some(c)), &mut f),
-            None => remap_land(p, p.sea_level, None, Some(belt), &marks, Some(craters), own_fit(p, false), &mut f).1,
+            None => remap_land(p, p.sea_level, None, Some(belt), &marks, Some(craters), LandFit::Own, &mut f).1,
         };
         let (site, _) = old_volcano_kinds(p, p.sea_level, top, &vec![0; n], &plates, &vec![0.1; n], Some(&mut t), None, &mut f, &mut marks);
         let ground = ground_under_young(p, p.sea_level, early, top, raw, curve, Some(&t), site.as_ref(), &f);
@@ -1034,8 +1017,8 @@ mod tests {
         let base = |levelled: bool| {
             let mut p = WorldParams::defaults(GW, GH, 1);
             (p.world, p.map_width_km, p.sea_level, p.peak_m) = (true, 380.0, 0.42, 6000.0);
-            (p.tect.orogen_relief, p.tect.high_ceiling, p.peak_earth) = (true, true, true);
-            (p.hypsometry_earth, p.hypsometry_ii, p.hypsometry_il, p.hypsometry_ki) = (levelled, true, true, true);
+            (p.tect.orogen_relief, p.tect.high_ceiling) = (true, true);
+            p.hypsometry_earth = levelled;
             let v = &mut p.volc;
             (v.provinces, v.edifice_model, v.morphometry, v.cinder_grid_law, v.kind_caldera) = (false, true, true, true, true);
             p

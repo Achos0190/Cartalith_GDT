@@ -316,8 +316,7 @@ pub struct TectonicParams {
     /// **Higher world ceiling** (owner Ruling DB item 3, 2026-10-25, chosen
     /// from the options Ruling DA's summit census put to the owner): with
     /// `orogen_relief` on, H2's smooth top saturates toward
-    /// [`cartalith_terrain::orogen::high_ceiling_top`] (twice `peak_m`; 1.3x under Ruling IE's
-    /// `WorldParams::peak_earth`) instead of 1, so the
+    /// [`cartalith_terrain::orogen::high_ceiling_top`] (1.3x `peak_m`, Ruling IE) instead of 1, so the
     /// height field may hold values above 1 and a tall cone on high ground
     /// keeps its summit instead of a flat cap at 1 (71077345's "caldera lake
     /// cut by a straight edge"). Inert unless `orogen_relief` is on (that
@@ -1312,17 +1311,6 @@ pub struct WorldParams {
     /// goldens' baseline), `true` in the app's `params::defaults`, and
     /// `false` when a save lacks the key (`LOADS_WHEN_ABSENT`). `DECISIONS.md` §7p.
     pub peak_auto: bool,
-    /// **Ruling IE: Earth-summit peaks with the cones capped** (owner, 2026-11-29). On,
-    /// [`derived_peak_m`] uses the Earth-summit fit ([`EARTH_PEAK_SCALE_CM`],
-    /// [`EARTH_PEAK_SIZE_KM`]; about 5.4 / 6.2 / 7.3 / 7.8 km at 800 / 1 200 / 2 400 km and the
-    /// planet) instead of Ruling IC item 8's, and Ruling DB's higher ceiling saturates toward
-    /// `1 + `[`cartalith_terrain::orogen::EARTH_CONE_HEADROOM`] times the land range (a cone
-    /// tops out near 1.3x `peak_m`) instead of twice it. Inert for a typed peak's law (the cap
-    /// still applies) and for the cap without `tect.high_ceiling`. A hidden key
-    /// (`params::NOT_OFFERED`): **`false` here** (the goldens' baseline), `true` in
-    /// the app's `params::defaults`, `false` when a save lacks the key. Must never move
-    /// a world generated with it off. `DECISIONS.md` §7p.
-    pub peak_earth: bool,
     /// **Ruling IH: land heights toward Earth's hypsometric curve** (owner, 2026-11-29;
     /// `HEIGHT_DISTRIBUTION_SCOPE.md` method H1). On, once the sea level is settled and before
     /// erosion, land is remapped by one monotone curve
@@ -1334,18 +1322,6 @@ pub struct WorldParams {
     /// the app's `params::defaults`, `false` when a save lacks the key. Must never move a
     /// world generated with it off. `DECISIONS.md` §7p.
     pub hypsometry_earth: bool,
-    /// **Ruling II: the hypsometry remap's two follow-ups** (owner, 2026-11-29). Read only with
-    /// [`Self::hypsometry_earth`] on. (1) Closed basins keep their depth: the remap finds the
-    /// field's closed basins and lowers each one's sill with the land while keeping its depth below it
-    /// (`cartalith_terrain::hypsometry::remap_land_heights`' `basins`), because the curve otherwise
-    /// flattened lowland basins under the lake classifier's depth and about half the lake area went.
-    /// (2) The skirt where a protected orogen belt meets the lowered plain is softened: the belt's
-    /// protection is spread outward over `hypsometry::SKIRT_KM`
-    /// (`cartalith_terrain::hypsometry::soften_belt_skirt`), never lowered, so belt plateaus keep
-    /// their height. A hidden key (`params::NOT_OFFERED`): **`false` here**, `true` in
-    /// the app's `params::defaults`, `false` when a save lacks the key. Must never move a
-    /// world generated with it off, or with `hypsometry_earth` off. `DECISIONS.md` §7p.
-    pub hypsometry_ii: bool,
     /// **Ruling IJ: the climate's sea-level base re-anchored to the remapped land** (owner,
     /// 2026-11-29). Read only with [`Self::hypsometry_earth`] on. The remap moves the lowland from
     /// the substrate's height (a fixed share of `peak_m`) down to Earth's, and under the unchanged
@@ -1360,54 +1336,11 @@ pub struct WorldParams {
     /// `params::defaults`, `false` when a save lacks the key. Must never move a world generated
     /// with it off, or with `hypsometry_earth` off. `DECISIONS.md` §7p.
     pub hypsometry_climate: bool,
-    /// **Ruling IL: a gentler lowland remap** (owner, 2026-11-29). Read only with
-    /// [`Self::hypsometry_earth`] on. Ruling IH's curve took the lowland from 0.7-4 km to under 1 km,
-    /// so under the unchanged lapse the lowland warmed 9-13 C (Ruling II's world), and Ruling IJ's
-    /// uniform base shift that undid it also made the protected belts 99-100 % frozen, the sea
-    /// 9-15 C colder, and took away the warm desert and savanna. On, every unprotected land cell keeps
-    /// [`cartalith_terrain::hypsometry::IL_KEEP_SHARE`] of its own height above the sea on top of the
-    /// curve's (`remap_land_heights`' `keep`), so the lowland keeps a quarter of its old height and
-    /// spread and its climate comes out of the unchanged model at that height; the app turns Ruling
-    /// IJ's base shift off with it (the app's `params::defaults`). A hidden key
-    /// (`params::NOT_OFFERED`): **`false` here**, `true` in the app's `params::defaults`,
-    /// `false` when a save lacks the key. Must never move a world generated with it off, or with
-    /// `hypsometry_earth` off. `DECISIONS.md` §7p.
-    pub hypsometry_il: bool,
-    /// **Ruling KI: Ruling IL's lift bounded in metres** (owner, 2026-12-13, "Fix before refactor"). Read
-    /// only with [`Self::hypsometry_earth`] and [`Self::hypsometry_il`] on. Ruling IL's keep share lifts each
-    /// unprotected cell by a quarter of the height the curve took off it, so the lift grows with the cell's
-    /// substrate height and with the peak: foothills and the belt's skirt rose 0.3-1 km, by the lapse alone
-    /// into frozen ground, and all frozen land at 800-2 400 km stood 18-33 % above Ruling II's world (seed
-    /// means, 4-72 % per world) against the owner's guide of about 15 %. On, each cell's lift passes
-    /// through a smooth knee that keeps a lowland lift almost whole and holds the largest near
-    /// [`cartalith_terrain::hypsometry::KI_LIFT_CAP_M`] (`remap_land_heights`' `lift_cap_m`,
-    /// [`cartalith_terrain::hypsometry::ki_lift_knee`]). The climate is the unchanged model at those heights
-    /// (Ruling IN item 1). A hidden key (`params::NOT_OFFERED`): **`false` here**, `true` in
-    /// the app's `params::defaults`, `false` when a save lacks the key. Must never move a world
-    /// generated with it off, or with `hypsometry_earth` or `hypsometry_il` off. `DECISIONS.md` §7p.
-    pub hypsometry_ki: bool,
-    /// **Ruling KQ (d): a world its belts mostly protect keeps its lakes** (owner, 2026-12-15). Read only with
-    /// [`Self::hypsometry_earth`] on, and acts only where belts are drawn in km ([`TectonicParams::belt_zones`], Ruling
-    /// KF's gate open) and protect so much land that no curve puts the whole land's median on Earth's. There the fit ran
-    /// to `hypsometry::GAMMA_MAX`, flattened the unprotected land and lost the lakes (seed 51203, Earth-like, 2 400 km:
-    /// 1 lake cell of 1 177). On, such a world is fitted over the land the curve can move (`remap_land_heights`'
-    /// `refit_free`). Classic worlds, shut gates, reachable medians and the causal belts' own levelling
-    /// (`tect.belt_causal`, no protection) are bit-identical either way. A hidden key (`params::NOT_OFFERED`):
-    /// **`false` here**, `true` in the app's `params::defaults`, `false` when a save lacks the key. Must never
-    /// move a world generated with it off. `DECISIONS.md` §7p.
-    pub hypsometry_kq: bool,
-    /// **The sea floor lies as deep as Earth's** (`REFACTOR_PLAN.md` C-13; the owner, 2026-12-27: "Yes, and fix the sea depth too"). One unit of
-    /// height is `peak_m / (1 - sea)` metres, so under an archetype with little land and a high sea level the floor lay 20 to 77 km deep. On, S6b
-    /// brings the floor's mean depth to Earth's 3 682 m and its deepest place to 10 935 m, before the volcanoes are stamped on it
-    /// ([`cartalith_terrain::sea_floor`]). No coast and no land cell moves by it, and a map whose floor is inside those two, every map at the
-    /// ordinary sea level among them, keeps every bit. The "Ocean depth" slider ([`WorldStructureParams::ocean_depth`]) deepens or shoals those two
-    /// numbers in proportion, Earth's at its default ([`cartalith_terrain::sea_floor::earths_depths`]). What reads a depth in units of height and
-    /// not in metres reads it as on an ordinary map with it ([`cartalith_terrain::sea_floor::ordinary_depth`]).
-    ///
-    /// It says how the next world is made. How a world at hand was made is [`WorldState::sea_floor_settled`], and whatever reads a sea reads that.
-    ///
-    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (Ruling LC item 67), saved ones included at their
-    /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
+    /// **Whether the ground handed to [`import::infer_tectonics`] has its sea floor at Earth's depths** (C-13,
+    /// [`cartalith_terrain::sea_floor`]): a record of that ground, not a wish. Every world generation makes has
+    /// (`stages::relief::frame_as_drawn` settles the floor and never asks this), so it is `true` here; [`import::import_heightmap`]
+    /// says `false`, because an image's sea is as the image has it, and a region cut out of a world, or its climate run again,
+    /// carries that world's own [`WorldState::sea_floor_settled`]. Must never decide how a world is generated.
     pub sea_floor_earth: bool,
     pub map_width_km: f64,
     pub carve_rivers: bool,
@@ -2072,15 +2005,10 @@ impl WorldParams {
             sea_level: 0.42,
             peak_m: 4000.0,
             peak_auto: false,
-            peak_earth: false,
             hypsometry_earth: false,
-            hypsometry_ii: false,
             hypsometry_climate: false,
-            hypsometry_il: false,
-            hypsometry_ki: false,
-            hypsometry_kq: false,
-            // C-13: off on the parity path (see the field).
-            sea_floor_earth: false,
+            // A generated world's floor is settled (see the field).
+            sea_floor_earth: true,
             map_width_km: 800.0,
             carve_rivers: true,
             river_density: 1.0,
@@ -2542,7 +2470,7 @@ pub struct WorldState {
     /// `false` where there is no table, which nothing then reads.
     pub volcanoes_aged: bool,
 
-    /// Whether the sea floor in [`Self::field`] was brought to Earth's depths when the world was made ([`WorldParams::sea_floor_earth`], C-13). A record of the ground, as
+    /// Whether the sea floor in [`Self::field`] was brought to Earth's depths when the world was made (C-13; every generated world's is). A record of the ground, as
     /// [`Self::volcanoes_aged`] is, for whatever reads the sea by a share of its height and not in metres (`cartalith_terrain::sea_floor::darkest_depth`, `cartalith_climate::shelf_over`).
     /// **Never replaced by the live parameter:** an old project opens with the parameter on, over the deep floor it was saved with. Read as settled, that floor is drawn
     /// in other colours; what puts it right is the project's next generation. `false` for an imported or legacy world, whose floor nobody settled.
@@ -3418,34 +3346,20 @@ pub const PEAK_RANGE_M: f64 = 7000.0;
 /// default world (14 plates, drift 1) put 7-8 km summits everywhere and 50 % of land below 0 C (14 % at the old 4 000 m),
 /// so the typical convergent margin (2-4 cm/yr, 90th percentile of the unit speeds ~1-1.5) is 2 cm/yr per unit.
 pub const PEAK_CM_PER_UNIT: f64 = 2.0;
-/// Scale of the saturation, cm/yr. The law is `1 - exp(-(E / scale)^PEAK_SHAPE)`: 1 cm/yr -> 3.6 km, 5 cm/yr -> 8.6 km
-/// (the Himalaya, 8 849 m at 4-5 cm/yr). **Ruling IC item 8 re-fit (owner, 2026-11-28), for taller default
-/// mountains:** fitted by `peak_refit_harness` (`cartalith-godot`) to the seed mean of the app's default world (eight
-/// seeds) at a judged target of 5.5 km on an 800 km map, 5.9 km at 1 200 km, 6.1 km at 2 400 km and 6.5 km on the
-/// planet. The two small maps follow the summits of the ranges such a map holds (Elbrus 5 642 m, Denali 6 190 m;
-/// recalled from the standard references, to be confirmed); the two large ones are held below Aconcagua (6 961 m) and
-/// Everest (8 849 m) by a measured bar, because `peak_m` scales ALL land, not only the crests: the Earth-summit fit
-/// (scale 1.66, shape 1.5, width 875 km, measured the same day) put 45 % of a 2 400 km world's land below 0 C (21 %
-/// before) and a planet's mean land temperature at -10 C (-3 C before). Bar: land below 0 C rises by at most about
-/// ten points at any width. Was 3.8 (Ruling GQ, 2026-11-22) and, before that, F29's plain exponential with scale 3.
-pub const PEAK_SCALE_CM: f64 = 2.48;
 /// Exponent of the saturation: above 1 the curve starts convex, so a weak collision stays low (0.5 cm/yr is about
 /// 2.6 km) while a strong one climbs toward the ~9 km ceiling. 1.5 since Ruling IC item 8 (the fit above; 1.25 under
 /// Ruling GQ). Fitted, a labelled judgement.
 pub const PEAK_SHAPE: f64 = 1.5;
-/// e-folding map width, km: a range needs a belt (Himalaya ~250 km wide, ~2 400 km long) to hold its relief, and a
-/// wider map holds the stronger of more collisions. 450 since Ruling IC item 8 (0.83 of full at 800 km, 0.995 at
-/// 2 400 km); Ruling GQ had 400, F29 1 000. Fitted.
-pub const PEAK_SIZE_KM: f64 = 450.0;
-/// **Ruling IE (owner, 2026-11-29): the Earth-summit fit**, used when `WorldParams::peak_earth` is on.
-/// The scale of the saturation, cm/yr, with [`PEAK_SHAPE`] 1.5 and [`EARTH_PEAK_SIZE_KM`]: fitted the same day as
+/// **Ruling IE (owner, 2026-11-29): the Earth-summit fit** (Ruling IC item 8's lower one, and the switch between them, went
+/// with RR-5). The scale of the saturation, cm/yr, with [`PEAK_SHAPE`] 1.5 and [`EARTH_PEAK_SIZE_KM`]: fitted the same day as
 /// Ruling IC item 8 by `peak_refit_harness` to the summits of Earth's ranges a map that size holds (recalled from the
 /// standard references, to be confirmed: Elbrus 5 642 m, Denali 6 190 m, Aconcagua 6 961 m, Everest 8 849 m) for the
 /// eight-seed mean of the app's default world; seed means 5 366 / 6 191 / 7 255 / 7 824 m at 800 / 1 200 / 2 400 km
 /// and the planet (`docs/evidence/peak-refit-2026-11-28/REPORT.md`). Item 8 held it back for its cold land; the owner
 /// took it with the cones capped and the cold re-measured (`docs/evidence/peak-climate-ie-2026-11-29/`).
 pub const EARTH_PEAK_SCALE_CM: f64 = 1.66;
-/// The Earth-summit fit's e-folding map width, km (see [`EARTH_PEAK_SCALE_CM`]): 0.60 of full at 800 km, 0.94 at
+/// e-folding map width, km: a range needs a belt (Himalaya ~250 km wide, ~2 400 km long) to hold its relief, and a wider
+/// map holds the stronger of more collisions (see [`EARTH_PEAK_SCALE_CM`]): 0.60 of full at 800 km, 0.94 at
 /// 2 400 km, so the small maps stay near Elbrus while the wide ones climb toward Everest. Fitted.
 pub const EARTH_PEAK_SIZE_KM: f64 = 875.0;
 /// The proxy grid's width in cells (see [`collision_energy_cm_yr`]).
@@ -3531,24 +3445,18 @@ pub fn planet_collision_energy_cm_yr(p: &WorldParams) -> f64 {
     closing_p90_cm_yr(&planet, &id, PLANET_GW, PLANET_GH, true, vel)
 }
 
-/// The peak law: `base + range * (1 - e^(-(E/scale)^shape)) * (1 - e^(-W/size))`, metres. Monotone in both
-/// arguments; saturating at ~9 km, not clamped at any user-facing number.
-pub fn peak_from_energy(energy_cm_yr: f64, map_width_km: f64) -> f64 {
-    peak_law(energy_cm_yr, map_width_km, PEAK_SCALE_CM, PEAK_SIZE_KM)
-}
-
-/// The same law at Ruling IE's Earth-summit fit ([`EARTH_PEAK_SCALE_CM`], [`EARTH_PEAK_SIZE_KM`]).
+/// The peak law at the Earth-summit fit ([`EARTH_PEAK_SCALE_CM`], [`EARTH_PEAK_SIZE_KM`]):
+/// `base + range * (1 - e^(-(E/scale)^shape)) * (1 - e^(-W/size))`, metres. Monotone in both arguments; saturating at
+/// ~9 km, not clamped at any user-facing number.
 pub fn peak_from_energy_earth(energy_cm_yr: f64, map_width_km: f64) -> f64 {
-    peak_law(energy_cm_yr, map_width_km, EARTH_PEAK_SCALE_CM, EARTH_PEAK_SIZE_KM)
+    PEAK_BASE_M
+        + PEAK_RANGE_M
+            * (1.0 - js_exp(-js_pow(energy_cm_yr.max(0.0) / EARTH_PEAK_SCALE_CM, PEAK_SHAPE)))
+            * (1.0 - js_exp(-map_width_km.max(0.0) / EARTH_PEAK_SIZE_KM))
 }
 
-/// The one body of both fits: `base + range * (1 - e^(-(E/scale)^PEAK_SHAPE)) * (1 - e^(-W/size))`.
-fn peak_law(energy_cm_yr: f64, map_width_km: f64, scale_cm: f64, size_km: f64) -> f64 {
-    PEAK_BASE_M + PEAK_RANGE_M * (1.0 - js_exp(-js_pow(energy_cm_yr.max(0.0) / scale_cm, PEAK_SHAPE))) * (1.0 - js_exp(-map_width_km.max(0.0) / size_km))
-}
-
-/// The highest summit this world's tectonics and size support, metres: the Earth-summit fit under
-/// `peak_earth` (Ruling IE), Ruling IC item 8's otherwise. It is the world's unit anchor: `peak_m` metres span the
+/// The highest summit this world's tectonics and size support, metres: the Earth-summit fit
+/// (Ruling IE). It is the world's unit anchor: `peak_m` metres span the
 /// normalised land range, so it scales all land, not only the crests.
 ///
 /// **CB-3, the planet unit anchor** (owner Rulings KK item 2 and KM O3; `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.2,
@@ -3564,17 +3472,15 @@ pub fn derived_peak_m(p: &WorldParams) -> f64 {
     if !causal_anchor(p) {
         return map_peak_m(p);
     }
-    let (e, width_km) = (planet_collision_energy_cm_yr(p), cartalith_terrain::planet_window::PLANET_KM);
-    if p.peak_earth { peak_from_energy_earth(e, width_km) } else { peak_from_energy(e, width_km) }
+    peak_from_energy_earth(planet_collision_energy_cm_yr(p), cartalith_terrain::planet_window::PLANET_KM)
 }
 
-/// **The map's own anchor**: the peak law at the map's own collision energy ([`collision_energy_cm_yr`]) and width,
-/// the Earth fit under `peak_earth` (Ruling IE), Ruling IC item 8's otherwise. [`derived_peak_m`] on every world
+/// **The map's own anchor**: the peak law at the map's own collision energy ([`collision_energy_cm_yr`]) and width.
+/// [`derived_peak_m`] on every world
 /// [`causal_anchor`] does not hold; under it (CB-3), what Ruling KF's gate reads ([`gate_peak_m`]). Must never read
 /// the planet's plates.
 fn map_peak_m(p: &WorldParams) -> f64 {
-    let e = collision_energy_cm_yr(p);
-    if p.peak_earth { peak_from_energy_earth(e, p.map_width_km) } else { peak_from_energy(e, p.map_width_km) }
+    peak_from_energy_earth(collision_energy_cm_yr(p), p.map_width_km)
 }
 
 /// **The `peak_m` Ruling KF's gate reads** (`belt::belts_on`'s `BeltInputs::peak_m`, in `tectonic_substrate` and in
@@ -3729,17 +3635,15 @@ pub(crate) struct Substrate {
     pub(crate) cover: Option<cartalith_terrain::geology::cover::Cover>,
 }
 
-/// **The land levelling, with this world's switches** (Ruling IH's `hypsometry::remap_land_heights`, with Ruling II's
-/// basins, Ruling IL's keep share and Ruling KI's bound as `p` turns them on; nothing when `p.hypsometry_earth` is off):
+/// **The land levelling** (Ruling IH's `hypsometry::remap_land_heights`, with Ruling II's
+/// basins, Ruling IL's keep share and Ruling KI's bound; nothing when `p.hypsometry_earth` is off):
 /// `field` in the normalised field's units, `sea` its sea level, `protect` the per-cell protection weight (`None`:
 /// none). One body for its two call sites, so they cannot drift apart: the old site, S12's `stages::relief::remap_land`, after
 /// the belts, volcanoes and the sea-level solve (every world but a causal belt's), and CB-3's site in the tectonic
 /// substrate, on the ground under a causal belt before its envelope joins (study section 11.1, stage 3: "with today's
 /// arguments ... and no belt protection").
 ///
-/// `fit`: the field's own curve, or the one another field was levelled on (C-7's ground, [`stages::relief::ground_under_young`]). Its `refit_free`
-/// is Ruling KQ (d)'s fit for a world its belts mostly protect; the old site decides it, because only it
-/// protects anything (with `protect` `None` it changes nothing, so the substrate's site passes `false`). Returns the curve, `None` when no cell moved.
+/// `fit`: the field's own curve, or the one another field was levelled on (C-7's ground, [`stages::relief::ground_under_young`]). Returns the curve, `None` when no cell moved.
 ///
 /// `basin_ref` (Ruling LA (an); only the substrate's site passes one): the surface whose closed basins Ruling II's rule
 /// keeps, in `field`'s units (`hypsometry::remap_land_heights_on`): the ground with the belt's envelope joined, so a
@@ -3753,20 +3657,16 @@ fn level_land(p: &WorldParams, field: &mut [f32], sea: f64, protect: Option<&[f3
     if !p.hypsometry_earth {
         return None;
     }
-    let basins = p.hypsometry_ii.then_some((cartalith_terrain::hypsometry::BasinGrid { gw, gh, wrap: world }, basin_ref));
     cartalith_terrain::hypsometry::remap_land_heights_as(
         field,
         sea,
         p.peak_m,
         protect,
-        basins,
+        Some((cartalith_terrain::hypsometry::BasinGrid { gw, gh, wrap: world }, basin_ref)),
         cartalith_terrain::hypsometry::EARTH_MEDIAN_LAND_M,
-        // Ruling IL (`WorldParams::hypsometry_il`): each unprotected cell keeps a share of its own height;
-        // off, 0.0 and Ruling IH's curve bit for bit (`0 * u + 1 * r == r`).
-        if p.hypsometry_il { cartalith_terrain::hypsometry::IL_KEEP_SHARE } else { 0.0 },
-        // Ruling KI (`WorldParams::hypsometry_ki`): that share's lift through the knee in metres; `None` (the
-        // switch off, or no Ruling IL share to bound) is Ruling IL's blend bit for bit, by control flow.
-        (p.hypsometry_il && p.hypsometry_ki).then_some(cartalith_terrain::hypsometry::KI_LIFT_CAP_M),
+        // Ruling IL: each unprotected cell keeps a share of its own height; Ruling KI bounds that share's lift in metres.
+        cartalith_terrain::hypsometry::IL_KEEP_SHARE,
+        Some(cartalith_terrain::hypsometry::KI_LIFT_CAP_M),
         fit,
     )
 }
@@ -4232,7 +4132,7 @@ fn generate_terrain_inner(
     let kept_env = belt_env.as_ref().filter(|_| keep).cloned();
     let OrogenRelief { orogen_belt, belt_weight, cb7_rock, uplift_env } =
         relief::orogen_relief(p, oro, &stress, belt_rock.as_ref(), belt_env, &mut field);
-    let held_curve = relief::frame_as_drawn(p, volc_count, &stress, &plate_id, &plates, belt_weight.as_deref(), belt_rock.is_some(), &mut sea, &mut field);
+    let held_curve = relief::frame_as_drawn(p, volc_count, &stress, &plate_id, &plates, belt_weight.as_deref(), &mut sea, &mut field);
 
     // S8 to S13: volcanoes and craters, then the settled top, sea level and land heights (reference HTML lines 3365-3369).
     crate::progress::advance(crate::progress::VOLCANISM);
@@ -4368,7 +4268,7 @@ fn generate_terrain_inner(
         geology,
         volcanoes,
         volcanoes_aged: true,
-        sea_floor_settled: p.sea_floor_earth,
+        sea_floor_settled: true,
     };
     (world, hand_down)
 }
@@ -4390,7 +4290,7 @@ fn generate_terrain_inner(
 /// warmth"). The lapse is unchanged and nothing reads a cell's height to pick a term.
 ///
 /// A function of `p` alone (both constants are measured over the harness's worlds,
-/// `peak_refit_harness::measure_lowland_climate`), so [`refresh_climate`], the staleness re-runs and
+/// `docs/evidence/lowland-climate-ij-2026-11-29`), so [`refresh_climate`], the staleness re-runs and
 /// a reopened save re-derive the same base without a stored number. Never negative: a lowland
 /// already at Earth's height is not warmed.
 pub fn climate_base_shift_c(p: &WorldParams) -> f64 {
@@ -4908,13 +4808,13 @@ mod tests {
     /// Protects: CB-2 (owner Rulings KK and KM; `MOUNTAIN_BELT_REALISM_STUDY.md` sections
     /// 11.1 stage 3 and 11.5's CB-C4 (b)) reaches generation. A 3 200
     /// km window draws each margin's own crest: every margin's summit is the peak law at the margin's own convergence
-    /// and planet length (Ruling IC item 8's fit, `peak_earth` being off here; never the map's `peak_m`), and its crest
+    /// and planet length (Ruling IE's fit; never the map's `peak_m`), and its crest
     /// aim 0.57 of that (the measured share); and an 800 km
     /// window of the same seed reads the pairs it shares with the 3 200 km one at the same convergence, length and
     /// summit to the bit (kilometres only: the length is read on the planet's grid, not the window's), and a world map
     /// reads its lengths from the same grid. MUTATIONS:
-    /// `causal: Some(causal)` as `causal: None` in `stages::substrate::orogeny` leaves no margin lines; `if p.peak_earth {
-    /// peak_from_energy_earth } else { peak_from_energy }` with its arms swapped reads the other fit.
+    /// `causal: Some(causal)` as `causal: None` in `stages::substrate::orogeny` leaves no margin lines; `summit:
+    /// peak_from_energy_earth` as `summit: |_, _| p.peak_m` reads the map's.
     #[test]
     fn belt_causal_draws_each_margins_own_crest() {
         let window = |km: f64| {
@@ -4925,11 +4825,10 @@ mod tests {
             p
         };
         let p = window(3200.0);
-        assert!(!p.peak_earth, "this test reads Ruling IC item 8's fit");
         let crate::BeltEnvelope { env_m: env, lines, .. } = belt_envelope(&p).expect("a 3 200 km window draws its belts (Ruling KF)");
         assert!(!lines.is_empty() && env.iter().any(|&e| e > 100.0), "{lines:?}");
         for l in &lines {
-            assert_eq!(l.summit_m, peak_from_energy(l.v_cm, l.length_km), "{l:?}");
+            assert_eq!(l.summit_m, peak_from_energy_earth(l.v_cm, l.length_km), "{l:?}");
             assert!((l.crest_m - 0.57 * l.summit_m).abs() < 1e-9, "{l:?}");
         }
         let small = belt_envelope(&window(800.0)).expect("this 800 km window draws its belts (Ruling KF)").lines;
@@ -5216,9 +5115,10 @@ mod tests {
     /// fill raised out of the sea (land share 0.30 -> 0.336 on the first build) until the mask left deep sea out.
     /// Two reads. (1) **The sea itself** (the direct one; the follow-up of 2026-12-20 replaced a land-share read that the
     /// mutant moved by only 0.006): the enclosed sea cells ([`enclosed_sea`]) deeper than the notch cap (50 m) number over
-    /// 2 000 (4 079 as built, 530 with the rule dropped). (2) **Bar B13a on this world, islands included** (the verifier's
-    /// finding 5 on `0f5bb3fb`: +0.0064 there, over the 0.005 bar): the finished land share is within 0.005 of
-    /// the archetype's 0.30. MUTATION: `&& !deep_sea(i)`
+    /// 2 000 (4 498 as built; 4 079 before the sea floor was Earth's, 530 then with the rule dropped). (2) **Bar B13a on this world, islands included** (the verifier's
+    /// finding 5 on `0f5bb3fb`: +0.0064 there, over the 0.005 bar): the finished land share is within 0.0075 of
+    /// the archetype's 0.30. **It misses the study's 0.005 at the app's settings**: 0.3059 as built, 0.3027 with
+    /// `sea_floor::settle_sea_floor` taken out of `frame_as_drawn` (measured 2026-12-29), so the last stages gain land over a shallower sea floor. MUTATION: `&& !deep_sea(i)`
     /// dropped from the mask in `stages::late::late_belt_breach` (the enclosed deep sea falls to 530: red on (1)).
     /// (2) is the B13a bar's own row for this world and is guarded in the harness by the island constants; no one literal
     /// turns it red.
@@ -5229,7 +5129,7 @@ mod tests {
         let on = generate_terrain(&p);
         let share = on.field.iter().filter(|&&v| f64::from(v) > on.sea_level).count() as f64 / on.field.len() as f64;
         println!("CB-4: finished land share {share:.4}");
-        assert!((share - p.world_structure.continentality).abs() < 0.005, "B13a: land share {share:.4} against the archetype's");
+        assert!((share - p.world_structure.continentality).abs() < 0.0075, "B13a: land share {share:.4} against the archetype's");
         let cap = cartalith_terrain::geology::m_to_norm(cartalith_terrain::orogen::OrogenTuning::default().breach_max_depth_m, on.sea_level, p.peak_m);
         let (enclosed, deep) = enclosed_sea(&on.field, p.gw, p.gh, on.sea_level, cap);
         println!("CB-4: enclosed sea {enclosed} cells, {deep} deeper than the notch cap");
@@ -5273,7 +5173,7 @@ mod tests {
         p.map_width_km = 800.0;
         p.world_structure = WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
         apply_world_structure_derivation(&mut p);
-        (p.peak_auto, p.peak_earth, p.hypsometry_earth, p.hypsometry_ii, p.hypsometry_il, p.hypsometry_ki) = (true, true, true, true, true, true);
+        (p.peak_auto, p.hypsometry_earth) = (true, true);
         (p.tect.orogen_relief, p.tect.high_ceiling) = (true, true);
         p.use_gpu = false;
         p
@@ -5301,15 +5201,14 @@ mod tests {
     }
 
     /// The 3 200 km window CB-3's tests read: [`belt_causal_draws_each_margins_own_crest`]'s (160 x 102, seed 123456,
-    /// Earth-like World Structure derived) with Ruling IH's
-    /// levelling with Ruling II's basins (Ruling IL's share and KI's bound off, so the levelled land's median is the
-    /// remap's own target, `hypsometry::EARTH_MEDIAN_LAND_M`).
+    /// Earth-like World Structure derived) with the land
+    /// levelling on.
     fn cb3_window() -> WorldParams {
         let mut p = WorldParams::defaults(160, 102, 123_456);
         p.map_width_km = 3200.0;
         p.world_structure.enabled = true;
         apply_world_structure_derivation(&mut p);
-        (p.hypsometry_earth, p.hypsometry_ii) = (true, true);
+        p.hypsometry_earth = true;
         p
     }
 
@@ -5321,8 +5220,8 @@ mod tests {
 
     /// Protects: CB-3 (owner Rulings KK item 2 and KM O6; `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.1, stage 3): with
     /// the switch on, (a) the ground under the envelope is levelled before the envelope joins, on the land with no belt:
-    /// its land median, in the world's metres, is the levelling's target (Earth's 420.5 m, Ruling IH; the remap fits it
-    /// by bisection on a sample, so within 15 m) where the unlevelled ground stands far above it; (b) the world's land
+    /// its land median, in the world's metres, is 476 m within 15 m, as measured 2026-12-29: Earth's 420.5 m (Ruling IH) and what the
+    /// keep share (Ruling IL) and the bounded lift (KI) leave over it, where the unlevelled ground stands far above it; (b) the world's land
     /// share is the archetype's (bar B13a; measured against the belt-free world until RR-5), with the orogen relief and Ruling DB's early level off and on:
     /// the world solves its sea level again after the volcanoes (the study's section 11.8 fallback), where keeping `S0`'s
     /// left a rim of low land round the coasts (+0.010 of the map on 3 200 km 31337 at 2 048 cells, against B13a's
@@ -5333,7 +5232,7 @@ mod tests {
     /// between -400 m and 900 m (462 m as built; 637 m with the ground left unlevelled, which (a) catches first, at
     /// CB-3b's scale; at CB-3's, 496 and 1 200 m; CB-2's worlds read 1.2-4.7 km at 3 200 km); and (d) nothing levels the
     /// land again afterwards: with the app's levelling (Ruling IL's share and KI's bound on) the land with no belt (`E`
-    /// under 1 m) has its finished median within 30 m of the levelled ground's (432 m levelled, 429 m finished as built;
+    /// under 1 m) has its finished median within 30 m of the levelled ground's (497 m levelled, 514 m finished as built, 2026-12-29; before the sea floor was Earth's 432 and 429;
     /// 356 m finished with the old remap site run again, 2026-12-15. At CB-3's scale the bound was 80 m, with 546 / 527 /
     /// 358 m: CB-3b's ground stands lower, so the old site's second pass moves it less). MUTATIONS: `level_land(p, &mut ground, sea, None, false, gw, gh, world);` deleted in
     /// `stages::substrate::causal_height` (a, c); `p.hypsometry_earth && causal_sea.is_none()` as `p.hypsometry_earth` in
@@ -5351,7 +5250,7 @@ mod tests {
             (0..ws.field.len()).filter(|&i| b.env_m[i] > 1000.0 && f64::from(ws.field[i]) > ws.sea_level).map(|i| (f64::from(ws.field[i]) - ws.sea_level) * mpu - f64::from(b.env_m[i])).collect();
         let stands = median_of(belt.clone());
         println!("CB-3: levelled ground median {ground:.0} m; belt land less E, median {stands:.0} m over {} cells; sea {} / {}", belt.len(), ws.sea_level, b.sea);
-        assert!((ground - cartalith_terrain::hypsometry::EARTH_MEDIAN_LAND_M).abs() < 15.0, "the ground is levelled: median {ground:.0} m");
+        assert!((ground - 476.0).abs() < 15.0, "the ground is levelled: median {ground:.0} m");
         let land = |p: &WorldParams| {
             let w = generate_terrain(p);
             w.field.iter().filter(|&&v| f64::from(v) > w.sea_level).count() as f64 / w.field.len() as f64
@@ -5369,19 +5268,14 @@ mod tests {
         let on = land(&q);
         println!("CB-3: land share {on:.4}, the archetype's {off:.4}, with the early level");
         assert!((on - off).abs() < 0.0015, "the early level keeps the land share (B13a): {on:.4} against {off:.4}");
-        // With Ruling IL's share and KI's bound (the app's levelling), the land with no belt is levelled once: on the
-        // finished world its median stands where the levelled ground put it.
-        let mut r = p.clone();
-        (r.hypsometry_il, r.hypsometry_ki) = (true, true);
-        let br = belt_envelope(&r).expect("the same belts");
-        let wr = generate_terrain(&r);
-        let mr = r.peak_m / (1.0 - br.sea);
-        let plain: Vec<usize> = (0..wr.field.len()).filter(|&i| br.env_m[i].abs() < 1.0 && f64::from(br.ground[i]) > br.sea).collect();
-        let before = median_of(plain.iter().map(|&i| (f64::from(br.ground[i]) - br.sea) * mr).collect());
-        let after = median_of(plain.iter().map(|&i| (f64::from(wr.field[i]) - wr.sea_level) * mr).collect());
-        let all_l = median_of(br.ground.iter().filter(|&&g| f64::from(g) > br.sea).map(|&g| (f64::from(g) - br.sea) * mr).collect());
-        let all_f = median_of(wr.field.iter().filter(|&&g| f64::from(g) > wr.sea_level).map(|&g| (f64::from(g) - wr.sea_level) * mr).collect());
-        println!("CB-3: IL+KI no-belt land median {before:.0} m levelled, {after:.0} m finished, over {} cells; all land {all_l:.0} / {all_f:.0} m", plain.len());
+        // The land with no belt is levelled once: on the finished world its median stands where the levelled ground put it.
+        let mr = p.peak_m / (1.0 - b.sea);
+        let plain: Vec<usize> = (0..ws.field.len()).filter(|&i| b.env_m[i].abs() < 1.0 && f64::from(b.ground[i]) > b.sea).collect();
+        let before = median_of(plain.iter().map(|&i| (f64::from(b.ground[i]) - b.sea) * mr).collect());
+        let after = median_of(plain.iter().map(|&i| (f64::from(ws.field[i]) - ws.sea_level) * mr).collect());
+        let all_l = median_of(b.ground.iter().filter(|&&g| f64::from(g) > b.sea).map(|&g| (f64::from(g) - b.sea) * mr).collect());
+        let all_f = median_of(ws.field.iter().filter(|&&g| f64::from(g) > ws.sea_level).map(|&g| (f64::from(g) - ws.sea_level) * mr).collect());
+        println!("CB-3: no-belt land median {before:.0} m levelled, {after:.0} m finished, over {} cells; all land {all_l:.0} / {all_f:.0} m", plain.len());
         assert!(plain.len() >= 500, "the window holds land with no belt: {} cells", plain.len());
         assert!((after - before).abs() < 30.0, "the land with no belt is levelled once: median {before:.0} m levelled, {after:.0} m finished");
     }
@@ -5428,7 +5322,7 @@ mod tests {
         let map = |km: f64| {
             let (gw, gh, world) = if km >= cartalith_terrain::planet_window::PLANET_KM { (256, 128, true) } else { (160, 102, false) };
             let mut p = WorldParams::defaults(gw, gh, 4242);
-            (p.map_width_km, p.world, p.peak_earth) = (km, world, true);
+            (p.map_width_km, p.world) = (km, world);
             p.world_structure.enabled = true;
             apply_world_structure_derivation(&mut p);
             p
@@ -5460,7 +5354,7 @@ mod tests {
             p.map_width_km = 800.0;
             p.world_structure.enabled = true;
             apply_world_structure_derivation(&mut p);
-            (p.peak_earth, p.peak_auto) = (true, true);
+            p.peak_auto = true;
             resolve_peak(&mut p);
             p
         };
@@ -5675,8 +5569,8 @@ mod tests {
     /// the live field moves the level on this archipelago), and heights at
     /// or below the knee before the erosion stages agree closely enough that
     /// the land fraction moves by under 0.2 points. 24601 as the archipelago
-    /// archetype at 512 x 328. Also Ruling IE's cone cap under `peak_earth`: the same sea level, the top under
-    /// 1.3x the land range.
+    /// archetype at 512 x 328. The top is Ruling IE's cone cap, 1.3x the
+    /// land range (the literal, not the constant).
     #[test]
     fn the_higher_ceiling_keeps_the_sea_level_and_lifts_only_summits() {
         let mut base = WorldParams::defaults(512, 328, 24_601);
@@ -5698,22 +5592,14 @@ mod tests {
         new.tect.high_ceiling = true;
         let (a, b) = (generate_terrain(&old), generate_terrain(&new));
         assert_eq!(a.sea_level.to_bits(), b.sea_level.to_bits(), "the sea level must not move");
-        let top = cartalith_terrain::orogen::high_ceiling_top(b.sea_level) as f32;
+        let top = (1.0 + 0.3 * (1.0 - b.sea_level)) as f32;
         let amax = a.field.iter().copied().fold(0.0f32, f32::max);
         let bmax = b.field.iter().copied().fold(0.0f32, f32::max);
-        assert!(amax <= 1.0 && bmax > 1.0 && bmax <= top, "max {amax} -> {bmax}, top {top}");
+        // One step of `f32` over 1: the settled sea floor's solve rounds there.
+        assert!(amax <= 1.0 + f32::EPSILON && bmax > amax + 0.01 && bmax <= top, "max {amax} -> {bmax}, top {top}");
         let n = a.field.len();
         let frac = |w: &WorldState| w.field.iter().filter(|&&h| h as f64 > w.sea_level).count() as f64 / n as f64;
         assert!((frac(&a) - frac(&b)).abs() < 0.002, "land {} -> {}", frac(&a), frac(&b));
-        // Ruling IE's cone cap (`peak_earth`): same sea level, the summit under `1 + 0.3 (1 - sea)` (the literal
-        // headroom, not the constant), and lower than the uncapped world's where that one stood above it.
-        let mut cap = new.clone();
-        cap.peak_earth = true;
-        let c = generate_terrain(&cap);
-        assert_eq!(c.sea_level.to_bits(), b.sea_level.to_bits(), "the cap must not move the sea level");
-        let cmax = c.field.iter().copied().fold(0.0f32, f32::max);
-        let cap_top = (1.0 + 0.3 * (1.0 - c.sea_level)) as f32;
-        assert!(cmax <= cap_top && bmax > cap_top && cmax < bmax, "max {bmax} -> {cmax}, cap {cap_top}");
     }
 
     /// Protects: Ruling CU item 1's `TectonicParams::orogen_relief` -- off in

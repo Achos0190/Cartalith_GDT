@@ -241,7 +241,7 @@ pub fn encode_heights(field: &[f32], sea_level: f64, darkest: f64) -> Vec<u8> {
 /// read it from [`preview_field`]. `byte >= SEA_BYTE` is **exactly** `land_mask`'s `1` (a test holds the two together over a real
 /// field), so every consumer of the mask keeps its meaning.
 ///
-/// The sea is drawn as the made world draws it: with [`WorldParams::sea_floor_earth`] its floor is settled here as S6b settles it
+/// The sea is drawn as the made world draws it: its floor is settled here as S6b settles it
 /// (`stages::relief::frame_as_drawn`), and read by the same rule. No cell changes sides by that, so the mask stays exact.
 ///
 /// Empty exactly when [`preview_height`] is `None`, never a plausible field.
@@ -250,10 +250,8 @@ pub fn height_bytes(p: &WorldParams, preview_w: usize) -> Vec<u8> {
     match preview_field(p, preview_w) {
         Some((mut field, sea_level)) => {
             use cartalith_terrain::sea_floor::{darkest_depth, settle_sea_floor};
-            if p.sea_floor_earth {
-                settle_sea_floor(&mut field, sea_level, p.peak_m / (1.0 - sea_level).max(1e-6), crate::stages::relief::ocean_depths(p));
-            }
-            encode_heights(&field, sea_level, darkest_depth(sea_level, p.sea_floor_earth))
+            settle_sea_floor(&mut field, sea_level, p.peak_m / (1.0 - sea_level).max(1e-6), crate::stages::relief::ocean_depths(p));
+            encode_heights(&field, sea_level, darkest_depth(sea_level, true))
         }
         None => Vec::new(),
     }
@@ -302,7 +300,7 @@ mod tests {
         assert!(bytes.iter().any(|&b| b >= 200) && bytes.iter().any(|&b| b <= 60), "both ends of the range occur");
     }
 
-    /// Protects the preview of a world with a settled floor (`WorldParams::sea_floor_earth`): the coast is the same cell for cell, and the sea of an island world, whose level lies
+    /// Protects the preview's settled floor: the coast is [`land_mask`]'s cell for cell, and the sea of an island world, whose level lies
     /// high, is no paler than an ordinary map's (127 is the shore, 0 the deepest). MUTATION: `darkest_depth(sea_level, false)`; red, the sea is all shallows.
     #[test]
     fn a_settled_floor_keeps_the_coast_and_the_shades() {
@@ -310,12 +308,10 @@ mod tests {
         (p.map_width_km, p.peak_m) = (4000.0, 8000.0);
         p.world_structure = crate::WorldStructureParams { enabled: true, continentality: 0.05, fragmentation: 1.0, tectonic_energy: 0.9, ocean_depth: 0.8, hotspot_density: 1.0 };
         let mean = |b: &[u8]| { let s: Vec<f64> = b.iter().filter(|b| **b < SEA_BYTE).map(|b| f64::from(*b)).collect(); s.iter().sum::<f64>() / s.len() as f64 };
-        let before = height_bytes(&p, 128);
-        p.sea_floor_earth = true;
         let after = height_bytes(&p, 128);
-        assert!(before.iter().zip(&after).all(|(b, a)| (*b >= SEA_BYTE) == (*a >= SEA_BYTE)), "a cell changed sides");
+        assert!(land_mask(&p, 128).iter().zip(&after).all(|(b, a)| (*b == 1) == (*a >= SEA_BYTE)), "a cell changed sides");
         let ordinary = mean(&height_bytes(&region(7, 1024, 655), 128));
-        assert!(before != after && (20.0..100.0).contains(&ordinary), "premise: an ordinary sea, {ordinary}");
+        assert!((20.0..100.0).contains(&ordinary), "premise: an ordinary sea, {ordinary}");
         assert!(mean(&after) < ordinary, "the sea is {} light, an ordinary one {ordinary}", mean(&after));
     }
 

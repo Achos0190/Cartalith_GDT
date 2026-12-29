@@ -24,8 +24,7 @@
 //! their height and the blend fades out with the belt's own smooth edge. Protected cells get no
 //! climate term (owner, Ruling IH: *"The plateaus should follow the climate simulation"*).
 //!
-//! **Ruling II's follow-ups** (owner, 2026-11-29; `WorldParams::hypsometry_ii`, off unless asked
-//! for, so Ruling IH's worlds keep their bits). Closed basins keep their depth below their sill
+//! **Ruling II's follow-ups** (owner, 2026-11-29; `basins`). Closed basins keep their depth below their sill
 //! ([`remap_land_heights`]' `basins`, [`spill_and_basin_weight`]): the curve's lowland slope of about
 //! [`LINEAR_SHARE`] had flattened them under the lake classifier's depth, and lake area roughly
 //! halved at 800-2 400 km. And the belt's protection is spread outward ([`soften_belt_skirt`],
@@ -33,17 +32,16 @@
 //! basin's floor sits its old depth under its remapped sill, so the height order kept above
 //! holds for cells in no basin only.
 //!
-//! **Ruling IL: a gentler remap** (owner, 2026-11-29; `WorldParams::hypsometry_il`, off unless asked
-//! for). Each unprotected cell keeps [`IL_KEEP_SHARE`] of its own height on top of the curve's
+//! **Ruling IL: a gentler remap** (owner, 2026-11-29; `keep`). Each unprotected cell keeps [`IL_KEEP_SHARE`] of its own height on top of the curve's
 //! (`remap_land_heights`' `keep`): `u' = k u + (1 - k) remap(u)`. The lowland then keeps a quarter of its
 //! old height and of its old spread, so its climate lies between Ruling II's and the remap-off world's
 //! without any climate term. Protected cells, basin depths, the coast, the crest and the height order are
 //! all kept (each is kept by both terms of the blend). The land median is no longer on Earth's 420 m: it
-//! sits at about 0.9-1.1 km (measured, `peak_refit_harness::measure_lowland_remap_il`), which the owner
+//! sits at about 0.9-1.1 km (measured, `docs/evidence/lowland-remap-il-2026-11-29`), which the owner
 //! accepted ("lowlands may sit somewhat above Earth's curve").
 //!
 //! **Ruling KI: Ruling IL's lift bounded in metres** (owner, 2026-12-13, "Fix before refactor";
-//! `WorldParams::hypsometry_ki`, off unless asked for). Ruling IL's lift on a cell, `k (u - remap(u))`, grows
+//! `lift_cap_m`). Ruling IL's lift on a cell, `k (u - remap(u))`, grows
 //! with the cell's own height, so with the peak and the map width: foothills and belt skirts at 0.5-2 km on
 //! Ruling II's map rose 0.3-0.9 km, and by the lapse alone (every newly frozen cell is explained by the lapse
 //! times its lift, no residual from albedo or currents) all frozen land stood 18-33 % above Ruling II's world.
@@ -51,13 +49,6 @@
 //! kept almost whole, a large one comes out near the cap. The climate model is unchanged (Ruling IN item 1).
 //! Everything Ruling IL keeps is still kept: the knee is strictly increasing, never above the lift, and zero
 //! where the lift is zero.
-//!
-//! **Ruling KQ (d): a world its belts mostly protect keeps its lakes** (owner, 2026-12-15;
-//! `WorldParams::hypsometry_kq`, off unless asked for). Where the protected land alone holds the land median above the
-//! target, no gamma reaches it: the fit ran to [`GAMMA_MAX`], every unprotected cell fell to about
-//! [`LINEAR_SHARE`] of its height, and the shallow basins left were drained by the later passes (51203, Earth-like,
-//! 2 400 km: 1 177 lake cells without the remap, 1 with it). With `refit_free` such a world, and no other, is
-//! fitted over the land the curve can move ([`remap_land_heights`]).
 //!
 //! **What it must never do.**
 //! - Move a cell across the land/sea split at this stage: a sea cell is never touched, and the curve
@@ -95,7 +86,7 @@ pub const PROTECT_FULL_AT: f32 = 0.5;
 /// **Ruling IJ** (`cartalith_engine::climate_base_shift_c`): the substrate's lowland, as a share of
 /// `peak_m` -- the mean of `(h - sea) / (1 - sea)` over the land the remap puts below 1 000 m, taken
 /// on the same cells of the world generated without the remap. MEASURED, not fitted to the bar:
-/// `peak_refit_harness::measure_lowland_climate`, five seeds (483920, 912345, 246371, 83744, 51203)
+/// `docs/evidence/lowland-climate-ij-2026-11-29`, five seeds (483920, 912345, 246371, 83744, 51203)
 /// at 800 / 1 200 / 2 400 km, `params::defaults()` (`docs/evidence/lowland-climate-ij-2026-11-29/`).
 pub const LOWLAND_SUBSTRATE_SHARE: f64 = 0.342;
 
@@ -106,7 +97,7 @@ pub const LOWLAND_EARTH_MEAN_M: f64 = 302.0;
 
 /// **Ruling IL**: the share of each unprotected land cell's own height above the sea kept on top of
 /// the curve's (`remap_land_heights`' `keep`). **Labelled judgement, chosen by measurement**
-/// (2026-11-29, `cartalith-godot`'s `peak_refit_harness::measure_lowland_remap_il`, five seeds at 800 /
+/// (2026-11-29, `docs/evidence/lowland-remap-il-2026-11-29`, five seeds at 800 /
 /// 1 200 / 2 400 km and the planet, `docs/evidence/lowland-remap-il-2026-11-29/`) against the owner's
 /// guides: desert and savanna back to 50-70 % or more of the way from Ruling IJ's world (nearly none) to
 /// Ruling II's, snow near II's, the lowland allowed up to II's warmth ("Lowlands can come up to a good
@@ -120,7 +111,7 @@ pub const IL_KEEP_SHARE: f64 = 0.25;
 
 /// **Ruling KI**: the height in metres that Ruling IL's lift on one cell approaches and never reaches
 /// (`remap_land_heights`' `lift_cap_m`, through [`ki_lift_knee`]). **Labelled judgement, chosen by
-/// measurement** (2026-12-13/14, `cartalith-godot`'s `peak_refit_harness::measure_frozen_ki`, five seeds at 800 /
+/// measurement** (2026-12-13/14, `docs/evidence/frozen-heights-ki-2026-12-13`, five seeds at 800 /
 /// 1 200 / 2 400 km on the app's Classic worlds, `docs/evidence/frozen-heights-ki-2026-12-13/`) against the owner's
 /// guide of about 15 % more frozen land than Ruling II's world. At 575 m all frozen land is 14.3 / 15.0 / 15.3 %
 /// above II's (seed means; Ruling IL's unbounded lift: 18.4 / 23.4 / 33.0 %). Swept: this knee at 400 / 500 / 650 m
@@ -158,7 +149,7 @@ pub fn ki_lift_knee(l: f64, c: f64) -> f64 {
 /// a per cent of the full one.
 const FIT_SAMPLES: usize = 200_000;
 
-/// The grid a basin-keeping remap needs (Ruling II, `WorldParams::hypsometry_ii`): its size and
+/// The grid a basin-keeping remap needs (Ruling II): its size and
 /// whether it wraps east-west (a planet), so [`remap_land_heights`] can find the field's closed
 /// basins itself ([`spill_and_basin_weight`]).
 #[derive(Debug, Clone, Copy)]
@@ -172,7 +163,7 @@ pub struct BasinGrid {
 /// moved, because the land median was already at or below the target, or there is no land).
 /// `protect`, when given, is a per-cell weight (`>= PROTECT_FULL_AT` is fully protected).
 ///
-/// `basins`, when given (Ruling II, `WorldParams::hypsometry_ii`), keeps every closed basin's depth
+/// `basins`, when given (Ruling II), keeps every closed basin's depth
 /// below its sill: the field's depression-filled surface is found ([`spill_and_basin_weight`]), and
 /// a cell `d` under its spill level `s` is remapped as **its spill level's remap minus `d`**, with
 /// one protection weight for the whole basin (the least on it and its rim), floored at the linear
@@ -181,7 +172,7 @@ pub struct BasinGrid {
 /// [`LINEAR_SHARE`], so without this a 40 m-deep basin came out a few metres deep, under the lake
 /// classifier's fixed normalised depth (`cartalith_civ::LAKE_DEPTH`, 32-55 m at 800-2 400 km), and
 /// the carve and erosion passes then breached what was left (measured 2026-11-29,
-/// `peak_refit_harness::measure_lowland_lakes`: pooled cells deeper than `LAKE_DEPTH` fell 3-30x at
+/// `docs/evidence/lowland-lakes-ii-2026-11-29`: pooled cells deeper than `LAKE_DEPTH` fell 3-30x at
 /// the remap itself). One weight per basin because a protection gradient across a basin (a belt's
 /// skirt) otherwise tilts it by the gradient times the plateau-to-plain drop, hundreds of metres,
 /// which emptied it (measured with the skirt on, before the shared weight: 912345 at 800 km kept
@@ -201,21 +192,11 @@ pub struct BasinGrid {
 /// comes out unchanged. The curve and its fit are the
 /// same either way.
 ///
-/// `refit_free` (Ruling KQ (d), `WorldParams::hypsometry_kq`; `false` for every earlier remap) changes only a world
-/// whose land median cannot reach the target at any gamma up to [`GAMMA_MAX`], because protected cells hold it up: the
-/// fit is then taken over the cells the curve can move (weight under 1), so they get Earth's median and their own
-/// land's relief instead of being flattened to pay for the belt. The whole land's median then stands above
-/// `target_m`, as it did before (it was out of reach). It may answer 1.0, no cell moved, when the movable land is
-/// already at or under the target. Why not every world: fitting each on its movable land lifts the medians and the
-/// frozen land the owner accepted with Rulings KI and KJ (measured,
-/// `docs/evidence/belt-lakes-51203-2026-12-15/`). With no `protect`, or a reachable target, it is bit for bit the
-/// remap without it.
-///
 /// # Panics
 /// If `protect` is given and is not `field.len()` long, or `basins` does not describe `field`.
-#[allow(clippy::too_many_arguments)] // Rulings IL, KI and KQ each add one scalar; a struct with one production caller is not worth a type.
-pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Option<&[f32]>, basins: Option<BasinGrid>, target_m: f64, keep: f64, lift_cap_m: Option<f64>, refit_free: bool) -> f64 {
-    remap_land_heights_on(field, sea, peak_m, protect, basins.map(|g| (g, None)), target_m, keep, lift_cap_m, refit_free)
+#[allow(clippy::too_many_arguments)] // Rulings IL and KI each add one scalar; a struct with one production caller is not worth a type.
+pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Option<&[f32]>, basins: Option<BasinGrid>, target_m: f64, keep: f64, lift_cap_m: Option<f64>) -> f64 {
+    remap_land_heights_on(field, sea, peak_m, protect, basins.map(|g| (g, None)), target_m, keep, lift_cap_m)
 }
 
 /// [`remap_land_heights`] with Ruling II's basins read on another surface: `basins` carries the grid and, optionally,
@@ -246,8 +227,8 @@ pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Opt
 /// # Panics
 /// As [`remap_land_heights`], and if the reference is not `field.len()` long.
 #[allow(clippy::too_many_arguments)] // as `remap_land_heights`, the reference folded into `basins`.
-pub fn remap_land_heights_on(field: &mut [f32], sea: f64, peak_m: f64, protect: Option<&[f32]>, basins: Option<(BasinGrid, Option<&[f32]>)>, target_m: f64, keep: f64, lift_cap_m: Option<f64>, refit_free: bool) -> f64 {
-    remap_land_heights_as(field, sea, peak_m, protect, basins, target_m, keep, lift_cap_m, LandFit::Own { refit_free }).map_or(1.0, |c| c.gamma)
+pub fn remap_land_heights_on(field: &mut [f32], sea: f64, peak_m: f64, protect: Option<&[f32]>, basins: Option<(BasinGrid, Option<&[f32]>)>, target_m: f64, keep: f64, lift_cap_m: Option<f64>) -> f64 {
+    remap_land_heights_as(field, sea, peak_m, protect, basins, target_m, keep, lift_cap_m, LandFit::Own).map_or(1.0, |c| c.gamma)
 }
 
 /// The curve a levelling laid a world's land on: its exponent, and the highest land it was drawn up to, in shares of the range above the sea.
@@ -261,7 +242,7 @@ pub struct LandCurve {
 #[derive(Clone, Copy, Debug)]
 pub enum LandFit {
     /// The field's own, fitted as [`remap_land_heights`] says.
-    Own { refit_free: bool },
+    Own,
     /// The one an earlier levelling gave, `None` where that moved nothing: then this moves nothing either.
     As(Option<LandCurve>),
 }
@@ -330,21 +311,13 @@ pub fn remap_land_heights_as(field: &mut [f32], sea: f64, peak_m: f64, protect: 
         }
     };
     let step = (land.len() / FIT_SAMPLES).max(1);
-    let mut sample: Vec<(f64, f64, f64)> = land.iter().step_by(step).map(|&i| (u(i), depth(i), wt(i))).collect();
+    let sample: Vec<(f64, f64, f64)> = land.iter().step_by(step).map(|&i| (u(i), depth(i), wt(i))).collect();
     let median_of = |sample: &[(f64, f64, f64)], gamma: f64| {
         let mut v: Vec<f64> = sample.iter().map(|&(ui, d, w)| remap(ui, d, w, gamma)).collect();
         let k = v.len() / 2;
         *v.select_nth_unstable_by(k, f64::total_cmp).1
     };
     let target = target_m / peak_m;
-    // Ruling KQ (d): protected land holds the median out of reach, so fit the land the curve can move instead.
-    if matches!(fit, LandFit::Own { refit_free: true }) && median_of(&sample, GAMMA_MAX) >= target {
-        let free: Vec<_> = sample.iter().copied().filter(|&(_, _, w)| w < 1.0).collect();
-        // Nothing movable: the curve moves no cell whatever gamma is, so the whole sample stands.
-        if !free.is_empty() {
-            sample = free;
-        }
-    }
     let median = |gamma: f64| median_of(&sample, gamma);
     let gamma = if let LandFit::As(Some(given)) = fit {
         given.gamma
@@ -474,7 +447,7 @@ fn spill_pour_and_basin_weight(field: &[f32], sea: f64, own_wt: &[f64], g: Basin
 
 /// How far, in km, Ruling II's softened skirt carries the belt's protection out onto the lowered plain
 /// ([`soften_belt_skirt`]'s blur radius; two passes reach twice it). **Labelled judgement, chosen by
-/// measurement** (2026-11-29, `peak_refit_harness::measure_lowland_lakes`' `SK` rows, five seeds at
+/// measurement** (2026-11-29, `docs/evidence/lowland-lakes-ii-2026-11-29`' `SK` rows, five seeds at
 /// 800, 1 200 and 2 400 km): the belt weight rises from 0 to full protection over a few tens of km
 /// (`orogen::OrogenTuning::belt_km` 30 km, three box passes), so a plateau's whole drop to the
 /// remapped plain fell inside that band and the band's median slope doubled against the switch-off
@@ -526,7 +499,7 @@ mod tests {
         let mut w = vec![0f32; f.len()];
         w[900] = 0.5; // one protected high cell, at exactly the full-protection weight
         w[950] = 0.25; // and one half protected
-        let g = remap_land_heights(&mut f, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, None, false);
+        let g = remap_land_heights(&mut f, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, None);
         assert!(g > 1.0 && g < GAMMA_MAX, "a fitted curve: {g}");
         for i in 0..f.len() {
             assert_eq!(before[i] as f64 > sea, f[i] as f64 > sea, "land mask moved at {i}");
@@ -565,8 +538,8 @@ mod tests {
         let g = BasinGrid { gw, gh, wrap: false };
         let ramp: Vec<f32> = (0..gw * gh).map(|i| (0.41 + 0.59 * (i % gw) as f64 / (gw - 1) as f64) as f32).collect();
         let (mut a, mut b) = (ramp.clone(), ramp.clone());
-        let ga = remap_land_heights(&mut a, sea, peak, None, None, EARTH_MEDIAN_LAND_M, 0.0, None, false);
-        let gb = remap_land_heights(&mut b, sea, peak, None, Some(g), EARTH_MEDIAN_LAND_M, 0.0, None, false);
+        let ga = remap_land_heights(&mut a, sea, peak, None, None, EARTH_MEDIAN_LAND_M, 0.0, None);
+        let gb = remap_land_heights(&mut b, sea, peak, None, Some(g), EARTH_MEDIAN_LAND_M, 0.0, None);
         assert_eq!(ga, gb);
         assert_eq!(a, b, "a field with no basin must not move under the basin rule");
         let mut f = ramp.clone();
@@ -579,8 +552,8 @@ mod tests {
         let gradient: Vec<f32> = (0..gw * gh).map(|i| 0.5 * (i % gw) as f32 / (gw - 1) as f32).collect();
         for protect in [None, Some(gradient.as_slice())] {
             let (mut with, mut without) = (f.clone(), f.clone());
-            remap_land_heights(&mut with, sea, peak, protect, Some(g), EARTH_MEDIAN_LAND_M, 0.0, None, false);
-            remap_land_heights(&mut without, sea, peak, protect, None, EARTH_MEDIAN_LAND_M, 0.0, None, false);
+            remap_land_heights(&mut with, sea, peak, protect, Some(g), EARTH_MEDIAN_LAND_M, 0.0, None);
+            remap_land_heights(&mut without, sea, peak, protect, None, EARTH_MEDIAN_LAND_M, 0.0, None);
             assert!(depth(&without) < 0.002, "premise: the curve alone flattens the basin ({})", depth(&without));
             assert!((depth(&with) - 0.004).abs() < 1e-4, "the basin keeps its 0.004 below its sill: {}", depth(&with));
             for i in 0..f.len() {
@@ -604,8 +577,8 @@ mod tests {
         let ramp: Vec<f32> = (0..gw * gh).map(|i| (0.41 + 0.59 * (i % gw) as f64 / (gw - 1) as f64) as f32).collect();
         let (mut a, mut b) = (ramp.clone(), ramp.clone());
         assert_eq!(
-            remap_land_heights(&mut a, sea, peak, None, Some(g), EARTH_MEDIAN_LAND_M, 0.0, None, false),
-            remap_land_heights_on(&mut b, sea, peak, None, Some((g, None)), EARTH_MEDIAN_LAND_M, 0.0, None, false)
+            remap_land_heights(&mut a, sea, peak, None, Some(g), EARTH_MEDIAN_LAND_M, 0.0, None),
+            remap_land_heights_on(&mut b, sea, peak, None, Some((g, None)), EARTH_MEDIAN_LAND_M, 0.0, None)
         );
         assert_eq!(a, b, "no reference: the remap as before");
         let at = |x: usize, y: usize| y * gw + x;
@@ -633,8 +606,8 @@ mod tests {
         };
         assert!((depth(&ground) - 0.004).abs() < 1e-5, "premise: the joined pit is 0.004 deep ({})", depth(&ground));
         let (mut with, mut without) = (ground.clone(), ground.clone());
-        remap_land_heights_on(&mut with, sea, peak, None, Some((g, Some(&reference))), EARTH_MEDIAN_LAND_M, 0.0, None, false);
-        remap_land_heights_on(&mut without, sea, peak, None, Some((g, None)), EARTH_MEDIAN_LAND_M, 0.0, None, false);
+        remap_land_heights_on(&mut with, sea, peak, None, Some((g, Some(&reference))), EARTH_MEDIAN_LAND_M, 0.0, None);
+        remap_land_heights_on(&mut without, sea, peak, None, Some((g, None)), EARTH_MEDIAN_LAND_M, 0.0, None);
         assert!(depth(&without) < 0.003, "premise: on the ground's own basins the curve flattens the pit ({})", depth(&without));
         assert!((depth(&with) - 0.004).abs() < 1e-4, "the pit keeps its 0.004 under its spill: {}", depth(&with));
         for i in 0..gw * gh {
@@ -689,7 +662,7 @@ mod tests {
             assert!((before - (40.0 + de_m)).abs() < 0.1, "premise: the joined pit is 40 m + de deep ({before} m)");
             let reference = join(&ground);
             let mut lev = ground.clone();
-            remap_land_heights_on(&mut lev, sea, peak, None, Some((g, Some(&reference))), EARTH_MEDIAN_LAND_M, keep, cap, false);
+            remap_land_heights_on(&mut lev, sea, peak, None, Some((g, Some(&reference))), EARTH_MEDIAN_LAND_M, keep, cap);
             let after = depth_m(&lev);
             assert!((after - before).abs() < 0.05, "de {de_m} m, keep {keep}: the joined pit was {before:.2} m deep, is {after:.2} m");
             for i in 0..gw * gh {
@@ -727,8 +700,8 @@ mod tests {
         let mut w = vec![0f32; ramp.len()];
         w[900] = 0.5;
         let (mut a, mut b) = (ramp.clone(), ramp.clone());
-        let ga = remap_land_heights(&mut a, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, None, false);
-        let gb = remap_land_heights(&mut b, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, None, false);
+        let ga = remap_land_heights(&mut a, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, None);
+        let gb = remap_land_heights(&mut b, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, None);
         assert_eq!(ga, gb, "the curve is fitted before the blend");
         let med = |f: &[f32]| {
             let mut m: Vec<f64> = f.iter().filter(|&&h| h as f64 > sea).map(|&h| (h as f64 - sea) / (1.0 - sea) * peak).collect();
@@ -794,9 +767,9 @@ mod tests {
         w[900] = 0.5;
         let cap_m = 300.0;
         let (mut a, mut il, mut ki) = (ramp.clone(), ramp.clone(), ramp.clone());
-        let ga = remap_land_heights(&mut a, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, None, false);
-        remap_land_heights(&mut il, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, None, false);
-        let gk = remap_land_heights(&mut ki, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, Some(cap_m), false);
+        let ga = remap_land_heights(&mut a, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, None);
+        remap_land_heights(&mut il, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, None);
+        let gk = remap_land_heights(&mut ki, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, Some(cap_m));
         assert_eq!(ga, gk, "the curve is fitted before the bound");
         assert_ne!(il, ki, "premise: the ramp's upper lifts exceed the cap");
         let m = |h: f32| (h as f64 - sea) / (1.0 - sea) * peak;
@@ -822,7 +795,7 @@ mod tests {
         assert_eq!(ki[999], ramp[999], "the crest moved");
         // `keep` at 0: a cap has nothing to bound, and the curve comes out bit for bit.
         let mut zero = ramp.clone();
-        remap_land_heights(&mut zero, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, Some(cap_m), false);
+        remap_land_heights(&mut zero, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, Some(cap_m));
         assert_eq!(zero, a, "a cap with no share moved the curve");
     }
 
@@ -835,9 +808,9 @@ mod tests {
         let (sea, peak) = (0.4, 6000.0);
         let ramp: Vec<f32> = (0..1000).map(|i| (0.3 + 0.7 * i as f64 / 999.0) as f32).collect();
         let (mut a, mut il, mut ki) = (ramp.clone(), ramp.clone(), ramp.clone());
-        remap_land_heights(&mut a, sea, peak, None, None, EARTH_MEDIAN_LAND_M, 0.0, None, false);
-        remap_land_heights(&mut il, sea, peak, None, None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, None, false);
-        remap_land_heights(&mut ki, sea, peak, None, None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, Some(KI_LIFT_CAP_M), false);
+        remap_land_heights(&mut a, sea, peak, None, None, EARTH_MEDIAN_LAND_M, 0.0, None);
+        remap_land_heights(&mut il, sea, peak, None, None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, None);
+        remap_land_heights(&mut ki, sea, peak, None, None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, Some(KI_LIFT_CAP_M));
         let m = |h: f32| (h as f64 - sea) / (1.0 - sea) * peak;
         let mut past_knee = 0;
         for i in (0..ramp.len()).filter(|&i| ramp[i] as f64 > sea) {
@@ -847,38 +820,6 @@ mod tests {
             past_knee += usize::from(l > 575.0);
         }
         assert!(past_knee > 10, "premise: the ramp's lifts reach past the cap ({past_knee} cells)");
-    }
-
-    /// Protects: Ruling KQ (d)'s refit in `remap_land_heights`. Where protected land alone keeps the median out of reach
-    /// (60 % of the land protected, at 1 500 m and over) the fit without it stops at the literal 8 and flattens the free
-    /// land; with `refit_free` the free land's own median lands on Earth's 420.5 m, at a smaller gamma, and protected
-    /// cells, the crest, the coast and the sea still do not move. A world whose median is reachable is bit for bit the
-    /// same either way. MUTATIONS: `w < 1.0` as `w >= 0.0` (the whole land again) or as `w >= 1.0`, or dropping
-    /// `median_of(&sample, GAMMA_MAX) >= target` (every world refitted), and this goes red.
-    #[test]
-    fn a_mostly_protected_world_is_fitted_on_its_free_land() {
-        let (sea, peak) = (0.4, 6000.0);
-        let m = |h: f32| (h as f64 - sea) / (1.0 - sea) * peak;
-        // 100 sea cells, 400 free land cells from 10 m to 4 000 m, 600 protected from 1 500 m to the crest.
-        let at = |metres: f64| (sea + metres / peak * (1.0 - sea)) as f32;
-        let mut f = vec![0.3f32; 100];
-        f.extend((0..400).map(|i| at(10.0 + 3990.0 * i as f64 / 399.0)));
-        f.extend((0..600).map(|i| at(1500.0 + 4500.0 * i as f64 / 599.0)));
-        let w: Vec<f32> = (0..f.len()).map(|i| if i >= 500 { 0.5 } else { 0.0 }).collect();
-        let (mut old, mut new) = (f.clone(), f.clone());
-        assert_eq!(remap_land_heights(&mut old, sea, peak, Some(&w), None, 420.5, 0.0, None, false), 8.0, "premise: the whole land's median is out of reach");
-        let g = remap_land_heights(&mut new, sea, peak, Some(&w), None, 420.5, 0.0, None, true);
-        assert!(g > 1.0 && g < 4.0, "a fitted curve: {g}");
-        assert!((m(new[300]) - 420.5).abs() < 10.0, "the free land's median {:.0} m is not Earth's", m(new[300]));
-        assert!(m(old[300]) < 150.0, "premise: the old fit flattens the free land ({:.0} m)", m(old[300]));
-        assert_eq!((&new[..100], &new[500..]), (&f[..100], &f[500..]), "a sea or protected cell moved");
-        assert!((100..500).all(|i| new[i] as f64 > sea && new[i] <= f[i]), "a free cell rose or reached the sea");
-        // Reachable: 20 % protected. The switch moves nothing.
-        let w: Vec<f32> = (0..f.len()).map(|i| if i >= 900 { 0.5 } else { 0.0 }).collect();
-        let (mut a, mut b) = (f.clone(), f.clone());
-        let ga = remap_land_heights(&mut a, sea, peak, Some(&w), None, 420.5, 0.0, None, false);
-        assert!(ga < 8.0, "premise: the median is reachable ({ga})");
-        assert_eq!((ga, a), (remap_land_heights(&mut b, sea, peak, Some(&w), None, 420.5, 0.0, None, true), b), "a reachable world moved");
     }
 
     /// Protects [`LandFit::As`] (C-7's ground): land levelled as another was comes out as the other did, to the bit, wherever the two were the same, though its own curve would be another, for a lower median and for a
@@ -892,7 +833,7 @@ mod tests {
             let curve = remap_land_heights_as(&mut f, sea, peak, None, None, 500.0, 0.0, None, fit);
             (f, curve)
         };
-        let own = LandFit::Own { refit_free: false };
+        let own = LandFit::Own;
         let (whole, curve) = level(&field, own);
         assert!(curve.is_some(), "premise: levelled");
         // A field without the other's higher half: its median and its highest cell are lower.
@@ -910,7 +851,7 @@ mod tests {
     fn low_world_is_untouched() {
         let mut f: Vec<f32> = (0..100).map(|i| (0.4 + 0.05 * i as f64 / 99.0) as f32).collect();
         let before = f.clone();
-        assert_eq!(remap_land_heights(&mut f, 0.4, 6000.0, None, None, EARTH_MEDIAN_LAND_M, 0.0, None, false), 1.0);
+        assert_eq!(remap_land_heights(&mut f, 0.4, 6000.0, None, None, EARTH_MEDIAN_LAND_M, 0.0, None), 1.0);
         assert_eq!(f, before);
     }
 }

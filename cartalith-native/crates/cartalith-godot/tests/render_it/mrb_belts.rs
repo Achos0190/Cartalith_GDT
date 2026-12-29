@@ -96,16 +96,11 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
         "app" => {}
         other => panic!("unknown arm {other:?}"),
     }
-    // No arm deepens the sea (C-13, on in the app since 2026-12-27).
-    p.sea_floor_earth = false;
-    // CB-3b's ablation (`causal-belts-cb3b-2026-12-15/README.md` section 2): `+nil` turns Ruling IL's keep share off
-    // (`hypsometry_il`, and with it Ruling KI's bound, which bounds that share's lift).
     for suffix in parts {
         match suffix {
             "nr" => p.tect.orogen_relief = false,
             "ns" => p.stream.iters = 0,
             "nh" => p.hypsometry_earth = false,
-            "nil" => p.hypsometry_il = false,
             other => panic!("unknown arm suffix {other:?}"),
         }
     }

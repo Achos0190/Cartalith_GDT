@@ -48,8 +48,7 @@ pub const BOXES: &[(&str, &[&str])] = &[
     ("land", &[
         "geology_karst", "tect.narrow_plate_base_blur", "ws_tect_editable",
         "tect.orogen_relief", "tect.high_ceiling",
-        "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il",
-        "hypsometry_ki", "hypsometry_kq", "passes.glacial", "passes.glacial_ela", "glacier_ela_draw",
+        "peak_auto", "hypsometry_earth", "passes.glacial", "passes.glacial_ela", "glacier_ela_draw",
         "volc.fill_edifice_pits", "volc.morphometry", "volc.cinder_grid_law",
         "volc.dry_active_craters", "volc.lava_bench", "volc.kind_dome", "volc.kind_maar", "volc.kind_caldera",
         "volc.kind_supervolcano", "volc.kind_flood_basalt",

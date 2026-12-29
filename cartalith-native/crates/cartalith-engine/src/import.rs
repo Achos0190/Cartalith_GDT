@@ -178,7 +178,7 @@ pub fn import_heightmap(bytes: &[u8], base: &WorldParams) -> Result<ImportedWorl
     // climate keeps the parameters' own sea-level base, now and on every later refresh
     // (`climate_base_shift_c` reads this flag through `climate_params_for`).
     params.hypsometry_climate = false;
-    // C-13: nor was its sea floor brought to Earth's depths, whatever the switch says; it is read as it is.
+    // C-13: nor was its sea floor brought to Earth's depths; it is read as it is.
     params.sea_floor_earth = false;
     let state = infer_tectonics(field, &params);
     Ok(ImportedWorld { params, state, source_size: (img.w, img.h) })
@@ -472,7 +472,7 @@ mod tests {
         assert_eq!(crate::climate_base_shift_c(&out.params), 0.0);
     }
 
-    /// Protects: an imported picture's sea floor is nobody's settled floor, whatever the live switch says (C-13): the world records `false` and its parameters carry `false`, so
+    /// Protects: an imported picture's sea floor is nobody's settled floor, whatever the live table says (C-13): the world records `false` and its parameters carry `false`, so
     /// the looks and the climate read its sea as it is. MUTATION: delete the `params.sea_floor_earth = false` line in `import_heightmap`; red.
     #[test]
     fn an_imported_sea_floor_is_not_a_settled_one() {

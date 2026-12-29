@@ -107,6 +107,5 @@ mod zoom_detail_ladder;
 mod zr0_refine;
 
 // Files of their own until 2026-12-28 (the test consolidation; other lanes were editing them when the rest moved in).
-mod ki_frames;
 mod mrb_belts;
 mod volcano_appearance;

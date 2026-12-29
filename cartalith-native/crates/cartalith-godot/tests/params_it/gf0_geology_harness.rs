@@ -857,8 +857,6 @@ fn app_params_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> Wo
     p.map_width_km = km;
     // The GF bars were measured with older volcanoes, craters and order of the surface processes. RR-5 took their switches away,
     // so the older tables cannot be measured again: a run here reads today's.
-    // C-13 (on in the app since 2026-12-27): no settled sea floor.
-    p.sea_floor_earth = false;
     // The orogen relief term (Ruling CU item 1) and the height remap (`hypsometry_earth`, Ruling IH) stay OFF: the bars in
     // `GEOLOGY_FIRST_SCOPE.md` were measured on smooth belts and linear land heights. `GF0_TODAY=1` keeps both as the app has them
     // (GF-9, Ruling EA item 5).

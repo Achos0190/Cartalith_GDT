@@ -47,8 +47,8 @@ fn app(seed: i32, km: f64) -> WorldParams {
     p.map_width_km = km;
     p.crater.physical_model = true;
     (p.integrate_drainage, p.rough_routing, p.basin_routing) = (true, true, true);
-    (p.peak_auto, p.peak_earth, p.ws_tect_editable) = (true, true, false);
-    (p.hypsometry_earth, p.hypsometry_ii, p.hypsometry_il, p.hypsometry_ki, p.hypsometry_kq) = (true, true, true, true, true);
+    (p.peak_auto, p.ws_tect_editable) = (true, false);
+    p.hypsometry_earth = true;
     (p.passes.glacial, p.passes.glacial_ela) = (true, true);
     p.geology_karst = true;
     p.climate.rain_bspline = true;
@@ -141,7 +141,7 @@ fn world_lines(ws: &WorldState) -> Vec<String> {
         stream_order, river_mask, river_floor, gpu_stages_used, geology, volcanoes,
         // How the volcanoes were stamped (by their years, always), not a thing a stage makes: `volcanoes` and `field` show what it did.
         volcanoes_aged: _,
-        // Likewise a copy of `sea_floor_earth`: `field` shows what it did.
+        // Likewise a record (every generated world's floor is settled): `field` shows what it did.
         sea_floor_settled: _,
     } = ws;
     // `ChannelResult` has no `Debug`; its own fields, again with no `..`.

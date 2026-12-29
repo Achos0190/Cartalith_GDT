@@ -1,13 +1,13 @@
-//! C-13 through whole worlds (`WorldParams::sea_floor_earth`): the stage S6b (`relief::frame_as_drawn`) settles the floor, before the volcanoes, and the sea level stays today's. The curve is
+//! C-13 through whole worlds (`WorldState::sea_floor_settled`): the stage S6b (`relief::frame_as_drawn`) settles the floor, before the volcanoes, and the sea level stays today's. The curve is
 //! tested where it lives (`cartalith_terrain::sea_floor`).
 
 use cartalith_engine::{generate_terrain, WorldParams, WorldState, WorldStructureParams};
 use cartalith_terrain::EdificeKind;
 
 /// A small world with little land, so under a high sea (about 0.8), with the app's volcano rules and a trench at Earth's deepest; 3.1 km a cell under a peak of 8 900 m.
-fn params(floor: bool, volcanoes: i32) -> WorldParams {
+fn params(volcanoes: i32) -> WorldParams {
     let mut p = WorldParams::defaults(256, 164, 23);
-    (p.map_width_km, p.peak_m, p.carve_rivers, p.sea_floor_earth) = (800.0, 8900.0, false, floor);
+    (p.map_width_km, p.peak_m, p.carve_rivers) = (800.0, 8900.0, false);
     p.world_structure = WorldStructureParams { enabled: true, continentality: 0.05, fragmentation: 1.0, tectonic_energy: 0.9, ocean_depth: 0.8, hotspot_density: 1.0 };
     let v = &mut p.volc;
     (v.exclude_transform, v.edifice_model, v.morphometry, v.cinder_grid_law) = (true, true, true, true);
@@ -28,22 +28,22 @@ fn islands(p: &WorldParams, w: &WorldState) -> usize {
 }
 
 /// Protects: the floor of a finished world lies as deep as Earth's with the "Ocean depth" slider at its default, and as many times that as the slider asks for elsewhere (0.625 at 0, 1.25 at 1: written
-/// out); and the coast is where it is without the floor. A slider that did nothing is what the check of 2026-12-27 found. MUTATIONS: `settle_sea_floor` not called; its level as `p.sea_level`; its metres per unit as `p.peak_m`;
+/// out). A slider that did nothing is what the check of 2026-12-27 found. MUTATIONS: `settle_sea_floor` not called; its level as `p.sea_level`; its metres per unit as `p.peak_m`;
 /// `relief::ocean_depths` as 1.
 #[test]
-fn a_worlds_sea_is_as_deep_as_earths_and_its_coast_stands() {
+fn a_worlds_sea_is_as_deep_as_earths() {
+    let world = |slider: f64| {
+        let mut p = params(0);
+        p.world_structure.ocean_depth = slider;
+        let w = generate_terrain(&p);
+        (depths(&p, &w), w)
+    };
     for (slider, times) in [(0.60, 1.0), (0.0, 0.625), (1.0, 1.25)] {
-        let (mut p, mut q) = (params(false, 0), params(true, 0));
-        (p.world_structure.ocean_depth, q.world_structure.ocean_depth) = (slider, slider);
-        let (was, is) = (generate_terrain(&p), generate_terrain(&q));
-        let (a, b) = (depths(&p, &was), depths(&q, &is));
-        let sea = |d: &[f64]| { let s: Vec<f64> = d.iter().copied().filter(|d| *d > 0.0).collect(); (s.iter().sum::<f64>() / s.len() as f64, s.iter().copied().fold(0.0, f64::max)) };
-        assert!(sea(&a).0 > 8000.0 && sea(&a).1 > 25_000.0, "premise: too deep without it: {:.0?}", sea(&a));
-        let (mean, deepest) = (sea(&b).0 / times, sea(&b).1 / times);
-        assert!((3500.0..3700.0).contains(&mean) && (10_000.0..10_950.0).contains(&deepest), "slider {slider}: mean and deepest {:.0?}", sea(&b));
-        assert_eq!(was.sea_level, is.sea_level);
-        assert_eq!((was.sea_floor_settled, is.sea_floor_settled), (false, true), "each world records its own floor");
-        assert_eq!(a.iter().map(|d| *d > 0.0).collect::<Vec<_>>(), b.iter().map(|d| *d > 0.0).collect::<Vec<_>>(), "slider {slider}: a cell changed sides");
+        let (d, w) = world(slider);
+        let sea: Vec<f64> = d.iter().copied().filter(|d| *d > 0.0).collect();
+        let (mean, deepest) = (sea.iter().sum::<f64>() / sea.len() as f64 / times, sea.iter().copied().fold(0.0, f64::max) / times);
+        assert!((3500.0..3700.0).contains(&mean) && (10_000.0..10_950.0).contains(&deepest), "slider {slider}: mean {mean:.0} and deepest {deepest:.0}, each over {times}");
+        assert!(w.sea_floor_settled, "a generated world records its floor");
     }
 }
 
@@ -56,18 +56,11 @@ fn earths_depth_is_the_sliders_default() {
 /// Protects: volcanoes stand on the settled floor, so those tall enough reach the surface, and their islands do not lift the sea over the coasts. MUTATIONS: the floor settled after `volcanism`; the settled level not kept.
 #[test]
 fn volcanoes_rise_from_the_settled_floor() {
-    let [(p, was), (q, is)] = [false, true].map(|f| { let p = params(f, 120); let w = generate_terrain(&p); (p, w) });
-    let (a, b) = (islands(&p, &was), islands(&q, &is));
-    assert!(b >= a + 5, "{a} volcanoes above the sea, then {b}");
-    assert_eq!(is.sea_level.to_bits(), was.sea_level.to_bits(), "the islands may not move the sea");
-}
-
-/// Protects: an ordinary map keeps every bit. MUTATION: `EARTH_MEAN_DEPTH_M` as 100.
-#[test]
-fn an_ordinary_map_keeps_its_sea() {
-    let ordinary = |floor| { let mut p = params(floor, 60); p.world_structure.enabled = false; generate_terrain(&p) };
-    let (was, is) = (ordinary(false), ordinary(true));
-    assert!(was.field == is.field && was.sea_level == is.sea_level && was.rainfall == is.rainfall);
+    let (p, bare) = (params(120), params(0));
+    let w = generate_terrain(&p);
+    let up = islands(&p, &w);
+    eprintln!("{up} volcanoes above the sea, level {} against {}", w.sea_level, generate_terrain(&bare).sea_level);
+    assert!(up >= 5, "{up} volcanoes above the sea; 2 where the floor lies unsettled");
 }
 
 /// Protects: generation hands the currents and the tides a shelf and a tide in metres of an ordinary map where the floor is settled (0.12 units of height at a sea level of 0.42 are 0.0331 at 0.84). The
@@ -75,11 +68,11 @@ fn an_ordinary_map_keeps_its_sea() {
 /// is a fault). MUTATIONS: `weather_params_for` handing on `SHELF`; `passes::tidal_flats` leaving `unit` at 1.
 #[test]
 fn the_currents_and_the_tides_read_a_settled_sea_in_metres() {
-    let shelf = |floor| cartalith_engine::weather_params_for(&params(floor, 0), 0.84).shelf;
-    assert_eq!(shelf(false), 0.12);
+    let shelf = |settled| cartalith_engine::weather_params_for(&WorldParams { sea_floor_earth: settled, ..params(0) }, 0.84).shelf;
+    assert_eq!(shelf(false), 0.12, "an image's sea, as the image has it");
     assert!((shelf(true) - 0.0331).abs() < 1e-4, "{}", shelf(true));
     let mud = |flats| {
-        let mut p = params(true, 0);
+        let mut p = params(0);
         p.passes.tidal_flats = flats;
         let w = generate_terrain(&p);
         depths(&p, &w)

@@ -45,7 +45,7 @@ fn the_screen_and_the_direct_export_attach_it() {
     }
 }
 
-/// Protects: the shell draws and reads the sea by the standing world's own record of its floor (`WorldState::sea_floor_settled`, C-13), never by the live switch, which opening a save turns on: with
+/// Protects: the shell draws and reads the sea by the standing world's own record of its floor (`WorldState::sea_floor_settled`, C-13), never by the live table: with
 /// `Npr::sea_floor` read from it an opened old project changed colour in 12 of 18 styles (the check of 2026-12-27). A `WorldGen` cannot be made without Godot, so this holds the two places on their source
 /// text, and that no other line of the shell reads the switch; `on_v.gd readers` looks at the pictures. MUTATION: either place reading `self.params.sea_floor_earth`; red.
 #[test]

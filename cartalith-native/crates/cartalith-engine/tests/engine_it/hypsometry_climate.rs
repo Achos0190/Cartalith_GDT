@@ -3,10 +3,10 @@
 //!
 //! Protects, on one generated world (seed 483920 at 1 200 km, 192 x 128, the app's orogen relief and higher
 //! ceiling on, as `hypsometry_ii.rs`): the switch is off in `WorldParams::defaults` and moves nothing with
-//! `hypsometry_earth` off; on, the land the remap puts below 1 000 m gets back the mean temperature it had before
+//! `hypsometry_earth` off; on, the land the remap puts below 1 000 m cools back to about the mean temperature it had before
 //! the remap, the sea and the high ground are colder by the same base shift (one model, no per-cell term), and the
-//! lapse is unchanged. The 15-world measurement is `cartalith-godot`'s
-//! `peak_refit_harness::measure_lowland_climate` (ignored).
+//! lapse is unchanged. The 15-world measurement is 
+//! `docs/evidence/lowland-climate-ij-2026-11-29`.
 use cartalith_engine::*;
 
 /// The fixture world's parameters (seed 483920, 1 200 km, 192 x 128, 6 000 m peak, orogen relief and higher ceiling on): `earth` is the Ruling IH/II remap, `climate` Ruling IJ's re-anchored climate base.
@@ -17,7 +17,6 @@ fn params(earth: bool, climate: bool) -> WorldParams {
     p.tect.orogen_relief = true;
     p.tect.high_ceiling = true;
     p.hypsometry_earth = earth;
-    p.hypsometry_ii = earth;
     p.hypsometry_climate = climate;
     p
 }
@@ -30,7 +29,7 @@ fn metres(ws: &WorldState, p: &WorldParams) -> Vec<f64> {
 /// MUTATION: set `hypsometry_climate: true` in `WorldParams::defaults`, drop `sea_level_base_temps` from
 /// `climate_params_for`, or move `LOWLAND_SUBSTRATE_SHARE` (0.342 -> 0.30) or `LOWLAND_EARTH_MEAN_M` (302 -> 0)
 /// and this goes red.
-/// Protects: Ruling IJ: the switch is off in `WorldParams::defaults` and moves nothing without the remap; on, the land the remap puts below 1 000 m has the mean temperature it had before the remap, and height still cools (the lapse is unchanged).
+/// Protects: Ruling IJ: the switch is off in `WorldParams::defaults` and moves nothing without the remap; on, the land the remap puts below 1 000 m is back near the mean temperature it had before the remap, and height still cools (the lapse is unchanged).
 #[test]
 fn lowlands_keep_their_warmth_and_height_still_cools() {
     assert!(!WorldParams::defaults(64, 64, 1).hypsometry_climate, "the parity baseline has the parameters' own climate base");
@@ -52,11 +51,10 @@ fn lowlands_keep_their_warmth_and_height_still_cools() {
     let (t_off, t_ii, t_ij) = (mean(&off), mean(&ii), mean(&ij));
     eprintln!("lowland ({} cells) mean T: off {t_off:.2} ii {t_ii:.2} ij {t_ij:.2}; shift {shift:.3} C", low.len());
     assert!(t_ii > t_off + 5.0, "premise: the remap warmed the lowland ({t_off:.2} -> {t_ii:.2})");
-    // Measured 2026-11-29 on this world: off 7.41, ii 21.01, ij 9.64 C (shift 11.375 C). This small fixture's
-    // substrate lowland sits lower than the 15-world fit's (`LOWLAND_SUBSTRATE_SHARE`), so it keeps a 2.2 C residue;
-    // the app's worlds hold their seed means within 0.3 C (`peak_refit_harness::measure_lowland_climate`). Pinned as
-    // a change detector: either constant's mutant moves the gap by 1.6-2.0 C.
-    assert!((t_ij - t_off - 2.23).abs() < 0.5, "lowland mean {t_ij:.2} C against the remap-off world's {t_off:.2} (gap measured 2.23)");
+    // Measured 2026-12-29 on this world: off 9.73, on the remap 19.41, with the shift 8.04 C (shift 11.375 C). The shift was fitted on
+    // Ruling II's lower lowland (`LOWLAND_SUBSTRATE_SHARE`; it stood at 21.0 C here), so under Ruling IL's gentler one it takes 1.7 C too
+    // much: why Ruling IL turned it off in the app. Pinned as a change detector: either constant's mutant moves the gap by 1.6-2.0 C.
+    assert!((t_ij - t_off + 1.69).abs() < 0.5, "lowland mean {t_ij:.2} C against the remap-off world's {t_off:.2} (gap measured -1.69)");
     assert!(t_ii - t_ij > 0.9 * shift, "the lowland cooled by the base shift: {t_ii:.2} -> {t_ij:.2}, shift {shift:.2}");
 
     // One model everywhere: an open-sea cell far from land is colder by exactly the shift (the sea reads no

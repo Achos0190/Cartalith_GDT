@@ -158,8 +158,7 @@ pub(crate) struct SubstrateManifest {
     /// (`SAVEFILE_COMPAT.md` §8.3).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub basin_routing: bool,
-    /// `WorldState::sea_floor_settled` (R1.5 C-13): whether the sea floor of this ground lies at Earth's depths, so that a reopened world is drawn as it was, whatever the
-    /// switch says by then. **Optional and omitted when `false`**, as `basin_routing`: every archive written before it reads back `false`, the floor it has, and is written
+    /// `WorldState::sea_floor_settled` (R1.5 C-13): whether the sea floor of this ground lies at Earth's depths, so that a reopened world is drawn as it was. **Optional and omitted when `false`**, as `basin_routing`: every archive written before it reads back `false`, the floor it has, and is written
     /// again byte for byte (`SAVEFILE_COMPAT.md` §8.3).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sea_floor_settled: bool,

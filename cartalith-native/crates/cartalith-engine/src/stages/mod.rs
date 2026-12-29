@@ -310,7 +310,7 @@ mod tests {
             let mut sea = relief::arc_islands_sea(&p, s.belt_env.as_ref(), &s.field);
             let weight = relief::orogen_relief(&p, s.oro, &s.stress, s.belt_rock.as_ref(), s.belt_env, &mut s.field).belt_weight;
             assert!(kept.belt_weight == weight, "{name}: the belt weight");
-            let curve = relief::frame_as_drawn(&p, volc_count, &s.stress, &s.plate_id, &s.plates, weight.as_deref(), s.belt_rock.is_some(), &mut sea, &mut s.field);
+            let curve = relief::frame_as_drawn(&p, volc_count, &s.stress, &s.plate_id, &s.plates, weight.as_deref(), &mut sea, &mut s.field);
             assert_eq!(format!("{:?}", kept.held_curve), format!("{curve:?}"), "{name}: the held curve");
             // S12 lays the land on the held curve itself.
             assert_eq!(format!("{:?}", LandFit::As(kept.land_curve)), format!("{curve:?}"), "{name}: the land's curve");

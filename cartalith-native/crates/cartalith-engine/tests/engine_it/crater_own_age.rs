@@ -11,7 +11,7 @@ use cartalith_terrain::PlacedCrater;
 fn settled() -> WorldParams {
     let mut p = WorldParams::defaults(512, 328, 483920);
     (p.map_width_km, p.sea_level, p.peak_m, p.carve_rivers) = (800.0, 0.42, 6000.0, false);
-    (p.hypsometry_earth, p.hypsometry_ii, p.hypsometry_il, p.hypsometry_ki) = (true, true, true, true);
+    p.hypsometry_earth = true;
     (p.tect.orogen_relief, p.tect.high_ceiling, p.volc.count) = (true, true, 0);
     p.crater.physical_model = true;
     p
@@ -43,7 +43,7 @@ fn craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map() {
     let levelled = settled();
     // No land levelling: the belt must still reach the craters.
     let mut plain = settled();
-    (plain.hypsometry_earth, plain.hypsometry_ii, plain.hypsometry_il, plain.hypsometry_ki) = (false, false, false, false);
+    plain.hypsometry_earth = false;
     // World Structure solves its own sea level, so the parameter's says nothing about how many metres the land is high: 0.05 here,
     // where the solve gives over 0.3.
     let mut structured = settled();

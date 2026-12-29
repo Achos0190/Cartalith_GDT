@@ -222,7 +222,7 @@ pub(crate) fn tidal_flats(p: &WorldParams, sea_level: f64, field: &mut [f32]) {
             field,
             None,
             sea_level,
-            &TideParams { g: p.planet.g, wrap: p.world, unit: cartalith_terrain::sea_floor::ordinary_unit(sea_level, p.sea_floor_earth), ..TideParams::default() },
+            &TideParams { g: p.planet.g, wrap: p.world, unit: cartalith_terrain::sea_floor::ordinary_unit(sea_level, true), ..TideParams::default() },
         );
         apply_tidal_sedimentation(field, &tide, sea_level, gw, gh, q.tidal_k);
     }

@@ -3,7 +3,7 @@
 //! function's doc says why). See the parent module for the rules these functions keep.
 
 use crate::{
-    belt_replaces_stamp, gate_peak_m, level_land, peak_from_energy, peak_from_energy_earth, plate_base_blur_r, substrate_basin_ref,
+    belt_replaces_stamp, gate_peak_m, level_land, peak_from_energy_earth, plate_base_blur_r, substrate_basin_ref,
     world_structure_orogeny_ks, BeltEnvelope, WorldParams, PEAK_CM_PER_UNIT,
 };
 use cartalith_terrain::planet_window::PlanetFrame;
@@ -454,9 +454,9 @@ pub(crate) fn orogeny(
             let sea = cartalith_terrain::belt::sea_of(&raw0, 1.0 - p.world_structure.continentality);
             let planet = cartalith_terrain::planet_window::planet_plates(p.tect.seed, tect_plates, p.tect.lloyd);
             let pairs = cartalith_terrain::planet_window::planet_margins(&planet, p.tect.seed, p.tect.warp);
-            let summit = if p.peak_earth { peak_from_energy_earth } else { peak_from_energy };
+
             // CB-7 (Ruling LA (ai)): the zones and `E` read through the rock's warp.
-            let causal = cartalith_terrain::belt::Causal { summit, pairs: &pairs, sea: &sea, front, warp: true };
+            let causal = cartalith_terrain::belt::Causal { summit: peak_from_energy_earth, pairs: &pairs, sea: &sea, front, warp: true };
             let mut belt = cartalith_terrain::belt::build_belt(&cartalith_terrain::belt::BeltInputs { causal: Some(causal), ..*inp });
             // `t_scale` is 0 only where no margin carries stress, and then the uplift is all zeros.
             let per_m = if belt.t_scale > 0.0 { 1.0 / belt.t_scale } else { 0.0 };
@@ -559,7 +559,7 @@ fn causal_height(
     // before (`remap_land_heights_on`). Read on the ground alone, the levelling flattened the upland hollows
     // the belt rims (71077345 at 800 km, 2 048 cells: 701 lake cells against 3 823 unlevelled).
     let joined = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
-    level_land(p, &mut ground, sea, None, cartalith_terrain::hypsometry::LandFit::Own { refit_free: false }, substrate_basin_ref(Some(&joined)), gw, gh, world);
+    level_land(p, &mut ground, sea, None, cartalith_terrain::hypsometry::LandFit::Own, substrate_basin_ref(Some(&joined)), gw, gh, world);
     let s3 = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
     // CB-6 (study section 11.10, round 4; Rulings KS, KX and KZ): stage 5 over stage 3, in metres on the join's
     // own scale (`per_m` is `join_envelope`'s): stage 3's own basins filled, then the whalebacks and their synclines

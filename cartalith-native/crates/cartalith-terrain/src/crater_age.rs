@@ -472,7 +472,7 @@ mod tests {
     fn a_protection_weight_would_turn_a_crater_into_a_hill() {
         // The levelling the app runs (Rulings IH, II, IL, KI).
         let app_level = |f: &mut [f32], w: Option<&[f32]>| {
-            remap_land_heights(f, 0.4, 8000.0, w, Some(BasinGrid { gw: 96, gh: 96, wrap: false }), 300.0, IL_KEEP_SHARE, Some(KI_LIFT_CAP_M), false);
+            remap_land_heights(f, 0.4, 8000.0, w, Some(BasinGrid { gw: 96, gh: 96, wrap: false }), 300.0, IL_KEEP_SHARE, Some(KI_LIFT_CAP_M));
         };
         let centre = 48 * 96 + 48;
         // Metres the crater's middle lies under the levelled ground of the same mountainside without it: spared, weighted, neither.

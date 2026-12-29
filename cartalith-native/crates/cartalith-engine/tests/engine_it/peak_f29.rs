@@ -19,19 +19,19 @@ fn p(seed: i32, plates: usize, vel: f64, km: f64) -> WorldParams {
 /// Protects: the peak law's anchors as literal metres (so a changed constant goes red) and that the derived peak never falls as collision energy rises.
 #[test]
 fn law_anchors_are_literal_and_monotone() {
-    // (cm/yr, km) -> metres: Alps-like 1 cm/yr and Himalaya-like 5 cm/yr on a continent-sized map.
+    // (cm/yr, km) -> metres, worked by hand from `2000 + 7000 (1 - e^(-(E/1.66)^1.5)) (1 - e^(-W/875))` (Ruling IE):
+    // Alps-like 1 cm/yr and Himalaya-like 5 cm/yr on a continent-sized map.
     let near = |a: f64, b: f64| (a - b).abs() < 1.0;
-    assert!(near(peak_from_energy(0.0, 1e9), 2000.0));
-    // Ruling IC item 8's re-fit (2026-11-28); Ruling GQ's law gave 3.2 and 7.3 km for the first two.
-    assert!((3500.0..3650.0).contains(&peak_from_energy(1.0, 1e9)), "slow belt ~3.6 km");
-    assert!((8550.0..8650.0).contains(&peak_from_energy(5.0, 1e9)), "fast collision ~8.6 km, near the Himalaya");
-    assert!((2550.0..2650.0).contains(&peak_from_energy(0.5, 1e9)), "a weak collision stays low, ~2.6 km");
-    assert!((5500.0..5650.0).contains(&peak_from_energy(2.4, 800.0)), "a default world on an 800 km map, ~5.6 km");
-    assert!(peak_from_energy(1e6, 1e9) < 9000.5, "saturates near 9 km");
-    assert!(peak_from_energy(5.0, 200.0) < peak_from_energy(5.0, 800.0) && peak_from_energy(5.0, 800.0) < peak_from_energy(5.0, 8000.0));
+    assert!(near(peak_from_energy_earth(0.0, 1e9), 2000.0));
+    assert!(near(peak_from_energy_earth(1.0, 1e9), 4614.0), "{}", peak_from_energy_earth(1.0, 1e9));
+    assert!(near(peak_from_energy_earth(5.0, 1e9), 8962.0), "{}", peak_from_energy_earth(5.0, 1e9));
+    assert!(near(peak_from_energy_earth(2.4, 800.0), 5457.0), "{}", peak_from_energy_earth(2.4, 800.0));
+    assert!(near(peak_from_energy_earth(2.4, 2400.0), 7398.0), "{}", peak_from_energy_earth(2.4, 2400.0));
+    assert!(peak_from_energy_earth(1e6, 1e9) < 9000.5, "saturates near 9 km");
+    assert!(peak_from_energy_earth(5.0, 200.0) < peak_from_energy_earth(5.0, 800.0) && peak_from_energy_earth(5.0, 800.0) < peak_from_energy_earth(5.0, 8000.0));
     let mut last = 0.0;
     for e in 0..40 {
-        let v = peak_from_energy(e as f64 * 0.5, 3000.0);
+        let v = peak_from_energy_earth(e as f64 * 0.5, 3000.0);
         assert!(v >= last);
         last = v;
     }
@@ -101,13 +101,13 @@ fn measure_f29() {
     }
 }
 
-/// Protects: `resolve_peak` writes the derived peak when `peak_auto` is on (seed 483920 pinned to a literal band, 6 170-6 270 m) and leaves a typed peak alone when it is off.
+/// Protects: `resolve_peak` writes the derived peak when `peak_auto` is on (seed 483920 pinned to a literal band, 7 470-7 570 m) and leaves a typed peak alone when it is off.
 #[test]
 fn resolve_writes_the_derived_peak_when_on_and_pins_a_literal_world() {
     let mut q = p(483920, 14, 1.0, 3000.0);
     resolve_peak(&mut q);
-    // 4 900-5 020 m under Ruling GQ's law; 6 221 m since Ruling IC item 8's re-fit (2026-11-28).
-    assert!((6170.0..6270.0).contains(&q.peak_m), "483920 at 14 plates, drift 1, 3000 km: {}", q.peak_m);
+    // 7 524 m by Ruling IE's fit.
+    assert!((7470.0..7570.0).contains(&q.peak_m), "483920 at 14 plates, drift 1, 3000 km: {}", q.peak_m);
     let mut off = p(483920, 14, 1.0, 3000.0);
     off.peak_auto = false;
     off.peak_m = 4321.0;
@@ -138,23 +138,11 @@ fn sweep_cold_share() {
     }
 }
 
-/// Protects: Ruling IE's Earth-summit fit (`EARTH_PEAK_SCALE_CM` 1.66, `EARTH_PEAK_SIZE_KM` 875, owner 2026-11-29) as a
-/// literal table worked by hand from `2000 + 7000 (1 - e^(-(E/1.66)^1.5)) (1 - e^(-W/875))`, so a changed constant goes
-/// red; that `peak_earth` is off in `WorldParams::defaults`; and that `derived_peak_m` takes that fit exactly when it is on.
+/// Protects: `derived_peak_m` takes the law at the map's own collision energy and width on a world without the planet's anchor.
+/// MUTATION: `p.map_width_km` in `map_peak_m` as `800.0`.
 #[test]
-fn earth_fit_anchors_are_literal_and_the_switch_selects_it() {
-    let near = |a: f64, b: f64| (a - b).abs() < 1.0;
-    assert!(near(peak_from_energy_earth(0.0, 1e9), 2000.0));
-    assert!(near(peak_from_energy_earth(1.0, 1e9), 4614.0), "{}", peak_from_energy_earth(1.0, 1e9));
-    assert!(near(peak_from_energy_earth(5.0, 1e9), 8962.0), "{}", peak_from_energy_earth(5.0, 1e9));
-    assert!(near(peak_from_energy_earth(2.4, 800.0), 5457.0), "{}", peak_from_energy_earth(2.4, 800.0));
-    assert!(near(peak_from_energy_earth(2.4, 2400.0), 7398.0), "{}", peak_from_energy_earth(2.4, 2400.0));
-    assert!(!WorldParams::defaults(64, 64, 1).peak_earth, "the parity baseline keeps Ruling IC item 8's law");
-    let off = p(483920, 14, 1.0, 2400.0);
-    let mut on = off.clone();
-    on.peak_earth = true;
-    let e = collision_energy_cm_yr(&off);
-    assert_eq!(derived_peak_m(&off), peak_from_energy(e, 2400.0));
+fn the_derived_peak_is_the_law_at_the_maps_own_energy() {
+    let on = p(483920, 14, 1.0, 2400.0);
+    let e = collision_energy_cm_yr(&on);
     assert_eq!(derived_peak_m(&on), peak_from_energy_earth(e, 2400.0));
-    assert!(derived_peak_m(&on) > derived_peak_m(&off), "a 2 400 km world stands taller under the Earth fit");
 }

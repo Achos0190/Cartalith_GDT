@@ -203,18 +203,7 @@ pub(super) fn generate_world_with(
     gw: usize,
     junction_settlements: Option<bool>,
 ) -> (cartalith_engine::WorldState, crate::CivData, usize, cartalith_engine::WorldParams) {
-    generate_world_full(seed, width_km, factions, gw, junction_settlements, None, None, None, None, None)
-}
-
-/// [`generate_world`] with Ruling IE's `peak_earth` forced (`peak_refit_harness`'s before/after arms).
-pub(super) fn generate_world_earth(
-    seed: i32,
-    width_km: f64,
-    factions: i32,
-    gw: usize,
-    peak_earth: bool,
-) -> (cartalith_engine::WorldState, crate::CivData, usize, cartalith_engine::WorldParams) {
-    generate_world_full(seed, width_km, factions, gw, None, Some(peak_earth), None, None, None, None)
+    generate_world_full(seed, width_km, factions, gw, junction_settlements, None)
 }
 
 /// [`generate_world`] with Ruling IH's `hypsometry_earth` forced (`peak_refit_harness`'s height-distribution arms).
@@ -225,51 +214,10 @@ pub(super) fn generate_world_hyps(
     gw: usize,
     hypsometry_earth: bool,
 ) -> (cartalith_engine::WorldState, crate::CivData, usize, cartalith_engine::WorldParams) {
-    generate_world_full(seed, width_km, factions, gw, None, None, Some(hypsometry_earth), None, None, None)
+    generate_world_full(seed, width_km, factions, gw, None, Some(hypsometry_earth))
 }
 
-/// [`generate_world_hyps`] with Ruling II's `hypsometry_ii` forced too (`peak_refit_harness::measure_lowland_lakes`'
-/// three arms: the remap off, Ruling IH's remap, and Ruling II's).
-pub(super) fn generate_world_hyps_ii(
-    seed: i32,
-    width_km: f64,
-    factions: i32,
-    gw: usize,
-    hypsometry_earth: bool,
-    hypsometry_ii: bool,
-) -> (cartalith_engine::WorldState, crate::CivData, usize, cartalith_engine::WorldParams) {
-    generate_world_full(seed, width_km, factions, gw, None, None, Some(hypsometry_earth), Some(hypsometry_ii), None, Some(false))
-}
-
-/// [`generate_world_hyps_ii`] with Ruling IJ's `hypsometry_climate` forced too
-/// (`peak_refit_harness::measure_lowland_climate`'s three arms). Ruling IL's `hypsometry_il` is forced off, so the
-/// arms stay the worlds that ruling measured.
-pub(super) fn generate_world_ij(
-    seed: i32,
-    width_km: f64,
-    factions: i32,
-    gw: usize,
-    hypsometry_earth: bool,
-    hypsometry_climate: bool,
-) -> (cartalith_engine::WorldState, crate::CivData, usize, cartalith_engine::WorldParams) {
-    generate_world_full(seed, width_km, factions, gw, None, None, Some(hypsometry_earth), None, Some(hypsometry_climate), Some(false))
-}
-
-/// Ruling IL's arms (`peak_refit_harness::measure_lowland_remap_il`): [`generate_world_ij`] with `hypsometry_il` forced
-/// too, so the remap off, Ruling II's world, Ruling IJ's and Ruling IL's come from one call.
-pub(super) fn generate_world_il(
-    seed: i32,
-    width_km: f64,
-    factions: i32,
-    gw: usize,
-    hypsometry_earth: bool,
-    hypsometry_climate: bool,
-    hypsometry_il: bool,
-) -> (cartalith_engine::WorldState, crate::CivData, usize, cartalith_engine::WorldParams) {
-    generate_world_full(seed, width_km, factions, gw, None, None, Some(hypsometry_earth), None, Some(hypsometry_climate), Some(hypsometry_il))
-}
-
-/// The one body behind [`generate_world_with`] and [`generate_world_earth`]. Since 2026-11-28 (Ruling IC
+/// The one body behind [`generate_world_with`] and [`generate_world_hyps`]. Since 2026-11-28 (Ruling IC
 /// item 8) it resolves the peak as `WorldGen::generate_sized` does (`cartalith_engine::resolve_peak`), so
 /// with `peak_auto` on (the app's default since Ruling GL / F29) these worlds stand at the derived peak the
 /// app gives them, not at `peak_m`'s 4 000 m; before then the harness skipped that call and every F29/GQ
@@ -280,11 +228,7 @@ fn generate_world_full(
     factions: i32,
     gw: usize,
     junction_settlements: Option<bool>,
-    peak_earth: Option<bool>,
     hypsometry_earth: Option<bool>,
-    hypsometry_ii: Option<bool>,
-    hypsometry_climate: Option<bool>,
-    hypsometry_il: Option<bool>,
 ) -> (cartalith_engine::WorldState, crate::CivData, usize, cartalith_engine::WorldParams) {
     let world = width_km >= 40_075.0;
     let gh = crate::reference_grid_h(gw, world);
@@ -295,46 +239,9 @@ fn generate_world_full(
         p.civ.junction_settlements = j;
     }
     p.use_gpu = false;
-    if let Some(e) = peak_earth {
-        p.peak_earth = e;
-    }
     if let Some(h) = hypsometry_earth {
         p.hypsometry_earth = h;
     }
-    if let Some(h) = hypsometry_ii {
-        p.hypsometry_ii = h;
-    }
-    if let Some(h) = hypsometry_climate {
-        p.hypsometry_climate = h;
-    }
-    if let Some(h) = hypsometry_il {
-        p.hypsometry_il = h;
-    }
-    finish_world(p)
-}
-
-/// [`generate_world`] with any parameter changed by `tune` before the peak is resolved (Ruling KI's arms,
-/// `peak_refit_harness::measure_frozen_ki`, which names each arm's switches itself).
-pub(super) fn generate_world_tuned(
-    seed: i32,
-    width_km: f64,
-    factions: i32,
-    gw: usize,
-    tune: &dyn Fn(&mut cartalith_engine::WorldParams),
-) -> (cartalith_engine::WorldState, crate::CivData, usize, cartalith_engine::WorldParams) {
-    let world = width_km >= 40_075.0;
-    let gh = crate::reference_grid_h(gw, world);
-    let mut p = crate::with_call_args(crate::params::defaults(), seed, width_km, gw, gh);
-    p.world = world;
-    p.civ.factions = factions;
-    p.use_gpu = false;
-    tune(&mut p);
-    finish_world(p)
-}
-
-/// The shared tail of [`generate_world_full`] and [`generate_world_tuned`]: resolves the peak as
-/// `WorldGen::generate_sized` does, then generates the terrain (CPU) and its civilisation layer.
-fn finish_world(mut p: cartalith_engine::WorldParams) -> (cartalith_engine::WorldState, crate::CivData, usize, cartalith_engine::WorldParams) {
     let (gw, gh) = (p.gw, p.gh);
     cartalith_engine::resolve_peak(&mut p);
     let ws = cartalith_engine::generate_terrain(&p);

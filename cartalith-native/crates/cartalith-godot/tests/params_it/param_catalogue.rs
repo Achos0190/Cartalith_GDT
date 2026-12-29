@@ -40,7 +40,7 @@ fn all_groups(c: &Catalogue) -> Vec<String> {
 /// row and this goes red naming it.
 #[test]
 fn every_offered_key_has_a_description_and_no_row_is_stale() {
-    assert_eq!(params::PARAMS.len(), 188, "registry rows: 215 on 2026-12-27, less the switches RR-5 took away");
+    assert_eq!(params::PARAMS.len(), 182, "registry rows: 215 on 2026-12-27, less the switches RR-5 took away");
     let offered: Vec<&str> =
         params::PARAMS.iter().map(|s| s.key).filter(|k| !param_catalogue::EXCLUDED.contains(k)).collect();
     assert_eq!(offered.len(), 147); // 148 until CB-9 hid `tect.belt_causal` (Ruling LA (ap), 2026-12-21); 147 until `tect.belt_causal` was offered (Ruling KV, 2026-12-15); 149 until Ruling IB withheld `urban_burgage` and `urban_parallel_streets` (2026-11-28); 147 until the two setback switches (Ruling HS, 2026-11-23); 146 until `civ.bank_sites` (Ruling HG, 2026-11-22); 145 until `urban_river_smooth` (RR-T1, 2026-11-22); 144 until `civ.city_states` (F26, 2026-11-22); 143 until `civ.junction_settlements` (F27, 2026-11-22); 142 until `civ.border_friction` (Ruling GO, 2026-11-22); 141 until `peak_auto` (Ruling GL / F29, 2026-11-22); 139 until `civ.sea_lanes` and `civ.site_map_terms` (2026-11-22); 138 until `civ.loose_garrisons` (Ruling GK, 2026-11-22); 136 until `urban_parallel_streets` (PS-1, 2026-11-18); 133 until `name_unnamed_kinds` (Ruling FZ, 2026-11-17); 132 until `urban_market_road_bank` (2026-11-17); 131 until Ruling FE item 3's `urban_burgage` prototype (2026-11-17); 130 until Ruling FO item 1's `civ.founding_year` (2026-11-16); 129 until Ruling FN's `urban_river_stretch` (2026-11-16); 127 until Ruling FK's `urban_harbour_front` and `civ.port_reach` (2026-11-16); 125 until Ruling FI's `civ.port_shore` and `civ.map_crossings` (2026-11-16); 123 until Ruling FF's `civ.map_rivers` and `civ.harbour_box` (2026-11-15); 122 until `urban_market_scale` (judgement change 6, 2026-11-15); 121 until `urban_street_village` (Ruling FE item 2, 2026-11-15); 120 until `urban_riverbank`
@@ -564,11 +564,11 @@ fn the_schema_result_is_trimmed() {
 
 /// Protects: Ruling IB's "not a visible switch" (owner, 2026-11-28): every internal switch (`params::NOT_OFFERED`) keeps
 /// its registry row (a save records it) and its load-when-absent value (an older save loads it off), but the assistant
-/// is never offered it (`param_catalogue::EXCLUDED`). `urban_parallel_streets` and `peak_earth` (Ruling IE) are on for
+/// is never offered it (`param_catalogue::EXCLUDED`). `urban_parallel_streets` is on for
 /// new worlds, `urban_burgage` off. MUTATION: drop either key from `EXCLUDED` and this goes red.
 #[test]
 fn internal_switches_keep_their_rows_and_are_offered_nowhere() {
-    assert_eq!(params::NOT_OFFERED, &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "civ.crater_keep_out", "gen.sea_floor_earth"]);
+    assert_eq!(params::NOT_OFFERED, &["urban_burgage", "urban_parallel_streets", "hypsometry_earth", "hypsometry_climate", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "civ.crater_keep_out"]);
     for k in params::NOT_OFFERED {
         assert!(params::spec(k).is_some(), "{k} keeps its registry row");
         assert!(param_catalogue::EXCLUDED.contains(k), "{k} is withheld from the assistant");
@@ -591,24 +591,12 @@ fn internal_switches_keep_their_rows_and_are_offered_nowhere() {
     // on for new worlds, not offered.
     assert_eq!(params::get(&params::defaults(), "glacier_ela_draw"), Some(params::Value::Bool(true)));
     // R1.5 (2026-12-23): SW-1's three fixes, then the date line and the largest sea, then SW-2's four, C-4's and C-7's, then the four of 2026-12-27 (Ruling LC items 67 to 71); on for every world, not offered.
-    assert_eq!(params::R15_FIXES, &["civ.crater_keep_out", "gen.sea_floor_earth"]);
-    // Ruling IE (2026-11-29): on for new worlds, not offered.
-    assert_eq!(params::get(&params::defaults(), "peak_earth"), Some(params::Value::Bool(true)));
+    assert_eq!(params::R15_FIXES, &["civ.crater_keep_out"]);
     // Ruling IH (2026-11-29): on for new worlds, not offered.
     assert_eq!(params::get(&params::defaults(), "hypsometry_earth"), Some(params::Value::Bool(true)));
-    // Ruling II (2026-11-29): on for new worlds, not offered.
-    assert_eq!(params::get(&params::defaults(), "hypsometry_ii"), Some(params::Value::Bool(true)));
     // Ruling IJ (2026-11-29): off for new worlds since Ruling IL (its base shift would freeze the belts again under
     // the gentler remap), not offered; a save with it on keeps it.
     assert_eq!(params::get(&params::defaults(), "hypsometry_climate"), Some(params::Value::Bool(false)));
-    // Ruling IL (2026-11-29): on for new worlds, not offered.
-    assert_eq!(params::get(&params::defaults(), "hypsometry_il"), Some(params::Value::Bool(true)));
-    // Ruling KI (2026-12-13): on for new worlds, off in the parity defaults, not offered.
-    assert_eq!(params::get(&params::defaults(), "hypsometry_ki"), Some(params::Value::Bool(true)));
-    assert_eq!(params::get(&cartalith_engine::WorldParams::defaults(0, 0, 0), "hypsometry_ki"), Some(params::Value::Bool(false)));
-    // Ruling KQ (d) (2026-12-15): on for new worlds, off in the parity defaults, not offered.
-    assert_eq!(params::get(&params::defaults(), "hypsometry_kq"), Some(params::Value::Bool(true)));
-    assert_eq!(params::get(&cartalith_engine::WorldParams::defaults(0, 0, 0), "hypsometry_kq"), Some(params::Value::Bool(false)));
     // Ruling IN item 3 (2026-11-30): on for new worlds, off in the parity defaults, not offered.
     assert_eq!(params::get(&params::defaults(), "improved_agrarian_levy"), Some(params::Value::Bool(true)));
     assert_eq!(params::get(&cartalith_engine::WorldParams::defaults(0, 0, 0), "improved_agrarian_levy"), Some(params::Value::Bool(false)));

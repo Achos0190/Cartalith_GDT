@@ -9026,7 +9026,7 @@ mod tests {
             "volc.kind_supervolcano", "volc.kind_flood_basalt", "urban_wall_hug", "civ.river_front", "urban_river_kind_map", "urban_riverbank",
             "urban_street_village", "urban_market_scale", "civ.map_rivers", "civ.harbour_box", "civ.port_shore", "civ.map_crossings",
             "urban_harbour_front", "civ.port_reach", "civ.sea_lanes", "civ.river_ports", "civ.site_map_terms", "civ.junction_settlements", "civ.bank_sites", "civ.planner_dominant_biome", "civ.founding_year", "urban_river_stretch", "urban_market_road_bank", "urban_growth_water_widen", "urban_town_bridge_search", "urban_coastal_setback", "urban_floodplain_setback", "urban_river_smooth", "name_unnamed_kinds", "ws_tect_editable",
-            "urban_parallel_streets", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "lake_inflow_fill", "glacier_ela_draw", "civ.loose_garrisons", "civ.city_states", "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "civ.border_friction", "urban_snap_inputs", "urban_landing", "urban_coarse_terrace", "urban_sheltered_surge", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "passes.glacial_ela", "geology_karst",
+            "urban_parallel_streets", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "lake_inflow_fill", "glacier_ela_draw", "civ.loose_garrisons", "civ.city_states", "peak_auto", "hypsometry_earth", "civ.border_friction", "urban_snap_inputs", "urban_landing", "urban_coarse_terrace", "urban_sheltered_surge", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "passes.glacial_ela", "geology_karst",
         ];
         want.sort_unstable();
         assert_eq!(changed, want, "the restore reports exactly the rules it put back");
@@ -12514,7 +12514,7 @@ mod geology_save_tests {
         }
     }
 
-    /// Protects: a reopened world remembers whether its sea floor was settled (C-13, `WorldState::sea_floor_settled`), whatever the live switch says, which opening a save turns on: the looks, the height
+    /// Protects: a reopened world remembers whether its sea floor was settled (C-13, `WorldState::sea_floor_settled`), whatever the live table says: the looks, the height
     /// view, the currents and the tides read the sea by that record. An old project so keeps its floor and its colours until it is generated again. Both kinds go through save, reopen, save, reopen under
     /// the live switch; the unsettled one writes no key, as an archive from before it.
     /// MUTATIONS: `write_substrate` passing `true`, or leaving the key out; `world_from_project` saying `false`; red.
@@ -12522,15 +12522,16 @@ mod geology_save_tests {
     fn a_reopened_world_remembers_whether_its_sea_floor_was_settled() {
         for settled in [false, true] {
             let mut p = crate::params::defaults();
-            (p.gw, p.gh, p.tect.seed, p.use_gpu, p.map_width_km, p.sea_floor_earth) = (GW, GH, 7, false, 4000.0, settled);
+            (p.gw, p.gh, p.tect.seed, p.use_gpu, p.map_width_km) = (GW, GH, 7, false, 4000.0);
             p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: 0.05, fragmentation: 1.0, tectonic_energy: 0.9, ocean_depth: 0.8, hotspot_density: 1.0 };
-            let ws = cartalith_engine::generate_terrain(&p);
-            assert_eq!(ws.sea_floor_settled, settled, "as generated");
+            let mut ws = cartalith_engine::generate_terrain(&p);
+            assert!(ws.sea_floor_settled, "as generated");
+            ws.sea_floor_settled = settled; // `false`: a project from before the floor
             let (again, _, warning, data) = reopen(&archive(&p, &ws).0);
             assert_eq!((again.sea_floor_settled, warning), (settled, None), "reopened");
             assert_eq!(data.substrate.get("sea_floor_settled").is_some(), settled, "the key is written only where it is true");
-            // The app's next save of the old project: the live switch is on by now.
-            let live = cartalith_engine::WorldParams { sea_floor_earth: true, ..p.clone() };
+            // The app's next save: the live table's own word on the floor is not this world's.
+            let live = cartalith_engine::WorldParams { sea_floor_earth: !settled, ..p.clone() };
             let last = reopen(&archive(&live, &again).0).0;
             assert_eq!(last.sea_floor_settled, settled, "saved again under the live switch");
             assert!(last.field == ws.field, "the ground is the one that was saved");

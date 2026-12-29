@@ -9118,7 +9118,7 @@ impl WorldGen {
     }
 
     /// The standing world's own record that its sea floor lies at Earth's depths (`WorldState::sea_floor_settled`, C-13): `false` for a loaded or a legacy world, which keeps none, and
-    /// for no world. Never `params.sea_floor_earth`, which says how the next world is made.
+    /// for no world. Never `params.sea_floor_earth`, which says nothing of the world that stands.
     fn sea_floor_settled(&self) -> bool {
         matches!(&self.source, Some(WorldSource::Generated(ws)) if ws.sea_floor_settled)
     }

@@ -342,7 +342,7 @@ const ARC_JITTER_SALT: i32 = 0x77;
 #[derive(Clone, Copy)]
 pub struct Causal<'a> {
     /// The peak law's body, metres, from a margin's convergence (cm/yr) and its length on the planet (km): the engine's
-    /// `peak_from_energy_earth` or `peak_from_energy`, whichever fit the world reads (Ruling IE). The margin's own
+    /// `peak_from_energy_earth` (Ruling IE). The margin's own
     /// numbers stand in for the map's energy and the map's width (study section 11.1, stage 3).
     pub summit: fn(f64, f64) -> f64,
     /// Every plate pair's boundary on the planet ([`crate::planet_window::planet_margins`] for a window; a world map's

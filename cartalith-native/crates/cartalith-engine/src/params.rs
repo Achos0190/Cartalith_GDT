@@ -169,18 +169,10 @@ pub fn defaults() -> WorldParams {
     // Owner Ruling GL / F29 (2026-11-22): peak altitude from tectonics (`crate::derived_peak_m`),
     // `peak_m` becoming an optional override. Off in `WorldParams::defaults`; off when a save lacks the key.
     p.peak_auto = true;
-    // Owner Ruling IE (2026-11-29): the derived peak at Earth-summit heights and the cones capped near 1.3x it
-    // (`WorldParams::peak_earth`). Off in `WorldParams::defaults`; off when a save lacks the key. Not a user control
-    // (`NOT_OFFERED`): a row so a save records which peak law and cap made its world.
-    p.peak_earth = true;
     // Owner Ruling IH (2026-11-29): land heights remapped toward Earth's hypsometric curve, orogen plateaus protected
     // (`WorldParams::hypsometry_earth`). Off in `WorldParams::defaults`; off when a save lacks the key. Not a user
     // control (`NOT_OFFERED`): a row so a save records which height distribution made its world.
     p.hypsometry_earth = true;
-    // Owner Ruling II (2026-11-29): the remap's follow-ups, closed basins keep their depth and the belt skirt is
-    // softened (`WorldParams::hypsometry_ii`). Off in `WorldParams::defaults`; off when a save lacks the key. Not a user
-    // control (`NOT_OFFERED`): a row so a save records which remap made its world.
-    p.hypsometry_ii = true;
     // Owner Ruling IJ (2026-11-29): the climate's sea-level base re-anchored to the remapped land, so lowlands keep
     // their pre-remap warmth and height still cools at the same lapse (`WorldParams::hypsometry_climate`,
     // `crate::climate_base_shift_c`). Off in `WorldParams::defaults`; off when a save lacks the key. Not a
@@ -190,24 +182,6 @@ pub fn defaults() -> WorldParams {
     // would again freeze the belts (`docs/evidence/lowland-remap-il-2026-11-29/`). A save with the key on still
     // reopens as made.
     p.hypsometry_climate = false;
-    // Owner Ruling IL (2026-11-29): the gentler lowland remap, each unprotected cell keeps a quarter of its own height
-    // on top of the curve's (`WorldParams::hypsometry_il`, `cartalith_terrain::hypsometry::IL_KEEP_SHARE`). Off in
-    // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save
-    // records which remap made its world.
-    p.hypsometry_il = true;
-    // Owner Ruling KI (2026-12-13, "Fix before refactor"): Ruling IL's lift passes through a knee in metres
-    // (`WorldParams::hypsometry_ki`, `cartalith_terrain::hypsometry::KI_LIFT_CAP_M`), so foothills and belt skirts no
-    // longer rise by the lapse alone into frozen ground (frozen land 18-33 % above Ruling II's world, the owner's guide
-    // about 15 %; `docs/evidence/frozen-heights-ki-2026-12-13/`). The climate model is unchanged (Ruling IN item 1). Off
-    // in `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save
-    // records which remap made its world.
-    p.hypsometry_ki = true;
-    // Owner Ruling KQ (d) (2026-12-15): a world whose km belts protect so much land that the height remap cannot reach
-    // Earth's median is fitted on the land the curve can move (`WorldParams::hypsometry_kq`,
-    // `hypsometry::remap_land_heights`' `refit_free`), so it keeps its lakes (seed 51203, Earth-like, 2 400 km: 1 lake
-    // cell to 1 203; `docs/evidence/belt-lakes-51203-2026-12-15/`). No other world moves. Off in `WorldParams::defaults`;
-    // off when a save lacks the key. Not a user control (`NOT_OFFERED`).
-    p.hypsometry_kq = true;
     // Owner Ruling ER (2026-11-11; `DELTA_GEOMETRY_RESEARCH.md` section 13):
     // new worlds route flow and channels with a seeded sub-grid roughness, so
     // rivers crossing planar slopes wander instead of running as ruler lines
@@ -450,9 +424,7 @@ pub fn defaults() -> WorldParams {
     p.volc.kind_maar = true;
     p.volc.kind_supervolcano = true;
     p.volc.kind_flood_basalt = true;
-    // R1.5 C-11, with C-13 and C-12 (owner Ruling LC items 61, 62 and 67 to 71): a volcano, and a group of them, is no higher than the highest of its kind,
-    // over a sea as deep as Earth's (`WorldParams::sea_floor_earth`); lava runs downhill; no new town at a living crater. Fixes, as above.
-    p.sea_floor_earth = true;
+    // R1.5 C-12 (owner Ruling LC items 62 and 68): no new town at a living crater. A fix, as above.
     p.civ.crater_keep_out = true;
     // Owner Ruling EU item 1 (2026-11-12, `LARGE_ITEM_RULINGS.md`): the road
     // network's routes share trunks instead of running as parallel strokes
@@ -581,7 +553,7 @@ pub fn reference_grid_h(gw: usize, world: bool) -> usize {
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. Which ruling hid a key, and which way it stands in the
 /// app, is on its row in [`PARAMS`] and its line in [`defaults`]. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "civ.crater_keep_out", "gen.sea_floor_earth"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "hypsometry_earth", "hypsometry_climate", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "civ.crater_keep_out"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -602,43 +574,17 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "peak_auto", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Peak altitude from tectonics (off = use the override)", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.peak_auto), set_fn: |p, v| p.peak_auto = v != 0.0 },
-    // Ruling IE (2026-11-29): Earth-summit peak law and the cone cap (`WorldParams::peak_earth`). ON at the app
-    // boundary, OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
-    ParamSpec { key: "peak_earth", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Earth-summit peaks, cones capped", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.peak_earth), set_fn: |p, v| p.peak_earth = v != 0.0 },
     // Ruling IH (2026-11-29): land heights toward Earth's hypsometric curve (`WorldParams::hypsometry_earth`). ON at the
     // app boundary, OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
     ParamSpec { key: "hypsometry_earth", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Land heights on Earth's curve, plateaus kept", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.hypsometry_earth), set_fn: |p, v| p.hypsometry_earth = v != 0.0 },
-    // Ruling II (2026-11-29): the remap keeps closed basins' depth and softens the belt skirt
-    // (`WorldParams::hypsometry_ii`). ON at the app boundary, OFF in `WorldParams::defaults` and for a save without the
-    // key. Not offered (`NOT_OFFERED`).
-    ParamSpec { key: "hypsometry_ii", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Remapped land keeps its basins, soft range skirts", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.hypsometry_ii), set_fn: |p, v| p.hypsometry_ii = v != 0.0 },
     // Ruling IJ (2026-11-29): the climate's sea-level base re-anchored to the remapped land
     // (`WorldParams::hypsometry_climate`). OFF at the app boundary since Ruling IL (2026-11-29), OFF in
     // `WorldParams::defaults` and for a save without the key; a save with it on keeps it. Not offered (`NOT_OFFERED`).
     ParamSpec { key: "hypsometry_climate", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Remapped lowlands keep their warmth", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.hypsometry_climate), set_fn: |p, v| p.hypsometry_climate = v != 0.0 },
-    // Ruling IL (2026-11-29): the gentler lowland remap (`WorldParams::hypsometry_il`). ON at the app boundary, OFF in
-    // `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
-    ParamSpec { key: "hypsometry_il", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Remapped lowlands keep a quarter of their height", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.hypsometry_il), set_fn: |p, v| p.hypsometry_il = v != 0.0 },
-    // Ruling KI (2026-12-13): Ruling IL's lift bounded in metres (`WorldParams::hypsometry_ki`). ON at the app boundary,
-    // OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
-    ParamSpec { key: "hypsometry_ki", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Remapped uplands keep a bounded share of their height", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.hypsometry_ki), set_fn: |p, v| p.hypsometry_ki = v != 0.0 },
-    // Ruling KQ (d) (2026-12-15): mostly protected belt worlds fitted on their free land (`WorldParams::hypsometry_kq`).
-    // ON at the app boundary, OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
-    ParamSpec { key: "hypsometry_kq", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Worlds full of mountain belts keep their lowland relief", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.hypsometry_kq), set_fn: |p, v| p.hypsometry_kq = v != 0.0 },
     ParamSpec { key: "carve_rivers", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Carve river valleys on generation", unit: "", reference_control: "carveRiversChk",
         get_fn: |p| Value::Bool(p.carve_rivers), set_fn: |p, v| p.carve_rivers = v != 0.0 },
@@ -925,10 +871,6 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "geology_karst", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Karst dissolution and permeable runoff", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.geology_karst), set_fn: |p, v| p.geology_karst = v != 0.0 },
-    // R1.5 C-13's switch. How the stored sea floor was made is the world's own record (`WorldState::sea_floor_settled`).
-    ParamSpec { key: "gen.sea_floor_earth", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "The sea is as deep as Earth's", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.sea_floor_earth), set_fn: |p, v| p.sea_floor_earth = v != 0.0 },
     ParamSpec { key: "use_gpu", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "GPU acceleration", unit: "", reference_control: "gpuToggle",
         get_fn: |p| Value::Bool(p.use_gpu), set_fn: |p, v| p.use_gpu = v != 0.0 },
@@ -1675,20 +1617,10 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("integrate_drainage", ""),
     // Port-only (Ruling GL); the reference's peak is always the slider.
     ("peak_auto", ""),
-    // Port-only (Ruling IE); the reference's peak is always the slider.
-    ("peak_earth", ""),
     // Port-only (Ruling IH); the reference's land heights are the substrate's, linear.
     ("hypsometry_earth", ""),
-    // Port-only (Ruling II); the reference has no remap to follow up.
-    ("hypsometry_ii", ""),
     // Port-only (Ruling IJ); the reference's climate base is its sliders', unshifted.
     ("hypsometry_climate", ""),
-    // Port-only (Ruling IL); the reference has no remap to soften.
-    ("hypsometry_il", ""),
-    // Port-only (Ruling KI); the reference has no remap whose lift to bound.
-    ("hypsometry_ki", ""),
-    // Port-only (Ruling KQ (d)); the reference has neither the remap nor belts in km.
-    ("hypsometry_kq", ""),
     // Port-only (Ruling ER); the reference routes plain D8.
     ("rough_routing", ""),
     // Port-only (F28); the reference's sliders simply stay editable.
@@ -1769,8 +1701,6 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("geology_karst", ""),
     // Port-only (R1.5 C-12); the reference asks no volcano where a town may stand.
     ("civ.crater_keep_out", ""),
-    // Port-only (R1.5 C-13); the reference reads its sea floor at no scale.
-    ("gen.sea_floor_earth", ""),
     // Port-only (GF-7); the reference has no geological clock.
     ("geo.age", ""),
     // No reference equivalent: this port's own GPU switch.
@@ -1835,7 +1765,6 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("volc.kind_caldera", ""),
     ("volc.kind_supervolcano", ""),
     ("volc.kind_flood_basalt", ""),
-    // Port-only (R1.5 C-11 and the lava course); the reference limits no height and has no flows.
     ("crater.count", "crater.count"),
     ("crater.age", "crater.age"),
     // No reference path: the reference has no density model and no geological
@@ -2230,20 +2159,10 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("geology_karst", Value::Bool(false)),
     // Ruling GL / F29: a save without the key kept its stored peak_m as typed.
     ("peak_auto", Value::Bool(false)),
-    // Ruling IE (2026-11-29): a save without the key had Ruling IC item 8's peak law and cones up to twice it.
-    ("peak_earth", Value::Bool(false)),
     // Ruling IH (2026-11-29): a save without the key had the substrate's linear land heights.
     ("hypsometry_earth", Value::Bool(false)),
-    // Ruling II (2026-11-29): a save without the key had Ruling IH's remap (basins flattened, the belt's own skirt).
-    ("hypsometry_ii", Value::Bool(false)),
     // Ruling IJ (2026-11-29): a save without the key had the parameters' own sea-level base.
     ("hypsometry_climate", Value::Bool(false)),
-    // Ruling IL (2026-11-29): a save without the key had Ruling IH's full remap (Ruling II's follow-ups as saved).
-    ("hypsometry_il", Value::Bool(false)),
-    // Ruling KI (2026-12-13): a save without the key had Ruling IL's lift unbounded.
-    ("hypsometry_ki", Value::Bool(false)),
-    // Ruling KQ (d) (2026-12-15): a save without the key had its median fitted over the whole land, protected or not.
-    ("hypsometry_kq", Value::Bool(false)),
     // GF-7's geological age, a setting: a save without the key was generated
     // before the clock, and τ = 1 reproduces exactly those pass counts by
     // control flow (`GEOLOGY_FIRST_SCOPE.md` §2.6: "Its clock is read as 1.0").
@@ -2479,7 +2398,7 @@ pub fn apply_saved_state(p: &mut WorldParams, state: &serde_json::Value) -> usiz
 /// Why absence alone does not do it: a key that is missing keeps the live table's value, and nothing resets that table when a
 /// project is opened. One save with an explicit `false` (made while the switch had a row and was off) would leave the fix off for
 /// every project opened after it and for every new world, until a restart, and each of those would save `false` again.
-pub const R15_FIXES: &[&str] = &["civ.crater_keep_out", "gen.sea_floor_earth"];
+pub const R15_FIXES: &[&str] = &["civ.crater_keep_out"];
 
 /// Puts each of `keys` at [`defaults`]' value. The end of [`apply_saved_state`]; a function of its own so that its rule can be tested
 /// on any switch.

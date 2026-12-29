@@ -916,20 +916,10 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.civ.city_states = false;
     // And Ruling GL / F29: a save without the key kept its stored peak_m as typed.
     expect.peak_auto = false;
-    // And Ruling IE: a save without the key had Ruling IC item 8's peak law and cones up to twice the peak.
-    expect.peak_earth = false;
     // And Ruling IH: a save without the key had the substrate's linear land heights.
     expect.hypsometry_earth = false;
-    // And Ruling II: a save without the key had Ruling IH's remap (basins flattened, the belt's own skirt).
-    expect.hypsometry_ii = false;
     // And Ruling IJ: a save without the key had the parameters' own sea-level climate base.
     expect.hypsometry_climate = false;
-    // And Ruling IL: a save without the key had Ruling IH's full remap.
-    expect.hypsometry_il = false;
-    // And Ruling KI: a save without the key had Ruling IL's lift unbounded.
-    expect.hypsometry_ki = false;
-    // And Ruling KQ (d): a save without the key was fitted over its whole land, protected or not.
-    expect.hypsometry_kq = false;
     // And Ruling IN item 3: a save without the key read its armies with the levy as it was.
     expect.improved_agrarian_levy = false;
     // Ruling GO: a save without the key swept its territory over the road cost.
@@ -1249,13 +1239,8 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.civ.loose_garrisons = false;
     neutral.civ.city_states = false; // F26 / Ruling GL (2026-11-22)
     neutral.peak_auto = false; // Ruling GL / F29 (2026-11-22)
-    neutral.peak_earth = false; // Ruling IE (2026-11-29)
     neutral.hypsometry_earth = false; // Ruling IH (2026-11-29)
-    neutral.hypsometry_ii = false; // Ruling II (2026-11-29)
     neutral.hypsometry_climate = false; // Ruling IJ (2026-11-29)
-    neutral.hypsometry_il = false; // Ruling IL (2026-11-29)
-    neutral.hypsometry_ki = false; // Ruling KI (2026-12-13)
-    neutral.hypsometry_kq = false; // Ruling KQ (d) (2026-12-15)
     neutral.improved_agrarian_levy = false; // Ruling IN item 3 (2026-11-30)
     neutral.civ.border_friction = 0.0; // Ruling GO (2026-11-22)
     neutral.urban_river_stretch = false;
@@ -1266,7 +1251,6 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.volc.fill_edifice_pits = false;
     neutral.tect.orogen_relief = false;
     neutral.civ.crater_keep_out = false; // R1.5 C-12, Ruling LC items 62 and 68 (2026-12-27)
-    neutral.sea_floor_earth = false; // R1.5 C-13, Ruling LC item 67 (2026-12-27)
     neutral.passes.glacial_ela = false; // Ruling IQ item 1 (2026-12-01)
     neutral.geology_karst = false; // Ruling IU item 1 (2026-12-05)
     neutral.volc.morphometry = false;
@@ -1699,7 +1683,7 @@ fn every_fix_switch_is_on_whatever_a_save_says() {
 #[test]
 fn an_old_save_regenerates_with_the_fixes() {
     // Named here, not read from `R15_FIXES`: the test must notice a key that falls out of that list.
-    const FIXES: [&str; 2] = ["civ.crater_keep_out", "gen.sea_floor_earth"];
+    const FIXES: [&str; 1] = ["civ.crater_keep_out"];
     let settled = |p: &cartalith_engine::WorldParams| small_world(p.clone(), true);
     let land = |p: &cartalith_engine::WorldParams| height_digest(&cartalith_engine::generate_terrain(p).field);
     let new = land(&settled(&params::defaults()));
