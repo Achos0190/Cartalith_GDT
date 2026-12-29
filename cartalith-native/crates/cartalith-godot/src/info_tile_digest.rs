@@ -67,7 +67,7 @@ fn record(w: &GateWorld, prefix: &str, x: f64, y: f64, note: &str) {
         flow: Some(&ws.flow_discharge),
         age: Some(&ws.age_field),
         resistance: Some(&ws.resistance_field),
-        flow_log_max: crate::sample_bridge::flow_log_max(&ws.flow_discharge),
+        flow_log_max: crate::sample::flow_log_max(&ws.flow_discharge),
         zoom_detail_km: a.zoom_detail_km,
         zoom_detail_hold: a.zoom_detail_hold,
     };

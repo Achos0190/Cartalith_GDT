@@ -92,7 +92,7 @@ fn world_of(seed: u32) -> GateWorld {
 
 /// The one recipe every gate world is made by.
 fn world_with(seed: u32, gh: usize, km: f64, planet: bool) -> GateWorld {
-    let mut p = crate::params::defaults();
+    let mut p = cartalith_engine::params::defaults();
     p.gw = GATE_GW;
     p.gh = gh;
     p.tect.seed = seed as _;
@@ -131,7 +131,7 @@ pub(crate) fn non_uniform(b: &[u8]) -> bool {
 /// or override. That is the tier's look with the SESSION's NPR block (`session_npr`, multi-sun on) **in place of** the
 /// look's own, the world's summit scale and settled sea floor, with the flows that keep to the ground, and its two lake switches.
 pub(crate) fn session_look(p: &cartalith_engine::WorldParams, ws: &cartalith_engine::WorldState, look: &str) -> TerrainAppearance {
-    let mut npr = crate::session_npr();
+    let mut npr = render::session_npr();
     npr.peak_m = p.peak_m;
     npr.lava_course = true;
     npr.sea_floor = ws.sea_floor_settled;
@@ -147,7 +147,7 @@ pub(crate) fn lake_balance<'a>(p: &cartalith_engine::WorldParams, ws: &'a cartal
 /// floor, the maar lakes of the volcano table kept, and the water balance.
 pub(crate) fn drawn_water(p: &cartalith_engine::WorldParams, ws: &cartalith_engine::WorldState) -> cartalith_civ::WaterBodies {
     let volcanoes = ws.volcanoes.as_deref().map(|v| v.as_slice());
-    crate::sea_live_bridge::water_bodies_at(&ws.field, &ws.rainfall, p.gw, p.gh, ws.sea_level, p.world, None, volcanoes, lake_balance(p, ws))
+    cartalith_civ::water::water_bodies_at(&ws.field, &ws.rainfall, p.gw, p.gh, ws.sea_level, p.world, None, volcanoes, lake_balance(p, ws))
 }
 
 /// RV-3's shaded height under look `a`, as `WorldGen::valley_shade_field` builds it over the drawn network `geom`.

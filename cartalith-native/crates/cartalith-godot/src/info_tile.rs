@@ -47,7 +47,7 @@ use cartalith_spatial::pyramid::ChunkId;
 use cartalith_terrain::amplify::AmplifyOpts;
 
 use crate::lod_bridge;
-use crate::sample_bridge::{self as sb, Rgb};
+use crate::sample::{self as sb, Rgb};
 
 /// Bumped whenever an info tile's output changes for the same inputs (a ramp, a
 /// sampling rule, a pixel mapping). It is the first thing in [`cache_tag`], so

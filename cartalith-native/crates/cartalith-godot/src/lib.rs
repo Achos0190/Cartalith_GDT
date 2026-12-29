@@ -18,7 +18,7 @@ use godot::classes::{IRefCounted, INode, Image, ImageTexture, Node, RefCounted};
 use godot::init::{ExtensionLibrary, InitStage, gdextension};
 use godot::prelude::*;
 // The renderer (T3-a). Named here so that `crate::render::...` still leads there from every file of this crate.
-pub(crate) use cartalith_render::{export_options, export_stream, pack, print_gamut, print_sheet, render, river_delta, river_field, river_meander, river_realism, river_straight, river_stroke_core, sample as sample_bridge, valley_shade, way_render};
+pub(crate) use cartalith_render::{export_options, export_stream, pack, print_gamut, print_sheet, render, river_delta, river_field, river_meander, river_realism, river_straight, river_stroke_core, sample, sample as sample_bridge, tile_detail, valley_shade, way_render};
 
 // The adjustment stacks (ET-C1/C2) are `render::adjust`; see that declaration's doc.
 mod annotation_bridge;
@@ -199,8 +199,12 @@ mod colour_import_tests;
 #[cfg(test)]
 #[path = "../../cartalith-render/tests/support/png_chunks.rs"]
 mod png_chunks;
+/// The test volcano over the date line; `cartalith-render`'s unit tests compile the same file.
+#[cfg(test)]
+#[path = "../../cartalith-render/tests/support/date_line_cone.rs"]
+mod date_line_cone;
 use cartalith_terrain::sculpt::{Feature, FeatureParams, FreehandMode, SCULPT_PRESETS};
-use render::{QualityTier, RenderCtx, SplatTextures, TerrainAppearance};
+use render::{session_npr, QualityTier, RenderCtx, SplatTextures, TerrainAppearance};
 use rayon::prelude::*;
 pub(crate) use way_render::{river_render_polyline, way_render_polyline};
 
@@ -4187,14 +4191,6 @@ impl IRefCounted for WorldGen {
 /// bindings (`appearance_get_adjust`, `appearance_set_adjust`).
 fn adjust_refusal(msg: String) -> VarDictionary {
     dict! { "ok" => false, "error" => msg.as_str() }
-}
-
-/// The NPR block a fresh session starts with: multi-sun on, everything else
-/// `Npr::default()`. One function because two places need it -- `init` and
-/// `load_save`'s reset of the project-owned look -- and two literals would be
-/// two defaults that drift.
-fn session_npr() -> render::Npr {
-    render::Npr { multi_sun: true, ..render::Npr::default() }
 }
 
 /// `sample_cell`'s `water` word for one drawn classification byte: `1`

@@ -223,7 +223,7 @@ pub struct OwnedSplat {
 impl OwnedSplat {
     /// Borrows the owned channels as the `render::SplatTextures` view the tile
     /// coloriser takes. Pure re-borrow; it must never copy a channel.
-    pub(crate) fn as_textures(&self) -> SplatTextures<'_> {
+    pub fn as_textures(&self) -> SplatTextures<'_> {
         SplatTextures {
             grass: self.grass.as_ref(),
             rock: self.rock.as_ref(),
@@ -999,7 +999,7 @@ impl LodSnapshot {
             .map(|(v, marks)| render::volcano_index_for(v, &field, gw, gh, sea_level, Some(map_width_km), &appearance, world.then_some(marks.as_slice())));
         let info_age = litho.as_ref().map(|l| Arc::clone(&l.age));
         let info_resistance = litho.as_ref().map(|l| Arc::clone(&l.resistance));
-        let info_flow_log_max = crate::sample_bridge::flow_log_max(flow.as_ref().map_or(&[][..], |v| v.as_slice()));
+        let info_flow_log_max = crate::sample::flow_log_max(flow.as_ref().map_or(&[][..], |v| v.as_slice()));
         // A throwaway context, only so `TileFields::new` has the `ctx` its
         // signature takes. It borrows everything above, which is why the
         // struct is assembled after this block and not before it.
@@ -1575,7 +1575,7 @@ impl Drop for LiveJob {
 /// starts the markers' job, then quits within a second; Godot unmaps the library under the running thread and the
 /// process dies after the probe printed its verdict (the same probe with an 8 s wait before `quit` exits cleanly).
 /// Must never: be used for a job that calls a Godot API (none of these does; they run on snapshots).
-pub(crate) fn spawn_tracked<T, F>(name: &str, f: F) -> std::io::Result<std::thread::JoinHandle<T>>
+pub fn spawn_tracked<T, F>(name: &str, f: F) -> std::io::Result<std::thread::JoinHandle<T>>
 where
     F: FnOnce() -> T + Send + 'static,
     T: Send + 'static,
@@ -2583,7 +2583,7 @@ mod tests {
     fn the_tiles_know_a_volcano_over_the_date_line_as_one() {
         let (gw, gh) = (64usize, 40usize);
         let built = |cut: bool, world: bool, look: f64| {
-            let (e, marks) = crate::seam_wiring_tests::cone_over_the_line(gw, gh, cut);
+            let (e, marks) = crate::date_line_cone::cone_over_the_line(gw, gh, cut);
             let mut i = inputs_with_litho(gw, gh);
             (i.world, i.appearance.volcano_look, i.appearance.lava_style, i.appearance.edifice_furrows) = (world, look, 1.0 - look, 1.0);
             if let Some(l) = i.litho.as_mut() {

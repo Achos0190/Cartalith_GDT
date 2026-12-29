@@ -36,6 +36,8 @@ pub mod river_straight;
 pub mod river_stroke_core;
 /// One cell's readings for the Sample panel, and the data maps of the Layers list with their colours and legends.
 pub mod sample;
+/// How much detail a finished picture holds per screen pixel: measurement only, nothing draws from it.
+pub mod tile_detail;
 /// Where the map draws lake and sea, as a point test for the towns; the setback's switches.
 pub mod town_water_core;
 /// The ground the light falls on along a drawn river; the world keeps its own heights.

@@ -599,6 +599,14 @@ pub struct Npr {
     pub tanaka: f64,
 }
 
+/// The NPR block a fresh session starts with: multi-sun on, everything else
+/// `Npr::default()`. One function because two places need it -- `init` and
+/// `load_save`'s reset of the project-owned look -- and two literals would be
+/// two defaults that drift.
+pub fn session_npr() -> Npr {
+    Npr { multi_sun: true, ..Npr::default() }
+}
+
 /// `TerrainAppearance::rock_tephra`'s serde skip: `true` at
 /// [`volcano_look::TEPHRA_DEFAULT`], the value every look carries.
 fn is_tephra_default(v: &[Rgb; 3]) -> bool {

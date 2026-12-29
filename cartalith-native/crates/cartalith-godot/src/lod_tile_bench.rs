@@ -42,7 +42,7 @@
 use crate::gate_world::{GATE_GH, GATE_GW, GATE_KM, GATE_VOLCANO_SEED, GateWorld, delta_fans_of, delta_run, drawn_water, hand_river, paint_source, screen_grid, session_look, tinted_lake_cell, valley_shade};
 use crate::lod_bridge;
 use crate::lod_worker::{LithoSource, LodSnapshot, SnapshotInputs};
-use crate::params;
+use cartalith_engine::params;
 use crate::render::{self, ColorSpace};
 use std::sync::Arc;
 use std::time::Instant;

@@ -1147,7 +1147,7 @@ pub fn tile_producer_id(appearance: &render::TerrainAppearance) -> String {
 /// when a saved look would, and it cannot be moved by someone tidying a
 /// `Debug` impl. A serialization failure returns `0` -- a fingerprint that
 /// matches nothing rather than a panic across the gdext boundary.
-pub(crate) fn appearance_fingerprint(a: &render::TerrainAppearance) -> u64 {
+pub fn appearance_fingerprint(a: &render::TerrainAppearance) -> u64 {
     let json = match serde_json::to_string(a) {
         Ok(j) => j,
         Err(_) => return 0,
@@ -3274,13 +3274,13 @@ mod tests {
                     let n = tiles_per_axis(z) as i32;
                     let (col, row) = (((n as f64 * 0.42) as i32).min(n - 1), ((n as f64 * 0.55) as i32).min(n - 1));
                     let (rgba, w, h) = synthesize_tile_rgba(&ctx, &tf, z, col, row, 24601).expect("a tile at every level of the ladder");
-                    // `crate::lod_sweep::detail_per_pixel` and not a local
+                    // `crate::tile_detail::detail_per_pixel` and not a local
                     // copy: this is the LOD-D0 harness's own statistic, the
                     // one `LodSweepMetrics::detail` wraps and the one
                     // `_mapsharp_probe.gd::_hf_energy` was ported from, so the
                     // numbers above are in the units the scope's bar is
                     // written in.
-                    let d = crate::lod_sweep::detail_per_pixel(&rgba, w, h).expect("a non-degenerate measurement box");
+                    let d = crate::tile_detail::detail_per_pixel(&rgba, w, h).expect("a non-degenerate measurement box");
                     (zoom, z, d)
                 })
                 .collect()

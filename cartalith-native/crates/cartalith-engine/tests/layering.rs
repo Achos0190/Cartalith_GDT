@@ -1077,7 +1077,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 6930 - 3: RR-5, the forced fixes and the switch list, counted on the joined tree.
     // 6927 - 3096: R2 T2-d, the civilisation pass, its helpers, `CivData`'s Godot-free operations and their tests to `cartalith_civ::pipeline`.
     // 3831 + 23: the test that holds what the wrapper hands on (T2-d's check, 2026-12-29); it reads `compute_civilisation`, which stays here.
-    ("lib.rs", 3854),
+    // 3854 - 4: R2 T3-c, in place: `session_npr` to the renderer, less the declaration of that cone.
+    ("lib.rs", 3850),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1087,7 +1088,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 3499 + 49: R1.5, the 3D view keeps half of the added fine relief close up (item 65): 16 of code beside the fade it changes, 33 of test.
     // 3548 - 10: the added fine relief is off again close up in 3D (Ruling LC item 66): the half and its furrow curve are gone.
     ("lod_bridge.rs", 3538),
-    ("lod_sweep.rs", 927),
+    // 905 counted, - 54: R2 T3-c, the detail statistic to `cartalith_render::tile_detail`.
+    ("lod_sweep.rs", 851),
     // 169 + 14: P-2 after its independent check (2026-12-28), test-only: the tile gate draws the river and the valley.
     // 183 + 31: P-2, the recheck's gaps (2026-12-28), test-only: the grid raster, delta fans and the young-volcano world.
     // 214 + 13: R2 T3-0's first commit (2026-12-28), test-only: tiles on both sides of a planet's seam.
@@ -1194,7 +1196,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("seam_wiring_civ_tests.rs", 39),
     // Test-only: the app passes the seam fixes their `wrap` (RX-07, RX-08).
     // + 25: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line under the Sample panel, and the cone the other two share.
-    ("seam_wiring_tests.rs", 137),
+    // 137 - 12: R2 T3-c, the cone to a file the tests of both crates compile (`cartalith-render/tests/support/date_line_cone.rs`).
+    ("seam_wiring_tests.rs", 125),
     ("selection.rs", 390),
     // 516 + 4: R1.5 FX-08a (as `regen_keep.rs`).
     ("story_bridge.rs", 520),

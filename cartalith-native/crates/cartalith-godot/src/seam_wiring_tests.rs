@@ -10,6 +10,7 @@
 //! coast and river terms of the suitability, relief windows, the drawn ground.
 
 use super::*;
+use crate::date_line_cone::cone_over_the_line;
 use cartalith_civ::{NamedSettlement, SettlementKind, SettlementPlacement};
 
 /// Grid width. 128 generates in about a second in a debug build; a labelled choice.
@@ -109,19 +110,6 @@ fn a_planet_cut_at_another_column_has_the_same_places_and_layers() {
         assert!(cut(a, k) == *b, "the {id} layer depends on where the map is cut");
     }
     assert!(cut(&one.influence, k) == two.influence, "Contested borders depends on where the map is cut");
-}
-
-/// A cone of radius 9 at column 2 of a planet `gw` by `gh` cells, as its table's row, and its marks: on both sides of the date line, or `cut` off at the edge.
-pub(crate) fn cone_over_the_line(gw: usize, gh: usize, cut: bool) -> (cartalith_terrain::PlacedEdifice, Vec<f32>) {
-    let e = cartalith_terrain::PlacedEdifice {
-        setting: cartalith_terrain::VolcanicSetting::Arc, cx: 2.0, cy: (gh / 2) as f64, r: 9.0, h: 0.2, kind: Some(cartalith_terrain::EdificeKind::Strato), age: 0.0, years: Some(5.0e3), crater: Some((0.05, 0.1)), rift_bearing: None,
-    };
-    let mark = |i: usize| {
-        let x = (i % gw) as f64;
-        let x = if x > gw as f64 / 2.0 && !cut { x - gw as f64 } else { x };
-        (1.0 - (x - e.cx).hypot((i / gw) as f64 - e.cy) / e.r).max(0.0) as f32
-    };
-    (e, (0..gw * gh).map(mark).collect())
 }
 
 /// Protects (LC-32): the Sample panel names a volcano on both its halves; not where the far half was never stamped, nor on a regional map.
