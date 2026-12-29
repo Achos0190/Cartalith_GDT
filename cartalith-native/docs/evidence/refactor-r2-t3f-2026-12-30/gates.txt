@@ -1,0 +1,27 @@
+tools/rr_gates.py <out> names layer lint par gold deny has android surface --parent a5a7188a5   (tree b497aa97e, clean, -j 2)
+GATE names: OK
+gate_check layer: OK  lines 2 (record 2), tests 15 (record 15); now compare the values
+GATE layer: OK
+GATE lint: OK
+gate_check par: OK  lines 0 (record 0), tests 7386 (record 7386); now compare the values
+GATE par: OK
+gate_check gold: OK  lines 0 (record 0), tests 7386 (record 7386); now compare the values
+GATE gold: OK
+gate_check deny: OK  lines 1 (record 1), tests 0 (record 0); now compare the values
+GATE deny: OK
+GATE has: OK
+gate_check android: OK  lines 1 (record 1), tests 0 (record 0); now compare the values
+GATE android: OK
+surface parent: 24461 lines from 21 library crates
+surface step: 24461 lines from 21 library crates
+surface: 42 s
+GATE surface: OK
+rr_gates: 9 of 9 passed
+exit 0
+
+par:  par_test: OK  passed 7386  failed 0  ignored 226  binaries 64  wall 663s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (20 runs)
+gold: par_test: OK  passed 7386  failed 0  ignored 226  binaries 64  wall 318s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (20 runs)
+names and ignored lists, before and after this step: the same (7612 listed, 226 ignored). census.py on the after list: census.tsv unchanged.
+No record was written anew: par.txt, gold.txt, names.list and clippy_list.tsv stand. No ceiling in layering.rs moved: nothing left a crate.
+
+Not run: coast, bench, base, world, trace, switch, save, export, lod, info, save-app, func, GT-frame, GT-time, a device (no product code changed).
