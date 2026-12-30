@@ -93,3 +93,78 @@ calls and by the tests of the session's part, and their pins in `layering.rs` ar
 
 **Not run:** a device; an open and a save through the shell's own dialogs on the tablet and the phone (the probe calls the
 functions the shell calls; the shell's code did not change, but for a comment).
+
+## Independent check (2026-12-30): FAIL, two faults to mend before the merge
+
+Checked on `6967a7561` (the mend joined with the working branch) against `e70ec6e50`. The loss itself is mended: no record
+lost, nothing of one project in the device's library or, but for finding 4, in another project. But what the user takes
+away or renames can stay in the project's record. The parent does not do that.
+
+`check_faults.gd` (`godot --headless --path <project copy> --script <it> -- --out <empty folder>`, scratch APPDATA) prints
+A, B and C on either build.
+
+| | Finding | This build | The parent |
+|---|---|---|---|
+| **A** | **What the user deletes comes back.** The project's picture is not here; the user imports it again and, in the same session, deletes, replaces, renames or moves it | the record is written again beside the user's: delete: `hill1` still there; replace: `better`, `hill1`; rename: `Village_01`, `hill1`; move: in both slots | right for that picture |
+| **B** | **Ghost records on one device.** All pictures are here; their names are changed (Batch rename; a move to another slot does the same) while another world is open; the project is opened and saved | 2 pictures, then 4, 6, 8 records after three such rounds, without an end. The library shows 2, so the user can take the others away only by emptying the slot | always 2 |
+| **C** | A record this build cannot read (another shape) is written back whole, so what the user adds to the library with that project open gets no record; a placed pin's picture is in the file, but another device takes nothing from it | the odd document alone | the user's record; the odd one is lost |
+
+* **A**, the cause: `HeldSlot::merged` takes a picture that was brought back out of `absent` only for the one save, never
+  for good (`&self`), so once it is gone from the library it reads as missing again. It contradicts rows 2 and 7. It does
+  not need a save in between. A picture that was here at the open, or came back in an earlier session, is deleted for good.
+* **B**, the cause: an item without a key is found by its name only, so a renamed one reads as another picture. The first
+  limit above speaks of deletion alone; and such a project, with all its pictures here, is no longer saved as the parent
+  saves it (case 4).
+* **C** is a choice more than a fault (either record could be lost), but it is a limit and is not stated.
+
+Smaller:
+
+4. **Row 6 holds only on a device without a picture.** With one, a New World after an open still takes the project's empty
+   slot, collection and pack name into its save, as on the parent (`merge_library_file` leaves them in the library). The
+   second question above decides it.
+5. **Row 5, collections:** a second project can get the first one's collection, which then names a slot the file does not
+   hold. The parent wrote the slot too. Harmless at the open.
+6. **Case 4 is not always the same bytes:** a record that writes whole numbers (`1`, not `1.0`), or a blank licence, keeps its
+   own text at the first save. The values are the same, and the second save changes nothing more.
+
+**The three limits the README states are true**, each tried. More: B, C, and "deleted while the project is closed" also
+covers a picture that was renamed or moved.
+
+**What was done**
+
+* **Random walks** with a model of their own (40 steps, two devices with their stores on disk: opens of five kinds of project,
+  saves, Save As, autosave, New World, imported map, Generate with the keep, failed opens, the user's edits, a restart;
+  every save made twice and the device's library compared): 300 walks with 1,031 saves, none bad, but there the Generate was
+  refused; 120 of them again with 69 real ones, 410 saves, none bad. 50 more that import again and then delete, rename or move: 117
+  saves, 19 bad, all A; the same without that step: none. On the parent the model calls 309 faults in 171 saves.
+* **Failed opens** (rubbish, cut off, missing, a refused version): the open project's record stays. Cancel on the older-land
+  card makes no engine call. A Generate forced to fail at `replay` and at `settle`: the record is back after the next one.
+* **Every way a world is replaced**, by reading and by the walks: `load_save`, `project_open`, `absorb` (New World,
+  heightmap, region cut-out), the Generate with the keep, `close_world`: each drops or sets the record.
+* **Bytes:** a project whose pictures are all here, placed or not, and eight old saves without a record: every member equal to
+  the parent's, and to a second open and save. Projects saved by this build open in the parent's; there it loses what it always lost.
+* **Two devices** A, B, A: the same document each time, but for a blank licence that becomes CC0.
+* **The probe's new leg:** 35 green here, 29 green and 6 red on the parent, the six named above. `populated` does compare.
+* **The pins** are exact: each one lower turns `layering` red by one line. The reasons stand beside them.
+* **`_custompins_probe`:** desktop 5 of 102 red, tablet 1 of 104 red, the same lines on both builds. True as stated.
+
+**Eight mutants of the check's own** (control green; the Rust tests and the probe, as in `mutants.py`):
+
+| Mutant | |
+|---|---|
+| a deleted slot keeps its own record, less the missing pictures | red |
+| every item is compared with the first one's hash | red |
+| a slot the device does not know is written as an ordinary one | red (probe) |
+| **a project without a record is held as `""`, not `{}`** | **green**, and it loses every record of what the user adds to such a project |
+| **the record is held before its pictures are restored** | **green**; a deleted pin comes back |
+| **the save is not told which slots the world places** | **green**; a placed pin's picture is in the file, its record does not name it |
+| a slot with no missing picture counts as missing one (an emptied ground candidate stays) | green; small |
+| the order of the pictures the device refused and the library's | green; no difference found |
+
+The walks catch the three in bold: tests are due for them, all in `project_bridge.rs`.
+
+**Gates** on `6967a7561`: `names layer lint par save has android surface` 8 of 8, `func save-app populated keep` 4 of 4,
+`gold` 1 of 1. The suite: **7,407 passed, 0 failed, 226 ignored**. The records of `par` and `gold` are written anew.
+
+**Not run:** a device; the shell's own dialogs; the phone's `_custompins_probe`; the builder's 58 mutants again; the region
+cut-out (read only).
