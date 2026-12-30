@@ -13,7 +13,8 @@
 //! * what this build does not know (a field, a kind of slot) stays, and a document it cannot read is written back as it was;
 //! * what the user deletes stays deleted, and a renamed slot takes its record with it;
 //! * a slot of the device's library that holds no picture, that the project does not know and that nobody touched is left out:
-//!   an open leaves its project's empty slots in the device's library, and they are not the next project's.
+//!   until 2026-12-30 an open left its project's empty slots in the device's library for good (now it only lends them,
+//!   `AssetDB::own`), and they are not the next project's.
 //!
 //! **One picture is one record.** Each picture of the project is looked for in the library once, at the open, and what is not
 //! there once more whenever a picture comes in ([`HeldRecord::arrived`]). What is found stays found: from then on the library's
@@ -717,7 +718,7 @@ mod tests {
         assert_eq!((&hill["meta"]["tags"], &hill["rules"]["density"]), (&json!(["steep"]), &json!(0.375)));
     }
 
-    /// Protects: what the first project left in the device's library (its empty slots, its collection) is not written into the
+    /// Protects: what an open before 2026-12-30 left in the device's library (a project's empty slots, its collection) is not written into the
     /// second one, while what the device holds itself, and what the user makes of a left slot, is; a project without a record
     /// gets none, and neither does a new world on a device without a picture.
     #[test]

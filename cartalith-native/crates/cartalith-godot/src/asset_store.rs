@@ -17,6 +17,8 @@
 //!
 //! # Rules this module keeps
 //!
+//! * **The device's own only.** What the open project lent the library, its slots and collections without a picture, is not
+//!   written (`AssetDB::own`, Ruling LC item 80). Until 2026-12-30 it was, and what older opens left stays.
 //! * **Incremental.** [`LibraryStore::sync`] writes only the pictures the disk does not hold yet, then the (small) index when it
 //!   changed. It never rewrites a pack. A budget in milliseconds lets the app spread an import of hundreds of pictures over
 //!   several ticks instead of freezing the UI; the index is written only once every picture it names is on disk.
@@ -381,7 +383,7 @@ impl LibraryStore {
 
     /// The index document for the session as it is now, and the `(key, uid, item index)` of every picture it names.
     fn build_index(session: &mut AssetLibrarySession, with_keys: bool) -> Result<(String, Vec<(String, String, usize)>), String> {
-        let file: LibraryFile = session.db.to_library_file();
+        let file: LibraryFile = session.db.own().to_library_file();
         let mut v = serde_json::to_value(&file).map_err(|e| e.to_string())?;
         let mut keys = Vec::new();
         if with_keys {

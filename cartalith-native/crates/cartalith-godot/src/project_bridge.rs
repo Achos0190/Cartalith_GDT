@@ -6299,7 +6299,8 @@ impl WorldGen {
     ///
     /// Goes through `parse_library_json`, so an unresolvable record (an unknown family, or an id outside a frozen family's
     /// vocabulary) is dropped as the reference's own `if(!uid) continue` drops it, and a scatter rule is normalised on load
-    /// the same way. The merge rules (nothing the library holds is replaced) are `AssetDB::merge_library_file`'s.
+    /// the same way. The merge rules (nothing the library holds is replaced; what holds no picture is only lent while the
+    /// project is open, Ruling LC item 80) are `AssetDB::merge_library_file`'s.
     ///
     /// What of the record is dropped or finds no picture here is not lost to the project: `world_art::hold` keeps it for
     /// the next save.
@@ -6312,7 +6313,7 @@ impl WorldGen {
         };
         // Ruling FR (supersedes Ruling FP's snapshot-and-restore of the pins alone): the library is the device's, so a world
         // opening MERGES its record in (`AssetDB::merge_library_file`) and never clears, replaces or drops an entry. The record
-        // carries no pixels, so it can add slots and fill blank metadata but cannot be the richer side of any item.
+        // carries no pixels, so it can lend slots and fill blank metadata but cannot be the richer side of any item.
         let created = self.asset_library.db.merge_library_file(&file);
         let mut out = vdict! { "ok" => true, "error" => "" };
         out.set("slots", file.slots.len() as i64);

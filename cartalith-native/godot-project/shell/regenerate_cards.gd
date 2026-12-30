@@ -83,8 +83,18 @@ const RULES := {
 ## anyway or of one of its own (Ruling LC item 78; which projects: `regenerate_plan`'s `older_land`, `rules_question.rs`).
 ## It holds whatever the boxes say: they no longer decide whether the land changes.
 const LAND_WARNING := "Generate makes new land by today's rules, so the land will change. Cancel keeps the open map as it is."
+## Where a map came from that no Generate gives again (`regenerate_plan`'s `replaces`; owner, Ruling LC item 81), and what
+## follows on both. The gap takes `TODAYS_RULES` when the map is an older project's too: one warning says both.
+const REPLACED := {
+	"region": "This map was cut out of another one.",
+	"import": "This map was made from an imported picture.",
+}
+const REPLACE_WARNING := "%s Generate replaces it with a different map%s. Cancel keeps the open map as it is."
+const TODAYS_RULES := ", made by today's rules"
 ## What new rules can do to the user's own things, under the boxes.
 const MOVES := "Towns and roads can move; what no longer fits goes to the waiting list."
+## The advice on a card whose run loses something.
+const SAVE_FIRST := "Save the project first if you want to keep a copy."
 ## How far a box's sentence stands in, px: under the name, past the tick box. A judgement.
 const RULE_INDENT := 24
 ## Card width on desktop and tablet, px (a phone's sheet has its own: `_card`). A judgement: a sentence with a thing's name and why reads without cramping.
@@ -124,9 +134,17 @@ static func lost_lines(rows: Array) -> PackedStringArray:
 			out.append(sentence(String(r["reason"])))
 	return out
 
-## Whether a regenerate as `plan` says has something to ask first: something lost, or older land (`older_land`).
+## Whether a regenerate as `plan` says has something to ask first: something lost, or another map (`warning`).
 static func must_ask(plan: Dictionary) -> bool:
-	return bool(plan.get("older_land", false)) or _loses(plan)
+	return warning(plan) != "" or _loses(plan)
+
+## What the card must say first when the run as `plan` says gives another map: the open one is a cut-out region or an imported
+## picture (`replaces`), its land is older than today's rules (`older_land`), or both. "" when it gives this map again.
+static func warning(plan: Dictionary) -> String:
+	var older := bool(plan.get("older_land", false))
+	if plan.has("replaces"):
+		return REPLACE_WARNING % [REPLACED[plan["replaces"]], TODAYS_RULES if older else ""]
+	return LAND_WARNING if older else ""
 
 ## Whether a regenerate as `plan` says loses something of the user's.
 static func _loses(plan: Dictionary) -> bool:
@@ -139,11 +157,13 @@ static func _loses(plan: Dictionary) -> bool:
 ## The question before a regenerate; `go` runs only on its answer, with the ids of the boxes left unticked
 ## (`PackedStringArray`), or `null` when no rule was asked about. `plan` is `EngineBridge.regenerate_plan()`, `{}` with an engine too old to keep anything. `rules`
 ## is `EngineBridge.rules_question()`: the newer rules this project does not have yet, asked in the same card, so there is
-## never a second question. A plan with `older_land` puts `LAND_WARNING` on the card, and makes one where nothing else
-## asks; `go` then gets the ids although there are no boxes (`DccApp.take_rules` notes the confirmed Generate). Returns the dialog.
+## never a second question. A plan with a `warning` puts it on the card, and makes one where nothing else
+## asks; with `older_land`, `go` then gets the ids although there are no boxes (`DccApp.take_rules` notes the confirmed Generate). Returns the dialog.
 static func ask(app: Node, plan: Dictionary, rules: Array, go: Callable) -> AcceptDialog:
 	var boxes := {}
 	var older := bool(plan.get("older_land", false))
+	var warn := warning(plan)
+	var replaces := plan.has("replaces")
 	var run := func() -> void:
 		if rules.is_empty() and not older:
 			go.call(null)
@@ -154,19 +174,19 @@ static func ask(app: Node, plan: Dictionary, rules: Array, go: Callable) -> Acce
 				left.append(id)
 		go.call(left)
 	if not _loses(plan):
-		var only := _card(app, "New land for this world" if rules.is_empty() else "New rules for this world", DccWidgets.MODAL_CONFIRM)
+		var only := _card(app, "Replace this map?" if replaces else "New land for this world" if rules.is_empty() else "New rules for this world", DccWidgets.MODAL_CONFIRM)
 		var col: VBoxContainer = only["body"]
-		if older:
-			_warn(col)
+		if warn != "":
+			_warn(col, warn)
 		if not rules.is_empty():
 			_rules(app, _scroller(only), rules, boxes)
-		_advice(only["body"], "Your own work is kept. " + MOVES)
+		_advice(only["body"], SAVE_FIRST if replaces else "Your own work is kept. " + MOVES)
 		DccWidgets.modal_choices(only, {"cancel": "Cancel", "safe": {"text": "Generate", "on": run}})
 		return _show(only, app)
-	var card := _card(app, "Regenerate this world?", DccWidgets.MODAL_DESTRUCTIVE)
+	var card := _card(app, "Replace this map?" if replaces else "Regenerate this world?", DccWidgets.MODAL_DESTRUCTIVE)
 	var outer: VBoxContainer = card["body"]
-	if older:
-		_warn(outer)   ## above the list, so that it cannot be scrolled away
+	if warn != "":
+		_warn(outer, warn)   ## above the list, so that it cannot be scrolled away
 	var body: VBoxContainer = outer if rules.is_empty() else _scroller(card)
 	card["body"] = body
 	var answer := "Regenerate"
@@ -178,23 +198,23 @@ static func ask(app: Node, plan: Dictionary, rules: Array, go: Callable) -> Acce
 		_lines(card, lost_lines(plan["lost"]))
 	else:
 		answer = "Generate without my work"
-		var why := sentence(String(plan.get("reason", "")))
+		var why := "" if replaces else sentence(String(plan.get("reason", ""))) + " "   ## the warning said it
 		if bool(plan.get("held", false)):
-			DccWidgets.modal_prose(body, why + " Your work from the last try is still waiting to be put back, and is lost if you go on.")
+			DccWidgets.modal_prose(body, why + "Your work from the last try is still waiting to be put back, and is lost if you go on.")
 		else:
-			DccWidgets.modal_prose(body, why + " This is lost if you go on:")
+			DccWidgets.modal_prose(body, why + "This is lost if you go on:")
 			_lines(card, counted(plan["kept"]) + lost_lines(plan["lost"]))
 	if not rules.is_empty():
 		_rules(app, body, rules, boxes)
 	card["body"] = outer
 	if not bool(plan.get("held", false)):
-		_advice(outer, (MOVES + " " if not rules.is_empty() and bool(plan.get("ok", false)) else "") + "Save the project first if you want to keep a copy.")
+		_advice(outer, (MOVES + " " if not rules.is_empty() and bool(plan.get("ok", false)) else "") + SAVE_FIRST)
 	DccWidgets.modal_choices(card, {"cancel": "Cancel", "destructive": {"text": answer, "on": run}})
 	return _show(card, app)
 
-## `LAND_WARNING` as the card's own text; the node name is what the drive finds it by.
-static func _warn(col: VBoxContainer) -> void:
-	DccWidgets.modal_prose(col, LAND_WARNING).name = "LandWarning"
+## `warning`'s text as the card's own; the node name is what the drive finds it by.
+static func _warn(col: VBoxContainer, text: String) -> void:
+	DccWidgets.modal_prose(col, text).name = "LandWarning"
 
 ## The tick boxes: why they are asked, "All" and "None", then one box a rule group with its sentence. Fills `boxes` with
 ## `{id: CheckBox}`. Must never change a rule itself: the answer does (`DccApp.take_rules`).

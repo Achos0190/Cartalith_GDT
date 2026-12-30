@@ -441,6 +441,19 @@ pub struct AssetDB {
     custom_order: Vec<String>,
     pub pack: PackInfo,
     pub collections: AssetCollections,
+    /// What the open project put here that holds no picture.
+    lent: Lent,
+}
+
+/// What [`AssetDB::merge_library_file`] put into the library for the open project although it holds no picture. It is there
+/// while the project is open, so that the user can fill a slot of it, and [`AssetDB::own`] is the library without it. What the
+/// user does something with leaves this list at that moment ([`AssetDB::keep_slot`]); nothing but another merge adds to it.
+#[derive(Debug, Clone, Default)]
+struct Lent {
+    /// The empty slots it made or changed, by uid, as they were before (`None`: not there).
+    slots: HashMap<String, Option<LibrarySlot>>,
+    /// The places in collections it gave to slots without a picture, collection and uid.
+    places: HashSet<(String, String)>,
 }
 
 impl Default for AssetDB {
@@ -491,6 +504,7 @@ impl AssetDB {
             custom_order: Vec::new(),
             pack: PackInfo::default(),
             collections: AssetCollections::new(),
+            lent: Lent::default(),
         }
     }
 
@@ -512,6 +526,7 @@ impl AssetDB {
     /// direct field assignment on `slot.meta` (e.g. the Inspector UI's own
     /// bindings), so this is the equivalent surface for a UI-less port.
     pub fn slot_meta_mut(&mut self, uid: &str) -> Option<&mut SlotMeta> {
+        self.keep_slot(uid);
         self.slots.get_mut(uid).map(|s| &mut s.meta)
     }
 
@@ -563,6 +578,7 @@ impl AssetDB {
         match self.store.get_mut(uid) {
             Some(v) => {
                 v.push(item);
+                self.keep_slot(uid);
                 true
             }
             None => false,
@@ -679,12 +695,14 @@ impl AssetDB {
         let nid = slug_id(new_name);
         let nuid = make_uid(Family::Custom, Some(&set_id), &nid);
         if nuid == uid {
+            self.keep_slot(uid);
             self.slots.get_mut(uid).unwrap().name = new_name.trim().to_string();
             return uid.to_string();
         }
         if self.slots.contains_key(&nuid) {
             return uid.to_string(); // collision — keep the old id
         }
+        self.keep_slot(uid);
         let mut slot = self.slots.remove(uid).unwrap();
         slot.id = nid;
         slot.name = new_name.trim().to_string();
@@ -714,11 +732,48 @@ impl AssetDB {
         if slot.family != Family::Custom {
             return false;
         }
+        self.keep_slot(uid); // gone by the user's hand: `own` must not bring it back
         self.slots.remove(uid);
         self.custom_order.retain(|u| u != uid);
         self.store.remove(uid);
         self.collections.drop_uid(uid);
         true
+    }
+
+    /// The library without what the open project lent it ([`AssetDB::merge_library_file`]): what the device stores, and what
+    /// stays when another world takes the project's place (owner, Ruling LC item 80: the empty slots of many projects piled up
+    /// here). It compares nothing: what is the device's own by now has left the list ([`AssetDB::keep_slot`]).
+    /// Must never leave out anything else: whatever stood here before the open stays, empty or not.
+    pub fn own(&self) -> AssetDB {
+        let mut own = self.clone();
+        let lent = std::mem::take(&mut own.lent);
+        for (uid, before) in lent.slots {
+            match before {
+                Some(before) => _ = own.slots.insert(uid, before),
+                None => _ = own.remove_custom_slot(&uid),
+            }
+        }
+        for (name, uid) in &lent.places {
+            own.collections.remove(name, uid);
+        }
+        own
+    }
+
+    /// The slot `uid` got a picture, or the user did something with it: it and its places in collections are the device's own
+    /// from now on, also if the open project lent them. Every call that does such a thing makes this one; one that only asks
+    /// for a slot by name ([`AssetDB::add_custom_slot`], which a merge uses too) leaves it to its caller.
+    pub fn keep_slot(&mut self, uid: &str) {
+        self.lent.slots.remove(uid);
+        self.lent.places.retain(|(_, u)| u != uid);
+    }
+
+    /// The user puts the slots `uids` into the collection `name` ([`AssetCollections::add`]), so they are the device's own.
+    /// The user's hand must never use that call itself: a place the project lent would stay lent.
+    pub fn collect(&mut self, name: &str, uids: &[String]) {
+        self.collections.add(name, uids);
+        for uid in uids {
+            self.keep_slot(uid);
+        }
     }
 
     /// Reset to a freshly bootstrapped state: every custom slot is dropped,
@@ -739,6 +794,7 @@ impl AssetDB {
                 slot.meta = SlotMeta::default();
             }
         }
+        self.lent = Lent::default();
         self.collections.clear();
     }
 
@@ -826,7 +882,10 @@ impl AssetDB {
     /// * a scatter rule is adopted only for a slot with none;
     /// * collections are **unioned** (a name the library has gains the record's uids it lacks; a new name is added);
     /// * pack name, author and licence are adopted only where the library's own are blank (name) or still the defaults
-    ///   (`""`, `"CC0"`) -- the library's non-default values win.
+    ///   (`""`, `"CC0"`) -- the library's non-default values win, and a blank licence replaces nothing.
+    ///
+    /// **What holds no picture is only lent** (Ruling LC item 80): an empty slot this makes or changes, and a place in a
+    /// collection for a slot without a picture, are here while the project is open and are no part of [`AssetDB::own`].
     ///
     /// Items are never touched. Returns how many slots were created.
     pub fn merge_library_file(&mut self, file: &LibraryFile) -> usize {
@@ -838,26 +897,33 @@ impl AssetDB {
             if self.pack.author.trim().is_empty() {
                 self.pack.author = pack.author.clone();
             }
-            if self.pack.license.trim().is_empty() || self.pack.license == "CC0" {
+            if (self.pack.license.trim().is_empty() || self.pack.license == "CC0") && !pack.license.trim().is_empty() {
                 self.pack.license = pack.license.clone();
             }
         }
         for (name, uids) in file.collections.iter() {
-            self.collections.add(name, uids);
+            let name = name.trim(); // as `AssetCollections::add` files it
+            let had = self.collections.as_map().get(name).cloned().unwrap_or_default();
+            // An empty list makes no collection: the library has none that is empty.
+            if !uids.is_empty() {
+                self.collections.add(name, uids);
+            }
+            let given = uids.iter().filter(|uid| !had.contains(uid) && self.items(uid).is_empty());
+            let given: Vec<_> = given.map(|uid| (name.to_string(), uid.clone())).collect();
+            self.lent.places.extend(given);
         }
         for rec in &file.slots {
             let Some(family) = Family::from_key(&rec.fam) else { continue };
+            let slots = self.slots.len();
             let uid = if family == Family::Custom {
-                let before = self.slots.len();
-                let uid = self.add_custom_slot(&rec.name, rec.set.as_deref()).uid.clone();
-                if self.slots.len() > before {
-                    created += 1;
-                }
-                uid
+                self.add_custom_slot(&rec.name, rec.set.as_deref()).uid.clone()
             } else {
                 make_uid(family, None, &rec.id)
             };
+            let made = self.slots.len() > slots;
+            created += usize::from(made);
             let Some(slot) = self.slots.get_mut(&uid) else { continue };
+            let before = (!made).then(|| slot.clone());
             if slot.meta == SlotMeta::default() {
                 slot.meta = rec.meta.clone();
             }
@@ -866,6 +932,9 @@ impl AssetDB {
                 && let Some(r) = &rec.rules
             {
                 slot.rules = Some(r.clone());
+            }
+            if before.as_ref() != Some(&*slot) && self.items(&uid).is_empty() {
+                self.lent.slots.entry(uid).or_insert(before); // the first merge's `before` is the device's
             }
         }
         created
@@ -1523,6 +1592,252 @@ mod tests {
             assert_eq!(db.slots_in_family(family).len(), library_slot_ids(family).len());
         }
         assert_eq!(db.total_items(), 0);
+    }
+
+    const OAK: &str = "custom:trees/oak";
+
+    /// Another device's record: the custom slot Oak and the built-in hill, both with a tag of their own and Oak with a rule, and
+    /// two collections. It names pictures, which a merge never brings.
+    fn from_elsewhere() -> LibraryFile {
+        let mut a = AssetDB::new();
+        a.add_custom_slot("Oak", Some("Trees"));
+        for (uid, tag) in [(OAK, "leaf"), ("icons:hill", "high")] {
+            a.slot_meta_mut(uid).unwrap().tags = vec![tag.into()];
+            a.add_item(uid, LibraryItem::new("there", tag));
+        }
+        a.collections.add("Green", &[OAK.into(), "icons:mountain".into()]);
+        a.collections.add("Bare", &["icons:hill".into()]);
+        a.collections.add("Own", &["custom:default/mine".into()]); // as `here` has it
+        let mut file = a.to_library_file();
+        file.slots.iter_mut().for_each(|s| s.rules.as_mut().unwrap().density = 0.375);
+        file.collections.insert("Void", Vec::new()); // no library holds an empty one, so no open may make it
+        file
+    }
+
+    /// A device with a picture in the built-in mountain slot, and an empty slot, tagged, in a collection: its own.
+    fn here() -> AssetDB {
+        let mut db = AssetDB::new();
+        db.add_item("icons:mountain", LibraryItem::new("peak", "p"));
+        let mine = db.add_custom_slot("Mine", None).uid.clone();
+        db.slot_meta_mut(&mine).unwrap().tags = vec!["kept".into()];
+        db.collections.add("Own", &[mine]);
+        db
+    }
+
+    /// Protects: Ruling LC item 80. An open puts no empty slot, no tag or rule of one and no collection of them into the
+    /// device's library, however often it is made; all of it is there while the project is open; and what the device had,
+    /// empty or not, stays.
+    #[test]
+    fn an_open_only_lends_what_holds_no_picture() {
+        let mut db = here();
+        let before = db.clone().to_library_file();
+        for made in [1, 0] {
+            assert_eq!(db.merge_library_file(&from_elsewhere()), made);
+            let oak = db.get(OAK).unwrap();
+            assert_eq!((oak.meta.tags.as_slice(), oak.rules.as_ref().unwrap().density), (["leaf".to_string()].as_slice(), 0.375));
+            assert_eq!(db.get("icons:hill").unwrap().meta.tags, ["high"]);
+            assert_eq!(db.collections.names(), ["Own", "Green", "Bare"]);
+            let mut after = before.clone();
+            after.collections.insert("Green", vec!["icons:mountain".into()]); // of its slots, the one with a picture here
+            assert_eq!(db.own().to_library_file(), after);
+        }
+        let own = db.own();
+        assert!(own.lent.slots.is_empty() && own.lent.places.is_empty(), "nothing in it is lent");
+
+        // An empty slot of the device's that the project gave a tag, and the user then takes away: nothing brings it back.
+        let away: [fn(&mut AssetDB); 2] = [AssetDB::clear, |db| assert!(db.remove_custom_slot(OAK))];
+        for act in away {
+            let mut db = here();
+            db.add_custom_slot("Oak", Some("Trees"));
+            db.merge_library_file(&from_elsewhere());
+            act(&mut db);
+            assert!(db.own().get(OAK).is_none());
+        }
+
+        // Two merges, the second one with a rule for the slot the first one made: what the first found is the device's.
+        let mut file = from_elsewhere();
+        file.slots.iter_mut().for_each(|s| s.rules = None);
+        let mut db = here();
+        db.merge_library_file(&file);
+        db.merge_library_file(&from_elsewhere());
+        assert!(db.get(OAK).unwrap().rules.is_some() && db.own().get(OAK).is_none());
+    }
+
+    /// Protects: a lent slot is the device's from the moment the user fills it, with the project's name, tags, rule and
+    /// collections, or does anything else with it, and stays so when the picture is taken out again.
+    #[test]
+    fn a_lent_slot_the_user_uses_is_the_devices() {
+        let open = || {
+            let mut db = here();
+            db.merge_library_file(&from_elsewhere());
+            db
+        };
+        let mut db = open();
+        db.add_item(OAK, LibraryItem::new("oak", "o"));
+        let own = db.own();
+        assert_eq!(own.get(OAK), db.get(OAK));
+        assert_eq!((own.items(OAK).len(), own.collections.membership(OAK)), (1, vec!["Green"]));
+        assert!(own.get("icons:hill").unwrap().meta.tags.is_empty(), "the one beside it is not");
+        db.remove_item(OAK, 0);
+        assert_eq!(db.own().collections.membership(OAK), ["Green"]);
+
+        type Use = (&'static str, &'static str, fn(&mut AssetDB));
+        let uses: [Use; 6] = [
+            ("tagged", OAK, |db| db.slot_meta_mut(OAK).unwrap().tags.push("mine".into())),
+            ("tagged, a built-in one", "icons:hill", |db| db.slot_meta_mut("icons:hill").unwrap().tags.push("mine".into())),
+            ("collected", OAK, |db| db.collect("Own", &[OAK.into()])),
+            ("renamed", "custom:trees/elm", |db| assert_eq!(db.rename_custom_slot(OAK, "Elm"), "custom:trees/elm")),
+            ("written another way", OAK, |db| assert_eq!(db.rename_custom_slot(OAK, "OAK"), OAK)),
+            ("asked for by name", OAK, |db| db.keep_slot(OAK)),
+        ];
+        for (what, uid, act) in uses {
+            let mut db = open();
+            act(&mut db);
+            let own = db.own();
+            assert_eq!(own.get(uid), db.get(uid), "{what}");
+            assert_eq!(own.collections.membership(uid), db.collections.membership(uid), "{what}: its places");
+        }
+        assert!(open().own().get(OAK).is_none(), "and one nobody touched is not");
+    }
+
+    /// Protects: a collection the user deletes and makes again is the user's, also under the project's name and with the
+    /// project's slots, a custom and a built-in one (the check of 2026-12-30: it went with the project, and the slot with it).
+    #[test]
+    fn a_collection_the_user_makes_again_is_the_devices() {
+        let mut db = here();
+        db.merge_library_file(&from_elsewhere());
+        db.collections.drop_collection("Green");
+        let uids = [OAK.to_string(), "icons:hill".into()];
+        db.collect("Green", &uids);
+        let own = db.own();
+        assert_eq!(own.collections.as_map().get("Green").unwrap(), &uids);
+        assert!(own.get(OAK).is_some());
+    }
+
+    /// Protects: a slot the user collected is not lent again when the user deletes that collection, or the project's.
+    #[test]
+    fn a_slot_the_user_collected_stays_the_devices() {
+        for (deleted, left) in [("Mine", vec!["Green"]), ("Green", vec!["Mine"])] {
+            let mut db = here();
+            db.merge_library_file(&from_elsewhere());
+            db.collect("Mine", &[OAK.into()]);
+            db.collections.drop_collection(deleted);
+            let own = db.own();
+            assert!(own.get(OAK).is_some(), "without {deleted}");
+            assert_eq!(own.collections.membership(OAK), left);
+        }
+    }
+
+    /// Protects: [`AssetDB::own`] over 50 random runs of opens, other worlds and everything the user can do to a slot or a
+    /// collection, deleting one and making it again included. Checked after every step against a plain note of what the user
+    /// or a picture made the device's: its slots with their tags, and its places in collections. Each run is one LCG seed.
+    #[test]
+    fn random_walks_keep_exactly_what_the_user_touched() {
+        use std::collections::{BTreeMap, BTreeSet};
+        const POOL: [&str; 5] = [OAK, "custom:trees/elm", "custom:trees/ash", "icons:hill", "icons:mountain"];
+        const NAMES: [&str; 3] = ["Green", "Bare", "Mine"];
+        let project = |slots: &[usize], tag: &str| {
+            let mut a = AssetDB::new();
+            for uid in slots.iter().map(|&i| POOL[i]) {
+                if let Some(name) = uid.strip_prefix("custom:trees/") {
+                    a.add_custom_slot(name, Some("Trees"));
+                }
+                a.slot_meta_mut(uid).unwrap().tags = vec![tag.into()];
+            }
+            for (name, some) in NAMES.iter().zip([slots, &slots[1..]]) {
+                a.collections.add(name, &some.iter().map(|&i| POOL[i].to_string()).collect::<Vec<_>>());
+            }
+            a.to_library_file()
+        };
+        let projects = [project(&[0, 1, 3], "a"), project(&[4, 0, 2], "b")];
+        for seed in 0..50u64 {
+            let mut state = seed;
+            let mut pick = |n: usize| {
+                state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); // Knuth's MMIX generator
+                (state >> 33) as usize % n
+            };
+            let mut db = AssetDB::new();
+            // The note: tags by slot, and places. A built-in slot is always there, so it starts with none.
+            let mut slots: BTreeMap<String, Vec<String>> = POOL[3..].iter().map(|u| (u.to_string(), Vec::new())).collect();
+            let mut places: BTreeSet<(String, String)> = BTreeSet::new();
+            for step in 0..40 {
+                let (uid, name) = (POOL[pick(5)], NAMES[pick(3)]);
+                let here = db.get(uid).is_some();
+                let mut touched = None; // the slot that is the device's from this step on
+                let act = pick(9);
+                match act {
+                    0 | 1 => {
+                        db = db.own(); // `world_art::let_go`, at every other world
+                        if act == 0 {
+                            db.merge_library_file(&projects[pick(2)]);
+                            // What a slot with a picture gets is not lent.
+                            for u in POOL.iter().filter(|u| !db.items(u).is_empty()) {
+                                slots.insert(u.to_string(), db.get(u).unwrap().meta.tags.clone());
+                                places.extend(db.collections.membership(u).iter().map(|n| (n.to_string(), u.to_string())));
+                            }
+                        }
+                    }
+                    2 if here => {
+                        db.add_item(uid, LibraryItem::new("p", "p"));
+                        touched = Some(uid.to_string());
+                    }
+                    3 => _ = db.remove_item(uid, 0),
+                    4 if here => {
+                        db.slot_meta_mut(uid).unwrap().tags.push(step.to_string());
+                        touched = Some(uid.to_string());
+                    }
+                    5 if here => {
+                        db.collect(name, &[uid.into()]);
+                        touched = Some(uid.to_string());
+                    }
+                    6 => {
+                        db.collections.drop_collection(name);
+                        places.retain(|(n, _)| n != name);
+                    }
+                    7 if uid.starts_with("custom") && here => {
+                        let to = ["Elm", "Ash", "Oak"][pick(3)];
+                        let new = db.rename_custom_slot(uid, to);
+                        if new != uid || uid.ends_with(&to.to_lowercase()) {
+                            slots.remove(uid);
+                            places.retain(|(_, u)| u != uid);
+                            touched = Some(new);
+                        }
+                    }
+                    8 if uid.starts_with("custom") && pick(3) == 0 => {
+                        db.remove_custom_slot(uid);
+                        slots.remove(uid);
+                        places.retain(|(_, u)| u != uid);
+                    }
+                    8 if uid.starts_with("custom") => {
+                        db.add_custom_slot(&uid["custom:trees/".len()..], Some("Trees"));
+                        db.keep_slot(uid);
+                        touched = Some(uid.to_string());
+                    }
+                    _ => {}
+                }
+                if let Some(u) = touched {
+                    slots.insert(u.clone(), db.get(&u).unwrap().meta.tags.clone());
+                    places.extend(db.collections.membership(&u).iter().map(|n| (n.to_string(), u.clone())));
+                }
+                let own = db.own();
+                let got: BTreeMap<_, _> = own.uids_in_order().into_iter().filter(|u| POOL.contains(&u.as_str())).map(|u| (u.clone(), own.get(&u).unwrap().meta.tags.clone())).collect();
+                let at: BTreeSet<_> = own.collections.as_map().iter().flat_map(|(n, us)| us.iter().map(move |u| (n.to_string(), u.clone()))).collect();
+                assert_eq!((got, at), (slots.clone(), places.clone()), "seed {seed}, step {step}, act {act}");
+            }
+        }
+    }
+
+    /// Protects: an open never writes a blank licence over the device's own, and a stated one still takes a default's place.
+    #[test]
+    fn a_blank_licence_replaces_nothing() {
+        let mut file = from_elsewhere();
+        for (theirs, after) in [(" ", "CC0"), ("", "CC0"), ("CC-BY", "CC-BY"), ("", "CC-BY")] {
+            let mut db = AssetDB::new();
+            db.pack.license = if after == "CC0" || theirs == "CC-BY" { "CC0" } else { after }.into();
+            file.pack = Some(PackInfo { license: theirs.into(), ..PackInfo::default() });
+            db.merge_library_file(&file);
+            assert_eq!(db.pack.license, after, "{theirs:?}");
+        }
     }
 
     /// Protects: AssetDB::new attaches crate::scatter::preset_scatter_rule

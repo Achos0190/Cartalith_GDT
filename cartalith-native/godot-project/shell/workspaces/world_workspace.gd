@@ -2766,7 +2766,8 @@ const ASK_RULES_AFTER_A_DIAL := true
 ##
 ## **The user's own work is kept** (FX-08b, Ruling LC items 3, 10 and 12): the open world made again goes through
 ## `regenerate_sized`. So it asks only when something is lost after all: changes to the ground that cannot be made again,
-## or everything, when the seed, size or type now make it a different world (`RegenerateCards.ask`). A project made with
+## or everything, when the seed, size or type now make it a different world (`RegenerateCards.ask`); and before it replaces a
+## map no Generate gives again, a cut-out region or an imported picture (Ruling LC item 81). A project made with
 ## older rules is asked in the same card which newer ones it takes (`EngineBridge.rules_question`, owner 2026-12-24).
 ##
 ## **Cancel leaves the parameter written and the world not rebuilt**, which

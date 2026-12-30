@@ -2633,7 +2633,7 @@ any of them; none is required to display a world.
 
 | Slot | Carries | Notes |
 |---|---|---|
-| `library/assets.json` | asset-pack info, collections, custom slots, per-slot metadata and scatter rules | **Since format 3 (Ruling GW) the pictures the world uses are in the archive, under `library/art/<key>.png`, not in this document (§16.5); an item that has one carries `"h": "<key>"`.** The rest of this cell is what formats 1 and 2 said, and is still how a save without `library/art/` reads. **The item images are not in it.** The record carries each item's image *index*; the bytes those indices point at have no channel in this format. A restore therefore rebuilds every slot and zero items. **Since Ruling FR (2026-11-17) the shell MERGES this record into the device's library instead of replacing it** (`AssetDB::merge_library_file`: it creates slots the library lacks, fills only default metadata, unions collections, never removes or replaces an item), so an opening world no longer presents an empty library, and the old "reader MUST report zero items" duty is met by there being nothing to report: the library's pictures are the device's own (`archive/ASSET_LIBRARY_SCOPE.md` §12). The record of a picture that is not on the device is kept for the next save (§16.5, "Re-saving"). A reader that has no device library of its own still rebuilds slots with zero items and MUST say so. |
+| `library/assets.json` | asset-pack info, collections, custom slots, per-slot metadata and scatter rules | **Since format 3 (Ruling GW) the pictures the world uses are in the archive, under `library/art/<key>.png`, not in this document (§16.5); an item that has one carries `"h": "<key>"`.** The rest of this cell is what formats 1 and 2 said, and is still how a save without `library/art/` reads. **The item images are not in it.** The record carries each item's image *index*; the bytes those indices point at have no channel in this format. A restore therefore rebuilds every slot and zero items. **Since Ruling FR (2026-11-17) the shell MERGES this record into the device's library instead of replacing it** (`AssetDB::merge_library_file`: it creates slots the library lacks, fills only default metadata, unions collections, never removes or replaces an item; since 2026-12-30 what of it holds no picture is there only while the project is open, §16.5), so an opening world no longer presents an empty library, and the old "reader MUST report zero items" duty is met by there being nothing to report: the library's pictures are the device's own (`archive/ASSET_LIBRARY_SCOPE.md` §12). The record of a picture that is not on the device is kept for the next save (§16.5, "Re-saving"). A reader that has no device library of its own still rebuilds slots with zero items and MUST say so. |
 | `library/travel.json` | every **custom** animal, vehicle, vessel and party preset | Stock entries are deliberately absent: they are read-only by construction and rebuilt identically on every launch, so storing them would store one build's constants. A restore replaces the custom half and leaves stock alone. |
 | `library/settlement_types.json` | the user's settlement types: `{"types": [{"id", "name", "kind", "specialisation", "traits": [...], "walls", "age_mode", "age_years", "name_pool", "usage_count"}], "faction_defaults": {"<faction index>": "<type id>"}}` | Written by the shell's `SettlementTypeStore.document()`, only when there is at least one type or faction default. An **absent** slot means "no types" and clears the outgoing project's on open; so does a document that does not parse. A type row with no `id` is skipped. |
 | `drafts/paint.json` | the three committed paint layers, each a sparse `[index, value, …]` pair list, plus `gw`/`gh` | An index means nothing without the grid: a reader MUST refuse a document whose `gw`/`gh` are not the world's, because a layer decoded against a different grid is a scrambled picture, not a smaller one. |
@@ -3534,6 +3534,16 @@ library/art/<key>.png
    device's pin is the device's own, and the world draws its pin from
    `annotations/pois.json`'s copy (Ruling FP).
 3. Otherwise add the picture to the slot with the record's name and transform.
+
+**What holds no picture is the project's, not the device's** (Ruling LC item 80, this
+port since 2026-12-30). A slot that the merge made or filled in and that has no picture
+after step 3, and a place in a collection for a slot without one, are in the library
+while the project is open, so that the user can fill the slot; the device does not store
+them, and another world does not find them. A slot becomes the device's own, with the
+project's name, metadata, rule and collections, when a picture comes into it or the user
+changes it. Nothing the device had before is taken away, and a blank `pack.license`
+replaces none. Until then every open left the project's empty slots in the device's
+library.
 
 **A reader never replaces, edits or removes a picture the device already holds.** There
 is therefore nothing to ask the user: because a key is a hash of the pixels, "an existing

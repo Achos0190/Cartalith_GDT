@@ -953,14 +953,17 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // where the session tells it of a rename and a deletion (2026-12-30).
     // 3292 + 27: the same record hears of every picture that comes in, of a move and of an undo: `add_picture`, `tell_held`,
     // `undo_item`, all on the session, which has the pixels (2026-12-30).
-    ("asset_bridge.rs", 3319),
+    // 3319 + 2: a slot the user adds by name is no longer the open project's (`AssetDB::keep_slot`, Ruling LC item 80).
+    ("asset_bridge.rs", 3321),
     ("asset_bridge_ap89_tests.rs", 380),
     ("asset_bridge_move_tests.rs", 183),
     ("asset_bridge_pins_tests.rs", 174),
     // 515 + 9, and 327 + 34 for its test: the store keeps what a picture was called before (`LibraryItem::former`), which only the
     // device's `index.json` has (2026-12-30).
-    ("asset_store.rs", 524),
-    ("asset_store_tests.rs", 361),
+    // 524 + 2: two lines of prose in its head: what the open project lent is not written (Ruling LC item 80).
+    ("asset_store.rs", 526),
+    // 361 + 22: tests only: the store does not hold an open project's empty slots (Ruling LC item 80).
+    ("asset_store_tests.rs", 383),
     // 664 + 243: R1.5 AK-1, the land digest (`field_digest`) and its tests: the atlas key follows the heights.
     // 907 - 28: R2 T3-0, `human_bytes` to `export_raster_core.rs`, with its test.
     // 879 - 1: RR-5 (2026-12-29), the switches and what read them.
@@ -1236,7 +1239,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 416 + 247: tests only, less two lines: every way a missing picture comes back, and the random orders of edits, opens and
     // saves against a model, which need the session (2026-12-30).
     // 663 + 19: tests only: the walks know that a slot the user changed has its pictures, and tag one (2026-12-30).
-    ("world_art.rs", 682),
+    // 682 + 46: `let_go`, which takes a project's empty slots out of the session's library with the project (Ruling LC item 80;
+    // the rule itself is `AssetDB::own`), and its test.
+    ("world_art.rs", 728),
     // New: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness itself, a `#[cfg(test)]` module (cdylib-only crate, so not `tests/`).
     // 758 + 3: R1.5 FX-08a (as `regen_keep.rs`). + 52: R1.5 C-2, one digest line per parameter (`param_lines`) and its test, asked for by the preparation's review.
     // 813 + 6: R1.5 SW-1, a world records how its volcanoes were stamped: its line.

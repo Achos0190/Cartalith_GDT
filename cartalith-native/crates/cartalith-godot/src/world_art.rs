@@ -157,6 +157,16 @@ pub fn hold(session: &mut AssetLibrarySession, text: &str, art: BTreeMap<String,
     session.held = Some(HeldRecord::new(text, art, &session.db, &|uid, i| session.image(uid, i).map(content_key)));
 }
 
+/// Another world takes the open project's place: its empty slots and collections leave the library with it (`AssetDB::own`), and
+/// its record ends. A Generate that keeps the user's data has taken the record out before (`regen_bridge.rs`): the project stays
+/// open then, and so do its slots.
+pub fn let_go(session: &mut AssetLibrarySession) {
+    if session.held.is_some() {
+        session.db = session.db.own();
+    }
+    hold(session, "", BTreeMap::new());
+}
+
 /// The `library/assets.json` a save writes, or `""` for none (`held_record::document`); `used` are the slots the world places.
 pub fn document(session: &mut AssetLibrarySession, used: &HashSet<String>) -> String {
     let (keys, _) = art_of(session, used);
@@ -337,6 +347,42 @@ mod tests {
         let report = restore_art(device, text, art);
         hold(device, text, art.clone());
         report
+    }
+
+    /// Protects: Ruling LC item 80 from one project to the next. The first one's empty slots go with it, those that got a picture
+    /// stay, whether the picture came out of the file or from the user; the missing picture's record finds it, with the
+    /// project's name for the slot; and a Generate that keeps the user's data (it takes the record out first) lets nothing go.
+    #[test]
+    fn a_projects_empty_slots_go_with_it() {
+        let (mut a, used) = device_a();
+        let (keys, art) = art_of(&a, &used);
+        let project = tag_record(serde_json::to_value(a.db.to_library_file()).unwrap(), &keys).to_string();
+        let slots = |b: &AssetLibrarySession| b.db.slots_in_family(Family::Custom).iter().map(|s| s.name.clone()).collect::<Vec<_>>().join(" ");
+        let mut b = AssetLibrarySession::new();
+        open(&mut b, &project, &art);
+        let_go(&mut b);
+        assert_eq!(slots(&b), "Beacon Oak", "without Unused, whose picture the file does not hold");
+        let uses: [fn(&mut AssetLibrarySession); 2] =
+            [|b| _ = b.add_custom_slot("Unused", Some("Trees")), |b| b.batch_collect("Mine", &["custom:trees/unused".into()])];
+        for act in uses {
+            let mut b = AssetLibrarySession::new();
+            open(&mut b, &project, &BTreeMap::new());
+            act(&mut b);
+            let_go(&mut b);
+            assert_eq!(slots(&b), "Unused", "the one the user asked for by name or collected");
+        }
+
+        let mut b = AssetLibrarySession::new();
+        open(&mut b, &project, &BTreeMap::new());
+        assert_eq!(slots(&b), "Beacon Oak Unused");
+        let held = b.held.take();
+        let_go(&mut b);
+        b.held = held;
+        assert_eq!(slots(&b), "Beacon Oak Unused", "the same project, generated again");
+        b.import_item("custom:trees/unused", "u".into(), &png(4)).unwrap();
+        assert_eq!(saved(&mut b)["Unused"], [("u".to_string(), None)], "one record: the import is the missing picture");
+        let_go(&mut b);
+        assert_eq!(slots(&b), "Unused");
     }
 
     /// The items each slot of the next save's record has, by the slot's name: `(name, key)`.

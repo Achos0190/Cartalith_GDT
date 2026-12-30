@@ -1035,7 +1035,9 @@ impl AssetLibrarySession {
     /// exposed so a caller can land a loose image somewhere real before
     /// [`import_item`] has a uid to target.
     pub fn add_custom_slot(&mut self, name: &str, set_name: Option<&str>) -> String {
-        self.db.add_custom_slot(name, set_name).uid.clone()
+        let uid = self.db.add_custom_slot(name, set_name).uid.clone();
+        self.db.keep_slot(&uid);
+        uid
     }
 
     // -- Sprite-sheet slicer (`SpriteSheetImporter`) -----------------------
@@ -1756,7 +1758,7 @@ impl AssetLibrarySession {
     /// `AssetCollections::add`'s own blank-name-is-a-no-op and
     /// no-duplicate-membership rules apply unchanged.
     pub fn batch_collect(&mut self, name: &str, uids: &[String]) {
-        self.db.collections.add(name, uids);
+        self.db.collect(name, uids);
     }
 
     /// `alBatchRename`: `uids` become `{base}_01`, `{base}_02`, … in

@@ -5918,7 +5918,8 @@ func _import_heightmap_at(path: String) -> void:
 ##     note this function returns says.
 ##   * `library/assets.json` -- merged into the device's library (Ruling FR):
 ##     pack info, collections, custom slots, slot metadata and scatter rules,
-##     plus the pictures the archive embeds (Ruling GW). A picture that is
+##     plus the pictures the archive embeds (Ruling GW). What of it holds no
+##     picture is there only while the project is open (Ruling LC item 80). A picture that is
 ##     neither here nor in the archive stays a record in the project, and the
 ##     engine writes it back at the next save (`held_record.rs`).
 ##   * `library/travel.json` -- replaces the custom half of every set and
