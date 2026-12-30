@@ -3565,10 +3565,16 @@ opened project brought is kept beside the library and laid over it at every save
   user rename or move pictures therefore SHOULD remember, on the device, what each was
   called before and where it stood (this port: `former` in the library store's own
   `index.json`, never in an archive), and look there too; once found, or once the picture
-  is brought back, the item follows that picture through every change the user makes;
+  is brought back, the item follows that picture through every change the user makes.
+  **Known limit:** without `h`, another picture of the device that has or had the same name
+  in the same slot is taken for the item's own, and what the user does with it is done to
+  the item. Only an `h` on every item could tell them apart, which this format does not
+  ask for;
 - a slot's name, metadata and rule, an item's name and transform, and the `pack` fields
   are written as the project had them, unless the user changed them since the open; the
-  device's own values for the same slot stay the device's;
+  device's own values for the same slot stay the device's. An item whose picture stands in
+  another slot of the library is written in the project's slot, until the user changes the
+  picture or the slot it stands in;
 - members and slot records the reader does not know are written back (§14.3), and so is,
   as it was, a document whose shape it cannot read (what the user adds to the library is
   then in no record, and the writer says so);

@@ -486,6 +486,8 @@ mod tests {
         /// Of those, the pictures that are not on the device, and those the user brought back or renamed since the open.
         missing: HashSet<u8>,
         renamed: HashSet<u8>,
+        /// The slots the user tagged or renamed since the open: their pictures stand in them.
+        touched: HashSet<String>,
         /// Every slot and name each picture of the device has had: a record that says one of them is found.
         been: HashSet<(u8, String, String)>,
         /// Pictures and names made so far.
@@ -500,14 +502,15 @@ mod tests {
         }
 
         /// What a save has to write, as `(slot, name)`: every picture once. One that is missing, or that stands elsewhere since
-        /// before the open and is still found by its record, as the project has it; any other where the device has it.
+        /// before the open, in a slot nobody touched, and is still found by its record, as the project has it; any other where the
+        /// device has it.
         fn want(&self) -> Vec<(String, String)> {
             let library = self.library();
             let is = |n: u8, slot: &str, name: &str| self.been.contains(&(n, slot.to_string(), name.to_string()));
             let mut out: Vec<_> = self.project.iter().filter(|p| self.missing.contains(&p.0)).map(|p| (p.1.clone(), p.2.clone())).collect();
             for (n, slot, name, _) in library {
                 out.push(match self.project.iter().find(|p| p.0 == n && !self.renamed.contains(&n)) {
-                    Some((_, its, called)) if *its != slot && is(n, its, called) => (its.clone(), called.clone()),
+                    Some((_, its, called)) if *its != slot && !self.touched.contains(&slot) && is(n, its, called) => (its.clone(), called.clone()),
                     Some((_, _, called)) if is(n, &slot, called) => (slot, called.clone()),
                     _ => (slot, name),
                 });
@@ -560,6 +563,7 @@ mod tests {
             let here: HashSet<u8> = self.library().into_iter().map(|p| p.0).collect();
             self.missing = project.iter().map(|p| p.0).filter(|n| !here.contains(n)).collect();
             self.renamed.clear();
+            self.touched.clear();
             self.project = project;
         }
     }
@@ -568,7 +572,7 @@ mod tests {
     /// save holds each picture once: a missing one's record until it is brought back, and from then on what the user made of it.
     #[test]
     fn every_order_of_edits_opens_and_saves_keeps_one_record_a_picture() {
-        let mut back = 0;
+        let (mut back, mut tagged) = (0, 0);
         for seed in 0..50u64 {
             // The project is made on another device: two pictures in each of three slots, none of them here.
             let mut a = AssetLibrarySession::new();
@@ -584,6 +588,7 @@ mod tests {
                 project: vec![],
                 missing: HashSet::new(),
                 renamed: HashSet::new(),
+                touched: HashSet::new(),
                 been: HashSet::new(),
                 made: 6,
             };
@@ -627,7 +632,10 @@ mod tests {
                         w.made += 1;
                         let (_, remap) = w.device.batch_rename(std::slice::from_ref(&slot), &format!("r{}", w.made));
                         match remap.first() {
-                            Some((old, new)) => w.project.iter_mut().filter(|p| p.1 == *old).for_each(|p| p.1 = new.clone()),
+                            Some((old, new)) => {
+                                w.touched.insert(new.clone());
+                                w.project.iter_mut().filter(|p| p.1 == *old).for_each(|p| p.1 = new.clone());
+                            }
                             None => w.renamed.extend(library.iter().filter(|p| p.1 == slot).map(|p| p.0)),
                         }
                     }
@@ -641,7 +649,17 @@ mod tests {
                         w.missing.retain(|n| w.project.iter().any(|p| p.0 == *n));
                     }
                     (8, _) => match closed.take() {
-                        Some(project) => w.open(project),
+                        Some(project) => {
+                            w.open(project);
+                            w.save(false, &at);
+                            // Then the user tags a slot whose picture the project has elsewhere, if there is one; chance came to none.
+                            let elsewhere = |p: &&(u8, String, String, usize)| w.project.iter().any(|q| q.0 == p.0 && q.1 != p.1);
+                            if let Some((_, uid, ..)) = library.iter().find(elsewhere) {
+                                w.device.batch_tag(std::slice::from_ref(uid), &["mine".to_string()]);
+                                w.touched.insert(uid.clone());
+                                tagged += 1;
+                            }
+                        }
                         None => {
                             w.save(true, &at);
                             closed = Some(std::mem::take(&mut w.project));
@@ -659,5 +677,6 @@ mod tests {
             }
         }
         assert!(back > 200, "the walks do bring pictures back: {back}");
+        assert!(tagged > 0, "and do tag a slot that was renamed or filled while the project was closed: {tagged}");
     }
 }

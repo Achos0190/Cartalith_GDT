@@ -562,6 +562,24 @@ func _library_edits(src: String, out: String) -> void:
 		after = _items(maker, file)
 		_step("moved meanwhile%s: each picture once, in the project's slot" % again, after == {"Hill": ["hill2.png", "hill1.png"]}, after)
 
+	# A slot renamed while another world is open, then changed with the project open: from then on its picture stands in it.
+	var e: WorldGen = WorldGen.new()
+	e.generate_sized(14, 640.0, 96, 64)
+	var slot := String(e.as_add_custom_slot("Oak", "Trees").uid)
+	e.as_import_item(slot, "oak1", _picture(1))
+	_step("the project with a slot of the user's", _items(e, file) == {"Oak": ["oak1"]})
+	e.generate_sized(24, 640.0, 96, 64)
+	slot = String(e.as_batch_rename([slot], "Beech").remap[slot])
+	_shell_open(e, file)
+	after = _items(e, saved)
+	_step("left alone, it is as the project has it", after == {"Oak": ["oak1"]}, after)
+	e.as_batch_tag([slot], "tall")
+	after = _items(e, saved)
+	_step("tagged, it has its picture", after == {"Beech_01": ["oak1"], "Oak": []}, after)
+	slot = String(e.as_batch_rename([slot], "Elm").remap[slot])
+	after = _items(e, saved)
+	_step("renamed, too", after == {"Elm_01": ["oak1"], "Oak": []}, after)
+
 	# A project without a record, and a new world on a device that has a picture and has seen the populated project.
 	var plain := out.path_join("edits_plain.ctl")
 	var p: WorldGen = WorldGen.new()

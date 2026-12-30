@@ -91,10 +91,11 @@ func _init() -> void:
 	g.as_import_item(HILL, "mine.png", pic(5))
 	save(g, "c2.ctl", "C, a picture added to it")
 
-	# D (second check): device A's picture is not on device B, whose own picture had the same name before it was renamed.
+	# D (second check), a known limit and no fault: device A's picture is not on device B, whose own picture had the same name
+	# before it was renamed. The record has no key, so the two cannot be told apart (README, "What it cannot do").
 	g = world(13)
 	g.as_import_item(HILL, "hill", pic(1))
-	save(g, "d.ctl", "D, the project of device A")
+	save(g, "d.ctl", "D (known limit), the project of device A")
 	for act in ["delete", "rename", "move"]:
 		g = WorldGen.new()
 		g.as_import_item(HILL, "hill", pic(7))
@@ -104,7 +105,7 @@ func _init() -> void:
 			"delete": g.as_remove_item(HILL, 0)
 			"rename": g.as_batch_rename([HILL], "Fort")
 			"move": g.as_move_item(HILL, 0, "icons:mountain")
-		save(g, "d2.ctl", "D, device B's own Castle_01, then " + act)
+		save(g, "d2.ctl", "D (known limit), device B's own Castle_01, then " + act)
 
 	# E (second check): a slot renamed while another world is open, then changed with the project open.
 	g = world(14)

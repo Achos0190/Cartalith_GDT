@@ -9,7 +9,7 @@
 //!
 //! * a picture the project names and this device does not have keeps its record, whole, after the ones that are there;
 //! * a slot, a rule, a tag, a pack field, a picture's name and slot are what the project said, unless the user changed them since
-//!   the open;
+//!   the open; a picture that stands in another slot by then is also where the library has it once the user changed that slot;
 //! * what this build does not know (a field, a kind of slot) stays, and a document it cannot read is written back as it was;
 //! * what the user deletes stays deleted, and a renamed slot takes its record with it;
 //! * a slot of the device's library that holds no picture, that the project does not know and that nobody touched is left out:
@@ -21,7 +21,8 @@
 //! tells a picture by its key only when the file embeds it, and by nothing but its name and slot when not, so the library
 //! remembers what each of its pictures was called before (`LibraryItem::former`). A picture that this cannot find either (called
 //! otherwise on another device, or renamed by a build before 2026-12-30) counts as missing: its record stays beside the library's
-//! own, once.
+//! own, once. The other way round, another picture of the device that has or had that name in that slot is taken for the project's
+//! missing one, and then the record follows it; without a key nothing tells the two apart.
 //!
 //! It must never put any of this into the device's library or its store: a [`HeldRecord`] stands beside the [`AssetDB`] and only
 //! reads it. Nor may it outlive its project: `WorldGen::load_save` and `absorb` (every new world, an import too) replace it, and only
@@ -169,6 +170,12 @@ fn keep(was: &Value, base: &Value, now: Value) -> Value {
         (was, now) if now == *base => was.clone(),
         (_, now) => now,
     }
+}
+
+/// The names of the collections in `all`, the `collections` of a record, that list the slot `uid`.
+fn collections_of<'a>(all: &'a Value, uid: &str) -> HashSet<&'a str> {
+    let all = all.as_object().into_iter().flatten();
+    all.filter(|(_, uids)| uids.as_array().is_some_and(|uids| uids.iter().any(|u| u == uid))).map(|(name, _)| name.as_str()).collect()
 }
 
 /// Whether `it` once stood in the slot `uid` under the name `name`: a record that says so is found again on this device.
@@ -359,10 +366,20 @@ impl HeldRecord {
         let (was, base) = (&self.was["collections"], &self.base["collections"]);
         let all = now["collections"].as_object().into_iter().flatten().filter(|(name, uids)| base.get(name) != Some(uids));
         let collected: HashSet<String> = all.filter_map(|(_, uids)| uids.as_array()).flatten().filter_map(Value::as_str).map(str::to_string).collect();
+        // Whether the user changed the slot `uid` itself since the open, whatever it holds: its name, tags, rule or collections.
+        let bare = |rec: &Value| {
+            let mut rec = rec.clone();
+            take(&mut rec, "items");
+            rec
+        };
+        let changed = |uid: &str| {
+            let at_open = self.slots.get(uid).map(|slot| slot.base.clone()).or_else(|| self.strangers.get(uid).map(bare));
+            library.get(uid).map(bare) != at_open || collections_of(&now["collections"], uid) != collections_of(base, uid)
+        };
         // What to write for a picture of the library that is one of the project's: nothing where the project's own record, in the
-        // project's own slot, stays (`own`). That is so for a picture that stands in another slot since before the open, that
-        // nobody touched and that is still found by that record, and for one that is not here. An item whose picture is gone was
-        // deleted by the user, and is in neither.
+        // project's own slot, stays (`own`). That is so for one that is not here, and for a picture that stands in another slot
+        // since before the open, that is still found by that record, and of which nobody touched the picture or that slot. An item
+        // whose picture is gone was deleted by the user, and is in neither.
         let uids = db.uids_in_order();
         let mut own: HashMap<&str, Vec<Value>> = HashMap::new();
         let mut of: HashMap<(&str, usize), Option<Value>> = HashMap::new();
@@ -374,7 +391,7 @@ impl HeldRecord {
             let there = db.items(&here.uid).iter().enumerate();
             let Some((i, it)) = there.into_iter().find(|(i, it)| it.hash == here.hash && !of.contains_key(&(here.uid.as_str(), *i))) else { continue };
             let now = library.get(&here.uid).map(|rec| rec["items"][i].clone()).unwrap_or_default();
-            let stays = here.uid != item.uid && unnumbered(now.clone()) == here.base && known(it, &item.uid, &item.was["name"]);
+            let stays = here.uid != item.uid && unnumbered(now.clone()) == here.base && known(it, &item.uid, &item.was["name"]) && !changed(&here.uid);
             if stays {
                 own.entry(&item.uid).or_default().push(item.was.clone());
             }
@@ -678,6 +695,14 @@ mod tests {
         want["pack"]["author"] = json!("Me");
         assert_eq!(device.save(), want);
 
+        // Also in a slot that the user renames: only its name is the user's.
+        let mut device = device_with(0.125);
+        device.db.item_mut(OAK, 1).unwrap().transform.scale = 3.0;
+        device.open(&project());
+        let elm = device.db.rename_custom_slot(OAK, "Elm");
+        device.held().renamed(OAK, &elm);
+        assert_eq!(slot(&device.save(), "Elm")["items"][1]["t"]["scale"], 1.75);
+
         // A built-in slot with nothing in it is not in the library's own record; a tag puts it there, with the device's rule.
         let mut untagged: Value = serde_json::from_str(&project()).unwrap();
         assert_eq!(untagged["slots"][0]["meta"]["tags"].take(), json!(["high"]));
@@ -863,6 +888,13 @@ mod tests {
         device.import("icons:hill", "hill1", "z");
         assert_eq!(items(slot(&device.save(), "Hill")), ["hill1", "hill1"], "and this one is the other");
 
+        // The same picture twice in the project, one of them here: the second copy that comes in is the second record.
+        let mut device = Device::new();
+        device.import("icons:hill", "hill1", "c");
+        device.open(&text.to_string());
+        device.import("icons:hill", "hill1", "c");
+        assert_eq!(items(slot(&device.save(), "Hill")), ["hill1", "hill1"]);
+
         // One picture twice: each has a record of its own, and a copy that is moved takes the last one's.
         let mut device = Device::new();
         for (n, tint) in ["first", "second"].iter().enumerate() {
@@ -893,6 +925,13 @@ mod tests {
         now["slots"][0]["items"][0]["h"] = json!("c");
         let saved: Value = serde_json::from_str(&document(device.held.as_ref(), &device.db, &now, own)).unwrap();
         assert_eq!((items(slot(&saved, "Hill")), &slot(&saved, "Hill")["items"][0]["h"]), (vec!["hill1"], &json!("c")));
+        // Two of one slot, each by its own key.
+        for (n, key) in ["a", "b"].iter().enumerate() {
+            text["slots"][1]["items"][n]["h"] = json!(key);
+        }
+        let mut device = maker();
+        device.open(&text.to_string());
+        assert_eq!(items(slot(&device.save(), "Oak")), ["oak1", "oak2"]);
     }
 
     /// Protects: the Undo of a verb that made a variant leaves the project as it was before the verb: a missing picture the variant
@@ -957,6 +996,67 @@ mod tests {
         device.open(&saved.to_string());
         assert_eq!(items(slot(&device.save(), "Mountain")), names);
         assert!(items(slot(&saved, "Grove")).is_empty(), "a slot the user emptied is one the user touched");
+    }
+
+    /// Protects: a slot that was renamed while the project was closed and that the user then changes with it open: from then on its
+    /// picture stands in it, with the slot's values, and not under the slot's old name; as long as the slot is left alone, or only
+    /// another one is changed, the project's record stays.
+    #[test]
+    fn a_changed_slot_has_its_pictures() {
+        /// What the user does with the slot, whose uid it is given.
+        type Edit<'a> = &'a dyn Fn(&mut Device, &str);
+        let edits: [(&str, Edit); 8] = [
+            ("left alone", &|_, _| ()),
+            ("another slot", &|d, _| {
+                d.db.collections.add("Mine", &["icons:hill".into()]);
+                d.db.collections.add("Woods", &["icons:hill".into()]);
+                d.db.slot_meta_mut("icons:hill").unwrap().tags.clear();
+            }),
+            ("tagged", &|d, beech| d.db.slot_meta_mut(beech).unwrap().tags.push("tall".into())),
+            ("collected", &|d, beech| d.db.collections.add("Mine", &[beech.into()])),
+            ("collected with others", &|d, beech| d.db.collections.add("Own", &[beech.into()])),
+            ("taken out of a collection", &|d, _| d.db.collections.drop_collection("Woods")),
+            ("its collection renamed", &|d, beech| {
+                d.db.collections.drop_collection("Woods");
+                d.db.collections.add("Forests", &[beech.into()]);
+            }),
+            ("renamed", &|d, beech| {
+                let elm = d.db.rename_custom_slot(beech, "Elm");
+                d.held().renamed(beech, &elm);
+            }),
+        ];
+        for (what, edit) in edits {
+            let mut device = maker();
+            let beech = device.db.rename_custom_slot(OAK, "Beech");
+            device.db.collections.add("Woods", std::slice::from_ref(&beech));
+            device.db.collections.add("Own", &["icons:hill".into()]);
+            device.open(&project());
+            edit(&mut device, &beech);
+            let mut saved = device.save();
+            for _ in 0..2 {
+                let of = |name| slot(&saved, name)["items"].as_array().map_or(vec![], |_| items(slot(&saved, name)));
+                let own = ["left alone", "another slot"].contains(&what);
+                let (oak, new) = (of("Oak"), of(if what == "renamed" { "Elm" } else { "Beech" }));
+                assert_eq!((oak, new), if own { (vec!["oak1", "oak2"], vec![]) } else { (vec![], vec!["oak1", "oak2"]) }, "{what}");
+                device.open(&saved.to_string());
+                saved = device.save();
+            }
+            if what == "tagged" {
+                assert_eq!(slot(&saved, "Beech")["meta"]["tags"], json!(["leaf", "tall"]));
+                // Deleted, it is gone, and so are its pictures: they were here.
+                device.db.remove_custom_slot(&beech);
+                device.held().deleted(&beech);
+                assert_eq!((slot(&device.save(), "Beech"), items(slot(&device.save(), "Oak"))), (&Value::Null, vec![]));
+            }
+        }
+        // Deleted before the project has it: the pictures the project names were these, and the user took them out.
+        let mut device = maker();
+        let beech = device.db.rename_custom_slot(OAK, "Beech");
+        device.open(&project());
+        device.db.remove_custom_slot(&beech);
+        device.held().deleted(&beech);
+        let saved = device.save();
+        assert_eq!((slot(&saved, "Beech"), items(slot(&saved, "Oak"))), (&Value::Null, vec![]));
     }
 
     /// Protects: the picture that has a name now is found before one that had it once, an item with a key is not taken for a picture

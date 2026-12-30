@@ -2,8 +2,8 @@
 
 The data loss PT-2 found (`refactor-r2-pt-2026-12-30/`): open a project on a device that has none of its library's
 pictures, save it, and `library/assets.json` is gone. Base `fef869a3d`, since joined with `e70ec6e50`. No plan step, no
-change to the file format. **State:** built, checked (FAIL: two faults), **mended after the check** ("After the check", at the
-end), checked again: **FAIL** ("Second check", last). The parts before "Independent check" say what holds now.
+change to the file format. **State:** built, checked twice (FAIL each time), **mended after the second check** ("After the
+second check", last); that state has not been checked again. The parts before "Independent check" say what holds now.
 
 ## The cause
 
@@ -47,7 +47,7 @@ project.
 | 8 | A project of a newer app | unknown fields, families and second records of a slot lost; a document of another shape lost | all kept; the document written back as it was, with its embedded pictures. **What the user adds then has no record** (below) |
 | 9 | An embedded picture the device did not take (its own pin stands there, or the picture is damaged) | record and picture lost | both stay |
 | 10 | A Generate that keeps the user's data | lost, as in 1 | kept; after one that failed, too, with what the user did to the library meanwhile |
-| 11 | All pictures here, some renamed or moved, or their slot renamed, while the project was closed | right | one record a picture: the project's own name and slot, as in row 3, until the user touches it with the project open |
+| 11 | All pictures here, some renamed or moved, or their slot renamed, while the project was closed | right | one record a picture: the project's own name and slot, as in row 3, until the user touches it, or the slot it stands in (name, tags, rule, collections), with the project open; then it is where the library has it, with that slot's values, and the project's old slot stays, empty |
 
 **How a picture is recognised.** A record has a name, a slot and a transform; a key (`h`, a digest and the size) only when
 the world places the slot, so that the file embeds the picture. There is no size, source or digest otherwise, and to add one is
@@ -61,6 +61,12 @@ the latest first.
   project.
 * A picture renamed or moved **by a build before this one, by an older build in between, or on another device** is not
   recognised: the project's record stays beside the library's own. Once: the number does not grow with opens and saves.
+* **A picture of the device's own whose name, now or once, in the same slot is that of a project's picture that is not here is
+  taken for that one.** Names repeat between devices (a pack's picture is called after its slot, a batch rename gives
+  `Name_01`). Nothing is lost while the user leaves it alone; when it is deleted, renamed or moved, the project's record goes
+  along, and a new scale becomes the record's. A record without a key cannot tell the two apart, and before this change it was
+  lost at the first save in any case. A digest in every record would solve it: a change to the format, for the owner
+  (`OUTSTANDING_WORK.md`). Case D of `check_faults.gd` prints it.
 * A missing picture that the user brings back under another name is a new one, and its record stays. Two pictures without a
   key that were called alike in one slot are told apart by which had the name last.
 * A `library/assets.json` this build cannot read (another shape) is written back whole, so what the user adds to the library
@@ -85,7 +91,8 @@ one stays blank.
 ## Proof
 
 From `cartalith-native/`, `CARGO_TARGET_DIR` set to the tree's own target; `<copy>` and `<parent copy>` made by
-`refactor-rr-2026-12-28/gui/make_copy.sh` from this tree and from `e70ec6e50`. All of it on the mended state, `b37996f7c`; the
+`refactor-rr-2026-12-28/gui/make_copy.sh` from this tree and from `e70ec6e50`. All of it on the first mended state, `b37996f7c` (what is new since: "After the
+second check"); the
 mutants and `_custompins_probe` ran just before two rewordings for the lint (one `if` in `copy_item_from`, one line of a test).
 
 * **22 Rust tests**: 16 in `held_record.rs`, 5 in `world_art.rs` for the session's part, 1 in `asset_store_tests.rs` (a former
@@ -299,3 +306,26 @@ a name checked against the old slot: red. **Three live, and each does harm:**
 
 **Not run:** a device; the shell's own dialogs; the builder's 102 mutants; a Generate that fails (the probe has it); the slicer,
 the folder import and line art were read only.
+
+## After the second check (2026-12-30): E mended, D stated, not checked again
+
+* **E.** `HeldRecord::merged`, `let stays`: the project's record stays in the project's slot only while the user has changed
+  neither the picture nor **the slot it stands in**. The slot is compared with what it was at the open: its own record
+  without its pictures (name, tags, rule) and the names of the collections that list it. So importing something else into it does
+  not count, nor does a change of another slot of the same collection. A renamed slot has a name the open did not know, and
+  counts. `check_faults.gd`, case E: `beech_01 ["oak1"]  oak []`, then `elm_01 ["oak1"]  oak []`, as on the parent.
+  The project's old slot stays, empty, as there (the check's small finding 3).
+* **D** is a limit ("What it cannot do"; `SAVEFILE_COMPAT.md` §16.5; a line in `OUTSTANDING_WORK.md`), and `check_faults.gd`
+  prints it as one.
+* **The warning of C** is said once for each file, also when two are saved in turn: `app.gd`, `_library_told` is a set of paths.
+
+| Test | What it holds |
+|---|---|
+| `a_changed_slot_has_its_pictures` (new) | after a rename with another world open: left alone and another slot changed (the project's record stays); tagged, collected, collected with others, taken out of a collection, its collection renamed, renamed again, deleted (the slot has its pictures; deleted, both are gone); three saves and opens each. The app has no verb for renaming a collection, so the test drops it and makes it anew. A changed rule is seen by the same comparison as a tag and has no step of its own |
+| two steps more in `a_picture_put_back_is_not_taken_for_a_missing_one` and `the_project_keeps_its_own_values_until_the_user_changes_one`, one in `a_name_the_picture_never_had_here_needs_the_key` | the three mutants that lived: copies counted as one, `here.uid` in `renamed`, a key kept per slot |
+| the walks (`world_art.rs`) | the model knows the rule. Chance never came to such a slot in 50 walks, so after each reopen the walk saves, then tags one if there is one; the test fails when none was |
+| `_resavefix_probe --elsewhere`, four checks; `_assetstore_probe` R16 and R17 | E through the library's own calls; two files of another shape saved in turn, twice |
+
+**Mutants:** the 97 of the Rust tests, run again whole because the walks changed: all red (`mutants.txt`), the nine new ones among
+them (six on the comparison of the slot, three from the check). The 14 of the probe were not run again; their lines are as they
+were. By hand, in a project copy: with one path held instead of the set, R17 is red.

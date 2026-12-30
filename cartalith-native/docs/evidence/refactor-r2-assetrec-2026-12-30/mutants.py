@@ -1,6 +1,6 @@
 """The mutants of the asset library's kept record (held_record.rs and the lines that call it).
 
-    python -I mutants.py <cargo target dir> <scratch dir> <project copy made by make_copy.sh>
+    python -I mutants.py <cargo target dir> <scratch dir> <project copy made by make_copy.sh> [<mutant>...]    (none named: all)
 
 Every mutant is one exact literal of the tree beside this file, put behind `m("<name>")`, which reads the variable
 `LR_MUT`: one build holds them all, and each is then a run of its own. First comes a run with none switched on, which
@@ -84,12 +84,21 @@ RUST = {
     "one-for-two": (RECORD, "!of.contains_key(&(here.uid.as_str(), *i))", "(m() || !of.contains_key(&(here.uid.as_str(), *i)))"),
     "elsewhere-moves-in": (RECORD, "let stays = here.uid", "let stays = !m() && here.uid"),
     "elsewhere-untouchable": (RECORD, "&& unnumbered(now.clone()) == here.base &&", "&& (m() || unnumbered(now.clone()) == here.base) &&"),
-    "elsewhere-unfindable": (RECORD, '&& known(it, &item.uid, &item.was["name"]);', '&& (m() || known(it, &item.uid, &item.was["name"]));'),
+    "elsewhere-unfindable": (RECORD, '&& known(it, &item.uid, &item.was["name"]) &&', '&& (m() || known(it, &item.uid, &item.was["name"])) &&'),
     "name-unfindable": (RECORD, "&& !known(it, &here.uid", "&& !m() && !known(it, &here.uid"),
     "name-of-a-key": (RECORD, 'if rec["h"].is_null() &&', 'if (m() || rec["h"].is_null()) &&'),
     "brought-back-old": (RECORD, "keep(&was, &here.base, now)", "keep(&was, &if m() && here.base.is_null() { now.clone() } else { here.base.clone() }, now)"),
+    "slot-change-ignored": (RECORD, "&& !changed(&here.uid);", "&& (m() || !changed(&here.uid));"),
+    "slot-change-of-record": (RECORD, "library.get(uid).map(bare) != at_open ||", "!m() && library.get(uid).map(bare) != at_open ||"),
+    "slot-change-of-collections": (RECORD, "|| collections_of(&now", "|| !m() && collections_of(&now"),
+    "slot-change-by-items": (RECORD, """            take(&mut rec, "items");\n            rec\n""", """            if !m() { take(&mut rec, "items"); }\n            rec\n"""),
+    "slot-change-of-the-projects": (RECORD, "self.slots.get(uid).map(|slot| slot.base.clone())", "self.slots.get(uid).filter(|_| !m()).map(|slot| slot.base.clone())"),
+    "any-collection": (RECORD, "uids.iter().any(|u| u == uid)", "uids.iter().any(|u| m() || u == uid)"),
+    "key-per-slot": (RECORD, "keys.borrow_mut().entry((uid.to_string(), i))", "keys.borrow_mut().entry((uid.to_string(), if m() { 0 } else { i }))"),
     # What the user does with it.
     "brought-back-twice": (RECORD, "find(|item| item.here.is_none() && item.is", "find(|item| !m() && item.here.is_none() && item.is"),
+    "copies-are-one": (RECORD, "        let copies = db.items(uid).iter().filter(|it| it.hash == hash).count();\n", "~        let copies = if m() { 1 } else { copies };\n"),
+    "rename-leaves-pictures": (RECORD, "item.here.as_mut().map(|h| &mut h.uid)", "item.here.as_mut().filter(|_| !m()).map(|h| &mut h.uid)"),
     "put-back-is-another": (RECORD, "        if self.items.iter().filter(|item| item.stands", "        if !m() && self.items.iter().filter(|item| item.stands"),
     "moved-stays": (RECORD, "match self.beyond(db, from, &hash) {", "match self.beyond(db, from, &hash).filter(|_| !m()) {"),
     "moved-in-unseen": (RECORD, "            None => self.arrived(db, key_of, to, index),\n", "            None => if !m() { self.arrived(db, key_of, to, index) },\n"),
@@ -153,6 +162,10 @@ def with_mutant(texts, name, spec):
 
 def main():
     target, scratch, copy = (pathlib.Path(a).resolve() for a in sys.argv[1:4])
+    wrong = [n for n in sys.argv[4:] if n not in {**RUST, **WIRING}]
+    chosen = {n: spec for n, spec in {**RUST, **WIRING}.items() if n in sys.argv[4:] or not sys.argv[4:]}
+    if wrong:
+        raise SystemExit(f"no such mutant: {wrong}")
     originals = {f: (SRC / f).read_bytes().decode("utf-8").replace("\r\n", "\n") for f in (RECORD, MODEL, ASSETS, STORE, LIB, REGEN, PROJECT, ART)}
     for name, (file, old, new) in {**RUST, **WIRING}.items():
         if "m()" not in new:
@@ -163,7 +176,7 @@ def main():
     env.pop("LR_MUT", None)
     # Mutants of one literal, or of overlapping ones, cannot stand in one text: they go into rounds, a build each.
     rounds = []
-    for name, spec in {**RUST, **WIRING}.items():
+    for name, spec in chosen.items():
         for r in rounds:
             if r["text"][spec[0]].count(spec[1]) == 1:
                 break
@@ -201,7 +214,7 @@ def main():
     finally:
         for f, t in originals.items():
             (SRC / f).write_bytes(t.replace("\n", "\r\n").encode("utf-8"))
-    print(f"{len(RUST) + len(WIRING)} mutants in {len(rounds)} build(s), {len(survivors)} not as expected: {survivors}")
+    print(f"{len(chosen)} mutants in {len(rounds)} build(s), {len(survivors)} not as expected: {survivors}")
     sys.exit(bool(survivors))
 
 
