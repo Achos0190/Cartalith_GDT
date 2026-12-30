@@ -1,5 +1,5 @@
-//! What is open in the app, without Godot (`REFACTOR_PLAN.md` T5-a0): what the program asks the operating system, and what
-//! the New World dialog hands over. T5-a1 to T5-d and T4 bring the open world, the project's files and undo.
+//! The app without Godot (`REFACTOR_PLAN.md` T5): the state of an open world, what the New World dialog hands over, and what
+//! the program asks the operating system. T5-a1 to T5-e fill the state, T4 brings the project's files.
 //!
 //! Why a crate of its own: `cartalith-godot` is a `cdylib` that a test reaches only from inside, and no test can make its
 //! `WorldGen`. What stands here can be made and called by a plain test, and by another front end.
@@ -13,3 +13,5 @@
 pub mod new_world;
 /// Free disk space and the program's own memory, asked of the operating system.
 pub mod platform;
+/// The state of an open world: `WorldGen`'s field `s`.
+pub mod session;

@@ -11,7 +11,7 @@
 //! on `gdext`."
 
 use cartalith_app::new_world::{archetype_knobs_str, preview_height_field_inner, preview_land_mask_inner, PreviewArg, ARCHETYPES};
-use cartalith_app::platform::{process_resident_bytes_impl, volume_free_bytes};
+use cartalith_app::{platform::{process_resident_bytes_impl, volume_free_bytes}, session::WorldSession};
 use cartalith_engine::params::{self, reference_grid_h, with_call_args};
 use cartalith_engine::staleness::{pipeline_stage_graph, recompute_stale, PipelineStage};
 use cartalith_engine::{generate_terrain, WorldParams, WorldStructureParams};
@@ -2748,6 +2748,10 @@ struct ValleyShadeTiming {
 #[class(base=RefCounted)]
 struct WorldGen {
     base: Base<RefCounted>,
+    /// The state that needs no Godot, in `cartalith-app`. Empty until T5-a1 (`REFACTOR_PLAN.md`) moves the fields below into it.
+    /// Set in `init` and never replaced whole: that would lose the user's world ([`WorldSession`] says why).
+    #[expect(dead_code, reason = "T5-a1 brings the first field that is read; this line warns then")]
+    s: WorldSession,
     source: Option<WorldSource>,
     gw: i32,
     gh: i32,
@@ -3967,6 +3971,7 @@ impl IRefCounted for WorldGen {
     fn init(base: Base<RefCounted>) -> Self {
         Self {
             base,
+            s: WorldSession::new(),
             source: None,
             gw: 0,
             gh: 0,
