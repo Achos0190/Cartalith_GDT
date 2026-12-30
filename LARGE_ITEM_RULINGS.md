@@ -3685,6 +3685,7 @@ hand (`cartalith-native/docs/evidence/world-scale-preanalysis-2026-12-27/README.
    Ruling GV's "Regenerate region from source" and uses this ruling's tile maker. Built with world-scale terrain, after the refactor. Until then
    Generate on a cut-out makes a different map, and the card of Ruling LC item 81 says so; the card then offers this instead (Ruling GV, Q6). It
    needs the parent's seed, rules and place in the region world's save (`world.region_source`, Ruling GV, Q2), which is not written yet.
+   **The manifest is written first, ahead of the new terrain code** (owner, 2026-12-30: "Sure"), so that cut-outs made from then on can use it.
 
 **It amends Ruling IS:** the "ideally 4k-8k" bar is dropped, and no whole world is held at a fine density, so the 16k and
 32k whole-world rows are history. The 16K and 32K image export is another subject and stays. Building still waits for the
