@@ -1,0 +1,4 @@
+new cartalith_assets::AssetDB::own # Ruling LC item 80: the library without what the open project lent it
+new cartalith_assets::AssetDB::keep_slot # the same: a slot the user asks for by name is the device's
+new cartalith_assets::library::AssetDB::own # as above, by its own path
+new cartalith_assets::library::AssetDB::keep_slot # as above

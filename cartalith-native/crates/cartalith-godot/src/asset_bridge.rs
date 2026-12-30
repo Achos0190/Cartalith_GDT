@@ -1035,7 +1035,9 @@ impl AssetLibrarySession {
     /// exposed so a caller can land a loose image somewhere real before
     /// [`import_item`] has a uid to target.
     pub fn add_custom_slot(&mut self, name: &str, set_name: Option<&str>) -> String {
-        self.db.add_custom_slot(name, set_name).uid.clone()
+        let uid = self.db.add_custom_slot(name, set_name).uid.clone();
+        self.db.keep_slot(&uid);
+        uid
     }
 
     // -- Sprite-sheet slicer (`SpriteSheetImporter`) -----------------------

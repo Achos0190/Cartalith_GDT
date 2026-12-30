@@ -1,0 +1,21 @@
+no mutant: green
+nothing is lent: RED a_lent_slot_the_user_uses_is_the_devices a_projects_empty_slots_go_with_it an_open_only_lends_what_holds_no_picture an_open_projects_empty_slots_are_not_stored
+a filled slot goes: RED a_lent_slot_the_user_uses_is_the_devices a_projects_empty_slots_go_with_it an_open_projects_empty_slots_are_not_stored
+a changed slot goes: RED a_lent_slot_the_user_uses_is_the_devices
+a collected slot goes: RED a_lent_slot_the_user_uses_is_the_devices
+a made slot stays: RED a_lent_slot_the_user_uses_is_the_devices a_projects_empty_slots_go_with_it an_open_only_lends_what_holds_no_picture an_open_projects_empty_slots_are_not_stored
+a built-in slot keeps the project's tags: RED a_lent_slot_the_user_uses_is_the_devices an_open_only_lends_what_holds_no_picture
+a place in a collection stays: RED an_open_only_lends_what_holds_no_picture
+the place of a picture goes: RED a_lent_slot_the_user_uses_is_the_devices an_open_only_lends_what_holds_no_picture an_open_projects_empty_slots_are_not_stored
+a place the device had counts as given: RED an_open_only_lends_what_holds_no_picture
+a slot asked for by name goes: RED a_lent_slot_the_user_uses_is_the_devices a_projects_empty_slots_go_with_it
+a slot added by name stays lent: RED a_projects_empty_slots_go_with_it
+a blank licence wins: RED a_blank_licence_replaces_nothing
+the default rule counts as an edit: green
+the store writes what is lent: RED an_open_projects_empty_slots_are_not_stored
+the next world finds it: RED a_projects_empty_slots_go_with_it
+a Generate with the keep lets it go: RED a_projects_empty_slots_go_with_it
+16 mutants, 1 not caught
+
+after a case was added for the green one:
+the default rule counts as an edit: RED an_open_only_lends_what_holds_no_picture

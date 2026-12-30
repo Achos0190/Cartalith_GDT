@@ -326,6 +326,28 @@ fn the_content_key_names_pixels_and_shape_and_validates() {
     }
 }
 
+/// Protects: Ruling LC item 80 on the disk. An open project's empty slot and its collection are not in the device's index, a
+/// restart does not have them, and once the user puts a picture into the slot both are.
+#[test]
+fn an_open_projects_empty_slots_are_not_stored() {
+    let project = serde_json::to_string(&rich().db.to_library_file()).unwrap();
+    let sc = Scratch::new();
+    let (mut s, dir) = (AssetLibrarySession::new(), sc.store());
+    let (mut store, _) = LibraryStore::open(&mut s, &dir, None).unwrap();
+    assert_eq!(s.db.merge_library_file(&cartalith_assets::parse_library_json(project.as_bytes()).unwrap()), 3);
+    let lighthouse = "custom:naval/lighthouse";
+    assert!(s.db.get(lighthouse).is_some(), "the user can fill it");
+    let mut stored = |s: &mut AssetLibrarySession| {
+        assert_eq!(store.sync(s, 0).error, None);
+        let mut back = AssetLibrarySession::new();
+        LibraryStore::open(&mut back, &dir, None).unwrap();
+        (back.db.slots_in_family(cartalith_assets::Family::Custom).len(), back.db.collections.names().join(" "), back.db.total_items())
+    };
+    assert_eq!(stored(&mut s), (0, String::new(), 0));
+    s.import_item(lighthouse, "again".into(), &png(16, 20, 2)).unwrap();
+    assert_eq!(stored(&mut s), (1, "Harbour".into(), 1));
+}
+
 /// Protects: what a picture was called before, and where it stood, comes back after a restart, by an edit of each kind (a new
 /// name, a move, a slot's new name), beside the right picture when one before it is lost: by it a project saved before the edit
 /// finds the picture. It is the device's own memory, so the record a project gets does not have it, and an index without one is

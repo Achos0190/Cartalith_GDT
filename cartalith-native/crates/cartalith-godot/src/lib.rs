@@ -4893,7 +4893,7 @@ impl WorldGen {
         // What the outgoing project's file held beside its world is not this world's either.
         self.carried_foreign.clear();
         self.world_art.clear();
-        world_art::hold(&mut self.asset_library, "", Default::default());
+        world_art::let_go(&mut self.asset_library);
         self.turned_civ = None;
         self.regen_report = Default::default();
         // The project-scoped half of the Markdown Vault, for exactly the reason
@@ -7257,7 +7257,7 @@ impl WorldGen {
         // never empty when it should not be, and never the last file's.
         self.carried_foreign.clear();
         self.world_art.clear();
-        world_art::hold(&mut self.asset_library, "", Default::default());
+        world_art::let_go(&mut self.asset_library);
         // The project-scoped half of the Markdown Vault. A knowledge link
         // binds a *note* to an `entity_id` in **this** world's civ layer, and
         // `self.civ` was set to `None` a few lines above -- keeping the links

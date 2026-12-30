@@ -2,6 +2,13 @@
 
 Owner, 2026-12-06: done items go to the archive. Each entry is the row as it stood when its built part was moved; the open remainder stays in `OUTSTANDING_WORK.md`, and `cartalith-native/docs/STATUS.md` stays the source of truth for status.
 
+## 2026-12-30 (Ruling LC items 80 and 81, branch `r2-cards`)
+
+- **Closed: an open lends the device's asset library its empty slots and collections and no longer leaves them there** (`AssetDB::own`; `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r2-cards-2026-12-30/`). What is left of the line stays there. The line as it stood:
+    > - **Answered: an open adds no empty slots or collections, Ruling LC item 80.** **What an open leaves in the device's asset library** (S, two owner questions and a small find; 2026-12-30): should a project's own values win over the device's at a save (now they do), and should an open go on putting a project's empty slots into the device's library (Ruling FR, `AssetDB::merge_library_file`), which a save no longer needs? The pack's name, author and licence, and a slot's tags and rule, still reach the next world this way. A blank pack licence is read as CC0 (`parse_library_json`) and is then saved so when all the project's pictures are here (`refactor-r2-assetrec-2026-12-30/`).
+- **Closed: a card before Generate replaces a cut-out region or an imported picture** (`regenerate_cards.gd::warning`, `regenerate_plan`'s `replaces`; same evidence). The rest of the line stays there. The part as it stood:
+    > - **What the check of the older-land warning left** (`refactor-r2-warn-2026-12-29/README.md`, "Independent check"; none loses work): a region cut from a map of today's rules, and a picture imported in this session, are replaced by other land with no card (as before the change; the engine's plan holds the sentence "this world was cut out of another one", no card shows it; **owner 2026-12-30: yes, a card, Ruling LC item 81**)
+
 ## 2026-12-30 (the asset library's record, branch `r2-assetrec`)
 
 - **Closed: the second check's fault E and its three open mutants; D is a stated limit now, with a line of its own** (the README's "After the second check"). The line as it stood:

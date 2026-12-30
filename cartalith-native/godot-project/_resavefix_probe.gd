@@ -467,11 +467,14 @@ func _elsewhere(src: String, out: String) -> void:
 		_step("the later record and its picture are kept", again[1] == picture and (again[0] as PackedByteArray).get_string_from_utf8().contains("later"),
 			(again[0] as PackedByteArray).get_string_from_utf8())
 		_step("load_save", g2.load_save(src))
+		_step("its slot went with it (Ruling LC item 80)", not str(g2.as_family_slots("custom")).contains("later"), g2.as_family_slots("custom"))
 		_step("a plain load holds nothing of it", _save_and_read(g2, out.path_join("elsewhere_loaded.ctl"), [RECORD, ART]) == [PackedByteArray(), PackedByteArray()])
 
 	# Another world in the same session.
 	_shell_open(g, src)
+	_step("its empty slot is there to be filled", str(g.as_family_slots("custom")).contains("Fixture slot"))
 	_step("New World", g.generate_sized(24602, 640.0, 96, 64))
+	_step("and the library does not keep it (Ruling LC item 80)", not str(g.as_family_slots("custom")).contains("Fixture slot"), g.as_family_slots("custom"))
 	_step("a new world holds nothing of the project", _save_and_read(g, out.path_join("elsewhere_new.ctl"), [RECORD, FOREIGN]) == [PackedByteArray(), PackedByteArray()])
 	_shell_open(g, with_art)
 	var heights := Image.create(96, 64, false, Image.FORMAT_L8)
