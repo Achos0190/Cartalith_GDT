@@ -132,3 +132,53 @@ Committed memory differs by about 3 MB at most between any two runs of a kind: t
 - `cargo doc`: the links in the head of a moved file are shown unresolved when `lib.rs` has a doc comment on its `mod` line too (rustdoc reads both from `lib.rs`). The same for T3-a's to T3-c's files; no gate reads it.
 
 **Not run:** the 31 other screen cells (`regenflow` among them, red since RR-5), GT-time, the card and planet arms of GT-bench, a device.
+
+## Independent check (2026-12-30, on `a5a7188a5`): PASS
+
+By an agent that built none of it, against the parent `19cc72c1a`. No product code changed; its scripts stayed in its scratch folder. No finding against the step.
+
+**Findings, none of them the step's fault**
+
+1. **The unit tests of the moved files see little of the tile export, the answers and the atlas.** Seven of twelve own mutants stay green on the step **and on the parent**: a session's answer with width and height
+   swapped, every tile of a row holding the first column, the manifest's rows and columns swapped, the stroke law on the smaller cell side, the atlas' lead map holding the silver, its soil slope without the world
+   wrap, and a session without rivers keeping the painted river. The last cannot be reached from the app (`export_river_inputs` gives no paint without rivers; its live files are equal). The other six change the
+   live exports below, so the check that covers them today is a live comparison, not a test.
+2. **The shared target had gone stale.** `exitc-target` held a renderer library built from the parent's tree after the gates of the build. Cargo took it for fresh, because the worktree's files were older, and
+   `cargo build -p cartalith-godot` failed (E0432). After a `touch` of the step's files it builds clean. One target folder must not serve two source trees.
+3. Eleven ceilings of `layering.rs` that this step did not touch have 280 lines of slack (`paint_bridge.rs` 2,350 of 2,411, `gen_watch.rs` 181 of 216, `civ_tools_bridge.rs` 966 of 997). `religion_layer_bridge.rs` has
+   no row, so the scan misses it only by the count 116, not by name.
+
+**The code.** Token by token: `export_digest.rs` and `export_session.rs` equal byte for byte; `export_raster_core.rs` differs in 16 `pub(crate)` made `pub`; `AtlasFields` in `pub` and two paths. All 17 public names of
+`export_raster_core`, and every public field of `AtlasFields`, are used by `cartalith-godot`: nothing wider than needed. No `cfg` on a target, no caught panic and no static moved. `cargo tree` of `cartalith-godot`
+without dev-dependencies, with features: the same 197 lines for Windows, 189 for Android; `png` and `moxcms` are named there only in tests, and the library builds without them for both.
+
+**Live exports**, debug libraries of parent and step, every file and every answer compared:
+
+| | |
+|---|---|
+| five worlds, headless | seed 777 (1,850 km, 900 x 560), a planet (seed 4242, 640 x 320), a tall one (seed 31, 300 x 520), an opened project, an opened HTML export: **290 files, 1.1 GB, 1,008 answer lines, equal** |
+| a wide one, 16384 px in six bands | sessions in BigTIFF, JPEG in Display P3 and PNG in Display P3, and one `export_image`: 4 files, 497 MB, equal |
+| what they hold | four looks and own ramp and light, JPEG quality 1 to 100, with and without rivers and paint, 1024 px tiles with their manifest (twice, over the first), the 16-bit height map, crops, layer previews, the atlas, print sheets on A4, A3 and Letter, overlay sessions in split tiles, 18 refused options |
+| the shell's own export, windowed | labels, borders, coast, legend, in PNG, PNG in Display P3, BigTIFF, JPEG and a PDF sheet: 5 files equal; Cancel at two moments in three formats: the older file stays, nothing beside it |
+| a target that cannot be written | over an older, longer file; held open by another program (os error 33 and 5); a write that fails midway, for each format and each way out: the same words, the older file kept, no stray `.tmp` |
+
+There is no transparent export to compare, and only the height map has 16 bits. A full disk was not made: a locked range of the temporary file stood in for it.
+
+**`layering.rs`.** 15 own mutants, all red: rule 7 (a codec under a target table, renamed, as a build dependency, optional, in a table of its own, gone from the renderer, the rule turned round), the scan (a folder or a
+file skipped, the row-less file skipped, a row without its file) and the ratchet (one item, one line, a file come back). Own count: 116 files, 115 rows, 76,638 lines, no file above its row. `rock_column_tests.rs`
+170 to 171 is justified: its table names one real call more, `civ_lithology`'s, which stands in a file of its own now.
+
+**Records.** 7,565 `#[test]`s in the source on both sides, 227 ignored, no name or attribute differs; 74 changed file (37, 35, 1, 1) and with it program. The three tests over the old record are RR-5's older-land warning, in the parent already.
+
+**Gates, own run:** the 16 without a window OK: `names layer lint par world trace coast switch save export lod info deny has android surface` (`par` 7,386 passed, 0 failed, 226 ignored). Windowed: `save-app` and `func` OK (`func` was refused once, because this check's own mutants had made the sources younger than the library; built again, it passed).
+
+**Screen cells**, against `rr_ref/gui2`: `vault desktop`, `view3d_quadtree desktop`, `packclip desktop`, `viewkeep desktop`, `fgui2_walk tablet`, `newworld_sync phone`: **6 of 6 PASS**. One picture of
+`view3d_quadtree`, taken in motion, differs; the gate counts it as information.
+
+**Mutants.** 12 own ones in the moved code: 5 red, 7 green, the same on the parent (finding 1); all put back.
+
+**Time.** The cause is code layout, not a lost inline. Linker maps of both release libraries: 17,728 functions have the same size and the same code but for addresses, among them `land_color`, `vnoise`, `pixel_at`,
+`finish_px`, `bake_export_band`, `write_png` and both compressors. Of the per-pixel functions only `BakeFields::land_px` differs, by 16 bytes (6,736 to 6,752), and it did not move; it and its neighbours stand
+at other addresses (`vnoise`, `pixel_at`, `finish_px` too). `bake_crop` is now a function of its own, called once a picture. That `land_px` or its place makes the 1 % is likely, not measured. Nothing to tune.
+
+**Not run:** `factionhub phone` (planned; it waited for the window behind other lanes, and flickers anyway), the other screen cells, GT-time, a time measurement of its own, a full disk, a device.
