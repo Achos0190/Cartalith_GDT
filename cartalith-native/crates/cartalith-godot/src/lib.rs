@@ -6973,7 +6973,7 @@ impl WorldGen {
     /// `width_km` (float), `grid_h` (int, the Create grid's rows) and
     /// `archetype` (String, `""` = Classic), named as
     /// `new_world_dialog.gd::request()` names them. Nothing is defaulted; see
-    /// [`preview_world_params`] for the exact rules. `preview_w`: the preview
+    /// `cartalith_app::new_world`'s `preview_world_params` for the exact rules. `preview_w`: the preview
     /// width in cells, `16..=1024`. `target_w`: the Create grid's width.
     ///
     /// Returns `preview_w * preview_h` bytes, row-major, row 0 at the top,
@@ -16046,8 +16046,8 @@ impl WorldGen {
     ///
     /// `Cargo.toml` is off limits to the pass that added this, so there is no
     /// `libc` and no `sysinfo`. Windows needs neither: `GetDiskFreeSpaceExW`
-    /// is in `kernel32`, which `std` already links, so the declaration below
-    /// is the whole dependency. Every other target (Android included) would
+    /// is in `kernel32`, which `std` already links, so the declaration in
+    /// `cartalith_app::platform` is the whole dependency. Every other target (Android included) would
     /// need `statvfs`, whose `struct` layout is libc's rather than the
     /// kernel's and cannot be honestly re-declared here — so those return
     /// `-1`, and a caller must draw its storage check as unavailable rather

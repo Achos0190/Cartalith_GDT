@@ -7,7 +7,7 @@
 
 /// Free bytes available to this user on the volume containing `dir`, which
 /// must exist. `None` where the platform has no dependency-free way to ask —
-/// see [`WorldGen::disk_free_bytes`] for why that is a real answer here and
+/// see `WorldGen::disk_free_bytes` for why that is a real answer here and
 /// not a stub.
 #[cfg(windows)]
 pub fn volume_free_bytes(dir: &std::path::Path) -> Option<u64> {
@@ -47,7 +47,7 @@ pub fn volume_free_bytes(dir: &std::path::Path) -> Option<u64> {
 }
 
 /// See the `#[cfg(windows)]` twin above, and
-/// [`WorldGen::disk_free_bytes`] for why this reports "unknown" rather than
+/// `WorldGen::disk_free_bytes` for why this reports "unknown" rather than
 /// guessing.
 #[cfg(not(windows))]
 pub fn volume_free_bytes(_dir: &std::path::Path) -> Option<u64> {

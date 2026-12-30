@@ -659,7 +659,7 @@ struct WorldSpec {
     archetype: Option<[f64; 5]>,
 }
 
-/// `lib.rs`'s `ARCHETYPES` Archipelago row, quoted (private to the cdylib).
+/// `ARCHETYPES`' Archipelago row, quoted: `cartalith-app`, which has the table, stands above this crate.
 const ARCHIPELAGO: [f64; 5] = [0.15, 0.90, 0.80, 0.30, 0.50];
 
 /// The census worlds: the brief's three (71077345 dome and cone, 24601

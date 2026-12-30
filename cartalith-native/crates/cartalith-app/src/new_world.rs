@@ -15,7 +15,7 @@ use cartalith_engine::{WorldParams, WorldStructureParams};
 /// `cartalith_engine::WorldParams::world_structure` itself takes raw knobs
 /// only, not named presets (its own doc comment: "a caller wanting
 /// 'Archipelago' passes that preset's own numbers") — so the name -> knobs
-/// lookup lives here, in the boundary layer, rather than in GDScript
+/// lookup lives here rather than in GDScript
 /// (`ARCHITECTURE.md`: "Godot computes nothing beyond layout").
 pub const ARCHETYPES: [(&str, [f64; 5]); 5] = [
     ("earth", [0.30, 0.50, 0.60, 0.60, 0.20]),
@@ -25,10 +25,10 @@ pub const ARCHETYPES: [(&str, [f64; 5]); 5] = [
     ("rift", [0.40, 0.35, 0.75, 0.55, 0.30]),
 ];
 
-/// [`archetype_knobs`] over a Rust `&str`, so a path that has no `GString`
-/// (the preview's pure parameter builder, [`preview_world_params`], and its
-/// unit tests, which run without a Godot engine) looks archetypes up through
-/// the same table and the same case folding.
+/// [`ARCHETYPES`] lookup, case-insensitive, as ready knobs with `enabled: true`;
+/// `None` for an unknown name. Create reaches it through `cartalith-godot`'s
+/// `archetype_knobs` (a `GString`), the preview through [`preview_world_params`]:
+/// one table and one case folding for both.
 pub fn archetype_knobs_str(name: &str) -> Option<WorldStructureParams> {
     let name = name.to_lowercase();
     ARCHETYPES.iter().find(|(n, _)| *n == name).map(|(_, k)| WorldStructureParams {

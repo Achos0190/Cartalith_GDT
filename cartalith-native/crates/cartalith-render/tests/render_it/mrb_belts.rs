@@ -2,7 +2,7 @@
 //! an **ignored measurement**, the input of `cartalith-native/docs/evidence/multi-ridge-belts-2026-12-13/`.
 //!
 //! Worlds: Earth-like World Structure (the only path that builds the orogeny field; `new_world_dialog.gd`'s
-//! "Earth-like", `cartalith-godot`'s `ARCHETYPES` row `earth`) on five seeds, at an 800 km region (2048 x 1311)
+//! "Earth-like", `cartalith-app`'s `ARCHETYPES` row `earth`) on five seeds, at an 800 km region (2048 x 1311)
 //! and a 40 075 km world (2048 x 1024, wrapped); `region3200` and `region12800` (2048 x 1311) only when named in
 //! `MRB_WORLDS` (BR-1's plate count against map area). Arms (`MRB_ARMS`, `;`-separated):
 //! - `app`: the app's parameters. The arms of the older belts (`base`, `b1`, `w1`, `k1`, `f1`, `c0`) went with their switches (RR-5);
@@ -83,7 +83,7 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
     p.map_width_km = km;
     p.world = wrap;
     p.use_gpu = false;
-    // `ARCHETYPES`' `earth` row (cartalith-godot/src/lib.rs), the reference's own preset.
+    // `ARCHETYPES`' `earth` row (cartalith-app/src/new_world.rs), the reference's own preset.
     p.world_structure =
         WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
     cartalith_engine::apply_world_structure_derivation(&mut p);

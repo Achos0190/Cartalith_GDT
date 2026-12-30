@@ -257,7 +257,7 @@ fn living_craters_are_dry_on_app_worlds() {
     for seed in [62041, 62328, 71183] {
         let mut p = crate::params::defaults();
         (p.gw, p.gh, p.tect.seed, p.map_width_km) = (1024, 655, seed, 400.0);
-        // The New World card "volcanic" (`cartalith-godot`'s `ARCHETYPES`).
+        // The New World card "volcanic" (`cartalith-app`'s `ARCHETYPES`).
         p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: 0.05, fragmentation: 1.0, tectonic_energy: 0.9, ocean_depth: 0.8, hotspot_density: 1.0 };
         cartalith_engine::apply_world_structure_derivation(&mut p);
         cartalith_engine::resolve_peak(&mut p);
