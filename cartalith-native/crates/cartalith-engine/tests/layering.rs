@@ -948,7 +948,9 @@ fn measure_godot_free() -> BTreeMap<String, usize> {
 const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("annotation_bridge.rs", 93),
     ("annotation_undo.rs", 636),
-    ("asset_bridge.rs", 3267),
+    // 3267 + 25: the open project's record of the library (`held_record.rs`, which went to `cartalith-assets`): the field, and
+    // where the session tells it of a rename and a deletion (2026-12-30).
+    ("asset_bridge.rs", 3292),
     ("asset_bridge_ap89_tests.rs", 380),
     ("asset_bridge_move_tests.rs", 183),
     ("asset_bridge_pins_tests.rs", 174),
@@ -1135,7 +1137,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
     // 185 + 13: R1.5 one seed, `journey_ends`: the towns that the saved journeys name.
-    ("regen_bridge.rs", 198),
+    // + 1: the open project's record of the asset library, kept over a Generate (2026-12-30).
+    ("regen_bridge.rs", 199),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `SculptEditor`,
     // which is still this crate's, and because the driver asks it (T5-d).
     // 1462 + 2: R1.5 FX-08c (Ruling LC item 40): `Flag::at`, where a waiting settlement stood, so that the list beside the map can show it.
@@ -1222,7 +1225,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("way_census.rs", 1190),
     ("way_drag_window_census.rs", 157),
     ("way_join_census.rs", 531),
-    ("world_art.rs", 315),
+    // 315 + 101: the open project's record of the asset library (`held_record.rs` in `cartalith-assets`): the two functions that lend
+    // it the session's pictures, and the tests of the session's part (2026-12-30).
+    ("world_art.rs", 416),
     // New: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness itself, a `#[cfg(test)]` module (cdylib-only crate, so not `tests/`).
     // 758 + 3: R1.5 FX-08a (as `regen_keep.rs`). + 52: R1.5 C-2, one digest line per parameter (`param_lines`) and its test, asked for by the preparation's review.
     // 813 + 6: R1.5 SW-1, a world records how its volcanoes were stamped: its line.

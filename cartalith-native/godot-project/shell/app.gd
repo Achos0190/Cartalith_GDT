@@ -5916,12 +5916,11 @@ func _import_heightmap_at(path: String) -> void:
 ##     plausible line across ground it was never taken on. The document stays
 ##     in the archive; only the display of it is refused, which is what the
 ##     note this function returns says.
-##   * `library/assets.json` -- comes back as pack info, collections, custom
-##     slots, slot metadata and scatter rules. The item **images do not**, and
-##     cannot: `project_bridge.rs::asset_library_document_json` states that the
-##     record carries each item's `img` index while the bytes it points at have
-##     no channel in the project writer. `items` is therefore 0 by design, and
-##     that is a sentence, not a silence.
+##   * `library/assets.json` -- merged into the device's library (Ruling FR):
+##     pack info, collections, custom slots, slot metadata and scatter rules,
+##     plus the pictures the archive embeds (Ruling GW). A picture that is
+##     neither here nor in the archive stays a record in the project, and the
+##     engine writes it back at the next save (`held_record.rs`).
 ##   * `library/travel.json` -- replaces the custom half of every set and
 ##     leaves the stock entries alone, so one project's pack mule cannot
 ##     survive into the next.

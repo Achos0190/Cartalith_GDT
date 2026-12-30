@@ -15,9 +15,11 @@
 //! arise except by a 64-bit collision or a tampered file, and a picture whose bytes do not hash to the key it is filed under is
 //! refused and reported, never added. A pin slot the device already has (it holds a picture) is left as the device's own: the
 //! world still draws its pin from the copy in `annotations/pois.json`. No `library/art/` means [`restore_art`] does nothing.
+//! A picture it did not add is still the project's: `cartalith_assets::held_record` keeps it, with its record, for the next save.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use cartalith_assets::held_record::{self, HeldRecord};
 use cartalith_assets::pins::PINS_SET;
 use cartalith_assets::{Family, decode_png, encode_png, parse_library_json};
 use cartalith_civ::poi::Poi;
@@ -146,6 +148,21 @@ pub fn restore_art(session: &mut AssetLibrarySession, record_text: &str, art: &B
         }
     }
     report
+}
+
+/// Keeps the opened project's `library/assets.json` (`text`) beside the library, with those of its embedded pictures `art` that are
+/// not in it (`HeldRecord::new`), until the next world. Call it after the merge and [`restore_art`].
+pub fn hold(session: &mut AssetLibrarySession, text: &str, art: BTreeMap<String, Vec<u8>>) {
+    session.held = Some(HeldRecord::new(text, art, &session.db, &|uid, i| session.image(uid, i).map(content_key)));
+}
+
+/// The `library/assets.json` a save writes, or `""` for none (`held_record::document`); `used` are the slots the world places.
+pub fn document(session: &mut AssetLibrarySession, used: &HashSet<String>) -> String {
+    let (keys, _) = art_of(session, used);
+    let file = session.db.to_library_file();
+    let now = tag_record(serde_json::to_value(&file).unwrap_or_default(), &keys);
+    let own = if keys.is_empty() { serde_json::to_string(&file).unwrap_or_default() } else { now.to_string() };
+    held_record::document(session.held.as_ref(), &session.db, &|uid, i| session.image(uid, i).map(content_key), &now, own)
 }
 
 /// Tests of the world-art picture store (import, dedupe and normalisation). Test code only.
@@ -311,5 +328,89 @@ mod tests {
     fn no_art_changes_nothing() {
         let mut b = AssetLibrarySession::new();
         assert_eq!(restore_art(&mut b, "{}", &BTreeMap::new()), ArtReport::default());
+    }
+
+    /// What the shell does with an opened project (`asset_library_restore_document`), without Godot.
+    fn open(device: &mut AssetLibrarySession, text: &str, art: &BTreeMap<String, Vec<u8>>) -> ArtReport {
+        device.db.merge_library_file(&parse_library_json(text.as_bytes()).unwrap());
+        let report = restore_art(device, text, art);
+        hold(device, text, art.clone());
+        report
+    }
+
+    /// The items each slot of the next save's record has, by the slot's name: `(name, key)`.
+    fn saved(device: &mut AssetLibrarySession) -> BTreeMap<String, Vec<(String, Option<String>)>> {
+        let record: serde_json::Value = serde_json::from_str(&document(device, &HashSet::new())).unwrap();
+        let text = |v: &serde_json::Value| v.as_str().map(str::to_string);
+        let items = |s: &serde_json::Value| s["items"].as_array().unwrap().iter().map(|i| (text(&i["name"]).unwrap(), text(&i["h"]))).collect();
+        record["slots"].as_array().unwrap().iter().map(|s| (text(&s["name"]).unwrap(), items(s))).collect()
+    }
+
+    /// Protects: what the open project says of a slot follows the session's own edits of it, so that a save neither brings back
+    /// what the user deleted nor leaves a missing picture's record under a name the slot no longer has.
+    #[test]
+    fn the_kept_record_follows_the_users_edits() {
+        let mut a = device_a().0;
+        a.import_item("icons:hill", "hill1".into(), &png(6)).unwrap();
+        let project = document(&mut a, &HashSet::new());
+        let mut b = AssetLibrarySession::new();
+        open(&mut b, &project, &BTreeMap::new());
+        assert_eq!(document(&mut b, &HashSet::new()), project, "nothing of it is on this device");
+        assert_eq!(project, serde_json::to_string(&a.db.to_library_file()).unwrap(), "with nothing embedded, the text it always was");
+        b.batch_rename(&["custom:trees/oak".into()], "Elm");
+        b.pin_update("custom:pins/beacon", "Lighthouse", "#ff0000").unwrap();
+        b.batch_delete(&["custom:trees/unused".into(), "icons:hill".into()]);
+        let now = saved(&mut b);
+        let names = |of: &str| now[of].iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>();
+        assert_eq!(now.keys().collect::<Vec<_>>(), ["Elm_01", "Lighthouse"]);
+        assert_eq!((names("Elm_01"), names("Lighthouse")), (vec!["oak1", "oak2"], vec!["beacon.png"]));
+        open(&mut b, &project, &BTreeMap::new());
+        assert!(!saved(&mut b)["Hill"].is_empty());
+        b.clear();
+        assert!(saved(&mut b).is_empty());
+    }
+
+    /// Protects: moving the last picture here out of a ground candidate, which removes an empty one, leaves a candidate of which
+    /// the project still names a picture.
+    #[test]
+    fn a_ground_candidate_with_a_missing_picture_is_not_removed() {
+        let mut a = AssetLibrarySession::new();
+        let from = a.add_custom_slot("Moss", Some(cartalith_assets::GROUND_CANDIDATES_SET));
+        a.import_item(&from, "moss1".into(), &png(5)).unwrap();
+        a.import_item(&from, "moss2".into(), &png(6)).unwrap();
+        let project = document(&mut a, &HashSet::new());
+        assert!(a.remove_item(&from, 1));
+        open(&mut a, &project, &BTreeMap::new());
+        assert_eq!(a.move_item(&from, 0, "textures:grass"), Ok((0, false)));
+        assert_eq!(saved(&mut a)["Moss"], [("moss2".to_string(), None)]);
+    }
+
+    /// Protects: the bytes of an embedded picture the device did not take (its own pin fills the slot, or the bytes do not match
+    /// the key) stay in the project beside the record that names them, until the user deletes the slot; one that was taken is
+    /// not written twice.
+    #[test]
+    fn an_embedded_picture_the_device_did_not_take_stays_in_the_project() {
+        let (mut a, used) = device_a();
+        let (_, mut art) = art_of(&a, &used);
+        let project = document(&mut a, &used);
+        let key = |uid: &str, i: usize| content_key(a.image(uid, i).unwrap());
+        let (pin, oak1, oak2) = (key("custom:pins/beacon", 0), key("custom:trees/oak", 0), key("custom:trees/oak", 1));
+        art.insert(oak2.clone(), png(77));
+
+        let mut b = AssetLibrarySession::new();
+        b.pin_add("Beacon", "#00ff00", &png(9)).unwrap();
+        let report = open(&mut b, &project, &art);
+        assert_eq!((report.added, report.present, report.refused.len()), (1, 1, 1));
+        let kept = b.held.as_ref().unwrap().art();
+        assert_eq!(kept.keys().collect::<HashSet<_>>(), HashSet::from([&pin, &oak2]), "not {oak1}, which is in the library now");
+        assert_eq!(kept[&oak2], png(77));
+        let now = saved(&mut b);
+        assert_eq!(now["Oak"], [("oak1".to_string(), None), ("oak2".to_string(), Some(oak2))]);
+        assert_eq!(now["Beacon"].iter().map(|(_, h)| h.clone()).collect::<Vec<_>>(), [None, Some(pin.clone())]);
+        // The user brings the damaged picture itself: it is the project's item again, told by its key.
+        b.import_item("custom:trees/oak", "found".into(), &png(3)).unwrap();
+        assert_eq!(saved(&mut b)["Oak"].iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>(), ["oak1", "found"]);
+        b.batch_delete(&["custom:trees/oak".into()]);
+        assert_eq!(b.held.as_ref().unwrap().art().into_keys().collect::<Vec<_>>(), [pin], "a deleted slot's pictures go with it");
     }
 }

@@ -16,8 +16,10 @@ WHAT IT DOES, from `cartalith-native/`, with the build's own `CARGO_TARGET_DIR`:
     --parent-proj <copy>/godot-project    for `populated` (with `--proj`): a second project copy that holds the debug
                                           library of the build to compare with, usually the step's parent commit. This
                                           tree's `_resavefix_probe.gd --build` runs on both, headless, and the saves it
-                                          writes are compared member by member (about 5 s). Two copies of one library
-                                          are refused unless `--same-build` is given (a test of the gate itself).
+                                          writes are compared member by member (about 8 s). Then this tree's library
+                                          alone opens the populated save as a device without its pictures does
+                                          (`_elsewhere`). Two copies of one library are refused unless `--same-build` is
+                                          given (a test of the gate itself).
     --proj <project copy>/godot-project   also for `keep`: the probes of undo, regenerate-keep and colour paint, each
                                           run by `run_probe.py` (nine windowed cells under the window lock, three
                                           headless), and each held to its own checks: PASS, and at least as many passing
@@ -345,7 +347,8 @@ def library_of(proj):
 
 def populated(out, proj, parent, same_build):
     """PT-2: the populated project built by `parent`'s library and by `proj`'s must be the same save, and each must come
-    back unchanged from an open and a save. Writes only under `out/populated`; never the owner's settings."""
+    back unchanged from an open and a save; and `proj`'s must lose nothing of it on a device without its pictures. Writes
+    only under `out/populated`; never the owner's settings."""
     a, b = library_of(parent), library_of(proj)
     if a is None or b is None:
         return "a project copy holds no target/debug/cartalith_godot.dll"
@@ -362,11 +365,16 @@ def populated(out, proj, parent, same_build):
             (base / d).mkdir(parents=True)
         env = {k: str(base / "scratch") for k in ("APPDATA", "LOCALAPPDATA", "TEMP", "TMP")}
         env["CARTALITH_CONFIG_PATH"] = str(base / "scratch/cartalith.cfg")
-        log = base / "probe.log"
-        rc = sh([GODOT, "--headless", "--path", str(where), "--script", str(probe), "--", "--out", str(base / "out"),
-                 "--build", "--vault", str(base / "vault"), "--pack", str(pack), "--old", str(old)], log, env, limit=600)
-        if rc or "resavefix probe: PASS" not in text_of(log):
-            return f"the builder ended with {rc} on the {side} side, {log}"
+        build = ["--build", "--vault", str(base / "vault"), "--pack", str(pack), "--old", str(old)]
+        runs = [("the builder", "probe.log", build)]
+        if side == "this":
+            runs.append(("the other-device leg", "elsewhere.log", ["--elsewhere", str(base / "out/populated.ctl")]))
+        for what, name, args in runs:
+            log = base / name
+            rc = sh([GODOT, "--headless", "--path", str(where), "--script", str(probe), "--", "--out", str(base / "out"),
+                     *args], log, env, limit=600)
+            if rc or "resavefix probe: PASS" not in text_of(log):
+                return f"{what} ended with {rc} on the {side} side, {log}"
         sides[side] = {}
         for name in SAVES:
             built, again = (ctl_members(base / "out" / f"{name}{e}.ctl") for e in ("", "_resaved"))
@@ -382,7 +390,7 @@ def populated(out, proj, parent, same_build):
         if bad:
             return report(out, f"the two builds save {name}.ctl differently", bad)
     counts = ", ".join(f"{name}.ctl {len(sides['this'][name])}" for name in SAVES)
-    print(f"  members equal, open-and-save included: {counts}" + (" (one library on both sides)" if a == b else ""))
+    print(f"  members equal, open-and-save included: {counts}; nothing lost on another device" + (" (one library on both sides)" if a == b else ""))
     return None
 
 

@@ -4499,8 +4499,10 @@ impl WorldGen {
         // (`read_flat`'s own comment says why it censuses nothing).
         write.foreign = self.carried_foreign.clone();
         // Ruling GW: the pictures this world's placed icons and pins use, so it opens with its art on another device.
+        // Under them, the opened file's own pictures that are not in the library: nothing restored them, or it did not take them.
+        let kept = self.asset_library.held.as_ref().map(|h| h.art()).unwrap_or_default();
         let (_, art) = world_art::art_of(&self.asset_library, &used_art_slots(self));
-        for (key, png) in art {
+        for (key, png) in self.world_art.clone().into_iter().chain(kept).chain(art) {
             write.foreign.insert(format!("{}{key}.png", world_art::ART_PREFIX), png);
         }
 
@@ -4687,14 +4689,18 @@ impl WorldGen {
         // the project they came from. Moved, not cloned -- `data` is dropped
         // at the end of this function and nothing else reads them.
         self.carried_foreign = std::mem::take(&mut data.foreign);
-        // Ruling GW: the embedded art is not carried back out (the next save writes what the world uses then); it waits for
-        // the library merge, `asset_library_restore_document`.
+        // Ruling GW: the embedded art is not carried back out once it is in the library (the next save writes what the world
+        // uses then); it waits for the library merge, `asset_library_restore_document`.
         let art_names: Vec<String> = self.carried_foreign.keys().filter(|k| k.starts_with(world_art::ART_PREFIX)).cloned().collect();
         for name in art_names {
             if let Some(bytes) = self.carried_foreign.remove(&name) {
                 self.world_art.insert(name[world_art::ART_PREFIX.len()..].trim_end_matches(".png").to_string(), bytes);
             }
         }
+        // Held from here on, so that a save keeps the record also when the shell does not restore it, or this build cannot
+        // read it; the restore holds it again, over the merged library.
+        let record = data.text_of(SLOT_ASSETS).unwrap_or(cartalith_assets::held_record::NONE);
+        world_art::hold(&mut self.asset_library, record, Default::default());
 
         // Ruling AZ (2026-09-28) plus the fold-in that followed it: `load_save`
         // above already restored `self.params.civ.garrison_exposure_scale`
@@ -6258,34 +6264,28 @@ impl WorldGen {
         Ok(restored)
     }
 
-    /// `library/assets.json`'s text -- `cartalith_assets::AssetDB::to_library_json`,
-    /// the reference's own `window._alExportEntries` record. `""` for an
-    /// empty library, matching that builder's own `None` (the reference's
-    /// `if(AssetDB.totalItems()===0) return null`).
+    /// `library/assets.json`'s text -- `cartalith_assets::AssetDB::to_library_file`,
+    /// the reference's own `window._alExportEntries` record -- with what the
+    /// open project's own record says over it, so that a save on a device
+    /// without the project's pictures does not lose their record
+    /// (`cartalith_assets::held_record`). `""` for a library without a picture,
+    /// as in the reference (`if(AssetDB.totalItems()===0) return null`),
+    /// unless the open project has a record.
     ///
     /// **Item pixels are not in it** -- the record carries each item's `img` index, name and transform. Since format 3
     /// (Ruling GW, `world_art.rs`) the pictures of the slots the world *uses* travel as `library/art/<key>.png` archive
     /// entries, written by `project_save_with_documents`, and an item that has one carries `"h": "<key>"` here (added by
-    /// this function). A world that uses no library art writes the record exactly as before.
+    /// `world_art::document`). A world that uses no library art writes the record exactly as before.
     ///
-    /// `&mut self`: `to_library_json` lazily attaches a scatterable slot's
+    /// `&mut self`: `to_library_file` lazily attaches a scatterable slot's
     /// preset the first time its rule is read, and the reference does the
     /// same for every scatterable slot on every export. That real (if
     /// surprising) side effect is reproduced rather than hidden behind a
     /// `&self` -- see that function's own doc comment.
     #[func]
     fn asset_library_document_json(&mut self) -> GString {
-        // Ruling GW: the items of the slots this world uses carry `"h": "<key>"`, the key of the picture embedded under
-        // `library/art/` (`world_art.rs`). A world that uses none keeps the exact bytes it always wrote.
-        let (keys, _) = world_art::art_of(&self.asset_library, &used_art_slots(self));
-        match self.asset_library.db.to_library_json() {
-            Some(file) if keys.is_empty() => {
-                serde_json::to_string(&file).map_or_else(|_| GString::new(), |t| GString::from(&t))
-            }
-            Some(file) => serde_json::to_value(&file)
-                .map_or_else(|_| GString::new(), |v| GString::from(&world_art::tag_record(v, &keys).to_string())),
-            None => GString::new(),
-        }
+        let used = used_art_slots(self);
+        GString::from(&world_art::document(&mut self.asset_library, &used))
     }
 
     /// Merges a `library/assets.json` into the device's library (Ruling FR; before it, this cleared the library and
@@ -6297,6 +6297,9 @@ impl WorldGen {
     /// Goes through `parse_library_json`, so an unresolvable record (an unknown family, or an id outside a frozen family's
     /// vocabulary) is dropped as the reference's own `if(!uid) continue` drops it, and a scatter rule is normalised on load
     /// the same way. The merge rules (nothing the library holds is replaced) are `AssetDB::merge_library_file`'s.
+    ///
+    /// What of the record is dropped or finds no picture here is not lost to the project: `world_art::hold` keeps it for
+    /// the next save.
     #[func]
     fn asset_library_restore_document(&mut self, text: GString) -> VarDictionary {
         let raw = text.to_string();
@@ -6319,6 +6322,8 @@ impl WorldGen {
         out.set("art_present", r.present as i64);
         let refused: PackedStringArray = r.refused.iter().map(GString::from).collect();
         out.set("art_refused", &refused);
+        // What of it is not on this device waits for the next save.
+        world_art::hold(&mut self.asset_library, &raw, art);
         out
     }
 

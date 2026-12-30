@@ -2,6 +2,11 @@
 
 Owner, 2026-12-06: done items go to the archive. Each entry is the row as it stood when its built part was moved; the open remainder stays in `OUTSTANDING_WORK.md`, and `cartalith-native/docs/STATUS.md` stays the source of truth for status.
 
+## 2026-12-30 (the asset library's record, branch `r2-assetrec`)
+
+- **Closed:** the project's own record is kept beside the library and laid over it at every save (`cartalith_assets::held_record`; `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r2-assetrec-2026-12-30/`). What is left for the owner is a line of its own in "Small finds of the refactor's lanes". The line as it stood:
+    > - **Open a project and save it: the asset library's record can be gone** (S, the user's data; found 2026-12-30): on a device whose library holds none of a slot's pictures and whose world uses none (so none is embedded, Ruling GW), `asset_library_restore_document` restores the slot with 0 items and `project_engine_built_documents` then builds no `library/assets.json`, so the next save loses the slot's name, rules and tags and the pack's name, author and licence (`refactor-r2-pt-2026-12-30/`).
+
 ## 2026-12-28 (refactor: C-11, C-12, C-13, the lava course and the lava of every style on; branch `r1.5-volcano-groups`)
 
 - **Closed by the switch-on** (what is built: `STATUS.md` "Codebase refactor"; Ruling LC items 67 to 72; evidence `cartalith-native/docs/evidence/refactor-r1.5-volcano-golive-2026-12-27/`). The rows as they stood:

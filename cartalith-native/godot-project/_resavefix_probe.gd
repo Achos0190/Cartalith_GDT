@@ -3,8 +3,9 @@ extends SceneTree
 ## **The G0-d populated-project fixture builder and the app-level re-save arm** (refactor R2-0, `REFACTOR_PLAN.md`
 ## §3.1 G0-d; GT-save in §2).
 ##
-## Two modes. **Gate mode** (no `--build`, how GT-save runs it): only step 4, for each `--resave <archive> <name>`
-## given -- the committed fixtures. **Build mode** (`--build`): steps 1-6. The committed populated fixture was made by
+## Three modes. **Other-device mode** (`--elsewhere <archive>`, on a save of build mode; `rr_gates.py populated` runs it
+## after the build): `_elsewhere`. **Gate mode** (no `--build`, how GT-save runs it): only step 4, for each
+## `--resave <archive> <name>` given -- the committed fixtures. **Build mode** (`--build`): steps 1-6. The committed populated fixture was made by
 ## it once, before `_more_kinds` and steps 5-6 existed, and is not made again; `rr_gates.py populated` runs build mode
 ## on two libraries and compares what they write. Through the engine's own `#[func]`s only (no shell, no dialog, no
 ## `EngineBridge`):
@@ -47,6 +48,7 @@ extends SceneTree
 ##       --out <scratch dir> [--resave <archive> <name>]... \
 ##       [--build --vault <empty scratch dir> --pack <abs path to cartalith-assets/tests/fixtures/reference_pack.zip>
 ##        --old <abs path to cartalith-godot/tests/fixtures/project_pre_substrate_2026-09-24.zip>]
+##       [--elsewhere <populated.ctl of build mode>]
 ## Exit: 0 every step held, 1 a step was refused, 2 bad arguments.
 
 ## Refused steps so far (each printed as `FAIL:`); the exit code is 1 when it is not zero.
@@ -86,6 +88,8 @@ func _init() -> void:
 	if build:
 		DirAccess.make_dir_recursive_absolute(vault)
 		_build(out, vault, pack, old)
+	if args.has("--elsewhere"):
+		_elsewhere(_arg(args, "--elsewhere"), out)
 	# --- The app-level re-saves: each archive opened in a fresh engine and saved again the way the shell would.
 	var i := 0
 	while i < args.size():
@@ -403,6 +407,80 @@ func _old_rules(old: String, out: String) -> void:
 	var own: Dictionary = params.get("cartalith", {})
 	_step("the answer is in the save", own.has("rules_left_old") or own.has("rules_set_by_hand"), own.keys())
 	_app_resave(path, out.path_join("rules_resaved.ctl"))
+
+## Opens `src` in `g` as the shell does (`app.gd` `_restore_project_documents`), the asset library's record included.
+## Returns that restore's answer.
+func _shell_open(g: WorldGen, src: String) -> Dictionary:
+	var opened: Dictionary = g.project_open(src)
+	_step("project_open(%s) on the other device" % src.get_file(), bool(opened.get("ok", false)), opened.get("error", ""))
+	return g.asset_library_restore_document(String((opened.get("documents", {}) as Dictionary).get("library/assets.json", "")))
+
+## Saves `g` to `dst` with the engine-built documents under `extra`, and returns the bytes of the members of the new file
+## that are asked for, empty for one it does not hold.
+func _save_and_read(g: WorldGen, dst: String, members: Array, extra: Dictionary = {}) -> Array:
+	var docs: Dictionary = g.project_engine_built_documents()
+	docs.merge(extra, true)
+	var saved: Dictionary = g.project_save_with_documents(dst, docs)
+	_step("save " + dst.get_file(), bool(saved.get("ok", false)), saved)
+	var zip := ZIPReader.new()
+	zip.open(dst)
+	var out: Array = members.map(func(m): return zip.read_file(m) if zip.file_exists(m) else PackedByteArray())
+	zip.close()
+	return out
+
+## The populated project `src` on a device whose library holds none of its pictures (no store is opened here): what the
+## project says of its library, and the pictures it carries, are in every save after the open, a Generate that keeps the
+## user's data included, and in no save of another world. Until 2026-12-30 the first save dropped the record.
+func _elsewhere(src: String, out: String) -> void:
+	const RECORD := "library/assets.json"
+	const ART := "library/art/0123456789abcdef-1x1.png"
+	const FOREIGN := "extensions/fixture.txt"
+	var zip := ZIPReader.new()
+	_step("the populated save opens", zip.open(src) == OK)
+	var record: PackedByteArray = zip.read_file(RECORD)
+	zip.close()
+	_step("it holds the slot, its picture's record and the pack", ["Fixture slot", "fixture.png", "Fixture pack"].all(
+		func(t): return record.get_string_from_utf8().contains(t)))
+
+	var g: WorldGen = WorldGen.new()
+	var restored := _shell_open(g, src)
+	_step("the record makes its slot and brings no picture", [restored.get("created"), restored.get("items")] == [1, 0], restored)
+	for name in ["elsewhere_first.ctl", "elsewhere_second.ctl"]:
+		_step("the record is unchanged", _save_and_read(g, out.path_join(name), [RECORD]) == [record])
+	_step("regenerate_sized keeps the data", g.regenerate_sized(24601, 640.0, 96, 64))
+	_step("the record is unchanged after the Generate", _save_and_read(g, out.path_join("elsewhere_regen.ctl"), [RECORD, FOREIGN])[0] == record)
+
+	# A record of a later version this build cannot read, and a picture filed under a key it does not hash to: neither goes
+	# into the library, both stay in the project.
+	var picture := "not a picture".to_utf8_buffer()
+	var with_art := out.path_join("elsewhere_later.ctl")
+	for text in ['{"slots":[{"fam":"custom","id":"later","set":"Default","items":[{"h":"0123456789abcdef-1x1","img":0,"name":"later.png"}]}]}', '{"version":9,"slots":{"later":[]}}']:
+		_save_and_read(g, with_art, [], {RECORD: text})
+		var pack := ZIPPacker.new()
+		_step("append a picture", pack.open(with_art, ZIPPacker.APPEND_ADDINZIP) == OK and pack.start_file(ART) == OK and pack.write_file(picture) == OK)
+		pack.close_file()
+		pack.close()
+		var g2: WorldGen = WorldGen.new()
+		print("    the restore said: ", _shell_open(g2, with_art))
+		var again := _save_and_read(g2, out.path_join("elsewhere_later_again.ctl"), [RECORD, ART])
+		_step("the later record and its picture are kept", again[1] == picture and (again[0] as PackedByteArray).get_string_from_utf8().contains("later"),
+			(again[0] as PackedByteArray).get_string_from_utf8())
+		_step("load_save", g2.load_save(src))
+		_step("a plain load holds nothing of it", _save_and_read(g2, out.path_join("elsewhere_loaded.ctl"), [RECORD, ART]) == [PackedByteArray(), PackedByteArray()])
+
+	# Another world in the same session.
+	_shell_open(g, src)
+	_step("New World", g.generate_sized(24602, 640.0, 96, 64))
+	_step("a new world holds nothing of the project", _save_and_read(g, out.path_join("elsewhere_new.ctl"), [RECORD, FOREIGN]) == [PackedByteArray(), PackedByteArray()])
+	_shell_open(g, with_art)
+	var heights := Image.create(96, 64, false, Image.FORMAT_L8)
+	for y in 64:
+		for x in 96:
+			heights.set_pixel(x, y, Color.from_hsv(0.0, 0.0, 0.9 - Vector2(x - 48, y - 32).length() / 60.0))
+	var png := out.path_join("elsewhere_heights.png")
+	heights.save_png(png)
+	_step("import a heightmap", g.import_heightmap(png, 5, 640.0, 96))
+	_step("an imported world holds nothing of the project", _save_and_read(g, out.path_join("elsewhere_import.ctl"), [RECORD, FOREIGN, ART]) == [PackedByteArray(), PackedByteArray(), PackedByteArray()])
 
 ## Opens `src` in a fresh `WorldGen` with `project_open` and saves it to `dst` the way the shell's Save does: the
 ## caller-owned documents the open handed back (the shell restores and re-emits them verbatim) merged under the

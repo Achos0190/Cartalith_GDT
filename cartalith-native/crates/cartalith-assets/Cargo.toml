@@ -20,7 +20,9 @@ zip = ["dep:zip", "dep:flate2"]
 cartalith-jsmath = { path = "../cartalith-jsmath" }
 cartalith-noise = { path = "../cartalith-noise" }
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.151"
+# `float_roundtrip`, as cartalith-io (whose build turns it on for the whole app): a project's own numbers are read and
+# written back as they were (`held_record.rs`).
+serde_json = { version = "1.0.151", features = ["float_roundtrip"] }
 # Same version and feature set cartalith-io already proved against real
 # reference exports, so the workspace resolves a single copy.
 zip = { version = "9.9.0", features = ["deflate"], optional = true }

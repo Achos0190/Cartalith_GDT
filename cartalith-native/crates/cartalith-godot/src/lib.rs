@@ -3712,9 +3712,9 @@ struct WorldGen {
     /// silently -- §17 named that as the format's one open conformance gap.
     ///
     /// **Cleared wherever a world ends**, and it has to be, because these
-    /// bytes belong to *one file*: `release_world()` (every generate path)
-    /// and `load_save()` (every open, including the one `project_open` makes
-    /// before restoring on top). Left uncleared it would graft the last
+    /// bytes belong to *one file*: `release_world()` (every generate path),
+    /// `absorb()` (an import too) and `load_save()` (every open, including the
+    /// one `project_open` makes before restoring on top). Left uncleared it would graft the last
     /// project's foreign entries onto the next one, which is the same class
     /// of bug `landmark_store.settings` and `vault.store.links` were both
     /// fixed for.
@@ -3724,7 +3724,8 @@ struct WorldGen {
     carried_foreign: std::collections::BTreeMap<String, Vec<u8>>,
     /// Ruling GW: the `library/art/<key>.png` pictures the opened archive carried, by key, waiting for
     /// `asset_library_restore_document` to add the missing ones to the device library. Kept apart from `carried_foreign` on purpose:
-    /// a save writes the art its world uses *now*, so carrying the old entries would re-emit pictures nothing places.
+    /// a save writes the art its world uses *now*, so carrying the old entries would re-emit pictures nothing places. Empty once
+    /// restored; until then (a record this build cannot read is never restored) a save writes them back out.
     world_art: std::collections::BTreeMap<String, Vec<u8>>,
 
     /// Why the last `landmark_run()` refused, empty when it did not.
@@ -4914,6 +4915,10 @@ impl WorldGen {
         self.conflicts = cartalith_civ::conflict::ConflictStore::new();
         // Here as well as in `release_world`: an import reaches only this function.
         self.height_log = Default::default();
+        // What the outgoing project's file held beside its world is not this world's either.
+        self.carried_foreign.clear();
+        self.world_art.clear();
+        self.asset_library.held = None;
         self.turned_civ = None;
         self.regen_report = Default::default();
         // The project-scoped half of the Markdown Vault, for exactly the reason
@@ -7576,6 +7581,7 @@ impl WorldGen {
         // never empty when it should not be, and never the last file's.
         self.carried_foreign.clear();
         self.world_art.clear();
+        self.asset_library.held = None;
         // The project-scoped half of the Markdown Vault. A knowledge link
         // binds a *note* to an `entity_id` in **this** world's civ layer, and
         // `self.civ` was set to `None` a few lines above -- keeping the links

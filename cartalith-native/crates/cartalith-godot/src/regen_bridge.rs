@@ -66,6 +66,7 @@ pub(crate) struct KeptUser {
     snapshots: std::collections::BTreeMap<String, String>,
     foreign: std::collections::BTreeMap<String, Vec<u8>>,
     world_art: std::collections::BTreeMap<String, Vec<u8>>,
+    library_record: Option<cartalith_assets::held_record::HeldRecord>,
     world_name: (Option<String>, bool), // and whether the user typed it
     civ: Option<OldCiv>,
     /// [`rk::ground_hash`] of the outgoing height field.
@@ -264,6 +265,7 @@ impl WorldGen {
             snapshots: std::mem::take(&mut store.snapshots),
             foreign: std::mem::take(&mut self.carried_foreign),
             world_art: std::mem::take(&mut self.world_art),
+            library_record: self.asset_library.held.take(),
             world_name: (self.world_name.clone(), self.world_name_typed),
             civ: self.civ.take().or_else(|| self.turned_civ.take()).map(OldCiv::from),
             ground,
@@ -405,6 +407,7 @@ impl WorldGen {
         self.vault.events = std::mem::take(&mut k.events);
         self.carried_foreign = std::mem::take(&mut k.foreign);
         self.world_art = std::mem::take(&mut k.world_art);
+        self.asset_library.held = k.library_record.take();
         // The same seed names the same world, so a name that differs was given by the user.
         self.world_name = k.world_name.0.take().or_else(|| self.world_name.take());
         self.world_name_typed = k.world_name.1;

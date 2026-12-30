@@ -475,6 +475,10 @@ pub struct AssetLibrarySession {
     /// image; an entry whose image is gone is simply never matched. Session
     /// state only: not saved, like the pixels it describes.
     colour: HashMap<String, ColourReport>,
+    /// The open project's own record of its library, beside the device's library and never part of it; `None` for a world
+    /// that was not opened from a file. Here so that a slot the user renames or deletes takes its record along
+    /// (`cartalith_assets::held_record`).
+    pub held: Option<cartalith_assets::held_record::HeldRecord>,
     /// Which arithmetic every bake this session makes uses: the export bake
     /// ([`Self::export_pack_bytes`]), thumbnails, and the seam and sprite
     /// bakes the REFINE verbs read. Ruling CR's switched fix (2026-10-18):
@@ -505,7 +509,7 @@ impl AssetLibrarySession {
     /// decoded pixels and no loaded sheet. `images` must start empty: every item in
     /// `db` has to have its pixels beside it (see the module doc).
     pub fn new() -> Self {
-        AssetLibrarySession { db: AssetDB::new(), images: HashMap::new(), sheet: None, colour: HashMap::new(), bake_filter: BakeFilter::Straight }
+        AssetLibrarySession { db: AssetDB::new(), images: HashMap::new(), sheet: None, colour: HashMap::new(), held: None, bake_filter: BakeFilter::Straight }
     }
 
     /// The decoded pixels behind one stored item, if both `uid` and `index`
@@ -1245,12 +1249,35 @@ impl AssetLibrarySession {
         self.images.remove(uid);
     }
 
+    /// The user deletes the slot `uid`: what the open project says of it goes too, or the next save would bring it back.
+    fn forget_held(&mut self, uid: &str) {
+        if let Some(held) = &mut self.held {
+            held.deleted(uid);
+        }
+    }
+
+    /// Renames a custom slot (`AssetDB::rename_custom_slot`) with everything filed under its uid here. Returns the uid it has
+    /// now: the old one when the rename was refused, or when only the spelling changed.
+    fn rename_custom_slot(&mut self, uid: &str, name: &str) -> String {
+        let nuid = self.db.rename_custom_slot(uid, name);
+        if nuid != uid {
+            if let Some(v) = self.images.remove(uid) {
+                self.images.insert(nuid.clone(), v);
+            }
+            if let Some(held) = &mut self.held {
+                held.renamed(uid, &nuid);
+            }
+        }
+        nuid
+    }
+
     /// Remove a custom slot entirely (and its images) — `false` for an
     /// unknown or frozen `uid`.
     pub fn remove_custom_slot(&mut self, uid: &str) -> bool {
         let ok = self.db.remove_custom_slot(uid);
         if ok {
             self.images.remove(uid);
+            self.forget_held(uid);
         }
         ok
     }
@@ -1314,7 +1341,8 @@ impl AssetLibrarySession {
     /// a new image, since a pan or scale authored against one bake size means nothing at another. The colour
     /// note travels by the unchanged content hash. When the move empties a custom slot of the
     /// [`GROUND_CANDIDATES_SET`], that now-empty placeholder is removed (the candidate was its only reason to
-    /// exist); any other emptied slot stays. Returns `(index in `to`, whether the source slot was removed)`.
+    /// exist); any other emptied slot stays, and so does a candidate the open project names more pictures for than
+    /// this device has. Returns `(index in `to`, whether the source slot was removed)`.
     /// `Err` in words, nothing changed, for anything [`Self::move_refusal`] names.
     pub fn move_item(&mut self, from: &str, index: usize, to: &str) -> Result<(usize, bool), String> {
         if let Some(why) = self.move_refusal(from, index, to) {
@@ -1340,7 +1368,8 @@ impl AssetLibrarySession {
         list.push(decoded);
         let new_index = list.len() - 1;
         let drop_source = self.db.items(from).is_empty()
-            && self.db.get(from).is_some_and(|s| s.family == Family::Custom && s.set.as_deref() == Some(GROUND_CANDIDATES_SET));
+            && self.db.get(from).is_some_and(|s| s.family == Family::Custom && s.set.as_deref() == Some(GROUND_CANDIDATES_SET))
+            && !self.held.as_ref().is_some_and(|h| h.misses_one_in(from));
         if drop_source {
             self.remove_custom_slot(from);
         }
@@ -1353,6 +1382,9 @@ impl AssetLibrarySession {
         self.db.clear();
         self.images.clear();
         self.colour.clear();
+        if let Some(held) = &mut self.held {
+            held.cleared();
+        }
     }
 
     // -- Validation --------------------------------------------------------
@@ -1720,11 +1752,8 @@ impl AssetLibrarySession {
             let Some(slot) = self.db.get(uid) else { continue };
             if slot.family == Family::Custom {
                 let new_name = format!("{base}_{n:02}");
-                let nuid = self.db.rename_custom_slot(uid, &new_name);
+                let nuid = self.rename_custom_slot(uid, &new_name);
                 if &nuid != uid {
-                    if let Some(v) = self.images.remove(uid) {
-                        self.images.insert(nuid.clone(), v);
-                    }
                     remap.push((uid.clone(), nuid));
                 }
                 n += 1;
@@ -1780,6 +1809,7 @@ impl AssetLibrarySession {
                 }
             } else {
                 self.clear_slot_items(uid);
+                self.forget_held(uid);
                 deleted += 1;
             }
         }
@@ -1850,14 +1880,9 @@ impl AssetLibrarySession {
         if !is_pin_colour(color) {
             return Err("the colour must be #rrggbb".to_string());
         }
-        let nuid = self.db.rename_custom_slot(uid, &name);
+        let nuid = self.rename_custom_slot(uid, &name);
         if nuid == uid && cartalith_assets::slug_id(&name) != self.db.get(uid).map(|s| s.id.clone()).unwrap_or_default() {
             return Err(format!("a pin named \"{name}\" already exists"));
-        }
-        if nuid != uid
-            && let Some(v) = self.images.remove(uid)
-        {
-            self.images.insert(nuid.clone(), v);
         }
         if let Some(m) = self.db.slot_meta_mut(&nuid) {
             m.color = color.to_ascii_lowercase();

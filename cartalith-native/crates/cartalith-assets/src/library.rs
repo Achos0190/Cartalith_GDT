@@ -214,7 +214,7 @@ fn fam_scatters(family: Family) -> bool {
 /// The reference's `uid()` helper: `family:id` for a frozen slot, or
 /// `family:setId/id` for a custom one — the same shape [`LibrarySlot::uid`]
 /// documents.
-fn make_uid(family: Family, set_id: Option<&str>, id: &str) -> String {
+pub(crate) fn make_uid(family: Family, set_id: Option<&str>, id: &str) -> String {
     match set_id {
         Some(s) => format!("{}:{}/{}", family.key(), s, id),
         None => format!("{}:{}", family.key(), id),

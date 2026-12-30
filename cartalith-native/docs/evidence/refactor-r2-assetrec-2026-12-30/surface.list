@@ -1,0 +1,2 @@
+# The public surface, fef869a3d against this change: one new module of cartalith-assets, read by cartalith-godot (`world_art.rs`, `regen_bridge.rs`, `project_bridge.rs`).
+new cartalith_assets::held_record # the open project's own library record, kept from the open to every later save
