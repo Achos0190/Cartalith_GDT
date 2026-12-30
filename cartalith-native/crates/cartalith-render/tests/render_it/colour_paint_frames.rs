@@ -48,7 +48,7 @@ struct WorldSpec {
     width_km: f64,
 }
 
-/// `lib.rs`'s `ARCHETYPES` Archipelago row, quoted (private to the cdylib).
+/// `ARCHETYPES`' Archipelago row, quoted: `cartalith-app`, which has the table, stands above this crate.
 const ARCHIPELAGO: [f64; 5] = [0.15, 0.90, 0.80, 0.30, 0.50];
 
 /// The two worlds: Classic 71077345 (the coordinator's "dome" world) and

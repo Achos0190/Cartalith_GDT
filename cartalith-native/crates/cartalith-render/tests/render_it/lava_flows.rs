@@ -740,7 +740,7 @@ struct WorldSpec {
     archetype: Option<[f64; 5]>,
 }
 
-/// `lib.rs`'s `ARCHETYPES` Archipelago row, quoted (private to the cdylib).
+/// `ARCHETYPES`' Archipelago row, quoted: `cartalith-app`, which has the table, stands above this crate.
 const ARCHIPELAGO: [f64; 5] = [0.15, 0.90, 0.80, 0.30, 0.50];
 /// A Hawaii-like world: the World Structure model with little continent,
 /// much fragmentation, low tectonic energy, a deep ocean and the hotspot

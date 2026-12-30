@@ -1,0 +1,26 @@
+note  doc cartalith-app/src/lib.rs::moddoc: - What is open in the app, without Godot (`REFACTOR_PLAN.md` T5-a0): what the program asks the operating system, and what
+note  doc cartalith-app/src/lib.rs::moddoc: - the New World dialog hands over. T5-a1 to T5-d and T4 bring the open world, the project's files and undo.
+note  doc cartalith-app/src/lib.rs::moddoc: + The app without Godot (`REFACTOR_PLAN.md` T5): the state of an open world, what the New World dialog hands over, and what
+note  doc cartalith-app/src/lib.rs::moddoc: + the program asks the operating system. T5-a1 to T5-e fill the state, T4 brings the project's files.
+note  edited cartalith-godot/src/lib.rs::WorldGen (line 2733, was cartalith-godot/src/lib.rs::WorldGen:2733): `< RefCounted > , source : Option <` became `< RefCounted > , # [ expect ( dead_code , reason = "T5-a1 brings the first field that is read; this line warns then" ) ] s : WorldSession , source : Option <`
+note  doc cartalith-godot/src/lib.rs::WorldGen: + The state that needs no Godot, in `cartalith-app`. Empty until T5-a1 (`REFACTOR_PLAN.md`) moves the fields below into it.
+note  doc cartalith-godot/src/lib.rs::WorldGen: + Set in `init` and never replaced whole: that would lose the user's world ([`WorldSession`] says why).
+note  edited cartalith-godot/src/lib.rs::<IRefCounted_for_WorldGen>::init (line 3968, was cartalith-godot/src/lib.rs::<IRefCounted_for_WorldGen>::init:3964): `Self { base , source : None ,` became `Self { base , s : WorldSession::new ( ) , source : None ,`
+note  comment lines new: 0
+note  items: 27877 before, 27883 after; 27875 with equal tokens (0 moved), 2 edited (NOT proven by this tool)
+note  3 files changed, 0 of them .md (not judged)
+listed  added fn cartalith-app/src/session.rs::tests::a_new_session_starts_with_these_values
+listed  added member cartalith-app/src/session.rs::WorldSession::new
+listed  added moddoc cartalith-app/src/lib.rs::session::moddoc
+listed  added moddoc cartalith-app/src/session.rs::moddoc
+listed  added moddoc cartalith-app/src/session.rs::tests::moddoc
+listed  added struct cartalith-app/src/session.rs::WorldSession
+listed  doc cartalith-app/src/lib.rs::moddoc
+listed  doc cartalith-godot/src/lib.rs::WorldGen
+listed  edited cartalith-godot/src/lib.rs::<IRefCounted_for_WorldGen>::init 1 difference 31a926c6
+listed  edited cartalith-godot/src/lib.rs::WorldGen 1 difference f3f3856d
+listed  mod + cartalith-app::session Pub
+listed  mod + cartalith-app::session::tests Private
+listed  value cartalith-godot/src/lib.rs::<IRefCounted_for_WorldGen>::init s: (new) => WorldSession::new ( )
+listed  value cartalith-godot/src/lib.rs::WorldGen s: (new) => WorldSession
+GREEN

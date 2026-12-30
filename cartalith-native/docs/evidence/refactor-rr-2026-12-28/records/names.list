@@ -747,3 +747,8 @@ testprogram cartalith_godot+params_it => cartalith_render 15
 # T3-d (refactor-r2-t3d-2026-12-29): the tests of export_session (35) and export_raster_core (37), the harness of GT-export and the atlas test, with their files (74, in the count above).
 test export_raster::tests::a_forced_lake_is_water_in_the_channel_atlas => atlas_fields::tests::a_forced_lake_is_water_in_the_channel_atlas
 # New with the older-land warning (Ruling LC item 78, refactor-r2-warn-2026-12-29), all in rules_question::tests: a_removed_land_rule_held_off_is_older_land, land_without_the_newest_record_is_older, the_older_land_is_remembered_until_a_generate.
+# T5-a0 (refactor-r2-t5a0-2026-12-30): the tests of the New World preview's request (6) and of the memory readout (2), to cartalith-app.
+test preview_binding_tests::* => new_world::preview_binding_tests::*
+test process_resident_tests::* => platform::process_resident_tests::*
+testprogram cartalith_godot => cartalith_app 8
+# New with it: session::tests::a_new_session_starts_with_these_values (PT-3).

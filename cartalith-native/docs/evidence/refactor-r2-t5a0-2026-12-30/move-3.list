@@ -1,0 +1,21 @@
+# T5-a0, 3: prose. Parent: 260bb9e3c.
+comment-gone 1861b824  # reworded: it named the old place
+comment-gone 1b4e4900  # reworded: it named the old place
+comment-gone 8d29c231  # reworded: it named the old place
+comment-gone a3fbce69  # reworded: it named the old place
+doc cartalith-app/src/new_world.rs::ARCHETYPES  # it named the old place
+doc cartalith-app/src/new_world.rs::archetype_knobs_str  # it named the old place
+doc cartalith-app/src/platform.rs::volume_free_bytes x2  # it named the old place
+doc cartalith-engine/src/params.rs::with_call_args  # it named the old place
+doc cartalith-godot/src/lib.rs::WorldGen::disk_free_bytes  # the new place of what moved
+doc cartalith-godot/src/lib.rs::WorldGen::preview_land_mask  # the new place of what moved
+doc cartalith-godot/tests/params_it/mountain_relief.rs::EARTH  # it named the old place
+doc cartalith-godot/tests/params_it/nwprev_cost.rs::ARCHETYPES  # it named the old place
+doc cartalith-godot/tests/params_mapping.rs::with_call_args_refuses_a_width_below_zero  # it named the old place
+doc cartalith-render/tests/render_it/colour_paint_frames.rs::ARCHIPELAGO  # it named the old place
+doc cartalith-render/tests/render_it/lava_flows.rs::ARCHIPELAGO  # it named the old place
+doc cartalith-render/tests/render_it/mrb_belts.rs::moddoc  # it named the old place
+doc cartalith-render/tests/render_it/terrain_streak_spike.rs::EARTH  # it named the old place
+doc cartalith-render/tests/render_it/volcano_appearance.rs::ARCHIPELAGO  # it named the old place
+doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::EARTH  # it named the old place
+file cartalith-native/godot-project/_newworld_sync_probe.gd  # read: two comment lines, the new place of the table

@@ -76,8 +76,8 @@ struct WorldSpec {
     width_km: f64,
 }
 
-/// `lib.rs`'s `ARCHETYPES` rows for the two archetypes the assessment used,
-/// quoted (the table is private to the cdylib).
+/// `ARCHETYPES`' rows for the two archetypes the assessment used,
+/// quoted (`cartalith-app`, which has the table, stands above this crate).
 const EARTH: [f64; 5] = [0.30, 0.50, 0.60, 0.60, 0.20];
 // The Archipelago archetype's five sliders `[continentality, fragmentation, tectonic energy, ocean depth, hotspot density]`, quoted from the shell's table (private to the cdylib).
 const ARCHIPELAGO: [f64; 5] = [0.15, 0.90, 0.80, 0.30, 0.50];

@@ -27,6 +27,7 @@ use std::path::Path;
 /// only). Read from the manifests on 2026-12-06; edit here, deliberately, to
 /// add an edge.
 const ALLOWED: &[(&str, &[&str])] = &[
+    ("cartalith-app", &["cartalith-engine"]),
     ("cartalith-assets", &["cartalith-jsmath", "cartalith-noise"]),
     (
         "cartalith-civ",
@@ -63,6 +64,7 @@ const ALLOWED: &[(&str, &[&str])] = &[
     (
         "cartalith-godot",
         &[
+            "cartalith-app",
             "cartalith-assets",
             "cartalith-civ",
             "cartalith-climate",

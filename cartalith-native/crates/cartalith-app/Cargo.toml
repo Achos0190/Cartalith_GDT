@@ -1,0 +1,13 @@
+[package]
+name = "cartalith-app"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "The app's own state and its questions to the system, without Godot (REFACTOR_PLAN.md section 3.5, T5)."
+
+# Rank 8 (`cartalith-engine/tests/layering.rs`, RANKS): render, civ and what stands below them; never `godot`. A step of T5
+# or T4 adds a crate here with the first code that names it.
+[dependencies]
+# The parameter table, the named worlds' knobs and the preview itself (`new_world.rs`).
+cartalith-engine = { path = "../cartalith-engine" }

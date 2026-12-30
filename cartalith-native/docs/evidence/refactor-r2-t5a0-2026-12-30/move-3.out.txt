@@ -1,0 +1,77 @@
+note  doc cartalith-app/src/new_world.rs::ARCHETYPES: - lookup lives here, in the boundary layer, rather than in GDScript
+note  doc cartalith-app/src/new_world.rs::ARCHETYPES: + lookup lives here rather than in GDScript
+note  doc cartalith-app/src/new_world.rs::archetype_knobs_str: - [`archetype_knobs`] over a Rust `&str`, so a path that has no `GString`
+note  doc cartalith-app/src/new_world.rs::archetype_knobs_str: - (the preview's pure parameter builder, [`preview_world_params`], and its
+note  doc cartalith-app/src/new_world.rs::archetype_knobs_str: - unit tests, which run without a Godot engine) looks archetypes up through
+note  doc cartalith-app/src/new_world.rs::archetype_knobs_str: - the same table and the same case folding.
+note  doc cartalith-app/src/new_world.rs::archetype_knobs_str: + [`ARCHETYPES`] lookup, case-insensitive, as ready knobs with `enabled: true`;
+note  doc cartalith-app/src/new_world.rs::archetype_knobs_str: + `None` for an unknown name. Create reaches it through `cartalith-godot`'s
+note  doc cartalith-app/src/new_world.rs::archetype_knobs_str: + `archetype_knobs` (a `GString`), the preview through [`preview_world_params`]:
+note  doc cartalith-app/src/new_world.rs::archetype_knobs_str: + one table and one case folding for both.
+note  doc cartalith-app/src/platform.rs::volume_free_bytes: - see [`WorldGen::disk_free_bytes`] for why that is a real answer here and
+note  doc cartalith-app/src/platform.rs::volume_free_bytes: + see `WorldGen::disk_free_bytes` for why that is a real answer here and
+note  doc cartalith-app/src/platform.rs::volume_free_bytes: - [`WorldGen::disk_free_bytes`] for why this reports "unknown" rather than
+note  doc cartalith-app/src/platform.rs::volume_free_bytes: + `WorldGen::disk_free_bytes` for why this reports "unknown" rather than
+note  doc cartalith-engine/src/params.rs::with_call_args: - (`cartalith-godot`'s `preview_world_params`) fills them **the same way** without a `WorldGen`.
+note  doc cartalith-engine/src/params.rs::with_call_args: + (`cartalith-app`'s `preview_world_params`) fills them **the same way** without a `WorldGen`.
+note  doc cartalith-godot/src/lib.rs::WorldGen::preview_land_mask: - [`preview_world_params`] for the exact rules. `preview_w`: the preview
+note  doc cartalith-godot/src/lib.rs::WorldGen::preview_land_mask: + `cartalith_app::new_world`'s `preview_world_params` for the exact rules. `preview_w`: the preview
+note  doc cartalith-godot/src/lib.rs::WorldGen::disk_free_bytes: - is in `kernel32`, which `std` already links, so the declaration below
+note  doc cartalith-godot/src/lib.rs::WorldGen::disk_free_bytes: - is the whole dependency. Every other target (Android included) would
+note  doc cartalith-godot/src/lib.rs::WorldGen::disk_free_bytes: + is in `kernel32`, which `std` already links, so the declaration in
+note  doc cartalith-godot/src/lib.rs::WorldGen::disk_free_bytes: + `cartalith_app::platform` is the whole dependency. Every other target (Android included) would
+note  doc cartalith-godot/tests/params_it/nwprev_cost.rs::ARCHETYPES: - `ARCHETYPES` in `cartalith-godot/src/lib.rs` (the reference's five presets), as
+note  doc cartalith-godot/tests/params_it/nwprev_cost.rs::ARCHETYPES: - Copied because that table is private to the cdylib; `the_binding_path_equals_the_engine_preview`
+note  doc cartalith-godot/tests/params_it/nwprev_cost.rs::ARCHETYPES: - (lib.rs) drives the real table.
+note  doc cartalith-godot/tests/params_it/nwprev_cost.rs::ARCHETYPES: + `ARCHETYPES` in `cartalith-app/src/new_world.rs` (the reference's five presets), as
+note  doc cartalith-godot/tests/params_it/nwprev_cost.rs::ARCHETYPES: + Typed here, not imported; `the_binding_path_equals_the_engine_preview` (in that file) drives the real table.
+note  doc cartalith-godot/tests/params_it/mountain_relief.rs::EARTH: - `lib.rs`'s `ARCHETYPES` rows, quoted (the table is private to the cdylib).
+note  doc cartalith-godot/tests/params_it/mountain_relief.rs::EARTH: + `cartalith_app::new_world::ARCHETYPES`' rows, quoted.
+note  doc cartalith-godot/tests/params_mapping.rs::with_call_args_refuses_a_width_below_zero: - `with_call_args_keeps_the_800_km_fallback`'s, in `cartalith-godot`'s `lib.rs`.
+note  doc cartalith-godot/tests/params_mapping.rs::with_call_args_refuses_a_width_below_zero: + `with_call_args_keeps_the_800_km_fallback`'s, in `cartalith-app`'s `new_world.rs`.
+note  doc cartalith-render/tests/render_it/colour_paint_frames.rs::ARCHIPELAGO: - `lib.rs`'s `ARCHETYPES` Archipelago row, quoted (private to the cdylib).
+note  doc cartalith-render/tests/render_it/colour_paint_frames.rs::ARCHIPELAGO: + `ARCHETYPES`' Archipelago row, quoted: `cartalith-app`, which has the table, stands above this crate.
+note  doc cartalith-render/tests/render_it/lava_flows.rs::ARCHIPELAGO: - `lib.rs`'s `ARCHETYPES` Archipelago row, quoted (private to the cdylib).
+note  doc cartalith-render/tests/render_it/lava_flows.rs::ARCHIPELAGO: + `ARCHETYPES`' Archipelago row, quoted: `cartalith-app`, which has the table, stands above this crate.
+note  doc cartalith-render/tests/render_it/terrain_streak_spike.rs::EARTH: - `lib.rs`'s `ARCHETYPES` rows, quoted (the table is private to the cdylib),
+note  doc cartalith-render/tests/render_it/terrain_streak_spike.rs::EARTH: + `ARCHETYPES`' rows, quoted (`cartalith-app`, which has the table, stands above this crate),
+note  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::EARTH: - `lib.rs`'s `ARCHETYPES` rows for the two archetypes the assessment used,
+note  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::EARTH: - quoted (the table is private to the cdylib).
+note  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::EARTH: + `ARCHETYPES`' rows for the two archetypes the assessment used,
+note  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::EARTH: + quoted (`cartalith-app`, which has the table, stands above this crate).
+note  doc cartalith-render/tests/render_it/mrb_belts.rs::moddoc: - "Earth-like", `cartalith-godot`'s `ARCHETYPES` row `earth`) on five seeds, at an 800 km region (2048 x 1311)
+note  doc cartalith-render/tests/render_it/mrb_belts.rs::moddoc: + "Earth-like", `cartalith-app`'s `ARCHETYPES` row `earth`) on five seeds, at an 800 km region (2048 x 1311)
+note  doc cartalith-render/tests/render_it/volcano_appearance.rs::ARCHIPELAGO: - `lib.rs`'s `ARCHETYPES` Archipelago row, quoted (private to the cdylib).
+note  doc cartalith-render/tests/render_it/volcano_appearance.rs::ARCHIPELAGO: + `ARCHETYPES`' Archipelago row, quoted: `cartalith-app`, which has the table, stands above this crate.
+note  comment line gone (1x) a3fbce69: // The Archipelago archetype's five sliders `[continentality, fragmentation, tectonic energy, ocean depth, hotspot density]`, quoted from the shell's table (private to the cdylib).
+note  comment line gone (1x) 1861b824: // The New World card "volcanic" (`cartalith-godot`'s `ARCHETYPES`).
+note  comment line gone (1x) 8d29c231: // `ARCHETYPES["earth"]`, `cartalith-godot/src/lib.rs`
+note  comment line gone (1x) 1b4e4900: // `ARCHETYPES`' `earth` row (cartalith-godot/src/lib.rs), the reference's own preset.
+note  comment lines new: 4
+note  items: 27883 before, 27883 after; 27883 with equal tokens (0 moved), 0 edited (NOT proven by this tool)
+note  file cartalith-native/godot-project/_newworld_sync_probe.gd: -## Expected values are LITERALS written here (the archetype table is `ARCHETYPES` in `cartalith-godot/src/lib.rs`), never read back
+note  file cartalith-native/godot-project/_newworld_sync_probe.gd: +## Expected values are LITERALS written here (the archetype table is `ARCHETYPES` in `cartalith-app/src/new_world.rs`), never read back
+note  file cartalith-native/godot-project/_newworld_sync_probe.gd: -## `cartalith-godot/src/lib.rs`). Typed here on purpose.
+note  file cartalith-native/godot-project/_newworld_sync_probe.gd: +## `cartalith-app/src/new_world.rs`). Typed here on purpose.
+note  15 files changed, 0 of them .md (not judged)
+listed  comment-gone 1861b824
+listed  comment-gone 1b4e4900
+listed  comment-gone 8d29c231
+listed  comment-gone a3fbce69
+listed  doc cartalith-app/src/new_world.rs::ARCHETYPES
+listed  doc cartalith-app/src/new_world.rs::archetype_knobs_str
+listed  doc cartalith-app/src/platform.rs::volume_free_bytes x2
+listed  doc cartalith-engine/src/params.rs::with_call_args
+listed  doc cartalith-godot/src/lib.rs::WorldGen::disk_free_bytes
+listed  doc cartalith-godot/src/lib.rs::WorldGen::preview_land_mask
+listed  doc cartalith-godot/tests/params_it/mountain_relief.rs::EARTH
+listed  doc cartalith-godot/tests/params_it/nwprev_cost.rs::ARCHETYPES
+listed  doc cartalith-godot/tests/params_mapping.rs::with_call_args_refuses_a_width_below_zero
+listed  doc cartalith-render/tests/render_it/colour_paint_frames.rs::ARCHIPELAGO
+listed  doc cartalith-render/tests/render_it/lava_flows.rs::ARCHIPELAGO
+listed  doc cartalith-render/tests/render_it/mrb_belts.rs::moddoc
+listed  doc cartalith-render/tests/render_it/terrain_streak_spike.rs::EARTH
+listed  doc cartalith-render/tests/render_it/volcano_appearance.rs::ARCHIPELAGO
+listed  doc cartalith-render/tests/render_it/zoom_detail_ladder.rs::EARTH
+listed  file cartalith-native/godot-project/_newworld_sync_probe.gd
+GREEN

@@ -48,8 +48,7 @@ use std::path::{Component, Path, PathBuf};
 // ---------------------------------------------------------------------------
 
 /// `CRATE_GRAPH_TARGET.md` §2's target ranks, written out (the doc's table is prose; this is the rule). A crate
-/// with a larger rank may depend on one with a smaller rank, never the reverse. `cartalith-app` (8) does not exist
-/// yet (T4-T5); it is ranked so its first `Cargo.toml` passes rule 1 and is held to rule 2 from its first commit. `cartalith-godot` is 9 (its `Today` rank 7 in §1 is the pre-split one).
+/// with a larger rank may depend on one with a smaller rank, never the reverse. `cartalith-godot` is 9 (its `Today` rank 7 in §1 is the pre-split one).
 const RANKS: &[(&str, u8)] = &[
     ("cartalith-jsmath", 0),
     ("cartalith-noise", 0),
@@ -533,7 +532,7 @@ fn read_root() -> String {
 }
 
 /// Protects: GT-layer's graph half. The rules marked active in the module doc hold on today's tree, and the two
-/// manifests' shapes are read, not skipped: all 20 crates parse and carry their known edges (a parser that read
+/// manifests' shapes are read, not skipped: every crate parses and carries its known edges (a parser that read
 /// nothing would pass every rule). Prints the pending rules' present state.
 #[test]
 fn workspace_layering_holds() {
@@ -665,9 +664,11 @@ fn leaves_godot_wgpu_and_unranked_crates_are_held() {
     let mut ms = read_manifests();
     ms.push(("cartalith-mystery".into(), "[package]\nname = \"cartalith-mystery\"\n".into()));
     assert!(has_msg(&check(&ms), &["rule 1", "cartalith-mystery"]));
-    let mut ms = read_manifests();
-    ms.push(("cartalith-app".into(), "[package]\nname = \"cartalith-app\"\n[dependencies]\ncartalith-godot = { path = \"../cartalith-godot\" }\n".into()));
-    assert!(has_msg(&check(&ms), &["rule 2", "cartalith-app", "cartalith-godot"]), "a ranked crate that does not exist yet is held to rule 2 from its first manifest");
+    // `cartalith-app` holds what a test must be able to reach without Godot: neither gdext nor the glue crate may come in.
+    let app_godot = check_with("cartalith-app", |t| mutated(t, "[dependencies]", "[dependencies]\ngodot = \"0.5\""));
+    assert!(has_msg(&app_godot, &["rule 5", "cartalith-app"]), "{app_godot:?}");
+    let app_glue = check_with("cartalith-app", |t| mutated(t, "[dependencies]", "[dependencies]\ncartalith-godot = { path = \"../cartalith-godot\" }"));
+    assert!(has_msg(&app_glue, &["rule 2", "cartalith-app", "cartalith-godot"]), "{app_glue:?}");
 }
 
 /// Protects: rule 9, so the check is real before lane A's feature exists. `stage-trace` named in `default`,
@@ -1081,7 +1082,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 3854 - 4: R2 T3-c, in place: `session_npr` to the renderer, less the declaration of that cone.
     // 3850 - 6: the same step, the `mod` lines of the six files that went to `cartalith-render`, less the include of `gate_world.rs`.
     // 3844 - 15: R2 T3-d, the `mod` lines of `export_raster_core.rs` and `export_session.rs`, `export_digest.rs` with the include of `gate_world.rs`, and `png_chunks`.
-    ("lib.rs", 3829),
+    // 3829 - 473: R2 T5-a0, the free-space and memory questions, the named worlds and the preview's request, with their tests, to `cartalith-app`.
+    ("lib.rs", 3356),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),

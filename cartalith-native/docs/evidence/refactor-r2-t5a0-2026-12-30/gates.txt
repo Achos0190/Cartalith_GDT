@@ -1,0 +1,49 @@
+tools/rr_gates.py on ba356b139 (names with names.list of the records' commit), --parent c4d79f8db, CARGO_TARGET_DIR=C:/cw/pile-target, in four runs:
+
+1. names layer lint
+GATE names: OK      (move_check tests: GREEN)
+GATE layer: OK
+GATE lint: OK       (970 findings, the list as it was: GREEN)
+rr_gates: 3 of 3 passed
+
+2. android has deny
+gate_check android: OK  lines 1 (record 1), tests 0 (record 0); now compare the values
+GATE android: OK
+GATE has: OK
+gate_check deny: OK  lines 1 (record 1), tests 0 (record 0); now compare the values
+GATE deny: OK
+rr_gates: 3 of 3 passed
+
+3. par gold base world trace coast switch save export lod info surface --surface-list surface.list
+gate_check par: OK  lines 0 (record 0), tests 7387 (record 7386); now compare the values
+GATE par: OK
+gate_check gold: OK  lines 0 (record 0), tests 7387 (record 7386); now compare the values
+GATE gold: OK
+gate_check base: OK  lines 7246 (record 7246), tests 12 (record 12); now compare the values
+GATE base: OK
+gate_check world: OK  lines 1729 (record 1729), tests 1 (record 1); now compare the values
+GATE world: OK
+gate_check trace: OK  lines 2 (record 2), tests 16 (record 16); now compare the values
+GATE trace: OK
+gate_check coast: OK  lines 17 (record 17), tests 2 (record 1); now compare the values
+GATE coast: OK
+gate_check switch: OK  lines 587 (record 587), tests 1 (record 1); now compare the values
+GATE switch: OK
+gate_check save: OK  lines 79 (record 79), tests 5 (record 4); now compare the values
+GATE save: OK
+gate_check export: OK  lines 35 (record 35), tests 1 (record 1); now compare the values
+GATE export: OK
+gate_check lod: OK  lines 93 (record 93), tests 3 (record 3); now compare the values
+GATE lod: OK
+gate_check info: OK  lines 194 (record 194), tests 1 (record 1); now compare the values
+GATE info: OK
+surface parent: 24461 lines from 21 library crates
+surface step: 24482 lines from 22 library crates
+surface: 28 s
+GATE surface: OK
+rr_gates: 12 of 12 passed
+
+4. windowed, with the debug library 1f84e70124e16b2d: save-app func
+GATE save-app: OK
+GATE func: OK
+rr_gates: 2 of 2 passed
