@@ -1,21 +1,27 @@
 no mutant: green
-nothing is lent: RED a_lent_slot_the_user_uses_is_the_devices a_projects_empty_slots_go_with_it an_open_only_lends_what_holds_no_picture an_open_projects_empty_slots_are_not_stored
-a filled slot goes: RED a_lent_slot_the_user_uses_is_the_devices a_projects_empty_slots_go_with_it an_open_projects_empty_slots_are_not_stored
-a changed slot goes: RED a_lent_slot_the_user_uses_is_the_devices
-a collected slot goes: RED a_lent_slot_the_user_uses_is_the_devices
-a made slot stays: RED a_lent_slot_the_user_uses_is_the_devices a_projects_empty_slots_go_with_it an_open_only_lends_what_holds_no_picture an_open_projects_empty_slots_are_not_stored
-a built-in slot keeps the project's tags: RED a_lent_slot_the_user_uses_is_the_devices an_open_only_lends_what_holds_no_picture
-a place in a collection stays: RED an_open_only_lends_what_holds_no_picture
-the place of a picture goes: RED a_lent_slot_the_user_uses_is_the_devices an_open_only_lends_what_holds_no_picture an_open_projects_empty_slots_are_not_stored
-a place the device had counts as given: RED an_open_only_lends_what_holds_no_picture
-a slot asked for by name goes: RED a_lent_slot_the_user_uses_is_the_devices a_projects_empty_slots_go_with_it
-a slot added by name stays lent: RED a_projects_empty_slots_go_with_it
+nothing is lent: RED a_lent_slot_the_user_uses_is_the_devices an_open_only_lends_what_holds_no_picture random_walks_keep_exactly_what_the_user_touched
+a slot with a picture is lent: RED random_walks_keep_exactly_what_the_user_touched
+a later merge's state counts as the device's: RED an_open_only_lends_what_holds_no_picture
+a made slot stays: RED a_lent_slot_the_user_uses_is_the_devices an_open_only_lends_what_holds_no_picture random_walks_keep_exactly_what_the_user_touched
+a built-in slot keeps the project's tags: RED a_lent_slot_the_user_uses_is_the_devices an_open_only_lends_what_holds_no_picture random_walks_keep_exactly_what_the_user_touched
+a place in a collection stays: RED an_open_only_lends_what_holds_no_picture random_walks_keep_exactly_what_the_user_touched
+the place of a picture is lent: RED an_open_only_lends_what_holds_no_picture random_walks_keep_exactly_what_the_user_touched
+a place the device had is lent: RED an_open_only_lends_what_holds_no_picture random_walks_keep_exactly_what_the_user_touched
+the library without it still has the list: RED an_open_only_lends_what_holds_no_picture
+an empty collection comes in: RED an_open_only_lends_what_holds_no_picture
+a touched slot stays lent: RED a_collection_the_user_makes_again_is_the_devices a_lent_slot_the_user_uses_is_the_devices a_slot_the_user_collected_stays_the_devices an_open_only_lends_what_holds_no_picture random_walks_keep_exactly_what_the_user_touched
+a touched slot's places stay lent: RED a_collection_the_user_makes_again_is_the_devices a_lent_slot_the_user_uses_is_the_devices a_slot_the_user_collected_stays_the_devices random_walks_keep_exactly_what_the_user_touched
+a tag does not touch: RED a_lent_slot_the_user_uses_is_the_devices random_walks_keep_exactly_what_the_user_touched
+a picture does not touch: RED a_lent_slot_the_user_uses_is_the_devices random_walks_keep_exactly_what_the_user_touched
+another spelling does not touch: RED a_lent_slot_the_user_uses_is_the_devices random_walks_keep_exactly_what_the_user_touched
+a rename does not touch: RED random_walks_keep_exactly_what_the_user_touched
+a deletion does not touch: RED an_open_only_lends_what_holds_no_picture
+collecting does not touch: RED a_collection_the_user_makes_again_is_the_devices a_lent_slot_the_user_uses_is_the_devices a_slot_the_user_collected_stays_the_devices random_walks_keep_exactly_what_the_user_touched
+a clear does not touch: RED an_open_only_lends_what_holds_no_picture
 a blank licence wins: RED a_blank_licence_replaces_nothing
-the default rule counts as an edit: green
+the user's collecting goes past the library: RED a_projects_empty_slots_go_with_it
+a slot added by name stays lent: RED a_projects_empty_slots_go_with_it
 the store writes what is lent: RED an_open_projects_empty_slots_are_not_stored
 the next world finds it: RED a_projects_empty_slots_go_with_it
 a Generate with the keep lets it go: RED a_projects_empty_slots_go_with_it
-16 mutants, 1 not caught
-
-after a case was added for the green one:
-the default rule counts as an edit: RED an_open_only_lends_what_holds_no_picture
+25 mutants, 0 not caught

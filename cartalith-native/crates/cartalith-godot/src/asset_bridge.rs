@@ -1758,7 +1758,7 @@ impl AssetLibrarySession {
     /// `AssetCollections::add`'s own blank-name-is-a-no-op and
     /// no-duplicate-membership rules apply unchanged.
     pub fn batch_collect(&mut self, name: &str, uids: &[String]) {
-        self.db.collections.add(name, uids);
+        self.db.collect(name, uids);
     }
 
     /// `alBatchRename`: `uids` become `{base}_01`, `{base}_02`, … in

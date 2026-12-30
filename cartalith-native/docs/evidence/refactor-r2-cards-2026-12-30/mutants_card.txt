@@ -6,3 +6,6 @@ the card of losses has no warning: RED 3: with a label on it: it says what happe
 the card of losses says it twice: RED 1: it lists the label as lost, and says once where the map came from
 the title is the old one: RED 10: the cut piece: one card, and no run
 6 mutants, 0 not caught
+
+after the check, with a check more in the drive:
+the plain card says the work is kept: RED 1: the cut piece: the advice is to save, not that the work is kept

@@ -362,10 +362,15 @@ mod tests {
         open(&mut b, &project, &art);
         let_go(&mut b);
         assert_eq!(slots(&b), "Beacon Oak", "without Unused, whose picture the file does not hold");
-        open(&mut b, &project, &BTreeMap::new());
-        b.add_custom_slot("Unused", Some("Trees"));
-        let_go(&mut b);
-        assert_eq!(slots(&b), "Beacon Oak Unused", "with the one the user asked for");
+        let uses: [fn(&mut AssetLibrarySession); 2] =
+            [|b| _ = b.add_custom_slot("Unused", Some("Trees")), |b| b.batch_collect("Mine", &["custom:trees/unused".into()])];
+        for act in uses {
+            let mut b = AssetLibrarySession::new();
+            open(&mut b, &project, &BTreeMap::new());
+            act(&mut b);
+            let_go(&mut b);
+            assert_eq!(slots(&b), "Unused", "the one the user asked for by name or collected");
+        }
 
         let mut b = AssetLibrarySession::new();
         open(&mut b, &project, &BTreeMap::new());

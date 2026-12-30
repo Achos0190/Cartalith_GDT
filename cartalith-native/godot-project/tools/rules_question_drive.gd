@@ -261,6 +261,8 @@ func _replaced(ctx) -> void:
 	await _press(ctx)
 	if await _check_replace(ctx, "the cut piece", CUT):
 		await _check_warning(ctx, "the cut piece")
+		var says := " ".join(_cards()[0].find_children("*", "Label", true, false).map(func(l): return l.text))
+		_check(ctx, "the cut piece: the advice is to save, not that the work is kept", says.contains("Save the project first") and not says.contains("is kept"), says)
 		await _shot(ctx, "replace_cut")
 	var map := _map()
 	await _cancel(ctx)

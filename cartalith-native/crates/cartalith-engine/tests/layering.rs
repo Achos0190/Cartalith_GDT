@@ -1239,9 +1239,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 416 + 247: tests only, less two lines: every way a missing picture comes back, and the random orders of edits, opens and
     // saves against a model, which need the session (2026-12-30).
     // 663 + 19: tests only: the walks know that a slot the user changed has its pictures, and tag one (2026-12-30).
-    // 682 + 41: `let_go`, which takes a project's empty slots out of the session's library with the project (Ruling LC item 80;
+    // 682 + 46: `let_go`, which takes a project's empty slots out of the session's library with the project (Ruling LC item 80;
     // the rule itself is `AssetDB::own`), and its test.
-    ("world_art.rs", 723),
+    ("world_art.rs", 728),
     // New: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness itself, a `#[cfg(test)]` module (cdylib-only crate, so not `tests/`).
     // 758 + 3: R1.5 FX-08a (as `regen_keep.rs`). + 52: R1.5 C-2, one digest line per parameter (`param_lines`) and its test, asked for by the preparation's review.
     // 813 + 6: R1.5 SW-1, a world records how its volcanoes were stamped: its line.
