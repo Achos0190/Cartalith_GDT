@@ -63,12 +63,13 @@ testable without Godot.
 `cartalith-hydrology` · `cartalith-civ` · `cartalith-engine` ·
 `cartalith-io` · `cartalith-gpu` · `cartalith-spatial` ·
 `cartalith-assets` · `cartalith-urban` · `cartalith-vault` ·
-`cartalith-knowledge` · `cartalith-llm` · `cartalith-llm-loopback` · `cartalith-trace` · `cartalith-render` · `cartalith-godot`
+`cartalith-knowledge` · `cartalith-llm` · `cartalith-llm-loopback` · `cartalith-trace` · `cartalith-render` · `cartalith-app` · `cartalith-godot`
 
 `cartalith-render` draws: the renderer with its looks, the rivers, the data maps, the icon packs, the export writers and the print sheet, without Godot.
 `cartalith-civ` holds the civilisation layer and its data, the faction roster, what a rebuild keeps, the water
-classification and the journey planner. `cartalith-engine` holds the app's parameter table (`params`). A `cartalith-app`
-crate for the session state is planned, not built (`REFACTOR_PLAN.md` T4, T5).
+classification and the journey planner. `cartalith-engine` holds the app's parameter table (`params`). `cartalith-app`
+is for what the app holds that is not a Godot object: today an empty `WorldSession`, the questions to the operating system (free
+space, memory in use) and the New World preview's request; the session's fields come with `REFACTOR_PLAN.md` T5 and T4.
 
 `cartalith-trace` is the opt-in JSON-lines span and event trace (`ARCHITECTURE.md`);
 `cartalith-llm` is the assistant's protocol crate (`LLM_ASSISTANT_SCOPE.md`), with no sockets and no Godot types;

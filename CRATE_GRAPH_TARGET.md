@@ -63,7 +63,7 @@ Workspace dependencies only (external crates left out, except where a rule names
 | 5 | engine | as today | gains `params` (T1), `plates_for_km` (T6); `generate_terrain_inner` becomes stage functions (T8) |
 | 6 | civ | as today; dev: spatial, **gpu** | gains `pipeline` (the driver, `CivData`) and the water-body wrapper from `render.rs` (T2); `lib.rs` split into modules (T7); takes gpu's two tests and two examples (T9) |
 | 7 | **`cartalith-render`** (new) | civ, engine, terrain, climate, hydrology, erosion, spatial, noise, jsmath, io, assets | render, river stroke, export, the LOD worker (T3) |
-| 8 | **`cartalith-app`** (new) | render, civ, engine, io, assets, spatial, terrain, rng, vault, knowledge, llm | the session (`WorldSession`), save documents, undo, knowledge and asset glue (T4, T5) |
+| 8 | **`cartalith-app`** (new) | render, civ, engine, io, assets, spatial, terrain, rng, vault, knowledge, llm | the session (`WorldSession`), save documents, undo, knowledge and asset glue (T4, T5). Stands since T5-a0 with engine as its one dependency; each step adds the crates its code names |
 | 9 | `cartalith-godot` | app, render, and the crates whose types it converts; `godot`, trace | `#[func]` forwarding and Variant conversion only |
 
 **Why two new crates and not more.** Render and the session change for different reasons and render is the

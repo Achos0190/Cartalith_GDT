@@ -1,0 +1,15 @@
+# T5-a0, 2: the empty session and the field. Parent: 2ffebd8db. New code, not a move.
+added fn cartalith-app/src/session.rs::tests::a_new_session_starts_with_these_values  # new: the start values' test (PT-3)
+added member cartalith-app/src/session.rs::WorldSession::new  # new
+added moddoc cartalith-app/src/lib.rs::session::moddoc  # the new crate's and its modules' own doc
+added moddoc cartalith-app/src/session.rs::moddoc  # the new crate's and its modules' own doc
+added moddoc cartalith-app/src/session.rs::tests::moddoc  # the new crate's and its modules' own doc
+added struct cartalith-app/src/session.rs::WorldSession  # new
+doc cartalith-app/src/lib.rs::moddoc  # it names the session too
+doc cartalith-godot/src/lib.rs::WorldGen  # the new field's doc comment
+edited cartalith-godot/src/lib.rs::<IRefCounted_for_WorldGen>::init 1 difference 31a926c6  # read: the field `s` came, nothing else
+edited cartalith-godot/src/lib.rs::WorldGen 1 difference f3f3856d  # read: the field `s` came, nothing else
+mod + cartalith-app::session Pub  # the modules of the new crate; `pub` where the glue crate names them
+mod + cartalith-app::session::tests Private  # the modules of the new crate; `pub` where the glue crate names them
+value cartalith-godot/src/lib.rs::<IRefCounted_for_WorldGen>::init s: (new) => WorldSession::new ( )  # read: the field `s` is new; no other field has a line
+value cartalith-godot/src/lib.rs::WorldGen s: (new) => WorldSession  # read: the field `s` is new; no other field has a line

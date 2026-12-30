@@ -1,0 +1,34 @@
+The 13 cells run (gui/record.sh), debug library 1f84e70124e16b2d of ba356b139 (the later commit named in some lines holds records only):
+newworld_sync_desktop: PASS exit=0 wall=30s frames=0 script_errors=0 fails=0 dll=1f84e70124e1 of ba356b139
+newworld_sync_tablet: PASS exit=0 wall=31s frames=0 script_errors=0 fails=0 dll=1f84e70124e1 of ba356b139
+newworld_sync_phone: PASS exit=0 wall=48s frames=0 script_errors=0 fails=0 dll=1f84e70124e1 of ba356b139
+newproj_desktop: PASS exit=0 wall=26s frames=2 script_errors=0 fails=0 dll=1f84e70124e1 of ba356b139
+exportdialog_desktop: PASS exit=0 wall=18s frames=5 script_errors=0 fails=0 dll=1f84e70124e1 of ba356b139
+exportdialog_tablet: PASS exit=0 wall=18s frames=5 script_errors=0 fails=0 dll=1f84e70124e1 of ba356b139
+exportdialog_phone: PASS exit=0 wall=18s frames=5 script_errors=0 fails=0 dll=1f84e70124e1 of ba356b139
+declutter_desktop: PASS exit=0 wall=18s frames=5 script_errors=0 fails=0 dll=1f84e70124e1 of ba356b139
+declutter_tablet: PASS exit=0 wall=18s frames=5 script_errors=0 fails=0 dll=1f84e70124e1 of ff84dbc2f
+declutter_phone: PASS exit=0 wall=33s frames=5 script_errors=0 fails=0 dll=1f84e70124e1 of ff84dbc2f
+townpins_desktop: PASS exit=0 wall=41s frames=8 script_errors=0 fails=0 dll=1f84e70124e1 of ff84dbc2f
+savereopen_headless: PASS exit=0 wall=1s frames=0 script_errors=0 fails=0 dll=1f84e70124e1 of ff84dbc2f
+vault_desktop: PASS exit=0 wall=9s frames=0 script_errors=0 fails=0 dll=1f84e70124e1 of ff84dbc2f
+
+frame_gate.py --rust-step against C:/cw/rr_ref/gui2 with the RR masks, the rows of those cells (its exit code is 1 for the 27 cells not run):
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+declutter desktop             2      2    1        466        0       70          0  PASS
+declutter phone               2      2    1       1364        0       70          0  PASS
+declutter tablet              2      2    1        484        0       70          0  PASS
+exportdialog desktop          0      5    0          0        0       60          0  PASS
+exportdialog phone            0      5    0          0        0       60          0  PASS
+exportdialog tablet           0      5    0          0        0       60          0  PASS
+newproj desktop               0      0    2          0        0        1          0  PASS
+newworld_sync desktop         0      0    0          0        0      134          0  PASS
+newworld_sync phone           0      0    0          0        0      134          0  PASS
+newworld_sync tablet          0      0    0          0        0      134          0  PASS
+savereopen headless           0      0    0          0        0        1          0  PASS
+townpins desktop              0      4    4       1056        0      106          0  PASS
+vault desktop                 0      0    0          0        0       57          0  PASS
+
+newproj desktop's two frames are never compared by the gate. Looked at here with two runs of the parent (library of c4d79f8db) and two of the step,
+pixels that differ: dialog.png parent/parent 255,274, step/step 258,448, parent/step 257,669 to 258,859; newproj.png parent/parent 525,712,
+step/step 529,184, parent/step 517,331 to 546,939. The cell differs from itself as much as from the step, so it says nothing of the picture; live.txt does.

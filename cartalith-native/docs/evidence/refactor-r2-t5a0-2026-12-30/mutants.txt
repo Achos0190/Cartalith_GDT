@@ -1,0 +1,63 @@
+T5-a0's mutants: tools/mutants.py in a scratch clone at ba356b139, one change each, taken back before the next.
+exit 0 = green, except for clippy, whose finding is a warning: GT-lint compares the list of findings and is red on a new one.
+
+0 nothing changed | -p cartalith-app | exit 0
+0 nothing changed | -p cartalith-engine --test layering | exit 0
+0 nothing changed | -p cartalith-rng | exit 0
+0 nothing changed | clippy -q -p cartalith-app --all-targets | exit 0
+     31 s
+1 a Default on WorldSession | -p cartalith-app | exit 0
+1 a Default on WorldSession | clippy -q -p cartalith-app --all-targets | exit 0
+     warning: this lint expectation is unfulfilled
+     8 s
+2 a field without a line in PT-3 | -p cartalith-app | exit 101
+     error[E0027]: pattern does not mention field `sea_level`
+     error: could not compile `cartalith-app` (lib test) due to 1 previous error
+     1 s
+3 godot among the app crate's dependencies | -p cartalith-engine --test layering | exit 101
+     rule 5: cartalith-app depends on godot
+3 godot among the app crate's dependencies | -p cartalith-rng | exit 0 (that list holds only our own crates)
+4 the renderer depends on the app crate | -p cartalith-engine --test layering | exit 101
+     thread 'control_is_green' (29068) panicked at crates\cartalith-engine\tests\layering.rs:579:5:
+     thread 'workspace_layering_holds' (26264) panicked at crates\cartalith-engine\tests\layering.rs:544:5:
+     rule 2: cartalith-render (rank 7) depends on cartalith-app (rank 8), not strictly down
+     thread 'leaves_godot_wgpu_and_unranked_crates_are_held' (31072) panicked at crates\cartalith-engine\tests\layering.rs:662:9:
+     png: ["rule 2: cartalith-render (rank 7) depends on cartalith-app (rank 8), not strictly down"]
+     thread 'an_inherited_workspace_rename_is_resolved_to_its_package' (10328) panicked at crates\cartalith-engine\tests\layering.rs:628:5:
+4 the renderer depends on the app crate | -p cartalith-rng | exit 101
+     thread 'crate_layering::workspace_crate_graph_matches_the_allow_list' (23380) panicked at crates\cartalith-rng\tests\rng_it\crate_layering.rs:177:5:
+     test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     error: test failed, to rerun pass `-p cartalith-rng --test rng_it`
+     0 s
+5 one line of Godot-free code back in lib.rs | -p cartalith-engine --test layering | exit 101
+     RATCHET Godot-free lines in cartalith-godot/src: 76166 now, ceiling 76445, 115 files; fell in 11 files (pin may be lowered)
+     thread 'godot_free_lines_never_rise' (30892) panicked at crates\cartalith-engine\tests\layering.rs:1271:5:
+     Godot-free lines rose in cartalith-godot/src (total 76166 against a ceiling of 76445):
+     thread 'the_ratchets_fail_on_growth_and_on_a_new_include' (22544) panicked at crates\cartalith-engine\tests\layering.rs:1297:5:
+     test result: FAILED. 11 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     error: test failed, to rerun pass `-p cartalith-engine --test layering`
+     0 s
+6 VmRSS read from VmHWM | -p cartalith-app | exit 101
+     thread 'platform::process_resident_tests::parse_vm_rss_reads_the_resident_line_only' (22996) panicked at crates\cartalith-app\src\platform.rs:136:9:
+     test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
+     error: test failed, to rerun pass `-p cartalith-app --lib`
+     12 s
+7 the widest preview 1024 to 2048 | -p cartalith-app | exit 101
+     thread 'new_world::preview_binding_tests::every_failure_is_reported_and_yields_no_mask' (6540) panicked at crates\cartalith-app\src\new_world.rs:312:9:
+     test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+     error: test failed, to rerun pass `-p cartalith-app --lib`
+     9 s
+8 free space gives the total of the volume | -p cartalith-app | exit 0
+     4 s
+9 the first archetype number changed ([0.30, to [0.123,) | -p cartalith-app | exit 0
+     4 s
+
+8 and 9 are green in the crate's tests, which are the parent's. No other ordinary test calls the two; GT-world's harness reads the table of 9 (`world_digest.rs`) and was not run on the mutant. A library with both, against the parent's (tools/live.py): red, four lines:
+     LIVE free C:/ | 1999246454784                      (Windows: 229648687104 free)
+     LIVE free C:/no such folder/none.zip | 1999246454784
+     ANSWER apply earth ... became another hash
+     ANSWER preview [51203, 40075.0, 512, "earth", 256, 1024]: both previews became other bytes
+
+The arms for other systems, each with a fault that does not compile (`cargo check -p cartalith-app`):
+     in `process_resident_bytes_impl` for Linux and Android: Windows green, arm64 Android red (E0599)
+     in `volume_free_bytes` for all but Windows: Windows green, arm64 Android red (E0425)

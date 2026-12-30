@@ -1,0 +1,55 @@
+# T5-a0, 1: the move to cartalith-app. Parent: c4d79f8db.
+added moddoc cartalith-app/src/lib.rs::moddoc  # the new crate's and its modules' own doc
+added moddoc cartalith-app/src/lib.rs::new_world::moddoc  # the new crate's and its modules' own doc
+added moddoc cartalith-app/src/lib.rs::platform::moddoc  # the new crate's and its modules' own doc
+added moddoc cartalith-app/src/new_world.rs::moddoc  # the new crate's and its modules' own doc
+added moddoc cartalith-app/src/platform.rs::moddoc  # the new crate's and its modules' own doc
+doc cartalith-engine/tests/layering.rs::RANKS  # the crate exists now; the count of crates is gone from the prose
+doc cartalith-engine/tests/layering.rs::workspace_layering_holds  # the crate exists now; the count of crates is gone from the prose
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 1 difference 6cbfc291  # read: `lib.rs` 3829 to 3356, what left
+edited cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held 3 differences bca9d680  # read: the app crate's case works on its real manifest, and one case more, `godot` in it
+edited cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED 2 differences 552e3579  # read: the new crate's row, and the glue crate may name it
+file cartalith-native/Cargo.lock  # read: the new crate, its one dependency, and the glue crate's line for it
+file cartalith-native/crates/cartalith-app/Cargo.toml  # read: the new crate, its one dependency, and the glue crate's line for it
+file cartalith-native/crates/cartalith-godot/Cargo.toml  # read: the new crate, its one dependency, and the glue crate's line for it
+glob cartalith-app::new_world - godot::prelude  # the glob of `lib.rs` in the old crate; the moved code names nothing of it (it compiles without)
+glob cartalith-app::new_world - rayon::prelude  # the glob of `lib.rs` in the old crate; the moved code names nothing of it (it compiles without)
+glob cartalith-app::new_world::preview_binding_tests - godot::prelude  # as above
+glob cartalith-app::new_world::preview_binding_tests - rayon::prelude  # as above
+glob cartalith-app::new_world::preview_binding_tests super  # written in the test module itself, moved with it
+glob cartalith-app::platform - godot::prelude  # the glob of `lib.rs` in the old crate; the moved code names nothing of it (it compiles without)
+glob cartalith-app::platform - rayon::prelude  # the glob of `lib.rs` in the old crate; the moved code names nothing of it (it compiles without)
+glob cartalith-app::platform::process_resident_tests - godot::prelude  # as above
+glob cartalith-app::platform::process_resident_tests - rayon::prelude  # as above
+glob cartalith-app::platform::process_resident_tests super  # written in the test module itself, moved with it
+meaning C godot::prelude::*orrayon::prelude::* => nothing-of-ours  # the `C` of `repr(C)`; the tool takes it for a name the globs could bring
+meaning GetCurrentProcess() godot::prelude::*orrayon::prelude::* => nothing-of-ours  # declared in an `extern` block inside the function that calls it; the tool looks outside
+meaning GetDiskFreeSpaceExW() godot::prelude::*orrayon::prelude::* => nothing-of-ours  # declared in an `extern` block inside the function that calls it; the tool looks outside
+meaning K32GetProcessMemoryInfo() godot::prelude::*orrayon::prelude::* => nothing-of-ours  # declared in an `extern` block inside the function that calls it; the tool looks outside
+mod + cartalith-app::new_world Pub  # the modules of the new crate; `pub` where the glue crate names them
+mod + cartalith-app::new_world::preview_binding_tests Private  # the modules of the new crate; `pub` where the glue crate names them
+mod + cartalith-app::platform Pub  # the modules of the new crate; `pub` where the glue crate names them
+mod + cartalith-app::platform::process_resident_tests Private  # the modules of the new crate; `pub` where the glue crate names them
+mod - cartalith-godot::preview_binding_tests Private  # went with the code they test
+mod - cartalith-godot::process_resident_tests Private  # went with the code they test
+name Kind -> cartalith-engine/src/params.rs::Kind  # the engine's, by a full path or `params::`, as before
+name Outcome -> cartalith-engine/src/params.rs::Outcome  # the engine's, by a full path or `params::`, as before
+name land_mask -> cartalith-engine/src/preview.rs::land_mask  # the engine's, by a full path or `params::`, as before
+name link -> unknown  # the attribute `#[link(name = "kernel32")]`, not a name
+name set -> cartalith-engine/src/params.rs::set  # the engine's, by a full path or `params::`, as before
+trait cartalith-app::new_world::preview_binding_tests - godot::classes::INode  # an import of `lib.rs` the tests saw through `super::*` and do not use
+trait cartalith-app::new_world::preview_binding_tests - godot::classes::IRefCounted  # an import of `lib.rs` the tests saw through `super::*` and do not use
+trait cartalith-app::new_world::preview_binding_tests - godot::classes::Image  # an import of `lib.rs` the tests saw through `super::*` and do not use
+trait cartalith-app::new_world::preview_binding_tests - godot::classes::ImageTexture  # an import of `lib.rs` the tests saw through `super::*` and do not use
+trait cartalith-app::new_world::preview_binding_tests - godot::classes::Node  # an import of `lib.rs` the tests saw through `super::*` and do not use
+trait cartalith-app::new_world::preview_binding_tests - godot::classes::RefCounted  # an import of `lib.rs` the tests saw through `super::*` and do not use
+trait cartalith-app::new_world::preview_binding_tests - godot::classes::image::Format  # an import of `lib.rs` the tests saw through `super::*` and do not use
+trait cartalith-app::new_world::preview_binding_tests - godot::init::ExtensionLibrary  # an import of `lib.rs` the tests saw through `super::*` and do not use
+trait cartalith-app::new_world::preview_binding_tests - godot::init::InitStage  # an import of `lib.rs` the tests saw through `super::*` and do not use
+wider cartalith-app/src/new_world.rs::ARCHETYPES: Private to Pub  # named by a `#[func]`'s body or a test in `cartalith-godot`
+wider cartalith-app/src/new_world.rs::PreviewArg: Private to Pub  # named by a `#[func]`'s body or a test in `cartalith-godot`
+wider cartalith-app/src/new_world.rs::archetype_knobs_str: Private to Pub  # named by a `#[func]`'s body or a test in `cartalith-godot`
+wider cartalith-app/src/new_world.rs::preview_height_field_inner: Private to Pub  # named by a `#[func]`'s body or a test in `cartalith-godot`
+wider cartalith-app/src/new_world.rs::preview_land_mask_inner: Private to Pub  # named by a `#[func]`'s body or a test in `cartalith-godot`
+wider cartalith-app/src/platform.rs::process_resident_bytes_impl: Private to Pub x3  # named by a `#[func]`'s body or a test in `cartalith-godot`
+wider cartalith-app/src/platform.rs::volume_free_bytes: Private to Pub x2  # named by a `#[func]`'s body or a test in `cartalith-godot`

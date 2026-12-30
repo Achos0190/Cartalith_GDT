@@ -1,0 +1,122 @@
+note  doc cartalith-engine/tests/layering.rs::RANKS: - with a larger rank may depend on one with a smaller rank, never the reverse. `cartalith-app` (8) does not exist
+note  doc cartalith-engine/tests/layering.rs::RANKS: - yet (T4-T5); it is ranked so its first `Cargo.toml` passes rule 1 and is held to rule 2 from its first commit. `cartalith-godot` is 9 (its `Today` rank 7 in §1 is the pre-split one).
+note  doc cartalith-engine/tests/layering.rs::RANKS: + with a larger rank may depend on one with a smaller rank, never the reverse. `cartalith-godot` is 9 (its `Today` rank 7 in §1 is the pre-split one).
+note  doc cartalith-engine/tests/layering.rs::workspace_layering_holds: - manifests' shapes are read, not skipped: all 20 crates parse and carry their known edges (a parser that read
+note  doc cartalith-engine/tests/layering.rs::workspace_layering_holds: + manifests' shapes are read, not skipped: every crate parses and carries its known edges (a parser that read
+note  edited cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held (line 647, was cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held:648): `) ) ; let mut ms = read_manifests ( ) ; ms . push ( ( "cartalith-app" . into ( ) , "[package]\nname = \"cartalith-app\"\n[dependencies]\ncartalith-godot = { path = \"../cartalith-godot\" }\n" . into ( ) ) ) ; assert ! (` became `) ) ; let app_godot = check_with ( "cartalith-app" , | t | mutated ( t , "[dependencies]" , "[dependencies]\ngodot = \"0.5\"" ) ) ; assert ! ( has_msg ( & app_godot , & [ "rule 5" , "cartalith-app" ] ) , "{app_godot:?}" ) ; let app_glue = check_with ( "cartalith-app" , | t | mutated ( t , "[dependencies]" , "[dependencies]\ncartalith-godot = { path = \"../cartalith-godot\" }" ) ) ; assert ! (`
+note  edited cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held (line 647, was cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held:648): `( has_msg ( & check ( & ms ) , & [ "rule 2"` became `( has_msg ( & app_glue , & [ "rule 2"`
+note  edited cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held (line 647, was cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held:648): `"cartalith-godot" ] ) , "a ranked crate that does not exist yet is held to rule 2 from its first manifest" ) ; }` became `"cartalith-godot" ] ) , "{app_glue:?}" ) ; }`
+note  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING (line 944, was cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING:943): `, ( "lib.rs" , 3829 ) , ( "llm_bridge.rs"` became `, ( "lib.rs" , 3356 ) , ( "llm_bridge.rs"`
+note  another meaning: `GetDiskFreeSpaceExW()` in cartalith-app/src/platform.rs::volume_free_bytes (written GetDiskFreeSpaceExW()): godot::prelude::*orrayon::prelude::* became nothing-of-ours
+note  another meaning: `C` in cartalith-app/src/platform.rs::process_resident_bytes_impl (written C): godot::prelude::*orrayon::prelude::* became nothing-of-ours
+note  another meaning: `K32GetProcessMemoryInfo()` in cartalith-app/src/platform.rs::process_resident_bytes_impl (written K32GetProcessMemoryInfo()): godot::prelude::*orrayon::prelude::* became nothing-of-ours
+note  another meaning: `GetCurrentProcess()` in cartalith-app/src/platform.rs::process_resident_bytes_impl (written GetCurrentProcess()): godot::prelude::*orrayon::prelude::* became nothing-of-ours
+note  edited cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED (line 26, was cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED:26): `= & [ ( "cartalith-assets" , & [` became `= & [ ( "cartalith-app" , & [ "cartalith-engine" ] ) , ( "cartalith-assets" , & [`
+note  edited cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED (line 26, was cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED:26): `"cartalith-godot" , & [ "cartalith-assets" , "cartalith-civ" ,` became `"cartalith-godot" , & [ "cartalith-app" , "cartalith-assets" , "cartalith-civ" ,`
+note  comment lines new: 2
+note  moved 11: cartalith-native/crates/cartalith-godot/src/lib.rs  -> cartalith-native/crates/cartalith-app/src/new_world.rs 
+note  moved 6: cartalith-native/crates/cartalith-godot/src/lib.rs  -> cartalith-native/crates/cartalith-app/src/platform.rs 
+note  moved 9: cartalith-native/crates/cartalith-godot/src/lib.rs preview_binding_tests -> cartalith-native/crates/cartalith-app/src/new_world.rs preview_binding_tests
+note  moved 3: cartalith-native/crates/cartalith-godot/src/lib.rs process_resident_tests -> cartalith-native/crates/cartalith-app/src/platform.rs process_resident_tests
+note  items: 27872 before, 27877 after; 27869 with equal tokens (29 moved), 3 edited (NOT proven by this tool)
+note  file cartalith-native/Cargo.lock: +[[package]]
+note  file cartalith-native/Cargo.lock: +name = "cartalith-app"
+note  file cartalith-native/Cargo.lock: +version = "0.1.0"
+note  file cartalith-native/Cargo.lock: +dependencies = [
+note  file cartalith-native/Cargo.lock: + "cartalith-engine",
+note  file cartalith-native/Cargo.lock: +]
+note  file cartalith-native/Cargo.lock: +
+note  file cartalith-native/Cargo.lock: + "cartalith-app",
+note  file cartalith-native/crates/cartalith-app/Cargo.toml: +[package]
+note  file cartalith-native/crates/cartalith-app/Cargo.toml: +name = "cartalith-app"
+note  file cartalith-native/crates/cartalith-app/Cargo.toml: +version = "0.1.0"
+note  file cartalith-native/crates/cartalith-app/Cargo.toml: +edition.workspace = true
+note  file cartalith-native/crates/cartalith-app/Cargo.toml: +license.workspace = true
+note  file cartalith-native/crates/cartalith-app/Cargo.toml: +publish.workspace = true
+note  file cartalith-native/crates/cartalith-app/Cargo.toml: +description = "The app's own state and its questions to the system, without Godot (REFACTOR_PLAN.md section 3.5, T5)."
+note  file cartalith-native/crates/cartalith-app/Cargo.toml: +
+note  file cartalith-native/crates/cartalith-app/Cargo.toml: +# Rank 8 (`cartalith-engine/tests/layering.rs`, RANKS): render, civ and what stands below them; never `godot`. A step of T5
+note  file cartalith-native/crates/cartalith-app/Cargo.toml: +# or T4 adds a crate here with the first code that names it.
+note  file cartalith-native/crates/cartalith-app/Cargo.toml: +[dependencies]
+note  file cartalith-native/crates/cartalith-app/Cargo.toml: +# The parameter table, the named worlds' knobs and the preview itself (`new_world.rs`).
+note  file cartalith-native/crates/cartalith-app/Cargo.toml: +cartalith-engine = { path = "../cartalith-engine" }
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: +# T5-a0 (`REFACTOR_PLAN.md`): the Godot-free half of what `WorldGen` does and holds.
+note  file cartalith-native/crates/cartalith-godot/Cargo.toml: +cartalith-app = { path = "../cartalith-app" }
+note  9 files changed, 0 of them .md (not judged)
+note  named as text: 2ffebd8db:cartalith-native/crates/cartalith-engine/src/region_export.rs:969:    /// `grid_w.max(4)` (`cartalith-godot/src/lib.rs`, the `generate()`
+note  named as text: 2ffebd8db:cartalith-native/crates/cartalith-engine/tests/layering.rs:839:    assert_eq!((added, stale.len()), (vec![("cartalith-godot/tests/params_mapping.rs".to_string(), "cartalith-godot/src/lib.rs"
+note  named as text: 2ffebd8db:cartalith-native/crates/cartalith-godot/tests/params_it/nwprev_cost.rs:92:/// `ARCHETYPES` in `cartalith-godot/src/lib.rs` (the reference's five presets), as
+note  named as text: 2ffebd8db:cartalith-native/crates/cartalith-godot/tests/params_it/nwprev_cost.rs:340:    }; // `ARCHETYPES["earth"]`, `cartalith-godot/src/lib.rs`
+note  named as text: 2ffebd8db:cartalith-native/crates/cartalith-render/tests/render_it/mrb_belts.rs:86:    // `ARCHETYPES`' `earth` row (cartalith-godot/src/lib.rs), the reference's own preset.
+note  named as text: 2ffebd8db:cartalith-native/crates/cartalith-vault/src/links.rs:126:    /// `grep -n "landmark_store.invalidate" crates/cartalith-godot/src/lib.rs`
+note  named as text: 2ffebd8db:cartalith-native/godot-project/_glaciallodkey_probe.gd:2:## Mutation-testing gap in `WorldGen::lod_cache_key` (`cartalith-godot/src/lib.rs`,
+note  named as text: 2ffebd8db:cartalith-native/godot-project/_lodshowcase_probe.gd:100:	# sample_cell's own wrapper (cartalith-godot/src/lib.rs, the
+note  named as text: 2ffebd8db:cartalith-native/godot-project/_newworld_sync_probe.gd:15:## Expected values are LITERALS written here (the archetype table is `ARCHETYPES` in `cartalith-godot/src/lib.rs`), never read back
+note  named as text: 2ffebd8db:cartalith-native/godot-project/_newworld_sync_probe.gd:27:## `cartalith-godot/src/lib.rs`). Typed here on purpose.
+note  named as text: 2ffebd8db:cartalith-native/godot-project/shell/dcc_shell.gd:7043:# (`cartalith-godot/src/lib.rs:400 CivData::civ_goto_year` -- note there are
+note  named as text: 2ffebd8db:cartalith-native/godot-project/shell/dcc_shell.gd:7128:## (`cartalith-godot/src/lib.rs:11062 WorldGen::civ_goto_year` -- the
+note  named as text: 2ffebd8db:cartalith-native/godot-project/shell/engine_bridge.gd:1032:	## `set_params` (`cartalith-godot/src/lib.rs`) returns `{"rejected": [...],
+note  named as text: 2ffebd8db:cartalith-native/godot-project/shell/gen_info_dialog.gd:14:## show it" -- `WorldGen.get_params()` (`cartalith-godot/src/lib.rs`) is
+note  named as text: 2ffebd8db:cartalith-native/godot-project/shell/right_dock.gd:4506:## `get_factions()` enumerates `1..roster.len` (`cartalith-godot/src/lib.rs`,
+note  named as text: 2ffebd8db:cartalith-native/godot-project/shell/right_dock.gd:5778:	## (`cartalith-godot/src/lib.rs:6559 fn get_factions`) carries the real
+note  named as text: 2ffebd8db:cartalith-native/godot-project/shell/right_dock.gd:5799:	## `dict!` (`cartalith-godot/src/lib.rs:6578-6579`, the `"government"` and
+note  named as text: 2ffebd8db:cartalith-native/godot-project/shell/right_dock.gd:5873:	## `get_factions`'s `dict!` (`cartalith-godot/src/lib.rs:6578`, the
+note  named as text: 2ffebd8db:cartalith-native/godot-project/shell/right_dock.gd:7144:	## (`cartalith-godot/src/lib.rs`, `fn region_get`) has carried `x`/`y` all
+note  named as text: 2ffebd8db:cartalith-native/godot-project/shell/workspaces/civilization_workspace.gd:6153:## `explain_settlement`'s (`cartalith-godot/src/lib.rs:4920`), whose own doc
+note  named as text: 2ffebd8db:cartalith-native/godot-project/shell/workspaces/civilization_workspace.gd:6724:## side, `cartalith-godot/src/lib.rs::stale_stages`) for
+note  named as text: 2ffebd8db:cartalith-native/tools/run_probe.py:209:                 f"in no build, such as a #[cfg(test)] module, touch crates/cartalith-godot/src/lib.rs first).")
+listed  added moddoc cartalith-app/src/lib.rs::moddoc
+listed  added moddoc cartalith-app/src/lib.rs::new_world::moddoc
+listed  added moddoc cartalith-app/src/lib.rs::platform::moddoc
+listed  added moddoc cartalith-app/src/new_world.rs::moddoc
+listed  added moddoc cartalith-app/src/platform.rs::moddoc
+listed  doc cartalith-engine/tests/layering.rs::RANKS
+listed  doc cartalith-engine/tests/layering.rs::workspace_layering_holds
+listed  edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 1 difference 6cbfc291
+listed  edited cartalith-engine/tests/layering.rs::leaves_godot_wgpu_and_unranked_crates_are_held 3 differences bca9d680
+listed  edited cartalith-rng/tests/rng_it/crate_layering.rs::ALLOWED 2 differences 552e3579
+listed  file cartalith-native/Cargo.lock
+listed  file cartalith-native/crates/cartalith-app/Cargo.toml
+listed  file cartalith-native/crates/cartalith-godot/Cargo.toml
+listed  glob cartalith-app::new_world - godot::prelude
+listed  glob cartalith-app::new_world - rayon::prelude
+listed  glob cartalith-app::new_world::preview_binding_tests - godot::prelude
+listed  glob cartalith-app::new_world::preview_binding_tests - rayon::prelude
+listed  glob cartalith-app::new_world::preview_binding_tests super
+listed  glob cartalith-app::platform - godot::prelude
+listed  glob cartalith-app::platform - rayon::prelude
+listed  glob cartalith-app::platform::process_resident_tests - godot::prelude
+listed  glob cartalith-app::platform::process_resident_tests - rayon::prelude
+listed  glob cartalith-app::platform::process_resident_tests super
+listed  meaning C godot::prelude::*orrayon::prelude::* => nothing-of-ours
+listed  meaning GetCurrentProcess() godot::prelude::*orrayon::prelude::* => nothing-of-ours
+listed  meaning GetDiskFreeSpaceExW() godot::prelude::*orrayon::prelude::* => nothing-of-ours
+listed  meaning K32GetProcessMemoryInfo() godot::prelude::*orrayon::prelude::* => nothing-of-ours
+listed  mod + cartalith-app::new_world Pub
+listed  mod + cartalith-app::new_world::preview_binding_tests Private
+listed  mod + cartalith-app::platform Pub
+listed  mod + cartalith-app::platform::process_resident_tests Private
+listed  mod - cartalith-godot::preview_binding_tests Private
+listed  mod - cartalith-godot::process_resident_tests Private
+listed  name Kind -> cartalith-engine/src/params.rs::Kind
+listed  name Outcome -> cartalith-engine/src/params.rs::Outcome
+listed  name land_mask -> cartalith-engine/src/preview.rs::land_mask
+listed  name link -> unknown
+listed  name set -> cartalith-engine/src/params.rs::set
+listed  trait cartalith-app::new_world::preview_binding_tests - godot::classes::INode
+listed  trait cartalith-app::new_world::preview_binding_tests - godot::classes::IRefCounted
+listed  trait cartalith-app::new_world::preview_binding_tests - godot::classes::Image
+listed  trait cartalith-app::new_world::preview_binding_tests - godot::classes::ImageTexture
+listed  trait cartalith-app::new_world::preview_binding_tests - godot::classes::Node
+listed  trait cartalith-app::new_world::preview_binding_tests - godot::classes::RefCounted
+listed  trait cartalith-app::new_world::preview_binding_tests - godot::classes::image::Format
+listed  trait cartalith-app::new_world::preview_binding_tests - godot::init::ExtensionLibrary
+listed  trait cartalith-app::new_world::preview_binding_tests - godot::init::InitStage
+listed  wider cartalith-app/src/new_world.rs::ARCHETYPES: Private to Pub
+listed  wider cartalith-app/src/new_world.rs::PreviewArg: Private to Pub
+listed  wider cartalith-app/src/new_world.rs::archetype_knobs_str: Private to Pub
+listed  wider cartalith-app/src/new_world.rs::preview_height_field_inner: Private to Pub
+listed  wider cartalith-app/src/new_world.rs::preview_land_mask_inner: Private to Pub
+listed  wider cartalith-app/src/platform.rs::process_resident_bytes_impl: Private to Pub x3
+listed  wider cartalith-app/src/platform.rs::volume_free_bytes: Private to Pub x2
+GREEN
