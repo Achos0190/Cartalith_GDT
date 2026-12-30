@@ -3621,6 +3621,11 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     functions instead of all 641?"). T5-2 thins only the `#[func]` bodies that touch the user's own data, the three compositions that
     `gate_world` copies, and the largest ones. It amends item 50's "the full design later": Fable review 2 (FR-2) found three of four sampled
     bodies already thin (`cartalith-native/docs/evidence/refactor-fr2-2026-12-30/FR2.md`).
+80. **Opening a project no longer adds its empty slots and collections to the device's asset library** (owner, 2026-12-30: "Yes"). They piled up over
+    many projects, and since `r2-assetrec` a save keeps the project's own record without them. It amends Ruling FR for what holds no picture; pictures
+    a project brings along still go into the library. What is there already is not removed.
+81. **A card before Generate replaces a cut-out region or a freshly imported picture with a different world** (owner, 2026-12-30: "Yes"). As item 78's
+    card: it says that the map will be replaced, and Cancel leaves everything as it is.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
