@@ -189,6 +189,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartalith-app"
+version = "0.1.0"
+dependencies = [
+ "cartalith-engine",
+]
+
+[[package]]
 name = "cartalith-assets"
 version = "0.1.0"
 dependencies = [
@@ -267,6 +274,7 @@ name = "cartalith-godot"
 version = "0.1.0"
 dependencies = [
  "android_logger",
+ "cartalith-app",
  "cartalith-assets",
  "cartalith-civ",
  "cartalith-climate",
