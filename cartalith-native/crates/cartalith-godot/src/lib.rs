@@ -18,7 +18,7 @@ use godot::classes::{IRefCounted, INode, Image, ImageTexture, Node, RefCounted};
 use godot::init::{ExtensionLibrary, InitStage, gdextension};
 use godot::prelude::*;
 // The renderer (T3-a). Named here so that `crate::render::...` still leads there from every file of this crate.
-pub(crate) use cartalith_render::{export_options, export_stream, info_tile, lod_bridge, lod_worker, pack, print_gamut, print_sheet, render, river_delta, river_field, river_meander, river_realism, river_straight, river_stroke_core, sample as sample_bridge, tile_detail, valley_shade, way_render};
+pub(crate) use cartalith_render::{atlas_fields, export_options, export_raster_core, export_session, export_stream, info_tile, lod_bridge, lod_worker, pack, print_gamut, print_sheet, render, river_delta, river_field, river_meander, river_realism, river_straight, sample as sample_bridge, tile_detail, valley_shade, way_render};
 
 // The adjustment stacks (ET-C1/C2) are `render::adjust`; see that declaration's doc.
 mod annotation_bridge;
@@ -44,15 +44,6 @@ mod device_stage_bench;
 // world and the civ layer by four routes, an ignored harness.
 #[cfg(test)]
 mod world_digest;
-// REFACTOR_PLAN.md G0-g (2026-12-21): GT-export, the files every export path writes; an ignored record, test-only. The
-// generated world it reads stands in `cartalith-render`, whose own two gates (GT-lod, GT-info) read it too; compiled here as well until T3-d.
-// `screen_grid` and `tinted_lake_cell` are read there only, hence the `allow`.
-#[cfg(test)]
-#[allow(dead_code)]
-#[path = "../../cartalith-render/src/gate_world.rs"]
-mod gate_world;
-#[cfg(test)]
-mod export_digest;
 // G1-0 (GOVERNMENTS_SCOPE.md §8, Ruling CZ): the roster-government and
 // manpower columns over the same 20 worlds, an ignored measurement.
 #[cfg(test)]
@@ -132,8 +123,6 @@ mod ef9_bridge;
 mod rock_detail_bridge;
 mod erode_bridge;
 mod export_raster;
-mod export_raster_core;
-mod export_session;
 mod geojson_apply;
 mod geojson_bridge;
 mod icon_bridge;
@@ -189,10 +178,6 @@ mod world_summary;
 /// ET-E2's tests for `pack::colour_import`, in this crate because they need `asset_bridge`.
 #[cfg(test)]
 mod colour_import_tests;
-/// The PNG chunk walker and the Display P3 profile check of the export tests; `tests/render_it` compiles the same file.
-#[cfg(test)]
-#[path = "../../cartalith-render/tests/support/png_chunks.rs"]
-mod png_chunks;
 /// The test volcano over the date line; `cartalith-render`'s unit tests compile the same file.
 #[cfg(test)]
 #[path = "../../cartalith-render/tests/support/date_line_cone.rs"]

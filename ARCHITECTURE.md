@@ -73,11 +73,11 @@ cartalith-native/                 (workspace root, new repository)
 │   │                             rng, terrain, urban, vault, noise] (dev-deps: spatial, gpu)
 │   ├── cartalith-render/         the picture: renderer, looks, rivers, data maps,
 │   │                             zoom tiles and the threads that draw them (`lod_worker`),
-│   │                             icon packs, export writers, print; no Godot
+│   │                             icon packs, the export with its overlay session, print; no Godot
 │   │                             [jsmath, noise, spatial, terrain, climate, hydrology,
 │   │                             engine, civ, assets, io] (dev-deps: erosion, gpu)
 │   └── cartalith-godot/          the only crate that depends on gdext; the `#[func]`
-│                                 surface, and for now the civilisation pass and more
+│                                 surface, and for now more
 │                                 Godot-free code; depends on every crate above except
 │                                 urban, erosion (a dev-dependency) and llm-loopback
 ├── godot-project/                scenes, GDScript glue, export presets
@@ -86,8 +86,7 @@ cartalith-native/                 (workspace root, new repository)
 ```
 
 **Planned, not built** (`REFACTOR_PLAN.md`): a Godot-free `cartalith-app` crate that
-holds the session state (T4, T5), and the move of the rest of the Godot-free export
-code into `cartalith-render` (T3-d).
+holds the session state (T4, T5).
 
 **`cartalith-jsmath` is a true leaf, and that is the point.** It has **no
 dependencies** — not on another Cartalith crate, not on a third-party crate, not

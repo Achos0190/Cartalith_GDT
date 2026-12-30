@@ -71,7 +71,7 @@ GATES = {
         ({}, ["cargo", "test", "-p", "cartalith-godot", "--test", "resave_gate", "--", "--nocapture"])]),
     "lod": (r"BENCH (?:digest-of-digests|.*per-tile median)", True,
             [({"TILE_REPS": "7", "TILE_DIGESTS": "{dir}/lod.txt"}, _REL_RENDER + ["lod_tile_bench"] + _ALONE)] * 3),
-    "export": (r"EXPORT (?:\S+\s+\d+ bytes|digest-of-digests)", True, [({}, _REL + ["export_digest"] + _ALONE)]),
+    "export": (r"EXPORT (?:\S+\s+\d+ bytes|digest-of-digests)", True, [({}, _REL_RENDER + ["export_digest"] + _ALONE)]),
     "info": (r"INFO (?:\S+\s+x\d|digest-of-digests)", True, [({}, _REL_RENDER + ["info_tile_digest"] + _ALONE)]),
     # No tests: cargo-deny's verdict line, and cargo's `Finished` for the arm64 check.
     "deny": (r"advisories ok", False, [({}, ["cargo", "deny", "check"])]),

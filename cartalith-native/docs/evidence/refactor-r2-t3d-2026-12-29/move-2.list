@@ -1,0 +1,82 @@
+# T3-d, 2: the export to cartalith-render. Parent 0e6f5a239.
+added moddoc cartalith-render/src/atlas_fields.rs::moddoc  # the doc of the new file, and the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::atlas_fields::moddoc  # the doc of the new file, and the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::export_digest::moddoc  # the doc of the new file, and the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::export_raster_core::moddoc  # the doc of the new file, and the module lines and their docs in the new crate
+added moddoc cartalith-render/src/lib.rs::export_session::moddoc  # the doc of the new file, and the module lines and their docs in the new crate
+comment-gone 0805160a  # a note on the two `mod` lines of `cartalith-godot`'s `lib.rs` that went
+comment-gone 1c6fbde5  # a note on the pin of a file that left the crate; its row went
+comment-gone 1c9e5595  # the guard's table says T3-d now, and has the data maps in a row of their own
+comment-gone 4893c7af  # a note on the two `mod` lines of `cartalith-godot`'s `lib.rs` that went
+comment-gone 593f86d6  # a note on the pin of a file that left the crate; its row went
+comment-gone 5967a47c  # a note on the pin of a file that left the crate; its row went
+comment-gone 7428290b  # a note on the pin of a file that left the crate; its row went
+comment-gone 8fe0d4ba  # a note on the pin of a file that left the crate; its row went
+comment-gone 98b800de  # a note on the pin of a file that left the crate; its row went
+comment-gone aaf399fe  # a note on the pin of a file that left the crate; its row went
+comment-gone ac6f9ef4  # the guard's table says T3-d now, and has the data maps in a row of their own
+comment-gone c9676629  # a note on the two `mod` lines of `cartalith-godot`'s `lib.rs` that went
+doc cartalith-render/src/lib.rs::gate_world::moddoc  # one crate reads it now, whole; the `allow(dead_code)` went
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 3 differences 94b4c523  # read: the rows of three files went; `export_raster.rs` 306 to 126, `lib.rs` 3844 to 3829, `rock_column_tests.rs` 170 to 171 (a row more)
+edited cartalith-godot/src/rock_column_tests.rs::nothing_else_chooses_a_civilisations_rock 2 differences 9b8f94d4  # read: `atlas_fields.rs` has the call that `export_raster.rs` had
+edited cartalith-godot/src/rock_column_tests.rs::the_app_hands_on_the_rock_of_its_open_civilisation 1 difference 7d23c790  # read: the same line, looked for in the file it stands in
+edited cartalith-jsmath/tests/std_maths_ban.rs::ALLOWED 1 difference 5901d549  # read: one path, the functions and the reason as they were
+file cartalith-native/Cargo.lock  # read: `cartalith-godot`'s two lines, `jpeg-encoder` and `tiff`; no version moved
+file cartalith-native/crates/cartalith-godot/Cargo.toml  # read: `tiff` and `jpeg-encoder` went, with the reasons for all four codecs
+file cartalith-native/crates/cartalith-render/Cargo.toml  # read: those reasons, word for word; versions and features as they were
+glob cartalith-render - godot::prelude  # the old file had the prelude; the compiler names every trait method that would be missing
+glob cartalith-render - rayon::prelude  # the old file had the prelude; the compiler names every trait method that would be missing
+glob cartalith-render::atlas_fields - godot::prelude  # the old file had the prelude; the compiler names every trait method that would be missing
+glob cartalith-render::atlas_fields::tests - godot::prelude  # the old file had the prelude; the compiler names every trait method that would be missing
+glob cartalith-render::atlas_fields::tests super  # written in the file itself (`use super::*` of its tests), moved with it
+glob cartalith-render::export_raster_core::own_look_tests super  # written in the file itself (`use super::*` of its tests), moved with it
+glob cartalith-render::export_raster_core::tests super  # written in the file itself (`use super::*` of its tests), moved with it
+glob cartalith-render::export_session::tests super  # written in the file itself (`use super::*` of its tests), moved with it
+home cartalith-native/crates/cartalith-render/src/gate_world.rs - cartalith-native/crates/cartalith-godot/src/lib.rs  # `export_digest.rs` was its last reader in `cartalith-godot`
+home cartalith-native/crates/cartalith-render/tests/support/png_chunks.rs + cartalith-native/crates/cartalith-render/src/lib.rs  # the shared test file goes with the export tests; `tests/render_it` still reads it too
+home cartalith-native/crates/cartalith-render/tests/support/png_chunks.rs - cartalith-native/crates/cartalith-godot/src/lib.rs  # the shared test file goes with the export tests; `tests/render_it` still reads it too
+mod + cartalith-render::atlas_fields Pub  # the module moved
+mod + cartalith-render::atlas_fields::tests Private  # the module moved
+mod + cartalith-render::export_digest Private  # the module moved
+mod + cartalith-render::export_raster_core Pub  # the module moved
+mod + cartalith-render::export_raster_core::adjust_census_tests Private  # the module moved
+mod + cartalith-render::export_raster_core::band_identity_tests Private  # the module moved
+mod + cartalith-render::export_raster_core::ete1_label_tests Private  # the module moved
+mod + cartalith-render::export_raster_core::own_look_tests Private  # the module moved
+mod + cartalith-render::export_raster_core::rv5_parity_tests Private  # the module moved
+mod + cartalith-render::export_raster_core::tests Private  # the module moved
+mod + cartalith-render::export_session Pub  # the module moved
+mod + cartalith-render::export_session::tests Private  # the module moved
+mod + cartalith-render::png_chunks Private  # the module moved
+mod - cartalith-godot::export_digest Private  # the module moved
+mod - cartalith-godot::export_raster::tests Private  # the module moved
+mod - cartalith-godot::export_raster_core Private  # the module moved
+mod - cartalith-godot::export_raster_core::adjust_census_tests Private  # the module moved
+mod - cartalith-godot::export_raster_core::band_identity_tests Private  # the module moved
+mod - cartalith-godot::export_raster_core::ete1_label_tests Private  # the module moved
+mod - cartalith-godot::export_raster_core::own_look_tests Private  # the module moved
+mod - cartalith-godot::export_raster_core::rv5_parity_tests Private  # the module moved
+mod - cartalith-godot::export_raster_core::tests Private  # the module moved
+mod - cartalith-godot::export_session Private  # the module moved
+mod - cartalith-godot::export_session::tests Private  # the module moved
+mod - cartalith-godot::gate_world Private  # the module moved
+mod - cartalith-godot::png_chunks Private  # the module moved
+name DOC_VERSION -> cartalith-spatial/src/colour_paint.rs::DOC_VERSION  # read at each place: the file's own item, a local, or a full path; no name resolves elsewhere than before
+name build -> cartalith-render/src/print_sheet.rs::build  # read at each place: the file's own item, a local, or a full path; no name resolves elsewhere than before
+name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies  # read at each place: the file's own item, a local, or a full path; no name resolves elsewhere than before
+name civ_lithology -> cartalith-civ/src/lib.rs::civ_lithology  # read at each place: the file's own item, a local, or a full path; no name resolves elsewhere than before
+name count -> cartalith-render/tests/support/png_chunks.rs::count  # read at each place: the file's own item, a local, or a full path; no name resolves elsewhere than before
+name crc32 -> cartalith-render/tests/support/png_chunks.rs::crc32  # read at each place: the file's own item, a local, or a full path; no name resolves elsewhere than before
+name decode_png -> cartalith-assets/src/raster.rs::decode_png  # read at each place: the file's own item, a local, or a full path; no name resolves elsewhere than before
+name fnv -> cartalith-render/src/gate_world.rs::fnv  # read at each place: the file's own item, a local, or a full path; no name resolves elsewhere than before
+name manifest_json -> cartalith-io/src/tiles.rs::manifest_json  # read at each place: the file's own item, a local, or a full path; no name resolves elsewhere than before
+name painted -> cartalith-render/src/river_field.rs::painted  # read at each place: the file's own item, a local, or a full path; no name resolves elsewhere than before
+name scale -> cartalith-render/src/river_stroke_core.rs::scale  # read at each place: the file's own item, a local, or a full path; no name resolves elsewhere than before
+place cartalith-render/src/export_session.rs::ExportSessionCore::begin cfg(test)  # test-only, and read only by the tests of the export and by GT-export, which moved with it
+place cartalith-render/src/export_session.rs::ExportSessionCore::terrain_thread_name cfg(test)  # test-only, and read only by the tests of the export and by GT-export, which moved with it
+place cartalith-render/src/export_session.rs::ExportSnapshot::render_band cfg(test)  # test-only, and read only by the tests of the export and by GT-export, which moved with it
+static cartalith-render/src/export_session.rs::tests::thread_local!  # the band counter of the session's own tests, with them
+trait cartalith-render::atlas_fields::tests - std::path::Path  # `export_raster.rs` imports the two for its own `#[func]`s; the test names neither
+trait cartalith-render::atlas_fields::tests - std::path::PathBuf  # `export_raster.rs` imports the two for its own `#[func]`s; the test names neither
+two-places volc in World and WorldParams  # read: a field of this file's own test world, as before
+value cartalith-godot/src/rock_column_tests.rs::the_app_hands_on_the_rock_of_its_open_civilisation line: & str | { let text = std::fs::read_to_string ( std::path::Path::new ( env ! ( "CARGO_MANIFEST_DIR" ) ) . join ( "src" ) ... 17fb89cc => & str | { let text = std::fs::read_to_string ( std::path::Path::new ( env ! ( "CARGO_MANIFEST_DIR" ) ) . join ( "src" ) ... 1eaa0d8c  # read: the same line, looked for in the file it stands in

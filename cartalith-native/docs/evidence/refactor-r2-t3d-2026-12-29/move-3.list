@@ -1,0 +1,9 @@
+# T3-d, 3: prose and GT-export's command. Parent fdee4c4cc.
+doc cartalith-godot/src/export_raster.rs::moddoc  # read: where the code stands since the step
+doc cartalith-render/src/export_raster_core.rs::ExportRiverSource  # read: where the code stands since the step
+doc cartalith-render/src/export_raster_core.rs::adjust_census_tests::bench_finish_rgb_stack_cost  # read: where the code stands since the step
+doc cartalith-render/src/export_raster_core.rs::moddoc  # read: where the code stands since the step
+doc cartalith-render/src/gate_world.rs::moddoc  # read: where the code stands since the step
+doc cartalith-render/tests/render_it/golden_parity_tile_biome.rs::golden_the_tile_matches_the_reference_at_both_looks  # read: where the code stands since the step
+doc cartalith-terrain/src/lib.rs::box_v  # read: where the code stands since the step
+file cartalith-native/tools/gate_check.py  # read: GT-export runs with `-p cartalith-render`

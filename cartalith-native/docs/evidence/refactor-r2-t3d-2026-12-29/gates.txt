@@ -1,0 +1,73 @@
+Before the first record change, on dc72eea97 (names and lint red: the record did not have the step yet, and the legend stood behind a test module):
+GATE names: RED  move_check tests is red, C:\cw\exitc_d\gates1\names_compare.log
+GATE lint: RED  a finding differs from clippy_list.tsv, C:\cw\exitc_d\gates1\lint.log
+surface parent: 24364 lines from 21 library crates
+surface step: 24461 lines from 21 library crates
+GATE surface: OK
+rr_gates: 1 of 3 passed; red: names lint
+
+On aae558ceb, with names.list:
+GATE names: OK
+GATE lint: OK
+gate_check layer: OK  lines 2 (record 2), tests 15 (record 15); now compare the values
+GATE layer: OK
+gate_check deny: OK  lines 1 (record 1), tests 0 (record 0); now compare the values
+GATE deny: OK
+GATE has: OK
+gate_check trace: OK  lines 2 (record 2), tests 16 (record 16); now compare the values
+GATE trace: OK
+gate_check coast: OK  lines 17 (record 17), tests 2 (record 1); now compare the values
+GATE coast: OK
+gate_check switch: OK  lines 587 (record 587), tests 1 (record 1); now compare the values
+GATE switch: OK
+gate_check save: OK  lines 79 (record 79), tests 5 (record 4); now compare the values
+GATE save: OK
+gate_check info: OK  lines 194 (record 194), tests 1 (record 1); now compare the values
+GATE info: OK
+gate_check android: OK  lines 1 (record 1), tests 0 (record 0); now compare the values
+GATE android: OK
+gate_check bench: OK  lines 1 (record 1), tests 1 (record 1); now compare the values
+GATE bench: OK
+gate_check base: OK  lines 7246 (record 7246), tests 12 (record 12); now compare the values
+GATE base: OK
+gate_check world: OK  lines 1729 (record 1729), tests 1 (record 1); now compare the values
+GATE world: OK
+gate_check lod: OK  lines 93 (record 93), tests 3 (record 3); now compare the values
+GATE lod: OK
+gate_check export: OK  lines 35 (record 35), tests 1 (record 1); now compare the values
+GATE export: OK
+rr_gates: 16 of 16 passed
+
+EXPORT digest-of-digests f6dac009c2e44602 over 15 artifacts
+EXPORT digest-of-digests 0ef0dc37d036bde2 over 15 artifacts (young volcano world)
+EXPORT digest-of-digests fb343df8d21a5e29 over 2 artifacts (planet world)
+
+On 762131587, --proj on the project copy with its library:
+GATE save-app: OK
+GATE func: OK
+rr_gates: 2 of 2 passed
+
+On 762131587, before par.txt and gold.txt were written anew:
+gate_check par: OK  lines 0 (record 0), tests 7386 (record 7383); now compare the values
+GATE par: OK
+gate_check gold: OK  lines 0 (record 0), tests 7386 (record 7383); now compare the values
+GATE gold: OK
+rr_gates: 2 of 2 passed
+par_test: OK  passed 7386  failed 0  ignored 226  binaries 64  wall 610s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (20 runs)
+par_test: OK  passed 7386  failed 0  ignored 226  binaries 64  wall 238s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (20 runs)
+
+On 762131587 again, what the last two commits could have changed (surface with surface.list):
+GATE names: OK
+GATE lint: OK
+gate_check layer: OK  lines 2 (record 2), tests 15 (record 15); now compare the values
+GATE layer: OK
+gate_check deny: OK  lines 1 (record 1), tests 0 (record 0); now compare the values
+GATE deny: OK
+gate_check android: OK  lines 1 (record 1), tests 0 (record 0); now compare the values
+GATE android: OK
+GATE has: OK
+surface parent: 24364 lines from 21 library crates
+surface step: 24461 lines from 21 library crates
+surface: 29 s
+GATE surface: OK
+rr_gates: 7 of 7 passed

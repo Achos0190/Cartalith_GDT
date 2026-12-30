@@ -27,11 +27,40 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 # The tile worker opens one span per job for the opt-in trace (`lod_worker.rs`): macros only, as in `cartalith-engine`.
 tracing = { version = "0.1", default-features = false, features = ["std"] }
-# The export codecs. Why these four were chosen, with their licences, stands in `cartalith-godot/Cargo.toml`, which
-# still lists them until T3-d (`tiff` and `jpeg-encoder` have no use left there); versions and features must be the same there.
+# The export codecs (`cartalith-godot` lists `png` and `moxcms` too, for its tests: same versions and features).
+# `EXPORT_SCOPE.md` §7 milestone E2, `export_stream.rs`: a 16K/32K raster is
+# written band by band and never held whole, so the encoder must take rows
+# incrementally. `image`'s `PngEncoder` takes a whole buffer; `png`'s
+# `StreamWriter` does not. Not a new package: 0.18.1 was already resolved in
+# `Cargo.lock` through `cartalith-assets`' `image` png feature. This only
+# makes it direct.
 png = "0.18.1"
+# The same module's BigTIFF (§6.1: MIT, pure Rust, so the Android cross-build
+# is unaffected). **New to the tree.** `default-features = false` keeps only
+# `deflate`; the defaults would add `fax`, `zune-jpeg`, `zune-core` and
+# `weezl`, decode-side codecs an export never reads (§6.2). `flate2` and
+# `half` were already in the lockfile. Not `zstd`, which is a C library.
 tiff = { version = "0.11.3", default-features = false, features = ["deflate"] }
+# `EDITING_TOOLS_SCOPE.md` ET-E1 (Ruling CB item 1): the Display P3 ICC profile
+# a P3 export embeds (`export_stream::display_p3_icc`), built by moxcms rather
+# than hand-written so the profile's tags are a maintained library's. Not a new
+# package: 0.8.1 was already resolved in `Cargo.lock` as a dependency of
+# `image` 0.25.10 (with the same default features), so this only makes it
+# direct. BSD-3-Clause OR Apache-2.0, pure Rust. Owner-authorised 2026-10-11.
 moxcms = "0.8.1"
+# `EXPORT_SCOPE.md` E5 (Ruling AZ: "offer JPEG alongside PNG"): the baseline
+# JPEG writer in `export_stream::write_jpeg`. **New to the tree, one package,
+# no dependencies of its own.** Chosen because its `ImageBuffer` trait asks for
+# the image one row at a time, in order (`fill_buffers(y)`, read in 0.7.1's
+# `encoder.rs::encode_image_interleaved`), so a 16K/32K raster can be fed band
+# by band without being held; it embeds an ICC profile as APP2 segments
+# (`add_icc_profile`) and takes a 1-100 quality. Pure Rust, so the Android
+# cross-build is unaffected. Licence `(MIT OR Apache-2.0) AND IJG`: the IJG
+# part is its forward DCT (`fdct.rs`, ported from mozjpeg), a permissive
+# licence whose one condition is an acknowledgement, which `credits.gd` gives;
+# `deny.toml` allows `IJG` on that basis. Default features only (`std`): the
+# `simd` feature's AVX2 path is not taken, so the bytes do not depend on the
+# CPU the export runs on.
 jpeg-encoder = "0.7.1"
 # `EXPORT_SCOPE.md` / Ruling JV (2026-12-08, "build on an existing Rust PDF
 # crate"): the print sheet's PDF writer (`print_sheet.rs`). Chosen over krilla,

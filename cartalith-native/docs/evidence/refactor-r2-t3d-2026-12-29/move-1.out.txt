@@ -1,0 +1,35 @@
+note  edited cartalith-godot/src/export_raster.rs::AtlasFields::build (line 1723, was cartalith-godot/src/export_raster.rs::AtlasFields::build:1723): `civ . site_map_terms { crate::map_river_network ( ws , gw` became `civ . site_map_terms { cartalith_civ::pipeline::map_river_network ( ws , gw`
+note  edited cartalith-godot/src/export_raster.rs::AtlasFields::build (line 1723, was cartalith-godot/src/export_raster.rs::AtlasFields::build:1723): `, river_polys ) = crate::civ_river_network ( ws , gw` became `, river_polys ) = cartalith_civ::pipeline::civ_river_network ( ws , gw`
+note  doc cartalith-godot/src/export_raster.rs::AtlasFields::build: - [`crate::CivData::rock_column`]: the rock, soil and resources exported are the ones the towns were placed by.
+note  doc cartalith-godot/src/export_raster.rs::AtlasFields::build: + [`cartalith_civ::pipeline::CivData::rock_column`]: the rock, soil and resources exported are the ones the towns were placed by.
+note  comment lines new: 0
+note  items: 27865 before, 27865 after; 27864 with equal tokens (0 moved), 1 edited (NOT proven by this tool)
+note  2 files changed, 0 of them .md (not judged)
+listed  doc cartalith-godot/src/export_raster.rs::AtlasFields::build
+listed  edited cartalith-godot/src/export_raster.rs::AtlasFields::build 2 differences cdbaed9d
+listed  wider cartalith-godot/src/export_raster.rs::AtlasFields field biome: Private to Pub
+listed  wider cartalith-godot/src/export_raster.rs::AtlasFields field carry: Private to Pub
+listed  wider cartalith-godot/src/export_raster.rs::AtlasFields field lithology: Private to Pub
+listed  wider cartalith-godot/src/export_raster.rs::AtlasFields field resources: Private to Pub
+listed  wider cartalith-godot/src/export_raster.rs::AtlasFields field soil: Private to Pub
+listed  wider cartalith-godot/src/export_raster.rs::AtlasFields field suit: Private to Pub
+listed  wider cartalith-godot/src/export_raster.rs::AtlasFields field water: Private to Pub
+listed  wider cartalith-godot/src/export_raster.rs::AtlasFields: Private to Pub
+listed  wider cartalith-godot/src/export_raster.rs::AtlasFields::build: Private to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::BAKE_WIDTHS: Crate to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::ExportRiverInputs: Crate to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::ExportRiverSource: Crate to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::HEIGHTMAP_PEAK_BYTES_PER_PIXEL: Crate to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::PEAK_BYTES_PER_PIXEL: Crate to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::TILE_SIZE: Crate to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::UNGATED_MAX_WIDTH: Crate to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::bake_crop: Crate to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::encode_picture_png: Crate to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::estimate_file_bytes: Crate to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::estimate_jpeg_file_bytes: Crate to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::export_river_inputs: Crate to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::jpeg_estimate_is_extrapolated: Crate to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::with_export_rivers: Crate to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::write_file: Crate to Pub
+listed  wider cartalith-godot/src/export_raster_core.rs::write_tiles: Crate to Pub
+GREEN

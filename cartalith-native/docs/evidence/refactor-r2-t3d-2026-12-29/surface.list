@@ -1,0 +1,4 @@
+# T3-d: the public surface, 19cc72c1a against the step. cartalith-godot shows no item on either side, so the moved files are new here.
+new cartalith_render::export_session  # the overlay export session; was in cartalith-godot
+new cartalith_render::export_raster_core  # the export's Godot-free half; was in cartalith-godot
+new cartalith_render::atlas_fields  # the channel atlas' fields, cut out of export_raster.rs

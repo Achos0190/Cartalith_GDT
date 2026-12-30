@@ -1,0 +1,18 @@
+equal   -          0 log: errors
+equal   d66d6dd63f9cbd03      26517 planet/answers.txt
+equal   ef43d3af3f25d86c   53748954 planet/s16384.png
+equal   513eee40d89c8b45    1128679 planet/s4096.jpg
+equal   c61b17edfd3240c2    7637886 planet/s4096.tif
+equal   4c3b8485948d4229    5886350 planet/s4096_p3.png
+equal   6ba570c4d6dbde7d    1132562 planet/sheet.pdf
+equal   75867a6093f3b3ed         12 planet/unwritable/blocker
+equal   475e02670162472a         13 planet/unwritable/locked.png
+equal   9734042e0edbe741      26542 region/answers.txt
+equal   4f7025ec07d7b6f2  107439659 region/s16384.png
+equal   9cf2fe611d19dab3    1516597 region/s4096.jpg
+equal   257a6178406a01f9   11411059 region/s4096.tif
+equal   ddb7e6f9c5e74fb9    8697460 region/s4096_p3.png
+equal   0196c63ba2787575    1520444 region/sheet.pdf
+equal   75867a6093f3b3ed         12 region/unwritable/blocker
+equal   475e02670162472a         13 region/unwritable/locked.png
+17 on the parent, 17 on the step: ALL EQUAL

@@ -21,13 +21,13 @@
 //! 4. `cartalith-jsmath`, `cartalith-noise` and `cartalith-rng` have no workspace dependency;
 //! 5. only `cartalith-godot` depends on the `godot` crate;
 //! 6. only `cartalith-gpu` depends on `wgpu`;
+//! 7. only `cartalith-render` depends on the export codecs ([`CODECS`]); another crate's tests may (since T3-d);
 //! 9. **`stage-trace`** (`G0-c`) is default-off in every crate: not in a `default` feature's closure, and no
 //!    dependency entry enables it. Passes today because no crate defines the feature yet; the check is real (see
 //!    its mutants) so the day lane A adds the feature a default-on one is caught.
 //!
-//! **Rules pending**, reported by [`workspace_layering_holds`] and not enforced: **7** (only `cartalith-render`
-//! depends on the export codecs, from T3) and **8** (no test target `#[path]`-includes another target's source,
-//! from T2). Rule 8's present state is held by [`path_includes_are_the_known_ones`], which pins today's 7 includes
+//! **Rule pending**, not enforced: **8** (no test target `#[path]`-includes another target's source,
+//! from T2). Its present state is held by [`path_includes_are_the_known_ones`], which pins today's 7 includes
 //! (`REFACTOR_PLAN.md` §4.4) so none is added and each is removed as its step lands.
 //!
 //! **The ratchet** ([`godot_free_lines_never_rise`]): Godot-free lines inside `cartalith-godot/src` may only fall
@@ -79,7 +79,7 @@ const RANKS: &[(&str, u8)] = &[
 const LEAVES: &[&str] = &["cartalith-jsmath", "cartalith-noise", "cartalith-rng"];
 
 /// The export codecs rule 7 reserves for `cartalith-render` (`CRATE_GRAPH_TARGET.md` §4 item 7; `image` stays in
-/// assets and vault). Reported, not enforced, until T3.
+/// assets and vault). A dev-dependency is let through: tests write and read pictures of their own, and nothing of it ships.
 const CODECS: &[&str] = &["png", "tiff", "jpeg-encoder", "pdf-writer", "moxcms"];
 
 /// The feature name rule 9 keeps off by default (`REFACTOR_PLAN.md` G0-c).
@@ -460,6 +460,9 @@ fn check_in(manifests: &[(String, String)], root: Option<&str>) -> Vec<String> {
             if d.pkg == "wgpu" && dir != "cartalith-gpu" {
                 v.push(format!("rule 6: {dir} depends on wgpu"));
             }
+            if CODECS.contains(&d.pkg.as_str()) && dir != "cartalith-render" && d.kind != Kind::Dev {
+                v.push(format!("rule 7: {dir} depends on the export codec {}", d.pkg));
+            }
             if d.features.iter().any(|f| f == STAGE_TRACE) {
                 v.push(format!("rule 9: {dir} enables {STAGE_TRACE} on {} in its manifest", d.pkg));
             }
@@ -551,10 +554,8 @@ fn workspace_layering_holds() {
     // `[target.'cfg(windows)'.dependencies]` is read: windows-sys is declared there.
     assert!(parsed["cartalith-godot"].deps.iter().any(|d| d.pkg == "windows-sys" && d.target.as_deref() == Some("cfg(windows)")));
 
-    // Pending rule 7: who depends on an export codec today (T3 moves them to cartalith-render).
-    let codec_users: BTreeSet<String> =
-        parsed.iter().flat_map(|(c, m)| m.deps.iter().filter(|d| CODECS.contains(&d.pkg.as_str())).map(move |d| format!("{c}:{}", d.pkg))).collect();
-    println!("PENDING rule 7 (T3): export codecs depended on outside cartalith-render: {codec_users:?}");
+    // Rule 7 reads real names: each codec is one of `cartalith-render`'s dependencies today.
+    assert!(CODECS.iter().all(|c| has("cartalith-render", Kind::Normal, c)), "a codec left cartalith-render: take it from CODECS");
     // Pending rule 8 is reported by `path_includes_are_the_known_ones`.
 }
 
@@ -645,8 +646,8 @@ fn an_upward_dev_edge_fails() {
 }
 
 /// Protects: rule 4 (a leaf gaining any workspace dependency, here the same-rank `cartalith-rng`, so rule 2 also
-/// fails; the leaf message is the one that must be there), rules 5 and 6 (`godot` and `wgpu` named outside their
-/// crate) and rule 1 (a crate with no rank, a directory not named for its package).
+/// fails; the leaf message is the one that must be there), rules 5, 6 and 7 (`godot`, `wgpu` and an export codec named
+/// outside their crate; a codec for tests alone is let through) and rule 1 (a crate with no rank, a directory not named for its package).
 #[test]
 fn leaves_godot_wgpu_and_unranked_crates_are_held() {
     let leaf = check_with("cartalith-jsmath", |t| mutated(t, "[dependencies]", "[dependencies]\ncartalith-rng = { path = \"../cartalith-rng\" }"));
@@ -655,6 +656,12 @@ fn leaves_godot_wgpu_and_unranked_crates_are_held() {
     assert!(has_msg(&godot, &["rule 5", "cartalith-engine"]), "{godot:?}");
     let wgpu = check_with("cartalith-civ", |t| mutated(t, "[dependencies]", "[dependencies]\nwgpu = \"30\""));
     assert!(has_msg(&wgpu, &["rule 6", "cartalith-civ"]), "{wgpu:?}");
+    for codec in CODECS {
+        let user = check_with("cartalith-godot", |t| mutated(t, "[dependencies]", &format!("[dependencies]\n{codec} = \"1\"")));
+        assert!(has_msg(&user, &["rule 7", "cartalith-godot", codec]), "{codec}: {user:?}");
+        let tests_only = check_with("cartalith-io", |t| format!("{t}\n[dev-dependencies]\n{codec} = \"1\"\n"));
+        assert!(tests_only.is_empty(), "{codec}: {tests_only:?}");
+    }
     let mut ms = read_manifests();
     ms.push(("cartalith-mystery".into(), "[package]\nname = \"cartalith-mystery\"\n".into()));
     assert!(has_msg(&check(&ms), &["rule 1", "cartalith-mystery"]));
@@ -903,20 +910,32 @@ fn godot_free_lines(src: &str) -> usize {
     items.iter().filter(|&&(a, b)| !lines[a..b].iter().any(|l| godot_hit(l))).map(|&(a, b)| b - a).sum()
 }
 
+/// How many `.rs` files stand under `cartalith-godot/src`: counted on 2026-12-29, after R2 T3-d (119 before it, less the
+/// export's three). The scan must find at least these. A step that takes a file out of the crate lowers it by what it took,
+/// in the same commit; never by more, or a walk that misses files stays green (70 let one through that skipped every subfolder).
+const GODOT_FILES: usize = 116;
+
+/// The rows of `ceiling` whose file is not in `scanned`. The ratchet cannot see such a file (no count reads as a fall),
+/// so [`measure_godot_free`] refuses to measure. A function over sets so a test can feed it a mutant.
+fn unscanned(scanned: &BTreeSet<String>, ceiling: &[(&str, usize)]) -> Vec<String> {
+    ceiling.iter().filter(|(f, _)| !scanned.contains(*f)).map(|(f, _)| f.to_string()).collect()
+}
+
 /// Per source file under `cartalith-godot/src`, its Godot-free line count (zero counts omitted), by path relative
-/// to `src/` with `/` separators.
+/// to `src/` with `/` separators. Panics when the walk did not reach every file it must know ([`unscanned`], [`GODOT_FILES`]).
 fn measure_godot_free() -> BTreeMap<String, usize> {
     let src = workspace_root().join("crates/cartalith-godot/src");
     let mut files = Vec::new();
     rs_files(&src, &mut files);
-    // 70: the files whose target in REFACTOR_PLAN.md §4.1 names `godot`, so the steps that empty the crate never reach it. It was
-    // 120 (of R0's 126) until R2 T3-c left 119.
-    assert!(files.len() >= 70, "found only {} files under cartalith-godot/src (REFACTOR_PLAN.md §4.1 leaves 70 there): the scan is broken", files.len());
+    let name = |f: &Path| f.strip_prefix(&src).expect("under src").to_string_lossy().replace('\\', "/");
+    let missed = unscanned(&files.iter().map(|f| name(f)).collect(), GODOT_FREE_CEILING);
+    assert!(missed.is_empty(), "not scanned, but with a row in GODOT_FREE_CEILING: {missed:?}. The walk is broken, or the file is gone and its row must go too");
+    assert!(files.len() >= GODOT_FILES, "found only {} of {GODOT_FILES} files under cartalith-godot/src: the walk is broken, or a step took files out and must lower GODOT_FILES", files.len());
     files
         .iter()
         .filter_map(|f| {
             let n = godot_free_lines(&std::fs::read_to_string(f).expect("read source"));
-            (n > 0).then(|| (f.strip_prefix(&src).expect("under src").to_string_lossy().replace('\\', "/"), n))
+            (n > 0).then(|| (name(f), n))
         })
         .collect()
 }
@@ -965,10 +984,6 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("ef9_bridge.rs", 236),
     // 410 + 13: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `erode_with_recompute_for_tests`.
     ("erode_bridge.rs", 423),
-    // 332 + 74: P-2 (2026-12-28), test-only: the live export's water and volcanoes, and the second (young-volcano) world.
-    // 406 + 6: P-2 after its independent check (2026-12-28), test-only: the gate draws as the app exports.
-    // 412 + 24: P-2, the recheck's gaps (2026-12-28), test-only: delta fans and the planet world.
-    ("export_digest.rs", 436),
     // 2571 + 24: OG-11a's L-05 test, and `AtlasFields::build` taking its inputs one by one so that a test can call it.
     // + 2: R1.5 C-8 (as `lib.rs`).
     // + 5: the look census prints every row before it stops (Ruling LC item 47).
@@ -979,13 +994,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 2613 - 2313: R2 T3-0 (REFACTOR_PLAN.md), what needs no Godot stands in a file of its own, in place. Left: `AtlasFields` (its water call was T2-a's to
     // change) with its test, and the test that reads this file's source.
     // + 6: R2 T3-0's third commit, the module doc says what stands where.
-    ("export_raster.rs", 306),
-    // R2 T3-0: 423 more than fell there and in `bake_bridge.rs` (28): the tests of an export's own look, which the old count took for Godot's because one of
-    // them names `godot_api` in a string (that one stayed), and a module doc. One line of doc with the callers' commit.
-    ("export_raster_core.rs", 2765),
-    // + 16: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the export session.
-    // 2128 + 1: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): its tests.
-    ("export_session.rs", 2129),
+    // 306 - 180: R2 T3-d, `AtlasFields` with its test to `cartalith_render::atlas_fields`, less the `use` of it.
+    ("export_raster.rs", 126),
     // +4 and +6: the re-record notes of the dome cap (Ruling LC item 35), comments only. +4 and +6 again: those of the seam
     // fixes and the maths calls (RX-07, RX-08, FX-10b/c; Ruling LC items 32 and 37).
     // +5 and +10: the re-record notes of R1.5 SW-1, comments only.
@@ -1070,7 +1080,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 3831 + 23: the test that holds what the wrapper hands on (T2-d's check, 2026-12-29); it reads `compute_civilisation`, which stays here.
     // 3854 - 4: R2 T3-c, in place: `session_npr` to the renderer, less the declaration of that cone.
     // 3850 - 6: the same step, the `mod` lines of the six files that went to `cartalith-render`, less the include of `gate_world.rs`.
-    ("lib.rs", 3844),
+    // 3844 - 15: R2 T3-d, the `mod` lines of `export_raster_core.rs` and `export_session.rs`, `export_digest.rs` with the include of `gate_world.rs`, and `png_chunks`.
+    ("lib.rs", 3829),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1155,7 +1166,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 168 + 3: R2 T3-a, test-only: the guard reads the renderer's crate too, which left this one.
     // 171 + 2: R2 T2-c, the count of the rock's readers follows `CivData` into cartalith-civ.
     // 173 - 3: RR-5 (2026-12-29), the switches and what read them.
-    ("rock_column_tests.rs", 170),
+    // 170 + 1: R2 T3-d, test-only: the exported data maps stand in a file of their own (`atlas_fields.rs`), so in a row of their own.
+    ("rock_column_tests.rs", 171),
     // R1.5, the tick boxes of the newer rules before Generate (owner, 2026-12-24). Here because it holds a `#[godot_api]` block; T1 left it.
     // 324 + 3: the rules in doubt, for the card (its check, 2026-12-24).
     // 327 + 41: RR-5 (2026-12-29), the age witness of a project whose old rock rules are gone (`ROCK_WITNESS`), and its test.
@@ -1274,7 +1286,7 @@ fn the_godot_free_measure_counts_what_it_says() {
 
 /// Protects: the two ratchets' own teeth, on mutants of the measured values (the real files are never edited).
 /// One more Godot-free line in an existing file, and a new Godot-free file, each fail the line ratchet; a fall
-/// passes; one new `#[path]` include and one removed one each fail rule 8's pin. Graded against the green
+/// passes; a row whose file the walk missed is named; one new `#[path]` include and one removed one each fail rule 8's pin. Graded against the green
 /// control (the real measurements pass).
 #[test]
 fn the_ratchets_fail_on_growth_and_on_a_new_include() {
@@ -1292,6 +1304,13 @@ fn the_ratchets_fail_on_growth_and_on_a_new_include() {
     let mut fell = now.clone();
     fell.insert(file, n.saturating_sub(1));
     assert!(growth(&fell, &ceiling).is_empty(), "a fall must pass");
+
+    // A walk that stays out of the subfolders, on names of known shape; the real walk is held in `measure_godot_free`.
+    let rows = [("a.rs", 1), ("b/tests.rs", 2)];
+    let all: BTreeSet<String> = rows.iter().map(|r| r.0.to_string()).collect();
+    assert!(unscanned(&all, &rows).is_empty(), "every row's file was scanned");
+    let flat = all.iter().filter(|f| !f.contains('/')).cloned().collect();
+    assert_eq!(unscanned(&flat, &rows), ["b/tests.rs"]);
 
     let known: BTreeSet<(String, String)> = KNOWN_PATH_INCLUDES.iter().map(|&(a, b)| (a.to_string(), b.to_string())).collect();
     let mut plus = known.clone();

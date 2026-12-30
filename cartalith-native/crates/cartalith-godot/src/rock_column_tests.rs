@@ -127,8 +127,9 @@ fn the_rock_a_civilisation_was_placed_on_is_saved() {
 fn nothing_else_chooses_a_civilisations_rock() {
     // Calls of `build_lithology`, `civ_lithology`, `column_lithology`.
     let want = [
+        ("atlas_fields.rs", [0, 1, 0]),   // the exported data maps, by the civilisation's own flag
         ("export_digest.rs", [1, 0, 0]),  // a gate's own drawing of the map
-        ("export_raster.rs", [1, 1, 0]),  // the drawn map, exported; the data maps, by the civilisation's own flag
+        ("export_raster.rs", [1, 0, 0]),  // the drawn map, exported
         ("export_session.rs", [3, 0, 0]), // the drawn map, and two tests of it
         ("gate_world.rs", [1, 0, 0]),     // the gates' copy of the screen's grid raster (GT-lod)
         ("lib.rs", [2, 0, 0]),            // the drawn map; Carve fjords, which asks how hard the coast is
@@ -137,7 +138,7 @@ fn nothing_else_chooses_a_civilisations_rock() {
         ("rock_column_tests.rs", [1, 1, 1]), // the chooser only as text, in the test below
         ("sample.rs", [5, 9, 1]),         // the fallback, for the grid and for one cell; the fjord view; two tests. Its own chooser, six views, two tests
     ];
-    // This crate, the renderer's (its files left this one at T3-a to T3-c), and the files of cartalith-civ that came from this one (T2-c, T2-d).
+    // This crate, the renderer's (its files left this one at T3-a to T3-d), and the files of cartalith-civ that came from this one (T2-c, T2-d).
     let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let dirs = [here.join("src"), here.join("../cartalith-render/src")];
     assert!(dirs[1].join("render.rs").is_file(), "the renderer is not where this test looks for it");
@@ -166,5 +167,5 @@ fn the_app_hands_on_the_rock_of_its_open_civilisation() {
     once("lib.rs", "rock_column: civ.rock_column,");
     once("lib.rs", "civ_rock_column: self.civ.as_ref().is_some_and(|c| c.rock_column),");
     once("export_raster.rs", "self.forced_lake_mask(), self.civ.as_ref().is_some_and(|c| c.rock_column));");
-    once("export_raster.rs", "cartalith_civ::civ_lithology(ws, sea, p.peak_m, rock_column);");
+    once("../../cartalith-render/src/atlas_fields.rs", "cartalith_civ::civ_lithology(ws, sea, p.peak_m, rock_column);");
 }
