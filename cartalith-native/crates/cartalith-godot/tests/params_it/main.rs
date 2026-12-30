@@ -1,6 +1,10 @@
 //! One test binary for every `cartalith-godot` test file that reads `cartalith_engine::params` (or compiles the knowledge,
-//! catalogue, substrate, river modules of `src/`) and not `render.rs`, run-by-default or `#[ignore]`d measurement harness (Ruling KH
+//! catalogue, world-summary, substrate or geology modules of `src/`), run-by-default or `#[ignore]`d measurement harness (Ruling KH
 //! item 4, extended by the owner 2026-12-14; `render_it/main.rs` says why).
+//!
+//! Those modules stand in a `cdylib`, so this program compiles them itself, and their own unit tests (5 of
+//! `knowledge_service`, 1 of `substrate`) run here a second time as well as in the library's test program. That ends when
+//! the modules move to crates and the includes go (`REFACTOR_PLAN.md` section 4.4: T4, T5-e).
 //!
 //! Each test file is a module (`tests/params_it/<file>.rs`) beginning `use crate::params;` (or the module it
 //! included); the test code is unchanged. A test is addressed as `params_it <file>::<test>`; a harness once run as
