@@ -401,6 +401,10 @@ var last_open_error := ""
 ## grid mismatch from one the archive never held.
 var last_open_restored := PackedStringArray()
 
+## Whether the last save left the asset library's pictures out of the project's record: the file has one of its own that this
+## version cannot read, and that was kept (`WorldGen.project_save_with_documents`, `library_left_out`).
+var library_left_out := false
+
 ## The staged generation readout (`ANDROID_UI_SPEC.md` §1.3). `GenerationProgress`
 ## is a second, stateless `RefCounted` class next to `WorldGen` -- deliberately
 ## not a `WorldGen` method, because the worker `Thread` `generate()` starts
@@ -3753,6 +3757,7 @@ func save_project(path: String, extra_documents: Dictionary = {},
 	else:
 		r = world_gen.project_save_with_documents(path, extra_documents, preview_png, include_lod_tiles)
 	var ok: bool = bool(r.get("ok", false))
+	library_left_out = ok and bool(r.get("library_left_out", false))
 	if ok:
 		_set_dirty(false)
 		project_saved.emit(path)
@@ -9252,16 +9257,17 @@ func as_move_item(uid: String, index: int, to: String) -> Dictionary:
 	return world_gen.as_move_item(uid, index, to)
 
 
-## Removes one item from a slot.
+## Removes one item from a slot. `undo` for the Undo of a verb that made the item: a picture the open project names and this
+## device lacks, which the new one had been taken for, is then missing again and not deleted.
 ## Refused while `generating` (the worker holds `WorldGen`; see `settlements()`): answers false.
-func as_remove_item(uid: String, index: int) -> bool:
+func as_remove_item(uid: String, index: int, undo: bool = false) -> bool:
 	# Mid-generation gate (caller-gate audit 2026-10-12): the worker holds `WorldGen`.
 	if generating:
 		return false
 	if not _has("as_remove_item"):
 		return false
 	mark_world_dirty()
-	return world_gen.as_remove_item(uid, index)
+	return world_gen.as_remove_item(uid, index, undo)
 
 ## Resets the whole session to a fresh, empty library.
 ## Refused while `generating` (the worker holds `WorldGen`; see `settlements()`): answers false.

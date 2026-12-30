@@ -4378,7 +4378,7 @@ func _on_refine_undo() -> void:
 			_refine_say("undo skipped — that variant has moved or changed since", "warn")
 			_refresh_inspector()
 			return
-		if _bridge.as_remove_item(uid, idx):
+		if _bridge.as_remove_item(uid, idx, true):
 			_dirty = true
 			_preview_index = maxi(0, idx - 1)
 			_refine_say("%s variant removed; the original is as it was" % String(rec.get("what", "")), "accent")

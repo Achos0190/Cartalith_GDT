@@ -951,12 +951,16 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("annotation_undo.rs", 636),
     // 3267 + 25: the open project's record of the library (`held_record.rs`, which went to `cartalith-assets`): the field, and
     // where the session tells it of a rename and a deletion (2026-12-30).
-    ("asset_bridge.rs", 3292),
+    // 3292 + 27: the same record hears of every picture that comes in, of a move and of an undo: `add_picture`, `tell_held`,
+    // `undo_item`, all on the session, which has the pixels (2026-12-30).
+    ("asset_bridge.rs", 3319),
     ("asset_bridge_ap89_tests.rs", 380),
     ("asset_bridge_move_tests.rs", 183),
     ("asset_bridge_pins_tests.rs", 174),
-    ("asset_store.rs", 515),
-    ("asset_store_tests.rs", 327),
+    // 515 + 9, and 327 + 34 for its test: the store keeps what a picture was called before (`LibraryItem::former`), which only the
+    // device's `index.json` has (2026-12-30).
+    ("asset_store.rs", 524),
+    ("asset_store_tests.rs", 361),
     // 664 + 243: R1.5 AK-1, the land digest (`field_digest`) and its tests: the atlas key follows the heights.
     // 907 - 28: R2 T3-0, `human_bytes` to `export_raster_core.rs`, with its test.
     // 879 - 1: RR-5 (2026-12-29), the switches and what read them.
@@ -1229,7 +1233,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("way_join_census.rs", 531),
     // 315 + 101: the open project's record of the asset library (`held_record.rs` in `cartalith-assets`): the two functions that lend
     // it the session's pictures, and the tests of the session's part (2026-12-30).
-    ("world_art.rs", 416),
+    // 416 + 247: tests only, less two lines: every way a missing picture comes back, and the random orders of edits, opens and
+    // saves against a model, which need the session (2026-12-30).
+    ("world_art.rs", 663),
     // New: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness itself, a `#[cfg(test)]` module (cdylib-only crate, so not `tests/`).
     // 758 + 3: R1.5 FX-08a (as `regen_keep.rs`). + 52: R1.5 C-2, one digest line per parameter (`param_lines`) and its test, asked for by the preparation's review.
     // 813 + 6: R1.5 SW-1, a world records how its volcanoes were stamped: its line.

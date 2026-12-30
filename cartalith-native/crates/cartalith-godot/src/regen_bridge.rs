@@ -165,6 +165,9 @@ impl WorldGen {
         }
         self.regen_take();
         let Some(mut k) = self.regen_held.take() else { return false };
+        // Not with the rest: after a run that failed, that waits while the user can go on with the library, and this record is to
+        // hear of it. So it goes back to the library below, and is taken from there again.
+        k.library_record = self.asset_library.held.take();
         let roster = k.civ.as_ref().map(|c| rk::merge_roster(&c.roster, &c.places, &self.seeded_roster(p)));
         // `AssertUnwindSafe`: after a panic nothing of the half-made world is read again, it is released whole.
         let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -184,6 +187,7 @@ impl WorldGen {
             Err(_) => {
                 self.release_world();
                 self.journey_carry = None;
+                self.asset_library.held = k.library_record.take();
                 self.regen_held = Some(k);
                 false
             }
@@ -265,7 +269,7 @@ impl WorldGen {
             snapshots: std::mem::take(&mut store.snapshots),
             foreign: std::mem::take(&mut self.carried_foreign),
             world_art: std::mem::take(&mut self.world_art),
-            library_record: self.asset_library.held.take(),
+            library_record: None, // `run_generation` takes it
             world_name: (self.world_name.clone(), self.world_name_typed),
             civ: self.civ.take().or_else(|| self.turned_civ.take()).map(OldCiv::from),
             ground,

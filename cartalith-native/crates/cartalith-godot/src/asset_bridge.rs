@@ -41,6 +41,7 @@ use cartalith_assets::{
     check_png_header, compute_cells, count_cells, encode_png, fit_to_bottom, item_hash, library, plan_pack_import,
     read_pack_entries_limited, BakeFilter, render_item_with, sheet_base_name, slice_sheet, RawPin, GROUND_CANDIDATES_SET,
 };
+use cartalith_assets::held_record::{HeldRecord, PictureKey};
 use cartalith_assets::pins::{PINS_SET, PIN_DEFAULT_COLOUR, clean_pin_name, is_pin_colour};
 
 use cartalith_assets::lineart::{LineArtOptions, LineArtResult, convert_line_art, working_image_with};
@@ -475,10 +476,10 @@ pub struct AssetLibrarySession {
     /// image; an entry whose image is gone is simply never matched. Session
     /// state only: not saved, like the pixels it describes.
     colour: HashMap<String, ColourReport>,
-    /// The open project's own record of its library, beside the device's library and never part of it; `None` for a world
-    /// that was not opened from a file. Here so that a slot the user renames or deletes takes its record along
+    /// The open project's own record of its library, beside the device's library and never part of it; `None` before the first
+    /// world. Here so that it is told of what the user does: whoever adds, moves or renames a picture, or deletes a slot, tells it
     /// (`cartalith_assets::held_record`).
-    pub held: Option<cartalith_assets::held_record::HeldRecord>,
+    pub held: Option<HeldRecord>,
     /// Which arithmetic every bake this session makes uses: the export bake
     /// ([`Self::export_pack_bytes`]), thumbnails, and the seam and sprite
     /// bakes the REFINE verbs read. Ruling CR's switched fix (2026-10-18):
@@ -571,12 +572,27 @@ impl AssetLibrarySession {
             fit_to_bottom(&mut transform, decoded.w, decoded.h, family.size());
         }
         let hash = item_hash(&decoded);
-        let item = LibraryItem::new(name, hash.clone()).with_transform(transform);
-        if !self.db.add_item(uid, item) {
-            return Err(format!("no such slot: {uid}"));
-        }
-        self.images.entry(uid.to_string()).or_default().push(decoded);
+        self.add_picture(uid, LibraryItem::new(name, hash.clone()).with_transform(transform), decoded);
         Ok(hash)
+    }
+
+    /// The one way a new picture comes into the library: its record and its pixels, side by side, and the open project's record
+    /// is told, which may have missed it. `false`, and nothing done, for an unknown slot.
+    fn add_picture(&mut self, uid: &str, item: LibraryItem, pixels: DecodedImage) -> bool {
+        if !self.db.add_item(uid, item) {
+            return false;
+        }
+        self.images.entry(uid.to_string()).or_default().push(pixels);
+        self.tell_held(|held, db, key_of| held.arrived(db, key_of, uid, db.items(uid).len() - 1));
+        true
+    }
+
+    /// Tells the open project's record of a change to the library, which is made by then.
+    fn tell_held(&mut self, change: impl FnOnce(&mut HeldRecord, &AssetDB, PictureKey)) {
+        if let Some(mut held) = self.held.take() {
+            change(&mut held, &self.db, &|uid, i| self.image(uid, i).map(store::content_key));
+            self.held = Some(held);
+        }
     }
 
     /// Keep `report` for the pack report when it has something to say: a
@@ -1008,11 +1024,10 @@ impl AssetLibrarySession {
         let (Some(item), Some(img)) = (scratch.db.items(uid).get(index), scratch.image(uid, index)) else {
             return;
         };
-        if self.db.add_item(uid, item.clone()) {
-            self.images.entry(uid.to_string()).or_default().push(img.clone());
-            if let Some(c) = scratch.colour.get(&item.hash) {
-                self.colour.insert(item.hash.clone(), c.clone());
-            }
+        if self.add_picture(uid, item.clone(), img.clone())
+            && let Some(c) = scratch.colour.get(&item.hash)
+        {
+            self.colour.insert(item.hash.clone(), c.clone());
         }
     }
 
@@ -1240,6 +1255,15 @@ impl AssetLibrarySession {
         removed
     }
 
+    /// [`Self::remove_item`] for a variant the app made itself and the user undoes: what the open project named before the variant
+    /// came is as it was, where a picture the user deletes is out of the project for good.
+    pub fn undo_item(&mut self, uid: &str, index: usize) -> bool {
+        let hash = self.db.items(uid).get(index).map(|it| it.hash.clone());
+        let removed = self.remove_item(uid, index);
+        self.tell_held(|held, db, _| held.undone(db, uid, &hash.unwrap_or_default()));
+        removed
+    }
+
     /// Drop every item from a slot without removing the slot itself — the
     /// reference's `store[uid]=[]`, used by batch-delete on a *frozen* slot
     /// (a frozen slot cannot be removed, only emptied; see
@@ -1356,6 +1380,7 @@ impl AssetLibrarySession {
             return Err(format!("{from} has no variant {}", index + 1));
         };
         let decoded = self.images.get_mut(from).expect("checked above").remove(index);
+        item.remember(from);
         if !same_family {
             item.transform = ItemTransform::default();
             if anchor_family.anchor() == Anchor::Bottom {
@@ -1367,6 +1392,7 @@ impl AssetLibrarySession {
         let list = self.images.entry(to.to_string()).or_default();
         list.push(decoded);
         let new_index = list.len() - 1;
+        self.tell_held(|held, db, key_of| held.moved(db, key_of, from, to, new_index));
         let drop_source = self.db.items(from).is_empty()
             && self.db.get(from).is_some_and(|s| s.family == Family::Custom && s.set.as_deref() == Some(GROUND_CANDIDATES_SET))
             && !self.held.as_ref().is_some_and(|h| h.misses_one_in(from));
@@ -1762,6 +1788,7 @@ impl AssetLibrarySession {
                 for i in 0..self.db.items(uid).len() {
                     let name = format!("{base}_{:02}", n + i);
                     if let Some(item) = self.db.item_mut(uid, i) {
+                        item.remember(uid);
                         item.name = name;
                     }
                 }
@@ -1787,10 +1814,10 @@ impl AssetLibrarySession {
             let new_uid = self.db.add_custom_slot(&new_name, Some("Duplicates")).uid.clone();
             let items: Vec<LibraryItem> = self.db.items(uid).to_vec();
             let pixels: Vec<DecodedImage> = self.images.get(uid).cloned().unwrap_or_default();
-            for item in items {
-                self.db.add_item(&new_uid, item);
+            for (item, pixels) in items.into_iter().zip(pixels) {
+                // What the original was called before is no name of its copy.
+                self.add_picture(&new_uid, LibraryItem { former: Vec::new(), ..item }, pixels);
             }
-            self.images.entry(new_uid).or_default().extend(pixels);
             made += 1;
         }
         made

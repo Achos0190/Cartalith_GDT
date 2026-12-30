@@ -6809,6 +6809,9 @@ func _capture_preview_png() -> PackedByteArray:
 		img.convert(Image.FORMAT_RGBA8)
 	return img.save_png_to_buffer()
 
+## The file the user was last told of that its library record is not this version's (`_write_project`): once is enough.
+var _library_told := ""
+
 ## The one place a project is actually written. Everything above routes here
 ## so the bookkeeping -- `current_project_path`, the recents list, the status
 ## line, the optional continuation -- happens once.
@@ -6849,6 +6852,10 @@ func _write_project(path: String, then: Callable = Callable(), include_lod_tiles
 	current_project_path = path
 	DccSettings.remember_project(path)
 	set_status("hint", "saved %s" % path.get_file(), "text_ghost")
+	if bridge.library_left_out and _library_told != path:
+		_library_told = path
+		_report_failure("Saved %s, but it does not list the pictures in your asset library: its own list was made by another version of Cartalith and was kept as it is."
+			% path.get_file())
 	_refresh_save_status()
 	if then.is_valid():
 		then.call()

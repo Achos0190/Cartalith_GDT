@@ -3560,14 +3560,22 @@ opened project brought is kept beside the library and laid over it at every save
 
 - an item whose picture is neither in the archive nor in the library keeps its record,
   after the slot's other items; `img` is numbered anew over the whole document;
+- **one picture is one record.** An item is found in the library by its `h`, or, without
+  one, by its name in its slot, which is all the record says of it. A reader that lets the
+  user rename or move pictures therefore SHOULD remember, on the device, what each was
+  called before and where it stood (this port: `former` in the library store's own
+  `index.json`, never in an archive), and look there too; once found, or once the picture
+  is brought back, the item follows that picture through every change the user makes;
 - a slot's name, metadata and rule, an item's name and transform, and the `pack` fields
   are written as the project had them, unless the user changed them since the open; the
   device's own values for the same slot stay the device's;
 - members and slot records the reader does not know are written back (§14.3), and so is,
-  as it was, a document whose shape it cannot read;
+  as it was, a document whose shape it cannot read (what the user adds to the library is
+  then in no record, and the writer says so);
 - what the user deletes is gone, and a slot the user renames keeps its items' records;
 - a slot of the device's library that has no picture, that the project does not name and
-  that the user did not change since the open is left out.
+  that the user did not change since the open is left out, and so is a collection of such
+  slots; that holds for a new world too.
 
 Where the project and the library say the same, the document is the library's record, byte
 for byte as before.

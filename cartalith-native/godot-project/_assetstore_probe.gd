@@ -355,6 +355,16 @@ func _phase_restart() -> void:
 	var rr: Dictionary = _bridge.asset_library_restore_document(rec)
 	_ok("R14: a foreign record merges (one slot created, no item added)", bool(rr.get("ok", false)) and int(rr.get("created", -1)) == 1 and int(rr.get("items", -1)) == 0, str(rr))
 	_ok("R15: ... and the library still holds every item and its own pack name", int(_bridge.as_pack_info().get("total_items", 0)) == before_total and String(_bridge.as_pack_info().get("name", "")) == st["pack_name"])
+	# A project whose record this version cannot read keeps it, and the shell's own save says, once for a file, that the pictures
+	# here are not in it.
+	var odd := OS.get_user_data_dir().path_join("astore_odd.cartalith")
+	_ok("R16: a project with a record of another shape opens", _bridge.save_project(odd, {"library/assets.json": '{"version":9,"slots":{"later":[]}}'}) and app._load_project(odd))
+	await _frames(12)
+	var said := []
+	for _n in 2:
+		app._write_project(odd)
+		said.append(String(app.status_slot_text("hint")).contains("does not list the pictures"))
+	_ok("R17: its save says once what it leaves out", said == [true, false], str(said))
 	_lib().open("custom")
 	await _frames(10)
 	await _shot("r_library_after_restart.png")

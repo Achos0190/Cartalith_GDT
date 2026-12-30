@@ -4540,6 +4540,10 @@ impl WorldGen {
                 // is a world with no column to write, and that file reopens
                 // with no rock readouts and no Rock paint.
                 d.set("geology", geology_written);
+                // `true`: the file's library record is one this build cannot read and was written back as it was, so the
+                // pictures in the library have no record in this project.
+                let unread = self.asset_library.held.as_ref().is_some_and(|h| h.unreadable());
+                d.set("library_left_out", unread && self.asset_library.db.total_items() > 0);
                 d
             }
             Err(e) => err(format!("could not write {path}: {e}")),
@@ -4699,8 +4703,7 @@ impl WorldGen {
         }
         // Held from here on, so that a save keeps the record also when the shell does not restore it, or this build cannot
         // read it; the restore holds it again, over the merged library.
-        let record = data.text_of(SLOT_ASSETS).unwrap_or(cartalith_assets::held_record::NONE);
-        world_art::hold(&mut self.asset_library, record, Default::default());
+        world_art::hold(&mut self.asset_library, data.text_of(SLOT_ASSETS).unwrap_or_default(), Default::default());
 
         // Ruling AZ (2026-09-28) plus the fold-in that followed it: `load_save`
         // above already restored `self.params.civ.garrison_exposure_scale`

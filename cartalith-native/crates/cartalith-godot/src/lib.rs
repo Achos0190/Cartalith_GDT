@@ -4893,7 +4893,7 @@ impl WorldGen {
         // What the outgoing project's file held beside its world is not this world's either.
         self.carried_foreign.clear();
         self.world_art.clear();
-        self.asset_library.held = None;
+        world_art::hold(&mut self.asset_library, "", Default::default());
         self.turned_civ = None;
         self.regen_report = Default::default();
         // The project-scoped half of the Markdown Vault, for exactly the reason
@@ -7257,7 +7257,7 @@ impl WorldGen {
         // never empty when it should not be, and never the last file's.
         self.carried_foreign.clear();
         self.world_art.clear();
-        self.asset_library.held = None;
+        world_art::hold(&mut self.asset_library, "", Default::default());
         // The project-scoped half of the Markdown Vault. A knowledge link
         // binds a *note* to an `entity_id` in **this** world's civ layer, and
         // `self.civ` was set to `None` a few lines above -- keeping the links
@@ -22377,10 +22377,12 @@ impl WorldGen {
         vdict! { "ok" => true, "moved" => &rows }
     }
 
-    /// Remove one item from a slot, keeping the pixel store in lockstep.
+    /// Remove one item from a slot, keeping the pixel store in lockstep. `undo` for the Undo of a verb that made the item
+    /// (`AssetLibrarySession::undo_item`).
     #[func]
-    fn as_remove_item(&mut self, uid: GString, index: i32) -> bool {
-        index >= 0 && self.asset_library.remove_item(&uid.to_string(), index as usize)
+    fn as_remove_item(&mut self, uid: GString, index: i32, #[opt(default = false)] undo: bool) -> bool {
+        let (uid, library) = (uid.to_string(), &mut self.asset_library);
+        index >= 0 && if undo { library.undo_item(&uid, index as usize) } else { library.remove_item(&uid, index as usize) }
     }
 
     /// The slots item `index` of `uid` may be moved into (`AssetLibrarySession::move_targets`): `[{uid, label}]` in

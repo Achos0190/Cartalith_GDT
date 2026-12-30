@@ -331,6 +331,9 @@ pub struct LibraryItem {
     pub name: String,
     pub hash: String,
     pub transform: ItemTransform,
+    /// Where it stood and what it was called before, as `(slot uid, name)`, latest last: a project saved then names it so, and an
+    /// item's record has nothing better to find it by (`held_record`). The device's own memory: it must never go into a project.
+    pub former: Vec<(String, String)>,
 }
 
 impl LibraryItem {
@@ -340,7 +343,15 @@ impl LibraryItem {
             name: name.into(),
             hash: hash.into(),
             transform: ItemTransform::default(),
+            former: Vec::new(),
         }
+    }
+
+    /// Notes that it stood in the slot `uid` under the name it has. Call it before either changes.
+    pub fn remember(&mut self, uid: &str) {
+        let old = (uid.to_string(), self.name.clone());
+        self.former.retain(|f| *f != old);
+        self.former.push(old);
     }
 
     /// Builder-style: override the transform.
@@ -684,7 +695,8 @@ impl AssetDB {
                 *u = nuid.clone();
             }
         }
-        if let Some(items) = self.store.remove(uid) {
+        if let Some(mut items) = self.store.remove(uid) {
+            items.iter_mut().for_each(|it| it.remember(uid));
             self.store.insert(nuid.clone(), items);
         }
         self.collections.rename_uid(uid, &nuid);
@@ -769,6 +781,7 @@ impl AssetDB {
                     img: img_idx,
                     name: it.name.clone(),
                     t: it.transform.clone(),
+                    former: it.former.clone(),
                 });
                 img_idx += 1;
             }
@@ -973,7 +986,7 @@ impl AssetDB {
                 };
                 let hash = crate::raster::item_hash(&decoded);
                 let library_item = LibraryItem::new(item.name.clone(), hash).with_transform(item.t.clone());
-                self.add_item(&uid, library_item);
+                self.add_item(&uid, LibraryItem { former: item.former.clone(), ..library_item });
                 restored.push((uid.clone(), decoded));
             }
         }
@@ -1245,6 +1258,10 @@ pub struct ItemRecord {
     pub img: usize,
     pub name: String,
     pub t: ItemTransform,
+    /// [`LibraryItem::former`]. Never serialized, so that no project and no pack has it; the device's store writes and reads it
+    /// (`former` of an item in its `index.json`).
+    #[serde(skip)]
+    pub former: Vec<(String, String)>,
 }
 
 /// Parse one `items[]` entry inside a [`SlotRecord`] — `None` if `img` is
@@ -1255,7 +1272,9 @@ fn parse_item_record(v: &Value) -> Option<ItemRecord> {
     let img = obj.get("img")?.as_u64()? as usize;
     let name = obj.get("name").and_then(Value::as_str).unwrap_or("").to_string();
     let t = normalize_transform(obj.get("t"));
-    Some(ItemRecord { img, name, t })
+    let former = obj.get("former").and_then(Value::as_array).into_iter().flatten();
+    let former = former.filter_map(|f| Some((f.get(0)?.as_str()?.to_string(), f.get(1)?.as_str()?.to_string()))).collect();
+    Some(ItemRecord { img, name, t, former })
 }
 
 /// One slot's persisted record — the reference's `rec` object built inside

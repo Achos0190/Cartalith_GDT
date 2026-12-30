@@ -1,65 +1,109 @@
 green none: 0 test(s): 
-red   nothing-held: 10 test(s): what_the_user_deletes_or_renames_stays_so, a_missing_picture_keeps_its_record_beside_one_that_is_here, a_project_of_which_nothing_is_here_keeps_its_record, an_embedded_picture_that_is_not_here_is_ke
+red   nothing-held: 19 test(s): what_the_user_deletes_or_renames_stays_so, a_picture_changed_while_the_project_was_closed_is_one_record, an_embedded_picture_that_is_not_here_is_kept, a_name_two_pictures_had_goes_to_the_one_that_ha
 red   uid-blank-name: 1 test(s): a_record_is_found_where_the_merge_files_it
 red   uid-blank-set: 1 test(s): a_record_is_found_where_the_merge_files_it
-red   blank-slot: 1 test(s): the_project_keeps_its_own_values_until_the_user_changes_one
-red   item-by-name: 6 test(s): what_the_user_deletes_or_renames_stays_so, a_project_whose_pictures_are_all_here_is_written_as_the_library_has_it, a_missing_picture_keeps_its_record_beside_one_that_is_here, what_this_build_does_not
-red   item-by-key: 2 test(s): an_embedded_picture_that_is_not_here_is_kept, an_embedded_picture_the_device_did_not_take_stays_in_the_project
-red   keep-library-wins: 4 test(s): the_project_keeps_its_own_values_until_the_user_changes_one, a_project_of_which_nothing_is_here_keeps_its_record, the_first_projects_record_does_not_reach_the_second, the_kept_record_follows_the
-red   keep-edit-lost: 6 test(s): what_the_user_deletes_or_renames_stays_so, a_missing_picture_keeps_its_record_beside_one_that_is_here, what_this_build_does_not_know_is_kept, the_project_keeps_its_own_values_until_the_user_changes
-red   keep-unknown-lost: 1 test(s): what_this_build_does_not_know_is_kept
+red   blank-slot: 2 test(s): the_project_keeps_its_own_values_until_the_user_changes_one, every_order_of_edits_opens_and_saves_keeps_one_record_a_picture
+red   keep-library-wins: 8 test(s): a_name_two_pictures_had_goes_to_the_one_that_had_it_last, a_name_the_picture_never_had_here_needs_the_key, the_first_projects_record_does_not_reach_the_second, a_project_of_which_nothing_is_here
+red   keep-edit-lost: 9 test(s): an_undone_variant_leaves_the_missing_record, what_the_user_deletes_or_renames_stays_so, what_this_build_does_not_know_is_kept, the_project_keeps_its_own_values_until_the_user_changes_one, a_missing
+red   keep-unknown-lost: 5 test(s): what_the_user_deletes_or_renames_stays_so, what_this_build_does_not_know_is_kept, a_picture_put_back_is_not_taken_for_a_missing_one, a_picture_that_came_back_is_the_users_to_change, a_missing_pi
 red   keep-removed-back: 1 test(s): what_the_user_deletes_or_renames_stays_so
-red   stale-key: 2 test(s): an_embedded_picture_that_is_not_here_is_kept, an_embedded_picture_the_device_did_not_take_stays_in_the_project
-red   here-not-matched: 2 test(s): what_this_build_does_not_know_is_kept, the_project_keeps_its_own_values_until_the_user_changes_one
-red   brought-back-twice: 2 test(s): a_missing_picture_keeps_its_record_beside_one_that_is_here, an_embedded_picture_the_device_did_not_take_stays_in_the_project
-red   brought-back-old: 2 test(s): a_missing_picture_keeps_its_record_beside_one_that_is_here, an_embedded_picture_the_device_did_not_take_stays_in_the_project
-red   absent-lost: 8 test(s): what_the_user_deletes_or_renames_stays_so, a_project_of_which_nothing_is_here_keeps_its_record, a_missing_picture_keeps_its_record_beside_one_that_is_here, an_embedded_picture_that_is_not_here_is_kept
-red   misses-none: 1 test(s): a_ground_candidate_with_a_missing_picture_is_not_removed
-red   rename-left: 2 test(s): what_the_user_deletes_or_renames_stays_so, the_kept_record_follows_the_users_edits
-red   clear-ignored: 3 test(s): what_this_build_does_not_know_is_kept, what_the_user_deletes_or_renames_stays_so, the_kept_record_follows_the_users_edits
-red   strangers-written: 1 test(s): the_first_projects_record_does_not_reach_the_second
-red   strangers-collected: 1 test(s): the_first_projects_record_does_not_reach_the_second
-red   collected-by-all: 1 test(s): the_first_projects_record_does_not_reach_the_second
-red   strangers-pictured: 1 test(s): the_first_projects_record_does_not_reach_the_second
+red   stale-key: 3 test(s): a_name_the_picture_never_had_here_needs_the_key, an_embedded_picture_that_is_not_here_is_kept, an_embedded_picture_the_device_did_not_take_stays_in_the_project
+red   absent-lost: 14 test(s): a_picture_put_back_is_not_taken_for_a_missing_one, what_the_user_deletes_or_renames_stays_so, a_project_of_which_nothing_is_here_keeps_its_record, an_embedded_picture_that_is_not_here_is_kept, a_miss
 red   unplaced-lost: 1 test(s): what_this_build_does_not_know_is_kept
 red   numbers-twice: 1 test(s): a_missing_picture_keeps_its_record_beside_one_that_is_here
-red   collections-leak: 1 test(s): the_first_projects_record_does_not_reach_the_second
-red   collections-own: 1 test(s): the_first_projects_record_does_not_reach_the_second
-red   collections-project: 1 test(s): what_this_build_does_not_know_is_kept
-red   collections-new: 1 test(s): the_first_projects_record_does_not_reach_the_second
 red   not-an-object: 1 test(s): what_this_build_does_not_know_is_kept
 red   items-reshaped: 1 test(s): what_this_build_does_not_know_is_kept
 red   second-record: 1 test(s): what_this_build_does_not_know_is_kept
 red   blank-licence: 1 test(s): a_project_whose_pictures_are_all_here_is_written_as_the_library_has_it
 red   none-is-a-record: 1 test(s): the_first_projects_record_does_not_reach_the_second
+red   no-record-unread: 1 test(s): the_first_projects_record_does_not_reach_the_second
 red   empty-library: 1 test(s): the_first_projects_record_does_not_reach_the_second
 red   unread-rewritten: 1 test(s): what_this_build_does_not_know_is_kept
 red   own-text: 1 test(s): a_project_whose_pictures_are_all_here_is_written_as_the_library_has_it
 red   project-text: 3 test(s): a_project_of_which_nothing_is_here_keeps_its_record, the_first_projects_record_does_not_reach_the_second, the_kept_record_follows_the_users_edits
 red   art-lost: 2 test(s): an_embedded_picture_that_is_not_here_is_kept, an_embedded_picture_the_device_did_not_take_stays_in_the_project
 red   art-of-unknown-slots: 1 test(s): an_embedded_picture_that_is_not_here_is_kept
+red   strangers-written: 3 test(s): the_first_projects_record_does_not_reach_the_second, a_former_name_comes_after_a_present_one, a_picture_changed_while_the_project_was_closed_is_one_record
+red   strangers-touched: 4 test(s): what_the_user_deletes_or_renames_stays_so, a_picture_that_came_back_is_the_users_to_change, the_first_projects_record_does_not_reach_the_second, a_picture_changed_while_the_project_was_closed_is
+red   strangers-numbered: 2 test(s): a_former_name_comes_after_a_present_one, a_picture_changed_while_the_project_was_closed_is_one_record
+red   strangers-collected: 1 test(s): the_first_projects_record_does_not_reach_the_second
+red   strangers-pictured: 5 test(s): a_missing_picture_keeps_its_record_beside_one_that_is_here, the_first_projects_record_does_not_reach_the_second, a_former_name_comes_after_a_present_one, a_missing_picture_comes_back_by_every_w
+red   nothing-to-write: 9 test(s): a_project_of_which_nothing_is_here_keeps_its_record, the_first_projects_record_does_not_reach_the_second, a_name_two_pictures_had_goes_to_the_one_that_had_it_last, a_project_whose_pictures_are_al
+red   collected-by-all: 2 test(s): the_first_projects_record_does_not_reach_the_second, a_picture_changed_while_the_project_was_closed_is_one_record
+red   collections-leak: 1 test(s): the_first_projects_record_does_not_reach_the_second
+red   collections-new: 1 test(s): the_first_projects_record_does_not_reach_the_second
+red   collections-dangling: 1 test(s): the_first_projects_record_does_not_reach_the_second
+red   collections-empty: 1 test(s): the_first_projects_record_does_not_reach_the_second
+red   item-by-name: 13 test(s): a_former_name_comes_after_a_present_one, a_picture_put_back_is_not_taken_for_a_missing_one, a_missing_picture_keeps_its_record_beside_one_that_is_here, what_the_user_deletes_or_renames_stays_so, a_p
+red   item-by-key: 4 test(s): a_name_the_picture_never_had_here_needs_the_key, an_embedded_picture_that_is_not_here_is_kept, a_picture_that_came_back_is_the_users_to_change, an_embedded_picture_the_device_did_not_take_stays_in_the
+red   item-of-any-slot: 1 test(s): a_missing_picture_keeps_its_record_beside_one_that_is_here
+red   former-unknown: 4 test(s): a_name_two_pictures_had_goes_to_the_one_that_had_it_last, a_picture_changed_while_the_project_was_closed_is_one_record, a_former_name_comes_after_a_present_one, every_order_of_edits_opens_and_saves
+red   former-any-name: 1 test(s): every_order_of_edits_opens_and_saves_keeps_one_record_a_picture
+red   former-of-a-key: 1 test(s): a_former_name_comes_after_a_present_one
+red   former-as-good: 1 test(s): a_former_name_comes_after_a_present_one
+red   pairs-unsorted: 1 test(s): a_former_name_comes_after_a_present_one
+red   picture-twice: 1 test(s): a_picture_put_back_is_not_taken_for_a_missing_one
+red   item-twice: 4 test(s): a_former_name_comes_after_a_present_one, a_picture_put_back_is_not_taken_for_a_missing_one, a_picture_changed_while_the_project_was_closed_is_one_record, a_picture_that_came_back_is_the_users_to_change
+red   here-not-matched: 10 test(s): a_name_two_pictures_had_goes_to_the_one_that_had_it_last, a_picture_changed_while_the_project_was_closed_is_one_record, what_this_build_does_not_know_is_kept, a_name_the_picture_never_had_here_n
+red   one-for-two: 1 test(s): a_picture_put_back_is_not_taken_for_a_missing_one
+red   elsewhere-moves-in: 3 test(s): a_former_name_comes_after_a_present_one, a_picture_changed_while_the_project_was_closed_is_one_record, every_order_of_edits_opens_and_saves_keeps_one_record_a_picture
+red   elsewhere-untouchable: 1 test(s): a_picture_changed_while_the_project_was_closed_is_one_record
+red   elsewhere-unfindable: 1 test(s): a_former_name_comes_after_a_present_one
+red   name-unfindable: 2 test(s): a_name_the_picture_never_had_here_needs_the_key, a_picture_changed_while_the_project_was_closed_is_one_record
+red   name-of-a-key: 1 test(s): a_name_the_picture_never_had_here_needs_the_key
+red   brought-back-old: 4 test(s): an_undone_variant_leaves_the_missing_record, a_missing_picture_keeps_its_record_beside_one_that_is_here, a_picture_that_came_back_is_the_users_to_change, every_order_of_edits_opens_and_saves_keep
+red   brought-back-twice: 7 test(s): an_undone_variant_leaves_the_missing_record, a_picture_that_came_back_is_the_users_to_change, a_picture_put_back_is_not_taken_for_a_missing_one, a_missing_picture_keeps_its_record_beside_one_th
+red   put-back-is-another: 1 test(s): a_picture_put_back_is_not_taken_for_a_missing_one
+red   moved-stays: 3 test(s): a_picture_put_back_is_not_taken_for_a_missing_one, a_picture_that_came_back_is_the_users_to_change, a_missing_picture_comes_back_by_every_way_in
+red   moved-in-unseen: 1 test(s): a_picture_that_came_back_is_the_users_to_change
+red   undone-deletes: 3 test(s): an_undone_variant_leaves_the_missing_record, every_order_of_edits_opens_and_saves_keeps_one_record_a_picture, a_missing_picture_comes_back_by_every_way_in
+red   undone-of-the-open: 1 test(s): an_undone_variant_leaves_the_missing_record
+red   beyond-the-first: 2 test(s): an_undone_variant_leaves_the_missing_record, a_picture_put_back_is_not_taken_for_a_missing_one
+red   misses-none: 2 test(s): a_former_name_comes_after_a_present_one, a_ground_candidate_with_a_missing_picture_is_not_removed
+red   misses-elsewhere: 1 test(s): a_former_name_comes_after_a_present_one
+red   rename-left: 1 test(s): what_the_user_deletes_or_renames_stays_so
+red   rename-leaves-items: 4 test(s): what_the_user_deletes_or_renames_stays_so, a_former_name_comes_after_a_present_one, every_order_of_edits_opens_and_saves_keeps_one_record_a_picture, the_kept_record_follows_the_users_edits
+red   delete-leaves-items: 5 test(s): an_embedded_picture_that_is_not_here_is_kept, what_the_user_deletes_or_renames_stays_so, a_former_name_comes_after_a_present_one, the_kept_record_follows_the_users_edits, every_order_of_edits_
+red   clear-ignored: 3 test(s): what_this_build_does_not_know_is_kept, what_the_user_deletes_or_renames_stays_so, the_kept_record_follows_the_users_edits
+red   clear-leaves-items: 1 test(s): what_the_user_deletes_or_renames_stays_so
+red   former-twice: 1 test(s): a_name_two_pictures_had_goes_to_the_one_that_had_it_last
+red   former-slot: 2 test(s): former_names_survive_a_restart_and_stay_on_the_device, every_order_of_edits_opens_and_saves_keeps_one_record_a_picture
+red   former-not-loaded: 1 test(s): former_names_survive_a_restart_and_stay_on_the_device
+red   former-not-stored: 1 test(s): former_names_survive_a_restart_and_stay_on_the_device
+red   former-name: 2 test(s): former_names_survive_a_restart_and_stay_on_the_device, every_order_of_edits_opens_and_saves_keeps_one_record_a_picture
+red   former-move: 2 test(s): former_names_survive_a_restart_and_stay_on_the_device, every_order_of_edits_opens_and_saves_keeps_one_record_a_picture
+red   former-of-a-copy: 1 test(s): a_missing_picture_comes_back_by_every_way_in
 red   hold-no-key: 1 test(s): an_embedded_picture_the_device_did_not_take_stays_in_the_project
-red   document-no-key: 1 test(s): an_embedded_picture_the_device_did_not_take_stays_in_the_project
 red   own-text-form: 1 test(s): the_kept_record_follows_the_users_edits
-red   delete-custom: 1 test(s): an_embedded_picture_the_device_did_not_take_stays_in_the_project
-red   delete-built-in: 1 test(s): the_kept_record_follows_the_users_edits
+red   arrival-no-key: 1 test(s): an_embedded_picture_the_device_did_not_take_stays_in_the_project
+red   arrival-not-told: 3 test(s): every_order_of_edits_opens_and_saves_keeps_one_record_a_picture, an_embedded_picture_the_device_did_not_take_stays_in_the_project, a_missing_picture_comes_back_by_every_way_in
+red   move-not-told: 1 test(s): a_missing_picture_comes_back_by_every_way_in
+red   undo-not-told: 2 test(s): every_order_of_edits_opens_and_saves_keeps_one_record_a_picture, a_missing_picture_comes_back_by_every_way_in
+red   delete-custom: 1 test(s): the_kept_record_follows_the_users_edits
+red   delete-built-in: 2 test(s): the_kept_record_follows_the_users_edits, every_order_of_edits_opens_and_saves_keeps_one_record_a_picture
 red   clear-not-told: 1 test(s): the_kept_record_follows_the_users_edits
-red   rename-not-told: 1 test(s): the_kept_record_follows_the_users_edits
+red   rename-not-told: 2 test(s): the_kept_record_follows_the_users_edits, every_order_of_edits_opens_and_saves_keeps_one_record_a_picture
 red   candidate-removed: 1 test(s): a_ground_candidate_with_a_missing_picture_is_not_removed
 green none: 
-red   absorb-record: a new world holds nothing of the project; an imported world holds nothing of the project
+red   absorb-record: a new world holds nothing of the project; an imported world holds nothing of the project; a new world has the device's picture, not the project's slots ({ "Hill": ["mine.png"
 red   load-record: a plain load holds nothing of it; a plain load holds nothing of it
-red   generate-loses-it: the record is unchanged after the Generate
-red   open-does-not-hold: the later record and its picture are kept ()
-red   restore-does-not-hold: the record is unchanged; the record is unchanged; the record is unchanged after the Generate; the later record and its picture are kept ({"collections":{},"kind":"cartalith-asset
+red   undo-is-a-deletion: brought back by a verb and undone: missing as before ({ "Hill": ["hill2.png"] })
+red   generate-loses-it: the record is unchanged after the Generate; a Generate with the keep; what was done between them counts ({  })
+red   failed-generate-keeps-it: what was done between them counts ({  })
+red   open-does-not-hold: the later record and its picture are kept (); a record of another shape: the save says what it leaves out ([false, false])
+red   restore-does-not-hold: the record is unchanged; the record is unchanged; the record is unchanged after the Generate; the later record and its picture are kept ({"collections":{},"kind":"cartalith-asset; renamed meanwhile, ro
 red   unrestored-art-lost: the later record and its picture are kept ({"version":9,"slots":{"later":[]}})
 red   refused-art-lost: the later record and its picture are kept ({"collections":{},"kind":"cartalith-asset
+red   used-slots-unsaid: its record names its picture in the file ({ "img": 0.0, "name": "beacon.png", "t": {; it comes along
+red   left-out-always: and the save says that nothing is left out
+red   left-out-of-nothing: a record of another shape: the save says what it leaves out ([true, true])
 green none: 0 test(s): 
+red   collections-project: 1 test(s): what_this_build_does_not_know_is_kept
+red   former-any-slot: 1 test(s): a_missing_picture_keeps_its_record_beside_one_that_is_here
 red   clear-too-much: 1 test(s): what_this_build_does_not_know_is_kept
-red   strangers-touched: 1 test(s): the_first_projects_record_does_not_reach_the_second
 green none: 
 red   absorb-art: an imported world holds nothing of the project
 green none: 0 test(s): 
 green none: 
 red   absorb-foreign: an imported world holds nothing of the project
-58 mutants in 3 build(s), 0 not as expected: []
+102 mutants in 3 build(s), 0 not as expected: []

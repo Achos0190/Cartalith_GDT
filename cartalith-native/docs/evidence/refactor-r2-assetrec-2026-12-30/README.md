@@ -1,7 +1,9 @@
 # The asset library's record survives an open and a save (2026-12-30, branch `r2-assetrec`)
 
 The data loss PT-2 found (`refactor-r2-pt-2026-12-30/`): open a project on a device that has none of its library's
-pictures, save it, and `library/assets.json` is gone. Base `fef869a3d`. No plan step, no change to the file format.
+pictures, save it, and `library/assets.json` is gone. Base `fef869a3d`, since joined with `e70ec6e50`. No plan step, no
+change to the file format. **State:** built, checked (FAIL: two faults), **mended after the check** ("After the check", at the
+end); the mended state has not been checked again. The parts before "Independent check" say what holds now.
 
 ## The cause
 
@@ -16,11 +18,17 @@ project.
 
 * `crates/cartalith-assets/src/held_record.rs` (new): the open project's record (`HeldRecord`), kept beside the library
   and never in it, and `document`, which lays it over the library's record at every save. Its head says what a save writes.
+  Each picture the project names is matched with one of the library's **once and for good**, at the open or when it comes in.
+* `library.rs`: a library's picture remembers what it was called before and where it stood (`LibraryItem::former`). That is
+  the device's own: its store (`index.json`, a field an older build reads past) has it, a project and a pack never do.
 * `cartalith-godot`: `world_art.rs` `hold` and `document` lend it the session's pictures; `project_bridge.rs` holds the
   record in `project_open` and again in `asset_library_restore_document`, writes the document through it, and writes the
-  project's embedded pictures that did not go into the library back out; `asset_bridge.rs` tells it of a rename, a deletion
-  and a clear (the two copies of the picture re-keying in `batch_rename` and `pin_update` became one function);
-  `lib.rs` `load_save` and `absorb` drop it, `regen_bridge.rs` carries it over a Generate that keeps the user's data.
+  project's embedded pictures that did not go into the library back out; `asset_bridge.rs` tells it of every picture that
+  comes in (`add_picture`, the one way), of a move, an undo, a rename, a deletion and a clear; `lib.rs` `load_save` and
+  `absorb` replace it by that of a project without a record, `regen_bridge.rs` carries it over a Generate that keeps the
+  user's data, and gives it back to the library when that Generate fails.
+* The shell: the Undo of a REFINE verb says that it is one (`as_remove_item`'s third argument), and a save that kept a
+  record of another version says once that the user's pictures are not in it (`app.gd` `_write_project`).
 * Every save goes through `project_engine_built_documents`, so an autosave, a recovery save and Save As write the same.
 
 ## What holds, before and after
@@ -30,19 +38,36 @@ project.
 | # | Case | Before | Now |
 |---|---|---|---|
 | 1 | None of the pictures here | the whole document lost | the project's own text, byte for byte, at every save |
-| 2 | Some here, some not | the missing items' records lost, their neighbours stayed | they stay, after those that are here (`img`, which only tells items apart, is numbered anew). Import the picture again, under its name or with its key: one item, with the values the user gives it |
+| 2 | Some here, some not | the missing items' records lost, their neighbours stayed | they stay, after those that are here (`img`, which only tells items apart, is numbered anew). Bring the picture back, under its name or with its key: it is that item from then on, one record, and what the user then does with it (delete, replace, rename, move) counts, in that session and later |
 | 3 | The device has the slot under another rule, tags, scale, or has a pack name of its own | the device's values went into the project | the project keeps its own, field by field; what the user changes after the open is written. The device's library is not changed by it |
 | 4 | All here, and the library says the same | the library's text | the same bytes |
-| 5 | Two projects after each other | the first one's empty slots and collections, which the open leaves in the device's library, were written into the second if the device held any picture | left out, unless the user touches them; slots of the device that hold a picture are written as before |
-| 6 | A new world or an imported heightmap after an open | the record did not reach it. **Found on the way:** an imported world took the outgoing project's unknown files along (`carried_foreign`) | neither does |
-| 7 | The user deletes an item, a slot or a built-in slot's contents, or clears the library | deleted | deleted; a rename takes the missing pictures' records along; a clear leaves what this build could not show |
-| 8 | A project of a newer app | unknown fields, families and second records of a slot lost; a document of another shape lost | all kept; the document written back as it was, with its embedded pictures |
+| 5 | Two projects after each other | the first one's empty slots and collections, which the open leaves in the device's library, were written into the second if the device held any picture | left out, unless the user touches them; slots of the device that hold a picture are written as before. A leftover collection keeps only slots that are in the file, and goes when none is |
+| 6 | A new world or an imported heightmap after an open | the record did not reach it. **Found on the way:** an imported world took the outgoing project's unknown files along (`carried_foreign`) | neither does, and with a picture on the device its empty slots and its collections do not either. The pack's name, author and licence, and the tags and rule of a slot that holds a picture, are the device's by then and go along, as before (question 2) |
+| 7 | The user deletes an item, a slot or a built-in slot's contents, or clears the library | deleted | deleted, also a picture that was brought back; a rename takes the missing pictures' records along; a clear leaves what this build could not show. The Undo of a REFINE verb is no deletion: what was missing before it is missing again |
+| 8 | A project of a newer app | unknown fields, families and second records of a slot lost; a document of another shape lost | all kept; the document written back as it was, with its embedded pictures. **What the user adds then has no record** (below) |
 | 9 | An embedded picture the device did not take (its own pin stands there, or the picture is damaged) | record and picture lost | both stay |
-| 10 | A Generate that keeps the user's data | lost, as in 1 | kept |
+| 10 | A Generate that keeps the user's data | lost, as in 1 | kept; after one that failed, too, with what the user did to the library meanwhile |
+| 11 | All pictures here, some renamed or moved, or their slot renamed, while the project was closed | right | one record a picture: the project's own name and slot, as in row 3, until the user touches it with the project open |
 
-**What it cannot do.** Something the user deletes while the project is closed looks like something this device never had:
-its record stays in the project. A value the user sets back to what the device had at the open reads as not edited. A
-`library/assets.json` that is no JSON at all is still left out at the open, with a warning.
+**How a picture is recognised.** A record has a name, a slot and a transform; a key (`h`, a digest and the size) only when
+the world places the slot, so that the file embeds the picture. There is no size, source or digest otherwise, and to add one is
+a change to the format. Of the 3,060 projects under `C:/cw` none holds a record of the library, so this is from the code. By
+its key when it has one; else by its present name in the project's slot; else by a name and slot the device remembers for it,
+the latest first.
+
+**What it cannot do.**
+
+* Something the user deletes while the project is closed looks like something this device never had: its record stays in the
+  project.
+* A picture renamed or moved **by a build before this one, by an older build in between, or on another device** is not
+  recognised: the project's record stays beside the library's own. Once: the number does not grow with opens and saves.
+* A missing picture that the user brings back under another name is a new one, and its record stays. Two pictures without a
+  key that were called alike in one slot are told apart by which had the name last.
+* A `library/assets.json` this build cannot read (another shape) is written back whole, so what the user adds to the library
+  with that project open has no record in it. A second place for it would be a change to the format, and a merge could spoil
+  what the newer app reads. The save says so, once a file. One that is no JSON at all is still left out at the open, with a
+  warning.
+* A value the user sets back to what the device had at the open reads as not edited.
 
 ## Questions for the owner
 
@@ -50,7 +75,8 @@ its record stays in the project. A value the user sets back to what the device h
    changes it with the project open: nothing it held is lost. The other answer: a slot tagged anew while the project was
    closed goes into it at the next save, as it did.
 2. **Should an open go on filling the device's library** with the project's empty slots, collections and blank details
-   (Ruling FR)? Not changed. A save no longer needs it, and the slots pile up over many projects.
+   (Ruling FR)? Not changed. A save no longer needs it, and the slots pile up over many projects. The pack's name, author
+   and licence and a slot's tags and rule still reach the next world this way.
 
 Found, not changed: a blank pack licence is read as CC0 at an open, by the device's library and, when all is here, by the
 next save (the reference does so too, and case 4 is to stay byte for byte). Where the project's record is written, a blank
@@ -59,42 +85,42 @@ one stays blank.
 ## Proof
 
 From `cartalith-native/`, `CARGO_TARGET_DIR` set to the tree's own target; `<copy>` and `<parent copy>` made by
-`refactor-rr-2026-12-28/gui/make_copy.sh` from this tree and from `fef869a3d`.
+`refactor-rr-2026-12-28/gui/make_copy.sh` from this tree and from `e70ec6e50`. All of it on the mended state.
 
-* **12 Rust tests**: 9 in `held_record.rs` (cases 1 to 5, 7 to 9, and that a record is found under the uid the merge files it
-  under) and 3 in `world_art.rs` for the session's part (rename, delete, clear; a ground candidate with a missing picture;
-  embedded pictures that were not taken). The parent has no such functions, so "red on the parent" is the mutant
-  `nothing-held`, which writes what the parent wrote: 10 of the 12 are red. The other two hold what must not change: the
-  uid rule, and case 4.
-* **The probe**, `_resavefix_probe.gd --elsewhere <archive>` (new): the populated project opened on a device without its
-  pictures, saved twice, a Generate with the keep, a newer app's record with a refused picture, a record this build cannot
-  read, a plain load, a new world, an imported heightmap. Here 35 checks green; **on the parent's library 6 red**: the
-  record after each save and after the Generate, the later record and its picture (twice), the imported world. The gate
-  `populated` runs this leg now, on the step's side.
-* **58 mutants, all red**: `python -I mutants.py <target> <scratch> <copy>` (49 by the Rust tests, 9 by the probe; output in
-  `mutants.txt`, about 8 min; it leaves a build with the switches in `<copy>` and the target, so build again after it). An
-  earlier run was worth nothing: one mutant was always on, so everything read red, its own control run included. With that
-  mended seven mutants lived; the tests that catch them were added, and one of them showed that a slot the user puts into
-  a collection was left out (mended).
+* **22 Rust tests**: 16 in `held_record.rs`, 5 in `world_art.rs` for the session's part, 1 in `asset_store_tests.rs` (a former
+  name survives a restart and stays on the device). One of them walks: 50 random orders of 40 steps, of bring back, undo,
+  import, delete, replace, rename (of pictures and of slots), move, delete a slot, open, save, another world, against a model
+  that knows each picture by a number; more than 200 pictures are brought back in them, and after every save each picture must
+  be in the file once, in the slot and under the name the model says.
+* **The probe**, `_resavefix_probe.gd --elsewhere <archive>`, which the gate `populated` runs in 3 s on this tree's library:
+  113 checks green. `_library_edits` holds the cases of `check_faults.gd` and more: brought back, then deleted, replaced,
+  renamed, moved, undone, each saved, opened and saved again; after a Generate and after one that failed; three rounds of
+  renaming and one of moving with another world open; a project without a record; a new world; a placed pin that is deleted; a
+  record of another shape. **Red on the build the check saw (`c4598a06c`): 18**, all in the new part (two of them ask
+  for an answer that build does not give, `library_left_out`); **on the parent (`e70ec6e50`): 24**.
+* **102 mutants, all red**: `python -I mutants.py <target> <scratch> <copy>` (88 by the Rust tests, 14 by the probe; output in
+  `mutants.txt`, about 7 min; it leaves a build with the switches in `<copy>` and the target, so build again after it). Two
+  runs before it: one worth nothing (a mutant without a switch, so its control was red and the script stopped; it now refuses
+  such a one at the start), and one with 16 survivors: 13 showed tests that looked at names only or not at all, two were not run
+  at all (a wrong filter), and one showed a condition that could never matter, which is gone.
+* `_assetstore_probe` saves a project with a record of another shape through the shell twice: the word about the left out
+  pictures comes once.
 
 | Gate | Result |
 |---|---|
-| `rr_gates.py <out> names layer lint par save has android surface --parent fef869a3d --surface-list surface.list` | 8 of 8 OK. `par` is the whole suite: **7,406 passed, 0 failed, 226 ignored** (7,394 and these 12; `names`: none gone), doctests 1 passed |
-| `rr_gates.py <out> func save-app populated keep --proj <copy>/godot-project --parent-proj <parent copy>/godot-project` | 4 of 4 OK: `populated` compares 66, 65 and 20 members with the parent's, each also after an open and a save; `keep` 12 cells |
-| `_assetstore_probe` (five phases), desktop, tablet, phone | 47 checks each, green |
-| `_custompins_probe` | phone 104 green; desktop 5 of 102 red and tablet 1 of 104 red, **line for line as on the parent** |
-| `_albatch_probe` desktop, phone; `_assetmove_probe` on the three forms; `_assetsearch_probe`; `_libexit_probe` | 13, 14; 25 each; 13; 3 and 2: green |
-| Screen cells `fgui2_walk` desktop, tablet, phone (the cells that open the library's window) against `rr_ref/gui2` | 3 of 3 PASS; they hold check lines, no pictures |
-| `--check-only` on `_resavefix_probe.gd` and `shell/app.gd` | no parse error |
+| `rr_gates.py <out> names layer lint par save has android surface --parent e70ec6e50 --surface-list surface.list` | 8 of 8 OK, in two runs. `par` is the whole suite: **7,417 passed, 0 failed, 226 ignored** (7,407 and 10 new ones; `names`: none gone), doctests 1 passed |
+| `rr_gates.py <out> func save-app populated keep --parent e70ec6e50 --proj <copy>/godot-project --parent-proj <parent copy>/godot-project` | 4 of 4 OK |
+| `gold` | not run yet |
 
-**The ratchet.** The logic went into `cartalith-assets`, which has no Godot; three files of `cartalith-godot` grew by the
-calls and by the tests of the session's part, and their pins in `layering.rs` are raised with the reason beside them
-(`asset_bridge.rs` +25, `regen_bridge.rs` +1, `world_art.rs` +101, most of it tests).
+**The ratchet.** The logic is in `cartalith-assets`, which has no Godot; what grew in `cartalith-godot` are the calls and the
+tests that need the session, and each pin in `layering.rs` has its reason beside it (`asset_bridge.rs` +25 and +27,
+`asset_store.rs` +9, its tests +34, `regen_bridge.rs` +1, `world_art.rs` +101 and +247, tests but for a few lines).
 
-**Not run:** a device; an open and a save through the shell's own dialogs on the tablet and the phone (the probe calls the
-functions the shell calls; the shell's code did not change, but for a comment).
+**Not run:** a device; an open and a save through the shell's own dialogs; the phone's `_custompins_probe`.
 
 ## Independent check (2026-12-30): FAIL, two faults to mend before the merge
+
+The check's own words, of the state before the mend; "this build" is `6967a7561`.
 
 Checked on `6967a7561` (the mend joined with the working branch) against `e70ec6e50`. The loss itself is mended: no record
 lost, nothing of one project in the device's library or, but for finding 4, in another project. But what the user takes
@@ -168,3 +194,33 @@ The walks catch the three in bold: tests are due for them, all in `project_bridg
 
 **Not run:** a device; the shell's own dialogs; the phone's `_custompins_probe`; the builder's 58 mutants again; the region
 cut-out (read only).
+
+## After the check (2026-12-30): the two faults mended, not checked again
+
+| | What `check_faults.gd` prints now | How |
+|---|---|---|
+| **A** | delete: `hill2`; replace: `better`, `hill2`; rename: `Village_01`, `hill2`; move: `hill1` in the other slot, `hill2` | a record is matched with a picture of the library once, at the open or when the picture comes in, and from then on follows it by its hash (`HeldRecord::arrived`, `moved`). When that picture is gone, the user took it out |
+| **B** | the project's two records after each of the three rounds, byte for byte | each picture remembers its former names and slots (`LibraryItem::former`), and a record is looked for among them too, the latest first |
+| **C** | the odd document alone, as before | kept, stated above, and said at the save |
+
+* **The parent is not wholly the measure for A:** there `hill2`, which is not on the device, is lost.
+* **The three wiring mutants.** "Not told which slots the world places" is red now (the placed pin's record must name its key).
+  "Held as an empty text" is gone as a fault: `HeldRecord::new` reads an empty text as a project without a record, and the
+  mutant of that line is red. **"Held before the pictures are restored" is still green, and harmless now:** a restored picture
+  comes in by `add_picture` like any other, so its record is matched then, and the deleted pin stays away in both orders (tried
+  by hand; the probe holds that a deleted pin stays away).
+* **The smaller ones:** 4 is mended for empty slots and collections, not for the pack's own fields (question 2); 5 is mended; 6
+  is as it was.
+* **Found on the way, mended:** a picture that came in by a pack, a duplicate or a refined variant was not seen as the missing
+  one; the Undo of a REFINE verb would have counted as a deletion; a Generate that failed held the record where the library's
+  changes did not reach it.
+
+**What a second checker should look at first**
+
+1. `held_record.rs` `HeldRecord::merged`, the line `let stays`: a picture that was moved to another slot while the project was
+   closed is written where the *project* has it, and is left out where it stands, until the user touches it. That is row 11, and
+   the first question's answer applied to slots.
+2. Other ways a library's picture changes than the ones that tell the record (`add_picture`, `move_item`, `batch_rename`,
+   `undo_item`, `forget_held`): one that was missed would show as A did. The walk knows only the verbs it does.
+3. The device's `index.json` with `former` in it, opened by an older build and then by this one: the older one drops it, and the
+   first limit then holds.

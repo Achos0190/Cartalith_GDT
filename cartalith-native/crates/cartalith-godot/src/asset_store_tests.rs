@@ -325,3 +325,37 @@ fn the_content_key_names_pixels_and_shape_and_validates() {
         assert!(!is_valid_key(bad), "{bad}");
     }
 }
+
+/// Protects: what a picture was called before, and where it stood, comes back after a restart, by an edit of each kind (a new
+/// name, a move, a slot's new name), beside the right picture when one before it is lost: by it a project saved before the edit
+/// finds the picture. It is the device's own memory, so the record a project gets does not have it, and an index without one is
+/// written as it always was.
+#[test]
+fn former_names_survive_a_restart_and_stay_on_the_device() {
+    let sc = Scratch::new();
+    let (mut s, dir) = (AssetLibrarySession::new(), sc.store());
+    let (mut store, _) = LibraryStore::open(&mut s, &dir, None).unwrap();
+    let oak = s.add_custom_slot("Oak", Some("Trees"));
+    for (uid, seed) in [(&oak, 1), (&oak, 2), (&"icons:hill".to_string(), 3)] {
+        s.import_item(uid, format!("p{seed}"), &png(16, 16, seed)).unwrap();
+    }
+    store.sync(&mut s, 0);
+    let index = |dir: &Path| fs::read_to_string(dir.join("index.json")).unwrap();
+    assert!(!index(&dir).contains("former"));
+    let lost = store.img_path(&content_key(s.image(&oak, 0).unwrap()));
+
+    s.batch_rename(&["icons:hill".into()], "Crag");
+    s.move_item("icons:hill", 0, &oak).unwrap();
+    let elm = s.batch_rename(std::slice::from_ref(&oak), "Elm").1.remove(0).1;
+    store.sync(&mut s, 0);
+    assert!(index(&dir).contains(r#""former":[["custom:trees/oak","p2"]]"#));
+    assert!(!serde_json::to_string(&s.db.to_library_file()).unwrap().contains("former"));
+    fs::remove_file(lost).unwrap();
+
+    let mut back = AssetLibrarySession::new();
+    let (_, report) = LibraryStore::open(&mut back, &dir, None).unwrap();
+    assert_eq!((report.items, report.skipped.len()), (2, 1));
+    assert_eq!(back.db.items(&elm), &s.db.items(&elm)[1..]);
+    let former: Vec<_> = back.db.items(&elm)[1].former.iter().map(|(uid, name)| (uid.as_str(), name.as_str())).collect();
+    assert_eq!(former, [("icons:hill", "p3"), ("icons:hill", "Crag_01"), (oak.as_str(), "Crag_01")]);
+}
