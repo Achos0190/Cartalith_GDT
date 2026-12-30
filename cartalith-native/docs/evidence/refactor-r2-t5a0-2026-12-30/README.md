@@ -73,12 +73,12 @@ compared by the gate: two runs of the parent differ from each other as much as f
 | memory read from the peak's line (`VmHWM`) | red |
 | the widest preview 2048 for 1024 | red |
 | free space gives the size of the volume | **green in the tests, on the parent too**; red in the live comparison |
-| one number of the named world "earth" | **green in the crate's tests, on the parent too**; red in the live comparison. The screen cell `newworld_sync` types the table as literals too; not run on the mutant |
+| one number of the named world "earth" | green in the crate's own tests; **red** in `cartalith-godot`'s `world_digest::the_civ_layer_at_the_apps_settings_is_as_recorded`, on the parent as here, and in the live comparison |
 
 ## For the next steps
 
 - **T5-a1:** `DRY_RUN_T5A1.md`, a dry run on three fields with planted faults, and `tools/move_fields.py`, the script it used.
 - Each step adds the crates its code names to `Cargo.toml` and to the row in `crate_layering.rs`, lowers `lib.rs`'s ceiling, and takes a file's row and one of `GODOT_FILES` with each file that leaves.
-- The two green mutants are old gaps: no Rust test asks `volume_free_bytes` anything, and the table of named worlds is held by a screen cell only (Rust tests of other crates quote it and compare it with nothing).
+- The one green mutant is an old gap: no Rust test asks `volume_free_bytes` anything.
 
 **Not run:** the 27 other screen cells (`regenflow` among them, red since RR-5), GT-time, GT-bench, a device.

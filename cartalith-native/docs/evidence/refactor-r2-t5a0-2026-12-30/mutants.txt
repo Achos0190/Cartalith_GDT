@@ -52,7 +52,12 @@ exit 0 = green, except for clippy, whose finding is a warning: GT-lint compares 
 9 the first archetype number changed ([0.30, to [0.123,) | -p cartalith-app | exit 0
      4 s
 
-8 and 9 are green in the crate's tests, which are the parent's. No other ordinary test calls the two; GT-world's harness reads the table of 9 (`world_digest.rs`) and was not run on the mutant. A library with both, against the parent's (tools/live.py): red, four lines:
+8 and 9 again with all of cartalith-godot's and cartalith-app's tests (`cargo test --no-fail-fast`):
+     step, 8: 1315 passed, 0 failed: green
+     step, 9: 1314 passed, 1 failed: world_digest::the_civ_layer_at_the_apps_settings_is_as_recorded ("region: an empty layer")
+     parent, 8 and 9 together (cartalith-godot): 1313 passed, 1 failed, the same test for the same reason. So 8 is green there too
+
+A library with both, against the parent's (tools/live.py): red, four lines:
      LIVE free C:/ | 1999246454784                      (Windows: 229648687104 free)
      LIVE free C:/no such folder/none.zip | 1999246454784
      ANSWER apply earth ... became another hash
