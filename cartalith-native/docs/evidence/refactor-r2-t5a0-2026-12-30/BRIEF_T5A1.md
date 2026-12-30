@@ -3,13 +3,18 @@
 Written 2026-12-30, before the weekly usage reset (Saturday 2 January 2027, 19:00 local). State of record: `cartalith-native/docs/STATUS.md`
 ("How many steps"). This file is a starting brief, not a status.
 
-## First, before T5-a1
+## Where it stands (2026-12-30, evening before the PC was switched off)
 
-1. The branch `r2-cards` (worktree `C:/cw/fx08c`, on the owner's PC only: the push guard allows no other branches) holds Rulings LC 80 and 81. It
-   needs an independent check (does an open still lose nothing: `check_faults.gd`, gates `populated` and `keep`; does every way to a Generate pass the
-   card, Cancel leaves the map untouched, three forms), then the merge into `claude/codebase-refactor`. If its STATUS row already says merged, skip this.
-2. T5-a1 starts from the working branch after that merge, in `C:/cw/pile` with target `C:/cw/pile-target`, a new branch `r2-t5a1`. No other lane may
-   edit `cartalith-godot/src` while it runs.
+- `r2-cards` (Rulings LC 80 and 81) is checked, mended and merged.
+- **T5-a1 is built, not checked and not merged:** branch `r2-t5a1-join`, `2617476ff`, in `C:/cw/pile`, on the owner's PC only (the push guard allows
+  no other branches). 89 of the 91 fields stand in `WorldSession`; `export_session` and `ef9` stay for later rows. 22 gates green against `57238ee84`,
+  7,426 tests. Its README: `docs/evidence/refactor-r2-t5a1-2026-12-30/README.md` on that branch.
+- **What the next session does, on that PC:** GT-time; every screen cell (`C:/cw/pile-copy` is the step, `C:/cw/pile-copy-parent` the parent); the
+  independent check (Opus high); then the merge (124 of 141, 17 open). The working branch has moved since by documents only.
+- **After the merge:** new cut-outs save where they came from (Ruling LF item 7, the owner's "Sure"; `OUTSTANDING_WORK.md`), then T5-a2.
+- A session elsewhere does not have the branch. It should not build T5-a1 again; work without `cartalith-godot/src` is open to it.
+
+The rest of this file is the brief the step was built from; the checker reads it as the list of what is easiest to get wrong.
 
 ## The step
 

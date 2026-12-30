@@ -1462,7 +1462,7 @@ checked: an independent verifier, or a merged-tree check: `refactor-merge-verify
 | Duplicate audit (Ruling LC items 15, 16) | done, read-only: 85 rows, 24 true, 29 separate, 32 near | `8d651a2f`, `4d053a8b`; merge `0d2915b7` | `refactor-dup-audit-2026-12-21/` |
 | Fable review of the near-duplicates (OG-11) | done, read-only; answered by Ruling LC item 18. Fixes: the second table | `a2778ae9`, `8807923c`; merge `45a63329` | same, `FABLE_REVIEW.md` |
 
-**How many steps, 2026-12-30 (the merge of `r2-t5a0`): 141 steps, 123 merged, 18 open; T5-a1 is next.** Basis: a step is a table row in `REFACTOR_PLAN.md` §3.1 to §3.7 that is
+**How many steps, 2026-12-30 (the merge of `r2-t5a0`): 141 steps, 123 merged, 18 open; T5-a1 is built, not checked and not merged (`refactor-r2-t5a0-2026-12-30/BRIEF_T5A1.md`).** Basis: a step is a table row in `REFACTOR_PLAN.md` §3.1 to §3.7 that is
 neither an owner-gate row (OG-2, OG-3, "OG-3 answer") nor withdrawn (FX-05, T2-e, T3-e, T5-f): 148 rows less 7. S1 is one row and both its parts are merged.
 The tick boxes, the Religions layer, the New world repairs and the small items of the fourth go-live are not plan steps and are not counted.
 The total went from 139 to 141 on 2026-12-30: FR-2 split T5-a into T5-a0, T5-a1 and T5-a2.
