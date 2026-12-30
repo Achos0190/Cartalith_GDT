@@ -3,7 +3,7 @@
 The data loss PT-2 found (`refactor-r2-pt-2026-12-30/`): open a project on a device that has none of its library's
 pictures, save it, and `library/assets.json` is gone. Base `fef869a3d`, since joined with `e70ec6e50`. No plan step, no
 change to the file format. **State:** built, checked (FAIL: two faults), **mended after the check** ("After the check", at the
-end); the mended state has not been checked again. The parts before "Independent check" say what holds now.
+end), checked again: **FAIL** ("Second check", last). The parts before "Independent check" say what holds now.
 
 ## The cause
 
@@ -231,3 +231,71 @@ cut-out (read only).
    `undo_item`, `forget_held`): one that was missed would show as A did. The walk knows only the verbs it does.
 3. The device's `index.json` with `former` in it, opened by an older build and then by this one: the older one drops it, and the
    first limit then holds.
+
+## Second check (2026-12-30): FAIL, two smaller faults
+
+On `76cae5077` (code `b37996f7c`) against `e70ec6e50`. A, B and C are mended as described. Two faults came with the mend of B:
+one keeps a change of the user out of the project, the other can lose a record. Neither grows, and the device's library is
+never harmed. `check_faults.gd` shows both, on either build (its cases D and E are new).
+
+| | Finding | This build | The parent |
+|---|---|---|---|
+| **E** | **A slot's change does not reach its pictures.** All pictures here; custom slot "Oak" is renamed "Beech" while another world is open; the project is opened, and the user tags "Beech" or renames it "Elm" | the file has the changed slot **empty**, and the picture still in "Oak" without the tag, at every later save too. On another device the user's slot is an empty one | the changed slot with its picture, and an empty "Oak" |
+| **D** | **A former name claims another device's picture.** The project's `hill` is not here; the device has a picture of its own that was once called `hill` in that slot and is `Castle_01` now | the project's record is taken for that picture. Delete it, and the record is gone; rename or move it, and the record goes along; rescale it, and the project's `hill` gets that scale | the record is lost at the first save in any case |
+
+* **E**, the cause: `HeldRecord::merged`, `let stays`, compares the picture's own record with what it was at the open. The slot
+  it stands in is not in that comparison, so its name, tags, rule and collections do not count as "the user touched it". It
+  contradicts row 11 ("until the user touches it with the project open"). A picture that is itself renamed, moved or rescaled is right.
+* **D**, the cause: `HeldItem::ago` asks only for the name and the slot. Names repeat between devices as a rule: a pack's picture
+  is called after its slot (`hill`), a batch rename gives `Name_01`. The user sees `Castle_01` and is not told that it stands for
+  `hill`. The build of the first check kept that record. The same happens with the **present** name (the device's own `hill` is
+  deleted with the project open), there since the first version; the first check did not say so, and no limit above does.
+
+**Small, no reason to fail**
+
+1. The same picture twice in one slot, under two names, changed while the project was closed: each record is compared with the
+   other copy's start (`merged` finds a picture by its hash alone), so the device's values replace the project's. None is lost. As on the parent.
+2. The word about a record of another version comes again when the user saves two such files in turn: `_library_told` holds one path.
+3. Every round of E leaves one more empty slot in the file; the parent does that too.
+
+**1. The ways a library picture changes**, from the code
+
+| Way | Tells the record |
+|---|---|
+| import, folder, pack, pack merge, sheet slicer, line art, seamless, a REFINE verb (done again too), duplicate, a pin, an embedded picture | `add_picture` |
+| delete, replace; a slot emptied by a pack, a merge or the slicer that replaces | nothing, and nothing is needed: a matched picture that is gone was taken out, a missing one stays |
+| move; Undo of a verb | `move_item`; `undo_item` |
+| batch rename of pictures, scale and pan | nothing: seen at the save |
+| rename of a slot or a pin; delete of a slot, emptying a built-in one; clear | `renamed`; `forget_held`; `cleared` |
+| a slot's tags, rule, collections | nothing: seen at the save for the slot, not for a picture that is written elsewhere (**E**) |
+
+**Walks** with a new model that knows each picture and its former names (two devices with their stores on disk; New World,
+restart, failed open, Generate with the keep, pack, merge, duplicate, REFINE and undo, all of the above; every save made twice):
+30 free walks, 77 saves, none bad; 133 aimed ones (changes while closed, open, changes, save), 2,074 saves: E, small finding 1,
+and three saves where the model was wrong (read one by one). On the parent the model is red at once.
+
+**2. The wrong record?** Two pictures that swapped names while closed: the two records stay as they were. The same name in three
+slots, moved around while closed: right. Another picture imported under a missing one's name is taken for it, as stated. Else D.
+
+**3. The device's store.** Written by this build with former names, opened and saved by the parent, opened by this one: every
+picture, slot and collection there, no crash. The parent drops the former names; the project's records then stay beside the
+library's, once, not more at the next save. A store written by the parent: the same.
+
+**4. `let stays`:** right for a picture; wrong for its slot (E).
+
+**5. The warning's flag:** set for an unreadable record with a picture in the library; not without one, not for a readable
+record, not for a New World after it. The shell's part was read, not run.
+
+**Six mutants of the check's own** (control green): a former name looked up oldest first, a move that leaves the record's slot,
+a name checked against the old slot: red. **Three live, and each does harm:**
+
+| Mutant | What it does |
+|---|---|
+| `arrived`: copies counted as one | the same picture twice in a slot, one brought back: three records for two |
+| `renamed` does not change `here.uid` | after a rename of the slot the project's own scale is replaced by the device's |
+| `new`: a key kept per slot, not per picture | a placed pin with two pictures: the second is written twice after an open and a save |
+
+**Gates** on `76cae5077`: `names par save` 3 of 3, `populated keep save-app` 3 of 3. The suite: **7,417 passed, 0 failed, 226 ignored**.
+
+**Not run:** a device; the shell's own dialogs; the builder's 102 mutants; a Generate that fails (the probe has it); the slicer,
+the folder import and line art were read only.

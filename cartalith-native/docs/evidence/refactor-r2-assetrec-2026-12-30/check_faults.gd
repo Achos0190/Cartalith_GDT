@@ -90,4 +90,32 @@ func _init() -> void:
 	open(g, "c.ctl")
 	g.as_import_item(HILL, "mine.png", pic(5))
 	save(g, "c2.ctl", "C, a picture added to it")
+
+	# D (second check): device A's picture is not on device B, whose own picture had the same name before it was renamed.
+	g = world(13)
+	g.as_import_item(HILL, "hill", pic(1))
+	save(g, "d.ctl", "D, the project of device A")
+	for act in ["delete", "rename", "move"]:
+		g = WorldGen.new()
+		g.as_import_item(HILL, "hill", pic(7))
+		g.as_batch_rename([HILL], "Castle")
+		open(g, "d.ctl")
+		match act:
+			"delete": g.as_remove_item(HILL, 0)
+			"rename": g.as_batch_rename([HILL], "Fort")
+			"move": g.as_move_item(HILL, 0, "icons:mountain")
+		save(g, "d2.ctl", "D, device B's own Castle_01, then " + act)
+
+	# E (second check): a slot renamed while another world is open, then changed with the project open.
+	g = world(14)
+	var slot: String = g.as_add_custom_slot("Oak", "Trees").uid
+	g.as_import_item(slot, "oak1", pic(1))
+	save(g, "e.ctl", "E, the project")
+	g.generate_sized(24, 640.0, 96, 64)
+	slot = g.as_batch_rename([slot], "Beech").remap[slot]
+	open(g, "e.ctl")
+	g.as_batch_tag([slot], "tall")
+	save(g, "e2.ctl", "E, renamed while closed, tagged with it open")
+	slot = g.as_batch_rename([slot], "Elm").remap[slot]
+	save(g, "e2.ctl", "E, renamed again with it open")
 	quit(0)
