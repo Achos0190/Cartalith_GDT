@@ -85,7 +85,8 @@ one stays blank.
 ## Proof
 
 From `cartalith-native/`, `CARGO_TARGET_DIR` set to the tree's own target; `<copy>` and `<parent copy>` made by
-`refactor-rr-2026-12-28/gui/make_copy.sh` from this tree and from `e70ec6e50`. All of it on the mended state.
+`refactor-rr-2026-12-28/gui/make_copy.sh` from this tree and from `e70ec6e50`. All of it on the mended state, `b37996f7c`; the
+mutants and `_custompins_probe` ran just before two rewordings for the lint (one `if` in `copy_item_from`, one line of a test).
 
 * **22 Rust tests**: 16 in `held_record.rs`, 5 in `world_art.rs` for the session's part, 1 in `asset_store_tests.rs` (a former
   name survives a restart and stays on the device). One of them walks: 50 random orders of 40 steps, of bring back, undo,
@@ -97,7 +98,8 @@ From `cartalith-native/`, `CARGO_TARGET_DIR` set to the tree's own target; `<cop
   renamed, moved, undone, each saved, opened and saved again; after a Generate and after one that failed; three rounds of
   renaming and one of moving with another world open; a project without a record; a new world; a placed pin that is deleted; a
   record of another shape. **Red on the build the check saw (`c4598a06c`): 18**, all in the new part (two of them ask
-  for an answer that build does not give, `library_left_out`); **on the parent (`e70ec6e50`): 24**.
+  for an answer that build does not give, `library_left_out`); **on the parent (`e70ec6e50`): 24**. The last case, the
+  undone one, cannot run on either: they have no such argument.
 * **102 mutants, all red**: `python -I mutants.py <target> <scratch> <copy>` (88 by the Rust tests, 14 by the probe; output in
   `mutants.txt`, about 7 min; it leaves a build with the switches in `<copy>` and the target, so build again after it). Two
   runs before it: one worth nothing (a mutant without a switch, so its control was red and the script stopped; it now refuses
@@ -108,15 +110,20 @@ From `cartalith-native/`, `CARGO_TARGET_DIR` set to the tree's own target; `<cop
 
 | Gate | Result |
 |---|---|
-| `rr_gates.py <out> names layer lint par save has android surface --parent e70ec6e50 --surface-list surface.list` | 8 of 8 OK, in two runs. `par` is the whole suite: **7,417 passed, 0 failed, 226 ignored** (7,407 and 10 new ones; `names`: none gone), doctests 1 passed |
-| `rr_gates.py <out> func save-app populated keep --parent e70ec6e50 --proj <copy>/godot-project --parent-proj <parent copy>/godot-project` | 4 of 4 OK |
-| `gold` | not run yet |
+| `rr_gates.py <out> names layer lint par save has android surface --parent e70ec6e50 --surface-list surface.list` | 8 of 8 OK, `par` in a run of its own. `par` is the whole suite: **7,417 passed, 0 failed, 226 ignored** (7,407 and 10 new ones; `names`: none gone), doctests 1 passed |
+| `rr_gates.py <out> func save-app populated keep --parent e70ec6e50 --proj <copy>/godot-project --parent-proj <parent copy>/godot-project` | 4 of 4 OK; `keep` 12 cells |
+| `gold`, and `par` again, on the commit `b37996f7c` | 2 of 2 OK, the same numbers; both records are written anew from this run |
+| `_assetstore_probe` (five phases), desktop, tablet, phone | 49 checks each, green |
+| `_albatch_probe` desktop, phone; `_assetmove_probe` on the three forms; `_assetsearch_probe`; `_refine_probe` desktop, phone; `_libexit_probe` | green |
+| `_custompins_probe` on this tree and on the parent | the same on both: phone green (104), desktop 5 of 102 red, tablet 1 of 104 red, the same lines (a row in `OUTSTANDING_WORK.md`) |
+| `--check-only` on `_resavefix_probe.gd` and the four changed scripts of the shell | no parse error |
 
 **The ratchet.** The logic is in `cartalith-assets`, which has no Godot; what grew in `cartalith-godot` are the calls and the
 tests that need the session, and each pin in `layering.rs` has its reason beside it (`asset_bridge.rs` +25 and +27,
 `asset_store.rs` +9, its tests +34, `regen_bridge.rs` +1, `world_art.rs` +101 and +247, tests but for a few lines).
 
-**Not run:** a device; an open and a save through the shell's own dialogs; the phone's `_custompins_probe`.
+**Not run:** a device; an open and a save through the shell's own dialogs; the screen cells of the asset library's window (the
+shell's change there is one argument of two calls).
 
 ## Independent check (2026-12-30): FAIL, two faults to mend before the merge
 
@@ -207,13 +214,13 @@ cut-out (read only).
 * **The three wiring mutants.** "Not told which slots the world places" is red now (the placed pin's record must name its key).
   "Held as an empty text" is gone as a fault: `HeldRecord::new` reads an empty text as a project without a record, and the
   mutant of that line is red. **"Held before the pictures are restored" is still green, and harmless now:** a restored picture
-  comes in by `add_picture` like any other, so its record is matched then, and the deleted pin stays away in both orders (tried
-  by hand; the probe holds that a deleted pin stays away).
+  comes in by `add_picture` like any other, so its record is matched then. Tried once, by hand: with the two calls swapped all
+  113 checks of the probe stay green, the deleted pin's among them. So there is no test that is red for it.
 * **The smaller ones:** 4 is mended for empty slots and collections, not for the pack's own fields (question 2); 5 is mended; 6
   is as it was.
-* **Found on the way, mended:** a picture that came in by a pack, a duplicate or a refined variant was not seen as the missing
-  one; the Undo of a REFINE verb would have counted as a deletion; a Generate that failed held the record where the library's
-  changes did not reach it.
+* **What came with it:** a picture that comes in by a pack, a duplicate or a refined variant is matched like an imported one; the
+  Undo of a REFINE verb is told apart, as with A's mend it would have counted as a deletion; a Generate that failed held the
+  record where the library's changes did not reach it, and now gives it back.
 
 **What a second checker should look at first**
 
