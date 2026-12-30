@@ -382,7 +382,7 @@ struct Spec {
     km: f64,
 }
 
-/// `lib.rs`'s `ARCHETYPES` rows, quoted (the table is private to the cdylib),
+/// `ARCHETYPES`' rows, quoted (`cartalith-app`, which has the table, stands above this crate),
 /// as `zoom_detail_ladder.rs` quotes them.
 const EARTH: [f64; 5] = [0.30, 0.50, 0.60, 0.60, 0.20];
 // The Archipelago archetype's five sliders `[continentality, fragmentation, tectonic energy, ocean depth, hotspot density]`, quoted as the doc above says.

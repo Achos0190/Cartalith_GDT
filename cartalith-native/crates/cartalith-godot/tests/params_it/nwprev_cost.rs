@@ -89,10 +89,9 @@ fn app_params(seed: i32, km: f64, world: bool, plates: usize, gw: usize) -> Worl
     p
 }
 
-/// `ARCHETYPES` in `cartalith-godot/src/lib.rs` (the reference's five presets), as
+/// `ARCHETYPES` in `cartalith-app/src/new_world.rs` (the reference's five presets), as
 /// `(name, continentality, fragmentation, tectonic_energy, ocean_depth, hotspot_density)`.
-/// Copied because that table is private to the cdylib; `the_binding_path_equals_the_engine_preview`
-/// (lib.rs) drives the real table.
+/// Typed here, not imported; `the_binding_path_equals_the_engine_preview` (in that file) drives the real table.
 const ARCHETYPES: [(&str, [f64; 5]); 5] = [
     ("earth", [0.30, 0.50, 0.60, 0.60, 0.20]),
     ("supercontinent", [0.60, 0.10, 0.50, 0.70, 0.10]),
@@ -337,7 +336,7 @@ fn nwprev_generate_identity() {
         tectonic_energy: 0.60,
         ocean_depth: 0.60,
         hotspot_density: 0.20,
-    }; // `ARCHETYPES["earth"]`, `cartalith-godot/src/lib.rs`
+    }; // `ARCHETYPES["earth"]`, `cartalith-app/src/new_world.rs`
     for gpu in [false, true] {
         for seed in [1, 42, 51127] {
             for (extent, km, world) in [("region 800 km", 800.0, false), ("world 40075 km", 40075.0, true)] {

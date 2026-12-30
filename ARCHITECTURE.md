@@ -76,6 +76,10 @@ cartalith-native/                 (workspace root, new repository)
 │   │                             icon packs, the export with its overlay session, print; no Godot
 │   │                             [jsmath, noise, spatial, terrain, climate, hydrology,
 │   │                             engine, civ, assets, io] (dev-deps: erosion, gpu)
+│   ├── cartalith-app/            what the app holds and asks for that is not a Godot object:
+│   │                             the open session (`WorldSession`, empty until T5-a1), free
+│   │                             space and memory in use, the New World preview's request;
+│   │                             no Godot [engine]
 │   └── cartalith-godot/          the only crate that depends on gdext; the `#[func]`
 │                                 surface, and for now more
 │                                 Godot-free code; depends on every crate above except
@@ -85,8 +89,8 @@ cartalith-native/                 (workspace root, new repository)
                                   3D_TERRAIN_RENDER_RESEARCH.md
 ```
 
-**Planned, not built** (`REFACTOR_PLAN.md`): a Godot-free `cartalith-app` crate that
-holds the session state (T4, T5).
+**`cartalith-app` is filled step by step** (`REFACTOR_PLAN.md`, T5-a1 to T5-e, then T4): the
+session's fields and the save documents still stand in `cartalith-godot`.
 
 **`cartalith-jsmath` is a true leaf, and that is the point.** It has **no
 dependencies** — not on another Cartalith crate, not on a third-party crate, not
@@ -118,8 +122,8 @@ effects where matching is not the goal (`ROADMAP.md`).
 - Each crate golden-parity-verifies in isolation, which is what makes
   `PARITY_TESTING.md`'s one-stage-at-a-time structure natural rather than forced.
 - Later subsystems (civ, urban morphology, assets, vault) arrive as new crates
-  without touching terrain or climate. Below `cartalith-godot`, only `cartalith-civ`
-  depends on `cartalith-engine` (`-render` only in its tests); `-urban`, `-assets` and `-vault` depend on
+  without touching terrain or climate. Below `cartalith-godot`, only `-civ`, `-render` and
+  `-app` depend on `cartalith-engine`; `-urban`, `-assets` and `-vault` depend on
   no pipeline crate at all, and `cartalith-engine` itself depends on `-assets`
   (region export's PNG/zip) and `-gpu`. The
   boundary makes accidental duplication harder: you would have to add a

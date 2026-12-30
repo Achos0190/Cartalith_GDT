@@ -502,7 +502,7 @@ pub fn defaults() -> WorldParams {
 
 /// `p` with the four call-argument fields of a generation filled in -- the body
 /// `WorldGen::call_params` always had, lifted out so the New World preview
-/// (`cartalith-godot`'s `preview_world_params`) fills them **the same way** without a `WorldGen`.
+/// (`cartalith-app`'s `preview_world_params`) fills them **the same way** without a `WorldGen`.
 /// `width_km <= 0` becomes 800 km, as it always has for `generate()`; changing
 /// that here changes it for both.
 pub fn with_call_args(mut p: WorldParams, seed: i32, width_km: f64, gw: usize, gh: usize) -> WorldParams {

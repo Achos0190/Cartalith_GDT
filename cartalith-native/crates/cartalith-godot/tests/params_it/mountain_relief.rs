@@ -57,9 +57,9 @@ struct WorldSpec {
     width_km: f64,
 }
 
-/// `lib.rs`'s `ARCHETYPES` rows, quoted (the table is private to the cdylib).
+/// `cartalith_app::new_world::ARCHETYPES`' rows, quoted.
 const EARTH: [f64; 5] = [0.30, 0.50, 0.60, 0.60, 0.20];
-// The Archipelago archetype's five sliders `[continentality, fragmentation, tectonic energy, ocean depth, hotspot density]`, quoted from the shell's table (private to the cdylib).
+// The Archipelago archetype's five sliders `[continentality, fragmentation, tectonic energy, ocean depth, hotspot density]`, quoted from the same table.
 const ARCHIPELAGO: [f64; 5] = [0.15, 0.90, 0.80, 0.30, 0.50];
 // The Supercontinent archetype's five sliders, in the same order.
 const SUPERCONTINENT: [f64; 5] = [0.60, 0.10, 0.50, 0.70, 0.10];

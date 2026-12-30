@@ -1,0 +1,19 @@
+C:/cw/pile_a/cp_parent
+   LIVE free  | 228362760192 | Windows: None
+   LIVE free C:/ | 228362760192 | Windows: 228362760192
+   LIVE free C:/no such folder/none.zip | 228362760192 | Windows: 228362760192
+   LIVE free C:\cw\pile_a\live\cp_parent | 228362760192 | Windows: None
+   LIVE free Q:/none | -1 | Windows: None
+   LIVE free user:// | -1 | Windows: None
+   LIVE memory 22532 | 145571840 | tasklist: 145571840
+   131 lines, 15 previews drawn
+C:/cw/pile_a/cp_step
+   LIVE free  | 228362739712 | Windows: None
+   LIVE free C:/ | 228362739712 | Windows: 228362739712
+   LIVE free C:/no such folder/none.zip | 228362739712 | Windows: 228362739712
+   LIVE free C:\cw\pile_a\live\cp_step | 228362739712 | Windows: None
+   LIVE free Q:/none | -1 | Windows: None
+   LIVE free user:// | -1 | Windows: None
+   LIVE memory 24612 | 145612800 | tasklist: 145612800
+   131 lines, 15 previews drawn
+EQUAL: 131 lines, live figures hold

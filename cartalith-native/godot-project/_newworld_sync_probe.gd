@@ -12,7 +12,7 @@ extends Node
 ##      over it).
 ## Plus (--labels) the MS-8 agent's open finding: two Creates of the same seed with no pass run gave different generated label lists.
 ##
-## Expected values are LITERALS written here (the archetype table is `ARCHETYPES` in `cartalith-godot/src/lib.rs`), never read back
+## Expected values are LITERALS written here (the archetype table is `ARCHETYPES` in `cartalith-app/src/new_world.rs`), never read back
 ## from the code under test. A positive control forces the panel read to be able to fail: a control holding 14 must be judged
 ## unequal to an expected 23.
 ##
@@ -24,7 +24,7 @@ extends Node
 ## Result lines are prefixed `[<tag>] `; the last is `RESULT <tag> fail=<n> checks=<n>`.
 
 ## Literal archetype table as [continentality, fragmentation, tectonic_energy, ocean_depth, hotspot_density] (`ARCHETYPES`,
-## `cartalith-godot/src/lib.rs`). Typed here on purpose.
+## `cartalith-app/src/new_world.rs`). Typed here on purpose.
 const ARCH := {
 	"earth": [0.30, 0.50, 0.60, 0.60, 0.20],
 	"supercontinent": [0.60, 0.10, 0.50, 0.70, 0.10],

@@ -134,7 +134,7 @@ fn reference_grid_h_keeps_at_least_four_rows() {
 }
 
 /// Protects: `with_call_args` takes a width only when it is above zero. A negative one or a NaN becomes 800 km, not itself; zero is
-/// `with_call_args_keeps_the_800_km_fallback`'s, in `cartalith-godot`'s `lib.rs`.
+/// `with_call_args_keeps_the_800_km_fallback`'s, in `cartalith-app`'s `new_world.rs`.
 #[test]
 fn with_call_args_refuses_a_width_below_zero() {
     let km = |w| params::with_call_args(params::defaults(), 9, w, 64, 41).map_width_km;

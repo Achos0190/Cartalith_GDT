@@ -22,7 +22,7 @@
 >
 > **Code moves of the refactor (2026-12-29).** Sections 2.1, 3.2, 4.3 and 4.6 and the module table name the crates and
 > files as they are after the moves up to `9cee3fd61` (R2 steps up to T3-a and T2-c): where a thing lives was checked,
-> not what it does. The other claims keep the date of their own read.
+> not what it does. The row of `cartalith-app` is of 2026-12-30 (T5-a0). The other claims keep the date of their own read.
 >
 > **The one path (2026-12-29, refactor RR-5).** The HTML's order of the last stages and 34 switches of older land rules are out of the code (Ruling LE); sections 2.3 and 3 were brought to that at the symbols.
 >
@@ -72,6 +72,7 @@ The Cargo workspace is `cartalith-native/crates/`; the Godot project is `cartali
 | `cartalith-engine` | `generate_terrain_inner`, the stage driver, plus whole-world ops (erosion, rock paint, export, LOD sources) and the app's parameter table (`params`) |
 | `cartalith-civ` | factions, territory, city-states, ways and routes, the journey planner, landmarks, lakes, the timeline; the layer's data (`pipeline::CivData`), the faction roster, the keep rules of a rebuild and the water classification |
 | `cartalith-render` | the picture without Godot: the renderer and its looks, the zoom tiles and their worker, the icon packs, the export writers and options, the print sheet |
+| `cartalith-app` | what the app holds and asks for that is not a Godot object: `session::WorldSession` (empty until the refactor's T5-a1), `platform` (free space on a volume, memory in use), `new_world` (the New World preview's request and the named worlds' knobs) |
 | `cartalith-urban` | the town layout generator, standalone: "no gdext, no civ types" (its `Cargo.toml` description) |
 | `cartalith-spatial` | generic tiling, dirty-tracking and geometry pieces (its `lib.rs` header), including colour paint |
 | `cartalith-io` | the `.zip` save format (read and write), legacy reading, the atlas tile store, GeoJSON import, slippy tiles |
