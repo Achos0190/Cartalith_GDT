@@ -82,3 +82,58 @@ compared by the gate: two runs of the parent differ from each other as much as f
 - The one green mutant is an old gap: no Rust test asks `volume_free_bytes` anything.
 
 **Not run:** the 27 other screen cells (`regenflow` among them, red since RR-5), GT-time, GT-bench, a device.
+
+## Independent check (2026-12-30): PASS
+
+By an agent that built none of it, on `e8631db72` (the step joined with the zoom tile fixes; parent `6d5f915a0`), with its own comparer, live probe and mutants (scratch, not committed). No value, byte, refusal
+reason or live figure differs from the parent, and no code was changed.
+
+**The move, compared again.** Items of the parent's `lib.rs` against the new crate and the step's `lib.rs`, token by token, attributes and `cfg` arms included: 32 items moved equal but for visibility; only `WorldGen`
+and its `init` differ, both as named; every comment line that is gone was reworded for its new place. All five system arms are there. Every `pub` item is used by `cartalith-godot`; the constants,
+`preview_world_params`, `preview_checked` and `parse_vm_rss_kb` stay private. Of the four items beyond the plan's list, `ARCHETYPES` and `archetype_knobs_str` are needed (the crate cannot reach up to
+`cartalith-godot`); the two `_inner` functions keep `preview_checked` private and their tests whole. The builder's three lists are GREEN with `move_check` built fresh.
+
+**The crate.** `cargo tree` of `cartalith-godot` for Windows and arm64 Android, parent against step: the only new entry is `cartalith-app`, no feature changed; nothing of Godot under the crate. Its manifest has
+what its neighbours have (no lint table anywhere; profiles in the root). `lib.rs`'s ceiling is exact: the ratchet's count, computed again, is 3829 on the parent and 3356 on the step.
+
+**`WorldSession`.** Made only in `init`; nothing assigns `s` afterwards. A field added without a line in PT-3 does not compile (E0027). PT-3 compares no value today (there is no field), so "from literals" is
+a rule in its doc, not yet something a test does.
+
+**The dry run's three statements**, tried on a scratch clone with `tools/move_fields.py` on every field that could move:
+
+- *The wrong same-named local shows as `edited` only:* confirmed, by the tool's text and by planting it (`set_sea_level_live`, one line more: `edited`; no `value`, `two-places`, `othertype` or `unprefixed` line).
+- *The `two-places` list:* confirmed, the same eight names, with four `edited` items. The fields are 128, not the 129 written there (145 less 9 and 8), and the places here were 3,161.
+- *`s` is dropped before what stays:* holds in effect. `base` stands before `s`; gdext's `Base` has nothing to drop. Among themselves the moved fields drop in the order the script was given them.
+  `export_session`, last in `WorldGen` today, will drop before the job handles that stay; no harm seen, all in one destructor.
+
+**In the app** (headless, scratch APPDATA, parent against step): 53 preview requests in both kinds, 31 drawn and 22 refused, the named worlds, ten free-space paths, memory before and after 300 MB
+more: **98 lines equal**; memory equals `tasklist`'s to the byte, free space Windows' own figure.
+
+**Gates** on `e8631db72`: names, layer, lint, par, save, has, android, surface, deny, func, save-app and gold, all green. Full suite **7,395 passed, 0 failed**, 226 ignored (`par` and `gold`; both records written
+anew). `surface` without `--surface-list` is red with 21 lines, all of them `new cartalith_app`; with the step's list it is green. `newworld_sync` on desktop, tablet
+and phone: PASS against `rr_ref/gui2` with `--rust-step`, 134 check lines each.
+
+**Mutants** (control green):
+
+| Mutant | |
+|---|---|
+| `godot` in a Windows-only dependency table of the crate | red, rule 5 |
+| `cartalith-godot` as its dev-dependency | red, rule 3 |
+| a field without a line in PT-3 | does not compile |
+| the same field named `sea_level: _` there, its start value wrong | **green** |
+| the preview's cell cap four times as high | **green** |
+| the named worlds no longer case-folded | red |
+| `archetype` no longer a required key | red |
+| memory read from the peak working set on Windows | **green** |
+| `rift`'s ocean depth 0.55 to 0.56 | **green** |
+
+**Findings**, none a change of behaviour:
+
+1. **Old test gaps beside the free-space one** (the tests are the parent's, token for token): the cell cap's value (its test asks for some 210 million cells); the knobs of `supercontinent`, `volcanic` and `rift` (by
+   reading, no test takes them from the table); the Windows memory field. In `OUTSTANDING_WORK.md`.
+2. **For T5-a1's brief:** PT-3 forces a moved field to be named, not to be compared. `field: _` passes the tests, and clippy says nothing either.
+3. **One stale comment left:** `cartalith-render/tests/render_it/zoom_detail_ladder.rs` still calls the Archipelago row the shell's table, "private to the cdylib". In `OUTSTANDING_WORK.md`.
+4. **Trivial:** `cargo doc` warns twice that a public doc links the private `preview_world_params` (`archetype_knobs_str`, `PreviewArg`). No gate reads it.
+
+**Not run:** coast, base, world, trace, switch, export, lod, info and the lod and info digests of the joined tree; the other 37 screen cells; GT-time, GT-bench; a device; the arms for Linux and other
+systems (no target here); the crate's own tests for the Android targets.
