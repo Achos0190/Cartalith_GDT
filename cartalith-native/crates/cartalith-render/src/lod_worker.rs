@@ -1652,6 +1652,40 @@ pub struct ReadyInfoTile {
     pub rgba: Vec<u8>,
 }
 
+/// One tile job: the tile and its kind, as the set of places of that kind knows it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum TileJob {
+    /// `(z, col, row, conform)`, in [`WorkerState::in_flight`].
+    Map(i32, i32, i32, u8),
+    /// `(view, z, col, row)`, in [`WorkerState::info_in_flight`].
+    Info(crate::info_tile::InfoView, i32, i32, i32),
+    /// `(z, col, row, grid)`, in [`WorkerState::relief_in_flight`].
+    Relief(i32, i32, i32, usize),
+}
+
+/// The place a running job holds under the cap, for the one way out that its own code does not see: a panic. Dropped by one, it
+/// gives the place back and notes the tile in [`WorkerState::panicked`]; dropped in the ordinary way it does nothing, because
+/// the job gave the place back when it landed. It does not stop the panic, which the pool's handler still reports.
+struct Place {
+    worker: Arc<LodWorker>,
+    generation: u64,
+    job: TileJob,
+}
+
+impl Drop for Place {
+    /// See [`Place`]. Must never panic itself, which would end the process: a poisoned lock is left alone.
+    fn drop(&mut self) {
+        if !std::thread::panicking() {
+            return;
+        }
+        let Ok(mut st) = self.worker.state.lock() else { return };
+        if self.worker.give_back(&mut st, self.generation, self.job) {
+            st.count_dropped(self.job);
+            st.panicked.insert(self.job);
+        }
+    }
+}
+
 /// Everything [`LodWorker`] guards behind its one `Mutex`: the live snapshot and
 /// its key, the in-flight sets, the finished-tile queues and the diagnostics
 /// counters. Never held across `make()` or a tile render, so a landing job
@@ -1667,23 +1701,60 @@ struct WorkerState {
     in_flight: HashSet<(i32, i32, i32, u8)>,
     ready: Vec<ReadyTile>,
     /// LOD-D7: info tiles in flight / finished, keyed by view as well as
-    /// `(z, col, row)` so two views of one tile never collide. Cleared with
-    /// `in_flight`/`ready` everywhere those are, so the same generation rule
-    /// drops them.
+    /// `(z, col, row)` so two views of one tile never collide.
     info_in_flight: HashSet<(crate::info_tile::InfoView, i32, i32, i32)>,
     info_ready: Vec<ReadyInfoTile>,
     /// 3D-3: relief tiles (colour, heights and a vertex grid) in flight /
-    /// finished, keyed by `(z, col, row, grid)`. Cleared with `in_flight` and
-    /// `ready` everywhere those are, so the generation rule drops them too.
+    /// finished, keyed by `(z, col, row, grid)`.
     relief_in_flight: HashSet<(i32, i32, i32, usize)>,
     relief_ready: Vec<ReadyRelief>,
     relief_built: u64,
     relief_dropped: u64,
+    /// The tiles whose job panicked under this snapshot. A tile is a function of the snapshot, so a second job would panic too:
+    /// asked for again, such a tile is counted as dropped and no job starts.
+    panicked: HashSet<TileJob>,
     /// Counters for the shell's diagnostics, never for a decision.
     built: u64,
     dropped: u64,
     info_built: u64,
     info_dropped: u64,
+}
+
+impl WorkerState {
+    /// Forgets every tile of the snapshot that is being replaced or dropped, of all three kinds: the places of those in flight
+    /// and the finished ones nobody has taken, which count as dropped. The one place that does it, so that no kind is left out:
+    /// until 2026-12-29 a new look left the relief tiles, and the 3D view drew tiles of the look before.
+    fn forget_tiles(&mut self) {
+        self.in_flight.clear();
+        self.dropped += self.ready.len() as u64;
+        self.ready.clear();
+        self.info_in_flight.clear();
+        self.info_dropped += self.info_ready.len() as u64;
+        self.info_ready.clear();
+        self.relief_in_flight.clear();
+        self.relief_dropped += self.relief_ready.len() as u64;
+        self.relief_ready.clear();
+        self.panicked.clear();
+    }
+
+    /// Counts the tile of `job` as dropped, in its kind's counter.
+    fn count_dropped(&mut self, job: TileJob) {
+        match job {
+            TileJob::Map(..) => self.dropped += 1,
+            TileJob::Info(..) => self.info_dropped += 1,
+            TileJob::Relief(..) => self.relief_dropped += 1,
+        }
+    }
+
+    /// Whether the job of this tile panicked under this snapshot. The request is then answered here, as one whose tile was
+    /// dropped: `true` to the caller, who would ask again every frame after a refusal.
+    fn answered_by_a_panic(&mut self, job: TileJob) -> bool {
+        let known = self.panicked.contains(&job);
+        if known {
+            self.count_dropped(job);
+        }
+        known
+    }
 }
 
 /// A pyramid read back from a project archive, held until a snapshot can say
@@ -1738,6 +1809,32 @@ pub struct LodWorker {
 }
 
 impl LodWorker {
+    /// Gives the place of `job` back when its tile lands. `false` when the snapshot it was asked under (`generation`) has been
+    /// replaced or dropped: the tile is stale and counted as dropped, and a place of the same name is left alone, because a job
+    /// of the snapshot that is live now holds it.
+    fn give_back(&self, st: &mut WorkerState, generation: u64, job: TileJob) -> bool {
+        if self.generation.load(Ordering::SeqCst) != generation {
+            st.count_dropped(job);
+            return false;
+        }
+        match job {
+            TileJob::Map(z, col, row, conform) => st.in_flight.remove(&(z, col, row, conform)),
+            TileJob::Info(view, z, col, row) => st.info_in_flight.remove(&(view, z, col, row)),
+            TileJob::Relief(z, col, row, grid) => st.relief_in_flight.remove(&(z, col, row, grid)),
+        };
+        true
+    }
+
+    /// Runs `run` on the pool for a tile whose place is taken, and holds that [`Place`] while it runs. Every tile job starts
+    /// here, so that none can lose its place.
+    fn spawn_job(self: &Arc<Self>, pool: &rayon::ThreadPool, generation: u64, job: TileJob, run: impl FnOnce(&Self) + Send + 'static) {
+        let place = Place { worker: Arc::clone(self), generation, job };
+        pool.spawn(move || {
+            let place = place;
+            run(&place.worker);
+        });
+    }
+
     /// Ensure a snapshot for `key` exists, building one in the background if
     /// not.
     ///
@@ -1790,12 +1887,7 @@ impl LodWorker {
             st.key = key.to_string();
             st.snapshot = None;
             st.building = true;
-            st.in_flight.clear();
-            st.dropped += st.ready.len() as u64;
-            st.ready.clear();
-            st.info_in_flight.clear();
-            st.info_dropped += st.info_ready.len() as u64;
-            st.info_ready.clear();
+            st.forget_tiles();
         }
         let me = Arc::clone(self);
         pool.spawn(move || {
@@ -1826,12 +1918,7 @@ impl LodWorker {
             st.key = snap.key().to_string();
             st.snapshot = Some(snap);
             st.building = false;
-            st.in_flight.clear();
-            st.dropped += st.ready.len() as u64;
-            st.ready.clear();
-            st.info_in_flight.clear();
-            st.info_dropped += st.info_ready.len() as u64;
-            st.info_ready.clear();
+            st.forget_tiles();
         }
     }
 
@@ -1848,7 +1935,9 @@ impl LodWorker {
 
     /// Queue one tile. `false` when it was not queued — no snapshot, already
     /// in flight, already waiting in `ready`, or the tier's `max_in_flight`
-    /// cap is full — and the caller simply asks again next frame.
+    /// cap is full — and the caller simply asks again next frame. `true` for a
+    /// tile whose job panicked under this snapshot, which is counted as dropped
+    /// and not drawn again ([`WorkerState::panicked`]).
     pub fn request(self: &Arc<Self>, z: i32, col: i32, row: i32, max_in_flight: usize) -> bool {
         self.request_conformed(z, col, row, 0, max_in_flight)
     }
@@ -1858,6 +1947,7 @@ impl LodWorker {
     /// refusals, same shared in-flight cap, same generation rule.
     pub fn request_conformed(self: &Arc<Self>, z: i32, col: i32, row: i32, conform: u8, max_in_flight: usize) -> bool {
         let Some(pool) = pool() else { return false };
+        let job = TileJob::Map(z, col, row, conform);
         let (snap, generation) = {
             let Ok(mut st) = self.state.lock() else { return false };
             let Some(snap) = st.snapshot.clone() else { return false };
@@ -1876,23 +1966,23 @@ impl LodWorker {
                     return true;
                 }
             }
+            if st.answered_by_a_panic(job) {
+                return true;
+            }
             if st.in_flight.len() >= max_in_flight.max(1) {
                 return false;
             }
             st.in_flight.insert(id);
             (snap, self.generation.load(Ordering::SeqCst))
         };
-        let me = Arc::clone(self);
-        pool.spawn(move || {
+        self.spawn_job(&pool, generation, job, move |me| {
             me.synthesized.fetch_add(1, Ordering::SeqCst);
             // TR-3/M1 (TOOLING_PLAN.md): one `lod::job` span per worker job, closed when the job ends, so the trace shows each
             // job's own run time. Fields are the allowlisted `kind` name and `level`; never a tile's pixels or a path. `target` is written into the trace file: this module's name until R2 T3-c, kept so that a trace reads as before.
             let _span = tracing::info_span!(target: "cartalith_godot::lod_worker", "lod::job", kind = "tile", level = z as i64).entered();
             let out = snap.render_tile_conformed(z, col, row, conform);
             let Ok(mut st) = me.state.lock() else { return };
-            st.in_flight.remove(&(z, col, row, conform));
-            if me.generation.load(Ordering::SeqCst) != generation {
-                st.dropped += 1;
+            if !me.give_back(&mut st, generation, job) {
                 return;
             }
             match out {
@@ -1915,6 +2005,7 @@ impl LodWorker {
     /// cannot double the background work a tier was sized for.
     pub fn request_info(self: &Arc<Self>, view: crate::info_tile::InfoView, z: i32, col: i32, row: i32, max_in_flight: usize) -> bool {
         let Some(pool) = pool() else { return false };
+        let job = TileJob::Info(view, z, col, row);
         let (snap, generation) = {
             let Ok(mut st) = self.state.lock() else { return false };
             let Some(snap) = st.snapshot.clone() else { return false };
@@ -1925,23 +2016,23 @@ impl LodWorker {
             if st.info_in_flight.contains(&id) || st.info_ready.iter().any(|t| (t.view, t.z, t.col, t.row) == id) {
                 return false;
             }
+            if st.answered_by_a_panic(job) {
+                return true;
+            }
             if st.in_flight.len() + st.info_in_flight.len() >= max_in_flight.max(1) {
                 return false;
             }
             st.info_in_flight.insert(id);
             (snap, self.generation.load(Ordering::SeqCst))
         };
-        let me = Arc::clone(self);
-        pool.spawn(move || {
+        self.spawn_job(&pool, generation, job, move |me| {
             // TR-3/M1 (TOOLING_PLAN.md): one `lod::job` span per worker job, closed when the job ends, so the trace shows each
             // job's own run time. Fields are the allowlisted `kind` name and `level`; never a tile's pixels or a path. `target` is written into the trace file: this module's name until R2 T3-c, kept so that a trace reads as before.
             let _span = tracing::info_span!(target: "cartalith_godot::lod_worker", "lod::job", kind = "info", level = z as i64).entered();
             let out = snap.render_info_tile(view, z, col, row);
             let tag = snap.info_tag(view);
             let Ok(mut st) = me.state.lock() else { return };
-            st.info_in_flight.remove(&(view, z, col, row));
-            if me.generation.load(Ordering::SeqCst) != generation {
-                st.info_dropped += 1;
+            if !me.give_back(&mut st, generation, job) {
                 return;
             }
             match out {
@@ -2120,15 +2211,7 @@ impl LodWorker {
             st.key.clear();
             st.snapshot = None;
             st.building = false;
-            st.in_flight.clear();
-            st.dropped += st.ready.len() as u64;
-            st.ready.clear();
-            st.info_in_flight.clear();
-            st.info_dropped += st.info_ready.len() as u64;
-            st.info_ready.clear();
-            st.relief_in_flight.clear();
-            st.relief_dropped += st.relief_ready.len() as u64;
-            st.relief_ready.clear();
+            st.forget_tiles();
         }
     }
 
@@ -2143,10 +2226,11 @@ impl LodWorker {
     /// Same discipline as [`Self::request_info`]: refused (never an error)
     /// with no snapshot, when the tile is already in flight or waiting, or when
     /// terrain, info and relief jobs together fill `max_in_flight`; a result
-    /// landing after [`Self::invalidate`] is dropped by the generation check.
+    /// landing after the snapshot was replaced or dropped is dropped by the generation check.
     /// Must never touch the plain-tile cache (`render_tile_relief`'s rule).
     pub fn request_relief(self: &Arc<Self>, z: i32, col: i32, row: i32, grid: usize, max_in_flight: usize) -> bool {
         let Some(pool) = pool() else { return false };
+        let job = TileJob::Relief(z, col, row, grid);
         let (snap, generation) = {
             let Ok(mut st) = self.state.lock() else { return false };
             let Some(snap) = st.snapshot.clone() else { return false };
@@ -2154,22 +2238,22 @@ impl LodWorker {
             if st.relief_in_flight.contains(&id) || st.relief_ready.iter().any(|t| (t.z, t.col, t.row, t.grid) == id) {
                 return false;
             }
+            if st.answered_by_a_panic(job) {
+                return true;
+            }
             if st.in_flight.len() + st.info_in_flight.len() + st.relief_in_flight.len() >= max_in_flight.max(1) {
                 return false;
             }
             st.relief_in_flight.insert(id);
             (snap, self.generation.load(Ordering::SeqCst))
         };
-        let me = Arc::clone(self);
-        pool.spawn(move || {
+        self.spawn_job(&pool, generation, job, move |me| {
             // TR-3/M1 (TOOLING_PLAN.md): one `lod::job` span per worker job, closed when the job ends, so the trace shows each
             // job's own run time. Fields are the allowlisted `kind` name and `level`; never a tile's pixels or a path. `target` is written into the trace file: this module's name until R2 T3-c, kept so that a trace reads as before.
             let _span = tracing::info_span!(target: "cartalith_godot::lod_worker", "lod::job", kind = "relief", level = z as i64).entered();
             let out = relief_job(&snap, z, col, row, grid);
             let Ok(mut st) = me.state.lock() else { return };
-            st.relief_in_flight.remove(&(z, col, row, grid));
-            if me.generation.load(Ordering::SeqCst) != generation {
-                st.relief_dropped += 1;
+            if !me.give_back(&mut st, generation, job) {
                 return;
             }
             match out {
@@ -2735,11 +2819,8 @@ mod tests {
         worker.install(Arc::clone(&snap));
         assert!(worker.request_info(InfoView::Slope, 3, 1, 1, 4));
         worker.invalidate();
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
-        while std::time::Instant::now() < deadline && worker.info_stats().0 != 0 {
-            std::thread::sleep(std::time::Duration::from_millis(2));
-        }
-        assert_eq!(worker.info_stats().0, 0, "the job never finished, so this would pass vacuously");
+        // `invalidate` empties the set of places at once, so only the counters tell that the job has landed.
+        wait_until("the job has landed", || worker.info_stats().2 + worker.info_stats().3 == 1);
         assert!(worker.take_ready_info(16).is_empty(), "a superseded tile reached the shell");
         let (_, waiting, built, _) = worker.info_stats();
         assert_eq!((waiting, built), (0, 0));
@@ -2775,16 +2856,8 @@ mod tests {
         worker.install(Arc::clone(&snap));
         assert!(worker.request(1, 0, 0, 4), "the first request must be accepted");
         worker.invalidate();
-        // Drain long enough that the job has certainly finished.
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
-        while std::time::Instant::now() < deadline {
-            let (_, _, in_flight, _, _, _, _) = worker.stats();
-            if in_flight == 0 {
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(2));
-        }
-        assert_eq!(worker.stats().2, 0, "the job never finished, so this test would pass vacuously");
+        // `invalidate` empties the set of places at once, so only the counters tell that the job has landed.
+        wait_until("the job has landed", || worker.stats().4 + worker.stats().5 == 1);
         assert!(worker.take_ready(16).is_empty(), "a tile built for a superseded generation must never be handed to the shell");
         let (ready_snap, building, in_flight, waiting, built, _dropped, bytes) = worker.stats();
         assert!(!ready_snap && !building && in_flight == 0 && waiting == 0, "invalidate leaves nothing live");
@@ -2827,6 +2900,277 @@ mod tests {
         // Two in flight at most, so with 32 asked in a tight loop the cap has
         // to have refused at least once on any machine.
         assert!(accepted < 32, "the cap never engaged: {accepted} of 32 accepted");
+    }
+
+    /// Waits until `done` holds, two minutes at most and red after them: a deadline, because a count of turns would be a
+    /// claim about how fast this machine is.
+    fn wait_until(what: &str, mut done: impl FnMut() -> bool) {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
+        while !done() {
+            assert!(std::time::Instant::now() < deadline, "two minutes, and still not: {what}");
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+    }
+
+    /// Runs `f` while every thread of the pool is held, so that a job asked for in `f` is in flight and has not started: the
+    /// pool takes jobs from outside first in, first out, and each of its threads first takes one that waits for `f` to end.
+    /// `f` must not wait for a job.
+    fn while_the_pool_is_held(f: impl FnOnce()) {
+        let pool = pool().expect("a pool");
+        let gate = Arc::new(Mutex::new(()));
+        let held = gate.lock().unwrap();
+        for _ in 0..pool.current_num_threads() {
+            let gate = Arc::clone(&gate);
+            pool.spawn(move || drop(gate.lock()));
+        }
+        f();
+        drop(held);
+    }
+
+    /// Another world than [`inputs`]'s of the same size: its land stands higher, so no tile of the two is equal.
+    fn other_world(gw: usize, gh: usize) -> SnapshotInputs {
+        let mut i = inputs(gw, gh);
+        i.key = "other".to_string();
+        i.field = Arc::new(i.field.iter().map(|h| (h + 0.1).min(1.0)).collect());
+        i
+    }
+
+    /// Protects: the world a tile was asked in is checked when it lands, for all three kinds. A map tile, an information tile and
+    /// a relief tile are asked for in one world and land in the next: each is counted as dropped and none is handed out. Then
+    /// the same three are asked for again, and what comes is the new world's, byte for byte.
+    #[test]
+    fn a_tile_of_the_world_before_never_lands() {
+        use crate::info_tile::InfoView::Elevation;
+        let worker = Arc::new(LodWorker::default());
+        worker.install(Arc::new(LodSnapshot::build(inputs(64, 48)).expect("the world before")));
+        let ask = || {
+            assert!(worker.request(2, 1, 1, 9), "the map tile");
+            assert!(worker.request_info(Elevation, 2, 1, 1, 9), "the information tile");
+            assert!(worker.request_relief(2, 1, 1, 9, 9), "the relief tile");
+        };
+        while_the_pool_is_held(|| {
+            ask();
+            assert_eq!(worker.prepare("other", || Some(other_world(64, 48))), PrepareState::Building);
+        });
+        // (built, dropped) of each kind.
+        let landed = || {
+            let (m, i, r) = (worker.stats(), worker.info_stats(), worker.relief_stats());
+            [(m.4, m.5), (i.2, i.3), (r.2, r.3)]
+        };
+        wait_until("the three have landed", || landed().iter().all(|(built, dropped)| built + dropped == 1));
+        assert_eq!(landed(), [(0, 1); 3], "a tile of the world before was kept");
+        wait_until("the new world's snapshot", || worker.stats().0);
+        ask();
+        wait_until("the new world's three", || landed().iter().all(|(built, dropped)| built + dropped == 2));
+        let now = LodSnapshot::build(other_world(64, 48)).expect("the new world");
+        let before = LodSnapshot::build(inputs(64, 48)).expect("the world before");
+        let want = (now.render_tile(2, 1, 1), now.render_info_tile(Elevation, 2, 1, 1), now.render_tile_relief(2, 1, 1).map(|t| t.rgba));
+        assert_ne!(want.0, before.render_tile(2, 1, 1), "the two worlds' map tiles are equal: the test proves nothing");
+        assert_ne!(want.1, before.render_info_tile(Elevation, 2, 1, 1), "the two worlds' information tiles are equal");
+        let (m, i, r) = (worker.take_ready(9), worker.take_ready_info(9), worker.take_ready_relief(9));
+        assert_eq!((m.len(), i.len(), r.len()), (1, 1, 1));
+        assert!(want.0 == m.into_iter().next().map(|t| (t.rgba, t.w, t.h)), "the map tile is not the new world's");
+        assert!(want.1 == i.into_iter().next().map(|t| (t.rgba, t.w, t.h)), "the information tile is not the new world's");
+        assert!(want.2 == r.into_iter().next().map(|t| t.tile.rgba), "the relief tile is not the new world's");
+    }
+
+    /// Protects: a new snapshot forgets the tiles of the one before, of all three kinds, those that wait to be taken and those in
+    /// flight, on both ways to a new snapshot. Until 2026-12-29 the relief tiles were left, so after a change of look the 3D view
+    /// was handed finished tiles of the look before and kept them.
+    #[test]
+    fn a_new_snapshot_forgets_every_tile_of_the_one_before() {
+        use crate::info_tile::InfoView::Slope;
+        for by_prepare in [true, false] {
+            let worker = Arc::new(LodWorker::default());
+            worker.install(Arc::new(LodSnapshot::build(inputs(64, 48)).expect("snapshot")));
+            assert!(worker.request(1, 0, 0, 9) && worker.request_info(Slope, 1, 0, 0, 9) && worker.request_relief(1, 0, 0, 9, 9));
+            wait_until("one of each kind waits", || (worker.stats().3, worker.info_stats().1, worker.relief_stats().1) == (1, 1, 1));
+            while_the_pool_is_held(|| {
+                assert!(worker.request(1, 1, 0, 9) && worker.request_info(Slope, 1, 1, 0, 9) && worker.request_relief(1, 1, 0, 9, 9));
+                if by_prepare {
+                    assert_eq!(worker.prepare("other", || Some(other_world(64, 48))), PrepareState::Building);
+                } else {
+                    worker.install(Arc::new(LodSnapshot::build(other_world(64, 48)).expect("snapshot")));
+                }
+                let (m, i, r) = (worker.stats(), worker.info_stats(), worker.relief_stats());
+                assert_eq!((m.3, i.1, r.1), (0, 0, 0), "a finished tile of the snapshot before still waits (map, information, relief)");
+                assert_eq!((m.2, i.0, r.0), (0, 0, 0), "a job of the snapshot before still holds a place (map, information, relief)");
+            });
+        }
+    }
+
+    /// Protects: `take_ready` and its two brothers hand the tiles out in the order they landed, so the first asked for is the
+    /// first on screen, and what does not fit into one call comes first in the next. Six tiles of each kind land one at a time.
+    #[test]
+    fn finished_tiles_are_handed_out_in_the_order_they_landed() {
+        use crate::info_tile::InfoView::Temp;
+        let worker = Arc::new(LodWorker::default());
+        worker.install(Arc::new(LodSnapshot::build(inputs(48, 36)).expect("snapshot")));
+        // Neither by column nor by row, so that no sorted order passes for the order of landing.
+        let order = [(2, 1), (0, 3), (3, 0), (1, 1), (0, 0), (2, 3)];
+        for (n, (c, r)) in order.into_iter().enumerate() {
+            assert!(worker.request(2, c, r, 9) && worker.request_info(Temp, 2, c, r, 9) && worker.request_relief(2, c, r, 9, 9));
+            wait_until("one more of each kind", || (worker.stats().3, worker.info_stats().1, worker.relief_stats().1) == (n + 1, n + 1, n + 1));
+        }
+        for part in [&order[..4], &order[4..]] {
+            let got = |tiles: Vec<(i32, i32)>, kind: &str| assert_eq!(tiles, part, "{kind}");
+            got(worker.take_ready(4).iter().map(|t| (t.col, t.row)).collect(), "map tiles");
+            got(worker.take_ready_info(4).iter().map(|t| (t.col, t.row)).collect(), "information tiles");
+            got(worker.take_ready_relief(4).iter().map(|t| (t.col, t.row)).collect(), "relief tiles");
+        }
+    }
+
+    /// Protects: a tile whose job panics gives its place under the cap back, and is not drawn a second time under the same
+    /// snapshot, where it would panic again; under the next it is drawn as ever. Until 2026-12-29 the place was lost until the
+    /// next snapshot, and four lost places stopped every tile. The panics are real ones: the snapshot's temperatures end after
+    /// one row, which `LodSnapshot::build` would refuse.
+    #[test]
+    fn a_job_that_panics_gives_its_place_back_and_is_not_run_again() {
+        use crate::info_tile::InfoView::Temp;
+        let whole = Arc::new(LodSnapshot::build(inputs(64, 48)).expect("snapshot"));
+        let mut broken = LodSnapshot::build(inputs(64, 48)).expect("snapshot");
+        broken.temperature = Arc::new(broken.temperature[..64].to_vec());
+        let worker = Arc::new(LodWorker::default());
+        worker.install(Arc::new(broken));
+        // A cap of 1 for all kinds together: each is taken on only when the one before has given its place back.
+        assert!(worker.request(2, 1, 1, 1));
+        wait_until("the map tile's place is free", || worker.stats().2 == 0);
+        assert!(worker.request_relief(2, 1, 1, 9, 1));
+        wait_until("the relief tile's place is free", || worker.relief_stats().0 == 0);
+        // An information tile checks the length of all it reads, so nothing makes one panic: its job is given a panic by hand.
+        worker.state.lock().unwrap().info_in_flight.insert((Temp, 2, 1, 1));
+        worker.spawn_job(&pool().expect("a pool"), worker.generation(), TileJob::Info(Temp, 2, 1, 1), |_| panic!("by hand, for the test"));
+        wait_until("the information tile's place is free", || worker.info_stats().0 == 0);
+        // (built, dropped) of each kind.
+        let landed = || {
+            let (m, i, r) = (worker.stats(), worker.info_stats(), worker.relief_stats());
+            [(m.4, m.5), (i.2, i.3), (r.2, r.3)]
+        };
+        assert_eq!(landed(), [(0, 1); 3], "nothing was drawn, and each tile counts as dropped once");
+        assert_eq!(worker.state.lock().unwrap().panicked.len(), 3, "a job did not panic: the test proves nothing");
+        // An information tile of a broken snapshot is refused before anything else, so the whole one is put in its place by hand.
+        worker.state.lock().unwrap().snapshot = Some(Arc::clone(&whole));
+        while_the_pool_is_held(|| {
+            assert!(worker.request(2, 1, 1, 1) && worker.request_info(Temp, 2, 1, 1, 1) && worker.request_relief(2, 1, 1, 9, 1), "asked again: answered");
+            assert_eq!((worker.stats().2, worker.info_stats().0, worker.relief_stats().0), (0, 0, 0), "a second job for a tile that panicked");
+        });
+        assert_eq!(landed(), [(0, 2); 3], "asked again: dropped again");
+        worker.install(whole);
+        assert!(worker.request(2, 1, 1, 9) && worker.request_info(Temp, 2, 1, 1, 9) && worker.request_relief(2, 1, 1, 9, 9));
+        wait_until("the next snapshot draws the three", || landed() == [(1, 2); 3]);
+    }
+
+    /// Protects: a tile that lands late, or whose job panics late, leaves the place alone that a job of the present snapshot holds
+    /// under the same name; else the cap would let one job too many run, and the same tile be drawn twice.
+    #[test]
+    fn a_late_tile_leaves_the_present_snapshots_place_alone() {
+        use crate::info_tile::InfoView::Temp;
+        let worker = Arc::new(LodWorker::default());
+        worker.install(Arc::new(LodSnapshot::build(inputs(64, 48)).expect("snapshot")));
+        let before = worker.generation();
+        worker.install(Arc::new(LodSnapshot::build(other_world(64, 48)).expect("snapshot")));
+        let jobs = [TileJob::Map(2, 1, 1, 0), TileJob::Info(Temp, 2, 1, 1), TileJob::Relief(2, 1, 1, 9)];
+        let places = |st: &WorkerState| (st.in_flight.len(), st.info_in_flight.len(), st.relief_in_flight.len());
+        while_the_pool_is_held(|| {
+            assert!(worker.request(2, 1, 1, 9) && worker.request_info(Temp, 2, 1, 1, 9) && worker.request_relief(2, 1, 1, 9, 9));
+            let mut st = worker.state.lock().unwrap();
+            for job in jobs {
+                assert!(!worker.give_back(&mut st, before, job), "{job:?} is not of this snapshot");
+            }
+            assert_eq!(places(&st), (1, 1, 1), "a late tile took a place that is not its own");
+            assert_eq!((st.dropped, st.info_dropped, st.relief_dropped), (1, 1, 1));
+            for job in jobs {
+                assert!(worker.give_back(&mut st, worker.generation(), job), "{job:?} is of this snapshot");
+            }
+            assert_eq!(places(&st), (0, 0, 0));
+        });
+    }
+
+    /// Runs the test `name` of this module once more in a process of its own, where no other test uses the pool or the trace, and
+    /// checks that it ran and passed there. `true` in that process, where the caller goes on with the test itself.
+    fn alone(name: &str) -> bool {
+        const CHILD: &str = "CARTALITH_LOD_TEST_ALONE";
+        if std::env::var_os(CHILD).is_some() {
+            return true;
+        }
+        let exe = std::env::current_exe().expect("this test program");
+        let test = format!("lod_worker::tests::{name}");
+        let out = std::process::Command::new(exe).args(["--exact", &test, "--test-threads", "1"]).env(CHILD, "1").output().expect("the child runs");
+        let text = String::from_utf8_lossy(&out.stdout);
+        assert!(out.status.success() && text.contains("1 passed"), "{text}\n{}", String::from_utf8_lossy(&out.stderr));
+        false
+    }
+
+    /// Protects: `shutdown_pool` returns only when the pool's threads have ended, so Godot never unmaps the library under one
+    /// (the crash [`LodPool`] tells of). 24 tiles are asked for and the pool is shut down at once: all of them have landed when it
+    /// returns. A pool asked for later is a new one that works. In a process of its own, because the pool is the process's.
+    #[test]
+    fn shutting_the_pool_down_waits_for_its_threads() {
+        if !alone("shutting_the_pool_down_waits_for_its_threads") {
+            return;
+        }
+        let worker = Arc::new(LodWorker::default());
+        worker.install(Arc::new(LodSnapshot::build(inputs(96, 72)).expect("snapshot")));
+        for n in 0..24 {
+            assert!(worker.request(5, n, n, 24));
+        }
+        shutdown_pool();
+        assert_eq!((worker.stats().2, worker.stats().4), (0, 24), "(in flight, built): the pool's threads still ran");
+        assert!(worker.request(5, 0, 1, 24), "a new pool");
+        wait_until("a tile from the new pool", || worker.stats().4 == 25);
+    }
+
+    /// Protects: what the trace file calls the four jobs. `tracing` would name a span after the module it stands in; the name was
+    /// `cartalith_godot::lod_worker` before the worker moved here and must stay so, or a trace no longer compares with an older
+    /// one. In a process of its own, because a trace is set up once for a process.
+    #[test]
+    fn a_trace_names_the_jobs_as_it_always_did() {
+        use tracing::field::{Field, Visit};
+        /// The target and the `kind` of every `lod::job` span opened.
+        static SEEN: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
+        /// Notes each span's name and lets everything else pass.
+        struct Notes;
+        /// Picks the field `kind` out of a span.
+        struct Kind(String);
+        impl Visit for Kind {
+            fn record_str(&mut self, field: &Field, value: &str) {
+                if field.name() == "kind" {
+                    self.0 = value.to_string();
+                }
+            }
+            fn record_debug(&mut self, _: &Field, _: &dyn std::fmt::Debug) {}
+        }
+        impl tracing::Subscriber for Notes {
+            fn enabled(&self, _: &tracing::Metadata<'_>) -> bool {
+                true
+            }
+            fn new_span(&self, span: &tracing::span::Attributes<'_>) -> tracing::span::Id {
+                if span.metadata().name() == "lod::job" {
+                    let mut kind = Kind(String::new());
+                    span.record(&mut kind);
+                    SEEN.lock().unwrap().push((span.metadata().target().to_string(), kind.0));
+                }
+                tracing::span::Id::from_u64(1)
+            }
+            fn record(&self, _: &tracing::span::Id, _: &tracing::span::Record<'_>) {}
+            fn record_follows_from(&self, _: &tracing::span::Id, _: &tracing::span::Id) {}
+            fn event(&self, _: &tracing::Event<'_>) {}
+            fn enter(&self, _: &tracing::span::Id) {}
+            fn exit(&self, _: &tracing::span::Id) {}
+        }
+        if !alone("a_trace_names_the_jobs_as_it_always_did") {
+            return;
+        }
+        tracing::subscriber::set_global_default(Notes).expect("the first in this process");
+        let worker = Arc::new(LodWorker::default());
+        assert_eq!(worker.prepare("test", || Some(inputs(48, 36))), PrepareState::Building);
+        wait_until("the snapshot", || worker.stats().0);
+        assert!(worker.request(1, 0, 0, 9) && worker.request_info(crate::info_tile::InfoView::Temp, 1, 0, 0, 9) && worker.request_relief(1, 0, 0, 9, 9));
+        wait_until("the three tiles", || (worker.stats().3, worker.info_stats().1, worker.relief_stats().1) == (1, 1, 1));
+        let mut seen = SEEN.lock().unwrap().clone();
+        seen.sort();
+        let want = ["info", "relief", "snapshot", "tile"].map(|kind| ("cartalith_godot::lod_worker".to_string(), kind.to_string()));
+        assert_eq!(seen, want);
     }
 
     /// The budget table, asserted as literals rather than against itself

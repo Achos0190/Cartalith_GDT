@@ -490,6 +490,27 @@ mod tests {
         assert_eq!(px(&a, 5, 5), rgb((34.0, 36.0, 42.0)), "flat aspect is the no-bearing colour");
     }
 
+    /// Protects: a slope is read per map cell, whatever a tile's pixel measures. A plane that rises 0.0015 a cell to the east and
+    /// 0.002 to the south has the slope 0.0025 (3, 4, 5) at every level; without the pixel's width and height in the quotient the
+    /// colour would change with the level. The plane lies under water, more than 0.06 below the sea, where the amplifier adds no
+    /// detail and the plane stays one. The map is 96 by 8, so that a pixel is 4 % higher than it is wide.
+    #[test]
+    fn a_plane_has_the_same_slope_at_every_level() {
+        let mut w = world(96, 8);
+        w.field = (0..96 * 8).map(|i| 0.02 + 0.0015 * (i % 96) as f32 + 0.002 * (i / 96) as f32).collect();
+        let mut s = src(&w);
+        // Raised from 4000 m until the plane stands at 29 degrees, where the ramp's colours tell slopes apart.
+        s.peak_m = 1_072_000.0;
+        let colour = |slope: f64| rgb(sb::slope_px(slope, sb::slope_k(1_072_000.0, 0.42, 800_000.0 / 96.0)));
+        let far = |a: [u8; 4], b: [u8; 4]| a.iter().zip(b).map(|(a, b)| a.abs_diff(b)).max().unwrap();
+        assert!(far(colour(0.0025), colour(0.0024)) > 1, "the ramp does not tell a slope 4 % smaller apart");
+        for z in 0..=8 {
+            let t = synthesize_info_tile(&s, InfoView::Slope, z, 0, 0).expect("tile");
+            let got = px(&t, t.1 / 2, t.2 / 2);
+            assert!(far(got, colour(0.0025)) <= 1, "level {z}: {got:?}, not {:?}", colour(0.0025));
+        }
+    }
+
     /// Protects: a view whose input is missing is "not available", never a flat
     /// plausible colour -- a loaded save has no flow or crust age.
     #[test]

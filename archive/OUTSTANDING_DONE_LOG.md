@@ -981,3 +981,10 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   currents have their tests back, six functions of `cartalith_render::sample` are `#[inline]` for the debug build, `frame_gate.py` reads a run root called `frames`.
 - **Closed:**
     > - **`CivData::belief_key`'s doc starts with a stale sentence** (XS, `cartalith-civ/src/pipeline.rs`): replace its first three lines by "Every input [`crate::belief::belief_seed`] reads, in one value: the key [`Self::belief_seed_key`] remembers."
+
+## 2026-12-30 (refactor, the zoom tiles' three faults, branch `r2-tilefix`)
+
+- **Closed:** the three faults, the six test gaps beside them and the three red tile probes (`cartalith-native/docs/evidence/refactor-r2-tilefix-2026-12-29/README.md`).
+  What the mends left is a line of its own in `OUTSTANDING_WORK.md`. The lines as they stood:
+    > **Three small old faults in the zoom tiles** (found by T3-c's check, "Independent check" in `refactor-r2-t3c-2026-12-29/README.md`; being mended on `r2-tilefix`): `_apply_lod_tiles` parks the tiles it leaves before it takes back the ones it wants, so the 35-place cache throws those out and they are drawn again (the cause of `_d6async_probe`'s red); `LodWorker::prepare` leaves `relief_ready`, so the 3D view may show a tile of the look before; a tile job that panics keeps its place under the cap. `_glaciallodkey_probe` and `_infotiles_probe` are stale, not red by a fault. A sixth test gap: the information tiles' own check for a tile of the world before.
+    > **Five old test gaps in the zoom tiles' code** (T3-c; green on the parent too): `lod_worker` may accept a tile of the world before when it lands, `take_ready` may hand out last first, `shutdown_pool` may not join its threads, `info_tile`'s slope may leave out the pixel pitch (only GT-info's digests see it), and no test reads the name the tile jobs have in a trace. **Three tile probes are red, older than T3-c:** `_d6async_probe` (EF-9 off, panning back draws 3 to 6 tiles anew), `_infotiles_probe` (rain and resistance, 4 checks), `_glaciallodkey_probe` (2 checks) (`refactor-r2-t3c-2026-12-29/`).

@@ -5175,9 +5175,13 @@ func _update_lod() -> void:
 	## in `wanted` (and so never get freed) regardless of whether they'd have
 	## made the closest-`N` cut; only the genuinely-missing set below competes
 	## for the per-call budget.
+	##
+	## The parked tiles this view wants are taken back here, before `_apply_lod_tiles()` parks the ones it leaves. Until
+	## 2026-12-29 it was the other way round: the tiles being parked pushed the wanted ones out of the full cache, and
+	## panning back drew them again (`_d6async_probe.gd`, section 6).
 	var missing: Dictionary = {}
 	for key in wanted.keys():
-		if not _lod_tiles.has(key):
+		if not _lod_tiles.has(key) and not _restore_lod_tile(key, wanted[key], g, displayed_origin, displayed_size):
 			missing[key] = wanted[key]
 
 	var build_keys: Dictionary = missing
@@ -5645,7 +5649,8 @@ func _place_lod_tile(sprite: Sprite2D, rect: Rect2) -> void:
 ## `MAX_LOD_TILES_PER_CATCHUP` per idle frame).
 func _build_lod_tile(key: String, idx: Vector3i, g: Vector2i, displayed_origin: Vector2, displayed_size: Vector2) -> void:
 	## **LOD-D6, first**: a parked tile for this chunk is already the finished
-	## article. Nothing is synthesised, on either thread.
+	## article. Nothing is synthesised, on either thread. `_update_lod()` has
+	## taken back the parked tiles it wants; this finds one parked since.
 	if _restore_lod_tile(key, idx, g, displayed_origin, displayed_size):
 		return
 	## **LOD-D6, second**: hand it to the background synthesiser and return.

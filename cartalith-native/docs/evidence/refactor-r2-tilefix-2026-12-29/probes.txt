@@ -1,0 +1,102 @@
+## the unchanged build (4e29ffb1a); the probes as they stood
+d6async_desktop: FAIL exit=1 wall=39s frames=0 script_errors=0 fails=1 dll=9896c82e35da of 4e29ffb1a+2 changed
+        FAIL [EF-9 off] panning back restores them with no new synthesis  [built 438 -> 444, 9 tiles live]
+      RESULT 28 checks, 1 failed
+glaciallodkey_desktop: FAIL exit=1 wall=11s frames=0 script_errors=0 fails=2 dll=9896c82e35da of 4e29ffb1a+2 changed
+        FAIL a real region of pixels changed, not a stray one or two (ice ON)  [differing=0 of 49152 px]
+        FAIL the single biggest change is a real visible step, not rounding noise  [max_diff=7 at (131, 1)]
+      RESULT 16 checks, 2 failed
+infotiles_desktop: FAIL exit=1 wall=17s frames=18 script_errors=0 fails=4 dll=9896c82e35da of 4e29ffb1a+2 changed
+      PROBE-FAIL: rain: the tile frame differs from the raster frame (mean 0.040 > 0.5)
+      PROBE-FAIL: rain: no blockier than the raster (eqfrac 0.9803 <= 0.9803)
+      PROBE-FAIL: resistance: smoother than the raster's blocks (eqfrac 0.9207 < 0.9599 - 0.05)
+      PROBE-FAIL: resistance: the difference is concentrated where the field varies (0.747 >= 4 x max(0.000, 0.25))
+      RESULT: RED (4 failure(s))
+sculptlodcache_desktop: PASS exit=0 wall=22s frames=0 script_errors=0 fails=0 dll=9896c82e35da of 4e29ffb1a+2 changed
+      _sculptlodcache_probe: PASS
+lodredrop_desktop: PASS exit=0 wall=12s frames=0 script_errors=0 fails=0 dll=9896c82e35da of 4e29ffb1a+2 changed
+      RESULT 9 checks, 0 failed
+tracepref_desktop: PASS exit=0 wall=12s frames=0 script_errors=0 fails=0 dll=9896c82e35da of 4e29ffb1a+4 changed
+      RESULT: PASS (0 failed)
+relieflook_desktop: FAIL exit=1 wall=27s frames=0 script_errors=0 fails=3 dll=9896c82e35da of bc7929d9f+3 changed
+      FAIL turn 0: every tile the 3D view holds is the new look's  [85 tiles, stale [(3, 3, 5), (3, 2, 5), (3, 3, 4), (3, 2, 4)]; { "in_flight": 0, "waiting": 4, "built": 25, "dropped": 0 } -> { "in_flight": 0, "waiting": 0, "built": 10
+      FAIL turn 1: every tile the 3D view holds is the new look's  [249 tiles, stale [(4, 6, 6), (4, 7, 7), (4, 7, 6), (4, 6, 7)]; { "in_flight": 0, "waiting": 4, "built": 110, "dropped": 0 } -> { "in_flight": 0, "waiting": 0, "built": 
+      FAIL turn 2: every tile the 3D view holds is the new look's  [253 tiles, stale [(6, 31, 31), (6, 30, 31), (6, 30, 30), (6, 31, 30)]; { "in_flight": 0, "waiting": 4, "built": 359, "dropped": 0 } -> { "in_flight": 0, "waiting": 0, "
+      RESULT checks=7 fail=3
+panback_desktop: PASS exit=0 wall=81s frames=0 script_errors=0 fails=0 dll=9896c82e35da of bc7929d9f+3 changed
+      RESULT measured
+
+## the mended build; `_infotiles` here still stood on the volcano's top
+d6async_desktop: PASS exit=0 wall=38s frames=0 script_errors=0 fails=0 dll=e4884e5d16d2 of bc7929d9f+3 changed
+      RESULT 28 checks, 0 failed
+relieflook_desktop: PASS exit=0 wall=29s frames=0 script_errors=0 fails=0 dll=e4884e5d16d2 of bc7929d9f+3 changed
+      RESULT checks=7 fail=0
+panback_desktop: PASS exit=0 wall=74s frames=0 script_errors=0 fails=0 dll=e4884e5d16d2 of bc7929d9f+3 changed
+      RESULT measured
+glaciallodkey_desktop: PASS exit=0 wall=11s frames=0 script_errors=0 fails=0 dll=e4884e5d16d2 of bc7929d9f+3 changed
+      RESULT 20 checks, 0 failed
+infotiles_desktop: FAIL exit=1 wall=16s frames=18 script_errors=0 fails=3 dll=e4884e5d16d2 of bc7929d9f+3 changed
+      PROBE-FAIL: rain: the tile frame differs from the raster frame (mean 0.271 > 0.5)
+      PROBE-FAIL: resistance: enough varying cells to judge (0)
+      PROBE-FAIL: resistance: the difference is concentrated where the field varies (0.000 >= 4 x max(0.000, 0.25))
+      RESULT: RED (3 failure(s))
+sculptlodcache_desktop: PASS exit=0 wall=21s frames=0 script_errors=0 fails=0 dll=e4884e5d16d2 of bc7929d9f+3 changed
+      _sculptlodcache_probe: PASS
+lodredrop_desktop: PASS exit=0 wall=12s frames=0 script_errors=0 fails=0 dll=e4884e5d16d2 of bc7929d9f+3 changed
+      RESULT 9 checks, 0 failed
+tracepref_desktop: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0 dll=e4884e5d16d2 of bc7929d9f+3 changed
+      RESULT: PASS (0 failed)
+
+## `_infotiles` with its place chosen by the rasters: mended build, then the unchanged one
+infotiles_desktop: PASS exit=0 wall=16s frames=18 script_errors=0 fails=0 dll=e4884e5d16d2 of bc7929d9f+3 changed
+      RESULT: GREEN
+panback_desktop: PASS exit=0 wall=71s frames=0 script_errors=0 fails=0 dll=e4884e5d16d2 of bc7929d9f+3 changed
+      RESULT measured
+infotiles_desktop: PASS exit=0 wall=16s frames=18 script_errors=0 fails=0 dll=9896c82e35da of bc7929d9f+3 changed
+      RESULT: GREEN
+panback_desktop: PASS exit=0 wall=105s frames=192 script_errors=0 fails=0 dll=9896c82e35da of bc7929d9f+3 changed
+      RESULT measured
+
+## tiles drawn anew and frames, unchanged build then mended (standing frames only)
+panback_desktop: PASS exit=0 wall=275s frames=192 script_errors=0 fails=0 dll=9896c82e35da of 041f2b189+2 changed
+      RESULT measured
+panback_desktop: PASS exit=0 wall=258s frames=192 script_errors=0 fails=0 dll=e4884e5d16d2 of 041f2b189+2 changed
+      RESULT measured
+
+## the two compared (tools/cmp_pan.py)
+64 64 same order: True
+ef9=0 steps=1: back 390 -> 80; going 478 -> 477; most parked 35
+ef9=0 steps=8: back 223 -> 198; going 532 -> 539; most parked 35
+   zoom 7.3: live 52, back 262 -> 125
+   zoom 9.1: live 20, back 49 -> 14
+   zoom 22.2: live 20, back 17 -> 0
+   zoom 54.3: live 52, back 285 -> 139
+ef9=-1 steps=1: back 916 -> 379; going 927 -> 926; most parked 35
+ef9=-1 steps=8: back 693 -> 621; going 999 -> 997; most parked 35
+   zoom 7.3: live 107, back 676 -> 513
+   zoom 9.1: live 58, back 357 -> 199
+   zoom 22.2: live 44, back 216 -> 73
+   zoom 54.3: live 61, back 360 -> 215
+frames equal base/step (before, away, back): [63, 64, 64]
+differs ('0', '22.2', '1', '(-900.0, -700.0)') ('9407e8fb8c9e', '6920db3a4814', '9407e8fb8c9e') ('421d1541ced2', '6920db3a4814', '9407e8fb8c9e')
+parked over 35: []
+
+## one library with three mutants (tools/probe_mut.py): the snowline and the switch out of the tile key, information tiles without interpolation
+glaciallodkey_desktop: FAIL exit=1 wall=10s frames=0 script_errors=0 fails=5 dll=13995c38f0fc of a8183eb97+2 changed
+        FAIL ice ON: the cache WAS invalidated by the snowline change (the fix must not over-gate)  [gen_a=2 gen_b=2]
+        FAIL a real region of pixels changed, not a stray one or two (ice ON)  [differing=0 of 49152 px]
+        FAIL the single biggest change is a real visible step, not rounding noise  [max_diff=0 at (0, 0)]
+        FAIL the switch invalidates the cache  [gen_b=2 gen_e=2]
+        FAIL the switch moves the drawn ice
+      RESULT 20 checks, 5 failed
+infotiles_desktop: FAIL exit=1 wall=17s frames=18 script_errors=0 fails=8 dll=13995c38f0fc of a8183eb97+2 changed
+      PROBE-FAIL: temp: smoother than the raster's blocks (eqfrac 0.9605 < 0.9764 - 0.05)
+      PROBE-FAIL: temp: the difference is concentrated where the field varies (0.000 >= 4 x max(0.000, 0.25))
+      PROBE-FAIL: age: the tile frame differs from the raster frame (mean 0.146 > 0.5)
+      PROBE-FAIL: age: smoother than the raster's blocks (eqfrac 0.9628 < 0.9747 - 0.05)
+      PROBE-FAIL: age: the difference is concentrated where the field varies (0.000 >= 4 x max(0.000, 0.25))
+      PROBE-FAIL: resistance: the tile frame differs from the raster frame (mean 0.390 > 0.5)
+      PROBE-FAIL: resistance: smoother than the raster's blocks (eqfrac 0.9691 < 0.9726 - 0.05)
+      PROBE-FAIL: resistance: the difference is concentrated where the field varies (0.000 >= 4 x max(0.000, 0.25))
+      RESULT: RED (8 failure(s))
+
