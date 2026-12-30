@@ -109,6 +109,15 @@ PROBES = {
     "packclip": dict(scene="_packclip_probe.tscn", kind="vp", out="--out", extra=[], forms=["desktop"]),
     "viewkeep": dict(scene="_viewkeep_probe.tscn", kind="res", out=None, extra=[], forms=["desktop"]),
     "view3d_quadtree": dict(scene="_view3d_quadtree_probe.tscn", kind="plain", out="--out", extra=[], forms=["desktop"]),
+    # PT-4 (FR-2): undo, regenerate-keep and colour paint, run by `rr_gates.py keep` through their check lines. The three
+    # that drive the shell run on every form that draws their controls differently; the two engine ones are headless.
+    # `undogroup` and `colourpaint` refuse `--density`, so their phone form is stated without it, as factionhub's is.
+    "announdo": dict(scene="_announdo_probe.tscn", kind="vp", out="--shots", extra=[], forms=["desktop", "tablet", "phone"]),
+    "undogroup": dict(scene="_undogroup_probe.tscn", kind="vp", out="--out", tag=True, extra=[], vpforms={**VP_FORMS, "phone": ["--force-touch", "--vp", "1080x2340"]}, forms=["desktop", "tablet", "phone"]),
+    "colourpaint": dict(scene="_colourpaint_probe.tscn", kind="vp", out="--out", tag=True, extra=[], vpforms={**VP_FORMS, "phone": ["--force-touch", "--vp", "1080x2340"]}, forms=["desktop", "tablet", "phone"]),
+    "paintundo": dict(scene="_paintundo_probe.tscn", kind="headless", out=None, extra=[], forms=["headless"]),
+    "regenkeep_cases": dict(script="_regenkeep_cases_probe.gd", kind="headless", out="--out", extra=["--pack", str(NATIVE / "crates/cartalith-assets/tests/fixtures/reference_pack.zip")], forms=["headless"]),
+    "undokinds": dict(script="_undokinds_probe.gd", kind="headless", out="--out", extra=["--old", str(NATIVE / "crates/cartalith-godot/tests/fixtures/project_pre_substrate_2026-09-24.zip")], forms=["headless"]),
 }
 
 
@@ -230,7 +239,7 @@ def run(probe, form, tag="", timeout=1800):
     kind = spec["kind"]
     g = [GODOT]
     if kind == "headless":
-        g += ["--headless", "--path", PROJ, "--script", "res://" + spec["script"]]
+        g += ["--headless", "--path", PROJ] + (["--script", "res://" + spec["script"]] if "script" in spec else ["res://" + spec["scene"]])
         user = []
     else:
         g += ["--path", PROJ]

@@ -4,8 +4,10 @@ extends SceneTree
 ## §3.1 G0-d; GT-save in §2).
 ##
 ## Two modes. **Gate mode** (no `--build`, how GT-save runs it): only step 4, for each `--resave <archive> <name>`
-## given -- the committed fixtures. **Build mode** (`--build`, how the committed populated fixture was made, once):
-## steps 1-4. Through the engine's own `#[func]`s only (no shell, no dialog, no `EngineBridge`):
+## given -- the committed fixtures. **Build mode** (`--build`): steps 1-6. The committed populated fixture was made by
+## it once, before `_more_kinds` and steps 5-6 existed, and is not made again; `rr_gates.py populated` runs build mode
+## on two libraries and compares what they write. Through the engine's own `#[func]`s only (no shell, no dialog, no
+## `EngineBridge`):
 ##   1. generates seed 24601 at 96x64 cells / 640 km (the `_savereopen_probe.gd` world: small, so the committed
 ##      fixture stays small) and its civilisation;
 ##   2. puts every kind of user-made data `REFACTOR_PLAN.md` §4.5 lists into it, each through the call the shell's own
@@ -19,7 +21,18 @@ extends SceneTree
 ##   4. opens that file (build mode), and each `--resave <path> <name>` archive, in a FRESH `WorldGen` with `project_open` and saves
 ##      it again (`_app_resave`) to `<out>/populated_resaved.ctl` / `<out>/<name>_resaved.ctl`. Those files are the
 ##      app-level re-saves `tests/resave_gate.rs`'s ignored arm compares member by member (`RESAVE_APP_OUT`), the one
-##      route a `tests/` binary cannot run itself (the save code is `#[func]`s on `WorldGen`, in a cdylib).
+##      route a `tests/` binary cannot run itself (the save code is `#[func]`s on `WorldGen`, in a cdylib);
+##   5. opens the populated save again and runs a Generate that keeps the user's data (`regenerate_sized`, the same
+##      seed and size), saves to `<out>/populated_regen.ctl` and re-saves that;
+##   6. the older-land question's answer, in a world of its own: a town rule left off, saved, opened, answered with
+##      that box left unticked, saved (`<out>/rules.ctl`) and re-saved.
+## Step 2 also makes (`_more_kinds`): a hand-placed, a renamed and a deleted settlement, a faction's name and colour, a
+## custom religion a faction holds, a belief run, a conflict, a drawn road, a naming style, a landmark's name, a locked
+## hidden colour paint layer, a hidden label, a label style, committed biome and territory paint and a draft stroke, a
+## recorded year, a map snapshot in the vault, a selected region, a custom travel animal, a library slot with a picture,
+## a member of another build's (step 3), and stand-ins for the
+## shell's own documents (bookmarks, settlement types, map style, overlay adjustment, assistant conversation). A
+## stand-in shows the engine carries the text; it says nothing about the shell's reading of it.
 ##
 ## Why a builder and not hand-written JSON: an archive whose documents were typed by hand would carry this test's
 ## idea of each schema, not the app's; this one carries exactly what the app writes (`MISTAKES.md`: an empty or
@@ -32,11 +45,14 @@ extends SceneTree
 ## Run (headless is right: no pixel is read):
 ##   Godot_v4.8-stable_win64_console.exe --headless --path <project copy> --script _resavefix_probe.gd -- \
 ##       --out <scratch dir> [--resave <archive> <name>]... \
-##       [--build --vault <empty scratch dir> --pack <abs path to cartalith-assets/tests/fixtures/reference_pack.zip>]
+##       [--build --vault <empty scratch dir> --pack <abs path to cartalith-assets/tests/fixtures/reference_pack.zip>
+##        --old <abs path to cartalith-godot/tests/fixtures/project_pre_substrate_2026-09-24.zip>]
 ## Exit: 0 every step held, 1 a step was refused, 2 bad arguments.
 
 ## Refused steps so far (each printed as `FAIL:`); the exit code is 1 when it is not zero.
 var _fails := 0
+## The scratch directory standing for the device's asset library store (under `--vault`'s parent, never `user://`).
+var _store := ""
 
 ## One checked step: prints `OK <what>` or `FAIL: <what> (<got>)` and counts the failure.
 func _step(what: String, ok: bool, got: Variant = null) -> bool:
@@ -59,15 +75,17 @@ func _init() -> void:
 	var out := _arg(args, "--out")
 	var vault := _arg(args, "--vault")
 	var pack := _arg(args, "--pack")
+	var old := _arg(args, "--old")
 	var build := args.has("--build")
-	if out == "" or (build and (vault == "" or pack == "")):
-		print("usage: -- --out <dir> [--resave <archive> <name>]... [--build --vault <dir> --pack <reference_pack.zip>]")
+	if out == "" or (build and (vault == "" or pack == "" or old == "")):
+		print("usage: -- --out <dir> [--resave <archive> <name>]... [--build --vault <dir> --pack <reference_pack.zip> --old <older project.zip>]")
 		quit(2)
 		return
 	DirAccess.make_dir_recursive_absolute(out)
+	_store = vault.path_join("asset_library_store")
 	if build:
 		DirAccess.make_dir_recursive_absolute(vault)
-		_build(out, vault, pack)
+		_build(out, vault, pack, old)
 	# --- The app-level re-saves: each archive opened in a fresh engine and saved again the way the shell would.
 	var i := 0
 	while i < args.size():
@@ -80,9 +98,13 @@ func _init() -> void:
 
 ## Build mode, steps 1-3 and step 4 for the new file: the populated world, saved to `<out>/populated.ctl` and re-saved
 ## to `<out>/populated_resaved.ctl`. Every refused step is a `FAIL:` line; stops early only when there is no world.
-func _build(out: String, vault: String, pack: String) -> void:
+func _build(out: String, vault: String, pack: String, old: String) -> void:
 	var g: WorldGen = WorldGen.new()
 	g.set_params({"tect.plates": 9})
+	# The world's naming default stands before the world is made: set afterwards, the next Generate names every faction
+	# not edited by hand by it (`regen_bridge.rs` `seeded_roster`), and step 5 would differ by that alone.
+	var cultures: PackedStringArray = g.civ_culture_vocabulary()
+	_step("ns_set_world_default", not cultures.is_empty() and g.ns_set_world_default(cultures[cultures.size() - 1]), cultures.size())
 	_step("generate_sized(24601, 640 km, 96x64)", g.generate_sized(24601, 640.0, 96, 64))
 	g.recompute_civilisation()
 	var towns: Array = g.get_settlements()
@@ -154,6 +176,8 @@ func _build(out: String, vault: String, pack: String) -> void:
 	_step("timeline_decide(import)", bool(imp.get("ok", false)), imp)
 	g.tl_override_set(true, 90, true, 200)
 
+	_more_kinds(g, towns)
+
 	# --- One more sculpt stamp left as a draft, so `drafts/sculpt.json` carries an uncommitted stamp too.
 	_step("sculpt_set_feature(lake) again", g.sculpt_set_feature("lake"))
 	g.sculpt_begin_stroke()
@@ -166,11 +190,219 @@ func _build(out: String, vault: String, pack: String) -> void:
 	var docs: Dictionary = g.project_engine_built_documents()
 	docs["annotations/measurements.json"] = JSON.stringify({"measurements": [{"mode": "distance", "unit": "km",
 		"value": 120.25, "points": [[10.5, 4.0], [88.0, 12.25]]}]})
+	for slot in SHELL_DOCUMENTS:
+		docs[slot] = JSON.stringify(SHELL_DOCUMENTS[slot])
 	var path := out.path_join("populated.ctl")
 	var saved: Dictionary = g.project_save_with_documents(path, docs)
 	_step("project_save_with_documents -> " + path, bool(saved.get("ok", false)), saved)
+	_add_foreign(path, out.path_join("with_foreign.ctl"))
 
 	_app_resave(path, out.path_join("populated_resaved.ctl"))
+	# Every kind is in the file: a kind the engine took and did not write would make the comparisons above say nothing.
+	var zip := ZIPReader.new()
+	_step("the saved archive opens", zip.open(path) == OK)
+	var members := zip.get_files()
+	zip.close()
+	var missing: Array = WANTED_MEMBERS.filter(func(m): return not members.has(m))
+	_step("every kind of user data has its member", missing.is_empty(), missing)
+	var zip2 := ZIPReader.new()
+	zip2.open(path)
+	_step("the foreign member is carried", zip2.read_file("extensions/fixture.txt").get_string_from_utf8() == "Fixture foreign")
+	# The painted borders have no member of their own: they are a list inside the settlements document.
+	_step("the painted borders are in the save", zip2.read_file("entities/settlements.json").get_string_from_utf8().contains("claim_paint"))
+	zip2.close()
+	var unseen := _unseen(path)
+	_step("every mark the user's data carries is in a document", unseen.is_empty(), unseen)
+	_regenerate(path, out)
+	_old_rules(old, out)
+
+## A member this build does not model, as another build's save would carry (`SAVEFILE_COMPAT.md` §6.2): appended to a
+## copy of the save, which is then opened and saved over `path`, so that the populated file itself holds it where the
+## app writes such a member. `tmp` is left beside it.
+func _add_foreign(path: String, tmp: String) -> void:
+	_step("copy the save", DirAccess.copy_absolute(path, tmp) == OK)
+	var pack := ZIPPacker.new()
+	_step("append a foreign member", pack.open(tmp, ZIPPacker.APPEND_ADDINZIP) == OK and pack.start_file("extensions/fixture.txt") == OK
+		and pack.write_file("Fixture foreign".to_utf8_buffer()) == OK)
+	pack.close_file()
+	pack.close()
+	_app_resave(tmp, path)
+
+## The documents the shell writes itself, standing in for it: the engine carries their text unread.
+const SHELL_DOCUMENTS := {
+	"annotations/bookmarks.json": {"bookmarks": [{"kind": "settlement", "id": 1}]},
+	"library/settlement_types.json": {"types": [{"key": "fixture", "label": "Fixture type"}]},
+	"appearance_style.json": {"fixture_style": 1},
+	"appearance_overlay_adjust.json": {"fixture_overlay": 0.5},
+	"assistant/conversation.json": {"messages": [{"role": "user", "text": "Fixture question"}]},
+}
+
+## The members a populated save must hold: every document slot of `cartalith_io::DOCUMENT_SLOTS` that a session can
+## fill, except `annotations/measurements.json` and the other stand-ins above, which are listed with them.
+const WANTED_MEMBERS := [
+	"entities/settlements.json", "entities/factions.json", "entities/ways.json", "entities/provinces.json",
+	"entities/continents.json", "entities/journeys.json", "entities/landmarks.json", "entities/conflicts.json",
+	"entities/religions.json", "entities/belief.json", "entities/name_styles.json", "entities/town_layouts.json",
+	"history/timeline.json", "history/events.json", "annotations/labels.json", "annotations/icons.json",
+	"annotations/pois.json", "annotations/regions.json", "annotations/measurements.json", "annotations/bookmarks.json",
+	"library/assets.json", "library/travel.json", "library/settlement_types.json", "drafts/paint.json",
+	"drafts/sculpt.json", "appearance.json", "appearance_style.json", "appearance_overlay_adjust.json",
+	"appearance_paint.json", "vault.json", "assistant/conversation.json",
+]
+
+## A text each kind carries, so a member written without the user's item (a label style, a hidden layer's name) is not
+## taken for the item: present in some JSON member of the save.
+const MARKS := [
+	"Fixture Bay", "Fixture Steading", "Fixture League", "Fixture rite", "Fixture war", "Fixture Stone",
+	"Fixture layer", "Fixture beast", "Fixture slot", "Fixture pack", "Fixture Reach", "Old Watch", "Shrine",
+	"Fixture road", "#3366aa", "Fixture type", "Fixture question", "G0-d pin", "Fixture history", "Fixture maps",
+]
+
+## The `MARKS` that no `.json` member of the archive at `path` holds. Rasters are not read (`ZIPReader` has no Zstd).
+func _unseen(path: String) -> Array:
+	var zip := ZIPReader.new()
+	if zip.open(path) != OK:
+		return MARKS
+	var text := ""
+	for member in zip.get_files():
+		if member.ends_with(".json"):
+			text += zip.read_file(member).get_string_from_utf8()
+	zip.close()
+	return MARKS.filter(func(m): return not text.contains(m))
+
+## Step 2's kinds beyond the fixture's first set (the module doc lists them), each through the call the shell's tool
+## makes and each counted as a step: a refusal is a `FAIL:` line, never a kind silently absent.
+func _more_kinds(g: WorldGen, towns: Array) -> void:
+	var at := Vector2(float(towns[0]["x"]), float(towns[0]["y"]))
+	# The engine refuses water (and a spot beside a settlement only selects that one), so land cells away from every
+	# settlement are tried until one is taken.
+	var placed := -1
+	var before: int = g.get_settlements().size()
+	for y in range(8, 56, 3):
+		for x in range(8, 88, 3):
+			if placed < 0 and String(g.sample_cell(x, y).get("water", "")) == "land":
+				var i: int = g.civ_drop_settlement(x, y, "village", 1, "Fixture Steading", false)
+				if i >= 0 and g.get_settlements().size() > before:
+					placed = i
+	_step("civ_drop_settlement (hand placed)", placed >= 0, placed)
+	_step("civ_edit_settlement (renamed)", g.civ_edit_settlement(1, {"name": "Fixture Bay", "population": 4321}))
+	_step("civ_delete_settlement", g.civ_delete_settlement(towns.size() - 1))
+	_step("civ_set_faction_field(name)", g.civ_set_faction_field(1, "name", "Fixture League"))
+	_step("civ_set_faction_color", g.civ_set_faction_color(1, 12, 200, 90))
+	var faiths: Array = g.civ_religion_vocabulary()
+	var rite: Dictionary = g.civ_add_religion("Fixture rite", String(faiths[0]["key"]), 90, 40, 160, "A note.")
+	_step("civ_add_religion", bool(rite.get("ok", false)), rite)
+	_step("a faction holds the custom religion", g.civ_set_faction_field(1, "religion", String(rite.get("key", ""))))
+	var belief: Dictionary = g.civ_belief_run(50)
+	_step("civ_belief_run(50)", int(belief.get("years", 0)) == 50, belief)
+	var war: Dictionary = g.conflict_add({"name": "Fixture war", "kind": "siege", "start_year": 1, "sides": [1, 2],
+		"points": PackedVector2Array([at])})
+	_step("conflict_add", bool(war.get("ok", false)), war)
+	_step("way_begin(track)", g.way_begin("track"))
+	g.way_append_point(at.x, at.y)
+	g.way_append_point(at.x + 9.0, at.y + 2.0)
+	_step("way_commit (a drawn road)", g.way_commit() >= 0)
+	_step("ns_assign_faction (a faction's own culture)", g.ns_assign_faction(2, g.civ_culture_vocabulary()[0]))
+	_step("landmark_run", g.landmark_run())
+	var marks: Array = g.landmark_names()
+	if _step("the world has a landmark to name", not marks.is_empty()):
+		g.landmark_set_user_name(String(marks[0]["key"]), "Fixture Stone")
+		_step("landmark_set_user_name", String(g.landmark_names()[0]["name"]) == "Fixture Stone")
+	var layer: Dictionary = g.colour_paint_layer_add("Fixture layer")
+	_step("colour_paint_layer_add", bool(layer.get("ok", false)), layer)
+	var top: int = g.colour_paint_layers().size() - 1
+	var mark := {"shape": {"kind": "line", "points_km": [[300.0, 100.0], [340.0, 130.0]], "radius_km": 9.0},
+		"rgb": [20, 90, 220], "opacity": 0.4, "hardness": 1.0, "blend": "multiply", "land_only": false}
+	var on_layer: Dictionary = g.colour_paint_add_mark_to(top, JSON.stringify(mark))
+	_step("colour_paint_add_mark_to (the new layer)", bool(on_layer.get("ok", false)), on_layer)
+	_step("the layer is hidden", bool(g.colour_paint_layer_set_visible(top, false).get("ok", false)))
+	_step("the layer is locked", bool(g.colour_paint_layer_set_locked(top, true).get("ok", false)))
+	var rows: Dictionary = g.label_manager_rows()
+	var keys: PackedStringArray = rows.get("keys", PackedStringArray())
+	_step("label_manager_hide", not keys.is_empty() and g.label_manager_hide(PackedStringArray([keys[0]]), true) != null, keys.size())
+	_step("label_style_set", bool(g.label_style_set("global", "color", "#3366aa").get("ok", false)))
+	g.paint_set_layer("biome")
+	g.paint_set_brush(3, 3.0, 1.0, 0.0, false, true)
+	# Paint takes land only, and the Lake stamp above may have drowned the ground round the first town.
+	var dry := Vector2(-1, -1)
+	for d in range(5, 30):
+		if String(g.sample_cell(int(at.x) - d, int(at.y)).get("water", "")) == "land":
+			dry = Vector2(at.x - d, at.y)
+			break
+	_step("a land cell to paint", dry.x >= 0)
+	g.paint_stroke_at(dry.x, dry.y)
+	g.paint_commit()  # the save holds committed paint only (`paint_bridge.rs`)
+	g.civ_add_year(100)
+	# Painted after the year: showing a year drops the hand-painted borders (Ruling AT).
+	# For a faction that does not hold the town: its own faction's paint would change no claim.
+	_step("civ_territory_paint_at", g.civ_territory_paint_at(at.x, at.y, int(towns[0]["faction"]) % int(g.civ_faction_count()) + 1, 4.0, false))
+	_step("civ_territory_commit", g.civ_territory_commit())
+	var shot: Dictionary = g.vault_snapshot("settlement", int(towns[0]["tid"]), "immediate", "Fixture maps", 64)
+	_step("vault_snapshot", bool(shot.get("ok", false)), shot)
+	g.region_set(20.0, 20.0, 30.0, 10.0)
+	var beast: Dictionary = g.tl_add_blank("animal", "Fixture beast")
+	_step("tl_add_blank(animal)", bool(beast.get("ok", false)), beast)
+	# The device's library store, as the shell opens it at start: the save carries a slot's picture only when the world
+	# uses it (Ruling GW), so a later session finds this one's picture here and not in the file.
+	var store: Dictionary = g.as_store_open(_store, "")
+	_step("as_store_open(scratch store)", bool(store.get("ok", false)), store)
+	var slot: Dictionary = g.as_add_custom_slot("Fixture slot", "")
+	_step("as_add_custom_slot", bool(slot.get("ok", false)), slot)
+	_step("as_set_pack_info", g.as_set_pack_info("Fixture pack", "Fixture author", "CC-BY"))
+	var pic := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	pic.fill(Color(0.1, 0.6, 0.3, 1.0))
+	var item: Dictionary = g.as_import_item(String(slot.get("uid", "")), "fixture.png", pic.save_png_to_buffer())
+	_step("as_import_item", bool(item.get("ok", false)), item)
+	var synced: Dictionary = g.as_store_sync(10000)
+	_step("as_store_sync", bool(synced.get("ok", false)), synced)
+
+## Step 5: the saved project opened in a fresh engine, a Generate that keeps the user's data, and the save after it.
+func _regenerate(src: String, out: String) -> void:
+	var g: WorldGen = WorldGen.new()
+	var opened: Dictionary = g.project_open(src)
+	if not _step("project_open before the Generate", bool(opened.get("ok", false))):
+		return
+	# The two libraries are the shell's to restore (`app.gd` `_restore_project_documents`), so it is done here as there.
+	var carried: Dictionary = opened.get("documents", {})
+	_step("the travel library restores", bool(g.travel_library_restore_document(String(carried.get("library/travel.json", ""))).get("ok", false)))
+	_step("the device store opens", bool(g.as_store_open(_store, "").get("ok", false)))
+	var lib: Dictionary = g.asset_library_restore_document(String(carried.get("library/assets.json", "")))
+	_step("the asset library restores", bool(lib.get("ok", false)), lib)
+	var plan: Dictionary = g.regenerate_plan(24601, 640.0, 96, 64)
+	_step("a Generate would keep the data", bool(plan.get("ok", false)) and not (plan.get("kept", []) as Array).is_empty(), plan)
+	_step("regenerate_sized (same seed and size)", g.regenerate_sized(24601, 640.0, 96, 64))
+	print("    unfitted after the Generate: ", g.regenerate_unfitted())
+	var docs: Dictionary = g.project_engine_built_documents()
+	# The shell hands its own documents back after a Generate; the engine holds none of them.
+	docs["annotations/measurements.json"] = JSON.stringify({"measurements": [{"mode": "distance", "unit": "km",
+		"value": 120.25, "points": [[10.5, 4.0], [88.0, 12.25]]}]})
+	for slot in SHELL_DOCUMENTS:
+		docs[slot] = JSON.stringify(SHELL_DOCUMENTS[slot])
+	var path := out.path_join("populated_regen.ctl")
+	var saved: Dictionary = g.project_save_with_documents(path, docs)
+	_step("save after the Generate", bool(saved.get("ok", false)), saved)
+	_app_resave(path, out.path_join("populated_regen_resaved.ctl"))
+
+## Step 6: the answer to the older-land question, which only a project saved before a rule existed has: `old` is such a
+## committed archive (`cartalith-godot/tests/fixtures/project_pre_substrate_2026-09-24.zip`). This session cannot make
+## one, since a rule it switches off itself counts as the user's own choice and is never asked.
+func _old_rules(old: String, out: String) -> void:
+	var g2: WorldGen = WorldGen.new()
+	_step("project_open(the older project)", bool(g2.project_open(old).get("ok", false)))
+	var path := out.path_join("rules.ctl")
+	var boxes: Array = g2.rules_question()
+	if not _step("the open project is asked about its rule", not boxes.is_empty(), boxes):
+		return
+	g2.rules_answer(PackedStringArray([String(boxes[0]["id"])]))
+	var docs: Dictionary = g2.project_engine_built_documents()
+	_step("save with the answer", bool(g2.project_save_with_documents(path, docs).get("ok", false)))
+	var zip := ZIPReader.new()
+	zip.open(path)
+	var params: Dictionary = JSON.parse_string(zip.read_file("params.json").get_string_from_utf8())
+	zip.close()
+	var own: Dictionary = params.get("cartalith", {})
+	_step("the answer is in the save", own.has("rules_left_old") or own.has("rules_set_by_hand"), own.keys())
+	_app_resave(path, out.path_join("rules_resaved.ctl"))
 
 ## Opens `src` in a fresh `WorldGen` with `project_open` and saves it to `dst` the way the shell's Save does: the
 ## caller-owned documents the open handed back (the shell restores and re-emits them verbatim) merged under the

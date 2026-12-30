@@ -1,0 +1,1098 @@
+FLOW ok   a world with settlements
+FLOW ok   there is a button: Generate world
+FLOW ok   'Regenerate this world?' fits its card, and the card the screen
+FLOW ok   the question names each with its count
+FLOW ok   and says that the rest is kept
+FLOW ok   there is a button: Cancel
+FLOW ok   Cancel runs nothing
+FLOW ok   there is a button: Generate world
+FLOW ok   there is a button: Regenerate
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+FLOW ok   the answer runs it, and the label is there
+FLOW ok   nothing is asked twice
+FLOW ok   a world with settlements
+FLOW ok   there is a button: Generate world
+FLOW ok   the list opens by itself, and is no card
+FLOW ok   the list fits the dock, and the dock the screen
+FLOW ok   each settlement with its name and why
+FLOW ok   the status line says it
+FLOW ok   there is a button: Put it on the map
+FLOW ok   it is on the map, as edited
+FLOW ok   and off the list
+FLOW ok   the map draws it
+FLOW ok   there is a button: the list's ✕
+FLOW ok   the ✕ closes the list
+FLOW ok   the dock says how many wait
+FLOW ok   there is a button: Waiting list…
+FLOW ok   the button opens the list
+FLOW ok   there is a button: the list's ✕
+FLOW ok   the ✕ closes the list
+FLOW ok   there is a button: Generate world
+FLOW ok   made again with nothing new waiting, the list stays shut
+FLOW ok   there is a button: Generate world
+FLOW ok   premise: something waits under water
+FLOW ok   there is a button: Put it on the map, 0
+FLOW ok   the list fits the dock, and the dock the screen
+FLOW ok   the list fits the dock, and the dock the screen
+FLOW ok   a drowned place is refused with the reason, and still waits
+FLOW ok   there is a button: the list's ✕
+FLOW ok   the ✕ closes the list
+FLOW ok   save waiting
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] waiting (res://_regenflow_probe.gd:425)
+       [2] _close_list (res://_regenflow_probe.gd:445)
+       [3] _frames (res://_regenflow_probe.gd:78)
+FLOW ok   open it again
+FLOW ok   the open says what waits
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:555)
+FLOW ok   after an open the button is there
+FLOW ok   there is a button: Waiting list…
+FLOW ok   and the list
+FLOW ok   a place that waited in the file can be shown
+FLOW ok   there is a button: the list's ✕
+FLOW ok   the ✕ closes the list
+FLOW ok   n settlements kept in all
+FLOW ok   a world with settlements
+FLOW ok   there is a button: Generate world
+FLOW ok   the list is open
+FLOW ok   no window lies over the map
+FLOW ok   the list does not lie over the free map, and that is most of the screen's middle
+FLOW ok   the map zooms
+FLOW ok   and pans
+FLOW ok   premise: a town on the free map
+FLOW ok   a town is picked, and the list stays
+FLOW ok   a tap on its header raises the list to read it
+FLOW ok   there is a button: the row of Town 1
+FLOW ok   its place is on the free map and ringed
+FLOW ok   the ring is drawn
+FLOW ok   the map has its room
+FLOW ok   the row is marked, the list where it was, the selection too
+FLOW ok   there is a button: the row of Town 211
+FLOW ok   its place is on the free map and ringed
+FLOW ok   the ring is drawn
+FLOW ok   the map has its room
+FLOW ok   the row is marked, the list where it was, the selection too
+FLOW ok   a click puts a town down, and the list stays
+FLOW ok   there is a button: a row far down
+FLOW ok   turned: the list is there, on the screen, and not over the free map
+FLOW ok   turned: at the same entry, the row marked and ringed on the free map, the reasons kept
+FLOW ok   turned: the list is there, on the screen, and not over the free map
+FLOW ok   turned: at the same entry, the row marked and ringed on the free map, the reasons kept
+FLOW ok   a measurement is shown
+FLOW ok   there is a button: Waiting list…
+FLOW ok   the button brings the list back
+FLOW ok   there is a button: the list's ✕
+FLOW ok   the ✕ closes the list
+FLOW ok   the ring goes with it
+FLOW ok   and what was there before is back
+FLOW ok   there is a button: Waiting list…
+FLOW ok   premise: it is open again
+FLOW ok   a run while it is open: it lists the world that is there now, sea 0.60
+FLOW ok   a run while it is open: it lists the world that is there now, sea 0.42
+FLOW ok   a run after which nothing waits closes it
+FLOW ok   a world with settlements
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+FLOW ok   premise: a saved measurement and a bookmark
+FLOW ok   there is a button: Center landmasses
+FLOW ok   'Center landmasses' fits its card, and the card the screen
+FLOW ok   the question says what happens
+FLOW ok   there is a button: Cancel
+FLOW ok   Cancel turns nothing
+FLOW ok   there is a button: Center landmasses
+FLOW ok   there is a button: Center the map
+ERROR: Must be an ancestor of the control.
+   at: ensure_control_visible (scene/gui/scroll_container.cpp:394)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+FLOW ok   'The map is centered' fits its card, and the card the screen
+FLOW ok   it turned, and the settlements are away
+FLOW ok   the saved measurement turned with the land
+FLOW ok   there is a button: Regenerate now
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+FLOW ok   the settlements are back on their land, as edited
+FLOW ok   the bookmark names its town again
+FLOW ok   there is a button: Center landmasses
+FLOW ok   there is a button: Center the map
+FLOW ok   a second time there is nothing to turn, and nothing leaves
+FLOW ok   the bookmark still names its town
+FLOW ok   a world with settlements
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+FLOW ok   premise: a saved measurement and a bookmark
+FLOW ok   save fail_before
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1076)
+       [2] _pick_stop (res://_regenflow_probe.gd:1199)
+       [3] _frames (res://_regenflow_probe.gd:78)
+FLOW ok   there is a button: Generate world
+ERROR: [panic crates\cartalith-godot\src\regen_bridge.rs:108]
+   at: godot_core::private::install_godot_rust_hook::{{closure}} (C:\Users\Vincent\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\godot-core-0.5.6\src\private.rs:333)
+   GDScript backtrace (most recent call first):
+       [0] _worker (res://shell/engine_bridge.gd:1384)
+FLOW ok   'The world could not be made' fits its card, and the card the screen
+FLOW ok   'The world could not be made' fits its card, and the card the screen
+FLOW ok   the user is told
+FLOW ok   there is no world on the map, and it cannot be saved
+FLOW ok   there is a button: Not now
+FLOW ok   'Open project' fits its card, and the card the screen
+FLOW ok   'Open project' fits its card, and the card the screen
+FLOW ok   opening another asks first
+FLOW ok   there is a button: Cancel
+FLOW ok   Cancel opens nothing and keeps the work
+FLOW ok   closing the app does not simply close it
+FLOW ok   'Open project' fits its card, and the card the screen
+FLOW ok   'Open project' fits its card, and the card the screen
+FLOW ok   so does the other way to open one
+FLOW ok   there is a button: Cancel
+FLOW ok   and Cancel opens nothing there either
+FLOW ok   'Exit Cartalith' fits its card, and the card the screen
+FLOW ok   'Exit Cartalith' fits its card, and the card the screen
+FLOW ok   closing the app asks first
+FLOW ok   there is a button: Cancel
+ERROR: Error opening file 'C:\cw\fx08c_p\ref_a\frames\regenflow_shots\phone/a_picture.png'.
+   at: load_image (core/io/image_loader.cpp:91)
+   GDScript backtrace (most recent call first):
+       [0] heightmap_grid_summary (res://shell/new_world_dialog.gd:2979)
+       [1] _import_heightmap_at (res://shell/app.gd:5878)
+       [2] fail (res://_regenflow_probe.gd:1112)
+       [3] _press (res://_regenflow_probe.gd:128)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Failed to load image. Error 7
+   at: load_from_file (core/io/image.cpp:2901)
+   GDScript backtrace (most recent call first):
+       [0] heightmap_grid_summary (res://shell/new_world_dialog.gd:2979)
+       [1] _import_heightmap_at (res://shell/app.gd:5878)
+       [2] fail (res://_regenflow_probe.gd:1112)
+       [3] _press (res://_regenflow_probe.gd:128)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Error opening file 'C:\cw\fx08c_p\ref_a\frames\regenflow_shots\phone/a_picture.png'.
+   at: load_image (core/io/image_loader.cpp:91)
+   GDScript backtrace (most recent call first):
+       [0] _import_heightmap_at (res://shell/app.gd:5890)
+       [1] fail (res://_regenflow_probe.gd:1112)
+       [2] _press (res://_regenflow_probe.gd:128)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Failed to load image. Error 7
+   at: load_from_file (core/io/image.cpp:2901)
+   GDScript backtrace (most recent call first):
+       [0] _import_heightmap_at (res://shell/app.gd:5890)
+       [1] fail (res://_regenflow_probe.gd:1112)
+       [2] _press (res://_regenflow_probe.gd:128)
+       [3] _frames (res://_regenflow_probe.gd:78)
+FLOW ok   'Import heightmap' fits its card, and the card the screen
+FLOW ok   an import asks first
+FLOW ok   there is a button: Cancel
+FLOW ok   'New world' fits its card, and the card the screen
+FLOW ok   'New world' fits its card, and the card the screen
+FLOW ok   a new world asks first
+FLOW ok   there is a button: Generate again
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+FLOW ok   generating again brings the world back
+FLOW ok   save fail_after
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] fail (res://_regenflow_probe.gd:1123)
+       [2] _idle (res://_regenflow_probe.gd:217)
+       [3] _frames (res://_regenflow_probe.gd:78)
+FLOW ok   with everything in it
+FLOW ok   and the stop picked for a journey
+FLOW ok   the bookmark, the measurement and the file too
+FLOW ok   an older project opens
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:555)
+FLOW ok   the plan would keep its work
+FLOW ok   there is a button: Generate world
+FLOW ok   'Regenerate this world?' fits its card, and the card the screen
+FLOW ok   the question says what such a project cannot know
+FLOW ok   there is a button: Regenerate
+FLOW ok   it regenerates
+FLOW ok   a world with settlements
+FLOW ok   save odd
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _save (res://_regenflow_probe.gd:253)
+       [1] old (res://_regenflow_probe.gd:1426)
+       [2] _new_world (res://_regenflow_probe.gd:244)
+       [3] _idle (res://_regenflow_probe.gd:217)
+       [4] _frames (res://_regenflow_probe.gd:78)
+FLOW ok   a world with settlements
+FLOW ok   a project 612.5 km wide opens
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:555)
+FLOW ok   and regenerates as itself
+FLOW ok   a world with settlements
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+FLOW ok   premise: a saved measurement and a bookmark
+FLOW ok   another seed locks a sculpted world
+FLOW ok   the box says what is lost
+FLOW ok   there is a button: Generate world
+FLOW ok   'Regenerate this world?' fits its card, and the card the screen
+FLOW ok   colour marks lie at their kilometres over any world, so they are not named
+FLOW ok   it says why, and what is lost
+FLOW ok   there is a button: Cancel
+FLOW ok   Cancel keeps the world
+FLOW ok   its own seed again: no lock
+FLOW ok   a world with settlements
+FLOW ok   premise: the list is open with many rows
+FLOW ok   premise: 3D shows
+FLOW ok   there is a button: a row in 3D
+FLOW ok   row 0: ringed in 3D, on the free map, and still in 3D
+FLOW ok   there is a button: a row in 3D
+FLOW ok   row 40: ringed in 3D, on the free map, and still in 3D
+FLOW ok   high, the row at the edge ["x", 1]: in sight, the camera no nearer
+FLOW ok   high, the row at the edge ["x", -1]: in sight, the camera no nearer
+FLOW ok   high, the row at the edge ["y", 1]: in sight, the camera no nearer
+FLOW ok   high, the row at the edge ["y", -1]: in sight, the camera no nearer
+FLOW ok   low, the row at the edge ["x", 1]: in sight, the camera no nearer
+FLOW ok   low, the row at the edge ["x", -1]: in sight, the camera no nearer
+FLOW ok   low, the row at the edge ["y", 1]: in sight, the camera no nearer
+FLOW ok   low, the row at the edge ["y", -1]: in sight, the camera no nearer
+FLOW ok   back in 2D the place is on the free map, ringed
+FLOW RESULT 180 checks, 0 failed (phone)

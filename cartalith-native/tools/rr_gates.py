@@ -4,7 +4,7 @@ WHAT IT DOES, from `cartalith-native/`, with the build's own `CARGO_TARGET_DIR`:
     python -I tools/rr_gates.py <out folder> <gate>...            run and compare; exit 0 only when every gate passed
     python -I tools/rr_gates.py --compact <gate> <log> <record>   cut a run's log to the lines a comparison reads
     python -I tools/rr_gates.py --list                            the gate names
-    python -I tools/rr_gates.py --selftest                        the `surface` comparison's own cases
+    python -I tools/rr_gates.py --selftest                        the `surface`, `populated` and `keep` gates' own cases
     --parent <commit> [--surface-list <file>]   for `surface`, which has no record: the public surface of every library
                                           crate, by rustdoc JSON, of `<commit>` against this tree. The list holds what the
                                           step means to change, one a line, each with its reason behind ` #`:
@@ -13,6 +13,15 @@ WHAT IT DOES, from `cartalith-native/`, with the build's own `CARGO_TARGET_DIR`:
                                           (24 s warm, 78 s with that folder empty, `-j 3`, 2026-12-28).
     --proj <project copy>/godot-project   for `func` and `save-app` (laid out as `run_probe.py` wants it, with the
                                           debug library of this tree in `<copy>/target/debug/`)
+    --parent-proj <copy>/godot-project    for `populated` (with `--proj`): a second project copy that holds the debug
+                                          library of the build to compare with, usually the step's parent commit. This
+                                          tree's `_resavefix_probe.gd --build` runs on both, headless, and the saves it
+                                          writes are compared member by member (about 5 s). Two copies of one library
+                                          are refused unless `--same-build` is given (a test of the gate itself).
+    --proj <project copy>/godot-project   also for `keep`: the probes of undo, regenerate-keep and colour paint, each
+                                          run by `run_probe.py` (nine windowed cells under the window lock, three
+                                          headless), and each held to its own checks: PASS, and at least as many passing
+                                          checks as when it was recorded (`KEEP`). About 8 minutes.
     --record <folder>                     another record folder than `RECORDS`
 A gate that `gate_check.py` knows is run through it (short, dead, stale or failed is red) and then its value lines are
 compared with the record's (the same lines, each as often). The others run their own comparator: `move_check`, `compare_shapes.py`,
@@ -23,6 +32,7 @@ WHAT IT MUST NEVER DO
     * Call a gate passed on a missing record or on a record and a run that both hold no value line.
     * Judge a timing: `time` and the timing lines of `bench` and `lod` are printed for the reader, never compared.
 """
+import hashlib
 import io
 import json
 import os
@@ -33,6 +43,7 @@ import subprocess
 import sys
 import tarfile
 import time
+import zipfile
 from collections import Counter
 
 TOOLS = pathlib.Path(__file__).resolve().parent
@@ -59,7 +70,7 @@ VALUES = {
 }
 # The variants of `bench` that differ only by what the harness reads from the environment.
 VARIANTS = {"bench-gpu": ("bench", {"SNAP_GPU": "1"}), "bench-planet": ("bench", {"SNAP_WORLD": "1"})}
-OWN = ("lint", "names", "func", "has", "save-app", "surface")
+OWN = ("lint", "names", "func", "has", "save-app", "populated", "keep", "surface")
 
 
 def base_of(gate):
@@ -112,10 +123,13 @@ def diff(want, got):
     return f"{len(want)} values in the record, {len(got)} in the run; {gone.total()} gone, {new.total()} new: {first}"
 
 
-def sh(args, log, env=None, cwd=ROOT):
-    """Runs `args` into `log`; its exit status."""
+def sh(args, log, env=None, cwd=ROOT, limit=None):
+    """Runs `args` into `log`; its exit status. `limit`: seconds after which the program is stopped, status 124."""
     with open(log, "w", encoding="utf-8") as f:
-        return subprocess.run(args, cwd=cwd, env={**os.environ, **(env or {})}, stdout=f, stderr=subprocess.STDOUT).returncode
+        try:
+            return subprocess.run(args, cwd=cwd, env={**os.environ, **(env or {})}, stdout=f, stderr=subprocess.STDOUT, timeout=limit).returncode
+        except subprocess.TimeoutExpired:
+            return 124
 
 
 def checked(gate, out, rec):
@@ -215,6 +229,168 @@ def save_app(out, rec, proj):
     rc = sh(["cargo", "test", "-p", "cartalith-godot", "--test", "resave_gate", "--", "--ignored", "--nocapture"], log,
             {"RESAVE_APP_OUT": str(saved)})
     return f"a re-save differs, {log}" if rc or "test result: ok. 0 passed" in text_of(log) else None
+
+
+# What differs between two runs of `_resavefix_probe.gd --build` on one library: the clock, in two fields of `vault.json`
+# and the landmark run's wall time in `entities/landmarks.json` (measured 2026-12-30, two runs, 65 members each; every
+# other member's content was equal). Only these are set aside. Each path names keys; `"*"` is every row of a list.
+CLOCK_FIELDS = {
+    "vault.json": (("links", "*", "source_modified"), ("timelines", "*", "decided")),
+    "entities/landmarks.json": (("results", "seconds"),),
+}
+
+
+def hide_clock(node, path):
+    """Writes `"<clock>"` over a positive number at `path` under `node`; anything else there stays as it is."""
+    key, rest = path[0], path[1:]
+    if key == "*":
+        for row in node if isinstance(node, list) else []:
+            hide_clock(row, rest)
+    elif isinstance(node, dict) and key in node:
+        if rest:
+            hide_clock(node[key], rest)
+        elif isinstance(node[key], (int, float)) and node[key] > 0:
+            node[key] = "<clock>"
+
+
+# The builder's saves the `populated` gate compares, each with the re-save beside it (`<name>_resaved.ctl`): the
+# populated project, the same after a Generate that keeps the user's data, and an older project after its land answer.
+SAVES = ("populated", "populated_regen", "rules")
+
+
+def ctl_members(path):
+    """[(name, compression method, content key)] of a `.ctl` archive, in the archive's order. The content key is the
+    member's size and CRC32 (nothing is decompressed: Python 3.13 reads no Zstd); a member named in `CLOCK_FIELDS` is
+    parsed instead and keyed by its JSON text, with a positive clock value written as `"<clock>"`. A missing field or a
+    clock of 0 stays as it is, so it differs from a real time. Never compares the zip's own entry times."""
+    out = []
+    with zipfile.ZipFile(path) as z:
+        for i in z.infolist():
+            key = f"{i.file_size} bytes, crc {i.CRC:08x}"
+            fields = CLOCK_FIELDS.get(i.filename)
+            if fields:
+                doc = json.loads(z.read(i).decode("utf-8"))
+                for field in fields:
+                    hide_clock(doc, field)
+                key = json.dumps(doc, ensure_ascii=False)
+            out.append((i.filename, i.compress_type, key))
+    return out
+
+
+# What a Generate that keeps the user's data works out again from the places as they now stand, so it is not compared
+# whole: the generated roads, the provinces, the landmark results and the faith simulation (which the app reports as
+# lost). Each still has the user's part checked by `kept_differences`; every other member must be equal.
+REMADE = ("entities/settlements.json", "entities/ways.json", "entities/provinces.json",
+          "rasters/provinces.delta-shuffled.i32", "entities/landmarks.json", "entities/belief.json")
+# The hand-edited places of the builder, and the fields an edit or a placement gave them.
+USER_PLACES = ("Fixture Bay", "Fixture Steading")
+PLACE_FIELDS = ("name", "x", "y", "population", "faction", "kind")
+
+
+def kept_parts(path):
+    """The user's part of the members in `REMADE`, by name; a member that is not there gives `None`."""
+    with zipfile.ZipFile(path) as z:
+        def doc(name):
+            return json.loads(z.read(name).decode("utf-8")) if name in z.namelist() else {}
+        places, ways, marks = (doc(f"entities/{n}.json") for n in ("settlements", "ways", "landmarks"))
+    rows = places.get("settlements", [])
+    return {
+        "the hand-edited places": [[r.get(f) for f in PLACE_FIELDS] for n in USER_PLACES for r in rows if r.get("name") == n] or None,
+        "the drawn roads": ways.get("manual"),
+        "the planned routes": ways.get("routes"),
+        "the landmark names": marks.get("user_names"),
+        "the landmark settings": marks.get("settings"),
+    }
+
+
+def kept_differences(before, after):
+    """What a Generate with the keep lost or changed of the user's data, one line each, from the saves before and after
+    it. An empty or absent part before is a difference too: it would make the comparison say nothing."""
+    a, b = ctl_members(before), ctl_members(after)
+    out = ctl_differences([m for m in a if m[0] not in REMADE], [m for m in b if m[0] not in REMADE])
+    x, y = kept_parts(before), kept_parts(after)
+    for what, value in x.items():
+        if not value:
+            out.append(f"{what}: none in the save before the Generate, so nothing is checked")
+        elif y[what] != value:
+            out.append(f"{what}: {json.dumps(value, ensure_ascii=False)[:80]} became {json.dumps(y[what], ensure_ascii=False)[:80]}")
+    if len(x["the hand-edited places"] or []) != len(USER_PLACES):
+        out.append(f"the hand-edited places: {len(x['the hand-edited places'] or [])} of {len(USER_PLACES)} before the Generate")
+    return out
+
+
+def ctl_differences(a, b):
+    """What differs between two `ctl_members` lists, one line each; empty when they hold the same members, in the same
+    order, with the same method and content. A member missing on one side is named for that side."""
+    x, y = {m[0]: m[1:] for m in a}, {m[0]: m[1:] for m in b}
+    out = [f"only in the first: {n}" for n in x if n not in y] + [f"only in the second: {n}" for n in y if n not in x]
+    if not out and [m[0] for m in a] != [m[0] for m in b]:
+        out.append("the members stand in another order")
+    for n in x:
+        if n in y and x[n] != y[n]:
+            (m1, k1), (m2, k2) = x[n], y[n]
+            if m1 != m2:
+                out.append(f"{n}: compression method {m1} against {m2}")
+            if k1 != k2:
+                at = next((i for i, (c, d) in enumerate(zip(k1, k2)) if c != d), min(len(k1), len(k2)))
+                out.append(f"{n}: content differs, {k1[max(0, at - 40):at + 40]!r} against {k2[max(0, at - 40):at + 40]!r}")
+    return out
+
+
+def library_of(proj):
+    """The sha256 of the debug library a project copy loads (`<copy>/target/debug/`), or `None` when it is not there."""
+    dll = pathlib.Path(proj).resolve().parent / "target/debug/cartalith_godot.dll"
+    return hashlib.sha256(dll.read_bytes()).hexdigest() if dll.is_file() else None
+
+
+def populated(out, proj, parent, same_build):
+    """PT-2: the populated project built by `parent`'s library and by `proj`'s must be the same save, and each must come
+    back unchanged from an open and a save. Writes only under `out/populated`; never the owner's settings."""
+    a, b = library_of(parent), library_of(proj)
+    if a is None or b is None:
+        return "a project copy holds no target/debug/cartalith_godot.dll"
+    if a == b and not same_build:
+        return "both project copies hold the same library, so nothing is compared (--same-build to test the gate)"
+    probe = ROOT / "godot-project/_resavefix_probe.gd"
+    pack = ROOT / "crates/cartalith-assets/tests/fixtures/reference_pack.zip"
+    old = ROOT / "crates/cartalith-godot/tests/fixtures/project_pre_substrate_2026-09-24.zip"
+    sides = {}
+    for side, where in (("parent", parent), ("this", proj)):
+        base = (out / "populated" / side).resolve()
+        shutil.rmtree(base, ignore_errors=True)
+        for d in ("scratch", "vault", "out"):
+            (base / d).mkdir(parents=True)
+        env = {k: str(base / "scratch") for k in ("APPDATA", "LOCALAPPDATA", "TEMP", "TMP")}
+        env["CARTALITH_CONFIG_PATH"] = str(base / "scratch/cartalith.cfg")
+        log = base / "probe.log"
+        rc = sh([GODOT, "--headless", "--path", str(where), "--script", str(probe), "--", "--out", str(base / "out"),
+                 "--build", "--vault", str(base / "vault"), "--pack", str(pack), "--old", str(old)], log, env, limit=600)
+        if rc or "resavefix probe: PASS" not in text_of(log):
+            return f"the builder ended with {rc} on the {side} side, {log}"
+        sides[side] = {}
+        for name in SAVES:
+            built, again = (ctl_members(base / "out" / f"{name}{e}.ctl") for e in ("", "_resaved"))
+            bad = ctl_differences(built, again)
+            if bad:
+                return report(out, f"{side}: an open and a save changed {name}.ctl", bad)
+            sides[side][name] = built
+        bad = kept_differences(base / "out/populated.ctl", base / "out/populated_regen.ctl")
+        if bad:
+            return report(out, f"{side}: a Generate with the keep changed the user's data", bad)
+    for name in SAVES:
+        bad = ctl_differences(sides["parent"][name], sides["this"][name])
+        if bad:
+            return report(out, f"the two builds save {name}.ctl differently", bad)
+    counts = ", ".join(f"{name}.ctl {len(sides['this'][name])}" for name in SAVES)
+    print(f"  members equal, open-and-save included: {counts}" + (" (one library on both sides)" if a == b else ""))
+    return None
+
+
+def report(out, what, lines):
+    """Writes a comparison's differences to `out/populated.txt` and returns the gate's one-line reason."""
+    path = out / "populated.txt"
+    path.write_text("\n".join([what] + lines) + "\n", encoding="utf-8", newline="\n")
+    return f"{what}: {len(lines)} difference(s), first {lines[0][:160]}, {path}"
 
 
 def surface_of(crate, doc):
@@ -400,8 +576,96 @@ def surface(out, commit, listed):
     return f"{len(bad)} findings, {out / 'surface.log'}; the first: {bad[0][:300]}" if bad else None
 
 
+def ctl_selftest():
+    """`ctl_members` and `ctl_differences` on small made-up archives: what the `populated` gate must set aside and what
+    it must see. Returns the failed cases."""
+    def archive(vault, order=("a.bin", "vault.json"), a=b"123", method=zipfile.ZIP_DEFLATED):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", method) as z:
+            for n in order:
+                z.writestr(n, json.dumps(vault) if n == "vault.json" else a)
+        return ctl_members(buf)
+
+    def vault(when=5, links=("x", "y")):
+        return {"links": [{"id": i, "source_modified": when} for i in links], "timelines": [{"decided": when}]}
+
+    base = archive(vault())
+    cases = [
+        ("equal", archive(vault()), None),
+        ("only the clock moved", archive(vault(when=9)), None),
+        ("a clock of 0 is not a time", archive(vault(when=0)), "vault.json: content"),
+        ("a list in another order", archive(vault(links=("y", "x"))), "vault.json: content"),
+        ("a member changed", archive(vault(), a=b"124"), "a.bin: content"),
+        ("members in another order", archive(vault(), order=("vault.json", "a.bin")), "another order"),
+        ("a member lost", archive(vault(), order=("vault.json",)), "only in the first: a.bin"),
+        ("another method", archive(vault(), method=zipfile.ZIP_STORED), "compression method"),
+    ]
+    out = []
+    # The Generate comparison: a re-derived member may change, the user's part of it and every other member may not.
+    def project(road="drawn", extra=1, note=b"n"):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("note.bin", note)
+            z.writestr("entities/settlements.json", json.dumps({"next": extra, "settlements": [{"name": n, "x": 1} for n in USER_PLACES]}))
+            z.writestr("entities/ways.json", json.dumps({"roads": [extra], "manual": [road], "routes": ["r"]}))
+            z.writestr("entities/landmarks.json", json.dumps({"user_names": {"a": "A"}, "settings": {"s": 1}}))
+        return buf
+    kept = [("a Generate that only re-derives", project(extra=2), None), ("a drawn road lost", project(road="other"), "the drawn roads"),
+            ("a user member changed", project(note=b"m"), "note.bin: content")]
+    for name, got, want in kept:
+        d = kept_differences(project(), got)
+        if (want is None and d) or (want is not None and not any(want in line for line in d)):
+            out.append(f"{name}: wanted {want!r}, got {d}")
+    for name, got, want in cases:
+        d = ctl_differences(base, got)
+        if (want is None and d) or (want is not None and not any(want in line for line in d)):
+            out.append(f"{name}: wanted {want!r}, got {d}")
+    return out, len(cases) + len(kept)
+
+
+# PT-4's cells, each with the number of passing checks it made when it was recorded green (2026-12-30): a floor, so that a
+# probe which skips its work and still exits 0 is not believed. A probe that gains checks raises its row.
+KEEP = {
+    ("announdo", "desktop"): 162,
+    ("announdo", "tablet"): 161,
+    ("announdo", "phone"): 195,
+    ("undogroup", "desktop"): 111,
+    ("undogroup", "tablet"): 111,
+    ("undogroup", "phone"): 111,
+    ("colourpaint", "desktop"): 47,
+    ("colourpaint", "tablet"): 49,
+    ("colourpaint", "phone"): 48,
+    ("paintundo", "headless"): 7,
+    ("regenkeep_cases", "headless"): 449,
+    ("undokinds", "headless"): 80,
+}
+
+
+def passed(text):
+    """The passing checks a probe's log holds: the count in its own summary line where it prints one, else its check
+    lines. Never line by line: the engine prints from other threads and can put its own text in front of a probe's line
+    (seen 2026-12-30: 109 lines that began as checks where 112 had been)."""
+    counts = [int(a or b) for a, b in re.findall(r"checks=(\d+) fail=0\b|\(0 failed, (\d+) checks\)", text)]
+    return max(counts) if counts else len(re.findall(r"  (?:PASS|OK) ", text))
+
+
+def keep(out, proj):
+    """PT-4: undo, regenerate-keep and colour paint. Each cell of `KEEP` is run and judged by its own checks."""
+    red = []
+    for (probe, form), floor in KEEP.items():
+        root = out / "keep"
+        rc = sh([sys.executable, "-I", str(TOOLS / "run_probe.py"), probe, form, "--proj", proj, "--out-root", str(root),
+                 "--scratch", str(out / "keep_scratch")], out / f"keep_{probe}_{form}.txt")
+        log = root / "logs" / f"{probe}_{form}.log"
+        ok = passed(text_of(log)) if log.is_file() else 0
+        why = f"run_probe ended with {rc}" if rc else (f"{ok} passing checks, {floor} recorded" if ok < floor else None)
+        print(f"  {probe} {form}: {why or f'{ok} checks'}", flush=True)
+        red += [f"{probe} {form} ({why})"] if why else []
+    return "; ".join(red) or None
+
+
 def selftest():
-    """`surface_of` and `surface_diff` on small made-up dumps. Exit 0: every case as expected."""
+    """`surface_of` and `surface_diff` on small made-up dumps, then `ctl_selftest`. Exit 0: every case as expected."""
     def doc(**items):
         ix = {"0": {"inner": {"module": {"items": [int(k[1:]) for k in items]}}}}
         ix.update({k[1:]: v for k, v in items.items()})
@@ -434,13 +698,21 @@ def selftest():
         got = surface_diff(p, s, entries)
         if (want is None and got) or (want is not None and not any(want in g for g in got)):
             failed.append(f"{name}: wanted {want!r}, got {got}")
-    print("\n".join(failed) or f"rr_gates selftest: {len(cases)} of {len(cases)} surface cases as expected")
+    ctl_failed, ctl_cases = ctl_selftest()
+    failed += ctl_failed
+    # `keep`'s count: the probe's summary where it has one, its check lines where not, engine text in front of a line or not.
+    counts = (("[INFO x] [u] PASS  a\n[u] RESULT u checks=3 fail=0", 3), ("RESULT: PASS (0 failed, 4 checks)", 4),
+              ("  OK a\n[INFO x]  OK b\n", 2), ("  PASS  a\n[u] RESULT u checks=3 fail=1", 1), ("", 0))
+    failed += [f"passed({text!r}) is {passed(text)}, wanted {want}" for text, want in counts if passed(text) != want]
+    print("\n".join(failed) or f"rr_gates selftest: {len(cases)} surface, {ctl_cases} save and {len(counts)} check-count cases as expected")
     return 1 if failed else 0
 
 
 def main(argv):
     """The command line of the module doc. Exit 0: every gate named passed; 1: one is red; 2: refused."""
-    opts = {"--proj": None, "--record": str(RECORDS), "--parent": None, "--surface-list": None}
+    opts = {"--proj": None, "--record": str(RECORDS), "--parent": None, "--surface-list": None, "--parent-proj": None}
+    same_build = "--same-build" in argv
+    argv = [a for a in argv if a != "--same-build"]
     for k in opts:
         if k in argv:
             i = argv.index(k)
@@ -469,8 +741,10 @@ def main(argv):
     out.mkdir(parents=True, exist_ok=True)
     red = []
     for gate in argv[1:]:
-        if gate in ("func", "save-app") and not opts["--proj"]:
+        if gate in ("func", "save-app", "keep") and not opts["--proj"]:
             why = "--proj is required"
+        elif gate == "populated" and not (opts["--proj"] and opts["--parent-proj"]):
+            why = "--proj and --parent-proj are required"
         elif gate == "has":
             bash = shutil.which("sh") or r"C:\Program Files\Git\bin\sh.exe"
             why = f"see {out / 'has.log'}" if sh([bash, str(TOOLS / "has_func_join.sh")], out / "has.log") else None
@@ -484,6 +758,10 @@ def main(argv):
             why = func(out, rec, opts["--proj"])
         elif gate == "save-app":
             why = save_app(out, rec, opts["--proj"])
+        elif gate == "populated":
+            why = populated(out, opts["--proj"], opts["--parent-proj"], same_build)
+        elif gate == "keep":
+            why = keep(out, opts["--proj"])
         else:
             why = checked(gate, out, rec)
         print(f"GATE {gate}: {'OK' if why is None else 'RED  ' + why}", flush=True)

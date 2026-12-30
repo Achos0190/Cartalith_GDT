@@ -47,10 +47,11 @@ WHAT IT MUST NEVER DO
     library is of its source is `run_probe.py`'s check, which refuses one older than the source and records the commit.
 
 USAGE
-    python -I tools/frame_gate.py --ref REF --run RUN [--masks DIR] [--probe P ...] [--form F ...] [--rust-step]
+    python -I tools/frame_gate.py --ref REF [--ref NEWER ...] --run RUN [--masks DIR] [--probe P ...] [--form F ...] [--rust-step]
                                   [--ref-tag T --run-tag T] [--self-pairs] [--report FILE] [--diff-out DIR]
     python -I tools/frame_gate.py mkmask --out DIR --probe P --form F [--pixels-only] [--dilate 1 --thin-rows 24 --pad-y 2 --pad-x 24] FRAMEDIR FRAMEDIR [...]
-    The run is expected to be a complete run of every cell in the reference (use --probe/--form to narrow both); a probe that was
+    With several `--ref` roots each cell is compared with the last root that holds it (a re-recorded cell beside the
+    untouched record). The run is expected to be a complete run of every cell in the reference (use --probe/--form to narrow both); a probe that was
     not run is reported as a failure, never silently skipped.
     `--self-pairs` compares R0's own two runs of each cell (first of '' / `_a`, against first of `_b` / `_r`) inside `--ref`.
     Exit status: 0 = gate passed, 1 = at least one cell failed, 2 = refused (bad arguments or empty input).
@@ -486,7 +487,13 @@ def cmd_compare(a):
     """The default command: pick the cells (every cell of `--ref`, or R0's own pairs with `--self-pairs`), compare each with
     `compare_cell`, print one row per cell and the failures under it.  Returns 0 pass, 1 a cell failed, 2 refused (an empty or
     missing root, no cells, or nothing compared).  Never writes except `--report` and `--diff-out`."""
-    ref, run = pathlib.Path(a.ref), pathlib.Path(a.run)
+    refs, run = [pathlib.Path(r) for r in a.ref], pathlib.Path(a.run)
+    ref = refs[0]
+
+    def newest(probe, form, tag):
+        """The last `--ref` root that holds the cell's frames: a later root's cell stands in place of an earlier one's."""
+        return next((r for r in reversed(refs) if (r / "frames" / probe / (form + tag)).is_dir()), ref)
+
     maskdir = pathlib.Path(a.masks) if a.masks else None
     probes, forms = set(a.probe or []), set(a.form or [])
     jobs = []  # (probe, form, ref_tag, run_tag)
@@ -508,15 +515,18 @@ def cmd_compare(a):
         if a.ref_tag is None:
             # R0's reference is the untagged first run of each cell, except `viewerframe`, which R0 only ran as `_a` and `_b`
             found = {}
-            for tag in ("_a", ""):
-                for c in cell_dirs(ref, tag, probes, forms):
-                    found[c] = tag
+            for root in refs:
+                for tag in ("_a", ""):
+                    for c in cell_dirs(root, tag, probes, forms):
+                        found[c] = tag
             jobs += [(probe, form, tag, a.run_tag) for (probe, form), tag in sorted(found.items())]
         else:
-            jobs += [(probe, form, a.ref_tag, a.run_tag) for probe, form in cell_dirs(ref, a.ref_tag, probes, forms)]
-    if not ref.is_dir() or not (ref / "frames").is_dir():
-        print(f"REFUSED: reference root has no frames/ folder: {ref}")
-        return 2
+            cells = sorted({c for root in refs for c in cell_dirs(root, a.ref_tag, probes, forms)})
+            jobs += [(probe, form, a.ref_tag, a.run_tag) for probe, form in cells]
+    for root in refs:
+        if not root.is_dir() or not (root / "frames").is_dir():
+            print(f"REFUSED: reference root has no frames/ folder: {root}")
+            return 2
     if not run.is_dir() or not (run / "frames").is_dir():
         print(f"REFUSED: run root has no frames/ folder: {run}")
         return 2
@@ -526,9 +536,11 @@ def cmd_compare(a):
     results = []
     diff_out = pathlib.Path(a.diff_out) if a.diff_out else None
     for probe, form, rt, nt in jobs:
-        results.append(compare_cell(probe, form, ref, rt, run, nt, maskdir, diff_out))
+        root = ref if a.self_pairs else newest(probe, form, rt)
+        results.append(compare_cell(probe, form, root, rt, run, nt, maskdir, diff_out))
+        results[-1]["ref"] = str(root)
         if a.rust_step:
-            results[-1]["fails"] += rust_step_fails(ref, rt, run, nt, probe, form)
+            results[-1]["fails"] += rust_step_fails(root, rt, run, nt, probe, form)
     tot_frames = sum(r["byte"] + r["masked"] + r["saves"] for r in results)
     tot_lines = sum(r["ok_lines"] + r["fail_lines"] for r in results)
     print(f"{'cell':<26}{'byte':>5}{'masked':>7}{'excl':>5}{'in-mask px':>11}{'info px':>9}{'ok lines':>9}{'fail lines':>11}  verdict")
@@ -537,6 +549,8 @@ def cmd_compare(a):
         v = "PASS" if not r["fails"] else "FAIL"
         bad += v == "FAIL"
         print(f"{r['probe'] + ' ' + r['form']:<26}{r['byte']:>5}{r['masked']:>7}{r['excluded']:>5}{r['masked_px_inside']:>11}{r['info_px']:>9}{r['ok_lines']:>9}{r['fail_lines']:>11}  {v}")
+        if len(refs) > 1 and r["ref"] != str(ref):
+            print(f"      = reference of this cell: {r['ref']}")
         if r["saves"]:
             print(f"      = {r['saves']} save(s) compared member by member (GT-save's rule; the archive's clock is not read)")
         if r["info"]:
@@ -712,7 +726,7 @@ def main(argv):
         p.add_argument("dirs", nargs="+")
         return cmd_mkmask(p.parse_args(argv[1:]))
     p = argparse.ArgumentParser(prog="frame_gate.py")
-    p.add_argument("--ref", required=True)
+    p.add_argument("--ref", required=True, action="append", help="repeat: a later root's cell stands for an earlier root's")
     p.add_argument("--run", required=True)
     p.add_argument("--masks")
     p.add_argument("--probe", action="append")

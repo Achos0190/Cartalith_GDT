@@ -575,16 +575,23 @@ any time after T2-c). T5-2 last, as a step of its own.
   because the reference saves carry the 34 removed parameter keys. Record those saves anew on T5's parent, into a new reference
   folder with its manifest (GT-frame's rule), so that only those four cells differ from RR-2's; say so in the evidence. From
   here a red `regenflow` is a fault.
+  **Built 2026-12-30 (`r2-pt`, `cartalith-native/docs/evidence/refactor-r2-pt-2026-12-30/`):** the four cells are recorded again in `C:/cw/rr_ref/gui3`; `frame_gate.py`
+  takes `--ref` twice, the later root's cell standing for the earlier one's.
 - **PT-2, before T5-a1: the populated project, built on both sides.** `_resavefix_probe.gd` in build mode, on the parent and on
   every T5 step, the two `populated.ctl` compared member by member. First twice on the parent: members that differ between two
   runs of one commit are named and left out.
+  **Built 2026-12-30:** `rr_gates.py ... populated --proj <step's copy> --parent-proj <parent's copy>`.
 - **PT-3, from T5-a0: the start values, written down.** §2's fields as literals, in one test of `cartalith-app` that T5-a1 to
   T5-d extend.
 - **PT-4, after T5-a2 and before T5-b: undo, keep and colour paint in the gate while T5 runs.** `_announdo_probe`,
   `_undogroup_probe`, `_regenkeep_cases_probe`, `_colourpaint_probe` and `_paintundo_probe` join `run_probe.py`'s `PROBES`. Each
   runs on the parent first; one that is red there is recorded and left out, not mended in T5.
+  **Built 2026-12-30:** the five and `_undokinds_probe.gd`, as the gate `rr_gates.py ... keep --proj <copy>`; all were green
+  on the parent.
 - **PT-5, after T5-d and before T4: the populated project holds every kind of user data.** The builder gains a drawn road, a
   faction and a religion edit, a conflict, a name style, a landmark name, a colour paint layer and a rules answer.
+  **Built 2026-12-30**, so it stands before T5-a1: the `populated` gate holds these and the other kinds listed in the
+  evidence, through an open and a save and through a Generate with the keep.
 
 | Id | What | Files / symbols | Model | Extra gates |
 |---|---|---|---|---|
