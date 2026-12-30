@@ -1,0 +1,35 @@
+gui3.py prove C:/cw/rr_ref/gui2 C:/cw/rr_ref/gui3_proof/mid C:/cw/rr_ref/gui3 C:/cw/rr_ref/gui3_proof/second/logs C:/cw/rr_ref/gui3_proof/mid C:/cw/rr_ref/gui3_proof/mid2 C:/cw/rr_ref/gui C:/cw/rr_ref/gui2
+  regenflow desktop: 583 check lines, the same in all three
+    cards.json desktop_6_older_project: one text added: "Generate makes new land by today's rules, so the land will change. Cancel keeps the open map as it is."; 0 pushed below the fold
+    desktop_1_before_a_regenerate.png: the probe's 2225 px; the app's 0 px, 0 of them in the card, 0 run noise
+    desktop_2_waiting_list.png: the probe's 1251 px; the app's 0 px, 0 of them in the card, 0 run noise
+    desktop_2_waiting_list_refused.png: the probe's 1249 px; the app's 0 px, 0 of them in the card, 0 run noise
+    desktop_4_center_landmasses.png: the probe's 31 px; the app's 0 px, 0 of them in the card, 0 run noise
+    desktop_4_centered.png: the probe's 14 px; the app's 0 px, 0 of them in the card, 0 run noise
+    desktop_5_another_seed.png: the probe's 31 px; the app's 0 px, 0 of them in the card, 0 run noise
+    desktop_6_older_project.png: the probe's 0 px; the app's 107324 px, 107324 of them in the card, 0 run noise
+    desktop_7_a_place_shown.png: the probe's 1251 px; the app's 0 px, 0 of them in the card, 0 run noise
+    desktop_8_a_town_placed.png: the probe's 1691 px; the app's 0 px, 0 of them in the card, 0 run noise
+    desktop_9_in_3d.png: the probe's 2272 px; the app's 0 px, 0 of them in the card, 0 run noise
+  regenflow tablet: 675 check lines, the same in all three
+    cards.json tablet_6_older_project: one text added: "Generate makes new land by today's rules, so the land will change. Cancel keeps the open map as it is."; 0 pushed below the fold
+    tablet_1_before_a_regenerate.png: the probe's 973 px; the app's 0 px, 0 of them in the card, 0 run noise
+    tablet_2_waiting_list.png: the probe's 437 px; the app's 0 px, 0 of them in the card, 0 run noise
+    tablet_2_waiting_list_refused.png: the probe's 24922 px; the app's 0 px, 0 of them in the card, 0 run noise
+    tablet_4_center_landmasses.png: the probe's 68 px; the app's 0 px, 0 of them in the card, 0 run noise
+    tablet_4_centered.png: the probe's 134 px; the app's 150 px, 0 of them in the card, 150 run noise
+    tablet_5_another_seed.png: the probe's 68 px; the app's 0 px, 0 of them in the card, 0 run noise
+    tablet_6_older_project.png: the probe's 0 px; the app's 98213 px, 98213 of them in the card, 0 run noise
+    tablet_7_a_place_shown.png: the probe's 437 px; the app's 0 px, 0 of them in the card, 0 run noise
+    tablet_8_a_town_placed.png: the probe's 873 px; the app's 0 px, 0 of them in the card, 0 run noise
+    tablet_9_in_3d.png: the probe's 433 px; the app's 0 px, 0 of them in the card, 0 run noise
+  regenflow phone: 656 check lines, the same in all three
+    cards.json phone_6_older_project: one text added: "Generate makes new land by today's rules, so the land will change. Cancel keeps the open map as it is."; 1 pushed below the fold
+    phone_2_waiting_list.png: the probe's 13008 px; the app's 0 px, 0 of them in the card, 0 run noise
+    phone_6_older_project.png: the probe's 0 px; the app's 79725 px, 79725 of them in the card, 0 run noise
+  regenflow_shots phone: 181 check lines, the same in all three
+    cards.json phone_6_older_project: one text added: "Generate makes new land by today's rules, so the land will change. Cancel keeps the open map as it is."; 1 pushed below the fold
+    phone_3_after_a_failed_run.png: the probe's 0 px; the app's 3 px, 0 of them in the card, 3 run noise
+    phone_6_older_project.png: the probe's 0 px; the app's 486424 px, 486424 of them in the card, 0 run noise
+4 cells, 34 saves, 47 frames; params.json keys gone: 34 of the 34 removed
+PROVEN

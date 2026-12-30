@@ -398,6 +398,39 @@ def main():
         print(f"{'OK ' if ok else 'BAD'} {name}: rc={rc} (want {want_rc}) contains {want_text!r}")
         if not ok:
             print(text)
+    # --- two reference roots: the later one stands for its cells, and only for those ---
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="fg_selftest_"))
+    newer = pathlib.Path(tempfile.mkdtemp(prefix="fg_newer_"))
+    try:
+        copy_run(ref, tmp, "declutter")
+        copy_run(ref, newer, "declutter")
+        probe, form, rt, nt = CELLS["declutter"]
+        for root_tag in (nt, rt):  # the newer root's cell under the reference's tag
+            if root_tag != nt:
+                shutil.copytree(newer / "frames" / probe / (form + nt), newer / "frames" / probe / (form + rt), dirs_exist_ok=True)
+                shutil.copy(newer / "logs" / f"{probe}_{form}{nt}.log", newer / "logs" / f"{probe}_{form}{rt}.log")
+        edit_pixel(sorted((newer / "frames" / probe / (form + rt)).glob("*_export_pins.png"))[0], 3, 3)
+        for name, key, want_rc, want in (("a later root's cell is the one compared", "declutter", 1, "BYTE MISMATCH"),
+                                        ("a cell the later root lacks keeps the first reference", "exportdialog", 0, "-> PASS")):
+            run = tmp if key == "declutter" else ref
+            probe2, form2, rt2, nt2 = CELLS[key]
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                if key != "declutter":
+                    run = pathlib.Path(tempfile.mkdtemp(prefix="fg_selftest_"))
+                    copy_run(ref, run, key)
+                rc = g.main(["--ref", str(ref), "--ref", str(newer), "--run", str(run), "--probe", probe2, "--form", form2,
+                             "--ref-tag", rt2, "--run-tag", nt2, "--masks", str(masks)])
+            if key != "declutter":
+                shutil.rmtree(run, ignore_errors=True)
+            ok = rc == want_rc and want in buf.getvalue()
+            results.append(ok)
+            print(f"{'OK ' if ok else 'BAD'} {name}: rc={rc} (want {want_rc}) contains {want!r}")
+            if not ok:
+                print(buf.getvalue())
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+        shutil.rmtree(newer, ignore_errors=True)
     # --- refusals ---
     empty = pathlib.Path(tempfile.mkdtemp(prefix="fg_empty_"))
     try:
