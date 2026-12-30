@@ -24,6 +24,11 @@ extends RefCounted
 ##      the same save with a removed rule written in as off is warned too, and not after its Generate;
 ##   9. RQ_OLD, which has no box: Generate shows a card with the warning and no run; Cancel leaves the map as it is; it is
 ##      still warned after a save without a Generate; after the Generate it is not, also after saving and opening.
+## Ruling LC item 81, a map that no Generate gives again (`_replaced`; alone with RQ_PART = replaced):
+##  10. a region cut from a world of today and an imported picture, each made in this session: every way to Generate shows one
+##      card that says so, and no run; Cancel, Escape and the close box leave the map as it is; saved and opened again it is
+##      still asked, the picture (whose land then counts as older too) by one card that says both; with a label on it the same card
+##      lists what is lost; after its Generate the world is an ordinary one, and the next Generate asks nothing.
 
 var _fails := 0
 var app: Node
@@ -67,6 +72,14 @@ func _button(kinds: Array) -> Button:
 func _named(n: String) -> Button:
 	for b in app.get_tree().root.find_children(n, "Button", true, false):
 		if b.is_visible_in_tree():
+			return b
+	return null
+
+
+## The button in view whose text begins with `text`.
+func _named_text(text: String) -> Button:
+	for b in app.get_tree().root.find_children("*", "Button", true, false):
+		if b.text.to_lower().begins_with(text.to_lower()) and b.is_visible_in_tree():
 			return b
 	return null
 
@@ -188,6 +201,139 @@ func _ask(ctx) -> Dictionary:
 	return _boxes()
 
 
+## Every card with a warning or a list of losses that is up: a second one behind the first counts too.
+func _cards() -> Array:
+	return app.get_tree().root.find_children("*", "AcceptDialog", true, false).filter(func(d):
+		return d.visible and not d.is_queued_for_deletion() and d.title in ["Replace this map?", "Regenerate this world?", "New land for this world", "New rules for this world"])
+
+
+## A real key, as `_ask`'s Ctrl+R.
+func _key(ctx, code: Key, ctrl: bool) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = code
+		ev.physical_keycode = code
+		ev.ctrl_pressed = ctrl
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await ctx.wait(0.1)
+	await ctx.wait(1.0)
+
+
+## The one card is up, says `words` first, and nothing runs.
+func _check_replace(ctx, what: String, words: String) -> bool:
+	var cards := _cards()
+	var said := _warning().text if _warning() != null else "none"
+	_check(ctx, "%s: one card, and no run" % what, cards.size() == 1 and cards[0].title == "Replace this map?" and not bridge.generating, str(cards.map(func(d): return d.title)))
+	_check(ctx, "%s: it says what happens" % what, said == words, said)
+	return cards.size() == 1
+
+
+## Answers the card with a real click on its Generate, and waits for the world.
+func _go_on(ctx, what: String) -> void:
+	var b := _button(["safe", "destructive_filled"])
+	if b != null:
+		DriveCtx.click(ctx, DriveCtx.rect_of(b).get_center())
+	_check(ctx, "%s: its Generate runs" % what, await _ran(ctx))
+	_check(ctx, "%s: an ordinary world now, so nothing is owed" % what, not bridge.regenerate_plan().has("replaces") and not bridge.regenerate_plan().has("older_land"), str(bridge.regenerate_plan()))
+	var epoch: int = bridge.world_epoch
+	app._world_workspace()._regenerate_live()
+	var asked := not _cards().is_empty()
+	await _ran(ctx)   ## a small world can be done before this looks, so the count of worlds is what tells
+	_check(ctx, "%s: and the next Generate asks nothing" % what, not asked and _cards().is_empty() and bridge.world_epoch == epoch + 1, "asked %s, worlds %d" % [asked, bridge.world_epoch - epoch])
+
+
+## A small world of today, then a piece cut out of it, both made in this session.
+func _cut(ctx) -> void:
+	bridge.generate({"seed": 24601, "width_km": 640.0, "grid_w": 128, "grid_h": 96, "sea_level": 0.5}, true)
+	await _ran(ctx)
+	bridge.region_set(30.0, 20.0, 60.0, 45.0)
+	bridge.region_new_world(128)
+	_check(ctx, "a piece is cut out of a world of today", await _ran(ctx) and bridge.regenerate_plan().get("replaces") == "region", str(bridge.regenerate_plan()))
+
+
+func _replaced(ctx) -> void:
+	const CUT := "This map was cut out of another one. Generate replaces it with a different map. Cancel keeps the open map as it is."
+	const PICTURE := "This map was made from an imported picture. Generate replaces it with a different map. Cancel keeps the open map as it is."
+	const BOTH := "This map was made from an imported picture. Generate replaces it with a different map, made by today's rules. Cancel keeps the open map as it is."
+	await _cut(ctx)
+	_check(ctx, "New World's Create asks for itself: the piece is unsaved", bridge.unsaved_work())
+	await _press(ctx)
+	if await _check_replace(ctx, "the cut piece", CUT):
+		await _check_warning(ctx, "the cut piece")
+		await _shot(ctx, "replace_cut")
+	var map := _map()
+	await _cancel(ctx)
+	_check(ctx, "Cancel leaves the map as it is", _cards().is_empty() and not bridge.generating and _map() == map, map)
+
+	## Every other way to a Generate, each closed another way.
+	var ws = app._world_workspace()
+	var ways := {
+		"Ctrl+R twice": func():
+			await _key(ctx, KEY_R, true)
+			await _key(ctx, KEY_R, true),
+		"the menu row": func(): await DriveCtx.menu_open(ctx, "File", "Generate world"),
+		"the menu row's command (palette, quick bar)": func(): app.menus._on_world(DccMenus.ID_WORLD_RUN_PIPELINE),
+		"a switch of the dock": func(): ws._on_bool_row_changed(bool(bridge.param_get("integrate_drainage")), "integrate_drainage", 0),
+		"the tool bar": func(): app._run_pipeline(),
+		"the assistant's Apply": func(): app.assistant_window._regenerate_after_apply("generate"),
+	}
+	for way in ways:
+		if way == "Ctrl+R twice" and _form != "desktop":
+			continue
+		map = _map()
+		await ways[way].call()
+		await ctx.wait(1.0)
+		if await _check_replace(ctx, way, CUT):
+			if way == "the tool bar":
+				await _click(ctx, _cards()[0].find_children("*", "Button", true, false).filter(func(b): return b.text == "✕")[0])
+			else:
+				await _key(ctx, KEY_ESCAPE, false)
+		_check(ctx, "%s: closed, and the map as it was" % way, _cards().is_empty() and not bridge.generating and _map() == map, "%s %s" % [_map(), map])
+
+	var cut := _out.path_join("cut_%s.zip" % _form)
+	_check(ctx, "the piece is saved", bridge.save_project(cut))
+	_check(ctx, "and opened", await _open(ctx, cut))
+	await _press(ctx)
+	await _check_replace(ctx, "the piece saved and opened", CUT)
+	await _go_on(ctx, "the piece saved and opened")
+
+	## With the user's work on it: the card that lists what is lost, with the same words on top and not twice.
+	await _cut(ctx)
+	_check(ctx, "a label is placed", bridge.label_create(20.0, 20.0, "Mine") >= 0)
+	await _press(ctx)
+	if await _check_replace(ctx, "with a label on it", CUT):
+		await _check_warning(ctx, "with a label on it")
+		var texts := " ".join(_cards()[0].find_children("*", "Label", true, false).map(func(l): return l.text))
+		_check(ctx, "it lists the label as lost, and says once where the map came from", texts.contains("This is lost if you go on:") and texts.contains("1 label") and texts.count("cut out of another one") == 1, texts)
+		await _shot(ctx, "replace_cut_with_work")
+	await _go_on(ctx, "with a label on it")
+
+	var heights := Image.create(96, 64, false, Image.FORMAT_RGB8)
+	for y in 64:
+		for x in 96:
+			heights.set_pixel(x, y, Color.from_hsv(0.0, 0.0, 0.9 - Vector2(x - 48, y - 32).length() / 60.0))
+	var png := _out.path_join("heights_%s.png" % _form)
+	heights.save_png(png)
+	bridge.import_heightmap(png, {"seed": 5, "width_km": 640.0, "grid_w": 128})
+	_check(ctx, "a picture is imported", await _ran(ctx) and bridge.regenerate_plan().get("replaces") == "import", str(bridge.regenerate_plan()))
+	await _press(ctx)
+	if await _check_replace(ctx, "the picture", PICTURE):
+		await _shot(ctx, "replace_picture")
+	map = _map()
+	await _cancel(ctx)
+	_check(ctx, "Cancel leaves the picture's map as it is", _cards().is_empty() and not bridge.generating and _map() == map, map)
+	var picture := _out.path_join("picture_%s.zip" % _form)
+	_check(ctx, "it is saved", bridge.save_project(picture))
+	_check(ctx, "and opened", await _open(ctx, picture))
+	_check(ctx, "its land counts as older too", bridge.regenerate_plan().has("older_land"), str(bridge.regenerate_plan()))
+	await _press(ctx)
+	if await _check_replace(ctx, "the picture saved and opened", BOTH):
+		await _check_warning(ctx, "the picture saved and opened")
+		await _shot(ctx, "replace_picture_older")
+	await _go_on(ctx, "the picture saved and opened")
+
+
 func run(ctx) -> void:
 	app = ctx.get_scene_root()
 	if not ("bridge" in app):
@@ -206,6 +352,12 @@ func run(ctx) -> void:
 		app.menus._apply_theme_mode(theme)
 		await ctx.wait(1.0)
 	await ctx.wait(1.5)
+	if OS.get_environment("RQ_PART") == "replaced":
+		if _named_text("Continue without a world") != null:   ## the desktop's and the tablet's first screen lies over the shell
+			await _click(ctx, _named_text("Continue without a world"))
+		await _replaced(ctx)
+		ctx.log("RESULT %s (%d failed)" % ["PASS" if _fails == 0 else "FAIL", _fails])
+		return
 	var old := _out.path_join("old_%s.zip" % _form)
 	_check(ctx, "the old project is copied for the run", DirAccess.copy_absolute(src, old) == OK)
 	_check(ctx, "it opens", await _open(ctx, old))
@@ -386,4 +538,5 @@ func run(ctx) -> void:
 	_check(ctx, "it saves again", bridge.save_project(done))
 	_check(ctx, "and opens again", await _open(ctx, done))
 	_check(ctx, "not warned after saving and opening", not bridge.regenerate_plan().has("older_land"), str(bridge.regenerate_plan()))
+	await _replaced(ctx)
 	ctx.log("RESULT %s (%d failed)" % ["PASS" if _fails == 0 else "FAIL", _fails])

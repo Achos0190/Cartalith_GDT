@@ -140,7 +140,7 @@ func regenerate_held() -> bool:
 func unsaved_work() -> bool:
 	return regenerate_held() or (has_world and world_dirty)
 
-## `WorldGen.regenerate_plan` for `request`, or for what Generate would ask for now: `{ok, reason?, held?, kept, lost}`.
+## `WorldGen.regenerate_plan` for `request`, or for what Generate would ask for now: `{ok, reason?, held?, replaces?, older_land?, kept, lost}`.
 ## `{}` while a run is on, with nothing to ask for, or with an engine that cannot keep anything.
 func regenerate_plan(request: Dictionary = {}) -> Dictionary:
 	if generating or not _has("regenerate_plan") or not _has("regenerate_sized"):

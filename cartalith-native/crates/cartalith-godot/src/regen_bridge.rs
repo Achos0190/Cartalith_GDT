@@ -970,6 +970,9 @@ impl WorldGen {
     /// - `held`: present and `true` when the last regenerate failed and its data waits. There is no open world; the same
     ///   call again brings the data back, and anything else that makes or opens a world drops it, so ask first.
     /// - `lost`: `[{kind, name, count, reason, stored}]`: **show these before the run** (Ruling LC item 22). The edits of the ground a regenerate cannot apply again.
+    /// - `replaces`: present when no Generate gives the open map again, whatever its settings, because it did not come out of
+    ///   one: `"region"` for one cut out of another world, `"import"` for one made from a picture (`WorldGen::world_origin`).
+    ///   **Say so before the run** (Ruling LC item 81), also when the user has nothing on it to lose.
     /// - `older_land`: present and `true` when the open map's land was made before today's land rules, so the run gives other
     ///   land: **say so before it** (Ruling LC item 78; which projects: `rules_question.rs`).
     ///
@@ -987,6 +990,11 @@ impl WorldGen {
         }
         if self.land_is_older() {
             d.set("older_land", true);
+        }
+        if self.source.is_some()
+            && let Some(from @ (crate::bake_bridge::ORIGIN_REGION | crate::bake_bridge::ORIGIN_IMPORTED)) = self.world_origin.as_deref()
+        {
+            d.set("replaces", from);
         }
         let mut kept = self.regen_inventory();
         if why.is_some() {
