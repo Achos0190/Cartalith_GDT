@@ -92,3 +92,25 @@ names the old call `world_art::hold(…, "", …)` in `lib.rs`; it is `let_go` n
 ## For the owner
 
 The card, one picture per form: `card_desktop.png`, `card_tablet.png`, `card_phone.png` (the cut-out region).
+
+## Independent check
+
+**Item 80: FAIL.** Two faults, both in `AssetDB::own` (`library.rs`): a lent place (collection name, slot) is never given to the
+user, whatever he does (`keep_slot` removes `lent.slots` only, `drop_collection` and `AssetCollections::add` do not touch `lent.places`).
+
+1. **A collection of the user's own is lost.** Open a project with a collection "Green" (its empty slot, a built-in empty slot).
+   Delete... "Green", make "Green" again and put the same slot in. After the next world: "Green" is gone, and a custom slot with it.
+   The built-in slot loses its place the same way. Narrow (same name, same slot), but the user's work goes without a word.
+2. **A lent slot the user keeps loses the project's places.** Tag it, or add a slot of its name: the slot stays on the device, its
+   place in "Green" does not. Section 1 above says it "keeps the project's name, set, tags, rule and places in collections"; that
+   holds only for a slot that gets a picture (or is renamed). `a_lent_slot_the_user_uses_is_the_devices` compares the slot alone.
+
+Small: a slot collected and then taken out again by deleting that collection is lent again (the text says it "becomes the device's
+own"). Not found, in 60 random walks of 25 steps (open A, open B, another world, picture, tag, collect, delete, rename, add by
+name, save; the store written and read by a new library after every step): a lent slot or place left in the stored index once its
+project was gone (apart from a renamed one, which is the user's), a user's older empty slot removed, a record not whole after a save
+(an empty collection included). The walk and the four directed cases were a temporary test in `asset_store_tests.rs`, not committed.
+
+**Item 81:** read in the code, no way to a Generate found that passes no card: `engine_bridge.generate` has one caller
+(`generate_checked`), reached by New World's Create (its own question) and `_regenerate_now`; "Generate again" runs only with no open
+map. `world_origin` is saved and read back. The drive, the mutants and the gates: below.
