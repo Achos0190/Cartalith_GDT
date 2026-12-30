@@ -85,6 +85,10 @@ The stand-ins show that the engine carries the shell's text; what the shell read
   border paint, conflicts, vault links, timeline decisions, snapshots, events, the foreign member, world name, recorded
   years, year, religions, faction names, faction colours, the hand-edited places, colour paint, region, landmark names.
 
+The open mutants of the measurements, icons, points of interest, vault, events, town layouts, journeys, sculpt draft
+and shell documents were run before the builder's last three changes (the map snapshot, the foreign member, border paint
+after the year) and not again; those changes add to the project and take nothing from it.
+
 `rr_gates.py --selftest` holds 11 cases of the comparison itself (another order, content, a missing member, a clock).
 
 ## PT-4: undo, keep, colour paint
