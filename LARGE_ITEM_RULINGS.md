@@ -3679,6 +3679,12 @@ hand (`cartalith-native/docs/evidence/world-scale-preanalysis-2026-12-27/README.
    the same tile maker and the same store, so the reader of baked tiles (R7) is needed either way.
 6. **The clean-up gets one step for it** (*"Sure, add the step"*): T2-f splits the terrain generation in two, so that a
    tile can reuse the first half. It moves no world.
+7. **A cut-out is generated again from the original seed and coordinates, at a finer grid** (owner, 2026-12-30, verbatim: *"The cutout should be
+   regenerated from the original seed an coordinates to create a higher km/cell map density. This however come with the new code"*). Read as: the
+   same piece of the same world with fewer kilometres per cell, so more real detail, not another map and not the coarse one enlarged. It confirms
+   Ruling GV's "Regenerate region from source" and uses this ruling's tile maker. Built with world-scale terrain, after the refactor. Until then
+   Generate on a cut-out makes a different map, and the card of Ruling LC item 81 says so; the card then offers this instead (Ruling GV, Q6). It
+   needs the parent's seed, rules and place in the region world's save (`world.region_source`, Ruling GV, Q2), which is not written yet.
 
 **It amends Ruling IS:** the "ideally 4k-8k" bar is dropped, and no whole world is held at a fine density, so the 16k and
 32k whole-world rows are history. The 16K and 32K image export is another subject and stays. Building still waits for the
