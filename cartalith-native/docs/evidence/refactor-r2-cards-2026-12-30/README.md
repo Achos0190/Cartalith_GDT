@@ -113,4 +113,17 @@ project was gone (apart from a renamed one, which is the user's), a user's older
 
 **Item 81:** read in the code, no way to a Generate found that passes no card: `engine_bridge.generate` has one caller
 (`generate_checked`), reached by New World's Create (its own question) and `_regenerate_now`; "Generate again" runs only with no open
-map. `world_origin` is saved and read back. The drive, the mutants and the gates: below.
+map. `world_origin` is saved and read back.
+
+**Item 81: PASS.** `rules_question_drive.gd` with `RQ_PART=replaced` green on desktop and phone, with one check added in a copy:
+on the saved and reopened cut-out piece, every way again, closed by Escape, leaves the map digest, `world_dirty` and
+`unsaved_work()` as they were. Not driven: a yes whose run then fails, an undo after a yes, tablet.
+
+**Five mutants.** Red: a device's older empty slot taken for a made one. Green, so not pinned by a test: a project's empty
+collection comes into the library (and so into the device's store); `own()` keeps the lent list; (desktop drive) the plain card
+says "Your own work is kept" instead of "Save the project first"; (desktop drive) a yes on a replaced map takes the path of a
+rules answer (`take_rules` with nothing to take, likely harmless).
+
+**Gates**, parent `d9f945088`: names, layer, lint, par (7,423 passed, 0 failed, 226 ignored), save, func, save-app, populated OK.
+`func` was first refused because a mutant had touched a source after the build; rebuilt, it passed. Not run: keep, has,
+surface, gold, the screen cells, a device.
