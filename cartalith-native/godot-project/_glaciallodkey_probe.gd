@@ -16,6 +16,14 @@ extends Node
 ## (&key)`), the mutant is reachable from here even though `lod_cache_key` is
 ## a private method on a cdylib `GodotClass` (`MISTAKES.md`'s row 32/48).
 ##
+## # Which worlds read the setting (2026-12-29)
+##
+## Since Ruling JQ item 4 (2026-12-07) the ice of a new world is drawn above its latitude's own ice line
+## (`glacier_ela_draw`, on in the shipped app), and `glacial_snowline` is read only where that switch is off: in every world
+## saved before it. This probe never switched it off, so from that day its section 3 moved a setting nothing read and stood red.
+## It now builds such an older world, and checks that the switch is off. Section 3b is today's default: the switch itself is in
+## the key, and the setting then moves no pixel.
+##
 ## # What this probe finds about the "ice off" case (task step 3)
 ##
 ## **Fixed 2026-09-21.** `lod_cache_key`'s `glacial_snowline` term used to
@@ -150,6 +158,7 @@ func _ready() -> void:
 		"climate.lat_s": -75.0,
 		"passes.glacial": true,
 		"passes.glacial_snowline": 0.55,
+		"glacier_ela_draw": false,
 	})
 	_br.generate({
 		"seed": 1337, "width_km": 800.0, "grid_w": 512, "grid_h": 384,
@@ -164,6 +173,7 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	await get_tree().create_timer(1.0).timeout
+	_ok("the premise: the drawn ice of this world reads the snowline setting", wg.get_params().get("glacier_ela_draw") == false)
 	_ok("world present", _br.has_world)
 	if not _br.has_world:
 		print("[ABORT] no world -- nothing else here can run")
@@ -273,6 +283,21 @@ func _ready() -> void:
 		_ok("the biggest change sits on cold land (ties the pixel diff to the ice/snow region)",
 			mwater == "land" and mt < 5.0,
 			"grid=(%d,%d) water=%s temperature_c=%.2f" % [mgx, mgy, mwater, mt])
+
+	# --- 3b. today's default: the ice follows the latitude's own line ------
+	#
+	# The switch is an input of the drawn ice like the snowline, and no stage version moves with it, so the key has to carry it.
+	print("\n=== 3b: ice ON, the ice line of the latitude (today's default) ===")
+	wg.set_params({"glacier_ela_draw": true})
+	var tex_e: Texture2D = _br.lod_synthesize_tile(0, 0, 0)
+	var data_e := tex_e.get_image().get_data() if tex_e != null else PackedByteArray()
+	var gen_e := _gen()
+	_ok("the switch invalidates the cache", gen_e > gen_b, "gen_b=%d gen_e=%d" % [gen_b, gen_e])
+	_ok("the switch moves the drawn ice", data_e.size() == data_b.size() and data_e != data_b)
+	wg.set_params({"passes.glacial_snowline": 0.55})
+	var tex_f: Texture2D = _br.lod_synthesize_tile(0, 0, 0)
+	_ok("with the switch on, the snowline setting moves no pixel", tex_f != null and data_e.size() > 0 and tex_f.get_image().get_data() == data_e)
+	wg.set_params({"glacier_ela_draw": false})
 
 	# --- 4. ice OFF: the companion assertion (task step 3) -----------------
 	#
