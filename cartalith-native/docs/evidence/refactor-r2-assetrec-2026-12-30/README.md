@@ -329,3 +329,13 @@ the folder import and line art were read only.
 **Mutants:** the 97 of the Rust tests, run again whole because the walks changed: all red (`mutants.txt`), the nine new ones among
 them (six on the comparison of the slot, three from the check). The 14 of the probe were not run again; their lines are as they
 were. By hand, in a project copy: with one path held instead of the set, R17 is red.
+
+| Gate, against `e70ec6e50` | Result |
+|---|---|
+| `names layer lint save has surface` | 6 of 6 OK, on the sources of `f9d4dacf3` just before the commit |
+| `func save-app populated keep`, windowed | 4 of 4 OK; `keep` 12 cells; the other-device leg of `populated` has 122 checks |
+| `par gold`, on the commit `f9d4dacf3` | 2 of 2 OK: **7,418 passed, 0 failed, 226 ignored**; both records are written anew from this run |
+| `_assetstore_probe` (five phases), desktop, tablet, phone | green |
+| `check_faults.gd` on this build and on the parent; `--check-only` on the three changed scripts | cases as above; no parse error |
+
+**Not run:** a device; the shell's own dialogs; the asset library's window.
