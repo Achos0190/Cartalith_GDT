@@ -2633,7 +2633,7 @@ any of them; none is required to display a world.
 
 | Slot | Carries | Notes |
 |---|---|---|
-| `library/assets.json` | asset-pack info, collections, custom slots, per-slot metadata and scatter rules | **Since format 3 (Ruling GW) the pictures the world uses are in the archive, under `library/art/<key>.png`, not in this document (§16.5); an item that has one carries `"h": "<key>"`.** The rest of this cell is what formats 1 and 2 said, and is still how a save without `library/art/` reads. **The item images are not in it.** The record carries each item's image *index*; the bytes those indices point at have no channel in this format. A restore therefore rebuilds every slot and zero items. **Since Ruling FR (2026-11-17) the shell MERGES this record into the device's library instead of replacing it** (`AssetDB::merge_library_file`: it creates slots the library lacks, fills only default metadata, unions collections, never removes or replaces an item), so an opening world no longer presents an empty library, and the old "reader MUST report zero items" duty is met by there being nothing to report: the library's pictures are the device's own (`archive/ASSET_LIBRARY_SCOPE.md` §12). A reader that has no device library of its own still rebuilds slots with zero items and MUST say so. |
+| `library/assets.json` | asset-pack info, collections, custom slots, per-slot metadata and scatter rules | **Since format 3 (Ruling GW) the pictures the world uses are in the archive, under `library/art/<key>.png`, not in this document (§16.5); an item that has one carries `"h": "<key>"`.** The rest of this cell is what formats 1 and 2 said, and is still how a save without `library/art/` reads. **The item images are not in it.** The record carries each item's image *index*; the bytes those indices point at have no channel in this format. A restore therefore rebuilds every slot and zero items. **Since Ruling FR (2026-11-17) the shell MERGES this record into the device's library instead of replacing it** (`AssetDB::merge_library_file`: it creates slots the library lacks, fills only default metadata, unions collections, never removes or replaces an item), so an opening world no longer presents an empty library, and the old "reader MUST report zero items" duty is met by there being nothing to report: the library's pictures are the device's own (`archive/ASSET_LIBRARY_SCOPE.md` §12). The record of a picture that is not on the device is kept for the next save (§16.5, "Re-saving"). A reader that has no device library of its own still rebuilds slots with zero items and MUST say so. |
 | `library/travel.json` | every **custom** animal, vehicle, vessel and party preset | Stock entries are deliberately absent: they are read-only by construction and rebuilt identically on every launch, so storing them would store one build's constants. A restore replaces the custom half and leaves stock alone. |
 | `library/settlement_types.json` | the user's settlement types: `{"types": [{"id", "name", "kind", "specialisation", "traits": [...], "walls", "age_mode", "age_years", "name_pool", "usage_count"}], "faction_defaults": {"<faction index>": "<type id>"}}` | Written by the shell's `SettlementTypeStore.document()`, only when there is at least one type or faction default. An **absent** slot means "no types" and clears the outgoing project's on open; so does a document that does not parse. A type row with no `id` is skipped. |
 | `drafts/paint.json` | the three committed paint layers, each a sparse `[index, value, …]` pair list, plus `gw`/`gh` | An index means nothing without the grid: a reader MUST refuse a document whose `gw`/`gh` are not the world's, because a layer decoded against a different grid is a scrambled picture, not a smaller one. |
@@ -3549,7 +3549,42 @@ unknown entries (§6.3).
 **Re-saving.** The pictures are written from the world as it is at save time. An opened
 archive's `library/art/` entries are **not** carried through (§6.2's foreign-entry rule
 does not apply to them): the next save embeds what the world then uses, and a picture
-no longer used is dropped.
+no longer used is dropped. The exception is a picture the reader did not add to its
+library (step 1 or 2, or a record it cannot read): it is nowhere else, so it is written
+back, byte for byte.
+
+**A writer MUST NOT drop the record of a picture it does not have** (this port since
+2026-12-30, `held_record.rs`; until then a save wrote only what the device's library
+held, and on a device without the pictures the whole document was lost). The record an
+opened project brought is kept beside the library and laid over it at every save:
+
+- an item whose picture is neither in the archive nor in the library keeps its record,
+  after the slot's other items; `img` is numbered anew over the whole document;
+- **one picture is one record.** An item is found in the library by its `h`, or, without
+  one, by its name in its slot, which is all the record says of it. A reader that lets the
+  user rename or move pictures therefore SHOULD remember, on the device, what each was
+  called before and where it stood (this port: `former` in the library store's own
+  `index.json`, never in an archive), and look there too; once found, or once the picture
+  is brought back, the item follows that picture through every change the user makes.
+  **Known limit:** without `h`, another picture of the device that has or had the same name
+  in the same slot is taken for the item's own, and what the user does with it is done to
+  the item. Only an `h` on every item could tell them apart, which this format does not
+  ask for;
+- a slot's name, metadata and rule, an item's name and transform, and the `pack` fields
+  are written as the project had them, unless the user changed them since the open; the
+  device's own values for the same slot stay the device's. An item whose picture stands in
+  another slot of the library is written in the project's slot, until the user changes the
+  picture or the slot it stands in;
+- members and slot records the reader does not know are written back (§14.3), and so is,
+  as it was, a document whose shape it cannot read (what the user adds to the library is
+  then in no record, and the writer says so);
+- what the user deletes is gone, and a slot the user renames keeps its items' records;
+- a slot of the device's library that has no picture, that the project does not name and
+  that the user did not change since the open is left out, and so is a collection of such
+  slots; that holds for a new world too.
+
+Where the project and the library say the same, the document is the library's record, byte
+for byte as before.
 
 The travel library has no binary payload and is stored in full.
 

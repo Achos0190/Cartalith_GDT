@@ -302,7 +302,7 @@ func _on_undo() -> void:
 		_win._host.set_status("hint", "undo skipped — that variant has moved or changed since", "warn")
 		_win._refresh_inspector()
 		return
-	if _win._bridge.as_remove_item(uid, idx):
+	if _win._bridge.as_remove_item(uid, idx, true):
 		_win._dirty = true
 		_win._preview_index = maxi(0, idx - 1)
 		_win._host.set_status("hint", "line-art variant removed", "accent")

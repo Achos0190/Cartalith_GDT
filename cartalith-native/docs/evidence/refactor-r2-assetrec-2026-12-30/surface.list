@@ -1,0 +1,10 @@
+# The public surface, e70ec6e50 against this change: one new module of cartalith-assets, read by cartalith-godot (`world_art.rs`, `asset_bridge.rs`, `project_bridge.rs`), and what a picture was called before.
+new cartalith_assets::held_record # the open project's own library record, kept from the open to every later save
+changed cartalith_assets::LibraryItem # `former`: where the picture stood and what it was called before
+new cartalith_assets::LibraryItem # `former`, and `remember`, which writes it
+changed cartalith_assets::ItemRecord # `former`, which the device's store reads and writes; no project and no pack has it
+new cartalith_assets::ItemRecord # the same field
+changed cartalith_assets::library::LibraryItem # as above, by its own path
+new cartalith_assets::library::LibraryItem # as above
+changed cartalith_assets::library::ItemRecord # as above
+new cartalith_assets::library::ItemRecord # as above

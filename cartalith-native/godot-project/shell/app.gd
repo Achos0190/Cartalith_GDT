@@ -5916,12 +5916,11 @@ func _import_heightmap_at(path: String) -> void:
 ##     plausible line across ground it was never taken on. The document stays
 ##     in the archive; only the display of it is refused, which is what the
 ##     note this function returns says.
-##   * `library/assets.json` -- comes back as pack info, collections, custom
-##     slots, slot metadata and scatter rules. The item **images do not**, and
-##     cannot: `project_bridge.rs::asset_library_document_json` states that the
-##     record carries each item's `img` index while the bytes it points at have
-##     no channel in the project writer. `items` is therefore 0 by design, and
-##     that is a sentence, not a silence.
+##   * `library/assets.json` -- merged into the device's library (Ruling FR):
+##     pack info, collections, custom slots, slot metadata and scatter rules,
+##     plus the pictures the archive embeds (Ruling GW). A picture that is
+##     neither here nor in the archive stays a record in the project, and the
+##     engine writes it back at the next save (`held_record.rs`).
 ##   * `library/travel.json` -- replaces the custom half of every set and
 ##     leaves the stock entries alone, so one project's pack mule cannot
 ##     survive into the next.
@@ -6810,6 +6809,9 @@ func _capture_preview_png() -> PackedByteArray:
 		img.convert(Image.FORMAT_RGBA8)
 	return img.save_png_to_buffer()
 
+## The files the user was told of that their library record is not this version's (`_write_project`): once for each is enough.
+var _library_told := {}
+
 ## The one place a project is actually written. Everything above routes here
 ## so the bookkeeping -- `current_project_path`, the recents list, the status
 ## line, the optional continuation -- happens once.
@@ -6850,6 +6852,10 @@ func _write_project(path: String, then: Callable = Callable(), include_lod_tiles
 	current_project_path = path
 	DccSettings.remember_project(path)
 	set_status("hint", "saved %s" % path.get_file(), "text_ghost")
+	if bridge.library_left_out and not _library_told.has(path):
+		_library_told[path] = true
+		_report_failure("Saved %s, but it does not list the pictures in your asset library: its own list was made by another version of Cartalith and was kept as it is."
+			% path.get_file())
 	_refresh_save_status()
 	if then.is_valid():
 		then.call()

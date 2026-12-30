@@ -8,7 +8,8 @@
 //! # Layout
 //!
 //! ```text
-//! <dir>/index.json              the library record (cartalith_assets::LibraryFile) + "store_version" + a per-item "h"
+//! <dir>/index.json              the library record (cartalith_assets::LibraryFile) + "store_version" + a per-item "h", and
+//!                               "former" (LibraryItem::former: [[slot uid, name], ...]) where there is one
 //! <dir>/img/<key>.png           one file per distinct picture; key = <16 hex content hash>-<w>x<h>
 //! <dir>/index.json.corrupt-<n>  an index that would not parse, moved aside (never deleted, never "repaired")
 //! <dir>/img/<key>.png.corrupt   a picture that failed its check at load, moved aside
@@ -404,6 +405,14 @@ impl LibraryStore {
                     if let (Some(k), Some(obj)) = (key_by_img.get(&(img as usize)), it.as_object_mut()) {
                         obj.insert("h".to_string(), serde_json::Value::String(k.clone()));
                     }
+                }
+            }
+        }
+        // What a picture was called before is for this device alone, so the record leaves it out. An older build reads past it.
+        for (slot, rec) in v.get_mut("slots").and_then(serde_json::Value::as_array_mut).into_iter().flatten().zip(&file.slots) {
+            for (it, item) in slot.get_mut("items").and_then(serde_json::Value::as_array_mut).into_iter().flatten().zip(&rec.items) {
+                if let (false, Some(obj)) = (item.former.is_empty(), it.as_object_mut()) {
+                    obj.insert("former".to_string(), serde_json::json!(item.former));
                 }
             }
         }

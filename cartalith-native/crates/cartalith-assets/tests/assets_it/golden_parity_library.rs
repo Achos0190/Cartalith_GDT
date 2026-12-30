@@ -489,6 +489,7 @@ fn export_minimal_one_icon_item_with_pack_fields_set() {
                     pan_x: 0.1,
                     pan_y: -0.2,
                 },
+                former: Vec::new(),
             }],
             set: None,
             rules: Some(mountain_rules),

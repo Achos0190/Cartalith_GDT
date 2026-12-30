@@ -15,9 +15,11 @@
 //! arise except by a 64-bit collision or a tampered file, and a picture whose bytes do not hash to the key it is filed under is
 //! refused and reported, never added. A pin slot the device already has (it holds a picture) is left as the device's own: the
 //! world still draws its pin from the copy in `annotations/pois.json`. No `library/art/` means [`restore_art`] does nothing.
+//! A picture it did not add is still the project's: `cartalith_assets::held_record` keeps it, with its record, for the next save.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use cartalith_assets::held_record::{self, HeldRecord};
 use cartalith_assets::pins::PINS_SET;
 use cartalith_assets::{Family, decode_png, encode_png, parse_library_json};
 use cartalith_civ::poi::Poi;
@@ -146,6 +148,22 @@ pub fn restore_art(session: &mut AssetLibrarySession, record_text: &str, art: &B
         }
     }
     report
+}
+
+/// Keeps the opened project's `library/assets.json` (`text`, empty when it has none and for a new world) beside the library, with
+/// those of its embedded pictures `art` that are not in it (`HeldRecord::new`), until the next world. Call it after the merge and
+/// [`restore_art`].
+pub fn hold(session: &mut AssetLibrarySession, text: &str, art: BTreeMap<String, Vec<u8>>) {
+    session.held = Some(HeldRecord::new(text, art, &session.db, &|uid, i| session.image(uid, i).map(content_key)));
+}
+
+/// The `library/assets.json` a save writes, or `""` for none (`held_record::document`); `used` are the slots the world places.
+pub fn document(session: &mut AssetLibrarySession, used: &HashSet<String>) -> String {
+    let (keys, _) = art_of(session, used);
+    let file = session.db.to_library_file();
+    let now = tag_record(serde_json::to_value(&file).unwrap_or_default(), &keys);
+    let own = if keys.is_empty() { serde_json::to_string(&file).unwrap_or_default() } else { now.to_string() };
+    held_record::document(session.held.as_ref(), &session.db, &now, own)
 }
 
 /// Tests of the world-art picture store (import, dedupe and normalisation). Test code only.
@@ -311,5 +329,354 @@ mod tests {
     fn no_art_changes_nothing() {
         let mut b = AssetLibrarySession::new();
         assert_eq!(restore_art(&mut b, "{}", &BTreeMap::new()), ArtReport::default());
+    }
+
+    /// What the shell does with an opened project (`asset_library_restore_document`), without Godot.
+    fn open(device: &mut AssetLibrarySession, text: &str, art: &BTreeMap<String, Vec<u8>>) -> ArtReport {
+        device.db.merge_library_file(&parse_library_json(text.as_bytes()).unwrap());
+        let report = restore_art(device, text, art);
+        hold(device, text, art.clone());
+        report
+    }
+
+    /// The items each slot of the next save's record has, by the slot's name: `(name, key)`.
+    fn saved(device: &mut AssetLibrarySession) -> BTreeMap<String, Vec<(String, Option<String>)>> {
+        let record: serde_json::Value = serde_json::from_str(&document(device, &HashSet::new())).unwrap();
+        let text = |v: &serde_json::Value| v.as_str().map(str::to_string);
+        let items = |s: &serde_json::Value| s["items"].as_array().unwrap().iter().map(|i| (text(&i["name"]).unwrap(), text(&i["h"]))).collect();
+        record["slots"].as_array().unwrap().iter().map(|s| (text(&s["name"]).unwrap(), items(s))).collect()
+    }
+
+    /// Protects: what the open project says of a slot follows the session's own edits of it, so that a save neither brings back
+    /// what the user deleted nor leaves a missing picture's record under a name the slot no longer has.
+    #[test]
+    fn the_kept_record_follows_the_users_edits() {
+        let mut a = device_a().0;
+        a.import_item("icons:hill", "hill1".into(), &png(6)).unwrap();
+        let project = document(&mut a, &HashSet::new());
+        let mut b = AssetLibrarySession::new();
+        open(&mut b, &project, &BTreeMap::new());
+        assert_eq!(document(&mut b, &HashSet::new()), project, "nothing of it is on this device");
+        assert_eq!(project, serde_json::to_string(&a.db.to_library_file()).unwrap(), "with nothing embedded, the text it always was");
+        b.batch_rename(&["custom:trees/oak".into()], "Elm");
+        b.pin_update("custom:pins/beacon", "Lighthouse", "#ff0000").unwrap();
+        b.batch_delete(&["custom:trees/unused".into(), "icons:hill".into()]);
+        let now = saved(&mut b);
+        let names = |of: &str| now[of].iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>();
+        assert_eq!(now.keys().collect::<Vec<_>>(), ["Elm_01", "Lighthouse"]);
+        assert_eq!((names("Elm_01"), names("Lighthouse")), (vec!["oak1", "oak2"], vec!["beacon.png"]));
+        open(&mut b, &project, &BTreeMap::new());
+        assert!(!saved(&mut b)["Hill"].is_empty());
+        // A slot made anew under a deleted one's name is a new slot.
+        b.batch_delete(&["custom:trees/oak".into()]);
+        let oak = b.add_custom_slot("Oak", Some("Trees"));
+        b.import_item(&oak, "new".into(), &png(7)).unwrap();
+        assert_eq!(saved(&mut b)["Oak"], [("new".to_string(), None)]);
+        b.clear();
+        assert!(saved(&mut b).is_empty());
+    }
+
+    /// Protects: moving the last picture here out of a ground candidate, which removes an empty one, leaves a candidate of which
+    /// the project still names a picture.
+    #[test]
+    fn a_ground_candidate_with_a_missing_picture_is_not_removed() {
+        let mut a = AssetLibrarySession::new();
+        let from = a.add_custom_slot("Moss", Some(cartalith_assets::GROUND_CANDIDATES_SET));
+        a.import_item(&from, "moss1".into(), &png(5)).unwrap();
+        a.import_item(&from, "moss2".into(), &png(6)).unwrap();
+        let project = document(&mut a, &HashSet::new());
+        assert!(a.remove_item(&from, 1));
+        open(&mut a, &project, &BTreeMap::new());
+        assert_eq!(a.move_item(&from, 0, "textures:grass"), Ok((0, false)));
+        assert_eq!(saved(&mut a)["Moss"], [("moss2".to_string(), None)]);
+    }
+
+    /// Protects: the bytes of an embedded picture the device did not take (its own pin fills the slot, or the bytes do not match
+    /// the key) stay in the project beside the record that names them, until the user deletes the slot; one that was taken is
+    /// not written twice.
+    #[test]
+    fn an_embedded_picture_the_device_did_not_take_stays_in_the_project() {
+        let (mut a, used) = device_a();
+        let (_, mut art) = art_of(&a, &used);
+        let project = document(&mut a, &used);
+        let key = |uid: &str, i: usize| content_key(a.image(uid, i).unwrap());
+        let (pin, oak1, oak2) = (key("custom:pins/beacon", 0), key("custom:trees/oak", 0), key("custom:trees/oak", 1));
+        art.insert(oak2.clone(), png(77));
+
+        let mut b = AssetLibrarySession::new();
+        b.pin_add("Beacon", "#00ff00", &png(9)).unwrap();
+        let report = open(&mut b, &project, &art);
+        assert_eq!((report.added, report.present, report.refused.len()), (1, 1, 1));
+        let kept = b.held.as_ref().unwrap().art();
+        assert_eq!(kept.keys().collect::<HashSet<_>>(), HashSet::from([&pin, &oak2]), "not {oak1}, which is in the library now");
+        assert_eq!(kept[&oak2], png(77));
+        let now = saved(&mut b);
+        assert_eq!(now["Oak"], [("oak1".to_string(), None), ("oak2".to_string(), Some(oak2))]);
+        assert_eq!(now["Beacon"].iter().map(|(_, h)| h.clone()).collect::<Vec<_>>(), [None, Some(pin.clone())]);
+        // The user brings the damaged picture itself: it is the project's item again, told by its key.
+        b.import_item("custom:trees/oak", "found".into(), &png(3)).unwrap();
+        assert_eq!(saved(&mut b)["Oak"].iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>(), ["oak1", "found"]);
+        b.batch_delete(&["custom:trees/oak".into()]);
+        assert_eq!(b.held.as_ref().unwrap().art().into_keys().collect::<Vec<_>>(), [pin], "a deleted slot's pictures go with it");
+    }
+
+    /// Protects: every way a picture comes into the library brings the project's missing one back, for good: what the user then
+    /// deletes is not written again. The Undo of a verb that made one is no deletion.
+    #[test]
+    fn a_missing_picture_comes_back_by_every_way_in() {
+        use crate::asset_bridge::{PackImportMode, RefineVerb};
+        let hill = "icons:hill";
+        let mut a = AssetLibrarySession::new();
+        a.import_item(hill, "hill".into(), &png(6)).unwrap();
+        let (_, pack) = a.export_pack_bytes().unwrap();
+        a.batch_duplicate(&[hill.into()]);
+        a.refine_variant(hill, 0, RefineVerb::Flip, &[]).unwrap();
+        let project = document(&mut a, &HashSet::new());
+        let count = |b: &mut AssetLibrarySession| saved(b).values().map(Vec::len).sum::<usize>();
+        let there = |b: &mut AssetLibrarySession| {
+            open(b, &project, &BTreeMap::new());
+            assert_eq!((count(b), b.db.total_items()), (3, 0));
+        };
+        let ways: [&dyn Fn(&mut AssetLibrarySession); 2] = [
+            &|b| b.import_item(hill, "hill".into(), &png(6)).map(|_| ()).unwrap(),
+            &|b| assert_eq!(b.import_pack(&pack, "pack", PackImportMode::KeepExisting).map(|_| ()), Ok(())),
+        ];
+        for way in ways {
+            let mut b = AssetLibrarySession::new();
+            there(&mut b);
+            way(&mut b);
+            assert_eq!((count(&mut b), b.db.total_items()), (3, 1));
+            b.batch_duplicate(&[hill.into()]);
+            assert_eq!((count(&mut b), b.db.total_items()), (3, 2), "the copy the project named");
+            let made = b.refine_variant(hill, 0, RefineVerb::Flip, &[]).unwrap().index.unwrap();
+            assert_eq!((count(&mut b), b.db.total_items()), (3, 3), "and the variant");
+            assert!(b.undo_item(hill, made));
+            assert_eq!((count(&mut b), b.db.total_items()), (3, 2), "the variant is missing again");
+            assert!(b.remove_item(hill, 0));
+            assert_eq!(count(&mut b), 2, "the user deleted the picture, not the variant");
+        }
+
+        // A move is told too: what this build does not know of an item goes along.
+        let mut b = AssetLibrarySession::new();
+        open(&mut b, &project.replace(r#""name":"hill","#, r#""name":"hill","tint":7,"#), &BTreeMap::new());
+        b.import_item(hill, "hill".into(), &png(6)).unwrap();
+        b.move_item(hill, 0, "icons:mountain").unwrap();
+        let record: serde_json::Value = serde_json::from_str(&document(&mut b, &HashSet::new())).unwrap();
+        let mountain = record["slots"].as_array().unwrap().iter().find(|s| s["name"] == "Mountain").unwrap();
+        assert_eq!(mountain["items"][0]["tint"], 7);
+
+        // A copy is a picture of its own: with its original deleted, the project does not take it for that.
+        let mut b = AssetLibrarySession::new();
+        b.import_item(hill, "hill".into(), &png(6)).unwrap();
+        let project = document(&mut b, &HashSet::new());
+        b.batch_rename(&[hill.into()], "peak");
+        b.batch_duplicate(&[hill.into()]);
+        assert!(b.remove_item(hill, 0));
+        open(&mut b, &project, &BTreeMap::new());
+        assert_eq!(count(&mut b), 2, "the project's missing one, and the copy");
+    }
+
+    /// One device and one project, and beside them what a person who can tell every picture apart would know. A picture is a
+    /// number here, the one [`png`] was given; the session has only hashes and names.
+    struct Walk {
+        device: AssetLibrarySession,
+        file: String,
+        /// What the open project says: picture, slot, name. Empty while another world is open.
+        project: Vec<(u8, String, String)>,
+        /// Of those, the pictures that are not on the device, and those the user brought back or renamed since the open.
+        missing: HashSet<u8>,
+        renamed: HashSet<u8>,
+        /// The slots the user tagged or renamed since the open: their pictures stand in them.
+        touched: HashSet<String>,
+        /// Every slot and name each picture of the device has had: a record that says one of them is found.
+        been: HashSet<(u8, String, String)>,
+        /// Pictures and names made so far.
+        made: u8,
+    }
+
+    impl Walk {
+        /// The device's pictures: picture, slot, name, place in the slot.
+        fn library(&self) -> Vec<(u8, String, String, usize)> {
+            let of = |uid: &String| self.device.db.items(uid).iter().enumerate().map(|(i, it)| (self.device.image(uid, i).unwrap().rgba[1], uid.clone(), it.name.clone(), i)).collect::<Vec<_>>();
+            self.device.db.uids_in_order().iter().flat_map(of).collect()
+        }
+
+        /// What a save has to write, as `(slot, name)`: every picture once. One that is missing, or that stands elsewhere since
+        /// before the open, in a slot nobody touched, and is still found by its record, as the project has it; any other where the
+        /// device has it.
+        fn want(&self) -> Vec<(String, String)> {
+            let library = self.library();
+            let is = |n: u8, slot: &str, name: &str| self.been.contains(&(n, slot.to_string(), name.to_string()));
+            let mut out: Vec<_> = self.project.iter().filter(|p| self.missing.contains(&p.0)).map(|p| (p.1.clone(), p.2.clone())).collect();
+            for (n, slot, name, _) in library {
+                out.push(match self.project.iter().find(|p| p.0 == n && !self.renamed.contains(&n)) {
+                    Some((_, its, called)) if *its != slot && !self.touched.contains(&slot) && is(n, its, called) => (its.clone(), called.clone()),
+                    Some((_, _, called)) if is(n, &slot, called) => (slot, called.clone()),
+                    _ => (slot, name),
+                });
+            }
+            out.sort();
+            out
+        }
+
+        /// Notes what the device's pictures are called now.
+        fn note(&mut self) {
+            let now: Vec<_> = self.library().into_iter().map(|(n, slot, name, _)| (n, slot, name)).collect();
+            self.been.extend(now);
+        }
+
+        /// A picture nobody has seen, in the slot `uid`.
+        fn import(&mut self, uid: &str) {
+            self.made += 1;
+            self.device.import_item(uid, format!("p{}", self.made), &png(self.made)).unwrap();
+        }
+
+        /// Saves, checks the file, and opens it again when `reopen`.
+        fn save(&mut self, reopen: bool, at: &str) {
+            let text = document(&mut self.device, &HashSet::new());
+            let record: serde_json::Value = serde_json::from_str(if text.is_empty() { r#"{"slots":[]}"# } else { &text }).unwrap();
+            let mut have = Vec::new();
+            for s in record["slots"].as_array().unwrap() {
+                let slots = self.device.db.uids_in_order().into_iter();
+                let uid = slots.filter_map(|u| self.device.db.get(&u)).find(|d| s["name"] == d.name.as_str()).unwrap().uid.clone();
+                have.extend(s["items"].as_array().unwrap().iter().map(|i| (uid.clone(), i["name"].as_str().unwrap().to_string())));
+            }
+            have.sort();
+            assert_eq!(have, self.want(), "{at}");
+            // Whose each record is, by the names: they are given once, so the next open's truth follows from the file alone.
+            let who = |slot: &str, name: &str| {
+                let of_device = self.library().into_iter().map(|p| p.0).find(|n| self.been.contains(&(*n, slot.to_string(), name.to_string())));
+                of_device.or_else(|| self.project.iter().find(|p| p.1 == slot && p.2 == name).map(|p| p.0)).unwrap()
+            };
+            let project: Vec<_> = have.iter().map(|(slot, name)| (who(slot, name), slot.clone(), name.clone())).collect();
+            assert_eq!(project.iter().map(|p| p.0).collect::<HashSet<_>>().len(), project.len(), "{at}: no picture twice");
+            self.file = text;
+            if reopen {
+                self.open(project);
+            }
+        }
+
+        /// Opens the project's file, which says `project`.
+        fn open(&mut self, project: Vec<(u8, String, String)>) {
+            let file = if self.file.is_empty() { "{}".to_string() } else { self.file.clone() };
+            open(&mut self.device, &file, &BTreeMap::new());
+            let here: HashSet<u8> = self.library().into_iter().map(|p| p.0).collect();
+            self.missing = project.iter().map(|p| p.0).filter(|n| !here.contains(n)).collect();
+            self.renamed.clear();
+            self.touched.clear();
+            self.project = project;
+        }
+    }
+
+    /// Protects: whatever the user does with the device's pictures, in any order, with the project open or with another world, a
+    /// save holds each picture once: a missing one's record until it is brought back, and from then on what the user made of it.
+    #[test]
+    fn every_order_of_edits_opens_and_saves_keeps_one_record_a_picture() {
+        let (mut back, mut tagged) = (0, 0);
+        for seed in 0..50u64 {
+            // The project is made on another device: two pictures in each of three slots, none of them here.
+            let mut a = AssetLibrarySession::new();
+            let slots = ["icons:hill".to_string(), a.add_custom_slot("Oak", Some("Trees")), "icons:mountain".to_string()];
+            let mut project = Vec::new();
+            for (n, uid) in (1..=6).zip(slots.iter().cycle()) {
+                a.import_item(uid, format!("p{n}"), &png(n)).unwrap();
+                project.push((n, uid.clone(), format!("p{n}")));
+            }
+            let mut w = Walk {
+                file: document(&mut a, &HashSet::new()),
+                device: AssetLibrarySession::new(),
+                project: vec![],
+                missing: HashSet::new(),
+                renamed: HashSet::new(),
+                touched: HashSet::new(),
+                been: HashSet::new(),
+                made: 6,
+            };
+            w.open(project.clone());
+            let mut closed = None; // what the file says while another world is open
+            let mut state = seed + 1;
+            let mut roll = |n: usize| {
+                state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); // Knuth's MMIX generator
+                (state >> 33) as usize % n
+            };
+            for step in 0..40 {
+                let at = format!("walk {seed}, step {step}");
+                let library = w.library();
+                let slot = {
+                    let all = w.device.db.uids_in_order();
+                    let mine: Vec<_> = all.into_iter().filter(|u| slots.contains(u) || u.starts_with("custom:")).collect();
+                    mine[roll(mine.len())].clone()
+                };
+                let picture = (!library.is_empty()).then(|| library[roll(library.len())].clone());
+                match (roll(10), picture) {
+                    (0..=2, _) if closed.is_none() && !w.missing.is_empty() => {
+                        let gone: Vec<_> = w.project.iter().filter(|p| w.missing.contains(&p.0)).cloned().collect();
+                        let (n, uid, name) = gone[roll(gone.len())].clone();
+                        w.device.import_item(&uid, name, &png(n)).unwrap();
+                        let last = w.device.db.items(&uid).len() - 1;
+                        if roll(4) == 0 {
+                            assert!(w.device.undo_item(&uid, last));
+                        } else {
+                            w.missing.remove(&n);
+                            w.renamed.insert(n);
+                            back += 1;
+                        }
+                    }
+                    (3, _) => w.import(&slot),
+                    (4, Some((_, uid, _, i))) => assert!(w.device.remove_item(&uid, i)),
+                    (5, Some((_, uid, ..))) => {
+                        w.import(&uid);
+                        assert!(w.device.remove_item(&uid, 0));
+                    }
+                    (6, _) => {
+                        w.made += 1;
+                        let (_, remap) = w.device.batch_rename(std::slice::from_ref(&slot), &format!("r{}", w.made));
+                        match remap.first() {
+                            Some((old, new)) => {
+                                w.touched.insert(new.clone());
+                                w.project.iter_mut().filter(|p| p.1 == *old).for_each(|p| p.1 = new.clone());
+                            }
+                            None => w.renamed.extend(library.iter().filter(|p| p.1 == slot).map(|p| p.0)),
+                        }
+                    }
+                    (7, Some((n, uid, _, i))) if uid != slot => {
+                        w.device.move_item(&uid, i, &slot).unwrap();
+                        w.project.iter_mut().filter(|p| p.0 == n).for_each(|p| p.1 = slot.clone());
+                    }
+                    (8, _) if roll(3) == 0 => {
+                        w.device.batch_delete(std::slice::from_ref(&slot));
+                        w.project.retain(|p| p.1 != slot);
+                        w.missing.retain(|n| w.project.iter().any(|p| p.0 == *n));
+                    }
+                    (8, _) => match closed.take() {
+                        Some(project) => {
+                            w.open(project);
+                            w.save(false, &at);
+                            // Then the user tags a slot whose picture the project has elsewhere, if there is one; chance came to none.
+                            let elsewhere = |p: &&(u8, String, String, usize)| w.project.iter().any(|q| q.0 == p.0 && q.1 != p.1);
+                            if let Some((_, uid, ..)) = library.iter().find(elsewhere) {
+                                w.device.batch_tag(std::slice::from_ref(uid), &["mine".to_string()]);
+                                w.touched.insert(uid.clone());
+                                tagged += 1;
+                            }
+                        }
+                        None => {
+                            w.save(true, &at);
+                            closed = Some(std::mem::take(&mut w.project));
+                            w.missing.clear();
+                            hold(&mut w.device, "", BTreeMap::new());
+                        }
+                    },
+                    _ if closed.is_none() => {
+                        w.save(false, &at);
+                        w.save(roll(2) == 0, &at);
+                    }
+                    _ => {}
+                }
+                w.note();
+            }
+        }
+        assert!(back > 200, "the walks do bring pictures back: {back}");
+        assert!(tagged > 0, "and do tag a slot that was renamed or filled while the project was closed: {tagged}");
     }
 }

@@ -133,6 +133,7 @@ pub mod archive;
 pub mod coast;
 #[cfg(feature = "zip")]
 pub mod folder_import;
+pub mod held_record;
 pub mod library;
 pub mod lineart;
 pub mod manifest;
