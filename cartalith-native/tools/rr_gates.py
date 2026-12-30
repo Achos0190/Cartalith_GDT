@@ -4,7 +4,7 @@ WHAT IT DOES, from `cartalith-native/`, with the build's own `CARGO_TARGET_DIR`:
     python -I tools/rr_gates.py <out folder> <gate>...            run and compare; exit 0 only when every gate passed
     python -I tools/rr_gates.py --compact <gate> <log> <record>   cut a run's log to the lines a comparison reads
     python -I tools/rr_gates.py --list                            the gate names
-    python -I tools/rr_gates.py --selftest                        the `surface` and `populated` comparisons' own cases
+    python -I tools/rr_gates.py --selftest                        the `surface`, `populated` and `keep` gates' own cases
     --parent <commit> [--surface-list <file>]   for `surface`, which has no record: the public surface of every library
                                           crate, by rustdoc JSON, of `<commit>` against this tree. The list holds what the
                                           step means to change, one a line, each with its reason behind ` #`:
@@ -18,6 +18,10 @@ WHAT IT DOES, from `cartalith-native/`, with the build's own `CARGO_TARGET_DIR`:
                                           tree's `_resavefix_probe.gd --build` runs on both, headless, and the saves it
                                           writes are compared member by member (about 5 s). Two copies of one library
                                           are refused unless `--same-build` is given (a test of the gate itself).
+    --proj <project copy>/godot-project   also for `keep`: the probes of undo, regenerate-keep and colour paint, each
+                                          run by `run_probe.py` (nine windowed cells under the window lock, three
+                                          headless), and each held to its own checks: PASS, and at least as many passing
+                                          checks as when it was recorded (`KEEP`). About 8 minutes.
     --record <folder>                     another record folder than `RECORDS`
 A gate that `gate_check.py` knows is run through it (short, dead, stale or failed is red) and then its value lines are
 compared with the record's (the same lines, each as often). The others run their own comparator: `move_check`, `compare_shapes.py`,
@@ -66,7 +70,7 @@ VALUES = {
 }
 # The variants of `bench` that differ only by what the harness reads from the environment.
 VARIANTS = {"bench-gpu": ("bench", {"SNAP_GPU": "1"}), "bench-planet": ("bench", {"SNAP_WORLD": "1"})}
-OWN = ("lint", "names", "func", "has", "save-app", "populated", "surface")
+OWN = ("lint", "names", "func", "has", "save-app", "populated", "keep", "surface")
 
 
 def base_of(gate):
@@ -619,6 +623,47 @@ def ctl_selftest():
     return out, len(cases) + len(kept)
 
 
+# PT-4's cells, each with the number of passing checks it made when it was recorded green (2026-12-30): a floor, so that a
+# probe which skips its work and still exits 0 is not believed. A probe that gains checks raises its row.
+KEEP = {
+    ("announdo", "desktop"): 162,
+    ("announdo", "tablet"): 161,
+    ("announdo", "phone"): 195,
+    ("undogroup", "desktop"): 111,
+    ("undogroup", "tablet"): 111,
+    ("undogroup", "phone"): 111,
+    ("colourpaint", "desktop"): 47,
+    ("colourpaint", "tablet"): 49,
+    ("colourpaint", "phone"): 48,
+    ("paintundo", "headless"): 7,
+    ("regenkeep_cases", "headless"): 449,
+    ("undokinds", "headless"): 80,
+}
+
+
+def passed(text):
+    """The passing checks a probe's log holds: the count in its own summary line where it prints one, else its check
+    lines. Never line by line: the engine prints from other threads and can put its own text in front of a probe's line
+    (seen 2026-12-30: 109 lines that began as checks where 112 had been)."""
+    counts = [int(a or b) for a, b in re.findall(r"checks=(\d+) fail=0\b|\(0 failed, (\d+) checks\)", text)]
+    return max(counts) if counts else len(re.findall(r"  (?:PASS|OK) ", text))
+
+
+def keep(out, proj):
+    """PT-4: undo, regenerate-keep and colour paint. Each cell of `KEEP` is run and judged by its own checks."""
+    red = []
+    for (probe, form), floor in KEEP.items():
+        root = out / "keep"
+        rc = sh([sys.executable, "-I", str(TOOLS / "run_probe.py"), probe, form, "--proj", proj, "--out-root", str(root),
+                 "--scratch", str(out / "keep_scratch")], out / f"keep_{probe}_{form}.txt")
+        log = root / "logs" / f"{probe}_{form}.log"
+        ok = passed(text_of(log)) if log.is_file() else 0
+        why = f"run_probe ended with {rc}" if rc else (f"{ok} passing checks, {floor} recorded" if ok < floor else None)
+        print(f"  {probe} {form}: {why or f'{ok} checks'}", flush=True)
+        red += [f"{probe} {form} ({why})"] if why else []
+    return "; ".join(red) or None
+
+
 def selftest():
     """`surface_of` and `surface_diff` on small made-up dumps, then `ctl_selftest`. Exit 0: every case as expected."""
     def doc(**items):
@@ -655,7 +700,11 @@ def selftest():
             failed.append(f"{name}: wanted {want!r}, got {got}")
     ctl_failed, ctl_cases = ctl_selftest()
     failed += ctl_failed
-    print("\n".join(failed) or f"rr_gates selftest: {len(cases)} surface, {ctl_cases} save cases as expected")
+    # `keep`'s count: the probe's summary where it has one, its check lines where not, engine text in front of a line or not.
+    counts = (("[INFO x] [u] PASS  a\n[u] RESULT u checks=3 fail=0", 3), ("RESULT: PASS (0 failed, 4 checks)", 4),
+              ("  OK a\n[INFO x]  OK b\n", 2), ("  PASS  a\n[u] RESULT u checks=3 fail=1", 1), ("", 0))
+    failed += [f"passed({text!r}) is {passed(text)}, wanted {want}" for text, want in counts if passed(text) != want]
+    print("\n".join(failed) or f"rr_gates selftest: {len(cases)} surface, {ctl_cases} save and {len(counts)} check-count cases as expected")
     return 1 if failed else 0
 
 
@@ -692,7 +741,7 @@ def main(argv):
     out.mkdir(parents=True, exist_ok=True)
     red = []
     for gate in argv[1:]:
-        if gate in ("func", "save-app") and not opts["--proj"]:
+        if gate in ("func", "save-app", "keep") and not opts["--proj"]:
             why = "--proj is required"
         elif gate == "populated" and not (opts["--proj"] and opts["--parent-proj"]):
             why = "--proj and --parent-proj are required"
@@ -711,6 +760,8 @@ def main(argv):
             why = save_app(out, rec, opts["--proj"])
         elif gate == "populated":
             why = populated(out, opts["--proj"], opts["--parent-proj"], same_build)
+        elif gate == "keep":
+            why = keep(out, opts["--proj"])
         else:
             why = checked(gate, out, rec)
         print(f"GATE {gate}: {'OK' if why is None else 'RED  ' + why}", flush=True)
